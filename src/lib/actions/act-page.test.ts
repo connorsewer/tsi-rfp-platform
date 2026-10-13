@@ -22,6 +22,11 @@ describe("an act's page", () => {
     expect(actPagePath("owner_assign", "rfp-1")).toBeNull();
   });
 
+  it("fills a library entry's page from the act's input", () => {
+    expect(actPagePath("library_entry_edit_approve", { content_item_id: "ci-1" })).toBe("/content/ci-1");
+    expect(actPagePath("library_entry_edit_approve", "rfp-1")).toBeNull();
+  });
+
   it("keeps lib/actions from importing Ask, beyond its two leaves", () => {
     const dir = join(process.cwd(), "src", "lib", "actions");
     const asks = readdirSync(dir)

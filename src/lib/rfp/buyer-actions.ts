@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { fileQuote } from "@/lib/actions/wording";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, requirements } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
@@ -70,6 +71,35 @@ function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null;
     says: `Add a question for the buyer${about}: “${i.question}”`,
     shows: { about: r ? (r.source_label ?? `#${r.ordinal + 1}`) : null, question: i.question },
     versions: r ? { [`requirements:${r.requirement_id}`]: digest(r.status) } : { [`rfp_opportunities:${i.rfp_id}`]: digest(i.rfp_id) },
+  };
+}
+
+/** WO-ask step 3 (2c): recording the buyer's answer to one of TSI's questions. The answer's words are on the card beside their source. */
+function buyerAnswerPreview(db: Db, i: { rfp_id: string; buyer_question_id: string; answer: string; package_item_id?: string | null; send_back: boolean }): Preview {
+  const q = questionOn(db, i.rfp_id, i.buyer_question_id);
+  if (!q) return nope("That question isn't on this RFP. Read Q&A again for its id.");
+  if (q.status === "withdrawn") return nope("That question was dropped.");
+  if (!i.answer.trim()) return nope("Paste or write what the buyer said.");
+  const quoted = quotedQuestion(db, q);
+  return {
+    says: `Record the buyer's answer to ${quoted.words}${i.send_back ? ", and send its drafted answer back to be read against it" : ""}`,
+    shows: { question: q.question_text, status: q.status, send_back: i.send_back },
+    versions: atVersion(q),
+    ...(quoted.from ? { from: quoted.from } : {}),
+  };
+}
+
+/** WO-ask step 3 (2c): an answer an addendum gives, with the addendum's own words (the reader's quote, checked against the file). */
+function addendumAnswerPreview(db: Db, i: { rfp_id: string; key: string; answer: string; send_back: boolean }): Preview {
+  const a = addendumAnswerOf(db, i);
+  if (!a) return nope(GONE_ANSWER);
+  const quote = fileQuote(db, { package_item_id: a.package_item_id, locator: a.locator, words: a.quote });
+  if (!quote) return nope("That addendum is no longer in the package.");
+  return {
+    says: `Record the answer an addendum gives as the buyer's answer${a.buyer_question_id ? " to TSI's question" : ", and add its question to the log"}${i.send_back && a.drafted ? ", and send the drafted answer back to be read against it" : ""}`,
+    shows: { file: a.file, locator: a.locator, send_back: i.send_back },
+    versions: { [`addendum_answers:${a.key}`]: digest(a.quote, a.answer, a.buyer_question_id) },
+    quotes: [quote],
   };
 }
 
@@ -277,7 +307,18 @@ export const BUYER_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, buyer_question_id: z.string(), answer: z.string(), package_item_id: z.string().nullish().describe("The RFP file the answer came in, or null when it came another way."), send_back: z.boolean() }),
+    input: z.object({
+      rfp_id,
+      buyer_question_id,
+      answer: z.string().describe("What the buyer said, in their words."),
+      package_item_id: z.string().nullish().describe("The RFP file the answer came in, or null when it came another way."),
+      send_back: z.boolean().describe("Whether a drafted answer to the same question goes back to be read against the buyer's answer."),
+    }),
+    // WO-ask step 3 (2c): the buyer's words are the record. The card shows Ask's wording beside the words it came from, which
+    // the person may change; whether a draft goes back is fixed on the card and changed on Q&A.
+    person: [],
+    wording: [{ name: "answer", label: "The buyer's answer" }],
+    preview: (i, { db }) => buyerAnswerPreview(db, i),
     rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said =>
@@ -292,7 +333,17 @@ export const BUYER_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, key: z.string(), answer: z.string(), send_back: z.boolean() }),
+    input: z.object({
+      rfp_id,
+      key: z.string().describe("The answer's key, from the RFP's Q&A page (addendum_answers[].key)."),
+      answer: z.string().describe("The answer as it should be logged."),
+      send_back: z.boolean().describe("Whether a drafted answer to the same question goes back to be read against this one."),
+    }),
+    // WO-ask step 3 (2c): the card shows the addendum's own words, from the reader's quote, beside Ask's wording of the answer.
+    person: [],
+    wording: [{ name: "answer", label: "The answer" }],
+    ownSource: true,
+    preview: (i, { db }) => addendumAnswerPreview(db, i),
     rfp: onRfp,
     refresh: qaPages,
     run: (i, { db, principal }): Said => said(recordAddendumAnswer(db, { rfp_id: i.rfp_id, key: i.key, answer: i.answer, send_back: i.send_back, actor_id: principal.actor_id })),

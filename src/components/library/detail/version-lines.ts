@@ -7,7 +7,7 @@ import type { VersionLine } from "./content-editor";
 
 /** An entry's versions as the editor's History lists them. Used by the entry page and the review page (D-060). */
 export function versionLines(db: Db, item: ContentDetail["item"], roster: Map<string, string>): VersionLine[] {
-  const HOW = { import: `Imported from ${originLabel(item.origin)}`, app: "Edited", review_link: "Edited through a review link", document_import: "Accepted from an uploaded document" } as const;
+  const HOW = { import: `Imported from ${originLabel(item.origin)}`, app: "Edited", review_link: "Edited through a review link", document_import: "Accepted from an uploaded document", ask: "Saved via Ask" } as const;
   const versions = contentVersions(db, item.content_item_id);
   return versions.length
     ? versions.map((v) => ({

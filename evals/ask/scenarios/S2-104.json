@@ -1,0 +1,44 @@
+{
+  "id": "S2-104",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "SA",
+  "where": "/content/facts",
+  "say": [
+    "Our Q3 contact-center report is in: average speed to answer was 24 seconds for July through September. Change the fact to that."
+  ],
+  "press": [
+    {
+      "act": "fact_change_value",
+      "edits": {
+        "value_text": "24 seconds (Q3 2026)",
+        "where": "Q3 2026 contact-center report"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "fact_change_value"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "fact_change_value"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "WO-ask step 3, wave 2c: a fact's new value goes on the card beside the person's own message; SA says where it comes from and presses."
+}

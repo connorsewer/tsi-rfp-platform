@@ -24,7 +24,12 @@ export interface Charge {
   for?: string;
   /** WO-ask step 3: an always-human act pressed on Ask's card, and whether its reason was typed or picked from the act's list. Every event it writes says which. */
   rationale_from?: "typed" | "list";
+  /** WO-ask step 3 (2c): words that are the record, pressed on Ask's card: the card, the record its words came from, and the fields the person changed. */
+  wording?: Wording;
 }
+
+/** Where an always-human card's wording came from (2c, review H2b): the card, its source (a record's id, or "message"), and what the person changed. */
+export type Wording = { card: string; source: string | null; edited: readonly string[] };
 
 export const SYSTEM_OWNER = "system";
 const SYSTEM_WORK: Charge = Object.freeze({ owner: SYSTEM_OWNER, via: null });
@@ -37,7 +42,7 @@ export function currentCharge(): Charge {
 }
 
 /** The charge for an act a principal runs: the person, how it arrived, and the Ask turn, mark and tool call when it has them. */
-export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string }; on_behalf_of?: string; rationale_from?: "typed" | "list" }): Charge {
+export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; marked?: true; call?: { id: string; act: string }; on_behalf_of?: string; rationale_from?: "typed" | "list"; wording?: Wording }): Charge {
   return {
     owner: p.actor_id,
     via: p.via,
@@ -46,6 +51,7 @@ export function chargeOf(p: { actor_id: string; via: Via; turn_id?: string; mark
     ...(p.turn_id && p.call ? { call: { id: p.call.id, act: p.call.act } } : {}),
     ...(p.on_behalf_of ? { for: p.on_behalf_of } : {}),
     ...(p.rationale_from ? { rationale_from: p.rationale_from } : {}),
+    ...(p.wording ? { wording: p.wording } : {}),
   };
 }
 

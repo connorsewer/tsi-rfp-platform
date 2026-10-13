@@ -15,7 +15,7 @@ import { actorName } from "@/lib/shell/people";
 import { sha256Hex } from "@/lib/text/hash";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { once } from "./calls";
-import { ACT_PAGE } from "./act-page";
+import { ACT_PAGE, fillRoute } from "./act-page";
 import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type PersonForm, type PersonKind, type PersonOffer, type PersonOption, type Who } from "./define";
 import { appendEvent } from "./events";
 import { canonical } from "./preview";
@@ -23,6 +23,7 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
+import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
 
 /**
  * WO-ask step 0b (H1, H2). A card is an act waiting for a person's press: a typed change, kept in
@@ -156,6 +157,32 @@ const onCard = (def: ActionDef) => cardable(def) || confirmable(def);
 const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
 
 /**
+ * WO-ask step 3 (2c, review H2a): the words an always-human card's wording came from, read from the record: the act's own
+ * (its preview's `quotes`), then the record Ask named (`source`, or "message" for the person's message on the card's turn).
+ * Null when Ask named one that holds no words. Read the same way when the card is made, drawn and pressed, so the words
+ * beside Ask's wording can't drift between them (review addition 1).
+ */
+function quotesOf(db: Db, drawn: ActionPreview, source: string | null, turn_id: string | undefined): SourceQuote[] | null {
+  const own = [...(drawn.quotes ?? [])];
+  if (!source) return own;
+  const named = resolveSource(db, source, turn_id);
+  return named ? [...own, named] : null;
+}
+
+/** What a card stored of its wording's source: the quotes it showed and the record Ask named. */
+const storedWording = (preview: unknown): { quotes: SourceQuote[]; source: string | null } => {
+  const p = (preview ?? {}) as { quotes?: unknown; source?: unknown };
+  return { quotes: Array.isArray(p.quotes) ? (p.quotes as SourceQuote[]) : [], source: typeof p.source === "string" ? p.source : null };
+};
+
+/** Whether the words a card's wording came from still read as the card showed them. */
+function sameWording(db: Db, card: Card, drawn: ActionPreview): boolean {
+  const stored = storedWording(card.preview);
+  const now = quotesOf(db, drawn, stored.source, card.batch_id);
+  return !!now && now.length === stored.quotes.length && now.every((q, i) => sameQuote(q, stored.quotes[i]));
+}
+
+/**
  * Makes a card for an act that goes on one (`cardable`): the input is checked as a run would check it (who, the closed
  * RFP), the preview drawn, and the card stored on the turn (its batch is the principal's
  * correlation id) with one `proposed_change.proposed` event. The same tool call sent again gets
@@ -166,7 +193,7 @@ export async function mintCard<S extends z.ZodType>(
   def: ActionDef<S, unknown>,
   principal: Principal,
   raw: unknown,
-  opts: { idempotency_key?: string; reason?: string; keep?: (minted: Minted) => unknown } = {},
+  opts: { idempotency_key?: string; reason?: string; keep?: (minted: Minted) => unknown; source?: string | null } = {},
 ): Promise<Minted | ActionRefusal> {
   const confirm = confirmable(def as ActionDef);
   if (!cardable(def) && !confirm)
@@ -186,12 +213,16 @@ export async function mintCard<S extends z.ZodType>(
     const input = checked.input as Record<string, unknown>;
     const drawn = await preview(checked.input, { db, principal });
     if (isActionRefusal(drawn)) return drawn;
+    // 2c (review H2a): words that are the record go on the card only beside the words they came from, read from the record.
+    const source = def.wording ? (opts.source ?? null) : null;
+    const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id) : null;
+    if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
     const card: Sealed = {
       proposed_change_id: randomUUID(),
       action: def.name,
       action_input: input,
       // Where the sentence's words came from when nobody at TSI wrote them, so the card can say so (oversight L2 on #384).
-      preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}) },
+      preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}), ...(quotes ? { quotes, source } : {}) },
       versions_read: drawn.versions,
       created_by: principal.actor_id,
       batch_id: principal.correlation_id,
@@ -400,11 +431,12 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     const what = movedOn(card.versions_read, now?.versions);
     return agent ? refusal("card_agent_moved_on", { what }) : movedOnFor(db, card, mine, what);
   }
+  if (confirm && def.wording && !sameWording(db, card, now)) return movedOnFor(db, card, mine, WORDS_MOVED);
 
   const edits = body.edits ?? {};
   const changed = Object.keys(edits).filter((k) => canonical(edits[k]) !== canonical(input[k]));
   // An always-human card offers the person's own fields, and the records it lists, which a press may only take some away from.
-  const offered: readonly string[] = [...(def.editable ?? []), ...(confirm ? [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])] : [])];
+  const offered: readonly string[] = [...(def.editable ?? []), ...(confirm ? [...(def.person ?? []).map((f) => f.name), ...(def.wording ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])] : [])];
   const fixed = changed.filter((k) => !offered.includes(k));
   if (fixed.length) return refusal("card_fixed");
   const edited = { ...input, ...edits };
@@ -459,7 +491,10 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   let result: unknown;
   try {
     // A link the act makes comes back for the card's maker, a person, as at its button, and for nobody else (review H1).
-    result = await runAction(def, from ? { ...on, rationale_from: from } : on, edited, { db, ...(gateway ? { gateway } : {}), ...(mine ? { forPerson: true as const } : {}) });
+    // 2c (review H2b): words that are the record name the card they were pressed on, its source, and what the person changed.
+    const wording = confirm && def.wording ? { card: card.proposed_change_id, source: storedWording(card.preview).source, edited: changed.filter((k) => def.wording!.some((f) => f.name === k)) } : null;
+    const as: Principal = { ...on, ...(from ? { rationale_from: from } : {}), ...(wording ? { wording } : {}) };
+    result = await runAction(def, as, edited, { db, ...(gateway ? { gateway } : {}), ...(mine ? { forPerson: true as const } : {}) });
   } catch (err) {
     reopen(db, card.proposed_change_id);
     throw err;
@@ -505,11 +540,15 @@ async function fresh(db: Db, on: Principal, principal: Principal, card: Card, de
   const drawn = await def.preview?.(checked.input, { db, principal });
   if (!drawn) return refusal("card_uncardable");
   if (isActionRefusal(drawn)) return refuse("moved_on", drawn.message);
+  // A fresh card shows its wording beside the words of the same source, as they read now.
+  const source = def.wording ? storedWording(card.preview).source : null;
+  const quotes = def.wording ? quotesOf(db, drawn, source, card.batch_id) : null;
+  if (def.wording && !quotes?.length) return refusal("card_source_gone");
   const next: Sealed = {
     proposed_change_id: randomUUID(),
     action: card.action,
     action_input: checked.input as Record<string, unknown>,
-    preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}) },
+    preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}), ...(quotes ? { quotes, source } : {}) },
     versions_read: drawn.versions,
     created_by: card.created_by,
     batch_id: card.batch_id,
@@ -669,9 +708,8 @@ export function landsOnPath(def: ActionDef, input: Record<string, unknown> | nul
   if (own) return own(rfp_id);
   const page = confirmable(def) ? ACT_PAGE[def.name] : undefined;
   if (page) {
-    const ids: Record<string, unknown> = { ...(input ?? {}), rfp_id };
-    const path = page.replace(/\[([a-z_]+)\]/g, (_, key: string) => (typeof ids[key] === "string" && ids[key] ? encodeURIComponent(ids[key] as string) : "\u0000"));
-    if (!path.includes("\u0000")) return path;
+    const path = fillRoute(page, { ...(input ?? {}), rfp_id });
+    if (path) return path;
   }
   try {
     return refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
@@ -730,6 +768,13 @@ export interface CardView {
    * takes one. A press sends `name` with the records still checked, or, for a `leave_out` list, the ones unchecked.
    */
   items: { name: string; leave_out: boolean; label: string | null; list: Array<{ id: string; label: string }> } | null;
+  /**
+   * WO-ask step 3 (2c): the fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
+   * change before pressing; null when the card has none. A press sends a field the person changed.
+   */
+  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string }> | null;
+  /** WO-ask step 3 (2c): the words the wording came from, read from the record when the card was made; null when it has none. */
+  quotes: SourceQuote[] | null;
 }
 
 /**
@@ -767,6 +812,15 @@ function listOf(def: ActionDef, preview: unknown): CardView["items"] {
   return name && list ? { name, leave_out: !!leaving, label: leaving?.label ?? null, list } : null;
 }
 
+/** An always-human card's wording as Ask gave it: each field's value on the card's input. */
+function wordingOf(def: ActionDef, input: Record<string, unknown> | null): NonNullable<CardView["wording"]> {
+  // A field Ask left empty keeps what the record has (an entry's title), so the card doesn't draw it.
+  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string }] : []));
+}
+
+/** What a card says moved on when the words its wording came from changed since it was made. */
+const WORDS_MOVED = "the words it came from";
+
 /** The outside source a card's stored preview names, in the app's words, when it names a known one. */
 function sourceOf(preview: unknown): string | null {
   const from = (preview as { from?: unknown } | null)?.from;
@@ -785,17 +839,33 @@ async function staleOf(db: Db, principal: Principal, card: Card, def: ActionDef,
   if (!checked.ok) return { stale: checked.code === "invalid_input" ? refusal("card_bad_input").message : checked.message, fresh: false, drawn: null };
   const now = await def.preview(checked.input, { db, principal });
   if (isActionRefusal(now)) return { stale: now.message, fresh: false, drawn: null };
-  if (sameVersions(card.versions_read, now.versions)) return { stale: null, fresh: false, drawn: now };
-  return { stale: movedOnFor(db, card, mine, movedOn(card.versions_read, now.versions)).message, fresh: mine, drawn: null };
+  if (!sameVersions(card.versions_read, now.versions)) return { stale: movedOnFor(db, card, mine, movedOn(card.versions_read, now.versions)).message, fresh: mine, drawn: null };
+  if (def.wording && confirmable(def) && !sameWording(db, card, now)) return { stale: movedOnFor(db, card, mine, WORDS_MOVED).message, fresh: mine, drawn: null };
+  return { stale: null, fresh: false, drawn: now };
 }
 
-/** An always-human card's own fields, empty, as the records stand now (`offers`); a field the preview leaves off isn't drawn. */
-function personOf(def: ActionDef, offers: ActionPreview["offers"]): CardPersonField[] {
+/**
+ * An always-human card's own fields, empty, as the records stand now (`offers`); a field the preview leaves off isn't drawn.
+ * A field filled from the card's source suggests its name (`from`).
+ */
+function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string | null = null): CardPersonField[] {
   return (def.person ?? []).flatMap((f): CardPersonField[] => {
     if (f.kind === "leave_out" || offers?.[f.name]?.asked === false) return [];
     const offer: PersonOffer | undefined = offers?.[f.name];
-    return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested: offer?.suggested ?? null, agrees: offer?.agrees ?? [], when: f.when ?? null }];
+    const suggested = f.fromSource ? from : (offer?.suggested ?? null);
+    return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested, agrees: offer?.agrees ?? [], when: f.when ?? null }];
   });
+}
+
+/**
+ * The name of what a card's wording came from, for a field the person fills with where a value comes from (2c, review
+ * addition 3): the first source's name and place, or, for the person's own message, the person. Never Ask's text.
+ */
+function sourceName(quotes: readonly SourceQuote[], maker: string): string | null {
+  const q = quotes[0];
+  if (!q) return null;
+  if (q.ref.source_object_type === "other" && q.ref.locator_value === MESSAGE) return maker;
+  return q.detail && q.detail !== "Library" ? `${q.label}, ${q.detail}` : q.label;
 }
 
 /**
@@ -909,9 +979,11 @@ export async function cardViews(
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
       dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
       replaced_by,
-      person: def && confirmable(def) ? personOf(def, drawn?.offers) : null,
+      person: def && confirmable(def) ? personOf(def, drawn?.offers, def.wording ? sourceName(storedWording(row.preview).quotes, name(row.created_by)) : null) : null,
       form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
+      wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,
+      quotes: def && confirmable(def) && def.wording ? storedWording(row.preview).quotes : null,
     };
   }
   return out;

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { VIA, type Via } from "@/lib/domain/enums";
+import type { Wording } from "@/lib/domain/charge";
 import { accounts } from "@/lib/domain/schema";
 import { signInOn } from "@/lib/shell/actor";
 import type { ActionRefusal } from "./refusal";
@@ -27,6 +28,8 @@ export interface Principal {
   on_behalf_of?: string;
   /** WO-ask step 3, D-181 rule 12: an always-human act pressed on Ask's card, and whether the person typed their reason or picked it from the act's list. */
   rationale_from?: RationaleFrom;
+  /** WO-ask step 3 (2c): words that are the record, pressed on Ask's card: every event the act writes names the card, its source and what the person changed. */
+  wording?: Wording;
 }
 
 /** Where an always-human act's reason came from: typed by the person, or picked from the act's short list in code. */

@@ -127,6 +127,8 @@ describe("the panel", () => {
       person: null,
       form: null,
       items: null,
+      wording: null,
+      quotes: null,
     };
     const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
     expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
@@ -227,7 +229,7 @@ describe("a card in its turn (audit B5)", () => {
   });
 
   it("draws the fresh card made in a stale one's place, followed to the newest", () => {
-    const view = (id: string, replaced_by: string | null): CardView => ({ id, title: "Draft the plan", says: "Draw it", undo: "none", lasting: null, source: null, decision: replaced_by ? "rejected" : "pending", held: null, lands_on: null, records_as: "Wyn Okafor", decided: null, stale: null, fresh: false, dismiss: true, replaced_by, person: null, form: null, items: null });
+    const view = (id: string, replaced_by: string | null): CardView => ({ id, title: "Draft the plan", says: "Draw it", undo: "none", lasting: null, source: null, decision: replaced_by ? "rejected" : "pending", held: null, lands_on: null, records_as: "Wyn Okafor", decided: null, stale: null, fresh: false, dismiss: true, replaced_by, person: null, form: null, items: null, wording: null, quotes: null });
     const cards = { a: view("a", "b"), b: view("b", "c"), c: view("c", null) };
     expect(currentCard(cards, "a")?.id).toBe("c");
     expect(currentCard(cards, "c")?.id).toBe("c");

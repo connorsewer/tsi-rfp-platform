@@ -8,6 +8,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
 import type { UntrustedSource } from "@/lib/ask/untrusted";
+import type { SourceQuote } from "./wording";
 import type { Principal } from "./principal";
 import { once } from "./calls";
 import type { ActionRefusal } from "./refusal";
@@ -71,6 +72,11 @@ export interface PersonField<K extends string = string> {
    * `differs`, once that choice differs from the app's suggestion (the page's "why it differs"). Neither is sent otherwise.
    */
   readonly when?: { readonly field: K; readonly is?: readonly string[]; readonly differs?: true };
+  /**
+   * WO-ask step 3 (2c, review addition 3): the card suggests the name of what its wording came from (a file's name and place, a
+   * library entry's title, or the person for their own message), never Ask's text. The field itself stays the person's.
+   */
+  readonly fromSource?: true;
 }
 
 export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "picks" | "leave_out";
@@ -127,6 +133,11 @@ export interface ActionPreview {
   offers?: Readonly<Record<string, PersonOffer>>;
   /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
   form?: Readonly<Record<string, unknown>>;
+  /**
+   * WO-ask step 3 (2c, review H2a): words the act's own record already holds that its wording comes from (an addendum's quote,
+   * the reader's passage for a field), drawn beside Ask's wording. Read from the record, never from the input.
+   */
+  quotes?: readonly SourceQuote[];
 }
 
 export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
@@ -202,7 +213,28 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * gate's. Every other confirm act's card draws the generic fields from `person`.
    */
   readonly form?: PersonForm;
+  /**
+   * WO-ask step 3 (2c, review H2): a confirm act's fields whose words are the record (an expert's answer, a field's value, a
+   * fact's), in the order its card shows them. Ask may word them from a record it read, and names that record; the card shows
+   * Ask's wording beside the source's own words (`SourceQuote`, read from the record), and the person may change it before
+   * pressing. Never a reason: a reason is a person field.
+   */
+  readonly wording?: readonly WordingField<keyof z.output<S> & string>[];
+  /**
+   * The act's own record holds the words its wording comes from (its preview's `quotes`: an addendum's quote, the reader's
+   * passage for a field, a proposal's sources), so Ask names no `source` for it (2c, review addition 1).
+   */
+  readonly ownSource?: true;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
+}
+
+/** One field of an always-human card whose words are the record, as its card labels Ask's wording of it. */
+export interface WordingField<K extends string = string> {
+  readonly name: K;
+  /** What the record calls it: "The expert's answer", "Value". */
+  readonly label: string;
+  /** One line, or a few lines of words (the default). */
+  readonly kind?: "line" | "words";
 }
 
 /** The pages' own forms an always-human card draws in place of the generic fields. */
@@ -232,6 +264,16 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
       if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${def.name}.${f.name} has options, so it is a choice or picks.`);
     }
   }
+  if (def.wording) {
+    if (def.class !== "confirm" || !def.person) throw new Error(`${def.name} can't name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
+    const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
+    const missing = def.wording.map((f) => f.name).filter((name) => !shape || !Object.hasOwn(shape, name));
+    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")} as wording, which its input doesn't have.`);
+    const both = def.wording.filter((f) => def.person!.some((g) => g.name === f.name));
+    if (both.length) throw new Error(`${def.name}.${both[0].name} is wording and a person field: Ask may word the record, never the person's own field.`);
+  }
+  if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
+  if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} can't draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }
