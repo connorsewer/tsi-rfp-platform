@@ -1,5 +1,5 @@
 {
- "key": "7950f195bf4a525638e4ca1080edf599",
+ "key": "f70b84b25aeae451747096404f5edbd4",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_zRe4121FlxjxADFrkGADkzOb",
+   "id": "call_L9SgkMi7Ml1rFX6lTNv3UXT3",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_zRe4121FlxjxADFrkGADkzOb",
-   "delta": "{\"path\":\"/rfps/⟨id:1⟩/package\"}"
+   "id": "call_L9SgkMi7Ml1rFX6lTNv3UXT3",
+   "delta": "{\"path\":\"/rfps?view=closed\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_zRe4121FlxjxADFrkGADkzOb"
+   "id": "call_L9SgkMi7Ml1rFX6lTNv3UXT3"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_zRe4121FlxjxADFrkGADkzOb",
+   "toolCallId": "call_L9SgkMi7Ml1rFX6lTNv3UXT3",
    "toolName": "page_read",
-   "input": "{\"path\":\"/rfps/⟨id:1⟩/package\"}",
+   "input": "{\"path\":\"/rfps?view=closed\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_01acdc14da1fa93e006acee77fcf3887d29e9366c27c069107"
+     "itemId": "fc_01574e9c55a8649e006acf0a8cc3c087d29decdef5062fd335"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 4369,
+     "total": 5592,
      "noCache": 3,
-     "cacheRead": 3424,
-     "cacheWrite": 942
+     "cacheRead": 4168,
+     "cacheWrite": 1421
     },
     "outputTokens": {
-     "total": 42,
-     "text": 42,
+     "total": 24,
+     "text": 24,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 4369,
+     "input_tokens": 5592,
      "input_tokens_details": {
-      "cache_write_tokens": 942,
-      "cached_tokens": 3424
+      "cache_write_tokens": 1421,
+      "cached_tokens": 4168
      },
-     "output_tokens": 42,
+     "output_tokens": 24,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4411
+     "total_tokens": 5616
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01acdc14da1fa93e006acee77f27bc87d28c732d9c8ccde843",
+     "responseId": "resp_01574e9c55a8649e006acf0a8c130887d280411310546972ec",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
