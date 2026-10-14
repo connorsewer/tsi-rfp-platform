@@ -2,6 +2,7 @@ import { and, eq, notLike } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { onboarding, workflow_events } from "@/lib/domain/schema";
 import { startOfDayIn, teamZone } from "@/lib/time/zone";
+import { GUIDE_SINCE, guideSince } from "./hints";
 import { chapter, parseTour, tourValue } from "./steps";
 
 /** D-131. One person's place in getting started, as the shell and Today read it. */
@@ -93,9 +94,16 @@ export function markTourEnded(db: Db, actorId: string, value: string, finished: 
   }
 }
 
-/** "Not now" on the line that offers to pick the tour back up. */
+/** Hide on the line that offers to pick the tour back up. */
 export function forgetTourPlace(db: Db, actorId: string, now: Date = new Date()) {
   save(db, actorId, { tour_at: null }, now);
+}
+
+/** D-206: the first guidance strip showed this person; their GUIDE_DAYS start now. Once only. */
+export function markGuideShown(db: Db, actorId: string, now: Date = new Date()) {
+  const state = onboardingFor(db, actorId);
+  if (guideSince(state.hintsSeen)) return;
+  save(db, actorId, { hints_seen: add(state.hintsSeen, GUIDE_SINCE + now.toISOString()) }, now);
 }
 
 export function markHintSeen(db: Db, actorId: string, hint: string, now: Date = new Date()) {

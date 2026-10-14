@@ -1,5 +1,6 @@
 import type { RunChart } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 
 /** The plot's top and bottom padding inside its 0 to 100 box, so a line at zero or at the total isn't clipped. */
 const PAD = 6;
@@ -9,7 +10,7 @@ const LABEL_ROOM = 9;
 /**
  * D-193 section 3, the run: the one time chart in the app. Stages as a band (done, here, and
  * what is ahead dashed), the plan's milestones as ticks, answers drafted and approved as two lines,
- * the plan's pace dashed, today in `activity`. Neutral marks only: no verdict hue and no animation.
+ * the plan's pace dashed, today in `activity`. Neutral marks only: no verdict hue, and the lines draw in once (D-206).
  * The drawing is hidden from assistive tech and the sentence under it says what it shows.
  * At 400 px the drafted line and the tick labels drop before anything scrolls sideways.
  */
@@ -28,23 +29,20 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
   );
 
   // Change 9: a chart needs two points. Before a plan or any answer, only the sentence says where it stands.
+  const title = closed ? "How it ran" : "How far along";
   if (!lines)
     return (
-      <section aria-labelledby="ov-run" className="flex flex-col gap-1.5">
-        <h2 id="ov-run" className="text-table font-semibold">
-          {closed ? "How it ran" : "How far along"}
-        </h2>
+      <Card id="ov-run" title={title} bodyClassName="px-4 py-3">
         {sentence}
-      </section>
+      </Card>
     );
 
   return (
-    <section aria-labelledby="ov-run" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 @xl:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="ov-run" className="text-table font-semibold">
-          {closed ? "How it ran" : "How far along"}
-        </h2>
-        {lines && (
+    <Card
+      id="ov-run"
+      title={title}
+      bodyClassName="flex flex-col gap-3 p-4 @xl:p-5"
+      meta={
           <ul aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
             <li className="inline-flex items-center gap-1.5">
               <span className="h-0.5 w-3.5 rounded-bar bg-fill-strong" />
@@ -61,9 +59,8 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
               </li>
             )}
           </ul>
-        )}
-      </div>
-
+      }
+    >
       <div aria-hidden className="flex flex-col gap-1.5">
         {/* The stages, as one band. */}
         <div className="relative h-6">
@@ -92,9 +89,9 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
             ))}
             {lines && run.pace && <line x1={x(run.pace.from)} x2={x(run.pace.to)} y1={y(0)} y2={y(run.total)} className="stroke-tertiary" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />}
             {lines && run.drafted.length > 1 && (
-              <polyline points={points(run.drafted)} fill="none" className="stroke-data-2 @max-xl:hidden" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <polyline points={points(run.drafted)} fill="none" className="stroke-data-2 motion-safe:animate-draw @max-xl:hidden" pathLength={1} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             )}
-            {lines && run.approved.length > 1 && <polyline points={points(run.approved)} fill="none" className="stroke-fill-strong" strokeWidth="2.25" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {lines && run.approved.length > 1 && <polyline points={points(run.approved)} fill="none" className="stroke-fill-strong motion-safe:animate-draw" pathLength={1} strokeWidth="2.25" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
             {run.today !== null && <line x1={x(run.today)} x2={x(run.today)} y1="0" y2="100" className="stroke-activity" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
           </svg>
           {run.today !== null && (
@@ -121,6 +118,6 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
       </div>
 
       {sentence}
-    </section>
+    </Card>
   );
 }

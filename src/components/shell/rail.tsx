@@ -10,6 +10,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { IconTile } from "@/components/tsi/icon-tile";
+import { PLACE_HUE } from "@/lib/design/identity";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
 import { RAIL_GROUPS, WAITING_WORDS } from "@/lib/shell/nav";
 import type { RailRfp } from "@/lib/shell/rail-rfps";
@@ -46,7 +48,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
   return pathname === path || pathname.startsWith(`${path}/`) || (path === "/today" && (pathname === "/" || pathname === "/work"));
 }
 
-/** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
+/** docs/ui/pages/shell.md Rail: on the canvas, 216 px, collapses to 52 px with [ (D-206: no edge of its own; the work panel beside it has one). */
 export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = useAddress();
   const search = useSearchParams().toString();
@@ -56,7 +58,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
   const rowRfp = !narrow && onRfp && rfps.some((r) => r.id === onRfp) ? onRfp : null;
 
   return (
-    <div className={cn("flex h-full min-h-0 flex-col gap-0.5 bg-surface-subtle px-2 py-3", !inSheet && "border-r border-border", narrow ? "w-[52px]" : "w-[224px]")}>
+    <div className={cn("flex h-full min-h-0 flex-col gap-0.5 bg-canvas px-2 py-3", narrow ? "w-[52px]" : "w-rail")}>
       {/* The logo is the first link of the Main landmark, not loose content above it. */}
       <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
         <Link
@@ -94,12 +96,12 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                       aria-current={active ? "page" : undefined}
                       aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                       className={cn(
-                        "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+                        "flex h-8 items-center gap-2 rounded-sm px-1.5 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
                         active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
                         narrow && "justify-center px-0",
                       )}
                     >
-                      <Icon aria-hidden className="size-4 shrink-0" />
+                      <IconTile icon={Icon} hue={PLACE_HUE[item.place]} size="xs" />
                       {!narrow && <span className="truncate">{item.label}</span>}
                       {!narrow && showCount && (
                         <span className={cn("ml-auto text-meta tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>
@@ -263,7 +265,7 @@ function RailRow({
         aria-current={current ? "page" : undefined}
         aria-label={[name, meta, waiting && WAITING_WORDS].filter(Boolean).join(", ")}
         className={cn(
-          "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+          "flex h-8 items-center gap-2 rounded-sm px-1.5 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
           current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
         )}
       >

@@ -608,7 +608,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
 
   return (
     <div data-bleed className="@container/today flex h-full min-h-0">
-      <section aria-label="Acts" className={cn("@container w-full min-w-0 shrink-0 flex-col border-border bg-surface @3xl/today:flex @3xl/today:w-[360px] @5xl/today:w-[420px] @3xl/today:border-r", picked ? "hidden" : "flex")}>
+      <section aria-label="Acts" className={cn("@container w-full min-w-0 shrink-0 flex-col border-divider bg-surface-subtle @3xl/today:flex @3xl/today:w-[360px] @5xl/today:w-[420px] @3xl/today:border-r", picked ? "hidden" : "flex")}>
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}

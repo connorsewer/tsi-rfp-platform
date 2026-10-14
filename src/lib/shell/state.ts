@@ -80,9 +80,9 @@ function railConversations(db: Db, actor_id: string, waitingIds: string[]): Rail
   }));
 }
 
-/** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
-export function pageHint(db: Db, path: string, seen: string[]): ShellState["onboarding"]["hint"] {
-  const found = hintFor(path, seen);
+/** The guidance strip for this person on this path, with "Take the tour" pointed at the page's tour card. */
+export function pageHint(db: Db, path: string, seen: string[], welcomed = true): ShellState["onboarding"]["hint"] {
+  const found = hintFor(path, seen, { welcomed });
   if (!found) return null;
   const { hint } = found;
   const rfpId = hint.chapter === "flow" ? (found.rfpId ?? tourSampleRfp(db)) : null;
@@ -127,7 +127,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
     demo: isDemoMode(),
-    onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
+    onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen, started.welcomed) : null },
     askWaiting: waiting[0] ?? null,
     askRunning: asking ? askRunning(db, me.actorId) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
