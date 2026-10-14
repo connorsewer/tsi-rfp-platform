@@ -550,7 +550,7 @@ export function ActionBar(props: ActionBarProps) {
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
-              <Tip text={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}><Button
+              <Tip text={approved ? `Edit · E. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
                 variant={canApprove && !mustEdit ? "outline" : "default"}
                 onClick={() => setMode("edit")}
@@ -558,7 +558,6 @@ export function ActionBar(props: ActionBarProps) {
               >
                 <Pencil aria-hidden />
                 Edit answer
-                <KbdHint className={HINT} onDark={!canApprove || mustEdit}>E</KbdHint>
               </Button></Tip>
             )}
             {canRestore && (
@@ -1006,11 +1005,12 @@ export function DraftThisAnswer({
               <Button variant="outline" render={<Link href={`/rfps/${rfpId}/requirements`} />} nativeButton={false}>
                 Confirm the list on Requirements
               </Button>
-              <Button variant="outline" onClick={() => setWriting(true)}>
-                <Pencil aria-hidden />
-                Write it yourself
-                <KbdHint>W</KbdHint>
-              </Button>
+              <Tip text="Write it yourself · W">
+                <Button variant="outline" onClick={() => setWriting(true)}>
+                  <Pencil aria-hidden />
+                  Write it yourself
+                </Button>
+              </Tip>
               <Button variant="outline" onClick={askNow}>
                 Ask an expert
               </Button>
@@ -1034,11 +1034,12 @@ export function DraftThisAnswer({
               <MessageCircleQuestion aria-hidden />
               Ask an expert
             </Button>
-            <Button variant="outline" onClick={() => setWriting(true)}>
-              <Pencil aria-hidden />
-              Write it yourself
-              <KbdHint>W</KbdHint>
-            </Button>
+            <Tip text="Write it yourself · W">
+              <Button variant="outline" onClick={() => setWriting(true)}>
+                <Pencil aria-hidden />
+                Write it yourself
+              </Button>
+            </Tip>
             <Button variant="ghost" onClick={draft}>
               Draft again
             </Button>
@@ -1063,15 +1064,15 @@ export function DraftThisAnswer({
             busy
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={draft}>
-                Draft this answer
-                <KbdHint onDark>D</KbdHint>
-              </Button>
-              <Button variant="outline" onClick={() => setWriting(true)}>
-                <Pencil aria-hidden />
-                Write it yourself
-                <KbdHint>W</KbdHint>
-              </Button>
+              <Tip text="Draft this answer · D">
+                <Button onClick={draft}>Draft this answer</Button>
+              </Tip>
+              <Tip text="Write it yourself · W">
+                <Button variant="outline" onClick={() => setWriting(true)}>
+                  <Pencil aria-hidden />
+                  Write it yourself
+                </Button>
+              </Tip>
               <Button variant="outline" onClick={askNow}>
                 Ask an expert
               </Button>

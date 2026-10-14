@@ -12,7 +12,6 @@ import { label } from "@/components/rfp/labels";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FacetMenu } from "@/components/tsi/facet-menu";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { LINK_ALONE, LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableGroupRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -165,9 +164,10 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7 @max-xl:w-36" />
           </label>
-          <Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
-            AI run detail <KbdHint>A</KbdHint>
-          </Toggle>
+          {/* Rule 11: the key is named in the tooltip and the ? sheet, not on the control. */}
+          <Tip text="Show AI run detail · A"><Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
+            AI run detail
+          </Toggle></Tip>
           <span className="ml-auto flex items-center gap-3">
             {filtered && <span className="text-meta text-muted-foreground tabular-nums">{shown.length} shown</span>}
             <TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />

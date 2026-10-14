@@ -35,12 +35,13 @@ describe("DecisionForm", () => {
     expect(html).not.toMatch(/gov-(supports|unverified|contradicts|blocked|amber)/);
   });
 
-  it("names the act and the actor, and keeps submit disabled with the reason", () => {
+  it("names the act and the actor, with no resting missing line", () => {
     expect(submitButton(html)).toMatch(/disabled/);
     // A5-07: the button names the outcome once one is picked; before that, the decision.
     expect(submitButton(html)).toContain("Record pursue decision");
     expect(html).toContain("Records as <span");
-    expect(html).toContain("Choose a decision.");
+    // Rule 9 (D-198): what's missing shows only after an early press, never at rest.
+    expect(html).not.toContain("Choose a decision.");
   });
 });
 
@@ -54,10 +55,10 @@ describe("ConfirmTierPlanForm (AI plan 3.5)", () => {
     expect(html).not.toMatch(/gov-/);
   });
 
-  it("is one act that stays live and says what it needs; the kick-off reason is optional (D-066, D-100)", () => {
+  it("is one act that stays live with no resting missing line; the kick-off reason is optional (D-066, D-198)", () => {
     expect(submitButton(html)).not.toMatch(/\sdisabled(=""|\s|>)/);
     expect(submitButton(html)).toContain("Confirm tier and plan");
-    expect(html).toContain("Choose a tier.");
+    expect(html).not.toContain("Choose a tier.");
     expect(html).toContain("(optional)");
     const held = renderToStaticMarkup(createElement(ConfirmTierPlanForm, { rfpId: "r", recommendedTier: "standard", plannedTier: "standard", held: true, submit }));
     expect(held).not.toContain("(optional)");

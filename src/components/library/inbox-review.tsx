@@ -12,6 +12,7 @@ import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { flagWords } from "./before-approve";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
@@ -246,9 +247,9 @@ export function DismissWhy({
             onChange={(e) => setOther(e.target.value)}
             className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
           />
-          <Button size="sm" type="submit" variant="outline" disabled={!other.trim() || (pending && !pendingOn(other.trim()))} pending={pendingOn(other.trim())}>
+          <SubmitButton missing={other.trim() ? null : "Say why it's rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
             Reject
-          </Button>
+          </SubmitButton>
         </form>
       )}
       <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>

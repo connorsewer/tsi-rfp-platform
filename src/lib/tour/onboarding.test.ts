@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { FRESH, forgetTourPlace, markHintSeen, markTourAt, markTourEnded, markWelcomed, onboardingFor, resetOnboarding } from "./onboarding";
+import { recordEvent } from "@/lib/domain/events";
+import { FRESH, forgetTourPlace, markHintSeen, markTourAt, markTourEnded, markWelcomeShown, markWelcomed, onboardingFor, resetOnboarding, welcomeRetired } from "./onboarding";
 import { hintFor, stageGuideFor } from "./hints";
 
 const db = () => openDb(":memory:");
@@ -54,5 +55,28 @@ describe("getting started, per person", () => {
     expect(stageGuideFor("/rfps/abc/plan")).toMatchObject({ chapter: "flow", step: 7 });
     expect(stageGuideFor("/rfps/abc/drafting/registry")).toMatchObject({ id: "draft" });
     expect(stageGuideFor("/rfps/abc/overview")).toBeNull();
+  });
+});
+
+describe("the welcome retires on its own (rule 17)", () => {
+  it("after it has been shown on three days, once a day counted", () => {
+    const d = db();
+    const day = (n: number) => new Date(Date.UTC(2026, 9, 10 + n, 15));
+    markWelcomeShown(d, "nikki.parker", day(0));
+    markWelcomeShown(d, "nikki.parker", day(0));
+    markWelcomeShown(d, "nikki.parker", day(1));
+    expect(welcomeRetired(d, "nikki.parker", onboardingFor(d, "nikki.parker"))).toBe(false);
+    markWelcomeShown(d, "nikki.parker", day(2));
+    expect(welcomeRetired(d, "nikki.parker", onboardingFor(d, "nikki.parker"))).toBe(true);
+    expect(onboardingFor(d, "nikki.parker").welcomed).toBe(false);
+  });
+
+  it("after the person's first recorded act, not after signing in", () => {
+    const d = db();
+    recordEvent(d, { correlation_id: "a", event_type: "account.signed_in", actor_type: "user", actor_id: "nikki.parker" });
+    expect(welcomeRetired(d, "nikki.parker", FRESH)).toBe(false);
+    recordEvent(d, { correlation_id: "b", event_type: "bid_decision.recorded", actor_type: "user", actor_id: "nikki.parker" });
+    expect(welcomeRetired(d, "nikki.parker", FRESH)).toBe(true);
+    expect(welcomeRetired(d, "dani.smathers", FRESH)).toBe(false);
   });
 });

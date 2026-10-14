@@ -26,11 +26,11 @@ describe("Intake decision form (WO-UI-28, audit I-02)", () => {
     for (const o of ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Close, not tracked", "Close, passed before the CRM"]) expect(html).toContain(o);
   });
 
-  it("marks the RFP an addendum names, and says why submit is off", () => {
+  it("marks the RFP an addendum names, with no resting missing line", () => {
     expect(html).toContain("suggested");
     expect(html).toContain("Reads as an addendum to");
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
-    expect(html).toContain("Choose an outcome");
+    expect(html).not.toContain("Choose an outcome");
     expect(html).toContain("Records as");
   });
 });

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { replaceApply, replacePreview } from "@/app/content/bulk-actions";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
-import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ReplacePreview } from "@/lib/library/replace";
@@ -38,7 +37,6 @@ export function FindReplaceSheet({ open, onOpenChange, ids, scope }: { open: boo
 
 function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: () => void }) {
   const router = useRouter();
-  const uid = useId();
   const [find, setFind] = useState("");
   const [replace, setReplace] = useState("");
   const [matchCase, setMatchCase] = useState(false);
@@ -101,8 +99,8 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
-          if (fresh) apply();
-          else runPreview();
+          // Through the form, so an early press says what's missing (rule 9).
+          e.currentTarget.requestSubmit();
         }
       }}
     >
@@ -141,9 +139,9 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
       <div className="flex min-h-0 flex-1 flex-col border-t border-border">
         {!fresh ? (
           <div className="flex flex-1 flex-col items-start gap-2 px-4 py-4">
-            <Button type="submit" variant="outline" disabled={!find.trim() || previewing}>
-              {previewing ? "Looking" : preview ? "Preview again" : "Preview changes"}
-            </Button>
+            <SubmitButton missing={find.trim() ? null : "Type the words to find."} pending={previewing} keys={null} primary={false} variant="outline">
+              {preview ? "Preview again" : "Preview changes"}
+            </SubmitButton>
             <p className={HELP}>Nothing changes until you apply.</p>
           </div>
         ) : preview.entries === 0 ? (
@@ -214,15 +212,9 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
             {backToReview > 0 && ` · ${entries(backToReview)} approved now will go back to review`}
           </p>
           <div className="flex items-center gap-3">
-            <Button type="submit" disabled={!picked.length || applying} aria-describedby={`${uid}-n`}>
-              {applying ? "Changing" : `Change ${entries(picked.length)}`}
-              {!applying && picked.length > 0 && <KbdHint onDark>⌘↵</KbdHint>}
-            </Button>
-            {!picked.length && (
-              <span id={`${uid}-n`} className="text-meta text-muted-foreground">
-                Tick at least one entry.
-              </span>
-            )}
+            <SubmitButton missing={picked.length ? null : "Tick at least one entry."} pending={applying} hintBefore>
+              {`Change ${entries(picked.length)}`}
+            </SubmitButton>
           </div>
         </SheetFooter>
       )}
