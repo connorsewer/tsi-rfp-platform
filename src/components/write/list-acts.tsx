@@ -40,6 +40,7 @@ export function ListActs({
   startFromLastTime,
   clean,
   approveClean,
+  review = false,
 }: {
   rfpId: string;
   actorId: string;
@@ -58,12 +59,12 @@ export function ListActs({
   /** Audit W-10: answers nothing asks a person about. */
   clean: number;
   approveClean: Run;
+  /** Change 7: Review › To approve. Its one act is approving the clean answers; drafting stays on Draft. */
+  review?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirmClean, setConfirmClean] = useState(false);
-  // Audit M24: Draft all spends money, so it asks with the estimate before it starts.
-  const [askingAll, setAskingAll] = useState(false);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -73,6 +74,36 @@ export function ListActs({
       router.refresh();
     });
   const canWrite = useCanWrite();
+  const cleanDialog = (
+    <AlertDialog open={confirmClean} onOpenChange={setConfirmClean}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Each one had its checks run on this version with every claim supported, clears every confidence line in the policy, has no open question or unsupported inference, cites no library text that changed, and fits its limit. Each is approved on its own record, as you. Flagged answers are never in this set.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
+            Approve {clean}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  if (review) {
+    if (!canWrite || clean === 0) return null;
+    return (
+      <>
+        <Button size="sm" className="self-start" disabled={pending} onClick={() => setConfirmClean(true)}>
+          Approve {count(clean, "clean answer")}
+        </Button>
+        {cleanDialog}
+      </>
+    );
+  }
 
   // Design C1: a viewer reads where drafting stands; the acts are a writer's.
   if (!canWrite)
@@ -93,11 +124,7 @@ export function ListActs({
     </Button>
   ) : (
     <>
-      {remaining > 0 && (
-        <Button size="sm" disabled={pending} onClick={() => setAskingAll(true)}>
-          Draft all {remaining}
-        </Button>
-      )}
+      {remaining > 0 && <DraftAll rfpId={rfpId} remaining={remaining} cost={cost} reads={reads} draftAll={draftAll} />}
       {clean > 0 && (
         <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>
           Approve {clean} clean
@@ -135,7 +162,47 @@ export function ListActs({
       <p className="text-pretty text-meta text-tertiary">
         {status}
       </p>
-      <AlertDialog open={askingAll} onOpenChange={setAskingAll}>
+      {cleanDialog}
+    </div>
+  );
+}
+
+/**
+ * Audit M24: Draft all spends money, so it asks with the estimate before it starts. Answers' list and the
+ * Document's top line (change 11) press the same act.
+ */
+export function DraftAll({
+  rfpId,
+  remaining,
+  cost,
+  reads,
+  draftAll,
+  variant = "default",
+}: {
+  rfpId: string;
+  remaining: number;
+  cost?: string | null;
+  reads?: React.ReactNode;
+  draftAll: Run;
+  variant?: "default" | "outline";
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [asking, setAsking] = useState(false);
+  const run = () =>
+    start(async () => {
+      const r = await draftAll(rfpId);
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      setAsking(false);
+      router.refresh();
+    });
+  return (
+    <>
+      <Button size="sm" variant={variant} disabled={pending} onClick={() => setAsking(true)}>
+        Draft all {remaining}
+      </Button>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Draft all {remaining}?</AlertDialogTitle>
@@ -146,28 +213,12 @@ export function ListActs({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => call(() => draftAll(rfpId), () => setAskingAll(false))}>
+            <Button pending={pending} onClick={run}>
               Draft {remaining}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={confirmClean} onOpenChange={setConfirmClean}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Each one had its checks run on this version with every claim supported, clears every confidence line in the policy, has no open question or unsupported inference, cites no library text that changed, and fits its limit. Each is approved on its own record, as you. Flagged answers are never in this set.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
-              Approve {clean}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+    </>
   );
 }

@@ -205,11 +205,17 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
               <ul className="flex flex-col gap-1.5 text-table">
                 {answer.flags
                   .filter((f) => f.verdict === "blocked" || f.verdict === "red")
-                  .map((f, i) => (
-                    <li key={i} className="text-pretty text-muted-foreground">
-                      <span className="text-foreground">&ldquo;{stripMarkers(f.claim_text)}&rdquo;</span> {expertDetail(f.detail)}
-                    </li>
-                  ))}
+                  .map((f, i) => {
+                    const claim = stripMarkers(f.claim_text);
+                    const detail = expertDetail(f.detail);
+                    // Change 15: a detail that opens on the words it flags already quotes them, so the claim isn't said twice.
+                    return (
+                      <li key={i} className="text-pretty text-muted-foreground">
+                        {!/^["“]/.test(detail) && <><span className="text-foreground">&ldquo;{claim}&rdquo;</span> </>}
+                        {detail}
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           )}

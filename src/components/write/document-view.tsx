@@ -7,6 +7,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
 import { AnswerStart } from "@/components/write/answer-start";
+import { DraftAll } from "@/components/write/list-acts";
 import { DocumentEdit } from "@/components/write/document-edit";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
@@ -60,6 +61,7 @@ export function DocumentView({
   desk,
   out = {},
   save,
+  draftAll,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -76,6 +78,8 @@ export function DocumentView({
   out?: Record<string, SectionOut>;
   /** Design audit B16: an answer is edited where it sits, saved as its next version (`saveEdit`). */
   save?: (formData: FormData) => Promise<ReviewActionResult>;
+  /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
+  draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -123,7 +127,14 @@ export function DocumentView({
         />
         <span className="text-meta text-tertiary tabular-nums">
           {print ? `${template} template` : `${drafted} of ${total} drafted`}
+          {!print && draftAll?.running && " · drafting the rest now"}
         </span>
+        {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
+          <span className="flex items-center gap-2">
+            <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} variant="outline" />
+            {draftAll.cost && <span className="text-meta text-tertiary">{draftAll.cost}</span>}
+          </span>
+        )}
         {desk && <div className="ml-auto">{desk}</div>}
       </div>
 
@@ -165,8 +176,8 @@ export function DocumentView({
           // Without an outline (or on a narrow page), the brief sits above the page instead.
           <WriterBriefCard brief={brief} yours={yours} className={cn("rounded-md border border-border bg-surface p-4", outline && "@4xl:hidden")} />
         )}
-        {/* As it prints is a letter page with an inch of margin; Writing leaves room for the notes. */}
-        <article ref={keepPlace} className={cn("mx-auto w-full min-w-0 rounded-md border border-border py-10", print ? "paper max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
+        {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
+        <article ref={keepPlace} className={cn("w-full min-w-0 rounded-md border border-border py-10", print ? "paper mx-auto max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && (

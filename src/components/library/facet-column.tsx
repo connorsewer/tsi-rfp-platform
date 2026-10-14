@@ -36,7 +36,8 @@ function FacetGroup({
   // Keep a selected value visible even when it falls outside the top 8.
   const shown = all ? options : options.filter((o, i) => i < TOP || selected.includes(o.value));
   const hidden = options.length - shown.length;
-  if (options.length === 0) return null;
+  // Rule 7: a facet with one value ("Shelf: Answers 78") filters nothing, so it is not drawn unless it is filtering.
+  if (options.filter((o) => o.count > 0).length < 2 && selected.length === 0) return null;
   return (
     <fieldset className="mb-3.5 min-w-0">
       <legend className="float-left mb-1 flex h-5 w-full items-center text-meta font-semibold text-muted-foreground" id={`${id}-legend`}>

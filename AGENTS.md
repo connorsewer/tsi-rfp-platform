@@ -141,7 +141,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - `workflow_events.actor_id`: humans are `first.last` (the signed-in person from `acting()` in `src/lib/shell/me.ts`; the demo constant when sign-in is off); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).
-- UI work reads `.impeccable.md` (the brand file at the repo root; not a skill) and `docs/DESIGN.md`, and uses the `tsi-design-system` skill (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
+- UI work reads `.impeccable.md` (the brand file at the repo root; not a skill) and `docs/DESIGN.md`, and uses the `tsi-design-system` skill (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review), and `quieter`, `distill`, `subtractive-design`, `design-for-repetition` and `polish` (cutting noise and finishing a change). See DECISIONS.md D-008.
 - Engineering work uses four repo skills in `.claude/skills/`, adapted from Matt Pocock's (MIT; Connor's go on 8 Oct):
   - `tdd`: red, then green, at agreed seams;
   - `codebase-design`: deep modules;

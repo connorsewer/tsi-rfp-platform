@@ -63,6 +63,12 @@ describe("VerdictRollup", () => {
     expect(html).toContain('aria-label="1 blocked claim, 1 contradicted claim, 6 supported"');
     expect(rollupName({})).toBe("No flags");
   });
+
+  it("draws blocked as the filled slab beside other counts too (D-198)", () => {
+    const html = renderToStaticMarkup(createElement(VerdictRollup, { blocked: 1, contradicts: 1 }));
+    expect(html).toContain("bg-gov-blocked ");
+    expect(html).not.toContain("bg-gov-blocked/10");
+  });
 });
 
 describe("plainDetail", () => {
