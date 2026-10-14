@@ -308,7 +308,7 @@ export function AskPanel({
   /** Sends a message now, or queues it behind the running turn; false when it can't go yet and stays in the field. */
   const dispatch = (message: string, context: TurnContext, mentions: Mention[]): boolean => {
     if (running) {
-      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal).
+      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal; D-199).
       if (queued) {
         composer.current?.focus();
         return false;
@@ -325,7 +325,7 @@ export function AskPanel({
 
   const submit = () => {
     const message = draft.trim();
-    // IX-05: Send on an empty field is live and puts the person in the field; it needs no sentence.
+    // IX-05, D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
     if (!message) return composer.current?.focus();
     // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
     if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;

@@ -126,7 +126,7 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
   if (!title) return failed("A table's title is plain words.", "Take out the links and markup.");
   const opens = appHref(input.from);
   if (!opens) return failed("A table shows a page in this app.", PAGE_FIX);
-  // A table shows only rows the model read, in this turn, for this person. It never reads on its own.
+  // D-199. A table shows only rows the model read, in this turn, for this person. It never reads on its own.
   if (!opts.read.has(pageKey(input.from))) return failed("A table shows a page you read in this turn, and you haven't read that one.", `Read ${input.from} with page_read first, say the answer in a sentence, then show it.`);
 
   const read = await readView(db, principal, input.from, opts.views, opts.memo);

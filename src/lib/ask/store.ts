@@ -17,7 +17,7 @@ import { swapColumn, type Swap } from "@/lib/people/words";
 import { hiddenRfp } from "@/lib/shell/missing";
 
 /**
- * WO-ask step 0b (H4, H7). Where Ask keeps what was said. A conversation belongs to one person and
+ * WO-ask step 0b (H4, H7), D-199. Where Ask keeps what was said. A conversation belongs to one person and
  * only they read it. Each turn is saved at every step boundary, whole or not at all, in order and
  * once, so a restart in the middle of a step leaves the steps that finished and none of the one
  * that didn't. A running turn whose heartbeat goes quiet (an update replaced the process) is
