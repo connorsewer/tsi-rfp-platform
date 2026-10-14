@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
+import { bandLine } from "@/lib/ingest/passages/scan-bands";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -38,9 +40,9 @@ export function FileLists({
   /** Who a confirm records as, until the signed-in name is known. */
   actorName: string;
   canReread: boolean;
-  /** The list shows only the rows the two reads differ on. */
-  checking: boolean;
-  onCheck: () => void;
+  /** The list shows only the rows the two reads differ on ("differ"), or the scanned rows whose words wait on a check ("words"). */
+  checking: "differ" | "words" | null;
+  onCheck: (mode: "differ" | "words") => void;
   /** Draft waits on confirmed lists on this RFP (D-196). */
   gated: boolean;
 }) {
@@ -52,7 +54,7 @@ export function FileLists({
         const unread = r.passages - r.accounted;
         const coverage = r.complete ? "read whole" : r.message ? r.message : unread ? `${unread.toLocaleString()} of ${count(r.passages, "passage")} not read yet` : "not read whole";
         // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
-        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : null;
+        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
         const quiet = [
           r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDeadlineTime(r.earlier.at, null, null, zone)}.` : "",
           confirm ? (first ?? "Check the rows against the RFP's pages, then confirm.") : "Not confirmed yet. Only writers confirm the list.",
@@ -67,17 +69,28 @@ export function FileLists({
               <span className="text-muted-foreground tabular-nums">{count(r.rows, "row")}</span>
               <span className={r.complete ? "text-muted-foreground" : "text-attention"}>· {coverage}</span>
               {r.read_once > 0 && <span className="text-attention">· {count(r.read_once, "row")} read once, not checked by the second read</span>}
-              {(r.to_confirm > 0 || checking) && (
+              {(r.to_confirm > 0 || checking === "differ") && (
                 <button
                   type="button"
-                  aria-pressed={checking}
-                  onClick={onCheck}
+                  aria-pressed={checking === "differ"}
+                  onClick={() => onCheck("differ")}
                   className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
                 >
-                  {checking ? "Show every row" : `${r.to_confirm} to confirm kind`}
+                  {checking === "differ" ? "Show every row" : `${r.to_confirm} to confirm kind`}
+                </button>
+              )}
+              {r.scan && (r.scan.words_open > 0 || checking === "words") && (
+                <button
+                  type="button"
+                  aria-pressed={checking === "words"}
+                  onClick={() => onCheck("words")}
+                  className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
+                >
+                  {checking === "words" ? "Show every row" : `${r.scan.words_open} to confirm words`}
                 </button>
               )}
             </div>
+            {r.scan && <ScanLine rfpId={rfpId} scan={r.scan} canReread={canReread} />}
             {r.confirmed ? (
               // A person's mark reads neutral, never green.
               <p className="flex items-center gap-1 text-meta">
@@ -95,6 +108,62 @@ export function FileLists({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Parsing step 4 (design C6): how a file's scanned pages were read, one muted line under the file's own. A page that gave no words folds
+ * under it with something to press (a clearer copy goes in on Files). While the pages are read the job tray's spinner is the only one.
+ */
+function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable<FileReadView["scan"]>; canReread: boolean }) {
+  const scanned = scan.pictures + scan.layers + scan.pending + scan.not_read.length;
+  if (scan.reading) return <p className="text-meta text-muted-foreground">Reading {count(scan.pending || scanned, "scanned page")}</p>;
+  const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
+  const how = [
+    scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",
+    scan.layers ? `${count(scan.layers, "page")} kept the scan\u2019s own text` : "",
+  ].filter(Boolean);
+  const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
+  return (
+    <div className="flex flex-col gap-0.5 text-meta text-muted-foreground">
+      <p>
+        {of}
+        {how.length ? `, ${how.join("; ")}` : ""}
+      </p>
+      {scan.pending > 0 && (
+        <p>
+          {count(scan.pending, "scanned page")} not read yet.{" "}
+          {canReread ? (
+            <Link href={`/rfps/${encodeURIComponent(rfpId)}/package`} className="rounded-xs underline underline-offset-4 outline-none focus-visible:focus-ring">
+              Read this file again on Files
+            </Link>
+          ) : (
+            "A writer can read it again on Files."
+          )}
+        </p>
+      )}
+      {scan.doubtful_pages.length > 0 && (
+        <details className="group">
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">Which pages are doubtful</summary>
+          <p className="mt-1 ml-4 max-w-measure">{pages(scan.doubtful_pages).replace(/^p/, "P")}: check their rows against the page.</p>
+        </details>
+      )}
+      {scan.not_read.length > 0 && (
+        <details className="group">
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} couldn&rsquo;t be read</summary>
+          <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
+            {scan.not_read.map((n) => (
+              <li key={n.page}>
+                page {n.page} couldn&rsquo;t be read ({n.why});{" "}
+                <Link href={`/rfps/${encodeURIComponent(rfpId)}/package`} className="rounded-xs underline underline-offset-4 outline-none focus-visible:focus-ring">
+                  add a clearer copy
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
   );
 }
 

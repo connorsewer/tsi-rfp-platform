@@ -51,6 +51,10 @@ One thing the RFP asks TSI to answer. It has one answer.
 One piece of an RFP file, cut by the app, never by a model: a heading, a list item, a paragraph, a table row, or page furniture (page numbers, running heads). It keeps the file's words, the buyer's number as printed ("1.1.1", "A", "Q12"), and where it sits. Every character of a file is in exactly one passage.
 _Avoid_: chunk (the page text extraction reads today); "passage" of a library entry (the slices retrieval matches, D-084) is a different thing
 
+**Scanned page**:
+A page of an RFP file that is a picture of a page, with no text or none worth trusting. The app reads its words off the picture, in the background, and says so: "read from a scan", with how clearly ("read clearly (94%)", "some doubt (78%)", "doubtful (61%)", the number always after the words). Words the reader doubted and every number on a scanned page are highlighted, and a person checks the words against the page ("Words match the page") before the question is drafted from. A page that gave no words is named with its number and a clearer copy is asked for; nothing is made up for it.
+_Avoid_: OCR (the engine's name, never the product's word); "sure" (the reader's number is a guess about itself)
+
 **Coverage**:
 Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done. The requirements read has its own count: every passage of a file is a row's, page furniture, or "not read yet", and the read isn't done while any is left (D-195).
 

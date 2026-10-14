@@ -9,7 +9,7 @@ import { encodeFlag } from "@/lib/tsi/governance-map";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
 import { citedBodies, passagesFor } from "./answers";
 import { draftDeclines } from "@/lib/draft/draft";
-import { heldByList } from "@/lib/extract/list-gate";
+import { holdsByRow } from "@/lib/extract/list-gate";
 import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
 import { sectionStates } from "./sections";
@@ -48,6 +48,9 @@ export interface DocumentAnswer {
   declined: string | null;
   /** D-196: the file whose requirements list waits on a person's confirm before this question is drafted. */
   held: string | null;
+  /** Parsing step 4: it is held for a check of its scanned words, not (only) for the list's confirm. */
+  held_words: boolean;
+  held_list: boolean;
   /** The same notes Answers shows under the answer: changed sources, addenda, the buyer, restricted entries, repeats. */
   about: AboutNote[];
   /** Who an expert question about it goes to today, and its subject area: the selection bar's "Ask Ryan". */
@@ -133,7 +136,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const fix = labelFixer(db, rfpId);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);
-  const holding = heldByList(db, rfpId);
+  const holding = holdsByRow(db, rfpId);
   const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
@@ -189,7 +192,9 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       mine,
       status: d?.status ?? null,
       declined: !hasText && declines.has(q.requirement_id) ? declineWords(declines.get(q.requirement_id)!) : null,
-      held: hasText ? null : (holding.get(q.requirement_id) ?? null),
+      held: hasText ? null : (holding.get(q.requirement_id)?.file ?? null),
+      held_words: hasText ? false : (holding.get(q.requirement_id)?.words ?? false),
+      held_list: hasText ? false : (holding.get(q.requirement_id)?.list ?? false),
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
       expert: cover ? { domain: cover.domain, name: cover.ask?.name ?? null } : null,
       item: hasText

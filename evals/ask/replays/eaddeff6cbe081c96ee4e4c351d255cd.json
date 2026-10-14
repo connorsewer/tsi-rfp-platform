@@ -1,0 +1,93 @@
+{
+ "key": "eaddeff6cbe081c96ee4e4c351d255cd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00e2e1d0a9f59f8d006acf319201a087d295c3baedb20fe926:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00e2e1d0a9f59f8d006acf319201a087d295c3baedb20fe926",
+     "reasoningEncryptedContent": "gAAAAABqzzGS6TSY8AtY_XgSZuOJJtoTdrnlTsTs7m-yWUY1WVeajtG2ba4E79MCoGFQSqOPeeNawNpKlmc1UBMWxCQyGc2AaX56vFL2nSvEku12fVlhECLDrdtm0IYNK5x2N7tnhnRErm8oETVL_3SDFhPpavHOY42J0Y83BatPZIz0qtl2Gpg81UamuStRso3FO4czS5vphvw26NgHcdEQM3G5YVWhaUdaDUJWYVtvoBlDZSW3gVt11rIZwUy7nr1vAY6ljNgmqWI8Nz3fmSz4SgN5lMPpJxSIuqv1JK3Eh6kYpKI5x0_ZsrnPyi5vwenT_-W600ZPdCi6hltq8CjnF5G_0r3Ief_5kJmG9vPBOXRq9aOU0PtGo-BDfxWyEN3ZQ2mKoVrE4w09Xm2kBjfWJyqBTrXg5DjK62dKmgbr4b-yMxmaLz9oQFJxEr-nQ5lmtkzJzj_AMJimfcdU5kg3-XIv8gmRGolhUhLnMlsEkLvoyi3MzsHfY8cx5EV2GdQSouZxUN6rNCte3-ea1xH7mycwVRBgGIScFHs9fvJuxRQQbm8bLTA8Apw9d3emR9RRdNMJfBSAxuXJineRZbqiKGan3QmnupPw6ukX2p4PmaTYYfHgbxzgshgqgWIsLlKWmOqqWpdSE9MtihnqJZ8F09uxT3uDvtfDQreSMMwwU2Ru5PBkakDuWDfUAUE5GSqGiWhbDrZpWCDGJ8DjfPv0aqSF8D4jG_KrFqWn2R3NvyKyBEfUIglz7HkifG73eMPTByFr24Kt-QC84tFS7QQnR-yMhlme6HYdS2yoRfNquOrsMjU7OpSUP_tZV6yjeeZeeOj6KnYdPP72iNn1NIAER8-vU0cNPV4wdctysoV7PJbwYWEQcbuH6PV0N-AbB9BRr5UDtK1NSck8fQcrYTbiYlWD68OyoCFFRZq4RQ7l90S_bHg5ijsp7-oJ4PiX2NV3R_W5lVPIy0U7mPgTxFmIBv-JRlgt7YPaNhpPRIJUJjql9FrHVVbSiZUqovXu8z_z_6TLq_hkQEO96j3Am4F9rJ6xnosYiMjdAIa7w_cuZwhG69JgVEqblhSa6AdBpryZ2ALU77ZJHAgY_JK3K8Ly_BZPIsWyugJYm1FkqtniOsx5CQSXOdV01TPdVoVk3Bo4G90RjE-nAEiBSrM1iZCxfTx34Bo0thqcQ_0rBPjPV7mIPFDmzzo7RbDDirLKjquOoFl4RnZe"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00e2e1d0a9f59f8d006acf319201a087d295c3baedb20fe926:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00e2e1d0a9f59f8d006acf319201a087d295c3baedb20fe926",
+     "reasoningEncryptedContent": "gAAAAABqzzGS0rWniPr6EfX3TOr4QllPuDPviOAb3vfhbAKxZ4zpzlhyszdEHTuOaowW_9f6PCYawM8d0uzoNCKpUzhYClc5Uk4PH0rgeZiNgjQo0JbxbnZ_Vi0LA9KNlSpG7RGDpRnyYUcN92F6hKnjFLggbGGsa_UfvwO4Nnlcfs702Np82cYemJnxyOb3WZS70joXl3jXzYsbhRBDqnUq6_P_JTF4GtIODwAnpx6G2YoSttdF9dhem2dRSRXMZRd-cEZV_5lvFSNawRzn-tfsRT-z3faj7SefxWyGn52kMciuIJ0vmzI0pmOPw8nmH-FdEqnuM6WRQe2ofwzD32e7-dXRa-nA1pAwdK6s55d46vqttUMa2WnU98W8iZVPb1QQQ-piFUk3Vn7W7qEps8yo9NkZ0cKusJvcQCQIJyILiTXmCKpMDNOP0Q2tCOyVvmf4vRkuv3Q54VslGzKI6FMq7AOcQsptaJ_aQqkBf8Kabrlallx0GP-i8Q7OlJgRkmysmpGBJz8LxGdWNTgLl1Xma1Bytb8PEH_EHl5kV8yU-I_SiMwy2iEC8oXohHdJUwkDYYJVw-FTluEaETgM-d6xjWEMY7VE88BiNO8nvLr53rEq0eg-ZII5kuZXzoPljAiLqUnAeVpHWX0GWUwMEzfB3JGHnXIWmNU4-3Z2bzWBJsSr1VxTO712KasMb79UIjVppsLRO9KBVvF8jTUdwvF-654xvoBPFgLIC4UdGIUbI7g1-OBE5LiYXetyNmOtE8rnZ1svE0gDc5NPwREcNZV2lVQrPcQHGQFxv8AEhRHjE77hVazk1JNH8q20sSmhno-VEyaNe3Om88zTkgz1bybvmIr7j7VaB7TzzDvx3QuLZaUk34W5gS8hWNjN0gLTB9mE7p4WehpkaBt8-XohUvZcY-vrC3BraK_cMaHPENfk986XBxc0wcUtQCdan_4Hw1pJrs5otx8fLACozRXbuocSLxnykX8PmcO7vIwPynt5Bplr_AgEAnTuqdxe2N6RSdF1-XT_GgVxZn5kQvNj-PQym69GFLQcqU-K0j_dFPf1pNi1zVu00XXloAmo8tuakrM_bxzra2RooLg5aBzavu5kCVc3NsFZLFrBDvM-SWFRvQAC_zYqoVQ8WxtbBSdVai-ePxAI3DOmWDM8vwslU6cpiH8v_EwqWBxmtwmf7VYw0Q0A2fo_VAOYfOu4ZNjaa-wz5elndzy8a9QvdqDdYGo16ls6C_fuS3wUNUrsGu0EbHm786K7srqpCYTh-d135HrkzgThTwkzBOZyCt5I4wkUzB_AKJVE-J9uw9Nf7-EQdxCbMKAGCma4NJRKGmujqauCxSZCUWFxYBOprwVBgWj50DlahSObEJ4JZp0jAxjO_AgbZDZOec9qfVpNDKrN4Shuw39uY-3oV_RlVbHPhAlpBq6v6BSeCYSaGM7XksoL02B-8_YMYYNECtrF6EuxJNva2lBPlYPFUo1k12tc5wwH4MxqcAtt9pfzUsFJZ60Z4YNBoiC71TjhI4TB3IXK-GFXUt_qqM3sIAobgGueuDrJD_dH6FVwMoaY6mIXQTDmbtYKbAvcPx0Ph3NLuv0SF5PudMXks7YakjHoaBRmPSQfRzXWTSX1O-LSIXmPeM4QZHthfuPnt8KG_rGuHnkGKI5ZchrkDCyNx6eAZaJzAM3KILIk6Wbfnbb9NUjBRmfz_6eSJoOwIysepXyZh21i5nINlx7m_8CZYEL3SFSb_B-329g_Gra7oN9ArOy0EVGfTAblLPCBAWqNbRjy3qCMTIngze01at1MvIhjGv9EamH25onIhBdReW-iWb0GMPRr3OsEOyMKV2po6-fHgRwYEbHbSmGxqOOf1GLosJJDJWobQH165VWepA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dKIlBfMIKRvgnTn4GkFFA7vX",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dKIlBfMIKRvgnTn4GkFFA7vX",
+   "delta": "{\"question\":\"Which RFP would you like a brief on? You're on the RFPs list.\",\"choices\":[\"Saskatchewan Government Insurance 26-26\",\"Cedar Plains Health System CPH-2026-41\",\"Riverbend County RC-26-019\",\"Practice: City of Fairview\"],\"skip\":\"I'll wait for the RFP name or number.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dKIlBfMIKRvgnTn4GkFFA7vX"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dKIlBfMIKRvgnTn4GkFFA7vX",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which RFP would you like a brief on? You're on the RFPs list.\",\"choices\":[\"Saskatchewan Government Insurance 26-26\",\"Cedar Plains Health System CPH-2026-41\",\"Riverbend County RC-26-019\",\"Practice: City of Fairview\"],\"skip\":\"I'll wait for the RFP name or number.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00e2e1d0a9f59f8d006acf3192b1b487d28e7dd2b558702f48"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4951,
+     "noCache": 3,
+     "cacheRead": 3431,
+     "cacheWrite": 1517
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 93,
+     "reasoning": 41
+    },
+    "raw": {
+     "input_tokens": 4951,
+     "input_tokens_details": {
+      "cache_write_tokens": 1517,
+      "cached_tokens": 3431
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "total_tokens": 5085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e2e1d0a9f59f8d006acf3191764887d292bea34c9f178514",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

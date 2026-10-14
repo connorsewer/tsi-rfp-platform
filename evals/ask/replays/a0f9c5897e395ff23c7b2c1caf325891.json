@@ -1,0 +1,79 @@
+{
+ "key": "a0f9c5897e395ff23c7b2c1caf325891",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eca02f277c1e0bc006acf3331708087d29c2aeb669f1e049d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca02f277c1e0bc006acf3331708087d29c2aeb669f1e049d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eca02f277c1e0bc006acf3331708087d29c2aeb669f1e049d",
+   "delta": "Walt Brennan is now the owner of the Partner / attorney network fact, with Xena Patel as backup. [[partner-attorney-network]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eca02f277c1e0bc006acf3331708087d29c2aeb669f1e049d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca02f277c1e0bc006acf3331708087d29c2aeb669f1e049d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32751,
+     "noCache": 3,
+     "cacheRead": 32578,
+     "cacheWrite": 170
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32751,
+     "input_tokens_details": {
+      "cache_write_tokens": 170,
+      "cached_tokens": 32578
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32791
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eca02f277c1e0bc006acf332f6d7487d29f8c4e08e5f04207",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

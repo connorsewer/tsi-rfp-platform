@@ -135,7 +135,7 @@ export default async function WriteAnswersPage({
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
         ? held.count > 0
-          ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on the requirements list${tail}`
+          ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
@@ -322,11 +322,20 @@ export default async function WriteAnswersPage({
             // Keyed: the list renders this beside its own controls, and an unkeyed element from the server warns there.
             <div key="header" className="flex flex-col gap-1.5">
             {/* D-196: questions read from a file wait on a person's confirm of its list before they are drafted. */}
-            {held.count > 0 && !approveView && (
+            {held.count - held.words > 0 && !approveView && (
               <p className="max-w-measure text-table text-pretty">
-                <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count === 1 ? "1 question" : `${held.count} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP.{" "}
+                <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count - held.words === 1 ? "1 question" : `${held.count - held.words} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP{held.both > 0 ? `, and checks the scanned words of ${held.both === 1 ? "1 of them" : `${held.both} of them`}` : ""}.{" "}
                 <TextLink inline href={`/rfps/${rfp_id}/requirements`}>
                   {canWrite ? "Confirm the list on Requirements" : "See the list on Requirements"}
+                </TextLink>
+              </p>
+            )}
+            {/* Parsing step 4: a question read from a scanned page waits on a person checking its words against the page. */}
+            {held.words > 0 && !approveView && (
+              <p className="max-w-measure text-table text-pretty">
+                <b className="font-semibold">Drafting waits on scanned pages.</b> {held.words === 1 ? "1 question waits" : `${held.words} questions wait`} until someone checks {held.words === 1 ? "its words" : "their words"} against the page.{" "}
+                <TextLink inline href={`/rfps/${rfp_id}/requirements?check=words`}>
+                  {canWrite ? "Check the words on Requirements" : "See them on Requirements"}
                 </TextLink>
               </p>
             )}
@@ -446,6 +455,8 @@ export default async function WriteAnswersPage({
                     askTo={askTo}
                     declined={declinedLine}
                     held={held.selected}
+                    heldWords={held.selected_words}
+                    heldList={held.selected_list}
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}

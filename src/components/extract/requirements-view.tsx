@@ -35,6 +35,7 @@ import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { FileLists } from "./file-lists";
+import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
@@ -70,8 +71,8 @@ const PARAMS = {
   mandatory: parseAsString,
   q: parseAsString.withDefault(""),
   library: parseAsStringLiteral(COVERAGE_LEVELS),
-  /** Parsing step 2: only the rows the two reads differ on. */
-  check: parseAsStringLiteral(["differ"] as const),
+  /** Parsing step 2: only the rows the two reads differ on; step 4: only the scanned rows whose words wait on a check. */
+  check: parseAsStringLiteral(["differ", "words"] as const),
   req: parseAsString,
 };
 
@@ -126,6 +127,7 @@ export function RequirementsView({
   readCoverage,
   edit,
   confirm,
+  confirmWords,
   gated = false,
 }: {
   rfpId: string;
@@ -139,6 +141,8 @@ export function RequirementsView({
   edit?: EditActs;
   /** D-196: a person's confirm of one file's list. Left out for a viewer. */
   confirm?: Act;
+  /** Parsing step 4: a person's check of scanned rows' words against the page. Left out for a viewer. */
+  confirmWords?: Act;
   /** D-196: Draft waits on confirmed lists on this RFP. */
   gated?: boolean;
 }) {
@@ -156,7 +160,7 @@ export function RequirementsView({
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
-        (!p.check || r.reads_differ) &&
+        (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.q]);
@@ -264,7 +268,7 @@ export function RequirementsView({
           )}
         </div>
         {/* Parsing step 3: one line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
-        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={!!p.check} onCheck={() => void setP({ check: p.check ? null : "differ", filter: null })} gated={gated} />
+        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={p.check} onCheck={(mode) => void setP({ check: p.check === mode ? null : mode, filter: null })} gated={gated} />
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
@@ -424,6 +428,7 @@ export function RequirementsView({
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
                       <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
                       {/* Below @2xl the marker drops under the clamped text rather than squeezing it (design review, #576). */}
+                      {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
                     </span>
@@ -452,7 +457,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} />
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} />
       )}
       </div>
       {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} />}
@@ -472,6 +477,7 @@ function Detail({
   onClose,
   reads,
   rows,
+  confirmWords,
 }: {
   row: RequirementView;
   /** The row under this one in the list, for Join. */
@@ -485,6 +491,7 @@ function Detail({
   /** Parsing step 3: the files read for requirements and every row, for the crop of the row's page. */
   reads: RequirementsData["reads"];
   rows: RequirementView[];
+  confirmWords?: Act;
 }) {
   const zone = useZone();
   const g = row.gate;
@@ -504,7 +511,8 @@ function Detail({
     >
       <div className="grid gap-5 px-4 py-4 @xl:px-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>
+          {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty" /> : <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>}
+          {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
@@ -516,6 +524,7 @@ function Detail({
             </div>
           )}
           <PassageCrop rfpId={rfpId} row={row} files={reads} rows={rows} />
+          {row.scan && <WordsCheck rfpId={rfpId} row={row} confirm={confirmWords} />}
           {edit && (
             <div className="-ml-2 flex items-center gap-1">
               <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind, heading_level: String(row.heading_level ?? 1) }} />

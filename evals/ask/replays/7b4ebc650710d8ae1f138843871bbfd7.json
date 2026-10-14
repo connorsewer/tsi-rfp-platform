@@ -1,0 +1,99 @@
+{
+ "key": "7b4ebc650710d8ae1f138843871bbfd7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_090364659fe11498006acf262171f487d294fd43c1fbebe6ff:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_090364659fe11498006acf262171f487d294fd43c1fbebe6ff",
+     "reasoningEncryptedContent": "gAAAAABqzyYhPGJ0nAEt5gtIRqxWHmATD8YdRip4Mx3Hu5cTuvy-OJkTWpRLas4Zfy4tdvaGFU_zCR0ISIcjKsr3z69BlVtQbp0S5Gr3jCZ0MibHYZNN--eOiZrgwOP5dyPpJ5XphlSY4btJqbpyUmG5R_gfIoprkLppQzkZYGxHwqMgg3-Rujzj6rriNc9Sk6BAR1J2ZUfPQ8-fI0JfQ6Rkzy495dncGmVAC7WYE5dOP4SCxpKzAoJsJoELk6C6iiEgKnXINVdoOpYNfYAas6m6p0OXO9uCJKiwf9NPn88Y7rXNeRqK02XhVbCZFr-xECKUdVBl2hncsRjt45Gx07xCKfBbQrIZwnb3ry0CK6NKMt_EzEUNFY4F9_WkPdd-L0h18TTl4eqDpFJ2C-16ekZKLYCC7mzDCdOCfFybEig371SEB92-IvD1HpjjyCqfgaqSx9PzOpqkm6mlJ6tYTKHSP8lDZHY4_ztBzhneOUATgNMy42FatFAl85kGy8l49V9jRasTjR3hEaEvVlmkfyZD3zVUmAM5mdv-Wfznlw7QHjMBVbetGozrLB6e1xsz2GMkIka61IBaGpyIpAiH7V5SEgATLz-BecK05QHkEHtxyXYrI4J8Dvw4_j22I5DJPiH3ydwX8nsOziH3eReZypQTdiZwnAzkgoBpAeysnkzOmu2p6Ji_8KzkIk7hNEiTFLCsZ6EWvS0edgtCyneec9f_tqJOGbD_YM0e-invUzNidyXAuiMs-PanEXKBaY2Jy5rZdDNxdRX__yCt_flVqmG_l2Vxi-vslcKu95EVRcoEMCYPG3WfRv04QQO5cexFSlFQN-kcls91RQkTEGzpVxjA4EqW79IQuz4qdhABs3JBfKBhtvhhUB1LGYP03oLu_J9pv3iOLqMw7Pdw84VTWM6lVJ34o5WcGgGuK-QUtAzvuEB9ftf1BFdN3GXUUKtjsgp3BnFmnfWL-HjM9GPA1hptu64TMPWq1TDMl2vUtIhTUMzbm5vKn9wYCHE0gfTuF1u6D-BRgpaPL3vVmdRVAgkh-QlhdFH6oF--42KcPdove80qjeOQsJu9CPU3Z3U9vcFaUytHPdgAIcBSvvsSaSEf7sUK-4plvhfZopIJOBx1fYr-fOHQQsdTy4EbUJTZQymh3pc3_T_2wWGhSEmfN81ljMsP3cgLzS9GznsxhG_UEWlLxDvoMi8aQFpZU3DE3fUy78PB5qyg"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_090364659fe11498006acf262171f487d294fd43c1fbebe6ff:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_090364659fe11498006acf262171f487d294fd43c1fbebe6ff",
+     "reasoningEncryptedContent": "gAAAAABqzyYi1jDT4r3j8bx4PcMWU4_eG7ermNfIHZw2mHI6f-4mwWuUg1AbTfUwh9Kows_w47NNb47S46Z5KRVV0R-UpszXe2nEnXVhIGJnyvWATVPZs5HK78QPIaBQ8X668PHLk9rzmKJBQ7zY1mSzgmRTpRS5SG6XassavzNqFMMwTNbCZqoxooHRhprdrvO0B5QAHJMy_kFvM_rKisgjuR8IOm8WH_6WYJpVywmk4ZRqV_ug0DtNZ0cRMH9wDls26WmHQEKeptcgCEQQgFFLs3MVkUnV68SxwVy-tn8rij4zIOzQvEgp-2r4-k4Zo7Bre4IZTvGzPaNTgGVjYaaOEsVhACAYmNM-brCWtYZ09RDv-iL8r0NfST2zht6yjarWlToCgbFmdYYZf5wY2vgJoueK-6150oBaONrptJzFQCkPnSIDhLG0-lSffccv6rMJwF2cYUmsKVcUZbFAYs6EQZURLYDIrGtMVj_cla9acNcu54DOgVmeQLlTxFVtS8iQhz1NQVgQFGwJMynUWJLOg_OrTcb-Wop2MI3whVOglW0kaiBf1gq5CFxW330MoO_CDdCslhTsQyCRlKXg9k7eR--NJWSS0aexhM5OlmnrhgHJMBrKNLhp2HUE9JlGRP7dWMn4g56DNgVmZ5GeKPEwIkfWoH4I8b9vl7weBD3gRCV8aI0r_4NyX262X5XspwcGkw9Cx65XmAd5KmyVj5RT58HsdHkEzhsGQx-gKha3Qf_aGYtBn4-G-fgGfJcs4fk-87aXR6fEp2_IkgSiN1lCXL5-rWKQSqZjUDp6TcODeHARBAwA7NCnT7h2gL0LzyHN76SG3SfuIYgObQMticQ9iScoPSj3L5-s9g3ClS1cYvW3UX0TfpelTw-ZAi6-Cx3LCC1ue3KK79BeiOY9_CMqkDdtxLARlO0QqLa4PAIb1wkaWbD7Du6xDXubjIxmLOsxDrrNEQJN3VcR5zbU1KENbsHSioeNTaVC-fg4k4oDr1i7R0GnnUmf8ZpGACHpH9hi4cErW7V3ln0JELXgmX7GFnwF_a8-K3MtW56_lLpQ_U8guKqTDKvvBnpia8Ic1SPBwZDJmd7qbVsbdK8Mv6i2InLfv7nCFw40PnDQDCIg3pboZ2vxrlS9WdTSL5Pr4w-Zf4mDP0ScYoMsgJr_WGAftPvDgkcu6rFA5JWVSDwU_Q2tyLdfFv2tYoVkmrcqBej0cnIho6KUyorEWUEOJ5w980V-XuHdSrgk0_tlLqclh4B5af4_ku4qJKC-RK0B25JgsQuUlVEQQkKDVWduqLeYHNuMa_QhxUzCh1WVEd9X2KVKmVbsfOVxKEVAJH_W6gJDCF0sWGMLp1SkjpiLfY9B50suZVJHN0UyFB7gntzQOFdx1QSvOhVbvIdK9IUNSJ0mI6eAOQegzW1Dc3d0gY_Rtt7qx7F-P3yYKAHP9XCvxcwvPfLgWos4SstV8cy25rGLrAl2xeEJXJ7LyWRgW6nMQfRmzgoMfGHZWqTz-yIs2yB3OGqRxvIkqerOB3ZOWj9Ew-c5s7kkDQGDhK7NOOuyAcqDAfNrJQVpBvMuf_XRlp6YGsLESmSPQHJeG7j6_wFvfeAfULe1hbdrAD50WL0DO6c0IN36ltBjaVvc0BUceFe5mi06mYIQ1kv9-SDp5MJgg3kzJ5N52enZiHQbis-j1EK_zoT5WlBCBo6GHldOIZ-bLrhY3-htG0PLz9-x_0z_NpxJORdtPQuA8yl1IlT-ZqQmJJb9iP4TTthxoTd5zLppR4GLQtdU0OGQi4qIFNcTtdrSjuP9FchHGpwzd-dX8rLtav10frt5lNKjWrQPVLDCdkAs3fFKfWdbXmTVOCJMkyeVizbbpxFkTLOk1SUAzFPaenUNCWhiyea9_RcUh_1aRPzdtDew83isViFesAkhtO6HIDRl7BQ1OG0m5OKl97m8l6jgtgrveN0uyyexbl4dwoRlGH9s9zypwDCJxTsZLjxzXSPIEV5oDSWuhI-LL_d1IMQapB5pv9nWWj9k6KtJUp5D1qBI9VX1KLuQ3ub6LYdX9UQVjVCK55KSxcoCHici_9Kk5BUt5Heuox4BgMkRFzT_guDgF4gfLZgEobrr8ya4V6p6t9BGtOYbyVB-OKtwhitUPU7BLOJ1JqyEVqqudJvZo97-8RJJwJHwuGAYlkaB0JcCGMTzUvbOu-_DyfG1VSYNKBV-N3o-JF93j3tI6RIhugYJkaqNqrn1JfQPZ9fVsZc9LXxWPfiFiHRDvnArpltBThEgs65Zj7oJ_R18m3Fib_YDcXPbfjT7TyLL4u6TJbiaLWu_Y0OKvmAs0RgN9xE0zYUfKrDlsfGdOZBwPVddCQCAznT336kNXs1dIaoZqOnORD-S4HpLWnfdVHz7v1ppeUzhhquwkFert7W8RKnapKGFtL6RSKFv_Yzl84nXqrlfC-HZi0hwHBSN-SXNBYp03vbc4pMdHmTsIZ0dbxHebmJQAHSPfmuUp_RmK2xOBhR9"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4gESa8KtNTCib5KDeFLdw0j2",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4gESa8KtNTCib5KDeFLdw0j2",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite the hosted-systems availability answer in light of Xena Patel's reply. Remove the guaranteed 99.99% monthly uptime claim. State carefully that there were no unplanned outages in the last twelve months as historical performance, not a future guarantee, and that TSI does not commit to a monthly uptime figure in contracts. Retain only supported hosting/failover and planned-maintenance details. Do not say the platform is ISO 27001 certified: the verified certifications fact says ISO 27001 is not held. Do not invent a measurement method; flag the buyer's question about how availability is measured for confirmation if our sources do not establish it.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4gESa8KtNTCib5KDeFLdw0j2"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4gESa8KtNTCib5KDeFLdw0j2",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Rewrite the hosted-systems availability answer in light of Xena Patel's reply. Remove the guaranteed 99.99% monthly uptime claim. State carefully that there were no unplanned outages in the last twelve months as historical performance, not a future guarantee, and that TSI does not commit to a monthly uptime figure in contracts. Retain only supported hosting/failover and planned-maintenance details. Do not say the platform is ISO 27001 certified: the verified certifications fact says ISO 27001 is not held. Do not invent a measurement method; flag the buyer's question about how availability is measured for confirmation if our sources do not establish it.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_090364659fe11498006acf262258cc87d2b9f57b45fd8ab535"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32870,
+     "noCache": 3,
+     "cacheRead": 29564,
+     "cacheWrite": 3303
+    },
+    "outputTokens": {
+     "total": 291,
+     "text": 209,
+     "reasoning": 82
+    },
+    "raw": {
+     "input_tokens": 32870,
+     "input_tokens_details": {
+      "cache_write_tokens": 3303,
+      "cached_tokens": 29564
+     },
+     "output_tokens": 291,
+     "output_tokens_details": {
+      "reasoning_tokens": 82
+     },
+     "total_tokens": 33161
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_090364659fe11498006acf261fbe8c87d29a7693904eb7b626",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

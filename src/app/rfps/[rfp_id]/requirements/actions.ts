@@ -78,3 +78,6 @@ export const proposeFactAction = serverAction("fact_propose", (rfp_id: string, f
 
 /** Parsing step 3 (D-196): a person's word that one file's requirements list matches the RFP. */
 export const confirmListAction = serverAction("rfp_requirements_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, package_item_id: field(formData, "package_item_id") }));
+
+/** Parsing step 4: a person's word that rows read from a scanned page match the page. The ids come comma-separated in `requirement_ids`. */
+export const confirmWordsAction = serverAction("requirement_words_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));

@@ -135,6 +135,12 @@ A script that opens the live database as root says so in one warning line. Files
 
 `Strict-Transport-Security` carries `includeSubDomains` (`next.config.ts`). `preload` waits for a domain TSI owns: the preload list takes only a registrable domain whose every subdomain serves HTTPS, so it can't cover `*.up.railway.app`. When the custom domain is set up, add `preload` and submit the domain at hstspreload.org.
 
+## Scanned pages (D-197, D-201)
+
+`SCAN_READ=on` makes the app read scanned PDF pages off their picture, in a background job of its own (`ocr`, two at once, each in a child process the app ends after the file). Unset, a PDF reads exactly as before. Turn it on once, in Railway's variables, after the Requirements screen for scans is live; turning it off stops new scans being read and leaves what was read as it is. The engine needs no network and no download: its words, core and language data are in the image (`Dockerfile` keeps the four core variants and loads each at build, so a missing one fails the build). A scan is read about 1 to 6 seconds a page and holds about 450 MB while it runs.
+
+The `check` job's 30-minute ceiling (`.github/workflows/ci.yml`) is for the scanned-page tests, which run the real engine (`vitest.config.ts` runs those two files one at a time in their own project). If the runner's test step stays over about 6 minutes, move them to a job of their own behind a path filter.
+
 ## Staging copy (D-104)
 
 Planned (D-104): once the one-time setup below is done, merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
