@@ -3,6 +3,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_passages, document_reads, draft_gate_exempt, package_items, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { bandLine, bandOf, doubtTip, isNumberToken } from "@/lib/ingest/passages/scan-bands";
+import { scanSummary } from "@/lib/ingest/passages/scan-bands";
 import { holdsByRow } from "./list-gate";
 import { requirementsView } from "./requirements-view";
 import { confirmWords } from "./text-check";
@@ -94,5 +95,15 @@ describe("how a scanned reading is told (design C1, C2)", () => {
 
   it("highlights every token holding a digit, a dollar sign or a percent sign", () => {
     expect(["$10,000", "5%", "2024", "Section", "A-1"].map(isNumberToken)).toEqual([true, true, true, false, true]);
+  });
+});
+
+describe("the one line a file's scanned pages come to", () => {
+  const base = { pictures: 0, layers: 0, pending: 0, not_read: [], pages: 40, confidence: null, doubtful_pages: [] };
+  it("names the scans, the band and the doubtful pages, and the pages that kept their own text", () => {
+    expect(scanSummary({ ...base, pictures: 5, layers: 1, confidence: 78, doubtful_pages: [1] })).toBe("6 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan\u2019s own text");
+  });
+  it("says a lone page is a scan when the file's page count isn't known", () => {
+    expect(scanSummary({ ...base, pages: null, pictures: 1, confidence: 94 })).toBe("1 page is a scan, read from the picture, read clearly (94%)");
   });
 });

@@ -31,6 +31,14 @@ test("the file says how its scanned pages were read, in bands with the number af
   await expect(line.getByText(/% sure/)).toHaveCount(0);
 });
 
+test("the Files row carries the same line under the file's name", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.goto(url.replace("/requirements", "/package"));
+  await expect(page.getByText("5 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan’s own text")).toBeVisible();
+  expect(await findBreaks(page)).toEqual([]);
+});
+
 test("the open row highlights the doubtful words and every number, and the check is held for Undo", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
