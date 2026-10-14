@@ -133,7 +133,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }, [dock]);
   const [opening, setOpening] = useState<AskOpening | null>(null);
-  // Counts each time Ask is opened or brought forward by a key or openAsk: the panel puts focus in its composer (review finding 4).
+  // Counts each time Ask is opened or brought forward by a key or openAsk: the panel puts focus in its composer.
   const [focusAsk, setFocusAsk] = useState(0);
   // Whatever had focus before Ask opened, so closing Ask gives it focus back.
   const askOpener = useRef<HTMLElement | null>(null);
@@ -206,7 +206,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     void setAskv(null);
   }, [setAskId, setAskv]);
 
-  // The tab opened last is in front (review finding 1): a source opened from Ask's citation brings Evidence forward, and Ask opened brings Ask forward.
+  // The tab opened last is in front: a source opened from Ask's citation brings Evidence forward, and Ask opened brings Ask forward.
   const [activeTab, setActiveTab] = useState<DockTabId | null>(() => frontTab({ ev: null, ask: null }, { ev, ask: askId }, null));
   const [held, setHeld] = useState<DockState>({ ev, ask: askId });
   if (held.ev !== ev || held.ask !== askId) {
@@ -428,7 +428,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     if (opened && !byKey) fadeDockTab("evidence");
   }, [evShown]);
 
-  // Review finding 4: closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
+  // Closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
   // Design audit B10: Evidence closed from inside the dock gives focus back to what opened it, else to Ask's composer when Ask is behind, else
   // to the page; closed from elsewhere, focus stays where the person put it (evidenceCloseFocus has the rule).
   const had = useRef({ ask: askOpen, ev: evShown });

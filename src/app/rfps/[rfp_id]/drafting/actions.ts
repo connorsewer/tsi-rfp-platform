@@ -65,7 +65,7 @@ export const applyDraftingNotesAction = serverAction("drafting_notes_apply", (rf
 
 /**
  * Accept or reject one proposed change on this RFP, from Word, the drafting notes or the consistency pass. Accepting writes the next version.
- * Each field is handed over on its own, and the page's RFP is the one decided on, whatever the request carries (oversight M1 on #387).
+ * Each field is handed over on its own, and the page's RFP is the one decided on, whatever the request carries.
  */
 export const decideRfpChange = serverAction("change_decide", (rfp_id: string, sent: DecisionInput) => ({ rfp_id, change_id: sent?.change_id, decision: sent?.decision, edited_text: sent?.edited_text, seen_version: sent?.seen_version }));
 

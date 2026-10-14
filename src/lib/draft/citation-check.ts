@@ -235,7 +235,7 @@ export async function checkCitations(
     : // An edited or hand-written version has no drafter profile: build one from the reads alone.
       // Promise risk waits for the governance checks, which run right after this one.
       // Jev audit: without a coverage read there is nothing to build it from, so none is built and
-      // the answer isn't sent back to drafting on a read that never came (it used to count as 0).
+      // the answer isn't sent back to drafting on a read that never came.
       requirement_coverage === null
       ? null
       : {

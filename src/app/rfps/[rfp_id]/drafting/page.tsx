@@ -439,7 +439,7 @@ export default async function WriteAnswersPage({
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
-                    // Audit W-12: the lines that used to push the answer down, folded into one.
+                    // Audit W-12: the lines under the answer, folded into one.
                     <details className="group mt-1 text-table" open={notes.some((n) => n.urgent) && notes.length <= 2}>
                       <summary
                         className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "font-semibold text-foreground" : "text-muted-foreground"}`}

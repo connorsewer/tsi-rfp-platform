@@ -48,7 +48,7 @@ const isoDay = (d: Date) => dayInZone(d, teamZone());
 export interface PickPerson {
   person_id: string;
   name: string;
-  /** Has a working writer or super admin sign-in: who the writer pickers offer (Nikki, 8 Oct). */
+  /** Has a working writer or super admin sign-in: who the writer pickers offer. */
   writes: boolean;
 }
 

@@ -55,7 +55,7 @@ export const GO_NO_GO_ACTIONS = {
   /**
    * Shares one frozen version with one person on the People list, by a link they read with no
    * account (D-018, D-176). A link reaches someone outside the app, so it is a confirm act: Ask
-   * never makes one on its own. It works on a closed RFP (D-181, amended 9 Oct).
+   * never makes one on its own. It works on a closed RFP (D-181).
    */
   go_no_go_link: defineAction({
     name: "go_no_go_link",

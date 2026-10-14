@@ -61,7 +61,7 @@ export const COPIED_MS = 1500;
 /**
  * Copy as an action: the words go on the clipboard, the icon is a check for a moment, and "Copied."
  * is said once through the panel's one polite region. A second press while the check shows copies
- * again but queues no second line (oversight's low on R7).
+ * again but queues no second line.
  */
 export function CopyAction({ label, icon, text, say, className }: { label: string; icon: ReactNode; text: () => string; say: (line: string) => void; className?: string }) {
   const [copied, setCopied] = useState(false);

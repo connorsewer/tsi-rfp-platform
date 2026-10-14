@@ -41,8 +41,7 @@ const PLAIN: Array<{ when: RegExp } & PlainMissing> = [
 ];
 
 /**
- * Nikki, 8 Oct: "Capture completeness is partial for all listed files" meant nothing to her. The
- * reader's item in fixed words when it is one of the usual kinds; null keeps its own words (a
+ * The reader's item in fixed words when it is one of the usual kinds; null keeps its own words (a
  * document the RFP names reads plainly as it is).
  */
 export function plainMissing(item: string): PlainMissing | null {

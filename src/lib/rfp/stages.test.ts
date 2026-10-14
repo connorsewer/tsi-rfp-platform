@@ -54,7 +54,7 @@ describe("stages", () => {
     expect(nextStagePath({ ...triage, attested: false })).toBe("decision");
     expect(nextStagePath({ ...triage, extracted: false })).toBe("package");
     expect(nextStagePath({ ...F, state: "no_pursue_closed" })).toBe("decision");
-    // Audit A5-11: a pursue lands on Plan & assign, which nextStage used to skip.
+    // Audit A5-11: a pursue lands on Plan & assign.
     expect(currentStage({ ...F, state: "pursue_approved" })).toBe("plan");
     expect(nextStagePath({ ...F, state: "pursue_approved" })).toBe("plan");
     expect(nextStagePath({ ...F, state: "drafting", drafted: 3 })).toBe("drafting");

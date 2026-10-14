@@ -50,7 +50,7 @@ describe("addFilesToRfp", () => {
     expect(result.note).toBe("Addendum 2");
     expect(result.added.map((a) => a.original_filename)).toEqual(["Addendum 2.txt", "Q&A answers.txt"]);
     expect(result.added.every((a) => a.supersedes === null)).toBe(true);
-    // Plain text is read like the other formats (end-to-end run, 2026-09-24).
+    // Plain text is read like the other formats.
     expect(result.added[0].text).toEqual({ status: "read", chunk_count: 1 });
     expect(result.attested_before).toBeNull();
 
@@ -89,7 +89,7 @@ describe("addFilesToRfp", () => {
   it("leaves an attested package's lifecycle and completeness alone and says it was attested first", async () => {
     await attestPackage(db, rfp_id, ALL_CHECKS, "nikki.parker", { correlation_id: "attest" });
     const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
-    // D-151: attesting no longer moves the lifecycle; reading the files does.
+    // D-151: attesting does not move the lifecycle; reading the files does.
     expect(before.lifecycle_state).toBe("package_acquisition");
 
     const result = await addFilesToRfp(db, rfp_id, { files: [file("Addendum 1.txt", "late addendum")], note: "Addendum 1", added_by: "nikki.parker" });

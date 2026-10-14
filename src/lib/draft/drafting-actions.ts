@@ -301,7 +301,7 @@ export const DRAFTING_ACTIONS = {
     class: "line",
     who: "writer",
     undo: "none",
-    // The page's fields are picked one by one (`pageDecision`), so nothing else a request carries reaches the record (oversight M1 on #387).
+    // The page's fields are picked one by one (`pageDecision`), so nothing else a request carries reaches the record.
     input: z.object({ rfp_id, change_id: z.string(), decision: z.string(), edited_text: z.unknown().optional().describe("The words as the person edited them, or null for the proposal as written."), seen_version: z.unknown().optional().describe("The version the person saw the proposal against, or null when not known.") }),
     rfp: onRfp,
     refresh: rfpAndToday,

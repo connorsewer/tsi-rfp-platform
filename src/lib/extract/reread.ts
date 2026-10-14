@@ -13,8 +13,7 @@ import { readNote } from "./run";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
 /**
- * Read an RFP's requirements again with the current reader (WR Berkley, 6 Oct: its Word lists
- * were read as one run-on line, so the questions came out reworded and marked Instruction).
+ * Read an RFP's requirements again with the current reader.
  *
  * Extraction only ever adds rows, so this is the one way to replace them. It replaces only what
  * nobody has touched: a row a person added or changed, one with an owner, a draft, an expert
@@ -131,7 +130,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     db.delete(requirements).where(inArray(requirements.requirement_id, gone)).run();
   }
 
-  // Nikki, 8 Oct: Read again keeps hand edits where they stood. Every row takes its place in the
+  // Read again keeps hand edits where they stood. Every row takes its place in the
   // new reading; a kept row the reader didn't meet again follows the row it followed before.
   const fresh = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const order = keptRowOrder(old, fresh, seenAgain, new Set(gone));

@@ -8,8 +8,8 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
 /**
  * Sidebar v2 (docs/ui/pages/shell.md, Rail rows). "Your RFPs": the live RFPs that are this
  * person's (they lead it, own it, write on it, or have an open act of theirs on it), sorted by
- * what needs them. A super admin (a keeper) oversees every bid, so theirs is every live RFP
- * (Connor, 2026-10-12). Links only: no counts, stages or badges (H4).
+ * what needs them. A super admin (a keeper) oversees every bid, so theirs is every live RFP.
+ * Links only: no counts, stages or badges (H4).
  */
 export interface RailRfp {
   id: string;

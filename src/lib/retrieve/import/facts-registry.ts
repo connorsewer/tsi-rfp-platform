@@ -125,8 +125,7 @@ export function parseFactsRegistry(markdown: string): FactRow[] {
 }
 
 /**
- * Plan §5c overlay: D1 headcount and D3 certifications. Connor settled both on 2026-09-24:
- * TSI has 10,000+ employees worldwide, and holds neither ISO 27001 nor HITRUST (certification
+ * Plan §5c overlay: D1 headcount and D3 certifications. TSI has 10,000+ employees worldwide, and holds neither ISO 27001 nor HITRUST (certification
  * is under way), so either may only be called "aligned", and even that is best left out.
  */
 export function demoOverlayRows(): FactRow[] {

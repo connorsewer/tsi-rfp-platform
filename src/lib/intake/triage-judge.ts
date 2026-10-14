@@ -52,10 +52,9 @@ const RFX: Record<Rfx, string> = {
 };
 /**
  * Jev audit step 9. Whether the notice is new work, an addendum to a solicitation already issued,
- * or the buyer's decision on one. A word list used to decide it, and "questions and answers are due
- * October 10" in a new RFP read as an addendum. Checked live on 12 notices: every one read the
+ * or the buyer's decision on one. Checked live on 12 notices: every one read the
  * right kind at 0.89 to 1.00, including two new RFPs that mention a Q&A, a "responses to vendor
- * questions" sheet and a "successful proposer" letter the word list missed. Asked beside the
+ * questions" sheet and a "successful proposer" letter. Asked beside the
  * other labels, it moved them at most 0.05 on four notices.
  */
 const NOTICE_KINDS = {

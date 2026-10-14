@@ -138,7 +138,7 @@ export async function attestPackage(
 }
 
 /**
- * D-151. Extraction no longer waits for an attestation: the package is read as soon as its files
+ * D-151. Extraction does not wait for an attestation: the package is read as soon as its files
  * are in. What stays is that a closed RFP's package isn't read again.
  */
 export function canStartExtraction(db: Db, rfp_id: string): boolean {

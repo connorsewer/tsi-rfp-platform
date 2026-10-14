@@ -8,7 +8,7 @@ import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
  * app's voice: never first person, no em dash, acts named as GLOSSARY names them, a role by its
  * name and never a person's id.
  *
- * What fills a sentence is the app's own and nothing else (oversight on the B3 design): a name
+ * What fills a sentence is the app's own and nothing else: a name
  * from the roster, a page's title, an act's title, a state through its label, a count. Never text
  * from outside TSI, and never the model's words. `refusals.test.ts` walks the table.
  *

@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 /**
  * Library CSV (content-home.md): the set the page shows for the same URL params
  * (search, facets, queue, sort), with the answer text. Open to anyone who can see
- * the library (Connor, 2026-09-22). `csvCell` guards against formula injection.
+ * the library. `csvCell` guards against formula injection.
  */
 export function GET(request: NextRequest) {
   const db = getDb();

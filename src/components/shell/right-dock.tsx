@@ -8,7 +8,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
  * Evidence and, from Ask step 1, Ask. Each tab owns its own query state (`?ev=`, `?ask=`) and is
  * open while that state is set; the strip shows only when more than one is open. Every open tab
  * stays mounted, so switching never loses a conversation or a scrolled source. The tab opened
- * last is in front, so a citation brings Evidence forward even from behind Ask (review finding 1).
+ * last is in front, so a citation brings Evidence forward even from behind Ask.
  */
 
 export type DockTabId = "evidence" | "ask";

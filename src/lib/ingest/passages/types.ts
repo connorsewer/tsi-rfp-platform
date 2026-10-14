@@ -1,7 +1,7 @@
 import type { PASSAGE_SHAPE } from "@/lib/domain/enums";
 
 /**
- * Parsing step 1 (plan of 13 Oct, "the app owns the words"). A passage is one piece of a file's
+ * Parsing step 1 ("the app owns the words"). A passage is one piece of a file's
  * text, cut by code, never by a model: a heading, a list item, a paragraph, a table row or page
  * furniture. Every character a reader takes from a file belongs to exactly one passage, so a
  * later step can account for each one and nothing can fall between steps.

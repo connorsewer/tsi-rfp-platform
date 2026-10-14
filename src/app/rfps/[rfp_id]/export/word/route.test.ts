@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { like } from "drizzle-orm";
 
-// Oversight L1 on #390: a Word copy is the Draft page's to give, so only a writer or a super admin takes one.
+// A Word copy is the Draft page's to give, so only a writer or a super admin takes one.
 const jar = vi.hoisted(() => ({ cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (jar.cookies[name] ? { value: jar.cookies[name] } : undefined) }),

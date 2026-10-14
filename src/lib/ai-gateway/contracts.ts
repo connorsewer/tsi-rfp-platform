@@ -177,7 +177,7 @@ export const JudgeAnswerSchema = z.discriminatedUnion("kind", [
     choice: z.string(),
     /** option -> probability, sums to about 1. */
     probabilities: z.record(z.string(), z.number().min(0).max(1)),
-    /** Jev audit step 7. TypeSafe's own measure of how far to trust this pick, apart from its probability. Absent on the fallback and on reads before 2026-09-27. */
+    /** Jev audit step 7. TypeSafe's own measure of how far to trust this pick, apart from its probability. Absent on the fallback and on reads stored without it. */
     confidence: z.number().min(0).max(1).optional(),
   }),
   z.object({
@@ -205,7 +205,7 @@ export interface JudgeResult {
 }
 
 /**
- * Jev audit (2026-09-27). Which feature asked, logged on every read so the day's reads can be told
+ * Jev audit. Which feature asked, logged on every read so the day's reads can be told
  * apart. Library batch work draws only on the part of the daily limit not kept for live RFP work.
  */
 export const JUDGE_FEATURES = [

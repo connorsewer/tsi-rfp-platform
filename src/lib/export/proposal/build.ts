@@ -75,7 +75,7 @@ const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** The proposal opens once Plan & assign is done: from Draft on (Connor, 8 Oct). Pure. */
+/** The proposal opens once Plan & assign is done: from Draft on. Pure. */
 export function proposalOpen(state: string): boolean {
   return !["triage", "plan"].includes(stageOfState(state));
 }

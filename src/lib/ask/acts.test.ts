@@ -165,7 +165,7 @@ describe("which acts Ask may take", () => {
 });
 
 /**
- * Audit B4 (oversight): each act Ask runs itself writes its row's event first, and the page that
+ * Audit B4: each act Ask runs itself writes its row's event first, and the page that
  * shows that row marks it with `data-row` by the same id, so the row lights once when the turn
  * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
  */

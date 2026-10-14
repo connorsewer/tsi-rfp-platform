@@ -66,7 +66,7 @@ export function RfpHeader({
   canEdit?: boolean;
   /** Design C1: a viewer reads the owner; Assign and Change are a writer's. */
   canWrite?: boolean;
-  /** Oversight L1 on #390: Export's Word copies show only to someone the Word routes serve (`takesWord`). */
+  /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";

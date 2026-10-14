@@ -38,7 +38,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
   const canEdit = viewer.role !== "viewer";
-  // Nikki 8 Oct: a waived kick-off folds to one line; the questions stay one click away.
+  // A waived kick-off folds to one line; the questions stay one click away.
   const waived = kickoff ? null : kickoffWaiver(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
