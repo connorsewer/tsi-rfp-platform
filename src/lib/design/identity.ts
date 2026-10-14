@@ -5,6 +5,7 @@
  * orchid, then slate; a place keeps its tile hue; an avatar hashes the person across all five.
  * Today's tile is the one blue tile: Today is the person's now (DESIGN.md, blue's job).
  */
+import { ENTITY } from "@/lib/domain/enums";
 import type { ActKind } from "@/lib/today/acts";
 import type { NavPlace } from "@/lib/shell/nav";
 
@@ -49,6 +50,11 @@ export function lobHue(value: string, order: readonly string[]): IdentityHue {
   const i = order.indexOf(value);
   return i >= 0 && i < LOB_HUES.length ? LOB_HUES[i]! : "slate";
 }
+
+/** The sister companies in their fixed order: TSI's own carry no tag, so the first two take teal and orchid. */
+const SISTER_ENTITIES = ENTITY.filter((e) => e !== "TSI");
+/** A line of business or entity's hue, the same on an RFP's header and a library entry's tag. */
+export const entityHue = (value: string): IdentityHue => lobHue(value, SISTER_ENTITIES);
 
 /** An avatar's hue: a stable hash of the person's id (or name, where no id travels) across all five. */
 export function avatarHue(key: string): IdentityHue {

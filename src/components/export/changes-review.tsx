@@ -317,7 +317,8 @@ function ChangeCard({
  * `layout="table"` draws each change as one line that opens to read (Ask's panel, for a turn that
  * proposed several). What Accept all couldn't accept is listed once it finishes, with why.
  */
-export function ChangesReview({ rows, decide, place, placeFact, layout = "list" }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact; layout?: "list" | "table" }) {
+/** `framed`: the list draws its own bordered box; false where it already sits in a card (D-206: no card in a card). */
+export function ChangesReview({ rows, decide, place, placeFact, layout = "list", framed = true }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact; layout?: "list" | "table"; framed?: boolean }) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [pending, start] = useTransition();
@@ -423,7 +424,7 @@ export function ChangesReview({ rows, decide, place, placeFact, layout = "list" 
         </div>
       ))}
       {rows.length > 0 && (
-        <ul className="rounded-md border border-border bg-surface px-4">
+        <ul className={cn(framed && "rounded-md border border-border bg-surface px-4")}>
           {rows.map((row) => (
             <ChangeCard
               key={row.change_id}
