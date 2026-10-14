@@ -9,9 +9,10 @@
  * - "one": the sheet. Below the 1,280 px viewport the shell has no dock, only a sheet
  *   (app-shell.tsx `roomy`), and the sheet holds the column alone.
  *
- * Content px to viewport: the rail is 224 px open and 52 px collapsed (rail.tsx), so "three" starts
- * at a 1,652 px viewport with the rail open and 1,480 px with it collapsed. "two" covers the roomy
- * viewports below that, from 1,280 (1,056 or 1,228 content px).
+ * Content px to viewport: the rail is 216 px open and 52 px collapsed (rail.tsx), and the work panel
+ * takes 10 px more for its inset and borders (D-206), so "three" starts at a 1,654 px viewport with the
+ * rail open and 1,490 px with it collapsed. "two" covers the roomy viewports below that, from 1,280
+ * (1,054 or 1,218 content px).
  */
 
 export type Workspace = "one" | "two" | "three";

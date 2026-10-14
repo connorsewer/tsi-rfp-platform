@@ -1,0 +1,79 @@
+{
+ "key": "9f5610b7a3ea895af9e0e9893b22eeaf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06292f7848c3cbc7006acfceeb0c7487d293dfd7ed9ad2e19f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06292f7848c3cbc7006acfceeb0c7487d293dfd7ed9ad2e19f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06292f7848c3cbc7006acfceeb0c7487d293dfd7ed9ad2e19f",
+   "delta": "Reading the whole response does not complete Final QA sign-off. This RFP is still in Draft, and 16 of its 20 questions lack approved answers. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nNext, review the outstanding answers on **To approve**, including the flagged recovery-results answer. Once the questions are approved and Final QA is ready, you record your own sign-off there. [[/rfps/⟨id:1⟩/review/approve]][[⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06292f7848c3cbc7006acfceeb0c7487d293dfd7ed9ad2e19f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06292f7848c3cbc7006acfceeb0c7487d293dfd7ed9ad2e19f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29660,
+     "noCache": 3,
+     "cacheRead": 29467,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 174,
+     "text": 174,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29660,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cached_tokens": 29467
+     },
+     "output_tokens": 174,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29834
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06292f7848c3cbc7006acfcee9851087d28ceb34f4ac7b49ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "7f244af11800adccd4e752343e914920",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ac26a661556d8d006acfcc888e9487d2b0f553751da8a2c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ac26a661556d8d006acfcc888e9487d2b0f553751da8a2c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ac26a661556d8d006acfcc888e9487d2b0f553751da8a2c9",
+   "delta": "Walt Brennan is listed as a writer on this RFP, but the pages available to you do not show his Ask conversations. The RFP’s Activity page records actions, not what he asked Ask, so I couldn’t find his questions. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ac26a661556d8d006acfcc888e9487d2b0f553751da8a2c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ac26a661556d8d006acfcc888e9487d2b0f553751da8a2c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12562,
+     "noCache": 3,
+     "cacheRead": 12473,
+     "cacheWrite": 86
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12562,
+     "input_tokens_details": {
+      "cache_write_tokens": 86,
+      "cached_tokens": 12473
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12680
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ac26a661556d8d006acfcc877e0087d2979597b0b215c6ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

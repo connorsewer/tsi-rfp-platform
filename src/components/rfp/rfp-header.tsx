@@ -18,6 +18,11 @@ import { label } from "./labels";
 import { firstName } from "@/lib/text/first-name";
 import { monthDayYear } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
+import { IdentityTag } from "@/components/tsi/identity-tag";
+import { lobHue } from "@/lib/design/identity";
+
+/** D-206: a sister company's RFP carries its entity as an identity tag; TSI's own carry none. The order fixes each entity's hue. */
+const SISTER_ENTITIES = ENTITY.filter((e) => e !== "TSI");
 
 function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
   return (
@@ -74,6 +79,7 @@ export function RfpHeader({
 }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
+  const entity = rfp.entity ?? entityForLine(rfp.line_of_business);
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
   // A closed RFP is a record. No countdown; the Due fact reads how and when it ended.
   const closed = !!rfp.lifecycle_state?.endsWith("_closed");
@@ -111,7 +117,7 @@ export function RfpHeader({
     <div data-tour="rfp-header" className="flex flex-col px-4 pt-4 pb-3 transition-[padding] duration-(--dur-2) ease-out-ui @xl:px-rfp @xl:group-data-condensed/head:py-2.5">
       <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
         {/* Phones: the name takes two lines and the tier wraps under it, rather than a clipped name. */}
-        <h1 className="min-w-0 truncate text-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
+        <h1 className="min-w-0 truncate text-rfp-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
         {rfp.support_tier ? (
@@ -120,6 +126,11 @@ export function RfpHeader({
           </span></Tip>
         ) : (
           <span className="shrink-0 text-meta text-muted-foreground">Tier not assigned</span>
+        )}
+        {entity !== "TSI" && (
+          <IdentityTag hue={lobHue(entity, SISTER_ENTITIES)} className="shrink-0">
+            {label(entity)}
+          </IdentityTag>
         )}
         {/* The stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Neutral. */}
         {/* The facts line reads "Closed <date> · Lost"; folded, the pill keeps the outcome on the name row. */}

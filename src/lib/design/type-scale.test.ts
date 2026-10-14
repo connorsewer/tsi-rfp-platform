@@ -50,11 +50,11 @@ describe("type scale", () => {
   });
 
   /**
-   * DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
-   * in a row, 500 only on button and tab labels. These files hold a button, tab, segment or the rail's
-   * label-xs group label; anything else that reaches for font-medium picks 400 or 600 instead.
+   * DESIGN.md rule 8 (D-206): 400 for content, 600 for titles and the one emphasized value
+   * in a row, 500 on the labels of controls (buttons, tabs, the rail's items, pills, chips, tags) and on a row's
+   * one title cell. These files hold one of those; anything else that reaches for font-medium picks 400 or 600 instead.
    */
-  it("keeps 500 to button and tab labels", () => {
+  it("keeps 500 to control labels and a row's title cell", () => {
     const allowed = new Set([
       "app/global-error.tsx",
       "app/r/[token]/entry-view.tsx",
@@ -63,11 +63,17 @@ describe("type scale", () => {
       "components/evidence/evidence-panel.tsx",
       "components/intake/mailbox-actions.tsx",
       "components/intake/new-intake-dialog.tsx",
+      "components/rfp/overview/brief.tsx",
+      "components/rfp/overview/next-done.tsx",
       "components/rfp/rfp-drawer.tsx",
       "components/rfp/stage-bar.tsx",
+      "components/shell/page-hint.tsx",
       "components/shell/rail.tsx",
       "components/today/facet-chips.tsx",
+      "components/today/queue.tsx",
+      "components/today/welcome.tsx",
       "components/tsi/facet-menu.tsx",
+      "components/tsi/identity-tag.tsx",
       "components/tsi/rich-text-editor.tsx",
       "components/tsi/state-pill.tsx",
       "components/tsi/sub-nav.tsx",

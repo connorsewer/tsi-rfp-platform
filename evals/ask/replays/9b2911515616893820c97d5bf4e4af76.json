@@ -1,0 +1,79 @@
+{
+ "key": "9b2911515616893820c97d5bf4e4af76",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c2047477be67aff006acfcdbd199087d28756f7e88968a2bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2047477be67aff006acfcdbd199087d28756f7e88968a2bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c2047477be67aff006acfcdbd199087d28756f7e88968a2bb",
+   "delta": "The RFP says to submit one PDF through the Cedar Plains Health System supplier portal; email and paper submissions are not accepted. [[/rfps/⟨id:1⟩/extraction]]\n\nThe confirmation card shows that wording beside the extracted field. Check it and press the card to confirm the submission method under your name. It has not been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c2047477be67aff006acfcdbd199087d28756f7e88968a2bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2047477be67aff006acfcdbd199087d28756f7e88968a2bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27721,
+     "noCache": 3,
+     "cacheRead": 27472,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27721,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 27472
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27817
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c2047477be67aff006acfcdbb963887d2b9d4068e5f501727",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

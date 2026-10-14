@@ -570,6 +570,47 @@ export const requirement_confirmations = sqliteTable(
 );
 
 /**
+ * D-204: comments on an answer's words. A thread is its root and flat replies in `ordinal` order;
+ * the root points at itself in `thread_id` and alone carries the anchor and the state. A thread
+ * belongs to the question, not to one version: the anchor is the quoted words as they stood at
+ * `anchor_version`, found again in the latest words when a page draws it. An edit keeps the
+ * earlier words in `history`; a withdrawal hides the row and keeps it. Nothing is deleted.
+ */
+export const answer_comments = sqliteTable(
+  "answer_comments",
+  {
+    comment_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    thread_id: text().notNull(),
+    ordinal: integer().notNull().default(0),
+    /** The root's: the version its words were quoted from, the words, and where they began in that version's text. Empty quote: the whole answer. */
+    anchor_version: integer(),
+    anchor_quote: text().notNull().default(""),
+    anchor_start: integer(),
+    body: text().notNull(),
+    /** Each earlier body, with who replaced it and when. */
+    history: json<Array<{ body: string; by: string; at: string }>>().notNull().default([]),
+    /** A person's actor id (`first.last`), or null for a name typed in Word with no account behind it. */
+    author_id: text(),
+    author_name: text().notNull(),
+    via: text({ enum: E.COMMENT_VIA }).notNull().default("app"),
+    /** Who the comment asks something of: anyone on People. */
+    for_person_id: text(),
+    created_at: now().notNull(),
+    state: text({ enum: E.COMMENT_STATE }).notNull().default("open"),
+    resolved_by: text(),
+    resolved_at: text(),
+    resolved_note: text(),
+    withdrawn_at: text(),
+    /** The Word upload a comment came back in, and the key that ties a Word comment to this row across trips. */
+    document_import_id: text(),
+    word_key: text(),
+  },
+  (t) => [index("answer_comments_rfp_idx").on(t.rfp_id, t.requirement_id), index("answer_comments_thread_idx").on(t.thread_id, t.ordinal)],
+);
+
+/**
  * D-196: RFPs Draft doesn't hold for a confirmed requirements list, because they were drafting (or
  * further on) when the hold arrived. Filled once, by migration 0049; nothing adds rows after.
  */

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { usd } from "@/lib/format/money";
 import type { Measure, SpendPart } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 
 /** The spend bar's segments, in data grays only (no hue, no ring). */
 const SEGMENT = ["bg-fill-strong", "bg-data-2", "bg-data-3", "bg-border-strong", "bg-border"];
 
 /**
- * D-193 section 2: the six numbers people quote in a status meeting, AI spend among them, in one row
- * with no cards. Each is one link over its figure and label to the list it counts, named in words
+ * D-193 section 2, D-206: the numbers people quote in a status meeting, AI spend among them, in the
+ * "Where it stands" card at 28 px. No sparkline: none of these keeps a week of history yet. Each is one link over its figure and label to the list it counts, named in words
  * ("18 of 62 answers approved"), styled like the rail's rows; the figure is never blue.
  */
 export function Measures({ measures: all, spend, closed }: { measures: Measure[]; spend: SpendPart[]; closed: boolean }) {
@@ -17,8 +18,8 @@ export function Measures({ measures: all, spend, closed }: { measures: Measure[]
   if (!measures.length) return null;
   const total = spend.reduce((s, p) => s + p.usd, 0);
   return (
-    <section aria-label="Measures">
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-3 @5xl:grid-cols-6">
+    <Card id="ov-measures" title="Where it stands" bodyClassName="px-4 py-3">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-3 @xl:grid-cols-3">
         {measures.map((m) => (
           <li key={m.key} className="min-w-0">
             <Link
@@ -44,6 +45,6 @@ export function Measures({ measures: all, spend, closed }: { measures: Measure[]
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

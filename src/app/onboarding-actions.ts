@@ -12,7 +12,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { answerHow, type HowAnswer } from "@/lib/tour/help-answer";
 import { practiceProgress, startPractice, type PracticeTask } from "@/lib/tour/practice";
 import { chapterStart, tourValue } from "@/lib/tour/steps";
-import { forgetTourPlace, hideChecklist, markHintSeen, markTourAt, markTourEnded, markWelcomed, markWelcomeShown, resetOnboarding } from "@/lib/tour/onboarding";
+import { forgetTourPlace, hideChecklist, markGuideShown, markHintSeen, markTourAt, markTourEnded, markWelcomed, markWelcomeShown, resetOnboarding } from "@/lib/tour/onboarding";
 import { PAGE_HINTS } from "@/lib/tour/hints";
 
 /**
@@ -40,12 +40,13 @@ export async function forgetTourAction(): Promise<void> {
   if (actor) forgetTourPlace(getDb(), actor);
 }
 
-export async function hintSeenAction(id: string): Promise<void> {
+/** D-206: a guidance strip showed; the person's 14 days start from the first one. */
+export async function guideShownAction(): Promise<void> {
   const actor = await who();
-  if (actor && PAGE_HINTS.some((h) => h.id === id)) markHintSeen(getDb(), actor, id);
+  if (actor) markGuideShown(getDb(), actor);
 }
 
-/** Closing one page's line closes them all; the tours stay on Today's welcome card. */
+/** Hide on one page's strip hides them all; the tours stay in the guide and on Today's welcome card. */
 export async function hintsOffAction(): Promise<void> {
   const actor = await who();
   if (!actor) return;

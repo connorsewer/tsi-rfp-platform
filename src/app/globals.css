@@ -60,6 +60,29 @@
   --color-gray-800: var(--gray-800);
   --color-blue-50: var(--blue-50);
   --color-blue-700: var(--blue-700);
+  /* D-206: the two planes, the soft blue strip, the "Overdue" chip and the identity hues */
+  --color-canvas: var(--canvas);
+  --color-paper: var(--paper);
+  --color-divider: var(--divider);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-text: var(--blue-text);
+  --color-blue-600: var(--blue-600);
+  --color-on-you-chip: var(--on-you-chip);
+  --color-id-violet: var(--id-violet);
+  --color-id-violet-bg: var(--id-violet-bg);
+  --color-id-violet-dot: var(--id-violet-dot);
+  --color-id-teal: var(--id-teal);
+  --color-id-teal-bg: var(--id-teal-bg);
+  --color-id-teal-dot: var(--id-teal-dot);
+  --color-id-orchid: var(--id-orchid);
+  --color-id-orchid-bg: var(--id-orchid-bg);
+  --color-id-orchid-dot: var(--id-orchid-dot);
+  --color-id-cyan: var(--id-cyan);
+  --color-id-cyan-bg: var(--id-cyan-bg);
+  --color-id-cyan-dot: var(--id-cyan-dot);
+  --color-id-slate: var(--id-slate);
+  --color-id-slate-bg: var(--id-slate-bg);
+  --color-id-slate-dot: var(--id-slate-dot);
   --color-gov-supports: var(--gov-supports);
   --color-gov-supports-bg: var(--gov-supports-bg);
   --color-gov-supports-border: var(--gov-supports-border);
@@ -90,19 +113,26 @@
   --font-heading: var(--font-sans);
   --font-reading: var(--font-literata), "Iowan Old Style", Charter, Georgia, serif;
 
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 7px;
-  --radius-lg: 10px;
-  --radius-xl: 10px;
-  --radius-2xl: 10px;
-  --radius-3xl: 10px;
-  --radius-4xl: 10px;
+  /* D-206: 4 / 7 / 12 / 16. Nothing rounds below xs; xl and up stay at lg. */
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
+  --radius-4xl: 16px;
 
   --spacing-row: var(--row-h);
   --spacing-row-compact: 28px;
   --spacing-control: var(--control-h);
-  --spacing-rail: 224px;
+  --spacing-rail: 216px;
+  /* D-206 layout: the work panel's inset from the window, a card's gap, a section's gap, the content column, Overview's side column */
+  --spacing-shell-inset: 8px;
+  --spacing-card-gap: 16px;
+  --spacing-section-gap: 40px;
+  --spacing-content-max: 1200px;
+  --spacing-side-column: 330px;
   --spacing-topbar: 44px;
   --spacing-measure: 68ch;
 
@@ -117,7 +147,7 @@
 
   /* Type scale (DESIGN.md Typography). One class sets size, leading and tracking:
      text-label-xs, text-meta, text-table, text-body, text-reading, text-title-sm,
-     text-title, text-figure, text-figure-lg. cn knows these (src/lib/utils.ts). */
+     text-title, text-rfp-title, text-page-title, text-figure, text-figure-lg. cn knows these (src/lib/utils.ts). */
   --text-label-xs: 11px;
   --text-label-xs--line-height: 14px;
   --text-meta: 12px;
@@ -133,11 +163,18 @@
   --text-title: 18px;
   --text-title--line-height: 24px;
   --text-title--letter-spacing: -0.005em;
-  --text-figure: 22px;
-  --text-figure--line-height: 28px;
+  /* D-206: an RFP's name and a place's title */
+  --text-rfp-title: 22px;
+  --text-rfp-title--line-height: 28px;
+  --text-rfp-title--letter-spacing: -0.01em;
+  --text-page-title: 24px;
+  --text-page-title--line-height: 30px;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-figure: 28px;
+  --text-figure--line-height: 32px;
   --text-figure--letter-spacing: -0.01em;
-  --text-figure-lg: 28px;
-  --text-figure-lg--line-height: 34px;
+  --text-figure-lg: 30px;
+  --text-figure-lg--line-height: 36px;
   --text-figure-lg--letter-spacing: -0.015em;
 
   /* Roles that aren't verdicts (design audit DS-06, DS-07, DS-12) */
@@ -169,10 +206,12 @@
   /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
   --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
   --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
+  /* D-206: a chart's line draws from its start once per visit (pathLength 1 on the shape). */
+  --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui) both;
 }
 
 :root {
-  /* The page gutter: <main>'s side padding, 16 px on a phone and 24 px from sm up. A page that bleeds to the frame's edge uses the same value negated. */
+  /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
   --page-gutter: 1rem;
   /* Neutrals: cool gray on TSI's blue hue (257), very low chroma */
   --gray-0: oklch(1 0 0);
@@ -194,8 +233,14 @@
   --blue-600: oklch(0.55 0.19 258);
   --blue-700: oklch(0.48 0.18 259);
 
-  /* Semantic */
-  --bg: var(--gray-25);
+  /* Semantic. D-206: canvas is the ground (rail, window edge), surface the work panel and its cards. */
+  --canvas: oklch(0.965 0.005 257);
+  --paper: oklch(0.93 0.006 257);
+  --divider: oklch(0.94 0.005 257);
+  --blue-soft: oklch(0.95 0.024 256);
+  --blue-text: var(--blue-700);
+  --on-you-chip: var(--gray-0);
+  --bg: var(--canvas);
   --surface: var(--gray-0);
   --surface-subtle: var(--gray-50);
   --surface-hover: var(--gray-100);
@@ -228,6 +273,23 @@
   --gov-neutral-bg: var(--gray-100);
   --gov-neutral-border: var(--gray-300);
 
+  /* Identity hues (D-206): name a kind of thing, never judge it. Text / tint / dot. */
+  --id-violet: oklch(0.47 0.13 290);
+  --id-violet-bg: oklch(0.955 0.023 290);
+  --id-violet-dot: oklch(0.62 0.13 290);
+  --id-teal: oklch(0.47 0.08 195);
+  --id-teal-bg: oklch(0.955 0.03 195);
+  --id-teal-dot: oklch(0.62 0.1 195);
+  --id-orchid: oklch(0.47 0.13 335);
+  --id-orchid-bg: oklch(0.955 0.03 335);
+  --id-orchid-dot: oklch(0.62 0.13 335);
+  --id-cyan: oklch(0.47 0.09 225);
+  --id-cyan-bg: oklch(0.955 0.029 225);
+  --id-cyan-dot: oklch(0.62 0.11 225);
+  --id-slate: oklch(0.47 0.03 257);
+  --id-slate-bg: oklch(0.955 0.008 257);
+  --id-slate-dot: oklch(0.62 0.03 257);
+
   /* shadcn variables mapped onto the tokens */
   --background: var(--bg);
   --foreground: var(--text);
@@ -244,10 +306,10 @@
   --accent: var(--surface-hover);
   --accent-foreground: var(--text);
   --destructive: var(--gov-contradicts);
-  --border: var(--gray-200);
+  --border: oklch(0.905 0.007 257);
   --input: var(--border-strong);
   --ring: var(--focus);
-  --radius: 7px;
+  --radius: 12px;
   --chart-1: var(--ink);
   --chart-2: var(--gray-700);
   --chart-3: var(--blue-600);
@@ -280,6 +342,8 @@
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 240ms;
+  /* D-206: progress fills, the stepper's line and sparklines draw in over dur-4. */
+  --dur-4: 400ms;
 
   /* Roles that aren't verdicts: meters, tags, avatars, charts, diffs, overlays */
   --track: var(--gray-100);
@@ -337,7 +401,13 @@
   --blue-700: oklch(0.82 0.1 255);
 
   /* Semantic */
-  --bg: var(--gray-25);
+  --canvas: oklch(0.15 0.01 257);
+  --paper: oklch(0.24 0.014 257);
+  --divider: oklch(0.26 0.014 257);
+  --blue-soft: oklch(0.3 0.06 258);
+  --blue-text: var(--blue-700);
+  --on-you-chip: oklch(0.18 0.03 257);
+  --bg: var(--canvas);
   --surface: var(--gray-0);
   --surface-subtle: var(--gray-50);
   --surface-hover: var(--gray-100);
@@ -370,6 +440,23 @@
   --gov-neutral: var(--gray-600);
   --gov-neutral-bg: oklch(0.26 0.014 257);
   --gov-neutral-border: var(--gray-300);
+
+  /* Identity hues */
+  --id-violet: oklch(0.84 0.08 290);
+  --id-violet-bg: oklch(0.3 0.05 290);
+  --id-violet-dot: oklch(0.7 0.1 290);
+  --id-teal: oklch(0.84 0.08 195);
+  --id-teal-bg: oklch(0.3 0.05 195);
+  --id-teal-dot: oklch(0.7 0.1 195);
+  --id-orchid: oklch(0.84 0.08 335);
+  --id-orchid-bg: oklch(0.3 0.05 335);
+  --id-orchid-dot: oklch(0.7 0.1 335);
+  --id-cyan: oklch(0.84 0.08 225);
+  --id-cyan-bg: oklch(0.3 0.05 225);
+  --id-cyan-dot: oklch(0.7 0.1 225);
+  --id-slate: oklch(0.84 0.02 257);
+  --id-slate-bg: oklch(0.3 0.016 257);
+  --id-slate-dot: oklch(0.7 0.03 257);
 
   /* Depth: shadows barely read on near-black, so each level also draws a hairline. */
   --shadow-raised: 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0.1 0.01 257 / 0.5);
@@ -518,6 +605,17 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
     opacity: 0;
   }
 }
+@keyframes tsi-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes tsi-land {
   from {
     background-color: var(--surface-selected);
@@ -555,14 +653,14 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
 
 @media (min-width: 40rem) {
   :root {
-    --page-gutter: 1.5rem;
+    --page-gutter: 1.75rem;
   }
 }
 
 /*
- * P6 (audit U3-28): the RFP frame's side gutter. 24 px, growing on very wide screens so the
+ * P6 (audit U3-28): the RFP frame's side gutter. 28 px (D-206), growing on very wide screens so the
  * header, stage bar and page content sit in a 96rem column while borders still run edge to edge.
  */
 @utility px-rfp {
-  padding-inline: max(1.5rem, calc(50% - 46.5rem));
+  padding-inline: max(1.75rem, calc(50% - 46.5rem));
 }

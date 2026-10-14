@@ -8,6 +8,8 @@ import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
+import { IconTile } from "@/components/tsi/icon-tile";
+import { actHue } from "@/lib/design/identity";
 import { shownZone } from "@/lib/time/request-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { HideWhileHeld } from "@/components/shell/undo";
@@ -30,7 +32,8 @@ export function todayHref(view: TodayView, act?: string | null, rfp?: string | n
   return s ? `/today?${s}` : "/today";
 }
 
-const ROW = "grid grid-cols-[18px_minmax(0,1fr)_auto] gap-2.5 border-b border-border px-4 py-2.5 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2";
+// D-206: a row leads with its kind of work's tile; rows inside a group card are split by the divider.
+const ROW = "grid grid-cols-[26px_minmax(0,1fr)_auto] items-start gap-3 border-b border-divider px-3.5 py-2.5 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2";
 const SELECTED = "row-selected hover:bg-surface-selected";
 
 export interface Facet {
@@ -43,7 +46,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
   const all = { key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) };
   const chips = [all, ...(mine ? [{ key: MINE, label: "Mine", count: mine }] : []), ...facets];
   return (
-    <div className="border-b border-border px-4 pt-4 pb-3">
+    <div className="px-4 pt-5 pb-3">
       <PageHeader
         title="Today"
         meta={dateLine}
@@ -59,24 +62,34 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
   );
 }
 
-function GroupHeading({ label, count }: { label: string; count: number }) {
+/** D-206: a queue group is a card with a header band, its count at the inline end. */
+function GroupCard({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-1.5 px-4 pt-3.5 pb-1.5 text-meta font-semibold text-muted-foreground">
-      {label}
-      <span className="font-normal text-tertiary tabular-nums">{count}</span>
-    </h2>
+    <section aria-label={label} className="mx-3 mb-3 overflow-hidden rounded-md border border-border bg-surface shadow-raised">
+      <h2 className="flex items-center justify-between gap-2 border-b border-divider bg-surface-subtle px-3.5 py-2 text-table font-semibold">
+        {label}
+        <span className="font-normal text-tertiary tabular-nums">{count}</span>
+      </h2>
+      <ul className="-mb-px">{children}</ul>
+    </section>
   );
 }
 
-export function QueueItem({ act, href, selected }: { act: Act; href: string; selected: boolean }) {
+/** DESIGN.md rule 3: overdue and the person's own is the one filled blue chip; overdue work that isn't theirs stays a 600-weight word. */
+function OverdueChip() {
+  return <span className="inline-flex h-5 items-center rounded-xs bg-blue-600 px-1.5 text-label-xs font-medium text-on-you-chip">Overdue</span>;
+}
+
+/** `mine`: the row is in Needs me, so everything on it is the person's own (rule 3). */
+export function QueueItem({ act, href, selected, mine = false }: { act: Act; href: string; selected: boolean; mine?: boolean }) {
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
   return (
     <li>
       <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} tabIndex={selected ? 0 : -1} className={cn(ROW, selected && SELECTED)}>
-        {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="xs" decorative className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
+        {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
         <span className="min-w-0">
-          <span className={cn("block text-table", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
+          <span className={cn("block text-table font-medium", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
           <span className="mt-px block truncate text-meta leading-4 text-muted-foreground" title={act.objectLabel}>
             {act.objectLabel}
           </span>
@@ -87,6 +100,8 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               <Spinner className="size-3.5" />
               Running
             </span>
+          ) : mine && act.dueText === "Overdue" ? (
+            <Tip plain text={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}><span><OverdueChip /></span></Tip>
           ) : (
             <Tip plain text={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
               {act.dueText}
@@ -106,16 +121,13 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
   return (
     <>
       {groups.map((g) => (
-        <section key={g.key} aria-label={g.label}>
-          <GroupHeading label={g.label} count={g.acts.length} />
-          <ul>
-            {g.acts.map((a) => (
-              <HideWhileHeld key={a.id} id={`act:${a.id}`}>
-                <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} />
-              </HideWhileHeld>
-            ))}
-          </ul>
-        </section>
+        <GroupCard key={g.key} label={g.label} count={g.acts.length}>
+          {g.acts.map((a) => (
+            <HideWhileHeld key={a.id} id={`act:${a.id}`}>
+              <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} mine={view === "needs"} />
+            </HideWhileHeld>
+          ))}
+        </GroupCard>
       ))}
     </>
   );
@@ -123,15 +135,13 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
 
 export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: string | null }) {
   return (
-    <section aria-label="Done today">
-      <GroupHeading label="Recorded by you today" count={done.length} />
-      <ul>
+    <GroupCard label="Recorded by you today" count={done.length}>
         {done.map((d) => (
           <li key={d.id}>
             <Link href={todayHref("done", d.id)} scroll={false} replace aria-current={d.id === selectedId ? "true" : undefined} className={cn(ROW, d.id === selectedId && SELECTED)}>
-              <span aria-hidden className="mt-0.5 size-4" />
+              <span aria-hidden className="size-[26px]" />
               <span className="min-w-0">
-                <span className="block text-table text-foreground">{d.title}</span>
+                <span className="block text-table font-medium text-foreground">{d.title}</span>
                 <span className="mt-px block truncate text-meta leading-4 text-muted-foreground">{d.objectLabel || "No RFP"}</span>
               </span>
               <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
@@ -140,8 +150,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
             </Link>
           </li>
         ))}
-      </ul>
-    </section>
+    </GroupCard>
   );
 }
 

@@ -444,7 +444,7 @@ export function RequirementsView({
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
-                      {r.owner && <Avatar name={r.owner.name} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
+                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
                     </span>
                   </TableCell>
                   <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", varies.kind && r.kind === usual.kind && "text-tertiary")}>

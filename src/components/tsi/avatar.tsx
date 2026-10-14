@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { avatarHue, HUE_CLASS } from "@/lib/design/identity";
 
 /**
  * One avatar for every site. `xs` 18 px for act bars and queue rows,
@@ -26,16 +27,17 @@ export function initials(name: string): string {
 }
 
 /**
- * A person: initials on a neutral disc. The name travels as the accessible label, unless
+ * A person: initials on a disc in their identity hue (D-206), hashed from their id where the caller
+ * has one, else from the name, so one person keeps one hue. The name travels as the accessible label, unless
  * `decorative` says the name is already printed beside it; then the disc hides from
  * assistive tech so the name isn't read twice. `label` says the person's part ("Confirms: Dani Smathers")
  * in place of the bare name, for the tip and the accessible name.
  */
-export function Avatar({ name, size = "md", decorative = false, label, className }: { name: string; size?: AvatarSize; decorative?: boolean; label?: string; className?: string }) {
+export function Avatar({ name, id, size = "md", decorative = false, label, className }: { name: string; id?: string | null; size?: AvatarSize; decorative?: boolean; label?: string; className?: string }) {
   return (
     <Tip plain text={label ?? name}><span
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label ?? name })}
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-avatar font-semibold text-avatar-foreground select-none", SIZE[size], className)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none", HUE_CLASS[avatarHue(id || name)].tile, SIZE[size], className)}
     >
       {initials(name)}
     </span></Tip>

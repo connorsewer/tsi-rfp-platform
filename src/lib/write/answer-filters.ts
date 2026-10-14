@@ -10,6 +10,10 @@
 export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "flagged" | "approved";
 export const ANSWER_FILTERS: readonly AnswerFilter[] = ["all", "mine", "todraft", "review", "flagged", "approved"];
 
+/** The list's filters on the page: the answer filters, and D-204's answers with an open comment, which the page counts itself. */
+export type ListFilter = AnswerFilter | "comments";
+export const LIST_FILTERS: readonly ListFilter[] = [...ANSWER_FILTERS, "comments"];
+
 export interface AnswerRow {
   requirement_id: string;
   label: string;

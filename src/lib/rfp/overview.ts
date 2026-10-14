@@ -125,6 +125,8 @@ export interface OverviewVerdict {
   word: string;
   /** Who recorded it and when, as a sentence fragment. */
   by: string | null;
+  /** The person who recorded it, for the avatar that signs it (D-206). Null for "Not yet recorded" and a close by hand. */
+  signer: { id: string; name: string } | null;
   /** The system's recommendation beside it. `pending`: nobody has decided yet, so it is drawn dashed (DESIGN.md :312). */
   system: { says: string; pending: boolean; confidence: number; band: Band } | null;
   /** The package's executive summary, two or three sentences. The system's read. */
@@ -222,6 +224,8 @@ export interface DoneItem {
   sequence: number;
   what: string;
   who: string;
+  /** A person's act: who, for their avatar (D-206). Null for the system's. */
+  actorId: string | null;
   at: string;
   href: string;
 }
@@ -381,6 +385,7 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
     return {
       word: ended,
       by: outcome ? `Outcome recorded by ${who(outcome.actor_id)}, ${monthDay(outcome.event_at)}` : frame.closedAt ? `Closed ${monthDay(frame.closedAt)}` : null,
+      signer: outcome?.actor_id ? { id: outcome.actor_id, name: who(outcome.actor_id) } : null,
       system: system && pkg ? { says: system, pending: false, confidence: pkg.recommendation_confidence, band: bandFor(pkg.recommendation_confidence) } : null,
       read,
     };
@@ -390,6 +395,7 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
     return {
       word: label(decision.decision),
       by: `Recorded by ${who(decision.decision_owner_id)}${decidedAt ? `, ${monthDay(decidedAt)}` : ""}`,
+      signer: { id: decision.decision_owner_id, name: who(decision.decision_owner_id) },
       system: pkg
         ? {
             says: agrees ? `The system also recommended ${lower(decision.system_recommendation)}` : `The system recommended ${lower(decision.system_recommendation)}`,
@@ -405,6 +411,7 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
   return {
     word: "Not yet recorded",
     by: owner ? `${who(owner)} decides` : null,
+    signer: null,
     system: pkg ? { says: `The system suggests ${lower(pkg.recommended_decision)}`, pending: true, confidence: pkg.recommendation_confidence, band: bandFor(pkg.recommendation_confidence) } : null,
     read,
   };
@@ -874,7 +881,7 @@ function done(events: Event[], root: string, who: (id: string | null) => string)
       drafted = true;
     }
     const what = e.event_type === "response_item.drafted" ? "Drafting started" : eventLabel(e.event_type);
-    out.push({ sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", at: e.event_at, href: `${root}/timeline` });
+    out.push({ sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", actorId: e.actor_type === "user" ? e.actor_id : null, at: e.event_at, href: `${root}/timeline` });
   }
   return out.reverse().slice(0, DONE_SHOWN);
 }

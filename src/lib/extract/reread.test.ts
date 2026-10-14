@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { buyer_questions, document_chunks, package_items, portal_checklists, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, buyer_questions, document_chunks, package_items, portal_checklists, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addRequirement, changeRequirementKinds } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { rereadRefusal, rereadRequirements } from "./reread";
@@ -118,6 +118,19 @@ describe("rereadRequirements", () => {
     expect(db.select({ q: buyer_questions.question_text, r: buyer_questions.requirement_id }).from(buyer_questions).all()).toEqual([{ q: "Which platforms?", r: null }]);
     const [event] = db.select().from(workflow_events).all().filter((e) => e.event_type === "requirements.reread");
     expect(event).toMatchObject({ actor_id: "nikki.parker", metadata: { replaced: 2, kept: 1, written: 3 } });
+  });
+
+  it("keeps a question that has only a comment on it, even a withdrawn one (D-204)", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "question", P6: "question" }), rfp_id, "c1");
+    const [platform] = db.select().from(requirements).orderBy(asc(requirements.ordinal)).all();
+    // Nothing drafted for it: the comment is the only thing that hangs off the row.
+    db.insert(answer_comments).values({ rfp_id, requirement_id: platform.requirement_id, thread_id: "t1", body: "Name the platform.", author_name: "Nikki Parker", withdrawn_at: new Date().toISOString() }).run();
+
+    const r = await rereadRequirements(db, reads({ P3: "question", P6: "question" }), rfp_id, "c2", "nikki.parker");
+    expect(r).toMatchObject({ kept: 1, replaced: 1 });
+    expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform", "Migration"]);
+    expect(db.select({ r: answer_comments.requirement_id }).from(answer_comments).get()).toEqual({ r: platform.requirement_id });
   });
 
   it("leaves the list as it was when the read fails", async () => {

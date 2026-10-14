@@ -1,0 +1,93 @@
+{
+ "key": "01f10e223ee5bc17790bc3d9b5b313cc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ac2b36348845d5c006acfcca568d887d290a4e4cc3ee0ac20:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac2b36348845d5c006acfcca568d887d290a4e4cc3ee0ac20",
+     "reasoningEncryptedContent": "gAAAAABqz8ylzUhwL3j1rzCxQSEcyo2AUl-PPHGd9QY2Fi0YapSIQYKKhWaxsri09VN_zkz2aDOA8KmbS07wlSBRvdNv7h2vjCWo8ijc1pfUQHPysvsoFKubao-pOorBeWj8TXOw-ciKDMwhGQlrCHk5mmAWJbbpkA_W5uE-l3BTgkD1EZCLMIu5FNhtqfV7BWpaQsMFYzaodrwx32EHjFEqK1eFWnP6o23toSjqsv0fLuhoO0hBHVucL5fbTvFtyPpefXBtaqhUUDsdNOMI7UR2WAKpAQRcZ_L4AAx-J5dqzQ9dPkKWs8bBoaF-s0K9sRbNeb3q-f1pDrV1dzem9WXsdnJ8Qve06pg3AoHI3ZwOlV6vYbx_OM_zvISgK97f01VcRYh2xzQXhgJP4WJ7DPW0kknjnndUGhd-n-DqP5xUWheks7U8PgbKIghYLsc3WVURbPl3w6Gt7W88UHzkGyzBWo9lhe9Rg6_SbToeyRJynucD2oAUUj6ix2n2BpugikVlE_R2LLkRciNtH09pFjSEd7G_ccrsH2AeN3c7zfVAvVoRXhFlAr7VHidc9FcX9X6nA4JqASBbJr24f8VYqPJKBft4NoTSKNP8mgY36YQQ3911bpUPnRLio_QdSBKcGTVU4-PZ_L-sExz05lCtWRxysmot33JZVCfWAcoYZZFePN0agVTjEUR-7Psh5q7QzF6mi77yoOJrF6UmSMCGlLAAg7onQSZBh4EEFjovYqxG0oP4n6_rY8kGkB8CMK-5RkFbe3QeGaE6RB2ngJkBeHYKnie5o5jvDOfxveN8SB7_Ea4MlV0qUmFf_qrfiKu-WWzsGR5B6YPUK5383x_4cd1L1f_AfdeSQH_fMWAZMwCcgU2l9q2BVOlKvEPf4CfKb7VZKjG7mkk7ffbpu7ri2CBB8XC7P4GdPydqCOLt04rIGV1XB0HID0RXe8HkxysbyJiuXDDaP37uBwwFMCAZFKL4v2WAZSnmMoihUJIJIIwLkRwzV0kAtNnt22NkgInhphqQHnakn7gkvwzB4_iD9aXogsahIdcCzaANH4ED47ytcQK1-tffy7pbUQv67hpRAL1_CTfnuwBmIV6swftJp9b1lhif2wSrYyIb8d3LBMCeYfPeYR3roi_yDhYpHF4mb0B94aIN5h0HSHYq4QXibuHiddLYvpqs05biuzv1YTERffKP5NXFuJ0yBpU5ECbnkf8EZ8Sfq2Rd"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ac2b36348845d5c006acfcca568d887d290a4e4cc3ee0ac20:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac2b36348845d5c006acfcca568d887d290a4e4cc3ee0ac20",
+     "reasoningEncryptedContent": "gAAAAABqz8ymlBvVE5k9Z-f1rh_2n4chU4JXIS_HrQKg87_RG4G9CuIEouc2y2ZnyNHzrPROFeWxoRzJYj_Uq0ue331TsTNvIO2BJcKHgD9tepPoENsu1PafUd4d1mVrUdh-UhPugZClmMVQS-tKVYbwGKi93qDe4A1lZeRcbyQfMplaDZYg2xEXok9aDP1vRymBN32BHu4H2sBmxaQbsMhhT1E4p0i4njORSJS38ynOh-w4uPPLL6gTUKSrur5JLfgC5VLh8VrmJIFp3ta9543M_UcLSvVeYnHQ-Su6H-GXWuf4SL5li7RWXEeOxDtLEY_KozOo76nIfY__8g7phFhGVsxnF98gmPAMkvxbj6R7_Tp1hJRifpYlAxRg4xyY7C10199hMUJ_g-G7JBRRgJ7tcQKZYyP4qZ5JOBL4SoJQH-qiAgYpuAFl6-fCOlhisnhn1RKEsdq_x8DdWIc3Iuikx6LmBr7r-RIPjfbtHmLTd45hkZlkJU8dBgjvdp0-qC4LhMsl8pI-RHy_3ZUWsmgmTV-3zYBwur17sakLSbZf32fXGJ_0y5XVP3mfNAdsikGC4rh7VXacqHZLWXSRvUC5VoS1v5tXZcSTWMd3KtvBINI3ymgzNsva8wj8bmTDgdwLiMcXH2EwzszrWW6ORLCfGOYCdng1wAWev-aSElXslubmKz2Di7czpHeobI1dTUwAnPxV3n59J2kuFnKsKfVsdQQ52Z7uCwd16BsVFmO9EZm6Mf6b9RGAxXyfIxYT9jxKP9ApVHuPUMP8jId0tTs-cSQNlaA6RGAHRMHAR4Yc3H108wIiDy6mIG0BqZYFUc5YUzoVOEywmF_pkA1-AKxZ9JiTw95PsZ6ZvYRzU_6HlY8udGPG8fsTL__pQeuuF5jhjhKLcZJt-oJOQc-eBSteXCiR7yULabRnpUwGYgVtNpC35J9GmleDx1uUdJ5yV7MLz1aNM_WC-TiBR_A3vpGh8mZ16v8IxlFTzaWQkVHSHgOsiumEvojiZD8pRvE6JEwh1yGTzWAArcgzhHW6vjelr6WIeUEx7MwKFC2gcnze3M2oJGAMwfqCKvxXF9IzdqT_wYeF3LhjU1EQN5BBQTGk-XR_2Yi45PnCVKAbSeGQYxnvS23dlG5IgqiUpu4SIhql4ninM0S6yLuNjLiJjHf_ch-UNQG4dciOTc5ReiJM_ASuiL_AlcB3NpY08X0v8wbL-F3O2EwwAShIlPKMScvb8iCPD6J1gxKxtdnguUxHPb1ti_d6v22Yx9qCGFIuDj7r8anfGVBj6-b9IfypXSlUmqm7i3VVUg4_thMxIxUzLN7OdmjZKGvJpZwO6Kg-MaKdwzpNlh7vrSo4yqvI2Vi4cruq_Qrs-Klw6Mg1m0CT7hs9MN5eBYT_0HMl82Whx6vqXBfZRFikHMM_BU4i2t2p4CeRIK_vnnfN57xfew0VT2qVPkKXVy5Krpwv5GKselHgkS1x9g-mGEfKV_oOWUFeLDSEvkjLhN1EqeZ7KNJTSfcLuIPZPgbsneIJW2P4fJSUyS4VBnIlnwMF3dgoBZTUM-RAJNUznf6ScSY6vrz7HAXlMKRKDM22T-TDftmitrB2rpGMrexT4fe332i670uVH7uWRHQIFuFDhu6VzO-DUjglQeANZLQk4FaCuyeZl-AN2XsQjoQ5dakak7M42b3xsvFBfCAh0t_uhQsGUHwYEN-3V1MXbUZWJdB6bAImJUUO5vQomfp7L3Cx4zeqRpDVYhSw6tcF04rWOkQi5XsvU00Cb5MoppMHV6cm3rv9LcSjh6ZB3Gy23nGlXyPxNhz4cZK9aE8VAPqXmbSExJFwecbm_3DYFfCdNC_MNbs3TjkaZA1RiHhsYdPGUUyJ815h56A6tH06va2EjncQf_8ba4ydQ1TqsnHu9drMyzqoNz-8wNwhyhxtZaNrLz40SrAQ6JMk-WpqZvD8nTISgt4jU4G3weyqVx9_4tX_1dxK4VecpcVUIhLYFtsEawGDeT9sVd1sLcsuuvxlVftRRFqMedwI5a6euOHuEkNWIm39CeSzlTLW3NmwiU-1oXyjSrKv9EDcrImQz3I7XkAp8h4CSVeBvN-LyFxncflp2Xm9sVSZTxONXa3f5gkf_UF4Ctxgln4phpWlUtR-yZ5cehWGdaBa-02EhxVqMFH0GWcimnBKYgz14HtEp4MDAvGwcdSoC6CS3IjUsJ5w__VlXUqygjbvyH4FvKUg_IjP4lhAphtb6lJhxfoIMO6HRS0AyQwkifP_HPaiRcUbo3nJIex2F72UfYBmIp5C-hPnBee8bCY5k2u4h_IRu9hDsD5UrW7zh6U58eBYF2-UMhIA_2IxXsbO24uyFWteiN6qPdpvj5zVXoWWl49luDY9OiScLgGMeopV582EC1QM9l5yqNA3vTFfopiVl2gNkAgMv0jdAnJGXL-XmEf2ry9e9ui1RQVVEg6mwF4IkXvy3E9RZK_WFyipeYW85oRHY43Iq-_VkvQ2xJ-6s2hDF9858c7qmxke8tqOHWuS32xAbV_hS4UWF3eXF5MvYZdkZC_v4Cknf35f4VnPLb_Drw2wwr0KPRfOiA1wl9WmxQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ac2b36348845d5c006acfcca6f60087d2bbd91d1572b5c5a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac2b36348845d5c006acfcca6f60087d2bbd91d1572b5c5a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ac2b36348845d5c006acfcca6f60087d2bbd91d1572b5c5a3",
+   "delta": "**Saskatchewan Government Insurance 26-26 is being pursued and is in Draft.** Nikki Parker recorded the pursue decision and assigned white-glove support, although the decision package recommended more diligence. The submission deadline is October 22 at 2:00 p.m. UTC−06:00, through Euna Procurement. [[/rfps/⟨id:3⟩/decision]][[/rfps/⟨id:3⟩/extraction]]\n\n**Progress:** One of 83 answers is approved; 82 have no draft. All 83 questions lack an owner or lead, and all 33 gates remain undecided. First drafts are planned for October 9. [[/rfps/⟨id:3⟩/drafting]][[/rfps/⟨id:3⟩/plan]][[/rfps/⟨id:3⟩/requirements]]\n\n**The most pressing checks are:**\n- **Licensing:** Addendum 3 says the proponent itself must hold the Saskatchewan collection agency licence; a subcontractor’s licence does not satisfy requirement 1.02. That gate is still unresolved. [[⟨id:118⟩]][[⟨id:29⟩]]\n- **Approved answer 4.01:** It still says TSI has 4,900 employees and is HITRUST certified. The app flags that statement as contradicting the registry and flags the certification claim as blocked, despite an approval note saying the HITRUST line would be removed before submission. [[⟨id:105⟩]]\n- **Expert confirmation:** Danielle (Dani) Smathers has an overdue question about MFA coverage and service-account exceptions, with no response recorded. [[⟨id:67⟩]]\n\nAddendum 3 also says historical recovery rates for 2023–2025 will be shared only with shortlisted proponents; Q&A does not yet show either addendum answer as recorded. [[⟨id:119⟩]][[/rfps/⟨id:3⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ac2b36348845d5c006acfcca6f60087d2bbd91d1572b5c5a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ac2b36348845d5c006acfcca6f60087d2bbd91d1572b5c5a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27351,
+     "noCache": 3,
+     "cacheRead": 26902,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 676,
+     "text": 582,
+     "reasoning": 94
+    },
+    "raw": {
+     "input_tokens": 27351,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cached_tokens": 26902
+     },
+     "output_tokens": 676,
+     "output_tokens_details": {
+      "reasoning_tokens": 94
+     },
+     "total_tokens": 28027
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ac2b36348845d5c006acfcca4af7c87d28576513bb6e462fa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

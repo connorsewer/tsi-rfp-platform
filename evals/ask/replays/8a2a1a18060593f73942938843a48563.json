@@ -1,0 +1,79 @@
+{
+ "key": "8a2a1a18060593f73942938843a48563",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be5a396a0ad2695006acfc51f6e2487d2bb1669f96976e296",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5a396a0ad2695006acfc51f6e2487d2bb1669f96976e296",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be5a396a0ad2695006acfc51f6e2487d2bb1669f96976e296",
+   "delta": "None of the 41 information-security library entries has an assigned owner. [[/content]] Xena Patel is the suggested owner for those entries, but that suggestion has not been applied. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be5a396a0ad2695006acfc51f6e2487d2bb1669f96976e296",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5a396a0ad2695006acfc51f6e2487d2bb1669f96976e296",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35946,
+     "noCache": 3,
+     "cacheRead": 35770,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35946,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 35770
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35993
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be5a396a0ad2695006acfc51d30e087d2bce919d83821b040",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

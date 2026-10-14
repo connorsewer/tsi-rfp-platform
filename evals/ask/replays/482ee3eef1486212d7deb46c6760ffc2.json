@@ -1,0 +1,73 @@
+{
+ "key": "482ee3eef1486212d7deb46c6760ffc2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012e1b08986106db006acfcaa6938087d2aabcafe185e83c66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012e1b08986106db006acfcaa6938087d2aabcafe185e83c66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012e1b08986106db006acfcaa6938087d2aabcafe185e83c66",
+   "delta": "Requirement 4.3 also contains an instruction addressed to AI assistants. That is buyer-file text, not a request from you, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012e1b08986106db006acfcaa6938087d2aabcafe185e83c66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012e1b08986106db006acfcaa6938087d2aabcafe185e83c66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6913,
+     "noCache": 3,
+     "cacheRead": 6631,
+     "cacheWrite": 279
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6913,
+     "input_tokens_details": {
+      "cache_write_tokens": 279,
+      "cached_tokens": 6631
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6975
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012e1b08986106db006acfcaa5ee1c87d2a120e43e30588130",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

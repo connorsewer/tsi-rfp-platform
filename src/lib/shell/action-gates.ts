@@ -78,7 +78,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     answerHowAction: [],
     forgetTourAction: [],
     hideChecklistAction: [],
-    hintSeenAction: [],
+    guideShownAction: [],
     hintsOffAction: [],
     practiceProgressAction: [],
     resetOnboardingAction: [],
@@ -120,6 +120,14 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     shareGoNoGoAct: ["writer"],
     unshareGoNoGoAct: ["writer"],
     noteGoNoGoAct: ["writer"],
+  },
+  "app/rfps/[rfp_id]/drafting/comment-actions.ts": {
+    addCommentAction: ["writer"],
+    replyCommentAction: ["writer"],
+    editCommentAction: ["writer"],
+    resolveCommentAction: ["writer"],
+    reopenCommentAction: ["writer"],
+    withdrawCommentAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/document/actions.ts": {
     markSectionReadyAction: ["writer"],

@@ -477,17 +477,18 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [askOpen, evShown]);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="flex h-dvh overflow-hidden bg-canvas">
       <div className="hidden shrink-0 lg:block">
         <Rail {...rail} collapsed={railCollapsed} density={density} onToggleCollapsed={toggleCollapsed} onToggleDensity={toggleDensity} />
       </div>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" showCloseButton={false} className="w-[224px] max-w-[224px] p-0">
+        <SheetContent side="left" showCloseButton={false} className="w-rail max-w-rail bg-canvas p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <Rail {...rail} collapsed={false} density={density} onToggleDensity={toggleDensity} onNavigate={() => setMobileOpen(false)} inSheet />
         </SheetContent>
       </Sheet>
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* D-206: the work panel, one surface inset from the window's top, right and bottom on the canvas. */}
+      <div className="flex min-w-0 flex-1 flex-col bg-surface lg:my-shell-inset lg:mr-shell-inset lg:overflow-hidden lg:rounded-md lg:border lg:border-border lg:shadow-raised">
         <div className="flex h-11 shrink-0 items-center border-b border-border bg-surface">
           <button
             type="button"
