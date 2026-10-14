@@ -118,7 +118,15 @@ export function ApproveDispatch({
             onValueChange={setWho}
             placeholder="Choose a person"
             className="max-w-sm"
-            options={row.candidates.map((p) => ({ value: p.id, label: `${p.name}${p.department ? ` · ${p.department}` : ""}` }))}
+            options={row.candidates.map((p) => ({
+              value: p.id,
+              label: (
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="truncate">{p.name}</span>
+                  {p.department && <span className="truncate text-meta text-muted-foreground">{p.department}</span>}
+                </span>
+              ),
+            }))}
           />
         </div>
       )}
@@ -334,7 +342,9 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
         </div>
       )}
       <p className={HELP}>
-        {row.status === "pending_dispatch_approval"
+        {who === NEW_PERSON
+          ? "They go on People with this name and email, with no sign-in."
+          : row.status === "pending_dispatch_approval"
           ? "The question stays as written and waits for your approval."
           : "The link already made was for the earlier expert and stops working. Make a new one for them."}
       </p>
@@ -522,7 +532,7 @@ export function SmeQuestions({
                     ) : open.due_at ? (
                       <span>Due {formatDateTime(open.due_at, zone)}</span>
                     ) : (
-                      <span>No due date yet. The clock starts at dispatch approval.</span>
+                      <span>No due date yet.</span>
                     )}
                     {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={open.id} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
                     {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={open.id} rfpId={rfpId} row={open} change={expert} />}
