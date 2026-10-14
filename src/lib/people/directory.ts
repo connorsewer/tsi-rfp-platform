@@ -43,7 +43,6 @@ type PersonRow = typeof people.$inferSelect;
 /** The day on TSI's clock, the same one the expert-question list and due dates use. */
 const isoDay = (d: Date) => dayInZone(d, teamZone());
 
-/** Away through `away_until`, inclusive. */
 /** A person as the owner, lead and writer pickers list them. */
 export interface PickPerson {
   person_id: string;
@@ -66,6 +65,7 @@ export function pickerRoster(db: Db): PickPerson[] {
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 }
 
+/** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
 
 const contact = (p: PersonRow): Contact => ({
@@ -183,14 +183,19 @@ export function directoryGaps(db: Db): DirectoryGap[] {
   return gaps.sort((a, b) => (a.need === b.need ? label(a).localeCompare(label(b)) : a.need === "owner" ? -1 : 1));
 }
 
+/** Who the list marked leaving: every ownership they held has ended and none is current. */
+export function whoLeft(rows: readonly Pick<OwnerRow, "person_id" | "effective_to">[]): string[] {
+  const current = new Set(rows.filter((r) => !r.effective_to).map((r) => r.person_id));
+  return [...new Set(rows.filter((r) => r.effective_to && !current.has(r.person_id)).map((r) => r.person_id))];
+}
+
 /**
- * People the list marked leaving (every ownership ended, none current) who still own open
+ * People the list marked leaving who still own open
  * questions or have expert questions waiting on them.
  */
 export function leaversWithWork(db: Db): LeaverWork[] {
   const all = db.select().from(domain_owners).all();
-  const current = new Set(all.filter((r) => !r.effective_to).map((r) => r.person_id));
-  const leftIds = [...new Set(all.filter((r) => r.effective_to && !current.has(r.person_id)).map((r) => r.person_id))];
+  const leftIds = whoLeft(all);
   if (!leftIds.length) return [];
   const roster = peopleById(db, leftIds);
   // One read each for everyone who left, grouped by person, rather than two per person.
@@ -226,14 +231,10 @@ export function leaversWithWork(db: Db): LeaverWork[] {
 }
 
 /**
- * People the list marked leaving: every ownership they held has ended and none is current.
- * Keyed by lower-cased name, so files that name them (resumes, bios) can be matched.
+ * People the list marked leaving (`whoLeft`), keyed by lower-cased name, so files that name them (resumes, bios) can be matched.
  */
 export function peopleWhoLeft(db: Db): Map<string, string> {
-  const all = db.select().from(domain_owners).all();
-  const current = new Set(all.filter((r) => !r.effective_to).map((r) => r.person_id));
-  const ids = [...new Set(all.filter((r) => r.effective_to && !current.has(r.person_id)).map((r) => r.person_id))];
-  return new Map([...peopleById(db, ids).values()].map((p) => [p.name.toLowerCase(), p.person_id] as const));
+  return new Map([...peopleById(db, whoLeft(db.select().from(domain_owners).all())).values()].map((p) => [p.name.toLowerCase(), p.person_id] as const));
 }
 
 
@@ -543,7 +544,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     owns.set(p.person_id, o);
   }
   const current = new Set(rows.map((r) => r.person_id));
-  const ended = new Set(all.filter((r) => r.effective_to).map((r) => r.person_id));
+  const gone = new Set(whoLeft(all));
   // An area whose people left stays on the page, empty, so it can be filled where it's seen.
   for (const r of all) {
     if (!r.effective_to || current.has(r.person_id) || (r.role_type !== "primary" && r.role_type !== "backup")) continue;
@@ -557,7 +558,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     areas: [...areas.values()]
       .sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
     people: [...roster.values()]
-      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, owns: 0, backs: 0, ...owns.get(p.person_id), left: ended.has(p.person_id) && !current.has(p.person_id) }))
+      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, owns: 0, backs: 0, ...owns.get(p.person_id), left: gone.has(p.person_id) }))
       .sort((a, b) => Number(a.left) - Number(b.left) || a.name.localeCompare(b.name)),
     domains: Object.keys(CONTENT_DOMAIN_KEYWORDS).sort(),
   };

@@ -5,7 +5,7 @@ import { routeToOwner } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { questionCover } from "@/lib/write/owners";
-import { addPerson, addSubjectArea, coverFor, pickerRoster, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson } from "./directory";
+import { addPerson, addSubjectArea, coverFor, pickerRoster, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson, whoLeft } from "./directory";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -58,6 +58,19 @@ describe("coverFor", () => {
 });
 
 describe("gaps and leavers", () => {
+  it("counts a person as left only once every area they held has ended", () => {
+    const ended = "2026-09-20T00:00:00Z";
+    expect(
+      whoLeft([
+        { person_id: "gone", effective_to: ended },
+        { person_id: "gone", effective_to: ended },
+        { person_id: "moved", effective_to: ended },
+        { person_id: "moved", effective_to: null },
+        { person_id: "here", effective_to: null },
+      ]),
+    ).toEqual(["gone"]);
+  });
+
   it("lists areas with no owner (a leaver's included) before areas with no backup", () => {
     const { db } = seed();
     const lee = person(db, "Lee Left");
