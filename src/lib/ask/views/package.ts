@@ -1,6 +1,9 @@
+import { fileReads } from "@/lib/extract/requirements-view";
+import { count } from "@/lib/format/count";
 import { backgroundKind } from "@/lib/ingest/file-roles";
 import { plainMissing } from "@/lib/ingest/missing";
 import { packagePage } from "@/lib/ingest/package-page";
+import { scanSummary } from "@/lib/ingest/passages/scan-bands";
 import { actorName } from "@/lib/shell/people";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
@@ -13,6 +16,12 @@ export const packageView = defineView({
     const p = packagePage(db, params.rfp_id);
     if (!p) return null;
     const name = (id: string) => actorName(id, p.roster);
+    // The line the Files page shows under a file read from a scan, in full: how its scanned pages were read.
+    const scans = new Map(fileReads(db, params.rfp_id).flatMap((r) => (r.scan ? [[r.package_item_id, r.scan] as const] : [])));
+    const scanLine = (id: string) => {
+      const s = scans.get(id);
+      return s ? (s.reading ? `Reading ${count(s.pending || s.pictures + s.layers + s.not_read.length, "scanned page")}` : scanSummary(s)) : null;
+    };
     // A file's name is the buyer's; so is anything the reader took from their files.
     const file = (f: { original_filename: string; note: string | null }) => ({ name: outside("buyer_file", f.original_filename), note: f.note });
     return {
@@ -41,6 +50,7 @@ export const packageView = defineView({
           pages: i.page_count,
           size_bytes: i.size_bytes,
           passages: p.chunkStats.get(i.package_item_id)?.n ?? 0,
+          ...(scanLine(i.package_item_id) && { scan: scanLine(i.package_item_id) }),
           corrected_by: fix ? name(fix.by) : null,
         };
       }),

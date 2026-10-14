@@ -23,7 +23,7 @@ export const planView = defineView({
         rfp_id: rfp.rfp_id,
         state: rfp.lifecycle_state,
         due: rfp.submission_deadline,
-        time_zone: rfp.submission_timezone,
+        submission_time_zone: rfp.submission_timezone,
         questions_due: rfp.questions_deadline ?? p.questionsFoundAt,
         // Found in the package and not yet confirmed on the RFP.
         questions_due_found: p.questionsFound ? outside("buyer_file", p.questionsFound) : null,
