@@ -1,6 +1,8 @@
 "use client";
 
 import { CHECKBOX } from "@/components/tsi/human-act";
+import { IdentityTag } from "@/components/tsi/identity-tag";
+import { entityHue } from "@/lib/design/identity";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -56,7 +58,26 @@ export function EntryTags({
   const names = (values: string[], opts: Option[], none: string) => (values.length ? values.map((v) => opts.find((o) => o.value === v)?.label ?? v).join(", ") : <span className="text-tertiary">{none}</span>);
   const rows: Array<{ field: Field; k: string; shown: React.ReactNode }> = [
     { field: "topic", k: "Topic", shown: names(topics, options.topic, "No topic") },
-    { field: "lob", k: "Line of business", shown: names(lobs, options.lob, "Any") },
+    {
+      field: "lob",
+      k: "Line of business",
+      // D-206: each line of business but Other is its identity tag, in the hue the RFP header and the table give it.
+      shown: lobs.length ? (
+        <span className="inline-flex flex-wrap gap-1">
+          {lobs.map((v) =>
+            v === "OTHER" ? (
+              <span key={v}>{options.lob.find((o) => o.value === v)?.label ?? v}</span>
+            ) : (
+              <IdentityTag key={v} hue={entityHue(v)}>
+                {options.lob.find((o) => o.value === v)?.label ?? v}
+              </IdentityTag>
+            ),
+          )}
+        </span>
+      ) : (
+        names(lobs, options.lob, "Any")
+      ),
+    },
     { field: "type", k: "Type", shown: options.type?.find((o) => o.value === type)?.label ?? names([type], [], "") },
   ];
 
