@@ -18,7 +18,7 @@ import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
-import { removable } from "./gate-mark";
+import { categoryLocked, removable } from "./gate-mark";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
@@ -395,9 +395,11 @@ export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string
   if (!found) return nope(NO_GATE);
   const category = i.gate_category.trim();
   if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
-  if (category === found.g.gate_category) return nope(`Nothing changed: it's already a ${label(category).toLowerCase()} gate.`);
+  const locked = categoryLocked(db, found.g);
+  if (locked) return nope(locked);
+  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${label(category).toLowerCase()}.`);
   return {
-    says: `Make ${named(found.r)}'s gate a ${label(category).toLowerCase()} gate`,
+    says: `Change ${named(found.r)}'s gate category to ${label(category).toLowerCase()}`,
     shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
     versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
     from: "buyer_file",

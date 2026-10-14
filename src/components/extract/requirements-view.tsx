@@ -625,9 +625,9 @@ function Detail({
         </div>
         {g && (
           <div className="flex min-w-0 flex-col gap-3">
-            {edit && (edit.gateCategory || (edit.unmarkGate && g.removable)) && (
+            {edit && ((edit.gateCategory && g.recategorizable) || (edit.unmarkGate && g.removable)) && (
               <div className="-ml-2 flex flex-wrap items-center gap-1">
-                {edit.gateCategory && <GateCategory rfpId={rfpId} gateId={g.gate_id} category={g.category} change={edit.gateCategory} />}
+                {edit.gateCategory && g.recategorizable && <GateCategory rfpId={rfpId} gateId={g.gate_id} category={g.category} change={edit.gateCategory} />}
                 {edit.unmarkGate && g.removable && <TakeOffGate rfpId={rfpId} gateId={g.gate_id} name={row.label} unmark={edit.unmarkGate} />}
               </div>
             )}

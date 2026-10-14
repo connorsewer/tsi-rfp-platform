@@ -95,6 +95,13 @@ export function removable(db: Writer, g: Gate): string | null {
   return null;
 }
 
+/** Null when a person can change the gate's category; otherwise why not. A decision or an open fact proposal was made on the category it has. */
+export function categoryLocked(db: Writer, g: Gate): string | null {
+  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different disposition first if it was wrong.";
+  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until that's settled.";
+  return null;
+}
+
 /** Writes the gate row and its event. The caller has checked the row can take one. */
 function insertGate(db: Writer, r: Requirement, gate_category: string, ctx: { actor_id: string; correlation_id: string; via: MadeVia; actor_type?: "user" | "integration" }): Gate {
   const gate = db
@@ -176,6 +183,8 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
   if (!g) return { ok: false, message: "That gate is gone. Reload and try again." };
   const category = input.gate_category.trim();
   if (!isCategory(category)) return { ok: false, message: "Pick a category from the list." };
+  const locked = categoryLocked(db, g);
+  if (locked) return { ok: false, message: locked };
   if (category === g.gate_category) return { ok: false, message: `Nothing changed: the gate is already in ${label(category).toLowerCase()}.` };
   db.update(requirement_gates).set({ gate_category: category }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   recordEvent(db, {

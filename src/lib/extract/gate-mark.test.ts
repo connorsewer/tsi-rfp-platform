@@ -94,4 +94,12 @@ describe("setGateCategory (D-209)", () => {
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).ok).toBe(false);
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "nonsense", actor_id: NIKKI }).ok).toBe(false);
   });
+
+  it("keeps the category of a gate someone decided", () => {
+    const { db, rfp_id, question } = setup();
+    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
+    decideGate(db, { gate_id: gate_id!, final_disposition: "pass", decided_by: NIKKI, notes: "Licensed." });
+    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).message).toMatch(/decided/);
+    expect(gateOf(db, question.requirement_id)?.gate_category).not.toBe("security");
+  });
 });
