@@ -5,9 +5,11 @@ export { CONTENT_SEGMENT_LABELS, LIBRARY_PAGES, SEGMENT_LABELS, type RailCountKe
 
 export interface NavItem extends Omit<NavPlace, "icon"> {
   icon: LucideIcon;
+  /** Which place it is, for its tile's hue (D-206). */
+  place: NavPlace["icon"];
 }
 
-const ICONS: Record<NavPlace["icon"], LucideIcon> = {
+export const PLACE_ICONS: Record<NavPlace["icon"], LucideIcon> = {
   today: ListChecks,
   rfps: Layers,
   intake: Inbox,
@@ -18,5 +20,5 @@ const ICONS: Record<NavPlace["icon"], LucideIcon> = {
 };
 
 export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
-  { label: null, items: NAV_PLACES.map((place) => ({ ...place, icon: ICONS[place.icon] })) },
+  { label: null, items: NAV_PLACES.map((place) => ({ ...place, icon: PLACE_ICONS[place.icon], place: place.icon })) },
 ];

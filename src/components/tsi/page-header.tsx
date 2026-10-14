@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHint } from "@/components/shell/page-hint";
+import { PlaceTile } from "@/components/shell/place-tile";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,8 +21,8 @@ export function PageFrame({ width = "wide", className, children }: { width?: Pag
 }
 
 /**
- * The page's name, one line of facts under it, its actions on the right, the page hint the first
- * time someone opens it and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
+ * The page's name at 24 px led by its place's icon tile (D-206), one line of facts under it, its actions
+ * on the right, the place's guidance strip while the person's guidance runs and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
  * reader needs sits beside the control it governs.
  */
 export function PageHeader({
@@ -41,9 +42,12 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-title font-semibold text-balance">{title}</h1>
-          {meta && <p className="text-table text-muted-foreground tabular-nums">{meta}</p>}
+        <div className="flex min-w-0 items-center gap-3">
+          <PlaceTile />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h1 className="text-page-title font-semibold text-balance">{title}</h1>
+            {meta && <p className="text-table text-muted-foreground tabular-nums">{meta}</p>}
+          </div>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>

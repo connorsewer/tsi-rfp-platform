@@ -39,6 +39,14 @@ export const NAV_PLACES: NavPlace[] = [
   },
 ];
 
+/** The place a path belongs to, for its icon tile on the page title, the breadcrumb and the guidance strip (D-206). Null inside an RFP and off the map. */
+export function placeFor(pathname: string): NavPlace["icon"] | null {
+  if (/^\/rfps\/[^/]+/.test(pathname)) return null;
+  if (pathname === "/" || pathname === "/work") return "today";
+  const place = NAV_PLACES.find((p) => (p.match ? p.match(pathname, "") : pathname === p.href || pathname.startsWith(`${p.href}/`)));
+  return place?.icon ?? null;
+}
+
 /** The rail's two groups under the places, each shown only when it has a row. */
 export const RAIL_GROUPS = { rfps: "Your RFPs", allRfps: "Live RFPs", conversations: "Conversations" } as const;
 

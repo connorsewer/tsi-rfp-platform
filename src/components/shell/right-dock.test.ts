@@ -66,6 +66,11 @@ describe("the rail beside the dock (D-198, DESIGN.md rule 5)", () => {
     expect(railFolds({ windowPx: 1366, dockPx: 560, docked: true, full: false })).toBe(true);
   });
 
+  it("counts the work panel's inset (D-206): 216 + 10 + 560 + 640 is the last width that keeps the rail", () => {
+    expect(railFolds({ windowPx: 1426, dockPx: 560, docked: true, full: false })).toBe(false);
+    expect(railFolds({ windowPx: 1425, dockPx: 560, docked: true, full: false })).toBe(true);
+  });
+
   it("leaves the rail alone with the dock closed or at full size", () => {
     expect(railFolds({ windowPx: 1280, dockPx: 560, docked: false, full: false })).toBe(false);
     expect(railFolds({ windowPx: 1280, dockPx: 560, docked: true, full: true })).toBe(false);

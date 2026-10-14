@@ -4,7 +4,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { locate } from "@/components/rfp/stages";
-import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
+import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";
+import { IconTile } from "@/components/tsi/icon-tile";
+import { PLACE_HUE } from "@/lib/design/identity";
+import { placeFor } from "@/lib/shell/nav";
 import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
 import { useCrumbName } from "./crumb-name";
@@ -98,8 +101,11 @@ export function Breadcrumb() {
   // and stays on phones as the back link.
   const up = !crumbs[crumbs.length - 1].last;
   const parent = !up && crumbs.length > 1 ? crumbs[crumbs.length - 2] : null;
+  // D-206: the crumb is led by its place's icon tile, as the rail and the page title are.
+  const place = placeFor(`/${segments[0] ?? ""}`);
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
+      {place && <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="xs" className="mr-1 max-sm:hidden" />}
       {parent && (
         <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="-ml-1 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
           <ChevronLeft aria-hidden className="size-4" />

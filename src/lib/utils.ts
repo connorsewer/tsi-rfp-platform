@@ -5,10 +5,10 @@ import { createCn } from "cn/config"
  * size token like `text-table` reads as a text color and `cn("text-table",
  * "text-muted-foreground")` silently drops one of them.
  */
-const TEXT_SIZE_TOKENS = ["label-xs", "meta", "table", "body", "reading", "title-sm", "title", "figure", "figure-lg"] as const
+const TEXT_SIZE_TOKENS = ["label-xs", "meta", "table", "body", "reading", "title-sm", "title", "rfp-title", "page-title", "figure", "figure-lg"] as const
 
 /** Spacing and container tokens from `@theme`, so a caller's `h-8` or `max-w-full` replaces `h-row` or `max-w-pane`. */
-const SPACING_TOKENS = ["row", "row-compact", "row-head", "control", "rail", "topbar", "measure", "sheet", "sheet-wide", "list"] as const
+const SPACING_TOKENS = ["row", "row-compact", "row-head", "control", "rail", "topbar", "measure", "sheet", "sheet-wide", "list", "shell-inset", "card-gap", "section-gap", "content-max", "side-column"] as const
 const CONTAINER_TOKENS = ["pane", "split", "wide"] as const
 
 export const cn = createCn({
