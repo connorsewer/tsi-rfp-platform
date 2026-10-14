@@ -24,7 +24,6 @@ const SOURCE_CHARS = STALE_TEXT_CHARS;
 export type { StaleRead };
 
 export interface StaleCheck {
-  /** Sources read stale at or above the line. */
   stale: StaleRead[];
   usages: TokenUsage[];
 }

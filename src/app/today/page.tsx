@@ -90,7 +90,6 @@ function countdown(iso: string, now: Date, timezone: string | null): string | nu
   return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** Title, RFP, submission deadline, stage and the way out to the act's own page. */
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
   // The same stage the RFPs list and the stage bar name, from the lifecycle state.
   const stageKey = frame ? currentStage(frame.facts) : null;

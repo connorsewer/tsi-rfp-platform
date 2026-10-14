@@ -18,7 +18,7 @@ const sites = sources(src).flatMap((path) => {
   return [...text.matchAll(/<WhoCan\b([^>]*?)\/?>/g)].map((m) => ({ file: path.slice(src.length + 1), attrs: m[1], action: /action="([^"]+)"/.exec(m[1])?.[1] ?? null }));
 });
 
-describe("who can (design audit B6 review)", () => {
+describe("who can", () => {
   it("reads the role words from the act's gate", () => {
     expect(whoCan("app/rfps/[rfp_id]/submission/actions.ts submitOutcome")).toBe("writers and super admins");
     expect(whoCan("app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision")).toBe("a super admin");

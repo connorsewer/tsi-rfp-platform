@@ -20,7 +20,6 @@ export function readChoice(r: Answers, id: string): { choice: string; probabilit
   return a?.kind === "choice" ? { choice: a.choice, probability: a.probabilities[a.choice] ?? 0, probabilities: a.probabilities, ...(a.confidence === undefined ? {} : { confidence: a.confidence }) } : null;
 }
 
-/** A score read on the question's own scale. */
 export function readScore(r: Answers, id: string): number | null {
   const a = list(r).find((x) => x.id === id);
   return a?.kind === "score" ? a.score : null;

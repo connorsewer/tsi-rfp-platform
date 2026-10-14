@@ -36,7 +36,7 @@ describe("updateRfpDetails", () => {
     expect(ev).toMatchObject({ event_type: "rfp.details_edited", rfp_id: rfp.rfp_id, metadata: { before: { rfp_name: "City of Regina collections" } } });
   });
 
-  it("edits the fields that used to come only from Zoho, and logs both sides (audit AE-2)", () => {
+  it("edits the fields that used to come only from Zoho, and logs both sides", () => {
     const { db, base } = seed();
     db.insert(S.people).values({ person_id: "avery.writer", name: "Avery Writer" }).run();
     const r = updateRfpDetails(db, {

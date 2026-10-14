@@ -34,7 +34,6 @@ const qaPages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/qa`, `/rfps/${i.r
 const nope = (message: string) => refuse("invalid_input", message);
 const said = (r: { ok: boolean; message: string }): Said => ({ ok: r.ok, message: r.message });
 
-/** One of this RFP's questions for the buyer. */
 const questionOn = (db: Db, rfp: string, id: string) =>
   db
     .select()

@@ -31,7 +31,6 @@ export function RecheckEditor({
 }: {
   /** The stored next recheck date, `YYYY-MM-DD`, else empty. */
   due: string;
-  /** The entry's own cadence, else empty. */
   cadence: string;
   cadences: Array<{ value: string; label: string }>;
   /** How often the policy rechecks entries on these topics, e.g. "Every 12 months". */

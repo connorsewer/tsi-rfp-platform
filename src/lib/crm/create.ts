@@ -144,15 +144,11 @@ export interface CrmCreatePreview {
   accounts: CrmPick[];
   /** Searched for, to say what the app looked for. */
   account_words: string;
-  /** The buyer's name, for a new account. */
   new_account: string;
-  /** Who sent the notice, for a new contact. */
   sender: { name: string | null; email: string | null };
-  /** Contacts that already have the sender's email. */
   sender_contacts: CrmPick[];
   /** The record's owner: the person creating it, when they're a CRM user. */
   owner: CrmUser | null;
-  /** The RFP's lead, when they're a CRM user. */
   lead: CrmUser | null;
   /** The RFP's lead by name when they aren't a CRM user, so the preview can say so. */
   lead_not_in_crm: string | null;
@@ -226,7 +222,6 @@ export async function previewCrmCreate(db: Db, adapter: CrmAdapter, input: { rfp
   }
 }
 
-/** The contacts on an account, for the person to pick from. */
 export async function crmAccountContacts(adapter: CrmAdapter, account_id: string): Promise<Result<CrmPick[]>> {
   if (!adapter.accountContacts) return { ok: true, value: [] };
   try {

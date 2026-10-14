@@ -46,7 +46,7 @@ const judge = (score: (question: string, answer: string) => number): Pick<AiGate
   },
 });
 
-describe("library coverage (audit A-06)", () => {
+describe("library coverage", () => {
   it("levels a question by the best answer Jev found and whether anyone approved it", () => {
     expect(coverageLevel([])).toBe("none");
     expect(coverageLevel([{ trust_status: "approved_trusted", score: 5 }])).toBe("approved");

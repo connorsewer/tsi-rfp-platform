@@ -90,7 +90,7 @@ export interface CaseCandidate {
   probability: number;
 }
 
-/** The cases one read gives: one per answer a rule maps to a line. Pure, so it can be tested without a db. */
+/** The cases one read gives: one per answer a rule maps to a line. */
 export function casesFromRead(feature: JudgeFeature | undefined, state: Record<string, unknown>, questions: JudgeQuestion[], answers: JudgeAnswer[]): CaseCandidate[] {
   if (!feature) return [];
   const rules = CASE_RULES.filter((r) => r.feature === feature);
@@ -124,7 +124,6 @@ function batchedItem(state: Record<string, unknown>, id: string): Record<string,
   return item ? { question: item.text ?? "" } : state;
 }
 
-/** The line a case measures, from the policy the app reads now. */
 const lineValue = (key: string) => {
   const line = JUDGED_LINES.find((l) => lineKey(l) === key);
   return line ? currentValue(line.path) : null;
@@ -241,7 +240,6 @@ export function labeledCaseReads(db: Db): LabeledRead[] {
 }
 
 export interface CaseLineRow extends LineReport {
-  /** Cases waiting for a label. */
   open: number;
 }
 

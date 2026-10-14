@@ -261,7 +261,6 @@ function nameOf(db: Db, actor_id: string, otherwise: string): string {
   return named ?? (/^[a-z]+\.[a-z]+$/.test(actor_id) ? actorName(actor_id) : otherwise);
 }
 
-/** The card's maker, by name. */
 const makerOf = (db: Db, actor_id: string) => nameOf(db, actor_id, "the person who asked for it");
 
 /** Who decided a card, by name: the same word live and after a reload. */
@@ -748,7 +747,6 @@ export interface CardView {
   stale: string | null;
   /** Whether this person can make a fresh card in its place: its maker, when the act can be drawn now. */
   fresh: boolean;
-  /** Whether this person can dismiss it. */
   dismiss: boolean;
   /** The fresh card made in its place, which the panel draws here instead. */
   replaced_by: string | null;

@@ -49,7 +49,7 @@ describe("assignContentOwner", () => {
     expect(events(db, id)).toHaveLength(0);
   });
 
-  it("finds the topic's entries a new area owner can take over: the old owner's and nobody's, not retired (audit A5-20)", () => {
+  it("finds the topic's entries a new area owner can take over: the old owner's and nobody's, not retired", () => {
     const { db, id, dani } = seed();
     const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get().person_id;
     const add = (title: string, extra: Partial<typeof S.content_items.$inferInsert>) =>

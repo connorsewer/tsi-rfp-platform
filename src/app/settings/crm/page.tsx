@@ -17,7 +17,6 @@ import { FormError } from "@/components/tsi/form-error";
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-/** What an import does, beside the act that runs it. */
 const WHAT_IT_DOES = [
   ["Live bids", "Land at their stage"],
   ["Closed bids", "Bring their outcome"],

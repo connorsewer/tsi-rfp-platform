@@ -182,8 +182,6 @@ const hasAuthorization = (db: Db, rfp_id: string) =>
     .get();
 const DAY = 86_400_000;
 
-// ------------------------------------------------------------------ dates
-
 // Every day here is TSI's (D-053), so the queue reads the same whatever zone the server runs in.
 const startOfDay = (d: Date): Date => startOfDayIn(d, teamZone());
 const shortDate = monthDay;
@@ -257,8 +255,6 @@ export function lockedTries(tries: number): string {
   return `${lead} Since then, ${after} more ${after === 1 ? "has" : "have"} come in.`;
 }
 
-// ------------------------------------------------------------------ order
-
 const KIND_ORDER = new Map(ACT_KINDS.map((k, i) => [k, i] as const));
 const GROUP_ORDER = new Map(ACT_GROUPS.map((g, i) => [g.key, i] as const));
 const PRIORITY_ORDER = new Map(PRIORITIES.map((p, i) => [p, i] as const));
@@ -276,8 +272,6 @@ export function compareActs(a: Act, b: Act): number {
   if (k) return k;
   return a.title.localeCompare(b.title);
 }
-
-// ------------------------------------------------------------------ acts
 
 type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
 
@@ -318,7 +312,6 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     ? db.select().from(project_milestones).where(inArray(project_milestones.rfp_id, rfpIds)).orderBy(asc(project_milestones.planned_at)).all()
     : [];
   const openMilestones = milestones.filter((m) => m.status !== "complete");
-  /** The first open milestone from today on. */
   const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && new Date(m.planned_at).getTime() >= today) ?? null;
 
   const liveJobs = rfpIds.length
@@ -447,7 +440,6 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       });
     }
 
-    // record_decision, assign_tier
     const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();
     const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get();
     if (pkg && !decision) {
@@ -1535,8 +1527,6 @@ function directoryGapsAct(db: Db): Draft | null {
     priority: leavers.length ? "milestone_delay" : owners ? "content" : "informational",
   };
 }
-
-// ------------------------------------------------------------------ done today
 
 const DONE_TITLES: Partial<Record<string, string>> = {
   "rfp.created": "Created an RFP",

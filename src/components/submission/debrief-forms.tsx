@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
 
-/** An earlier debrief, opened for editing in place. */
 export interface DebriefDraft {
   debrief_id: string;
   what_worked: string | null;
@@ -188,7 +187,6 @@ export function DebriefForm({
   );
 }
 
-/** One answer's mark: reuse as is, or rework first (with what to rework). */
 export function MarkAnswerForm({
   rfpId,
   requirementId,

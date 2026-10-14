@@ -105,8 +105,6 @@ function placementsPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   };
 }
 
-// ------------------------------------------------------------------ the always-human cards
-
 /** The RFP as its pages title it. */
 const rfpName = (db: Db, id: string) => db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()?.name;
 

@@ -8,7 +8,6 @@ import type { Embedder } from "./embedding-model";
  * Changing this file needs coordinator approval.
  */
 
-// ---------------------------------------------------------------- tasks
 
 const AI_TASK_IDS = [
   "AI-TASK-001", // intake_classifier
@@ -64,9 +63,7 @@ export interface UntrustedText {
   text: string;
 }
 
-// ------------------------------------------------------------ provenance
 
-/** Vault 05_AI/02 envelope plus adversarial. One shape, reused. */
 export const ProvenanceEnvelopeSchema = z.object({
   task_id: z.enum(AI_TASK_IDS),
   task_version: z.string(),
@@ -137,7 +134,6 @@ export class SpendCeilingError extends Error {
   }
 }
 
-// ----------------------------------------------------------------- judge
 
 /**
  * Narrow typed judgments (plan §5d). Three primitives, one request per state.
@@ -263,7 +259,6 @@ export interface JudgeOptions {
   cache?: boolean;
 }
 
-/** The gateway surface. One implementation, exported from ./index.ts. */
 export interface AiGateway {
   generate<TInput, TOutput>(
     task: AiTask<TInput, TOutput>,

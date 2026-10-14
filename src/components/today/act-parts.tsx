@@ -92,7 +92,6 @@ export function ActBar({ actor, note, after, children }: { actor: string; note?:
   );
 }
 
-/** Scroll region above the action bar. */
 export function DetailScroll({ children }: { children: React.ReactNode }) {
   // One measure for the head, the explanation and the form, so their right edges line up.
   return (

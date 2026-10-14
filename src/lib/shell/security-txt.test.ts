@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SECURITY_CONTACT, securityTxt } from "./security-txt";
 
-describe("security.txt (G-24)", () => {
+describe("security.txt", () => {
   const now = new Date("2026-10-09T12:00:00Z");
   it("names the advisory form and an expiry half a year out", () => {
     const txt = securityTxt(now, undefined);

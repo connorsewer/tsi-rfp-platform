@@ -67,7 +67,6 @@ export interface RailConversation {
   waiting: boolean;
 }
 
-/** At most this many conversations show in the rail. */
 export const RAIL_CONVERSATIONS = 4;
 
 function railConversations(db: Db, actor_id: string, waitingIds: string[]): RailConversation[] {

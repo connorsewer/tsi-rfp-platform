@@ -26,7 +26,7 @@ describe("backupOn", () => {
   });
 });
 
-describe("backupsNotRunning (G-01b)", () => {
+describe("backupsNotRunning", () => {
   const bucket = { BUCKET: "b", ENDPOINT: "https://s3.example", ACCESS_KEY_ID: "k", SECRET_ACCESS_KEY: "s" };
   const live = { RAILWAY_ENVIRONMENT_NAME: "production" };
   const now = new Date("2026-10-09T12:00:00Z");
@@ -175,7 +175,7 @@ describe("a backup and its restore test", () => {
   const backupEvents = (db: Db) =>
     db.select().from(S.workflow_events).all().filter((e) => e.event_type.startsWith("backup."));
 
-  it("puts each run and check on the record, with the day and counts and never the bucket (G-01b)", async () => {
+  it("puts each run and check on the record, with the day and counts and never the bucket", async () => {
     const db = openDb(":memory:");
     const now = new Date("2026-10-03T08:30:00Z");
     await runBackup(db, { cfg, now, dataDir });

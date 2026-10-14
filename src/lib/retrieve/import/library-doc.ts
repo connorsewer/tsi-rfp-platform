@@ -26,8 +26,6 @@ export interface LibraryDocRecord {
   image_dependent: boolean;
 }
 
-// ------------------------------------------------------------- xml scanner
-
 type XmlEvent =
   | { t: "open"; name: string; attrs: string }
   | { t: "close"; name: string }
@@ -111,8 +109,6 @@ function attr(attrs: string, key: string): string | undefined {
   return m ? decodeXmlText(m[1]) : undefined;
 }
 
-// ------------------------------------------------------------ list numbers
-
 /**
  * List numbers and bullets (D-055). Word keeps a list's "1." or "a." out of the text: a paragraph
  * names a numbering definition (`w:numPr`, directly or through its style) and Word counts. The
@@ -127,7 +123,6 @@ interface ListLevel {
 }
 
 export interface Numbering {
-  /** numId -> its levels. */
   levels: Map<string, Map<number, ListLevel>>;
   /** Paragraph style -> the list it belongs to. */
   styles: Map<string, { numId: string; ilvl: number }>;
@@ -135,7 +130,6 @@ export interface Numbering {
 
 const val = (xml: string, tag: string) => new RegExp(`<${tag}\\b[^>]*\\bw:val="([^"]*)"`).exec(xml)?.[1];
 
-/** Reads `word/numbering.xml` and `word/styles.xml`. Either may be empty. */
 export function readNumbering(numberingXml: string, stylesXml: string): Numbering {
   const abstract = new Map<string, Map<number, ListLevel>>();
   for (const m of numberingXml.matchAll(/<w:abstractNum\b[^>]*\bw:abstractNumId="([^"]*)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)) {
@@ -247,8 +241,6 @@ export function docxNumbering(docxPath: string): Numbering {
   return readNumbering(part("word/numbering.xml"), part("word/styles.xml"));
 }
 
-// ------------------------------------------------------------ links
-
 /** External link targets from `word/_rels/document.xml.rels`: relationship id -> url. */
 export function readLinks(relsXml: string): Map<string, string> {
   const links = new Map<string, string>();
@@ -310,8 +302,6 @@ export function withLinkTarget(text: string, url: string): string {
   return `${text.slice(0, text.length - tail.length)} (${mail ?? url})${tail}`;
 }
 
-// ------------------------------------------------------------ clean text
-
 /** Symbol-font characters Word draws as marks: a check in a capability matrix reads as "ü" without this. */
 const WINGDINGS: Record<string, string> = { "\u00fc": "✓", "\u00fb": "✗", "\u00fd": "☒", "\u00fe": "☑", "\u00a8": "☐", "\u00a7": "▪", "\u00d8": "➢", l: "•", n: "■", o: "□", q: "☐" };
 const SYMBOL: Record<string, string> = { "\u00b7": "•" };
@@ -323,8 +313,6 @@ function symbolText(text: string, font: string): string {
 /** Characters that break search without showing: ligatures read as one letter, zero-width marks, soft hyphens. */
 const LIGATURES: Record<string, string> = { "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl" };
 const cleanRunText = (text: string) => text.replace(/[\ufb00-\ufb04]/g, (c) => LIGATURES[c]).replace(/[\u200b\u200c\u200e\u200f\u00ad\ufeff]/g, "");
-
-// ------------------------------------------------------- body children
 
 export type BodyChild =
   | { kind: "p"; style: string; text: string; image: boolean; images: string[]; list?: { text: string; ilvl: number } | null }
@@ -595,8 +583,6 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
   }
 }
 
-// ------------------------------------------------------------- entries
-
 function tableText(rows: string[][]): string {
   return rows.map((r) => r.join(" | ")).join("\n");
 }
@@ -634,7 +620,6 @@ export function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, imag
   });
 }
 
-/** Words that point a reader at a picture. */
 const PICTURE_POINTER =
   /\b(?:see (?:below|above)|see the (?:image|picture|diagram|chart|figure|screenshot)s?|(?:diagram|chart|image|picture|figure) (?:below|above)|screenshots?|shown (?:below|above|here)|as shown|the following (?:image|picture|diagram|chart|table|figure|screenshot)s?)\b/i;
 /** Below this many characters beside its pictures, an answer is mostly its pictures. */
@@ -647,7 +632,6 @@ export function imageDependent(answer: string, imageCount: number): boolean {
   return words.length < IMAGE_ANSWER_MIN_TEXT || PICTURE_POINTER.test(words);
 }
 
-/** Assembles records from the body-child stream. */
 async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, lists?: ListCounter): AsyncGenerator<LibraryDocRecord> {
   let rec: LibraryDocRecord | null = null;
   let inAnswer = false;

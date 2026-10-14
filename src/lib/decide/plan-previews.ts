@@ -101,7 +101,6 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
     says: `Move ${quoted(a.name)} to ${where}`,
     shows: { document: a.name, before: a.kind === "form" ? "Forms" : a.kind === "document" ? "Exhibits" : "Not sorted", after: where },
     versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.timing) },
-    // A required document's name is read from the buyer's files.
     from: "buyer_file",
   };
 }

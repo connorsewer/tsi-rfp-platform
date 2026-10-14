@@ -35,8 +35,6 @@ export function parseTag(value: string): Tag | null {
   return { target_type: m[1] === "r" ? "response_item" : "content_item", target_id: m[2], version: Number(m[3]), mode: m[4] as TagMode };
 }
 
-// ------------------------------------------------------------- citation markers
-
 /** The drafter's marker: `[<id>; <id>]` after a sentence (see components/write/citations.ts). */
 const MARKER = new RegExp(`\\s?\\[(${UUID}(?:\\s*[;,]\\s*${UUID})*)\\]`, "g");
 const SHORT = /\[(S\d+(?:\s*[;,]\s*S\d+)*)\]/g;
@@ -120,8 +118,6 @@ export function sameWordsKey(text: string): string {
 export function textForMode(text: string, mode: TagMode): string {
   return normalizeText(mode === "w" ? shortenMarkers(text) : withoutMarkers(text));
 }
-
-// ------------------------------------------------------------- content controls
 
 /**
  * The `docx` package has no content control, so the builder writes a marker paragraph

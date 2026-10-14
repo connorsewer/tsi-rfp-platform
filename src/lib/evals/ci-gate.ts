@@ -63,7 +63,6 @@ export interface ExtractionResult {
   score: (Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> & Partial<Pick<CaseScore, "exact_match">>) | null;
 }
 
-/** One Ask scenario as CI replayed it. */
 export interface AskResult {
   id: string;
   class: keyof Floors["ask"];

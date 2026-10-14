@@ -16,7 +16,6 @@
 
 export type Workspace = "one" | "two" | "three";
 
-/** The conversations column. */
 export const CONVERSATIONS_PX = 264;
 /** The answer column: 620 px of words and its gutters. */
 export const COLUMN_PX = 684;

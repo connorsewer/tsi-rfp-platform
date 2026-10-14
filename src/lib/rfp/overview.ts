@@ -295,8 +295,6 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
   };
 }
 
-// ------------------------------------------------------------------ the brief
-
 function brief(db: Db, frame: RfpFrame): OverviewBrief {
   const { rfp } = frame;
   const crm = crmLine(db, rfp.rfp_id);
@@ -366,8 +364,6 @@ function scopeSentence(db: Db, rfp_id: string): OverviewBrief["scope"] {
   };
 }
 
-// ------------------------------------------------------------------ the verdict
-
 function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>, events: Event[], who: (id: string | null) => string): OverviewVerdict {
   const { rfp, decision } = frame;
   const read = pkg ? sentences(pkg.executive_summary, 3) || null : null;
@@ -413,8 +409,6 @@ function verdict(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>,
     read,
   };
 }
-
-// ------------------------------------------------------------------ measures
 
 function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Date): Measure[] {
   const { rfp, facts, counts } = frame;
@@ -543,8 +537,6 @@ export function spendByStage(runs: Array<{ task_id: string; cost: number | null;
   };
 }
 
-// ------------------------------------------------------------------ the run
-
 function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey, string>, now: Date): RunChart | null {
   const { rfp, facts } = frame;
   const zone = teamZone();
@@ -667,8 +659,6 @@ function runSentence(i: {
   return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: null };
 }
 
-// ------------------------------------------------------------------ the analysis
-
 type Summary = Record<string, unknown> & { classification?: string; level?: string };
 
 function analysis(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>, summary: GoNoGoSummary, who: (id: string | null) => string): OverviewAnalysis | null {
@@ -735,8 +725,6 @@ function analysis(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>
 
   return { made_at: pkg?.generated_at ?? "", stale: !!summary.package?.stale, dimensions, fit, tier, themes };
 }
-
-// ------------------------------------------------------------------ what the system noticed
 
 /**
  * Findings earlier runs stored and nobody has handled yet, newest first, at most three. No new AI
@@ -816,8 +804,6 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
 
   return out.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, FINDINGS_SHOWN);
 }
-
-// ------------------------------------------------------------------ next up and done
 
 /**
  * The RFP's open acts across its people, not only the viewer's. Today's acts are read once for

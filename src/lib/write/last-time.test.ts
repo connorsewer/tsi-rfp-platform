@@ -103,7 +103,7 @@ describe("start from last time", () => {
     expect(lastTime(db, now.rfp_id)!.ready).toBe(0);
   });
 
-  it("reuses the version that went out, not a later approved one (backlog M6)", () => {
+  it("reuses the version that went out, not a later approved one", () => {
     const { db, old, now, exp } = seed();
     const oldExp = lastTime(db, now.rfp_id)!.matches.find((m) => m.requirement_id === exp.requirement_id)!;
     const sent = oldExp.sent!;
@@ -153,7 +153,7 @@ describe("start from last time", () => {
   });
 });
 
-describe("what was sent last time (adversarial M12)", () => {
+describe("what was sent last time", () => {
   /** The 2023 experience answer: v1 approved before the bid went out, v2 reworded and approved after. */
   function rebid() {
     const s = seed();

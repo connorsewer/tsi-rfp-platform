@@ -15,7 +15,7 @@ const PAREN_MARKER = new RegExp(String.raw`\((${ID}(?:\s*[;,]\s*${ID})*)\)`, "gi
 /**
  * Now and then the drafter cites in parentheses, "(3f80…)", which no reader turns into a
  * citation, so the raw id showed in the answer and in what a person copied. Ids in parentheses
- * become the bracket marker every reader knows. Pure.
+ * become the bracket marker every reader knows.
  */
 export function bracketMarkers(text: string): string {
   return text.replace(PAREN_MARKER, (_m, ids: string) => `[${ids.toLowerCase()}]`);

@@ -7,7 +7,6 @@ import { useInsightsAdd } from "./add-provider";
 import { INSIGHTS_VIEWS } from "./views";
 
 
-/** Insights' views, in the section tab row (shell/section-tabs.tsx), as the Library's are. */
 export function InsightsTabs() {
   const pathname = usePathname();
   if (pathname !== "/insights") return null;

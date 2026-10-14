@@ -76,7 +76,7 @@ describe("flag text", () => {
   });
 });
 
-describe("markersForEditing (audit T-02)", () => {
+describe("markersForEditing", () => {
   const A = "11111111-1111-4111-8111-111111111111";
   const B = "22222222-2222-4222-8222-222222222222";
   const body = `TSI is licensed in all 50 states [${A}]. It has 4,900 staff [${B}; ${A}].`;

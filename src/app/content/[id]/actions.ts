@@ -28,7 +28,6 @@ const keepOrClear = (v: string | null | undefined) => (v === undefined ? null : 
  */
 export const recordTrustDecision = serverAction("library_entry_decide_trust", (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => ({ content_item_id, choice: input.choice, note: input.note ?? null, conditions: input.conditions ?? null }));
 
-/** Owner assignment (content-detail.md), with the reason, if any. */
 export const assignOwner = serverAction("library_entry_set_owner", (content_item_id: string, input: { owner_id: string | null; reason?: string }) => ({ content_item_id, owner_id: input.owner_id, reason: input.reason ?? null }));
 
 /** Writes the entry's next version. New words on an approved entry send it back to review. */

@@ -92,7 +92,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const tableRef = useRef<LibraryTableHandle>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // ---------------------------------------------------------------- search (debounced 150 ms, FTS on the server)
   const [text, setText] = useState(p.q);
   const [search, setSearch] = useState(initialSearch && initialSearch.q === p.q ? initialSearch : null);
   // The last q this box wrote, and the last q it saw: Back and Forward change `q` without typing.
@@ -140,7 +139,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   // While a new query loads, the last results stay on screen.
   const searching = !!p.q && search?.q !== p.q && !failed;
 
-  // ---------------------------------------------------------------- filter, count, sort
   const filters: LibraryFilters = useMemo(
     () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
     [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
@@ -189,12 +187,11 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
   };
 
-  // ---------------------------------------------------------------- selection (the shell's evidence panel is the preview)
   const selectedId = ev?.startsWith("item:") ? ev.split(":")[1] : null;
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
   const open = useCallback((id: string) => router.push(`/content/${id}`), [router]);
 
-  // ---------------------------------------------------------------- picking for a bulk change (D-048)
+  // Picking for a bulk change (D-048)
   // Picks survive a new search or filter, so a person can gather entries from several.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -291,7 +288,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     { group: "Library" },
   );
 
-  // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
     // Search results stack the matching words under each title, with only Trust and Used
@@ -306,7 +302,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     [setP],
   );
 
-  // ---------------------------------------------------------------- export link: the same params, minus view-only ones
   const exportHref = useMemo(() => {
     const qs = new URLSearchParams();
     if (p.q) qs.set("q", p.q);

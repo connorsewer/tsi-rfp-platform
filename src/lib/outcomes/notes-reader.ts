@@ -175,7 +175,6 @@ export function awardRead(db: Db, event_id: string | null): AwardRead | null {
 
 export interface PendingNotes {
   proposal: NotesProposal;
-  /** The read itself, for the award's "From" line. */
   read: AwardRead;
   /** The outcome form still has nothing on record since the read. */
   outcome: boolean;

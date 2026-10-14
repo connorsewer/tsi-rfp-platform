@@ -90,7 +90,6 @@ export const GUIDE_STAGES: GuideStage[] = [
 export interface GuidePlace {
   chapter: ChapterKey;
   label: string;
-  /** Why it matters to the work above. */
   why: string;
 }
 

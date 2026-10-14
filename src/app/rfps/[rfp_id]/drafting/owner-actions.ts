@@ -10,11 +10,9 @@ import { serverAction } from "@/lib/actions/server";
 export interface OwnerActionResult {
   ok: boolean;
   message: string;
-  /** The batch, for Undo. */
   batch?: string;
 }
 
-/** The owner picker on the selected answer. */
 export const assignQuestionOwner = serverAction("owner_assign", (rfp_id: string, requirement_id: string, input: { owner_id: string | null; reason?: string }) => ({ rfp_id, requirement_id, owner_id: input.owner_id, reason: input.reason ?? null }));
 
 /** The bulk act: a whole section, every question without an owner, or every question, to one person. */

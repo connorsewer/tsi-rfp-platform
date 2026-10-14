@@ -80,7 +80,6 @@ const reverseCorrected: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** The Files and checks events Undo this turn can reverse. */
 export const PACKAGE_REVERSERS = {
   "package.missing_handled": reverseMissing,
   "package.missing_reopened": reverseMissing,

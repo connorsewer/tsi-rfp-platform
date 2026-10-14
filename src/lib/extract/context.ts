@@ -35,7 +35,6 @@ export interface ContextItem {
 
 export interface DocumentContext {
   items: ContextItem[];
-  /** Pass straight into a task's `documents` input. */
   documents: UntrustedText[];
   total_chars: number;
   /** package_item_id -> locators, so a citation can be checked. */
@@ -47,7 +46,6 @@ export interface DocumentContext {
   excluded_reference: string[];
   /** Earlier copies a later file of the same name replaced (a revised addendum): only the newest is read. */
   excluded_superseded: string[];
-  /** Items trimmed or dropped to stay inside the budget. */
   trimmed: string[];
 }
 

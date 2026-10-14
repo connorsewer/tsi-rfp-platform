@@ -19,7 +19,7 @@ function seed(body: string, metadata: Record<string, unknown> = {}) {
   return { db, id: item.content_item_id };
 }
 
-describe("beforeApproveFor (audit A-02)", () => {
+describe("beforeApproveFor", () => {
   it("runs the certification check on the current text, free", () => {
     const r = beforeApproveFor({ content_text_or_reference: "TSI is HITRUST certified.", metadata: {}, last_reviewed_at: null }, ROW);
     expect(r.flags.map((f) => f.verdict)).toEqual(["blocked"]);

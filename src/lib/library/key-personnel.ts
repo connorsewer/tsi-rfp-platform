@@ -62,7 +62,6 @@ export interface PersonnelProposal extends PersonnelFile {
 
 export interface PersonnelState {
   kind: PersonnelKind;
-  /** Files attached, with where each stands today. */
   attached: PersonnelFile[];
   /** Everyone with a current file of this kind, people covering this RFP first. */
   proposals: PersonnelProposal[];

@@ -113,7 +113,7 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
   return out;
 }
 
-/** The pieces between two offsets of the text they were marked on, cut where a piece crosses an edge. Pure. */
+/** The pieces between two offsets of the text they were marked on, cut where a piece crosses an edge. */
 export function clipPieces(pieces: readonly TextPiece[], from: number, to: number): TextPiece[] {
   const out: TextPiece[] = [];
   let at = 0;

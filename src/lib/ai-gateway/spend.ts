@@ -51,7 +51,6 @@ export function ceilingFor(provider: AiProvider, db: Db = getDb()): number {
   return policy.spend.ceilings_usd.value[provider] ?? 0;
 }
 
-/** Where `ceilingFor` got its number. */
 export function ceilingSource(provider: AiProvider): "env" | "per_user" | "policy" {
   if (envCeiling(provider) !== null) return "env";
   return policy.spend.per_user_usd.value[provider] !== undefined ? "per_user" : "policy";
@@ -277,7 +276,6 @@ export async function ensureSpendAllowed(
   throw new SpendCeilingError(provider, refusal.spent, refusal.limit, refusal.scope);
 }
 
-// ------------------------------------------------------------ Jev (TypeSafe) meter
 
 /**
  * Jev reads were neither counted against a ceiling nor capped, and a 150-question
@@ -299,7 +297,6 @@ export function jevDailyLimit(): number {
   return env !== undefined && env !== "" ? Number(env) : policy.spend.jev_daily_calls.value;
 }
 
-/** Jev reads made in the last 24 hours. */
 export function jevCallsToday(db: Db, now: Date = new Date()): number {
   const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
   const row = db

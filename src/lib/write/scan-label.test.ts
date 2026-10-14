@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scanLabel } from "./scan-label";
 
-describe("scanLabel (audit W-06)", () => {
+describe("scanLabel", () => {
   it.each([
     ["The application/solution/service supports multi-factor authentication for all users", "Supports multi-factor authentication for all users"],
     ["The application/solution/service leverages a role-based access control model", "Leverages a role-based access control model"],

@@ -17,7 +17,6 @@ import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
  */
 interface Shaped {
   code: ActionRefusalCode;
-  /** What didn't happen. */
   did: string;
   /** Why, starting lower case. */
   why: string;
@@ -102,7 +101,6 @@ export function movedOn(read: Record<string, number | string> | null, now: Recor
 }
 
 export const REFUSALS = {
-  // ------------------------------------------------------------------ acts
   ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Ask doesn't make changes here", next: "Make it on the page, with its own button." }),
   role_writer: () => ({ code: "not_allowed", did: "That change wasn't made", why: "your role reads this but doesn't change it", next: "A writer or a super admin can make it." }),
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
@@ -148,7 +146,6 @@ export const REFUSALS = {
   input_misfit: (a: { says?: string } = {}) => ({ code: "invalid_input", machine: a.says || "That input doesn't fit this act." }),
   call_other: () => ({ code: "invalid_input", machine: "That call id belongs to a different call. Give each tool call its own id." }),
 
-  // ------------------------------------------------------------------ cards
   card_gone: () => ({ code: "stale_card", did: "That press didn't count", why: "the card is gone", next: "Make a fresh card." }),
   card_decided: (a: { decision: string }) => ({
     code: "stale_card",
@@ -197,7 +194,7 @@ export const REFUSALS = {
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
-  // ------------------------------------------------------------------ confirming a file's requirements list (parsing step 3, D-196)
+  // Confirming a file's requirements list (parsing step 3, D-196)
   list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
   list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
   list_not_whole: (a: { unread: number; read_once: number; /** Scanned pages still waiting to be read (parsing step 4). */ pending?: number[]; /** Scanned pages that couldn't be read, named on Files. */ pages_not_read?: number[] }) => {
@@ -234,7 +231,6 @@ export const REFUSALS = {
   /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
   list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 
-  // ------------------------------------------------------------------ the drafter, when a spend check stops it
   drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
     code: "over_allowance",
     did: "The drafter didn't run",
@@ -242,15 +238,13 @@ export const REFUSALS = {
     next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
   }),
 
-  // ------------------------------------------------------------------ a background run a person starts and pays for (D-182)
+  // A background run a person starts and pays for (D-182)
   run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: NOTES.over_allowance.why, next: NOTES.over_allowance.next }),
 
-  // ------------------------------------------------------------------ jobs acting for a person
   job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
   job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
 
-  // ------------------------------------------------------------------ Ask's conversations and turns
   signed_out: () => ({ code: "not_allowed", did: "Ask can't answer", why: "you're signed out", next: "Sign in again to use Ask." }),
   conversation_missing: () => ({ code: "not_allowed", did: "That conversation can't be opened", why: "it isn't one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
   conversation_running: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "Ask is still working in it", next: "Delete it once that finishes." }),
@@ -278,12 +272,11 @@ export const REFUSALS = {
   step_running: (a: { step: string }) => ({ code: "invalid_input", did: "Nothing was started", why: `${a.step.replace(/^The /, "the ")} is already running`, next: "Its result shows on the RFP when it's back." }),
   step_not_stopped: () => ({ code: "invalid_input", did: "Nothing was changed", why: "no step is stopped on this RFP's status line", next: "The status line shows what is running now." }),
 
-  // ------------------------------------------------------------------ Ask's tables kept on Insights (D-191)
+  // Ask's tables kept on Insights (D-191)
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
   insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page can't show it now", next: a.says }),
   insight_missing: () => ({ code: "not_allowed", did: "That table wasn't removed", why: "it isn't one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
 
-  // ------------------------------------------------------------------ requests and tool answers no person reads
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),
   as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),

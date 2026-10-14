@@ -66,7 +66,6 @@ function Table({
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
-  /** Classes for the scrolling frame (borders, visibility). */
   frameClassName?: string
   scroll?: "x" | "pane" | "page"
   /** Fixed layout: column widths come from the header cells. */
@@ -301,7 +300,6 @@ function TableFullRow({
   )
 }
 
-/** The "nothing here" line. */
 function TableEmpty({ className, ...props }: React.ComponentProps<typeof TableFullRow>) {
   return <TableFullRow className={cn("border-b-0 py-6 text-muted-foreground", className)} {...props} />
 }

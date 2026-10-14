@@ -51,7 +51,6 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
   return [...byId.values()].sort((a, b) => Number(b.pending_sign_off) - Number(a.pending_sign_off) || a.label.localeCompare(b.label));
 }
 
-// ------------------------------------------------------ Write › Facts registry (WO-UI-25)
 
 export type ProofKind = "verified" | "external_safe" | "needs_verification" | "pending" | "other";
 

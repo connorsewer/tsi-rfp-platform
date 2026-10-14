@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rootOnLiveDb } from "./db";
 
-describe("root on the live database (G-06b)", () => {
+describe("root on the live database", () => {
   it("warns only for root on a database under /app/data", () => {
     expect(rootOnLiveDb("/app/data/hosted.sqlite", 0)).toBe(true);
     expect(rootOnLiveDb("/app/data/hosted.sqlite", 1000)).toBe(false);

@@ -52,7 +52,7 @@ describe("runAction", () => {
     expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
   });
 
-  it("refuses a closed RFP before the run (C3)", async () => {
+  it("refuses a closed RFP before the run", async () => {
     const { db, rfp_id } = setup("won_closed");
     let ran = false;
     const def = defineAction({ ...noteDef, run: () => ((ran = true), { ok: true, message: "ran" }) });

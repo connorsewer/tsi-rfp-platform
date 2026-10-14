@@ -3,7 +3,6 @@ import type { Db } from "@/lib/domain/db";
 
 export interface PersonLoad {
   person_id: string;
-  /** Questions this person writes. */
   questions: number;
   /** Of those, how many have an approved or final latest version. */
   approved: number;

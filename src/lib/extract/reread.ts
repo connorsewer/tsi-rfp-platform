@@ -172,7 +172,7 @@ type Row = { requirement_id: string; ordinal: number; requirement_text: string; 
  * Where each row stands after a re-read, as a sort key. A new row is where the reader wrote it; a
  * kept row the reader met again is where it met it; any other kept row (one a person added, or
  * whose wording the reader no longer produces) goes just after the nearest row above it that has
- * a place, matching a replaced row to the new row with the same words. Pure.
+ * a place, matching a replaced row to the new row with the same words.
  */
 function keptRowOrder(old: Row[], now: Row[], seenAgain: ReadonlyMap<string, number>, gone: ReadonlySet<string>): Map<string, number> {
   const startOfNew = Math.min(...now.filter((r) => !old.some((o) => o.requirement_id === r.requirement_id)).map((r) => r.ordinal), Infinity);

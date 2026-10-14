@@ -120,7 +120,6 @@ export function Welcome({
   );
 }
 
-/** Starts (or reopens) the person's practice RFP and its chapter. */
 function PracticeRow({ href, minutes, label = "Practice on a sample RFP" }: { href: string | null; minutes: number; label?: string }) {
   const [pending, start] = useTransition();
   const row = "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring";

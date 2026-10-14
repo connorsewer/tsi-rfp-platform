@@ -30,7 +30,7 @@ beforeEach(() => {
   currentResponse.mockClear();
 });
 
-describe("two saves racing for one version number (adversarial H8)", () => {
+describe("two saves racing for one version number", () => {
   it("the database refuses a second row with the same requirement and version", () => {
     const { db, rfp_id, requirement_id } = seed();
     db.insert(response_items).values({ rfp_id, requirement_id, version: 1, response_text: "One." }).run();

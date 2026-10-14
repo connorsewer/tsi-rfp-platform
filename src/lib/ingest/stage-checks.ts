@@ -32,7 +32,6 @@ export const STAGE_GATE: Record<CheckStage, string> = {
   submit: "authorizing the submission",
 };
 
-/** The boolean checks on a `portal_checklists` row. */
 export const BOOL_CHECKS = [
   "downloadable_files_checked",
   "questionnaire_sections_checked",
@@ -110,7 +109,6 @@ export interface StageStatus {
   checks: StageCheck[];
   /** Every check done or not applicable. */
   met: boolean;
-  /** The checks still to confirm. */
   open: StageCheck[];
 }
 
@@ -304,7 +302,6 @@ export interface TriageDefaults {
   /** The RFP's submission methods, and whether the portal checks apply. */
   methods: string[];
   portal: boolean;
-  /** Current package files, for "12 files found". */
   files: number;
 }
 

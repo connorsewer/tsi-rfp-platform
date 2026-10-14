@@ -185,7 +185,6 @@ export interface RouteStatus {
   routed_by: string | null;
   routed_at: string | null;
   reason: string | null;
-  /** The newest link made since it was routed. */
   link: { state: "open" | "completed" | "revoked" | "expired"; created_at: string; due_at: string | null; expires_at: string; emailed: boolean } | null;
   answer: { value: RouteAnswer; note: string | null; at: string } | null;
 }

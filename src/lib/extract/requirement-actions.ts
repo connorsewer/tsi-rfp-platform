@@ -172,7 +172,6 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => attachKeyPersonnel(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** A question extraction missed, added by a person. */
   requirement_add: defineAction({
     name: "requirement_add",
     title: "Add a requirement",
@@ -202,7 +201,6 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** Several requirements' kind at once. */
   requirement_set_kinds: defineAction({
     name: "requirement_set_kinds",
     title: "Mark requirements as one kind",

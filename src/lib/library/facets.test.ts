@@ -58,7 +58,7 @@ describe("filterRows and facetCounts", () => {
     expect(filterRows(rows, { topic: [NONE] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
   });
 
-  it("filters by owner, with No owner for the rest (audit A5-20)", () => {
+  it("filters by owner, with No owner for the rest", () => {
     expect(filterRows(rows, { owner: ["joanna.budish"] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
     expect(facetCounts(rows, {}, NOW).owner).toEqual([
       { value: NONE, count: 4 },
@@ -134,7 +134,7 @@ describe("libraryHealth", () => {
     expect(h.medianDaysSinceReview).toBe(15);
   });
 
-  it("leaves out retired entries and copies folded into another entry (audit P-04)", () => {
+  it("leaves out retired entries and copies folded into another entry", () => {
     const db = seed();
     const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export" };
     db.insert(S.content_items)

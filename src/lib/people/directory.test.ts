@@ -154,7 +154,7 @@ describe("People page acts", () => {
     expect(ev).toEqual(["person.added", "person.updated"]);
   });
 
-  it("refuses an email another account signs in with (G-07a), and allows one only a People row has", () => {
+  it("refuses an email another account signs in with, and allows one only a People row has", () => {
     const { db } = seed();
     const ana = addPerson(db, { name: "Ana Ruiz", email: "ana@tsi.example", actor_id: NIKKI });
     const ben = addPerson(db, { name: "Ben Ito", email: "ben@tsi.example", actor_id: NIKKI });

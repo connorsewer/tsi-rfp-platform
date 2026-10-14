@@ -71,7 +71,6 @@ export function SelectionBar({
   link,
 }: {
   rfpId: string;
-  /** `askOn()`, read on the server. */
   ask: boolean;
   /** What one revision costs, "about $0.04". */
   cost: string | null;

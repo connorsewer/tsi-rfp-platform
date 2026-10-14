@@ -4,7 +4,7 @@ import type { PortalMatch, PortalNotice } from "./types";
 /**
  * D-143. The saved searches: which public notices are TSI's kind of work. Deterministic word and
  * code rules, no model: a portal publishes thousands of notices a day, and the arrival read
- * (AI-TASK-001 plus Jev) runs only on the few kept here. Pure.
+ * (AI-TASK-001 plus Jev) runs only on the few kept here.
  *
  * A phrase in the title counts 3, in the description 1, and a code that names the work (NAICS
  * 561440 collection agencies) counts 3. A notice is kept at 3 or more, so one passing mention in

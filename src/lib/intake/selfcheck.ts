@@ -38,7 +38,7 @@ async function main() {
   const resend = seeded.find((r) => r.subject_line?.startsWith("RE: RFP 26-26"));
   if (!saskatchewan || !resend) throw new Error("selfcheck: the seeded queue is missing the Saskatchewan pair");
 
-  // 1. Classification through the real gateway. A refused provider is a state, not a failure.
+  // Classification through the real gateway. A refused provider is a state, not a failure.
   const classified = await classifyIntake(db, gateway, saskatchewan.intake_event_id, `selfcheck-${Date.now()}`);
   if (classified.status === "unavailable") {
     console.log(`[selfcheck] classification skipped: ${classified.message}`);
@@ -51,11 +51,11 @@ async function main() {
     );
   }
 
-  // 2. Deterministic duplicate detection on the resend.
+  // Deterministic duplicate detection on the resend.
   const duplicates = findDuplicateCandidates(db, resend.intake_event_id);
   console.log(`[selfcheck] duplicate candidates for the resend: ${duplicates.map((d) => d.reason).join(", ") || "none"}`);
 
-  // 3. Review, then convert. Conversion is refused without the review.
+  // Review, then convert. Conversion is refused without the review.
   try {
     await convertToRfp(db, {
       intake_event_id: saskatchewan.intake_event_id,
@@ -96,7 +96,6 @@ async function main() {
     .where(eq(rfp_opportunities.rfp_id, converted.rfp_id))
     .run();
 
-  // 4. The command-center rows.
   const counts = rfpSignalCounts(db);
   const names = new Map(db.select().from(people).all().map((p) => [p.person_id, p.name] as const));
   const rows = db

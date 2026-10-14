@@ -19,7 +19,6 @@ import { FormError } from "@/components/tsi/form-error";
 import { focusMissing } from "@/components/tsi/submit-button";
 
 
-/** The manual path: what arrived, from whom, and the files if there are any. */
 export function NewIntakeDialog() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);

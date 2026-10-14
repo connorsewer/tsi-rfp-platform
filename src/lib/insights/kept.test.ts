@@ -77,7 +77,7 @@ function testPage() {
 }
 
 describe("a table kept on Insights (D-191)", () => {
-  it("keeps the question, never the answer, named in the app's words (H1, H2)", async () => {
+  it("keeps the question, never the answer, named in the app's words", async () => {
     const columns = db.all<{ name: string }>(sql`select name from pragma_table_info('insight_tables')`).map((c) => c.name);
     expect(columns).toEqual(["table_id", "actor_id", "title", "block", "from_path", "list", "columns", "sort", "row_limit", "rfp_id", "created_at"]);
 
@@ -103,7 +103,7 @@ describe("a table kept on Insights (D-191)", () => {
     for (const c of cells.filter((c) => c.length > 8)) expect(stored).not.toContain(c);
   });
 
-  it("is filled again for its person through Ask's fill, with no model call and no spend (H4)", async () => {
+  it("is filled again for its person through Ask's fill, with no model call and no spend", async () => {
     const d = await drawn("W1", { from: requirements(), list: "rows", columns: ["label", "text"] });
     const id = await added("W1", d);
     const runs = count("ai_runs");
@@ -116,7 +116,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(count("ai_runs")).toBe(runs);
   });
 
-  it("is added only from the person's own drawn table, and outlives its conversation (H3)", async () => {
+  it("is added only from the person's own drawn table, and outlives its conversation", async () => {
     const d = await drawn("W1", { from: requirements(), list: "rows", columns: ["label"] });
     expect(said(await addTable(db, as("W2"), { turn_id: d.turn_id, call: d.call }))).toBe(sentence(REFUSALS.conversation_missing()));
     expect(said(await addTable(db, as("W1"), { turn_id: "ask.nobody.1", call: d.call }))).toBe(sentence(REFUSALS.conversation_missing()));
@@ -127,7 +127,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(kept(await myTables(db, as("W1")), id)?.shown.ok).toBe(true);
   });
 
-  it("is its person's alone: listed, said and removed for them only, a viewer's included (H6)", async () => {
+  it("is its person's alone: listed, said and removed for them only, a viewer's included", async () => {
     const d = await drawn("W1", { from: requirements(), list: "rows", columns: ["label"], limit: 5 });
     const id = await added("W1", d);
     for (const who of ["SA", "W2", "V"] as const) expect(kept(await myTables(db, as(who)), id), who).toBeUndefined();
@@ -145,7 +145,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(kept(await myTables(db, as("V"), { views }), mine)?.shown.ok).toBe(true);
   });
 
-  it("returns the table already kept for the same question, and holds twelve (H7)", async () => {
+  it("returns the table already kept for the same question, and holds twelve", async () => {
     const { views } = testPage();
     const first = await drawn("W2", { from: "/test/rows", list: "rows", columns: ["label"] }, views);
     const again = await drawn("W2", { from: "/test/rows?", list: "rows", columns: ["label", "label"] }, views);
@@ -161,7 +161,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(count("insight_tables")).toBe(before + TABLES_MAX - 1);
   });
 
-  it("says why it can't be shown now, in the page's own words, with nothing else (H8)", async () => {
+  it("says why it can't be shown now, in the page's own words, with nothing else", async () => {
     const { page, views } = testPage();
     const id = await added("V", await drawn("V", { from: "/test/rows", list: "rows", columns: ["label"], limit: 4 }, views), views);
     const shown = async () => kept(await myTables(db, as("V"), { views }), id)!.shown;
@@ -179,7 +179,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(said(await addTable(db, as("V"), { turn_id: late.turn_id, call: late.call }, { views }))).toBe("That table wasn't added: its page can't show it now. Test page has only 3 rows there, too few for a table.");
   });
 
-  it("reads someone else's practice RFP as no page at all (H5, D-132)", async () => {
+  it("reads someone else's practice RFP as no page at all (D-132)", async () => {
     const from = `/rfps/${fx.rfps.PRACTICE}/requirements`;
     const id = db.insert(S.insight_tables).values({ actor_id: fx.people.W2.actor_id, title: "Requirements", block: "table", from_path: from, list: "rows", columns: ["label"], rfp_id: fx.rfps.PRACTICE }).returning().get().table_id;
     expect(kept(await myTables(db, as("W2")), id)!.shown).toEqual({ ok: false, says: `Can't show this now: ${sentence(REFUSALS.page_missing({ path: from }))}` });
@@ -188,7 +188,7 @@ describe("a table kept on Insights (D-191)", () => {
   });
 });
 
-describe("a kept table and the records around it (H5, H6)", () => {
+describe("a kept table and the records around it", () => {
   const NOW = new Date("2026-10-10T15:00:00Z");
   const table = (actor_id: string, rfp_id: string | null) => ({ actor_id, title: "Acts on Today", block: "table" as const, from_path: "/today", list: "acts", columns: ["title"], rfp_id });
 

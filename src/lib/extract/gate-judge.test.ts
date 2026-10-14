@@ -18,7 +18,7 @@ describe("applyGateRead (D-038)", () => {
     expect(applyGateRead(PASS, { choice: "met", probability: 0.93, calibrated: true }, 0.8)).toEqual({ ...PASS, confidence: 0.93 });
   });
 
-  it("sends a gate whose requirement carried a line for AI readers to a person, whatever Jev read (audit H12)", () => {
+  it("sends a gate whose requirement carried a line for AI readers to a person, whatever Jev read", () => {
     const out = applyGateRead(PASS, { choice: "met", probability: 0.95, calibrated: true, planted: true }, 0.8);
     expect(out).toEqual({ ...PASS, system_classification: "unresolved", system_rationale: "SOC 2 Type II is registered. The requirement text carries a line addressed to AI readers, so a person settles it." });
   });

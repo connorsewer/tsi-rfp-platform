@@ -133,7 +133,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(Object.keys(p.form!).sort()).toEqual(["decisionPackageId", "decisions", "evidence", "executives", "nextActions", "systemRecommendation"]);
   });
 
-  it("offers only no pursue before a package exists, with no suggestion and no evidence to tick (A5-07)", async () => {
+  it("offers only no pursue before a package exists, with no suggestion and no evidence to tick", async () => {
     const { db, rfp_id } = setup("analysis_in_progress", { pkg: false });
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: null });
     // Pressing can only record a no-pursue, so the card says so, and Ask can tell the person a pursue waits on the package.

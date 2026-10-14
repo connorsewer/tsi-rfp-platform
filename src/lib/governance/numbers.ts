@@ -98,7 +98,6 @@ export function extractNumbers(text: string): NumberMention[] {
   return out;
 }
 
-// ------------------------------------------------------------- registry facts
 
 export interface FactCandidate {
   label: string;
@@ -189,7 +188,6 @@ export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governan
   return `${tag ? tag.toUpperCase() : "demo"} overlay${/pending/i.test(fact.governance ?? "") ? ", pending sign-off" : ""}`;
 }
 
-// -------------------------------------------------------------- the check
 
 const NONE_OF_THESE = "none of these";
 

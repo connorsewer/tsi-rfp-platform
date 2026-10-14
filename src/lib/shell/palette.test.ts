@@ -98,7 +98,7 @@ describe("command palette search", () => {
     expect(matchesQuery("write x", "Write")).toBe(false);
   });
 
-  it("gives every entry its own id, since the palette keys rows by id (design audit S1-03)", () => {
+  it("gives every entry its own id, since the palette keys rows by id", () => {
     for (const path of ["/today", "/rfps/abc/drafting", "/rfps/abc/review/approve"]) {
       const ids = goToEntries(path).map((e) => e.id);
       expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);

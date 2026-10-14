@@ -25,7 +25,6 @@ export function PersonMenu({
   superAdmin = false,
 }: {
   name: string;
-  /** The role in words; null with sign-in off. */
   role: string | null;
   narrow: boolean;
   signOut: (() => Promise<void>) | null;

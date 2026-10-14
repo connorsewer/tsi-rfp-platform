@@ -35,14 +35,11 @@ export function DeleteRecord({
   /** "RFP" or "library entry". */
   what: string;
   name: string;
-  /** What goes with it, as "12 package files". */
   goes: string[];
-  /** What stays, in a sentence. */
   stays: string;
   id: string;
   idField: string;
   act: Act;
-  /** Where to go once it's gone. */
   after: string;
   blocked?: string | null;
   className?: string;

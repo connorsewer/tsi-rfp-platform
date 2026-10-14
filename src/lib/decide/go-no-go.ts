@@ -33,7 +33,6 @@ export interface Cite {
   ev: string;
   /** "p. 14", "Questions, row 2". */
   label: string;
-  /** The file it's in, when known. */
   file: string | null;
 }
 
@@ -80,7 +79,6 @@ export type Headline =
 export interface GoNoGoSummary {
   version: typeof GO_NO_GO_VERSION;
   rfp: { rfp_id: string; name: string; buyer: string; line_of_business: string; rfx_type: string | null; practice: boolean };
-  /** When the records were read. */
   read_at: string;
   package: {
     decision_package_id: string;
@@ -115,7 +113,6 @@ export interface GoNoGoSummary {
   open: { missing: string[]; assumptions: string[]; fields: string[]; buyer_questions_waiting: number };
 }
 
-/** Fields worth a glance, in reading order. */
 const GLANCE_FIELDS = ["solicitation_number", "contract_term", "incumbent", "submission_method", "questions_deadline", "pre_bid_datetime"] as const;
 /** Fields the summary depends on: missing or conflicting, each is an open question. */
 const WANTED_FIELDS = ["submission_deadline", "questions_deadline", "contract_term", "estimated_value", "incumbent", "submission_method"] as const;
@@ -371,7 +368,6 @@ function gateCounts(gates: GateLine[]) {
   return { total: real.length, open: real.filter((g) => g.final_disposition === OPEN_GATE).length };
 }
 
-/** The summary as the records stand now. */
 export function goNoGoSummary(db: Db, rfp_id: string, now = new Date()): GoNoGoSummary {
   return buildGoNoGo(goNoGoInputs(db, rfp_id, now));
 }

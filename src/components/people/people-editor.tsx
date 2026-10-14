@@ -59,7 +59,6 @@ const form = (values: Record<string, string | null | undefined>) => {
   return fd;
 };
 
-/** Runs an act, toasts its message, refreshes the page, and reports whether it worked. */
 function useAct() {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -85,7 +84,6 @@ const FOOTER_HINT = "self-center sm:order-first sm:mr-auto";
 const areaFields = (a: AreaRef) => ({ domain: a.domain, subject: a.subject, line_of_business: a.line_of_business });
 const areaTitle = (a: AreaRef) => a.subject ?? label(a.domain);
 
-/** An owner or backup cell: the name, and a click opens a picker to change it (or clear a backup). */
 export function CoverCell({
   area,
   role,

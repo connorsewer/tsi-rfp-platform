@@ -1,6 +1,6 @@
 /**
  * RFC 4180 CSV into rows of header -> cell. Quoted cells may hold commas, doubled quotes and line
- * breaks (CanadaBuys descriptions do). A leading byte-order mark is dropped. Pure.
+ * breaks (CanadaBuys descriptions do). A leading byte-order mark is dropped.
  */
 export function parseCsv(text: string): Array<Record<string, string>> {
   const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
@@ -38,7 +38,7 @@ export function parseCsv(text: string): Array<Record<string, string>> {
   return body.filter((r) => r.some((x) => x.trim() !== "")).map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ""])));
 }
 
-/** HTML to plain text: tags out, common entities decoded, whitespace collapsed. Pure. */
+/** HTML to plain text: tags out, common entities decoded, whitespace collapsed. */
 export function plainText(html: string): string {
   return html
     .replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n")

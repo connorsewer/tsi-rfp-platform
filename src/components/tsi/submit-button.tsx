@@ -24,7 +24,6 @@ export function SubmitButton({
   hint = true,
   hintBefore = false,
 }: {
-  /** What the act still needs, in words, or null when it can go. */
   missing: string | null;
   pending?: boolean;
   children: React.ReactNode;

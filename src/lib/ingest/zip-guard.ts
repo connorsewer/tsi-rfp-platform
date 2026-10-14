@@ -13,11 +13,8 @@ import zlib from "node:zlib";
  */
 
 export interface ZipLimits {
-  /** Largest any one entry may unpack to. */
   entryBytes: number;
-  /** Largest the whole archive may unpack to. */
   totalBytes: number;
-  /** Most entries an archive may hold. */
   entries: number;
 }
 

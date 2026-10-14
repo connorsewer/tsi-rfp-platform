@@ -84,7 +84,6 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
   );
 }
 
-/** Reads the shell's state again for this page. */
 export function useShellReload(): () => void {
   return useContext(ReloadCtx);
 }

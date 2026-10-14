@@ -70,7 +70,6 @@ export interface LabeledPairs {
   problems: string[];
 }
 
-/** Reads a labeled sheet (.csv) or JSON-lines file (.jsonl) into eval pairs. */
 export function readLabeledPairs(text: string, filename: string): LabeledPairs {
   const records: Array<{ line: number; row: Partial<LabelRow> }> = [];
   if (/\.jsonl?$/i.test(filename)) {

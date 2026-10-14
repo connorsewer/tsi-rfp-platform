@@ -68,8 +68,6 @@ const DEFAULT_PATHS = {
   responsiveDocs: [`${KNOWLEDGE_ROOT}/kb/data/raw/responsive_export_2026-09-23`] as readonly string[],
 } as const;
 
-// ------------------------------------------------------------- taxonomy
-
 /**
  * Responsive/library `Collections` value -> line of business. Unknown collections
  * fall through to OTHER. A cell may hold several collections on separate lines.
@@ -123,8 +121,6 @@ function withLine(tags: LineOfBusiness[], line: LineOfBusiness | undefined): Lin
   return [...tags.filter((t) => t !== "OTHER"), line];
 }
 
-// --------------------------------------------------------------- upsert
-
 export { contentHash };
 
 export interface ContentRow {
@@ -147,7 +143,6 @@ export interface ContentRow {
   usage_conditions?: string | null;
 }
 
-/** Prepared statements, built once per import. */
 export function statements(db: Db) {
   const client = rawClient(db);
   return {
@@ -326,15 +321,12 @@ function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tag
   return { ...row, domain_tags, metadata: { ...row.metadata, ...carried } };
 }
 
-// ------------------------------------------------------------- importAll
-
 export interface ImportCounts {
   responsive_rows: number;
   responsive_empty_answers: number;
   library_entries: number;
   /** Library entries with no Responsive row: these get `origin = library_doc`. */
   library_only: number;
-  /** Library entries that enriched an existing Responsive row. */
   library_enriched: number;
   /** Library answers that replaced an empty Responsive answer. */
   library_answer_wins: number;
@@ -349,7 +341,6 @@ export interface ImportCounts {
   responsive_docs?: { files: number; entries: number; repeated: number; empty_answers: number; never_used: number; older_reference: number };
   /** D-039: answers whose Responsive ID the export no longer has: archived if unreviewed, else flagged. */
   not_in_export?: { archived: number; flagged: number; restored: number; refused: number | null };
-  /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
   /** The library health check after the import (retrieve/health.ts). */
   health?: LibraryHealth;
@@ -403,7 +394,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     by_trust_status: {},
   };
 
-  // 1. Responsive: the spine, one row per ID. The Word export when it is there (D-039), else the June .xlsx files.
+  // Responsive: the spine, one row per ID. The Word export when it is there (D-039), else the June .xlsx files.
   const docFiles = responsiveDocFiles(paths.responsiveDocs ?? []);
   const exportIds = new Set<string>();
   if (docFiles.length) {
@@ -521,7 +512,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     if (counts.responsive_rows % every === 0) say(`responsive: ${counts.responsive_rows} rows`);
   }
 
-  // 2. Library doc: enriches the same IDs with Collections, Star Rating, Status, review dates.
+  // Library doc: enriches the same IDs with Collections, Star Rating, Status, review dates.
   say("library doc: streaming word/document.xml");
   for await (const rec of present(paths.libraryDoc) ? parseLibraryDoc(paths.libraryDoc) : []) {
     counts.library_entries++;
@@ -603,7 +594,6 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     else say(`responsive: ${gone.archived.length} answers not in the export archived, ${gone.flagged.length} reviewed ones flagged, ${gone.restored.length} back in the export restored`);
   }
 
-  // 3. KB wiki articles.
   say("kb wiki: reading articles");
   for (const article of present(paths.kbWiki) ? readKbWiki(paths.kbWiki) : []) {
     counts.kb_articles++;
@@ -635,7 +625,6 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     );
   }
 
-  // 4. Facts registry plus the demo overlay.
   say("facts registry");
   const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
   const factsBefore = db.select().from(facts_registry).all();
@@ -646,12 +635,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   // D-085: a fact whose value changed is read again in every answer that states it.
   if (factsBefore.length) fanOutFactChanges(db, factsBefore, { actor_id: "retrieve.import", correlation_id });
 
-  // 5. SME list -> people and domain_owners.
   say("sme list");
   if (present(paths.smeList)) await importSmeRoster(db, paths.smeList);
 
-  // 6. Refine (D-027) without a judge: quality flags, duplicates the words alone settle, and
-  //    Jev verdicts cached by an earlier `scripts/refine-library.ts` run. Model-free.
+  // Refine (D-027) without a judge: quality flags, duplicates the words alone settle, and
+  // Jev verdicts cached by an earlier `scripts/refine-library.ts` run. Model-free.
   say("refine");
   const refined = await refineLibrary(db, null, { correlation_id });
   counts.refine = { clusters: refined.clusters, folded: refined.folded, conflicts: refined.conflicts, undecided: refined.undecided, quality: refined.quality };
@@ -761,7 +749,6 @@ export async function importSmeRoster(db: Db, file: string, now = new Date()): P
   return { roster, people_added, owners_added, owners_ended };
 }
 
-/** KB `article_type` -> `CONTENT_TYPE`. */
 export function kbContentType(articleType: string): string {
   if (articleType === "proof") return "fact";
   if (articleType === "regulatory") return "policy_or_control";

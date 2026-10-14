@@ -219,7 +219,7 @@ describe("deleting an RFP (D-145)", () => {
   });
 });
 
-describe("the copies go too (G-11c)", () => {
+describe("the copies go too", () => {
   const run = (rfp_id: string | null, prompt_hash: string, output: unknown) => ({
     rfp_id, correlation_id: "c", task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const,
     model_id: "m", prompt_hash, schema_version: "1", status: "ok" as const, cost_usd: 0.02, output,

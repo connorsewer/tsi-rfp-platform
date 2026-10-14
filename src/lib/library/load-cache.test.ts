@@ -23,7 +23,7 @@ function seed(file = ":memory:") {
 
 const used = (rows: ReturnType<typeof loadLibraryRows>, title: string) => rows.find((r) => r.title === title)?.used;
 
-describe("loadLibraryRows, cached per content fingerprint (G-30)", () => {
+describe("loadLibraryRows, cached per content fingerprint", () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) fs.rmSync(d, { recursive: true, force: true });

@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import { cspPolicy } from "./csp";
 import { CSP_WINDOW_MS, cspReportCounts, parseCspReports, recordCspReports } from "./csp-report";
 
-describe("CSP reports (G-32a)", () => {
+describe("CSP reports", () => {
   it("names the report route in the policy", () => {
     expect(cspPolicy("n", false)).toContain("report-uri /api/csp-report");
   });

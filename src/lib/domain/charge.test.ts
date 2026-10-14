@@ -136,7 +136,7 @@ describe("the charge", () => {
   });
 });
 
-describe("via on the record (H5)", () => {
+describe("via on the record", () => {
   it("appendEvent writes who acted, the act's correlation id and how it arrived", () => {
     const db = openDb(":memory:");
     const row = appendEvent(db, joanna, { event_type: "task.added", rfp_id: null, metadata: { task_id: "t1" } });

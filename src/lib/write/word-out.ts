@@ -32,14 +32,14 @@ export type WordScope = { kind: "mine" } | { kind: "section"; section: string } 
 /** A section's key: its heading's row, or "opening" for questions before any heading (as the Document anchors it). */
 export const sectionKey = (s: Pick<DocumentSection, "requirement_id">) => s.requirement_id ?? "opening";
 
-/** The questions a scope takes out, in document order. "Mine" is whole sections: the unit a writer hands off. Pure. */
+/** The questions a scope takes out, in document order. "Mine" is whole sections: the unit a writer hands off. */
 export function scopeIds(sections: readonly DocumentSection[], scope: WordScope): string[] {
   const picked = sections.filter((s) => (scope.kind === "all" ? true : scope.kind === "mine" ? s.mine : sectionKey(s) === scope.section));
   return picked.flatMap((s) => s.blocks.flatMap((b) => (b.kind === "answer" ? [b.requirement_id] : [])));
 }
 
 
-/** The margin notes on each answer as Word comments: what the words say that the app can't stand behind. Pure. */
+/** The margin notes on each answer as Word comments: what the words say that the app can't stand behind. */
 export function wordNotes(sections: readonly DocumentSection[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const s of sections)
@@ -58,7 +58,6 @@ const OUT_DAYS = 7;
 export interface OutWith {
   actor_id: string;
   name: string;
-  /** When the file went out. */
   at: string;
 }
 
@@ -89,7 +88,7 @@ export function outWith(db: Db, rfp_id: string, now = new Date()): Map<string, O
   return out;
 }
 
-/** Each section's marker: who has any of its answers out, the earliest still out. Pure. */
+/** Each section's marker: who has any of its answers out, the earliest still out. */
 export function sectionsOut(sections: readonly DocumentSection[], out: ReadonlyMap<string, OutWith>): Record<string, OutWith> {
   const by: Record<string, OutWith> = {};
   for (const s of sections)

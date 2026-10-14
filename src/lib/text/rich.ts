@@ -117,7 +117,6 @@ export function parseBlocks(md: string): Block[] {
   return blocks;
 }
 
-// ------------------------------------------------------------------ the editor's document
 
 /** The subset of a ProseMirror (Tiptap) JSON document the editor produces. */
 export interface PMNode {

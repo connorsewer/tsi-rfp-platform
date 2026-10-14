@@ -86,7 +86,6 @@ function plainQuestion(title: string, meta: Record<string, unknown>): string {
   return q && q.trim() ? q.trim() : title;
 }
 
-/** Content words of a question, for candidate pairs. */
 export function questionWords(text: string): Set<string> {
   return new Set(
     normalize(text)

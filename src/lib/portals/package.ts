@@ -8,7 +8,7 @@ import type { PortalMatch, PortalNotice, PortalPackage } from "./types";
 /**
  * D-143. The package a watched notice carries into Intake: why it came in, why it may fit, and
  * what to check first. Written from the notice and the app's own history (the opportunity radar's
- * fit read, D-109), with no model call. Pure.
+ * fit read, D-109), with no model call.
  */
 
 const SOURCE_NAMES: Record<PortalNotice["source"], string> = { sam: "SAM.gov", canadabuys: "CanadaBuys", nyc_city_record: "NYC City Record", seao: "SEAO (Quebec)" };

@@ -37,7 +37,7 @@ describe("RFPs portfolio", () => {
     expect(rows[1].handoff.who).toMatch(/owner/i);
   });
 
-  it("reads the next action from the RFP's top open act on Today, linked to where it's done (audit P-02)", () => {
+  it("reads the next action from the RFP's top open act on Today, linked to where it's done", () => {
     const { db, sgi } = seed();
     db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();
     const acts = openActs(db, "nobody", NOW);
@@ -49,7 +49,7 @@ describe("RFPs portfolio", () => {
     expect(portfolioRows(db, NOW).find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: "Draft the responses", next_action_href: null });
   });
 
-  it("says Watch for an overdue next step, and nothing with no deadline and nothing late (M1)", () => {
+  it("says Watch for an overdue next step, and nothing with no deadline and nothing late", () => {
     const { db } = seed();
     const late = db
       .insert(rfp_opportunities)
@@ -67,7 +67,7 @@ describe("RFPs portfolio", () => {
     expect(csv[1].split(",")[at]).toBe("");
   });
 
-  it("gives the CRM line no due date, so an old stored one never reads as Watch (M1)", () => {
+  it("gives the CRM line no due date, so an old stored one never reads as Watch", () => {
     const { db } = seed();
     const crm = db
       .insert(rfp_opportunities)

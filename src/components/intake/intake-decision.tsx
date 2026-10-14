@@ -77,7 +77,6 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
             ? "Say why it's closed"
             : null;
 
-  /** Back to a blank decision for another item. */
   function reset(next: IntakeDecisionItem | null) {
     setOutcome("");
     setReason("");

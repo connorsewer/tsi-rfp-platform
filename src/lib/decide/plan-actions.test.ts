@@ -47,7 +47,7 @@ describe("Plan & assign definitions", () => {
     for (const [key, def] of Object.entries(PLAN_ACTIONS)) expect(def.name).toBe(key);
   });
 
-  it("each refuses a closed RFP and writes nothing (C3)", async () => {
+  it("each refuses a closed RFP and writes nothing", async () => {
     const ids = setup("lost_closed");
     const before = ids.db.select().from(workflow_events).all().length;
     const touching = (Object.values(PLAN_ACTIONS) as ActionDef[]).filter((d) => d.rfp);

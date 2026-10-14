@@ -10,7 +10,6 @@ export interface AuditReport {
 }
 
 export interface Accepted {
-  /** The advisory's GitHub id, as in its url. */
   ghsa: string;
   why: string;
   /** YYYY-MM-DD. After it, the advisory fails again until someone re-reads it. */

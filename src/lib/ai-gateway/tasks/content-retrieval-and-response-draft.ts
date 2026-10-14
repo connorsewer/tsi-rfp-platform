@@ -31,7 +31,6 @@ export interface ContentRetrievalAndResponseDraftInput {
     /** The source names a TSI company other than the bidder (rfp/entity.ts). */
     names_other_company?: string;
   }>;
-  /** The TSI company this response is from. */
   bidder?: string;
   /** D-178. The RFP's drafting notes: how every answer on it should read. A person writes them; fenced like the solicitation. */
   drafting_notes?: UntrustedText;

@@ -205,7 +205,6 @@ export interface LibraryTableProps {
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
   roster: Record<string, string>;
-  /** Query words to mark in the snippet column. */
   words: string[];
   /**
    * Search results as stacked rows, title over the matching words, so the title isn't

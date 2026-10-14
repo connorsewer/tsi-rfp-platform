@@ -21,7 +21,7 @@ afterEach(() => {
   (policy.retention.ai_output_days as { status: string }).status = "pending_approval";
 });
 
-describe("the prompt behind each AI run (G-27b)", () => {
+describe("the prompt behind each AI run", () => {
   it("keeps each prompt once, with its instructions stored once, and reads it back as sent", () => {
     const db = openDb(":memory:");
     keepPrompt(db, { prompt_hash: "a".repeat(64), task_id: "AI-TASK-001", task_version: "3", system: "You draft answers.", user: "Question 1" });

@@ -86,10 +86,7 @@ const library = () => ["/content"];
 
 /** Each picked entry at the fields a bulk change reads, so a press refuses `moved_on` once any of them moved. */
 const versionsOf = (rows: readonly Item[], fields: (r: Item) => unknown[]) => Object.fromEntries(rows.map((r) => [`content_items:${r.content_item_id}`, digest(...fields(r))]));
-/** The first few titles a bulk card names. */
 const sample = (rows: readonly Item[]) => rows.slice(0, 12).map((r) => r.title);
-
-// ------------------------------------------------------------------ previews: an entry's own fields
 
 function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | null }): Preview {
   const item = entryOf(db, i.content_item_id);
@@ -212,8 +209,6 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   };
 }
 
-// ------------------------------------------------------------------ previews: bulk changes
-
 function bulkOwnerPreview(db: Db, i: { content_item_ids: string[]; owner_id: string | null }): Preview {
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
@@ -283,8 +278,6 @@ function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: str
     ...fromOf(entriesOf(db, picked.map((p) => p.id))),
   };
 }
-
-// ------------------------------------------------------------------ previews: cards
 
 function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
   const item = entryOf(db, i.content_item_id);
@@ -364,8 +357,6 @@ function replacePreviewCard(db: Db, i: { find: string; replace: string; matchCas
     ...fromOf(hits.map((m) => ({ trust_status: m.trust }))),
   };
 }
-
-// ------------------------------------------------------------------ previews: confirm acts
 
 /** The statuses the review queue holds (`reviewQueue`): sent back to review, stale, or never reviewed. */
 const WAITING = new Set<string>(["review_needed", "stale", "imported_unreviewed"]);
@@ -456,8 +447,6 @@ function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id
     ...fromOf(rows),
   };
 }
-
-// ------------------------------------------------------------------ the definitions
 
 const tagField = z.enum(["topic", "lob"]).describe("topic for the entry's topics, lob for its line of business.");
 const words = {
@@ -661,8 +650,6 @@ export const LIBRARY_ACTIONS = {
     },
   }),
 
-  // ---------------------------------------------------------------- cards
-
   library_entry_create: defineAction({
     name: "library_entry_create",
     title: "Add a library entry",
@@ -861,8 +848,6 @@ export const LIBRARY_ACTIONS = {
       }
     },
   }),
-
-  // ---------------------------------------------------------------- confirm: a person's word on the ledger, or a link
 
   library_entry_decide_trust: defineAction({
     name: "library_entry_decide_trust",
@@ -1073,8 +1058,6 @@ export const LIBRARY_ACTIONS = {
       return { ok: true as const, message: `One link for ${entries(r.count)}. ${linkNote(mailed, "Nothing was emailed.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
     },
   }),
-
-  // ---------------------------------------------------------------- lines: a person's own
 
   /** Accepting or rejecting a proposed change to a library entry is the person's side of every show act, as `change_decide` is. */
   library_change_decide: defineAction({

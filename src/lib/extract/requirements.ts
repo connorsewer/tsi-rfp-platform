@@ -385,7 +385,7 @@ export async function decomposeRequirements(
   };
 }
 
-/** "every passage of RFP.pdf and Appendix A.xlsx" or "212 of 215 passages of RFP.pdf; 3 not read yet". Pure. */
+/** "every passage of RFP.pdf and Appendix A.xlsx" or "212 of 215 passages of RFP.pdf; 3 not read yet". */
 export function readSentence(files: Array<Pick<FileAccount, "name" | "passages" | "accounted" | "unaccounted">>): string {
   const names = (fs: typeof files) => fs.map((f) => f.name).join(", ");
   const short = files.filter((f) => f.unaccounted > 0);
@@ -416,7 +416,7 @@ async function readable(db: Db, rfp_id: string, ids: string[]): Promise<Readable
   return out;
 }
 
-/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. Pure. */
+/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. */
 export function bodyOf(ps: Array<Pick<PassageRow, "text" | "body_start">>): string {
   return ps
     .map((p, i) => (i === 0 ? p.text.slice(p.body_start) : p.text).trim())
@@ -452,7 +452,7 @@ export function isNoise(text: string): boolean {
   return !/[.!?]$/.test(t) && !DIRECTIVE.test(t);
 }
 
-/** A page number, a "Page" line or a confidentiality banner: never a requirement or a heading. Pure. */
+/** A page number, a "Page" line or a confidentiality banner: never a requirement or a heading. */
 function isPageFurniture(text: string): boolean {
   const t = text.trim();
   return !t || /P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t) || /^\d+$/.test(t);
@@ -526,12 +526,12 @@ export function normalize(text: string): string {
 /** "1.01 ", "4.2) ", "A.3: " or "2. " at the start: an outline label, not part of what is asked. A bare "3 " is kept. */
 const LEADING_LABEL = /^\s*\(?(?:(?:[A-Za-z]|\d+)(?:\.\d+)+[.):]?|\d+[.)])\s+(?=\S)/;
 
-/** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". Pure. */
+/** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". */
 export function sameKey(text: string): string {
   return normalize(text.replace(LEADING_LABEL, ""));
 }
 
-/** The text without the row's own label in front: the Label column already shows it. Pure. */
+/** The text without the row's own label in front: the Label column already shows it. */
 export function withoutLabel<T extends string | null>(text: T, label: string | null | undefined): T {
   if (!text || !label) return text;
   const t = text.trimStart();

@@ -13,13 +13,11 @@ import { clipAtWord } from "@/lib/text/clip";
  * field's reading) gives them in its preview.
  */
 export interface SourceQuote {
-  /** The words, as the record holds them. */
   words: string;
   /** What holds them, as the app names it: a file, a question, an entry, "your message" (it finishes "From …"). */
   label: string;
   /** Where in it: "page 3", "Library". */
   detail?: string;
-  /** The page that shows it. */
   href?: string;
   /** Text from outside TSI, by where it came from: the card marks it as the page does. */
   outside?: UntrustedSource;

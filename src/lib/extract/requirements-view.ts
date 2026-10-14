@@ -108,7 +108,6 @@ export interface ArtifactView {
 export interface FileReadView {
   package_item_id: string;
   name: string;
-  /** When the file was last read for requirements. */
   read_at: string;
   /** A PDF, whose pages Requirements draws beside the list; any other file shows its passages. */
   pdf: boolean;
@@ -127,7 +126,6 @@ export interface FileReadView {
   /** Passages the read called page furniture and listed no row for, where they are and how they start. */
   furniture: Array<{ where: string; text: string }>;
   more_furniture: number;
-  /** Rows the second read didn't reach. */
   read_once: number;
   complete: boolean;
   /** Why the file had no passages to read, in words. */

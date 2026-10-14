@@ -64,7 +64,6 @@ export function DecisionForm({
   decisionPackageId: string | null;
   /** Who can make an executive override. */
   executives?: PersonOption[];
-  /** Sections 3 to 8, offered as "Evidence considered". */
   evidence?: Array<{ value: string; label: string }>;
   /** What happens after each decision, prefilled into Next action. */
   nextActions?: Partial<Record<string, string>>;

@@ -71,7 +71,7 @@ describe("reading a notice or the debrief notes (D-118)", () => {
     expect(await readOutcomeNotes(db, reader(read()), { rfp_id, text: "too short", actor_id: "n", correlation_id: "c" })).toMatchObject({ ok: false });
   });
 
-  it("takes the result from Jev when Jev is sure, and from the written read otherwise (Jev audit step 9)", async () => {
+  it("takes the result from Jev when Jev is sure, and from the written read otherwise", async () => {
     const { db, rfp_id } = setup();
     const go = async (jev?: { choice: string; probability: number }) => {
       const r = await readOutcomeNotes(db, reader(read({ final_outcome: "won", loss_themes: [] }), jev), { rfp_id, text: NOTICE, actor_id: "nikki.parker", correlation_id: "c" });

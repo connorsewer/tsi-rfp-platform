@@ -18,7 +18,6 @@ const award = (fd: FormData) => {
   return { award_value: text(fd, "award_value"), award_price: text(fd, "award_price"), award_bidders: b ? Number(b) : null };
 };
 
-/** Post-mortem notes on the latest outcome. */
 export const submitDebrief = serverAction("debrief_record", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   what_worked: text(formData, "what_worked"),
