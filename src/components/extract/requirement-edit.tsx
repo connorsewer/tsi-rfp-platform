@@ -295,7 +295,9 @@ const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((
 export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; ids: string[]; change: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
+  // Rule 9: the trigger never greys out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
+    if (pending) return;
     const fd = new FormData();
     fd.set("requirement_ids", ids.join(","));
     fd.set("kind", kind);
@@ -309,7 +311,7 @@ export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; id
   };
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={pending} className={buttonVariants({ size: "sm" })}>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
         Mark as
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
@@ -332,6 +334,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   const [pending, start] = useTransition();
   const router = useRouter();
   const give = (owner_id: string) => {
+    if (pending) return;
     const fd = new FormData();
     fd.set("requirement_ids", ids.join(","));
     fd.set("owner_id", owner_id);
@@ -345,7 +348,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   };
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={pending} className={buttonVariants({ size: "sm", variant: "outline" })}>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
         Assign {ids.length} to
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
