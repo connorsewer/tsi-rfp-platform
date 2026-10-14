@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
-import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
+import { AddFilesError, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
+import { isKind, KIND_FIELD, kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
 import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 import type { AddendumDate } from "@/lib/ingest/addendum-impact";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
@@ -73,6 +74,8 @@ export const correctFile = serverAction("package_file_correct", (rfp_id: string,
   required_for_response: formData.get("required_for_response") === "yes",
   // Nikki, 9 Oct: Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
   requirements_source: formData.has("requirements_source") ? formData.get("requirements_source") === "read" : null,
+  // An earlier round's year; absent leaves it as it is.
+  round: formData.has("round") ? Number(formData.get("round")) : null,
 }));
 
 /** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
@@ -94,6 +97,8 @@ export interface AddFilesActionResult {
     text: "read" | "no_text" | "not_readable" | "failed";
     /** Read for requirements (true), not (false), or the app decides by type (null). */
     read_for_requirements: boolean | null;
+    /** "Earlier round · 2023": it was added as background, not part of the RFP. */
+    background?: string;
     /** Why the text couldn't be read, in the reader's words ("This PDF unpacks to more than…"). */
     reason?: string;
   }>;
@@ -110,11 +115,16 @@ export interface AddFilesActionResult {
 export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
   // One choice per picked file, in the order the files come (Nikki, 9 Oct: read for requirements or not).
   const choices = formData.getAll(REQUIREMENTS_FIELD).map(String);
-  const files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean }> = [];
+  const kinds = formData.getAll(KIND_FIELD).map(String);
+  const round = Number(formData.get(ROUND_FIELD));
+  const files: AddFilesInput["files"] = [];
   for (const [i, entry] of formData.getAll("files").entries()) {
     if (typeof entry === "string" || entry.size === 0) continue;
     const choice = choices[i];
-    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), ...(choice === "1" || choice === "0" ? { requirements_source: choice === "1" } : {}) });
+    // Background, not part of the RFP: it is never read for requirements, whatever its box said.
+    const kind = kinds[i] ?? "";
+    const background = isKind(kind) ? { kind, round: kind === "earlier_round" ? round : null } : undefined;
+    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), ...(choice === "1" || choice === "0" ? { requirements_source: choice === "1" } : {}), ...(background ? { background } : {}) });
   }
   try {
     const result = await addFilesToRfp(getDb(), rfp_id, {
@@ -136,9 +146,10 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
         identical: a.supersedes?.identical_bytes ?? false,
         text: a.text.status,
         ...(a.text.status === "failed" ? { reason: a.text.message } : {}),
-        read_for_requirements: a.requirements_source,
+        read_for_requirements: a.background ? false : a.requirements_source,
+        ...(a.background ? { background: kindLine(a.background, Number.isFinite(round) ? round : null) } : {}),
       })),
-      waits_for_read_again: result.had_requirements && result.added.some((a) => a.requirements_source === true),
+      waits_for_read_again: result.had_requirements && result.added.some((a) => !a.background && a.requirements_source === true),
       attested: result.attested_before ? { by: result.attested_before.attested_by, at: result.attested_before.attested_at } : null,
     };
   } catch (err) {

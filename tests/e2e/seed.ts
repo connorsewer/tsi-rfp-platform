@@ -3,4 +3,5 @@
  * link goes last, since it records where the seeded rows end (teardown.ts).
  */
 import "./seed-worst-case";
+import "./seed-passages";
 import "./seed-review-link";

@@ -14,6 +14,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
 import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
+import { listHold } from "@/lib/extract/list-gate";
 
 /**
  * D-124 (AI review item 10). The same question asked twice in one RFP, in other words: "Describe
@@ -377,7 +378,7 @@ export function copySameAnswer(
   input: { rfp_id: string; requirement_id: string; actor_id: string; actor_type?: "user" | "system"; correlation_id?: string; open?: number },
   now: Date = new Date(),
 ): CopyResult {
-  const refusal = draftingRefusal(db, input.rfp_id, now);
+  const refusal = draftingRefusal(db, input.rfp_id, now) ?? listHold(db, input.rfp_id, input.requirement_id);
   if (refusal) return { ok: false, message: refusal };
   const g = sameQuestions(db, input.rfp_id).get(input.requirement_id);
   const from = sameAnswerSource(db, input.rfp_id, input.requirement_id);

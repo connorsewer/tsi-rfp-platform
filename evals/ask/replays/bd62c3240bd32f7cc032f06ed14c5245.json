@@ -1,0 +1,79 @@
+{
+ "key": "bd62c3240bd32f7cc032f06ed14c5245",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ab94662cbc85a2006acec0c78ea087d2afe888c2b0d9a8d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ab94662cbc85a2006acec0c78ea087d2afe888c2b0d9a8d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ab94662cbc85a2006acec0c78ea087d2afe888c2b0d9a8d5",
+   "delta": "The buyer scores proposals on **experience (30 points), methodology (30), pricing (30), and references (10)**, for a total of 100 points. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ab94662cbc85a2006acec0c78ea087d2afe888c2b0d9a8d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ab94662cbc85a2006acec0c78ea087d2afe888c2b0d9a8d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28651,
+     "noCache": 3,
+     "cacheRead": 27973,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28651,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cached_tokens": 27973
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28712
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ab94662cbc85a2006acec0c5d12487d2886393c7b50e86b6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

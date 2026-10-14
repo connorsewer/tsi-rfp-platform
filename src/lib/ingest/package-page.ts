@@ -6,7 +6,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { filesToRead, markedSinceLastRead, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
 import { packageChanges } from "@/lib/ingest/add-files";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { corrections } from "@/lib/ingest/corrections";
+import { corrections, rounds } from "@/lib/ingest/corrections";
 import { missingState } from "@/lib/ingest/missing";
 import { lastTriageEvent, latestChecklist, triageDefaults } from "@/lib/ingest/stage-checks";
 import { peopleNames } from "@/lib/people/roster";
@@ -40,6 +40,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const roster = peopleNames(db);
   // AE-2: what a person corrected on a file, which the inventory leaves alone when it runs again.
   const corrected = corrections(db, rfp_id);
+  const years = rounds(db, rfp_id);
   // A5-05: until requirements are read, or while files wait to be typed, the act is the first read.
   const unread = !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
   const firstRead = unread || changes.since_inventory.length > 0;
@@ -57,7 +58,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const pillAgrees = !!attestedBy || state !== "complete_attested";
   const filesSinceAttest = attestedBy ? changes.since_attestation.length : 0;
   const defaults = triageDefaults(db, rfp_id);
-  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead };
+  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead, years };
 }
 
 export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;

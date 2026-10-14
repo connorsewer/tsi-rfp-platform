@@ -1,0 +1,79 @@
+{
+ "key": "f76c159d5b7c3b38785a35748b93e9fe",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03095e3b454e8f77006aced7fcf88487d2ba9c87ec4ad3b323",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03095e3b454e8f77006aced7fcf88487d2ba9c87ec4ad3b323",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03095e3b454e8f77006aced7fcf88487d2ba9c87ec4ad3b323",
+   "delta": "The outcome is still recorded as lost, and the CRM deal status is Lost. [[/rfps/⟨id:1⟩/submission/debrief]] The card below lets you record the corrected outcome under your name on Debrief. Select **Won** and complete the card yourself; nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03095e3b454e8f77006aced7fcf88487d2ba9c87ec4ad3b323",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03095e3b454e8f77006aced7fcf88487d2ba9c87ec4ad3b323",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28534,
+     "noCache": 3,
+     "cacheRead": 28362,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28534,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 28362
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03095e3b454e8f77006aced7fb313087d29ee809e6add2dc63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

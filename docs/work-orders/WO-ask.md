@@ -187,6 +187,8 @@ One migration, owned by Ask.
      - The chip's count and the hover's quotes are read from the records when the panel draws them, for the person reading, never from model text.
      - A source the reader can't see shows "Not available to you".
      - Quoted text is plain text.
+     - As built (next-level PR B, note `ask-next-level/pr-b-hovers-note.md`): pointing at or focusing a pill opens a card with that source's label, detail and quote; a pill in a group of several steps through the group with "n of m" and two arrows that never wrap. The pill keeps its spoken words, and the sentence it backs lights while it is pointed at or focused, as it does from a "Used N sources" row.
+     - As built, a tray chip's name links to its record (Ask stays open, the draft is kept) and previews it after a pause: read on the server as the person through the record's own view (`GET /api/ask/item`), scrubbed as turns are, and "not found" for a record on any other RFP than the one named. Buyer's words in it carry the outside mark.
    - **The spend hover.**
      - It reads `ai_runs` by spend owner. This turn is counted by its correlation id. This week is counted since Monday 00:00 TSI time (D-158), against $20, or $5 for a viewer.
      - It says "AI spend", not "Ask spend", because the allowance counts everything the person starts, Draft all included (D-182).

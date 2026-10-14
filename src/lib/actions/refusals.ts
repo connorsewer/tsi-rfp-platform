@@ -198,6 +198,25 @@ export const REFUSALS = {
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
+  // ------------------------------------------------------------------ confirming a file's requirements list (parsing step 3, D-196)
+  list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
+  list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
+  list_not_whole: (a: { unread: number; read_once: number }) => ({
+    code: "invalid_input",
+    did: "The list wasn't confirmed",
+    // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
+    why: a.unread || !a.read_once ? "some of the file is still unread" : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it`,
+    next: "Read it again to finish, then confirm.",
+  }),
+  list_kinds_open: (a: { count: number }) => ({
+    code: "invalid_input",
+    did: "The list wasn't confirmed",
+    why: `the two reads still differ on the kind of ${a.count === 1 ? "1 row" : `${a.count} rows`}`,
+    next: "Pick each one's kind, then confirm.",
+  }),
+  /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
+  list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
+
   // ------------------------------------------------------------------ the drafter, when a spend check stops it
   drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
     code: "over_allowance",

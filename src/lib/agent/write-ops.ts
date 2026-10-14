@@ -17,6 +17,7 @@ import { agentSpendToday } from "./spend";
 import { fileRequest, requestsFor } from "./requests";
 import { AGENT_REQUEST_KIND, type SME_QUESTION_STATUS } from "@/lib/domain/enums";
 import { chargeFields, currentCharge } from "@/lib/domain/charge";
+import { listHold } from "@/lib/extract/list-gate";
 
 /**
  * Work and propose ops (agent phase 1). Each wraps the same library function the app's own
@@ -50,7 +51,7 @@ export const WORK_OPS: Op[] = [
     run: async ({ db, gateway, correlation_id }, { requirement_id, dry_run }) => {
       const req = requirementRow(db, requirement_id);
       if (!req) return { error: `No question ${requirement_id}.` };
-      const refusal = draftingRefusal(db, req.rfp_id);
+      const refusal = draftingRefusal(db, req.rfp_id) ?? (currentDraft(db, requirement_id) ? null : listHold(db, req.rfp_id, requirement_id));
       if (refusal) return { error: refusal };
       const existing = currentDraft(db, requirement_id);
       if (dry_run) return { would: "draft", requirement_id, existing_version: existing?.version ?? null, estimated_usd: 0.013 };

@@ -18,6 +18,8 @@ import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { heldByList } from "@/lib/extract/list-gate";
+import { refusal as refusal_ } from "@/lib/actions/refusals";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -253,8 +255,10 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
   if (refusal) return { ok: false, message: refusal };
   const lt = lastTime(db, input.rfp_id);
   if (!lt) return { ok: false, message: "TSI hasn't submitted to this client before." };
-  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted);
-  if (!todo.length) return { ok: false, message: "Every question that matches the last submission already has a draft." };
+  // D-196: a question whose list waits on a confirm is left for after it.
+  const held = heldByList(db, input.rfp_id);
+  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id));
+  if (!todo.length) return { ok: false, message: held.size ? refusal_("list_not_confirmed", { file: [...held.values()][0] }).message : "Every question that matches the last submission already has a draft." };
 
   const at = now.toISOString();
   const correlation_id = `last-time-${input.rfp_id}-${now.getTime()}`;

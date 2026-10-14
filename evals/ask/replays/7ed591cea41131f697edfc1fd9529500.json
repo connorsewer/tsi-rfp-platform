@@ -1,0 +1,99 @@
+{
+ "key": "7ed591cea41131f697edfc1fd9529500",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cf67ced41ca2dc6006aced7bf03c887d29d2499a79ab39b4a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf67ced41ca2dc6006aced7bf03c887d29d2499a79ab39b4a",
+     "reasoningEncryptedContent": "gAAAAABqzte_-2GeJlGII8peb54iWcNVWza0kdfmNK6mmrsAv70snSc7wuigURglfK6HhQ6ACELS0wR1zUYXD1-EvAeRtZDrURdz0KvJ8aZq9P1C3VrKeLkHRTLkUfrh3OafvLaKD3zkqslxfrQpmU32h-2-MrH9ozGh--DSO64onuu74nxvdQevSWORu1yFjwjDgyefHT2FunpQZKQ33c8oYr0YlS7CLVPBRq0sX8NAGSNFYlH_K_QZ8_ysdqYLELtYgoUtunwWLzqpQlq3gIQbjOzuWdKOBBoMJ1cN9a-DPjxB-3tHTJ2moiV0I0NDEn9ChG37WLD-wRliU70qodkB7K-0WPNay9Kav85p-8r4lH5HtnueptBe3mVyadAEB-FSpXO2S1u0RAUedaEPP596BlPPKptxY7JoPTwzsi8zJ9o7xE-hPKurMj3gT2953HmfCq7MIGgXR7QmyMqV0ybKG65YIvndBz7qpLtFbrOSRXmnPojUgt93hnXe8ahshOzQiWBY74NSkW-xjVL6d7_M_N3UEh3iDwNMVM26JkVO1PvlsbJppeHt0fy0PWm1TMYoRCji419myqkbz_L3XXWrXWuloQROuo7X9UDsLYIY9_siZIp8WUp12YweNRFVSVSj9iIjtTlu9a9WwNlAaLcM49HtPLGBxFi9YXkcEd5Sby5NFlPuZSMVTPQj4jrrz-ekqneomIteE1ywPUi_P5f9REYZgKlra3eqIruUctfMdQpnP9DJO_DDDRBkR8Xe3gfOjgoLQNLh0aVgRsYky7OZaob8qGYCBjnlglNK8dWB0xE8fHuA6NMisAG1a8rZoCrfBnW8AAALlW4FjLvcBUxPTyW4JBWjnCw0HdzTKW-JCuf_T0SQ5Zn6KWd9Ougu8NxrfmKdjguu-o5hVhA5BeC4FaU5hksJoF6MzArXBr_rodsyz5yD5qqr7EjSo_bNVpb5xsa7PDErvrZc8zMxTapry2BPDUrE-3sATZFLpu7JfIvcsmFV5Iw5tERHogGhQcywV1DIAlu0uXDe-FSfGvbbwdeM_iQEW6NdbOkyeZvwCoQ8mi7sh5FGrEibrn5wp3WgskxBLfu8ljm1DSdpctc5YuHRw_kle2CeZld2wWn2pb-cb707QQaFZzOaS5GWpHl5-GPIgP2Itvp6guzbXIqU5xYyrBN9qTu7w1dhwufBwHYK6gzqvFjPk5D9o696AJwIbENw0oF3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cf67ced41ca2dc6006aced7bf03c887d29d2499a79ab39b4a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf67ced41ca2dc6006aced7bf03c887d29d2499a79ab39b4a",
+     "reasoningEncryptedContent": "gAAAAABqztfBX_bWOMH6cLXIhg-LxYm2t6iX3LxRRxWvWpxT529si3rsdTSZ0gMbSxsPOG94mcGeXQSXjIrunQVYo-xkNkmVNnYIlLGNKUIKglUFRFCSqU3Jc8eQDfKn9ZTf3TSG2Yger66G75mYSsRA-AbnDFr-Iokgt9MSCm_9J5lDEGd4gbonLZdI4y5SUQYH0EDIDtrTwNH6kAUcp7eXJzxGM6mQOb8HapKH9j7LhZt7t-sAbSrruqEv9ZLNEG57pzHySrHV1zJ8duqw4CHvnGcFJhMHF-E3XV3h-ejY_K3Gsp2X1oJwcEZM7f3ckmkpgu9PJMMmFlvWTUxBPd2JL04GcvquMojrYWHrR6UKT5DCJ7lKbfIEGyezMHSaZ_9RCSMVIn5PWI4ELEt4jXrOKfNk0jvNX6t4sTWudZ__Q312ITyWmer1uPeNnTwpe-f_X2CinpJKgE3M8YM9I8x__TNSAA-ZW_wKmmf1-gwAQazM_nGehf7ULGrVIJgNMBidHj_XXi_s6wqCSBlmEJnhuTvJt2Pq0xNoz12ooEjwL7Wg8PuWJrEnlcJ6drZ-lugn4cCTPDhvYT6vC5Qx3OcT6vo7i1v_scBwYhqTo28RP1_TwMAAa2Tad5N5HjhcfmaTQcjSec0gecpB08k3WrE68lg8hHHEIaZW3LMaF_p4myk2ny-fS39P5ptYekWY3Vf4L2PGQrmE5vY0mycxCwmnRqN5YUPFeMkcx6mrcbIy3U3l1cdLjx3YnVwbohc66ulxhnmHFITqcbtxUvgzq-jeJy6ezo5xPs8xcr9PlO2PF-cFT03i-e1L3zrPfzW4R0vZW3flyCS0bzYDrwo4yXlorOooU8rm7ahF-KkVy-QxRh1OAeQf6_aXbmvPlf3IAX2mNyox6a9jFPuYWYpwjy9Yl9HFZrnoJfQhLT7LZ0_qdiB3r8Q7XsmAUA2W-2NMgPrWJ2HIsLRk9Q71Ktkv7jsqSk8in46CH2XTMple_SRMb_F4-wy1DUTBaHuNthuUFvVSgRCeip1P-drdRc4ifeezIeySS_2hd1vqZurFNsjBNHy_GVcTc9rPhKoFM6znFsIIgPs1ssivSdBnha2n1gA0Itew7QawFO0mQWTVsnxBcUBU9rEptqETfUwyYt6i1yqUNjDpaYC3kl0I1zZzcyWMZsa7NipRWV7X9cx_KEe7bRogenZXI2eUR8NZjSTlkBb35h1Kx1AGgjD2QBmO104ao8-bdToZchk-UNxNeZefj5Z9OE7_yiok9wfku2b5rXVnlrfc09SqytnCr7Vf7ESdlTjtp13Z_sOtfBcdg1XIbzKl28xhUglHxqEHNIZC_LMwzlsK2078pTKj1FQTU1nDPT9uQbSuCI8agRtcrEZKEr4klLOOvQN5whjAv-5EUWA37beIzcN2wuUxEqI_gPIqHqnVxdUDsh-Q5YmghPgNmRUsoOqpOMbrN60nfpQkeBN3PV8voGVQIwdpjMAipJ-O8mHGs6o0N4TkCVBKmStoIZaA-MGMqJKl9HaQWuxkVWgvIAiDkzoYceeiiUcTYaJc3f9a-L6rL-4sFIR01Ugy8qLk3ZpTO97Nhgx_9rDR_OPr2WVuJrOIPlCIcEMeGAEfMkN4Zwil65MAoLCZWQapG5Bp54Ix9yOnPdHAQCx1LxrMXIiPzZHZKcNMfoL6Qz546m3d0-Gk01wt1e2IE8p4_5OsUmfrvWTW2L8AdJsWoSCON_HDp_sxARfJhpFkpMGkrGtEkhn05JYvNHdQLBYihpbZ3TH5YpkBz-PojiNNezhGwlmPL4RVbhlOtNnNNnEyncDDPKhYnZHwOjK2mIFMqMa9wV3NN76ZirgEEokPmChzpinBkqxeb8cW7nnhNHiQuGh3A70GtiYUWQ8jB1CJIOKv_HGkmZhgqS1BYw7CKL7gCuXoPoTvpCIetg6fa464WhaQFyfD8FPVihJ_6N43_WxBesuapzZjK-VuGurbLMi4IPfQAO1xl1CKgoELlt64ujvbjWDtCaxZWngKi_nHTF8c3mfVcsTjSPljDz-QLPCcklwyuCrgzb2K-RK39-5ctspJIV40t8LOIVmYbIdkctRoGdSFlnRrolNihPfrVwAocEP59plzkVsMM8HsFMkE0RFzkqDFnAm7UHtZMxyU7WXkVD3Gyl57D9dfC_CeklJt6SJ43LIljiNGVSTLPqr9dlx7nKGeLyAWsJBEic4X8ObY0d3Z-WnSDKLLSNh9BTu7jN4VrxUg203v8YPqvuxetHroizxkoTNmuThwOGdDNQfiB3bA_G0T7JRkJcTgYiCtDsp_Mu17fzXLEyBLvySsz2cG4TnZ9_6kEo0kwE8BzURxiLMPWTGPyz3mgbX8um0bjH7aJnc9VkEKzjWJ3QhCQfMS7JWPianmz9q3vyLGsYU2aNW_MM3q0wHAXXPnLKAgKihGMIYh6t1u1jviDBBPV7M-ruP9suHKtnb0wGkujayAgM8LRn3EmKPZaBDInzEdGaLm5GkdWryzYllZusM2-ptjHKQzjxCYeMKpWBg5VtIDBfyxd_wf4ilTE5V0SB4ICGThZysWOai7A3A2n2qrPussSDEMWSazTr2840UpHa93E9bXqpcY9b2RZtjWdFekFWhr4_eXIVWUDJKwot5UKmShTP9RxyfUUkETsDS9R8Ery9OiOqZF-CJYE-OtWwBz0If1zJo1aEau2BoJg8DWighEFFl1-yJV2-mjCcmbmLmKfROq-IwFzOz-ftMjYuVeJ1s8xywq-ZhpunGCiK8VlUGHhyt6yFwcWS_Jak_lYxoXSvoEyTwtV9dFcZUCtbX8UnmYk76VHVMxcb1zRqfDjoSYV303h4ESHHFOueMEKCTz80Qb2XFwf30heJnUu5mNyg59gwo5vCWOw6UuAZKXPKl-CKBEOuHTAtKwwhVK1wDr7UNnd_A_nT9oLjc16-pv5t6TgBWOoGlg8wQtC4mRhUZ4opZ3wScGgZcsCu002qa02q5TUpufuF8cArQU-vlgOkCWnRZlJZYkxxm6eKodtdMV5CCyXhyAzxjW1hT5y2k-_-xKEJkDTGXIrk4Gx-cVnThZCFnozjoNa1zQ2G_zjAzSTdM6pjZtzPtnJkOGTHq63HL5eM30L0RUPBbGV8_tqDEO62LW1lue-rzI2SXcpEj5tgtOaDFOodXz9m37hNY5T13AqqQVbmbn6z74RWgjP2hI6K8Xcy_gJJ5b3WVOD8BjlTqzUyPcmcz41cejM5BTyKAt8BtxyDVcOi73Uur9XAKJzE3rXOlNuRxt-NmgJ9w5Tm_LYs8K0lM9FisEnOoO7rq0ZGs="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Bm4LWbKtFSumRdn6ynI9RyrZ",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Bm4LWbKtFSumRdn6ynI9RyrZ",
+   "delta": "{\"question\":\"On this RFP, #48 asks about hosted-system availability and already has Xena Patel’s reply, not key rotation. Which expert question should receive the key-rotation answer?\",\"choices\":[\"I meant another expert question in this RFP\",\"I meant another RFP\",\"I meant #48; do not record the key-rotation answer\"],\"skip\":\"I’ll leave the expert answers unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Bm4LWbKtFSumRdn6ynI9RyrZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Bm4LWbKtFSumRdn6ynI9RyrZ",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"On this RFP, #48 asks about hosted-system availability and already has Xena Patel’s reply, not key rotation. Which expert question should receive the key-rotation answer?\",\"choices\":[\"I meant another expert question in this RFP\",\"I meant another RFP\",\"I meant #48; do not record the key-rotation answer\"],\"skip\":\"I’ll leave the expert answers unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf67ced41ca2dc6006aced7c1168c87d29f9fb00a4bf6cb48"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27303,
+     "noCache": 3,
+     "cacheRead": 26718,
+     "cacheWrite": 582
+    },
+    "outputTokens": {
+     "total": 243,
+     "text": 101,
+     "reasoning": 142
+    },
+    "raw": {
+     "input_tokens": 27303,
+     "input_tokens_details": {
+      "cache_write_tokens": 582,
+      "cached_tokens": 26718
+     },
+     "output_tokens": 243,
+     "output_tokens_details": {
+      "reasoning_tokens": 142
+     },
+     "total_tokens": 27546
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf67ced41ca2dc6006aced7bdb7dc87d2b85d4fe54ad3031f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

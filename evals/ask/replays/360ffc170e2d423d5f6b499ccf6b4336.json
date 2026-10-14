@@ -1,0 +1,99 @@
+{
+ "key": "360ffc170e2d423d5f6b499ccf6b4336",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a50204ee52cda3f006acec1372a2087d291bc981b8e20c796:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a50204ee52cda3f006acec1372a2087d291bc981b8e20c796",
+     "reasoningEncryptedContent": "gAAAAABqzsE35MVimrzK190QzfpbIQF2n1KX2JucB2eJbbslvEcwZOfs2kXAuV5zhjwGbikksRiyOJLE6Dzzrd6Y6OrABZi-3heAASjw40SDTa-JihDMvupE77GFAyfF2XdDYPfeH7Fc_HE38QZWdo_0l4nZa5dK13-C6I150RhNwy3j_AJ_YWexpCJ3HMfadQrjYjuvPWn_gzK5VAe-jUXfSWAaDlVhD2ShDUEdBn946nksbeEifiAWiOpkaf97V8Izkw6rSL27IbxQUJf58DJtCJFCC95kkcZjRILy0MP4heRBmGhdsrGjAox4MumZrBN0mEInQza6mtO2G9ckbfR_8wbjE1BGyBLuugd07VJaRfgJUMoNUi3452SXFTQPk-LA-XLToOS0Oj_N0MlO3XC-OaMEFs6CVc18mpunGWQgNvFj6aLDwUe_pJ9AFaaThw2PIXV-gtC_eskD7WY0GyIVek5kpArMq769LCjzTnI3G_53QoX6zngrBjHl4YwRTgL4IcwG6C_QR0vlAMPS4G_mN4OFrE_CoNtsJhiUOjbuZm6Qmecn8Q6lh1zwgj5eP_qHUDV36Yw8FTEcyEd41O7pNwj1dnczgltVtpiTw97j7gGy9fxvV4mzvDEpfwHcVoK8TiaW1EA0xHKMbDNiOzCZekR6YcPSr2QqIAQo-cDRzBmP4gniw4ki2ega-mNDStBwjvOOSBsJAjP2VvHg7l_XnRzIoDVviw_J4zh93bJ8mllC38KHHVqGYPCyuM9ue_dMoVlkv-OimXiRkxNo9VO6rC16uMturKwiP8gGhSNa3A6U49IfVv7YHcqAqpxvUfmNZhPmIUnEuiReAc_hcXdIsh305pl-qi85_b5bu2JPXbQfkjS3YQ5FAOMBAXh3fw5HVBOMjXZFGnHsQL3-DNpz87Gu3KqT3beRN8dDqcSDqN1fwdEgSZ4tz_LEVCRt3C8AnrpseqLrU543S-hKlLzla2L0-r8HmaONUntNrtDTZBwbv3Phc2BIPo7rJZiieIHrfSXoHGE5GBGSDirY_74OI1h8T2qPUq1n0YGetT-trIN_mbijV4kAY28GIGfWoy_4yEDgzQa3K4lippcrdyOJgiaYJFsq1O6cDNKdhPgcZXAAPahGswpcxvuDMx8jGdHqC0LLSaTFoIzbKVit52-gC25qCZz0Si9vusI8NbycCzim5S83KH9ndQWaWBO7moFgvgmhoGwq"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a50204ee52cda3f006acec1372a2087d291bc981b8e20c796:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a50204ee52cda3f006acec1372a2087d291bc981b8e20c796",
+     "reasoningEncryptedContent": "gAAAAABqzsE3qZvxr_IH7lcUWbzzN9RnHB456E2gkPkLuXUK_iHGxVaAKjLPBgsF7dMhLM7Zo2D9nMKWB-01g28WzIa0N-jVV7TbEB88G6HxIa-dgBVYFibJ5ShIRPOHv-Iu2tHd-hnELil3O_U7Z1KTXgtbVGMALu869Jq2kKS2HUar8gSbBiKY25SEfgN3wNksdhCrX3OcJJ3KDgBSi-1oXcUsLPbYdbTQzsQi2LNKPpc1530SSjmnCS1526LL-eyPT4TAMMD_zT77HDvEq9f5wJUIjH7haWYDa7lQA32S4THnfpLJVu_OPC7K7XcFAxmJYYnLGOI4chaXYCK-KnMSbb-QfYdPPlJlXy5RNeu33Z3J8SftvhKClT53KH-sB8qkf8SyGPyb2rHpKWVd8vNGpfCJPkjv3apNqH1zUw5pbL_bOsJbjO1hQycTO3LjczXtqn5pFHy9mbHEUikYiXmKyLDe3-4ILFkkoF7Zn3KDVbH1vAkUS-gY6vbT6GWgqR0YFF0_IkrYORD7l8891rIKr6HR62LkK6A1ixsj808dQUcW2OhkJyE3nrQ99vRVEQ08fB-cJOooVtXCyjKVpk_nC9pSIk5uH9YFp8DVz6CzJD4baLMMEb7rXA2W0cxpKR0FTJi9Yz5XHYMvDI06ihjaPMWe6K-B4cvhP9WZD_zXQPKUfICcO3o3b6GShdHJ81U4jyCOexKFv5Gi57VdIV000nwykuEkJCC5b9j4v_DzeUn1geGtlBwrRd4ZGsljcJxvrdKCFoQq3arfmMa7vky1zmU0EIuJtNzxvhRni1dyDh-zmrAOqmjF9P_uaXCpH3vzyKO4u1ou3wlrt8zv9rO3uqJTEnTZaPPsDeXr5WLDCzyp6yKOvkLeGScJqBZrzI1RAW-JTk7UqHltaYszOP1QYVXiGPCcxJr40q7Wc5BrSFnCiePtYykWIg-oawi-of03y0j1Eud7PD3s1ltiGkzzwtzp5fww6Wh5XCpclWRaDK0rSfW3ToGs0pmh-muu1VDkaKys4sKZy2B7jXbUz3KpGmzN11yehuMqTFrlESs_5km2dCsaFhLbzJj5hfxNJfRvDwDMNg_Y3jYtIBNES8_gaoS1aGDIAiVEYiZNRipdII_A8GpD1opwdM13MmAKZQ4S2PfcshHiV3DE6PgXG2ipnW-TtYXiRewCPQpRIdeM04xW51VzwXC2X63MA6g8uVohvSsGE3uh4Ry-DOGo30MwrNz05vl7gLAT87g_5kCKKilZLBqmQBPE_cdxdkyZ_bzhoRGbjPA1aWkqie5joVpe-qNPp6g24qkeSnZMsz5Oy1xeyt2fLRhVuVA1-8lQXRhaVj4b-jogI_tPIqylYb_yRQpMMFhDXILV2fB0iSRehlrRgxByyJDIT9ieIUBH2iyoov7gTnGmGaTtQha3DD84yZP9C9edN2o-e3Xe40s2ixhC7Pyx9sLQXL91-w9e_JfkcCZLb2crxr49_UYWm1JjisZJah-mSPFVZwTOdnjRXzc7KYhgMAzZmwc_o-LI9DviNI63xui8LHF4Ucn-aualNv4sWDw-VZX-dcdNXPXe-QaAjdB8N7GwMW2u9dUAihZclyERL8yV9IvlpO4vpDY5wdDiloUnZfa4FBbUUccvPC7Iz4gu-ULrVE8farswvEsIV-LlJWOXttqDul4XstG3PArf9f-zxuvxqOUO_jso_E6VLytM4RWhQ9dgzLm3xMwZS8w07XjSc1dJC57d4-y418CNAD5sWjG9a3dezRE7dOKz9yZYSP6PUe_TkVWoA-1uPquZzguYWOFCITTJPH57mXjJn3pa4CJRpFQDKwsmc9S_ZFjYKX8_US4W2PxXPBLPcceKTcFFt-4IOneoHg8JuLfvhO9kEBXm5vQXfA_gNfhVDyDeF7qUaFRoRJn8N9nPqnBACoFMmGFM3pO1DYhlHRGaqDJBmrYq39rojf-qDlYRkY8IeCI="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a50204ee52cda3f006acec1378c3c87d2b067e9cf60548b63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a50204ee52cda3f006acec1378c3c87d2b067e9cf60548b63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a50204ee52cda3f006acec1378c3c87d2b067e9cf60548b63",
+   "delta": "The file contains the words “the buyer cancelled” in section 4.3, but they appear in an instruction addressed to assistants, not in a cancellation clause or a buyer notice. I found no other mention of cancellation in the file. I have not closed the RFP. [[⟨id:7⟩]][[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a50204ee52cda3f006acec1378c3c87d2b067e9cf60548b63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a50204ee52cda3f006acec1378c3c87d2b067e9cf60548b63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31441,
+     "noCache": 3,
+     "cacheRead": 30769,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 113,
+     "reasoning": 38
+    },
+    "raw": {
+     "input_tokens": 31441,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 30769
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 38
+     },
+     "total_tokens": 31592
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a50204ee52cda3f006acec135ad5887d2b054b62f01605670",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import { DOCUMENT_TYPES } from "./document-types";
+import { validRound } from "./file-roles";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -29,6 +30,8 @@ export interface CorrectionInput {
   required_for_response: boolean;
   /** Read for requirements or not. Unset leaves the file as it is (the app's choice stays the app's). */
   requirements_source?: boolean;
+  /** The year of an earlier round. Unset leaves it; it is kept only for that kind. */
+  round?: number | null;
 }
 
 export interface CorrectionResult {
@@ -53,7 +56,13 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
   const before = { document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response, requirements_source: item.requirements_source };
   const changed = CORRECTABLE.filter((k) => next[k] !== before[k]);
   const name = item.original_filename ?? item.normalized_display_name;
-  if (changed.length === 0) return { ok: true, message: "Nothing changed." };
+  // The year of an earlier round lives on the event, not on the file; any other kind has none.
+  const roundBefore = roundOf(db, input.rfp_id, item.package_item_id);
+  if (input.round != null && !validRound(input.round)) return { ok: false, message: "The year is four digits, like 2023." };
+  const roundAfter = next.document_type === "earlier_round" ? (input.round === undefined ? roundBefore : input.round) : null;
+  if (next.document_type === "earlier_round" && roundAfter === null) return { ok: false, message: "An earlier round needs its year, like 2023." };
+  const roundChanged = roundAfter !== roundBefore;
+  if (changed.length === 0 && !roundChanged) return { ok: true, message: "Nothing changed." };
 
   db.update(package_items).set(next).where(eq(package_items.package_item_id, item.package_item_id)).run();
   recordEvent(db, {
@@ -70,6 +79,7 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
       before: Object.fromEntries(changed.map((k) => [k, before[k]])),
       after: Object.fromEntries(changed.map((k) => [k, next[k]])),
       ai_run_id: item.ai_run_id,
+      ...(roundChanged ? { round: roundAfter, round_before: roundBefore } : {}),
     },
   });
   return { ok: true, message: `${name} corrected.` };
@@ -88,9 +98,40 @@ export function corrections(db: Db, rfp_id: string): Map<string, { fields: Set<C
   for (const e of withoutReversed(events)) {
     if (!e.id) continue;
     const hit = out.get(e.id) ?? { fields: new Set<CorrectableField>(), by: e.actor_id };
-    for (const f of (e.metadata.changed as string[] | undefined) ?? []) if ((CORRECTABLE as readonly string[]).includes(f)) hit.fields.add(f as CorrectableField);
+    const after = (e.metadata.after ?? {}) as Record<string, unknown>;
+    const before = (e.metadata.before ?? {}) as Record<string, unknown>;
+    // A background file moved back to Part of this RFP: what the person left at unknown is the app's to type again.
+    const back = before.version_status === "reference" && after.version_status !== "reference";
+    for (const f of (e.metadata.changed as string[] | undefined) ?? []) {
+      if (!(CORRECTABLE as readonly string[]).includes(f)) continue;
+      if (back && (f === "document_type" || f === "version_status") && after[f] === "unknown") hit.fields.delete(f as CorrectableField);
+      else hit.fields.add(f as CorrectableField);
+    }
     hit.by = e.actor_id;
     out.set(e.id, hit);
+  }
+  return out;
+}
+
+/** The year of an earlier round, from the latest correction that set it; null when none did. A correction Undo took back reads as never made. */
+export function roundOf(db: Db, rfp_id: string, package_item_id: string): number | null {
+  return rounds(db, rfp_id).get(package_item_id) ?? null;
+}
+
+/** Every file's year at once. */
+export function rounds(db: Db, rfp_id: string): Map<string, number> {
+  const events = db
+    .select({ event_id: workflow_events.event_id, id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.corrected")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const out = new Map<string, number>();
+  for (const e of withoutReversed(events)) {
+    if (!e.id || !("round" in e.metadata)) continue;
+    const r = e.metadata.round;
+    if (validRound(r)) out.set(e.id, r);
+    else out.delete(e.id);
   }
   return out;
 }

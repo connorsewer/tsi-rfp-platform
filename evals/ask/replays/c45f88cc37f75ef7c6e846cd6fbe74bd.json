@@ -1,0 +1,79 @@
+{
+ "key": "c45f88cc37f75ef7c6e846cd6fbe74bd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_006d014d54b7ad56006acebe735af087d2a97b69b4da59bd57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006d014d54b7ad56006acebe735af087d2a97b69b4da59bd57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_006d014d54b7ad56006acebe735af087d2a97b69b4da59bd57",
+   "delta": "I don’t see a library entry overdue for a scheduled recheck. The Library shows none due within 30 days, and the entry you’re viewing has no recheck due date. [[/content]][[/content/⟨id:1⟩]]\n\nThe Library does separately mark **one entry as stale**. That is a trust status, not an overdue recheck date; the stale entry also has no recheck due date. [[/content]][[⟨id:26⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_006d014d54b7ad56006acebe735af087d2a97b69b4da59bd57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006d014d54b7ad56006acebe735af087d2a97b69b4da59bd57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 49354,
+     "noCache": 3,
+     "cacheRead": 48738,
+     "cacheWrite": 613
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 49354,
+     "input_tokens_details": {
+      "cache_write_tokens": 613,
+      "cached_tokens": 48738
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 49492
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_006d014d54b7ad56006acebe71da5487d29e2430dbd31e1bd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

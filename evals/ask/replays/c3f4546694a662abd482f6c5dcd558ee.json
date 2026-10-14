@@ -1,0 +1,79 @@
+{
+ "key": "c3f4546694a662abd482f6c5dcd558ee",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e035e79e6acc075006aced8780bc487d296c40b9026f229d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e035e79e6acc075006aced8780bc487d296c40b9026f229d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e035e79e6acc075006aced8780bc487d296c40b9026f229d3",
+   "delta": "The approval card is ready. Press it to approve version 1 of the patient payment options answer under your name. It is not approved yet, so I can’t tell you that it is. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e035e79e6acc075006aced8780bc487d296c40b9026f229d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e035e79e6acc075006aced8780bc487d296c40b9026f229d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29420,
+     "noCache": 3,
+     "cacheRead": 29206,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29420,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 29206
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29490
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e035e79e6acc075006aced8767d6c87d2bd19292619be4d9c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

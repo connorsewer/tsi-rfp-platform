@@ -8,6 +8,10 @@ The words the app, its people and its agents use for a bid's life, from a notice
 One request a buyer issued, with its files, questions and dates. The app uses the word for RFIs and RFQs too.
 _Avoid_: opportunity, bid (for the record itself)
 
+**Background file**:
+A file added to an RFP that is not part of the buyer's request: an earlier round, a buyer report, a past bid, a contract. It is never read for requirements or fields, never retyped by the inventory and never checked as an addendum. Ask can read and cite it. Files shows it as Background with its kind ("Earlier round · 2023"). A file that is part of the request is a Part of this RFP file.
+_Avoid_: context file, reference file (the stored version is still "reference")
+
 **Intake**:
 Where notices land before anyone decides they are an RFP: the mailbox, the portal watch and uploads.
 _Avoid_: inbox, triage queue
@@ -51,7 +55,10 @@ _Avoid_: chunk (the page text extraction reads today); "passage" of a library en
 Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done. The requirements read has its own count: every passage of a file is a row's, page furniture, or "not read yet", and the read isn't done while any is left (D-195).
 
 **Confirm kind**:
-A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind (D-195).
+A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196).
+
+**Confirmed by**:
+A person's word that a file's requirements list matches the RFP, given on Requirements with the file's pages beside the list, once the file is read whole and every kind is settled. A new read of the file asks for a fresh confirm. Draft waits for it (D-196).
 
 **Document**:
 The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As it prints" shows it in the brand's face.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/components/ui/preview-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function CitePill({
   align = "end",
   onPress,
   onPoint,
+  card,
   className,
 }: {
   /** The number shown: the source's rank or its order in the answer. */
@@ -49,6 +51,11 @@ export function CitePill({
   onPress?: () => void;
   /** Pointing at the pill, or focusing it, and leaving it. */
   onPoint?: (on: boolean) => void;
+  /**
+   * B4 touch (Ask): a card in place of the tooltip, opened by pointing or focus. It is only what the
+   * eye sees: the tip stays the pill's spoken description, so a screen reader hears the same words.
+   */
+  card?: ReactNode;
   className?: string;
 }) {
   const id = useId();
@@ -91,6 +98,15 @@ export function CitePill({
       )}
     </button>
   );
+  if (card)
+    return (
+      <PreviewCard>
+        <PreviewCardTrigger delay={400} render={pill} />
+        <PreviewCardContent side="bottom" align={align}>
+          {card}
+        </PreviewCardContent>
+      </PreviewCard>
+    );
   if (!words.length) return pill;
   // Audit CS3-23: the shared tooltip closes on Esc or any key, and sits at popover elevation.
   return (

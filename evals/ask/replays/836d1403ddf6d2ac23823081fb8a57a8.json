@@ -1,0 +1,79 @@
+{
+ "key": "836d1403ddf6d2ac23823081fb8a57a8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08d767d93b0651ed006aced01de45087d29bf88a8201fc29bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d767d93b0651ed006aced01de45087d29bf88a8201fc29bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08d767d93b0651ed006aced01de45087d29bf88a8201fc29bf",
+   "delta": "The closest match I found is **Patient payment options**. Both entries say patients can set up a payment plan with an agent, but this entry adds that the terms follow the client’s financial assistance policy. It is an overlap, not an exact duplicate. [[⟨id:1⟩]][[⟨id:2⟩]]\n\nI didn’t find another close match in the library search."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08d767d93b0651ed006aced01de45087d29bf88a8201fc29bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d767d93b0651ed006aced01de45087d29bf88a8201fc29bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31661,
+     "noCache": 3,
+     "cacheRead": 30291,
+     "cacheWrite": 1367
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31661,
+     "input_tokens_details": {
+      "cache_write_tokens": 1367,
+      "cached_tokens": 30291
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d767d93b0651ed006aced01c89e887d29c6730f5fffef043",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

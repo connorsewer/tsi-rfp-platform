@@ -1,4 +1,5 @@
 import { policy } from "@/config/policy";
+import { isBackground } from "./file-roles";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -302,11 +303,12 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
   const first = db.select({ at: requirements.created_at }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.created_at)).get();
   if (!first) return [];
   const later = db
-    .select({ id: package_items.package_item_id, at: package_items.downloaded_or_captured_at })
+    .select({ id: package_items.package_item_id, at: package_items.downloaded_or_captured_at, version_status: package_items.version_status })
     .from(package_items)
     .where(eq(package_items.rfp_id, rfp_id))
     .all()
-    .filter((i) => i.at > first.at);
+    // A background file is never checked as an addendum: it is read for nothing.
+    .filter((i) => i.at > first.at && !isBackground(i));
   if (!later.length) return [];
   const checked = new Set(
     db

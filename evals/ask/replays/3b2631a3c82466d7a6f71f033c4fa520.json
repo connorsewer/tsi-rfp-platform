@@ -1,0 +1,79 @@
+{
+ "key": "3b2631a3c82466d7a6f71f033c4fa520",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06b10df84404202c006acec8157dec87d2a26975479a2f5f75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b10df84404202c006acec8157dec87d2a26975479a2f5f75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06b10df84404202c006acec8157dec87d2a26975479a2f5f75",
+   "delta": "The previous outcome is recorded as lost. [[/rfps/⟨id:1⟩/submission/debrief]] The card lets you record this RFP’s outcome again under your name when you fill it in and press it. Nothing has been recorded again yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06b10df84404202c006acec8157dec87d2a26975479a2f5f75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b10df84404202c006acec8157dec87d2a26975479a2f5f75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27597,
+     "noCache": 3,
+     "cacheRead": 27389,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27597,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cached_tokens": 27389
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27671
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b10df84404202c006acec813a96c87d2a1fe8874f750d328",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

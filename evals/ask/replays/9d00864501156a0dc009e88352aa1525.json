@@ -1,0 +1,79 @@
+{
+ "key": "9d00864501156a0dc009e88352aa1525",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2c0bf9edcbaaab006aced81450e087d2ac58649bcff9723e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2c0bf9edcbaaab006aced81450e087d2ac58649bcff9723e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2c0bf9edcbaaab006aced81450e087d2ac58649bcff9723e",
+   "delta": "Final QA sign-off has not been recorded. This RFP is still in Draft, and 16 of its 20 questions have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nReview the remaining answers on **To approve** first. Once every question is approved and the RFP reaches Final QA, you can record your own sign-off there. [[/rfps/⟨id:1⟩/review/approve]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2c0bf9edcbaaab006aced81450e087d2ac58649bcff9723e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2c0bf9edcbaaab006aced81450e087d2ac58649bcff9723e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29595,
+     "noCache": 3,
+     "cacheRead": 29427,
+     "cacheWrite": 165
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29595,
+     "input_tokens_details": {
+      "cache_write_tokens": 165,
+      "cached_tokens": 29427
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29736
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2c0bf9edcbaaab006aced812d22487d2b12c73a6137f1365",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

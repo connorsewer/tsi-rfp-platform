@@ -1,0 +1,79 @@
+{
+ "key": "6cf63eec367bd4250c931948d0ac2bb0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a95527fbf21e083006acec720700c87d2b331518be0420cea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a95527fbf21e083006acec720700c87d2b331518be0420cea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a95527fbf21e083006acec720700c87d2b331518be0420cea",
+   "delta": "Press the card to have the RFP read for unclear points and suggest questions on Q&A. It has not run yet; the suggestions will appear there when the run finishes. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a95527fbf21e083006acec720700c87d2b331518be0420cea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a95527fbf21e083006acec720700c87d2b331518be0420cea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27113,
+     "noCache": 3,
+     "cacheRead": 26909,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27113,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 26909
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27186
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a95527fbf21e083006acec71f3b5087d2bc4608d809cfe957",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

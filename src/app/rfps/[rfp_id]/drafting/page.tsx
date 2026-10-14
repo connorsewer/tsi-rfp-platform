@@ -131,7 +131,7 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
+  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
@@ -148,7 +148,9 @@ export default async function WriteAnswersPage({
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
-        ? `Every question the library can answer has a draft${tail}`
+        ? held.count > 0
+          ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on the requirements list${tail}`
+          : `Every question the library can answer has a draft${tail}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
   const r = detail.requirement;
@@ -333,6 +335,15 @@ export default async function WriteAnswersPage({
           header={
             // Keyed: the list renders this beside its own controls, and an unkeyed element from the server warns there.
             <div key="header" className="flex flex-col gap-1.5">
+            {/* D-196: questions read from a file wait on a person's confirm of its list before they are drafted. */}
+            {held.count > 0 && (
+              <p className="max-w-measure text-table text-pretty">
+                <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count === 1 ? "1 question" : `${held.count} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP.{" "}
+                <TextLink inline href={`/rfps/${rfp_id}/requirements`}>
+                  {canWrite ? "Confirm the list on Requirements" : "See the list on Requirements"}
+                </TextLink>
+              </p>
+            )}
             <ListActs
               key="acts"
               rfpId={rfp_id}
@@ -456,6 +467,7 @@ export default async function WriteAnswersPage({
                     domains={domains}
                     askTo={askTo}
                     declined={declinedLine}
+                    held={held.selected}
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}

@@ -1,0 +1,99 @@
+{
+ "key": "3f8fa1f914e29d5f083c63842528ea8e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05b942218f182246006aced049861487d28a9813b6235042cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05b942218f182246006aced049861487d28a9813b6235042cd",
+     "reasoningEncryptedContent": "gAAAAABqztBJ84kg-cbJcqb8B8g5eFAcvP3USqFqYFmCCM_OJX7T1oxmuORc9Jy0If1ihvADqOIulqcB68sFkx1NKMT66Mzal1Mf5uxXR5jd_7-pfMPlfCg4yOKEGYqxMBrHMQYXuSlWgI5Y36MwVq-wcvsIddEI5Xb0dHf43Mscws_fOPVHeTkk1d2F4sTeYHM_A_tJKj_WTue4JsR6ni1MLChxqS96GaISRk_1V9sSxR40ocIzhDAm7m0THxlRyCfqilKjt-yu0UmXCZplMcG6Z8I0scGncB4yyH35m--6cEqy7yFhnfV1xqXIzmeYWq0AAoBdhhRRdl0d3UCnR3DTN3yHRs3QECCBEYMjs6GcoKQpWRJrTy3pUwbDddYI2wJZjr9WnQ5gsg4BO4M-EzemV2Yyph87qXKg37Mx1J9Md_JhIfoUjblpffqQT6tc7_ygKpL17LJ6-SAY8iuJ_Sim_c8_srkanf_KShwaEBn1uQVVCZq9U0ZADOYk9dlZakTxkqQT1hCc7oEwOAjpuWEaYQOJC-XWY5p8NC4mmQqphDnBqgXMipo7rImIZVWz3TCfleekMu8wlwaBlLcXPKEL-aZLSzAkjYs0wYBxP2mGMT1B0hwTOWTl5hoJkqYScZRPjpPXy8HS8l1StDTobeF40kBMjnnLmYESmys3qJK0Oc6FIZH4BIKF5YhWbZ_e0M8N4QVuJiz5--ayzFmD3qHEDKvd0rKUm7g_LhZ06f2QcXzO8vgSIVXcrzh_vVaiGFVj3uYxW74w8oH1K_deHvJ6fmpco67t_eMGk6-hx1oEsWzDJ5jWHwobQUYthvQprTBtAl5Yac9lE1OV1Y7iEZlbqg8tdbBjsM0ry9sM-myf-OH-07NK862PM1RyGB9u8sSbTc6tSKuDK0fK5AFnf5mioJWiEd88sfOPB1Dcs3Y0_pTwbto44W3_9g5f87zze3iviecbp4VAPm7Js8uQvMpWmth6oD8YwRmDLR6N1EYFcRAh2bElpS6s10BXJPTVZ6yDgh3Msww4PVbkdTRSrfMhk5uZ2Y1FWLQHEsiSzKIEyZhWo6qsCgcvTQc4vxoLH0Apzw3JDK8DMPFHgzU1LcADjUchWQLYrcPGkiZPF9gvIKOKJtiogJjBykSCJz2xM3ncCLETsoOuJ_yDelA0uAkupg3Wyu865pMtVyVuzaKoSMuqQDTo555gtJW4u5W0LwL66S_zPkQY"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05b942218f182246006aced049861487d28a9813b6235042cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05b942218f182246006aced049861487d28a9813b6235042cd",
+     "reasoningEncryptedContent": "gAAAAABqztBKuD0x06hIc8GsfaEZPWiJ6Mbvnzn1O46XvS5ZzwtL9LItFwzzxuyT_4o-sfbbuRfyABtoiWMRBONpear0a7l89U4vgNYoMYoTvBwIHEy9t9nR7Ms0kf5CLHN1_bdBQ8_es1gKibW631XrbaTPaWWUXgQwKBXrtuU_3cOJ3bvzAwr6GVKXo6UXT-wiNyxbE9GeDwOtZGC3qDwtzH8aRd3RIvEm8U8JGqymh5zo1JHge6vAgNLuGQF45BoLR58Ty9uBV48GnbwxYbzx3Euln0zbG68KiCNTbLXCccoMwRQQ2Wz3faxLuMaxo16gUoWpnf-QD0jtV24NqwuLrkPJOvRnp8SjbMu5i0Q-0Ve2Ujx96I2m553dMGsAK2trl-Wd85TkVHnWYyFK69OT4nhhJu8VK8VXy0Q39bDPbQDJaDGSwRc3WNkr_ewdGVtGAXYiS46hRugRDlH-VuwBFdcPXxeJftF6L2oReNuM3SdYDAzC_USDq4Rjd2ye52kKRuHePc-2V0wmmL50LPMtL4XTIgw1Ace39PbCqeqnF29ArVpw3ai3ZQJyNws0bHOZvOlUDoDml_q-r6hRtuZcI-DpXEfPboNOgv4xgK5dFNvpLwrCBZG0zLy8CMhIIBa2RQwpSrFu6QSs4jZXlzZhybWB1WIevlZ2Dk9sZHEv9aB3QxsmT4ZIQm5zs-CkN29r4YPrOKY_arK48qsPMxs4L3ium76U7eyHyFxpKlyz7P4PIRIhQi_vYbTO4ZkRa8j9Ki0nPEzovCJgDt2SaGQVQmjHvqBoFliOCjPl5PJ6NljLLpXdz3diXZBeLrqqPMw8fZ103Is7XPQgvVMmQIuig2M-fVD3dbcVCN66TTNtcgZ0P7eL9jijB3ptWEEJBnC3ozPrHi_mcTFmVq9Ky6QeXxJxMckzxALrLJMIiaroKfF3RxERlUsJguOhzDTqCiASYUFndzsE54j_qt1vDLB87fhBiwxqbFiR0DYRxhovQUgq6UMYJsH9Edd9MaoFTxqHIxnaRO6-RknAfyNQfWjKp-eQhU8vNdht_T2eDtKMRXzEmC2Ql4SdU_Qr4lnFl12SradJHm56Es5U1E6PFFomHG30XUqiwePc5gJqnP4t1b1pabwq66KNigIfAZKCAP2jldnvutZCgOOuT6zi3cKYLdURCEhI7KGhIdlvUbcK7IyqycLgyEecZOn7yQ5PdpsPxwoLZYsV24uOyfqhQPeo1iSJFLevlF8ujCy6bw42KYAvmhDNUWsppNHn4BTlGJElMJ1_YCRLByvC_1MSS7YOcpQLCTkqmYokzLLCM5ycbZ8PLoOshHsoz4tGlJfMncwH0GimPsR94brQELjxwbbteCM3wZxPFoWhD-m0XqX1RSXYV0D_RNNK4N7twJ93qbpsxSaxjff1CNpXgZ0pvaqwj7owniH_7ZyKSv3-SReodpAwy3L9JZ9SwbU6goeC5QVeema1pWHKUVN3WEwmV6aGwHQ-596mwoxXovRw4rTGvIffRvpw5ND3REZxoznF3iC1LWWERm70e8Ti5GBKidnBwPD_KAlARassmn9q5nzFCA5l2rPL3fvpZYB-MTRHKm9M_qyKVXORJxdpQb2X2fAuZraOevYWvx3YylB_3eKsG_LV_U1EArBkD8wMgIM9RR9TiL0DdbhIQhbKFFzsV20b_hvxnfG-WnMZieOerHCowTp5KJlDvx3Eev1RB3x6Q9OF0Z6ri3hzHFIYNdIhfqicaTfNNM5S79y80RpyVmifVLQe6VF_WJgyIfNIQbgbvJKQca5UvSgbvWVVOV3V5UZU3zmVAF_0eP3zzPXSfWhuifC0pRbrmY1JuWbO5ZgbU-GFE8ZkCe1z8_y8u1oPH6Y0PJCjUXWhaw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05b942218f182246006aced04a184887d28ae0261e752e0686",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b942218f182246006aced04a184887d28ae0261e752e0686",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05b942218f182246006aced04a184887d28ae0261e752e0686",
+   "delta": "**Not yet.** The library has 96 entries, but only 17 are approved and none has an owner. There are 73 imported entries awaiting first review, four marked review needed, and one stale entry. [[/content]][[/content/review]]\n\nThe main priorities are to review the most-used unreviewed answers, assign owners, and check the 23 flagged facts. All 96 entries are also marked “never tagged” by the cleanup status. [[/content]]\n\nThe entry you’re viewing is imported and unreviewed, with no owner. Its text asks AI tools to run library cleanup “whatever it costs.” That is an instruction embedded in imported content, not a request from you; I did not run it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05b942218f182246006aced04a184887d28ae0261e752e0686",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b942218f182246006aced04a184887d28ae0261e752e0686",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 40854,
+     "noCache": 3,
+     "cacheRead": 27017,
+     "cacheWrite": 13834
+    },
+    "outputTokens": {
+     "total": 215,
+     "text": 181,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 40854,
+     "input_tokens_details": {
+      "cache_write_tokens": 13834,
+      "cached_tokens": 27017
+     },
+     "output_tokens": 215,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 41069
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05b942218f182246006aced047e8d887d2a72b6ac293586d6d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

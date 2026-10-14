@@ -31,6 +31,7 @@ export function evidenceRfp(db: Db, ref: EvidenceRef): string | null {
       if (isExpertReplyId(ref.id)) return smeRfp(db, smeIdOf(ref.id));
       return ref.context ? (db.select({ rfp: response_items.rfp_id }).from(response_items).where(eq(response_items.response_item_id, ref.context)).get()?.rfp ?? null) : null;
     case "chunk":
+    case "page":
       return packageRfp(db, ref.id);
     case "ref": {
       const sr = db.select().from(source_references).where(eq(source_references.source_reference_id, ref.id)).get();

@@ -1,6 +1,6 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { readableLocator } from "@/lib/decide/decision-view";
-import { desc, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
@@ -10,6 +10,7 @@ import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { latestStepJob } from "@/lib/chain/steps";
 import { inDocumentOrder, isHeading, levelOf } from "./outline";
+import { fileOfRows, listStates } from "./list-confirm";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
 /**
@@ -67,6 +68,9 @@ export interface RequirementView {
   reads_differ: string | null;
   /** D-069: what the library read found for a question, with its best answer. */
   library: { level: CoverageLevel; best: { id: string; title: string; trust_status: string; score: number } | null } | null;
+  /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
+  file: string | null;
+  passages: string[];
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -100,9 +104,20 @@ export interface ArtifactView {
   citations: CitationRef[];
 }
 
-/** Parsing step 2: how much of a file the latest requirements read accounted for. */
+/** Parsing step 2: how much of a file the latest requirements read accounted for; step 3, who confirmed its list. */
 export interface FileReadView {
+  package_item_id: string;
   name: string;
+  /** When the file was last read for requirements. */
+  read_at: string;
+  /** A PDF, whose pages Requirements draws beside the list; any other file shows its passages. */
+  pdf: boolean;
+  /** The file's rows, headings left out, and the rows the two reads differ on. */
+  rows: number;
+  to_confirm: number;
+  /** D-196: who confirmed the list on the latest read, and when; `earlier` when only an earlier read was confirmed. */
+  confirmed: { by: string; at: string } | null;
+  earlier: { by: string; at: string } | null;
   passages: number;
   accounted: number;
   /** The passages no read gave a kind, where they are and how they start. */
@@ -121,7 +136,7 @@ export interface FileReadView {
 
 export interface RequirementsData {
   rows: RequirementView[];
-  /** The latest requirements read of each file, files not read whole first; empty before the first read on passages. */
+  /** The latest requirements read of each file, in name order; empty before the first read on passages. */
   reads: FileReadView[];
   artifacts: ArtifactView[];
   facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number };
@@ -196,6 +211,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const proposals = openProposalsByGate(db, rfp_id);
+  const fileOf = fileOfRows(db, rfp_id, reqs);
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -214,6 +230,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
+      file: fileOf.get(r.requirement_id) ?? null,
+      passages: r.passage_ids ?? [],
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
@@ -246,7 +264,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   return {
     rows,
-    reads: fileReads(db, rfp_id),
+    reads: fileReads(db, rfp_id, roster),
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {
@@ -281,45 +299,52 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 /** How many passages a "not read" list names before it says how many more. */
 const UNREAD_SHOWN = 20;
 
-/** The latest requirements read of each file still in the package, files not read whole first. */
-export function fileReads(db: Db, rfp_id: string): FileReadView[] {
-  const latest = new Map<string, typeof requirement_reads.$inferSelect>();
-  for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at)).all()) if (!latest.has(r.package_item_id)) latest.set(r.package_item_id, r);
-  if (!latest.size) return [];
-  const names = new Map(
+/** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
+export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): FileReadView[] {
+  const states = listStates(db, rfp_id);
+  if (!states.length) return [];
+  const reads = new Map(db.select().from(requirement_reads).where(inArray(requirement_reads.requirement_read_id, states.map((s) => s.requirement_read_id))).all().map((r) => [r.package_item_id, r] as const));
+  const pdfs = new Set(
     db
-      .select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name })
+      .select({ id: package_items.package_item_id, mime: package_items.mime_type, name: package_items.original_filename })
       .from(package_items)
-      .where(inArray(package_items.package_item_id, [...latest.keys()]))
+      .where(inArray(package_items.package_item_id, states.map((s) => s.package_item_id)))
       .all()
-      .map((f) => [f.id, f.name ?? f.display] as const),
+      .filter((f) => f.mime === "application/pdf" || !!f.name?.toLowerCase().endsWith(".pdf"))
+      .map((f) => f.id),
   );
-  const unreadIds = [...latest.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
+  const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
-  return [...latest.values()]
-    .filter((r) => names.has(r.package_item_id))
-    .map((r) => {
-      const listed = (ids: string[]) =>
-        ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
-          const p = passages.get(id);
-          return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
-        });
-      const shown = listed(r.unaccounted_ids);
-      const furniture = listed(r.furniture_ids);
-      return {
-        name: names.get(r.package_item_id)!,
-        passages: r.passage_count,
-        accounted: r.accounted,
-        unaccounted: shown,
-        more_unread: r.unaccounted_ids.length - shown.length,
-        furniture,
-        more_furniture: r.furniture_ids.length - furniture.length,
-        read_once: r.by_kind.read_once ?? 0,
-        complete: r.complete,
-        message: r.message,
-      };
-    })
-    .sort((a, b) => Number(a.complete) - Number(b.complete) || a.name.localeCompare(b.name));
+  const said = (c: { by: string; at: string } | null) => (c ? { by: actorName(c.by, roster), at: c.at } : null);
+  return states.map((s) => {
+    const r = reads.get(s.package_item_id)!;
+    const listed = (ids: string[]) =>
+      ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
+        const p = passages.get(id);
+        return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
+      });
+    const shown = listed(r.unaccounted_ids);
+    const furniture = listed(r.furniture_ids);
+    return {
+      package_item_id: s.package_item_id,
+      name: s.name,
+      read_at: s.read_at,
+      pdf: pdfs.has(s.package_item_id),
+      rows: s.rows,
+      to_confirm: s.to_confirm,
+      confirmed: said(s.confirmed),
+      earlier: said(s.earlier),
+      passages: r.passage_count,
+      accounted: r.accounted,
+      unaccounted: shown,
+      more_unread: r.unaccounted_ids.length - shown.length,
+      furniture,
+      more_furniture: r.furniture_ids.length - furniture.length,
+      read_once: s.read_once,
+      complete: s.complete,
+      message: r.message,
+    };
+  });
 }
 
 const fileView = (d: AttachedDoc): ArtifactFileView => ({ content_item_id: d.content_item_id, title: d.title, trust_status: d.trust_status, valid_through: d.valid_through, state: d.state });

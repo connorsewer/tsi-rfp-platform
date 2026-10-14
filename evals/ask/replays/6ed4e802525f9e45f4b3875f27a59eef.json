@@ -1,0 +1,79 @@
+{
+ "key": "6ed4e802525f9e45f4b3875f27a59eef",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e1a27c88281f126006aced3c46cfc87d2bad7c1d3904d9e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1a27c88281f126006aced3c46cfc87d2bad7c1d3904d9e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e1a27c88281f126006aced3c46cfc87d2bad7c1d3904d9e83",
+   "delta": "The buyer wants an **electronic upload through BC Bid**, the City’s bids portal, by **October 30, 2026 at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:7⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e1a27c88281f126006aced3c46cfc87d2bad7c1d3904d9e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1a27c88281f126006aced3c46cfc87d2bad7c1d3904d9e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28648,
+     "noCache": 3,
+     "cacheRead": 27974,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28648,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 27974
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28774
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e1a27c88281f126006aced3c2e17887d29c3d8efc12187d45",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
