@@ -19,7 +19,7 @@ import type { Workspace } from "@/lib/shell/workspace";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
-import { toSend, type AskOpening, type Pin } from "./open-ask";
+import { NEW_CONVERSATION, toSend, type AskOpening, type Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
@@ -430,7 +430,7 @@ export function AskPanel({
 
   const newConversation = () => {
     if (ask.shared) ownNext.current = true;
-    void setAskId("new");
+    void setAskId(NEW_CONVERSATION);
     setDraft("");
     setPins([]);
     setPinNote(null);

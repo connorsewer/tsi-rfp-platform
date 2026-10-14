@@ -3,6 +3,11 @@
  * toolbar: the shell listens, opens the Ask tab and carries the opening into the conversation as
  * its context. While Ask is off (`ASK`, lib/ask/flag.ts) nothing listens, so it does nothing.
  */
+/** `?ask=` before a conversation's first turn names it. */
+export const NEW_CONVERSATION = "new";
+/** The conversation `?ask=` names, or null while it is still new. */
+export const savedConversation = (id: string | null | undefined): string | null => (id && id !== NEW_CONVERSATION ? id : null);
+
 export interface AskOpening {
   /** The RFP it's about. Left out, the shell reads it from the address. */
   rfp_id?: string;
