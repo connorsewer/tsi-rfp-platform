@@ -12,7 +12,7 @@ import type { TurnContext } from "@/lib/ask/turn";
 import type { FailedWrote, Kept, TurnUndo } from "@/lib/ask/undo";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { TouchedFact } from "@/lib/facts/fact-home";
-import type { Pin } from "./open-ask";
+import { savedConversation, type Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
@@ -264,7 +264,7 @@ export function withTurn(turns: readonly ShownTurn[], turn: ShownTurn): ShownTur
 }
 
 /**
- * `id` is the conversation in `?ask=`: "new" until its first turn names it, when `onNamed` moves
+ * `id` is the conversation in `?ask=`: `NEW_CONVERSATION` until its first turn names it, when `onNamed` moves
  * the address to it.
  */
 export function useAsk(id: string | null, onNamed: (conversation_id: string) => void) {
@@ -277,7 +277,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   /** Reads the conversation's latest turns back; returns its last turn's status. */
   const load = useCallback(async (conversation_id: string | null): Promise<TurnStatus | null> => {
-    const url = conversation_id && conversation_id !== "new" ? `${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}` : ENDPOINT;
+    const saved = savedConversation(conversation_id);
+    const url = saved ? `${ENDPOINT}?conversation=${encodeURIComponent(saved)}&limit=${PAGE_TURNS}` : ENDPOINT;
     const res = await fetch(url, { cache: "no-store" }).catch(() => null);
     if (res?.status === 404 && conversation_id) {
       const gone = await readJson<{ missing?: boolean; message?: string; role: string; acts?: boolean; spend: MySpend; conversations?: ConversationRow[] }>(res);
@@ -322,9 +323,9 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   /** Reads the turns before the first one shown, and puts them above it. Says whether it put any there. */
   const loadEarlier = useCallback(async (): Promise<boolean> => {
-    const conversation_id = idRef.current;
+    const conversation_id = savedConversation(idRef.current);
     const first = snap.turns.find((t) => !t.live);
-    if (!conversation_id || conversation_id === "new" || !first) return false;
+    if (!conversation_id || !first) return false;
     const res = await fetch(`${ENDPOINT}?conversation=${encodeURIComponent(conversation_id)}&limit=${PAGE_TURNS}&before=${encodeURIComponent(first.turn_id)}`, { cache: "no-store" }).catch(() => null);
     // A teammate's conversation unshared meanwhile: the read of it says so.
     if (res?.status === 404) {
@@ -418,7 +419,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
 
   const send = useCallback(
     async (message: string, context: TurnContext, replaces_turn_id?: string | null, mentions?: Array<{ person_id: string }>): Promise<Sent> => {
-      const conversation_id = id && id !== "new" && !missing.current ? id : undefined;
+      const conversation_id = (!missing.current && savedConversation(id)) || undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
         key: `sent-${crypto.randomUUID()}`,

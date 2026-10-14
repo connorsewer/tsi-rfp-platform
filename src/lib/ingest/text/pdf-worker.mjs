@@ -1,18 +1,9 @@
 // Reads one PDF's text inside a worker thread, so a file built to unpack to gigabytes can be
 // stopped (pdf.ts watches memory and time and ends the thread) without taking the site down.
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
-import fs from "node:fs";
-import { parentPort, workerData } from "node:worker_threads";
-// Node build: no browser, no DOM. In Node it detects `isNodeJS` and runs its parser in-process
-// (this thread), so no `GlobalWorkerOptions.workerSrc` setup is needed.
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { readPdfInThread } from "./pdf-worker-guard.mjs";
 
-const { filePath, maxPages, maxPageChars, maxTotalChars } = workerData;
-
-const data = new Uint8Array(fs.readFileSync(filePath));
-const loadingTask = getDocument({ data, isEvalSupported: false, disableFontFace: true });
-try {
-  const doc = await loadingTask.promise;
+await readPdfInThread({}, async (doc, { maxPages, maxPageChars, maxTotalChars }) => {
   const page_count = doc.numPages;
   let capped = page_count > maxPages;
   const pagesToRead = Math.min(page_count, maxPages);
@@ -46,9 +37,5 @@ try {
       break;
     }
   }
-  parentPort.postMessage({ ok: true, chunks, page_count, capped });
-} catch (err) {
-  parentPort.postMessage({ ok: false, message: err instanceof Error ? err.message : String(err) });
-} finally {
-  await loadingTask.destroy();
-}
+  return { chunks, page_count, capped };
+});

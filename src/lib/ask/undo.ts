@@ -263,11 +263,13 @@ function alsoOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
 function whatOfChange(events: readonly WorkflowEventRow[], answer: (requirement_id: string) => string): string {
   const [first, ...rest] = [...events].reverse();
   const head = whatOf(first, answer);
-  // The same thing done twice reads once: two saves of the proposal's details are "Saved the branded proposal's details".
-  const also = [...new Set(rest.map((e) => alsoOf(e, answer)))].filter((a) => a !== head.replace(/^./, (c) => c.toLowerCase()));
+  const also = collapseRepeatedChanges(head, rest.map((e) => alsoOf(e, answer)));
   if (!also.length) return head;
   return `${head}${also.length > 1 ? `, ${also.slice(0, -1).join(", ")}` : ""} and ${also.at(-1)}`;
 }
+
+/** The same thing done twice reads once: two saves of the proposal's details are "Saved the branded proposal's details". */
+const collapseRepeatedChanges = (head: string, also: readonly string[]) => [...new Set(also)].filter((a) => a !== head.replace(/^./, (c) => c.toLowerCase()));
 
 /** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */
 const changeOf = (e: Pick<WorkflowEventRow, "correlation_id" | "related_object_id">) => `${e.correlation_id}|${e.related_object_id ?? ""}`;
