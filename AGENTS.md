@@ -5,7 +5,7 @@ Plan: the demo build plan of 2026-09-21, which wins over the master spec and the
 
 ## What this is
 
-One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. Demo Friday 2026-09-25. SQLite. No Docker.
+One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. Demoed 2026-09-25. SQLite. No Docker.
 
 **Where it runs.** Hosted on Railway. **Today every merge to `main` goes straight to the live site** (`https://tsi-rfp-platform-production.up.railway.app`, about a minute of restart; data survives). There is no staging copy yet, so treat each merge as a release. The planned setup (D-104, `docs/DEPLOY.md`) has the live site deploy a `production` branch moved only by Actions › Promote to live, with `main` deploying a staging copy; it isn't set up until Connor finishes those steps. The database and files live on the `rfx-data` volume; `scripts/start-hosted.sh` starts the app there. A `SITE_PASSWORD` gate covers the whole site and `ADMIN_PASSWORD`, when set, gates admin edits. With `SIGN_IN=on` each person signs in instead and super admin is a role (D-089). See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
 
@@ -45,7 +45,7 @@ Several threads build at once. These rules keep their work from colliding. Who h
 | `src/lib/domain/schema.ts` | Drizzle persistence schema |
 | `src/lib/domain/source-reference.ts` | `SourceLocator` (model-emitted) vs `SourceReference` (persisted); `CitedClaim` |
 | `src/lib/ai-gateway/contracts.ts` | `AiTask`, `ProvenanceEnvelope`, `AiGateway.generate` / `.judge`, `SpendCeilingError` |
-| `src/lib/ai-gateway/task-schemas.ts` | Zod output schemas for AI tasks 001–009 and 011 |
+| `src/lib/ai-gateway/task-schemas.ts` | Zod output schemas for every AI task (ids in `AI_TASK_IDS`, `contracts.ts`) |
 | `src/config/policy.ts` | Every policy value, proposed as `pending_approval`; a super admin approves or changes it on /policy (D-090) |
 
 ## Module map
@@ -95,6 +95,9 @@ src/lib/
   format/        counts, dates and money as words
   keys/          keyboard chords (D-100)
   tsi/           the governance encodings (flags, verdict rollups) components draw
+  retention/     the nightly purge of old records by policy keep-times, never the record of work (D-185)
+  go-no-go/      the go/no-go summary: the page, shared links, the note added to the CRM record (D-179)
+  deps/ design/ log/  guards and plumbing: the dependency audit gate, design-rule tests, the server logger and client error reports
 src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insights, people, settings, policy, r/[token] (review links), api/mcp
 src/components/  what pages draw; pure helpers live in src/lib and are re-exported here, never the other way (`lib/import-boundary.test.ts`)
 ```
@@ -116,7 +119,7 @@ src/components/  what pages draw; pure helpers live in src/lib and are re-export
 
 ## Provider usage (plan §8b, amended by D-011, D-178 and D-182)
 
-OpenAI is the working provider for build, test, rehearsal and the demo while the Anthropic key has no credit; the tiers in Settings follow `AI_DEFAULT_PROVIDER`. Every model call is charged to someone (D-182, `ai_runs.spend_owner`): the person whose act started it, an agent (`agent.<name>`), or the system. Work a person starts is theirs (an act run through `runAction`, Draft all, Apply the drafting notes, Make answers agree, later Ask turns, tasks and routines); work the app runs on its own is the system's, even when a person's upload set it off, and a background run is the system's unless its payload names an owner (`lib/domain/charge.ts`). One check, `ensureSpendAllowed`, runs before every provider call: as model middleware before each step (`ai-gateway/checked-model.ts`, the only way to get a language model) and directly before each embedding batch. It holds three limits, all weekly from Monday 00:00 on TSI's clock (D-158): each provider's pool ($20 for each working writer or super admin sign-in on OpenAI, $100 on Anthropic, or `OPENAI_SPEND_CEILING_USD` when set); people's share, 75% of each pool, so system work keeps the rest; and each person's own week ($20 across every provider, $5 for a viewer's read-only Ask). A refusal writes a `refused_ceiling` row. Only Connor changes the pool; the allowances and the share are policy values a super admin approves on /policy. Bulk work (library import, dedup) never calls a model. Self-checks that spend money say so and cap themselves.
+OpenAI is the working provider. The Anthropic key has credit ($200 a month) and is reserved: nothing switches a tier to it without Connor's say. The tiers in Settings follow `AI_DEFAULT_PROVIDER`. Every model call is charged to someone (D-182, `ai_runs.spend_owner`): the person whose act started it, an agent (`agent.<name>`), or the system. Work a person starts is theirs (an act run through `runAction`, Draft all, Apply the drafting notes, Make answers agree, later Ask turns, tasks and routines); work the app runs on its own is the system's, even when a person's upload set it off, and a background run is the system's unless its payload names an owner (`lib/domain/charge.ts`). One check, `ensureSpendAllowed`, runs before every provider call: as model middleware before each step (`ai-gateway/checked-model.ts`, the only way to get a language model) and directly before each embedding batch. It holds three limits, all weekly from Monday 00:00 on TSI's clock (D-158): each provider's pool ($20 for each working writer or super admin sign-in on OpenAI, $100 on Anthropic, or `OPENAI_SPEND_CEILING_USD` when set); people's share, 75% of each pool, so system work keeps the rest; and each person's own week ($20 across every provider, $5 for a viewer's read-only Ask). A refusal writes a `refused_ceiling` row. Only Connor changes the pool; the allowances and the share are policy values a super admin approves on /policy. The import is model-free; the refine and tagging passes call Jev or OpenAI under caps and a person's go (D-020, D-027, D-070). Self-checks that spend money say so and cap themselves.
 
 ## Keys
 
@@ -126,7 +129,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 
 1. Seam tests pass (`npm test`), typecheck passes (`npm run typecheck`), lint passes.
 2. Exports match the contract file for the module.
-3. One runnable self-check: `npx tsx src/lib/<module>/selfcheck.ts` runs against the demo data and prints what it did.
+3. Where the module has a self-check (`src/lib/<module>/selfcheck.ts`), it runs against the demo data and prints what it did.
 4. No change to a shared contract. If one is needed, stop and report the exact change and why.
 5. A short report: files written, what the self-check showed, what's not done.
 
@@ -138,7 +141,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - `workflow_events.actor_id`: humans are `first.last` (the signed-in person from `acting()` in `src/lib/shell/me.ts`; the demo constant when sign-in is off); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).
-- UI work uses `impeccable` + `tsi-design-system` (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
+- UI work reads `.impeccable.md` (the brand file at the repo root; not a skill) and `docs/DESIGN.md`, and uses the `tsi-design-system` skill (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
 - Engineering work uses four repo skills in `.claude/skills/`, adapted from Matt Pocock's (MIT; Connor's go on 8 Oct):
   - `tdd`: red, then green, at agreed seams;
   - `codebase-design`: deep modules;
@@ -158,6 +161,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 - **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. The coordinator hands out the number (Working in parallel).
 - **Event record** (G-10a): `workflow_events` is append-only and hash-chained. A migration or script that updates or deletes its rows must hold the flag (`declaredChange` in `src/lib/domain/event-chain.ts`) and list what it changed on the record, or the triggers refuse it and the weekly check reports a break.
 - **Decisions** go in `docs/DECISIONS.md` under the `D-NNN` the coordinator hands out; several threads add them.
+  - When a decision changes an earlier one, the old entry gets a first bullet under its heading, `**Superseded by D-NNN.**` or `**Amended by D-NNN:** <what changed>.`, so a reader of the old entry finds the new one. The old text stays (the file is append-only).
 - **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, test, evals, build and the browser checks on every PR that is ready for review and on every push to `main`. A draft PR runs nothing. Open the PR as a draft while you iterate, run the full suite locally, then mark it ready for review: that starts the one CI run. Each push after that runs CI again, so push fixes together. Merge only on green.
 - **UI checks without Nikki's data:** `DATABASE_PATH=data/ui-fixture.sqlite npx tsx scripts/seed-ui-fixture.ts`, then run `next dev` against it.
 - Demo data (Nikki's RFP packages) lives outside the repo; see `docs/demo-data.md`. Read it; never modify it.

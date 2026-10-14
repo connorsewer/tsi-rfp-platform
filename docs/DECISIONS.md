@@ -21,6 +21,7 @@ Not in the vault task catalog. Added because plan §2a stage 9 and §4 step 8 ne
 `noul` (yes/no probability), `choice`, `score`. The LLM fallback returns the same shape with `calibrated: false`; the UI labels those probabilities "estimated".
 
 ## D-007 · 2026-09-21 · Task graph lives in STATUS.md
+- **Superseded.** The task graph left `docs/STATUS.md` on 2026-10-09; project memory and the threads carry the work list.
 This Code-tab session has no todo tool. The graph in `docs/STATUS.md` is the task list and stays on disk across compactions.
 
 ## D-008 · 2026-09-21 · UI skills from ui-skills.com
@@ -62,6 +63,7 @@ Connor's call. OpenAI tiers: fast `gpt-6-luna` ($0.10 / $0.50 per 1M), reasoning
 Installed into `.claude/skills/` with `npx skills add <repo> --skill <name> -a claude-code -y --copy` (commands confirmed on each ui-skills.com page; `skills-lock.json` records sources and hashes): `better-interface`, `better-layout`, `better-writing`, `better-accessibility` (jakubkrehel/skills), `improve-ui`, `create-design-md` (ibelick/ui-skills), `refactoring-ui` (s0xDk/refactoring-ui-skill), `design-review` (Superfuture/design-review), `prefer-container-queries` (flornkm/skills), `tailwind-token-consolidation` (millionco/skills). No skill ships scripts. `design-review` as published sends an anonymous usage ping to a third-party endpoint on every run, and its "Pro mode" posts the reviewed code and notes to an outside service. Both sections were removed from the installed copy because TSI code and screenshots are confidential, and Connor confirmed keeping only the stripped version; a `skills update` would restore them, so re-strip after any update. Use: `create-design-md` for `docs/DESIGN.md`, `improve-ui` and `design-review` for audits, `interface-design` with `impeccable` for page specs.
 
 ## D-017 · 2026-09-22 · UI redesign direction (Connor, from rendered options)
+- **Amended by D-172:** the RFP workspace bullet. The stages are now Triage, Plan & assign, Draft, Review, Submit and Debrief, with Overview and Activity. The other three choices stand.
 Spec: `docs/DESIGN.md`, `docs/ui/`. Four choices, each picked from two rendered options in `docs/ui/decisions/`:
 - **Typeface: Geist + Geist Mono** (next/font/google). Measured at 13 px: x-height 0.530 em vs Inter 0.516, rows 4% narrower; Geist Mono sets IDs, locators and hashes. Poppins leaves the app. TSI brand rules don't bind this app's UI (Connor, 2026-09-22); the logo stays.
 - **Front door: Today**, a queue of pending human decisions with the evidence beside each. The RFP table stays at `/rfps`.
@@ -368,6 +370,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - Two new event types (`kickoff.answers_recorded`, `task.owner_assigned`). No schema change.
 
 ## D-067 · 2026-09-24 · The AI steps run as a background chain, and the stage bar says where it stands (audit D-01, D-03)
+- **Amended by D-108:** recording pursue starts the plan, which runs the tier recommendation first; a person confirms tier and plan together. The two chain bullets on the tier and the plan read in that light.
 - **Every long AI step is a job (D-03).** Inventory, the decision package, the tier suggestion, the plan and the owner fill used to run inside the request behind a spinner. If you left the page, the result was lost. Now each is a `jobs` row, like extraction and drafting (`lib/chain/steps.ts`, `startStep`). The button starts the job and returns at once. The page can be left; the result stays. A step already running isn't started twice.
 - **The chain (D-01).** A human act starts the AI step it opens, when that step's output isn't there yet:
   - Attesting the package starts extraction.
@@ -465,6 +468,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - `lib/time/zone.ts` (`placeZone`), `lib/extract/metadata.ts` (`isoOrNull`). No schema or event change.
 
 ## D-079 · 2026-09-24 · Agents work the platform through MCP, and only people do the always-human acts
+- **Amended by D-189:** with `AGENT_ACTS=on` a key is served the act definitions in place of the 37 ops (retired ones in `RETIRED_OPS`, `lib/agent/acts.ts`). Off, as live runs, the 37 ops stand.
 - **Why.** Connor wants his agents to run most of the RFX work, so he rarely opens the app. He approved the agent plan and the hosted endpoint on 2026-09-24 ("yes, open the agent endpoint", 15:07Z). Design: https://claude.ai/artifact/3hETEf4xmxxqw3hqhj9ha6
 - **What.** One operations registry (`lib/agent/registry.ts`) has four lanes. Read makes no model call and no write, and buyer text comes back fenced as untrusted with planted lines removed. Work drafts, runs the checks, asks the library and drafts SME questions within the agent's daily cap. Propose writes new answer versions (a stale `base_version` is refused), records expert replies, and sets owners and fields. Ask files a request for a person. No op approves, decides, promotes, dispatches or submits. Every write takes `dry_run`. Each op wraps the same library function the app's own action calls.
 - **Who.** Locally, `scripts/rfx-mcp.ts` (stdio, `--write` for the other lanes) and `scripts/rfx.ts` (CLI) act as `agent.<RFX_AGENT_NAME>`. On the hosted site, `/api/mcp` (Streamable HTTP, stateless) answers only while `AGENT_ACCESS=on`, and only to a live key from Settings › Agents. A key is 32 random bytes kept as its sha256, lives 1 to 30 days with a $0 to $10 daily cap, and acts for the RFP lead within its lanes. The site password doesn't open `/api/mcp`, a key doesn't open any page, and wrong keys count toward the password lockout. Every model call carries an `agent.<name>:` correlation id; the cap sums the spend charged to `agent.<name>` (D-182, as D-189 amends this line).
@@ -485,6 +489,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - `lib/draft/autopilot.ts` (`autopilotPlan`, `startAutopilot`), `lib/draft/batch.ts` (`only`, `payload`), `rfps/[rfp_id]/plan/actions.ts`, the Write status line. No schema or event change.
 
 ## D-082 · 2026-09-24 · Zoho's RFP module comes in as pipeline and history, and the pipeline lives in Insights and the RFPs list
+- **Amended by D-135:** Settings › Zoho is now Settings › CRM (`/settings/zoho` redirects).
 - **Why.** Nikki's team tracks every bid in Zoho's RFP module, so the app's win rate and Insights knew almost nothing. Connor shared the module export on 2026-09-24 and asked how to bring it in and show the team's pipeline without hurting the UI.
 - **What.** Settings › Zoho reads the export (`lib/rfp/zoho-import.ts`). It previews what each record will do and writes only when a person presses Import. Zoho's Disposition wins over its Status. Won, Lost and Cancelled become closed RFPs with an outcome, and Pass becomes a no-pursue decision carrying the Reason for Pass. Submitted becomes awaiting outcome. Determining becomes Triage, Analyst Assigned becomes Plan & assign, and Draft with Sales and Final Review become Review. Records are keyed by Zoho's Record Id, or matched by solicitation number or name when no Record Id match exists. A newer export updates them. An RFP with a package or questions in the app keeps its stage and outcome, and Zoho fills only its blank fields. The whole Zoho row is kept in `zoho_rfp_records`. Zoho is never called.
 - **Kept quiet.** Zoho-only RFPs make no Today acts (`rfp/zoho-tracked.ts`). The RFPs list opens on Live, with Awaiting outcome and Closed as views. A past deadline is not a risk once a bid is in or closed. Insights › Leadership adds the received-to-won funnel and the pass reasons, and Team adds bids by analyst.
@@ -582,6 +587,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Also (audit L-05, M12).** The drafter now hears an entry's conditions and its one-client mark (AI-TASK-009 v1.1.0): a conditional source supports a statement only where its conditions hold, and a one-client source gives only what holds for TSI in general.
 
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+- **Status.** Decided, setup pending: the Railway steps in `docs/DEPLOY.md` are Connor's. Until then every merge to `main` goes to the live site.
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
 - **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
@@ -671,7 +677,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Nothing sends.** A person copies the questions as one numbered list (each line names the RFP's question number), sends them the way the RFP asks and marks them sent. The wording is fixed once sent. An answer recorded for a draft counts it as sent, since it went out some other way.
 - **Where it shows.** Write has "Ask the buyer" on each question until the questions deadline passes, and the question's own lines say what was asked and what the buyer answered. The RFP gets a fourth view, Q&A (`/rfps/[id]/qa`): to send, waiting on the buyer, answered, and the addenda with who checked them (D-032). The RFP drawer says where the questions stand. Today has `send_buyer_questions`, due by the questions deadline and a deadline risk inside three days, and `waiting_buyer` under Waiting on others.
 - **An answer that changes a draft.** Recording an answer about a question with a drafted answer offers to send that answer back, with the buyer's words as the reason, as a checked addendum does.
-- `lib/rfp/buyer-questions.ts`. The drafter does not read buyer answers yet; the drafting thread can add them to the question it drafts from.
+- `lib/rfp/buyer-questions.ts`.
 
 ## D-110 · 2026-09-25 · Pages run only their own scripts (post-demo security item)
 - **Why.** The frame, base, form and object rules were enforced (next.config.ts), but nothing limited which scripts a page ran, so a stored script in imported content would have run with the person's session.
@@ -688,6 +694,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - `lib/decide/plan-edits.ts`, `lib/extract/edit.ts`, `lib/ingest/corrections.ts`, `lib/library/review-cadence.ts`, `lib/review/sme.ts`, `lib/outcomes/outcomes.ts`, `lib/rfp/details.ts`.
 
 ## D-112 · 2026-09-25 · Settings opens on Team; System goes last (audit C-05)
+- **Amended by D-135:** the Zoho view is now CRM.
 - **Why.** Settings opened on model ids, key presence, spend tables and demo data: a developer console. What an admin decides about people (who can sign in, what each role can change, whether edits need the admin password) had no home in Settings.
 - **Shape.** Settings views, in order: Team (`/settings`: sign-in, roles, admin edits while sign-in is off, display), Policy, Zoho, Agents, System (`/settings/system`: models, library search, keys, spend, demo data). People stays in the rail and is still where people are invited and roles set; Team counts and links to it rather than repeating the table.
 - **Not chosen.** Moving the sign-in column off People into Settings: the role sits best beside the person it belongs to. Hiding System from non-admins: it shows state everyone may need (the working provider, spend against the ceiling), and its edits are already gated.
@@ -734,7 +741,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **One definition of similar, with D-108.** A past bid is like this one by `similarity` in `lib/outcomes/similar.ts`: same buyer, same line, or 5 shared questions (an intake item has no questions yet, so buyer or line). The fit line's client group is the same buyer; its peer groups only narrow that pool within the line (line and sector, line and RFP type, then the line). There is no entity-only or type-only group, since either would reach bids the list doesn't count. The loss themes use the same words on both.
 - **Where.** The intake decision form, which Intake and Today's intake step share, and the intake list's System read cell, as a short count with the full line on hover. It's not shown on addenda, duplicates, decided items or unread items. Decide doesn't show the fit line: its Similar past bids list (D-108) is the same read in full, counted the same way, so a second line would say it twice. No new page, act or color.
 - **Deterministic.** No model call, no network, nothing written, no schema change. Loss themes use the existing readers (D-033, D-043). The thresholds are module constants in `lib/radar/fit.ts`, not `policy.ts` values: they shape a sentence and decide nothing.
-- **Later.** Reading public portals is a permitted external read (rule 8 forbids only sending). It is designed as one daily batch into Intake and isn't built. The shared mailbox through Graph, SharePoint past packages and per-person views wait on Entra.
+- **Later.** The shared mailbox through Graph, SharePoint past packages and per-person views wait on Entra.
 
 ## D-113 · 2026-09-25 · A super admin changes an agent key and the kick-off questions in place; topics and loss reasons stay put (audit AE-4, AE-5, Connor after the demo)
 - **Why.** A key's lanes, daily cap and expiry were fixed when it was made, so a wider lane or a longer life meant revoking it and handing the agent a new secret. The kick-off questions, library topics and loss reasons were lists in code (admin-edit gap 13).
@@ -752,7 +759,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   - the buyer's answers about this question, and up to five about the whole RFP. Never contradicted; one about this question outranks the drafter's reading of it;
   - up to three recorded expert replies about this question. Never contradicted; a fact only the expert gives goes to open questions for a person to confirm and file, since only library sources are cited.
 - **Scoring weight.** A question's weight is its section's when the section is weighted, else its own. Autopilot spends its cap on the heaviest questions first, a drafting run drafts them first, and the review queue takes the heaviest first among answers of equal risk (the risk order of D-093 still leads).
-- **Later.** Expert replies as citable sources belong to retrieval (the RAG thread): today they only guard against contradiction.
 - No migration, no new event type, no extra model call.
 
 ## D-115 · 2026-09-25 · Revise with a note (AI gaps item 2)
@@ -881,6 +887,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - Migration `0022_onboarding` (schema only: `onboarding`, `practice_rfps`).
 
 ## D-132 · 2026-09-25 · A practice RFP to learn by doing
+- **Amended by D-181:** Ask works on practice RFPs, an exception for Ask alone.
 - **Why.** Reading about deciding, leading and approving teaches less than doing them, and nobody should practise on a live bid.
 - **What.** "Practice on a sample RFP" (the welcome, Today, ⌘K) makes a small made-up bid for that person only, at Triage with a decision package waiting on them: six questions, two gates, and two drafts built from the top library match for their question, citing it through a frozen retrieval snapshot like any draft. No model call. Starting over retires the old one. `lib/tour/practice.ts`.
 - **Learning by doing.** The Practice chapter asks the person to decide, set a lead, approve an answer and ask an expert, and the card turns from "Your turn:" to "Done:" as each lands.
@@ -906,7 +913,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - No migration.
 
 ## D-136 · 2026-09-25 · Connect the CRM directly: read first, then write back what the app owns (phase 1 built)
-- **Status.** Phase 1 (read) built; phases 2 and 3 wait on Connor. The full write-up is at https://claude.ai/artifact/K1hYaSFUADyq5HQFMQmttx.
+- **Status.** Phase 1 (read) built; phase 2 (write back) built in D-139; creating a record for an RFP converted in Intake built in D-180; the rest of phase 3 is held (D-140). The full write-up is at https://claude.ai/artifact/K1hYaSFUADyq5HQFMQmttx.
 - **Why.** The Excel export and import leave the app stale between runs. On 25 Sep, Zoho held 197 RFP records against the 196 imported the day before. Outcomes, status and dates are typed into both systems, and bids converted in Intake never reach the CRM.
 - **Phase 1, read.** A server-side Zoho Self Client connection. It reads `RFPS_Details` with COQL every five minutes on the job queue, gets Zoho change alerts at `/api/crm/notify` (renewed daily), and runs a nightly sweep. Each sync applies the same plan and apply rules as today's import (D-087). Nothing is written to the CRM, so rule 8 stands.
 - **Phase 2, write back.** Each field has one owning system. The app upserts the fields it owns (status, submission date, analyst, dates, pass reason, review checkboxes) on a unique "Platform RFP Id" field. A change on the non-owning side becomes a Today act, never an overwrite. This phase needs Connor to amend rule 8.
@@ -916,6 +923,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Phase 1 built (25 Sep).** Connor put the three keys in Railway. `lib/crm/zoho.ts` signs in with the refresh token (one access token per process) and reads every `RFPS_Details` record with a GET, 200 a page; a full read is two calls, so a five-minute timer uses about 600 of the 69,000 daily credits. It turns each record into the row the Excel export gives, under the same column labels (a checkbox reads Yes or No), so `planZohoImport` and `applyZohoImport` run unchanged. A change alert endpoint and COQL aren't needed at this size. Settings › CRM gets Test connection and a Read the CRM preview; a person's first sync starts the timer (`crmSyncStarted`), and each timed run writes only when the plan adds or updates something, as the integration `crm.sync`. The plan now ignores Last Activity Time, which moves on every note. Checked against the live CRM read-only: after the 24 Sep export, the first sync would add 1 record, update 3 and leave 193 unchanged. `CRM_SYNC=off` stops the timer. Rule 8 now says the app reads the CRM and never writes to it.
 
 ## D-137 · 2026-09-25 · Connor's calls on the open-work audit: settled win rate, overrides in More, the Jev cap, bid overrides and the kick-off
+- **Amended by D-178:** Draft all is a button above the answer list again, not an override in More.
 - **Win rate (audit M7, M3).** The Insights win rate, the RFPs line and the won/lost quarters count only settled outcomes: the app and the CRM agree, or a person resolved the mismatch (`countedOutcomes`, the rule similar bids and the radar already used). A win or loss still waiting on the CRM shows beside the rate as "N waiting on the CRM". `winRate` gains `unsettled`.
 - **Write (AG-S4).** First drafts and the checks start by themselves, so the manual acts are overrides. The answer bar drops its Run checks button; Ask an expert moves into More, and Run checks appears there (and on C and ⌘K) only while the checks haven't read the version, for example a version approved before they existed. The list's Draft all moves into More behind a confirm with the estimate. Stop and Approve clean stay as the list's button.
 - **Intake keeps its name (FX-04b).** No rename to "Incoming".
@@ -937,7 +945,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Which RFPs.** Status, dates and Awaiting go back only for RFPs worked in the app (files, requirements, a stage or detail set by hand, or a receipt), the import's own test (`workedRfpIds`). The rest follow the CRM already. A person's outcome or pass goes back for any linked RFP.
 - **Never overwritten.** A different outcome already in the CRM is held for a person (rule 12). A field changed in the CRM since the app last wrote it is held. Each write is a `crm.fields_written` event with the values sent, which is how the next plan tells a CRM edit from the app's own write. Held fields show in the preview; a Today act for them is next.
 - **Gate.** Settings › CRM › Write to the CRM shows every field before anything is sent, and a person's first write starts it. After that each five-minute sync writes what changed, as `crm.sync`. `CRM_WRITE=off` stops the timed writes.
-- **Not yet.** Creating CRM records and accounts for RFPs converted in Intake, and the Proposal Lead, Analyst and Reason for Pass fields (people need CRM user ids; D-140). Zoho workflows on the RFP module run on these writes as they would on a person's edit.
+- **Not yet.** The Analyst and Reason for Pass fields (people need CRM user ids; D-140). Zoho workflows on the RFP module run on these writes as they would on a person's edit.
 - **Needs from Connor.** A refresh token with `ZohoCRM.modules.ALL`. Until then the preview reads, and Write says the token is missing a permission.
 
 ## D-140 · 2026-09-25 · CRM phase 3 held back: creating records and the people fields
@@ -1016,7 +1024,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Hold, then ask once.** `lib/crm/match.ts`. On import, a CRM record with no link here that has the same buyer (distinctive buyer words, not "department" or "state") and either a like name or a due date within 14 days of an unlinked live RFP isn't added. A `crm.match_suggested` event records the pair, and Today shows one act, "Say whether a CRM record is this RFP", with both sides side by side. A record an earlier sync already added as a copy is asked about the same way, unless someone has worked the copy.
 - **The answer.** Same RFP: the record ties to the app's RFP. A copy the sync added closes as a duplicate of it and hands over the link (D-144). The CRM fills only what the app's RFP left blank. Different RFPs: the next sync adds the record as its own RFP. Either way a `crm.match_decided` event keeps the answer, so the pair is never asked about again. Any writer can answer (the person working the RFP knows), not only a super admin.
 - **Dates the two disagreed on stay with a person.** Every CRM link made to an RFP the app already had (by this answer, a D-144 close as duplicate, or an import that finds it) writes `crm.record_linked` with the dates the two disagreed on at that moment. Write-back holds those fields ("The CRM had its own date when this RFP was tied to it") until someone changes the date in the app; the existing freshness check shows the mismatch in Today.
-- **Not built.** Creating the CRM record when an RFP is converted in the app. Holding look-alikes removes the copies without the app writing new CRM records, which rule 8 keeps off for now.
 - Three event types (`crm.record_linked`, `crm.match_suggested`, `crm.match_decided`). No migration.
 - **Follow-up (30 Sep).** A two-letter state code in capitals reads as the state ("WV" is West Virginia). A buyer named only in common words ("Department of Health Facilities") counts when three quarters of its words match and both the name and the date agree. Settings › CRM's sync preview lists each look-alike and whether Today already asks about it, and a new question counts as something to sync.
 - **Follow-up 2 (30 Sep).** The first live run asked seven questions, four of them tying one collections RFP to four universities' records, and all sat under Anytime. Words every TSI bid uses (debt, collection, tertiary, recovery, accounts and the like) no longer count toward a like name. Today asks one question per RFP, the likeliest record first; answering "different" brings up the next. A question asked under the looser rule that no longer matches is dropped. Each question is due a day after the sync asked it, or at the bid's deadline if that's sooner, as a package blocker.
@@ -1216,7 +1223,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Anyone.** Under **Who it goes to**, "Someone not listed" takes a name and optional email; super admins only, per #309, since it adds a person.
 - **Router's Today.** The item stays with whoever routed it: "Send <first> the link" until a link is made, then Waiting while it's out, "No answer from <first>" once it's two days old, and "<first> says pass" when the answer comes back, with the matching outcome suggested. Recording an outcome clears it. The routed person still gets D-175's act when they have a sign-in.
 - **Switch.** With email on (D-142: SMTP_URL and EMAIL_FROM), routing also emails the same note to the person's address, and the usual reminders apply. Nothing else changes.
-- **Not yet.** Creating the CRM record on route or on convert. That writes live CRM data, so it waits on Connor's go and goes through the preview-and-Write gate.
+- **Not yet.** Creating the CRM record on route (D-140). On convert it is built (D-180).
 - No migration (`action` enum widened in TypeScript only), no new event type, no policy change.
 
 ## D-177 · 2026-10-08 · The branded proposal, in Draft from the day drafting starts
@@ -1229,6 +1236,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - Two event types (`proposal.settings_saved`, `proposal.downloaded`). No migration, no policy change.
 
 ## D-178 · 2026-10-08 · Nikki's 8 Oct call: small fixes, $20 of OpenAI a person a week, drafting notes and one record for proposed changes
+- **Amended by D-182:** the one weekly pool became a personal allowance with a quarter of each pool kept for system work.
 - **Why.** Nikki's call on 8 Oct, and Connor's go on waves 0 to 2 the same day.
 - **Ceiling.** OpenAI's weekly ceiling is now $20 for each person with a working writer or super admin sign-in (`policy.spend.per_user_usd`, approved by Connor). Viewers and turned-off accounts don't count, and the count is never below one. It is still one weekly pool checked before every call (D-158), not a separate allowance per person; `ai_runs` doesn't record who asked. `OPENAI_SPEND_CEILING_USD`, when set, still overrides it with a flat number, so the server variable has to be removed for this to apply. Settings › System shows the allowance a person and the count.
 - **Outline.** Headings go to level 4 (the decomposer, AI-TASK-002 1.4.0, can name them). A row added with a number goes where that number falls among the RFP's own numbers, or at that position when the RFP has none. Read again keeps hand-edited rows where they stood instead of first or last.
@@ -1262,7 +1270,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Review fixes (8 Oct, foundation pass).** Create honours the CRM write switch (Settings › CRM and CRM_WRITE=off): while writing is off, Create refuses and the line and the Today act don't show. One record per RFP: a second Create while one runs is refused; the RFP is tied only while it has no record; and before creating, the app looks in the CRM for a record with the same name on the same account (an earlier Create that timed out) and ties that one instead. AGENTS.md rule 8 names D-180.
 
 ## D-181 · 2026-10-08 · Ask: one conversation that can do what a person can, with always-human acts on a card the person presses
-- **Why.** Connor asked for a conversation in the app that acts across the whole bid, short of submitting. On 8 Oct he chose all eleven recommendations of the round-2 design, and later that day the six from its adversarial review. Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. The build is `docs/work-orders/WO-ask.md`. Nothing is built yet, and each part below takes effect with the step that builds it.
+- **Why.** Connor asked for a conversation in the app that acts across the whole bid, short of submitting. On 8 Oct he chose all eleven recommendations of the round-2 design, and later that day the six from its adversarial review. Design: https://claude.ai/artifact/Ut2crHodVwZ8Jc5Djue5GF. Review: https://claude.ai/artifact/FLG4g47rwjj1yGMs7NtwiF. The build is `docs/work-orders/WO-ask.md`.
 - **Four classes.** Every action is defined once (`defineAction`) and declares one of four classes:
   - *do* runs, with Undo;
   - *show* is a typed proposal the person accepts;
@@ -1275,7 +1283,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   - The rationale is the person's own, typed or picked from a short list in code, and the record says which.
   - The person's name sits above a button that names the act.
 
-  Ask never writes the rationale. "AI never approves or submits" becomes "AI never approves or submits on its own". AGENTS.md rule 12 gains that sentence in step 3, when confirm cards ship. No key presses a confirm card, and a background task stops before one.
+  Ask never writes the rationale. "AI never approves or submits" becomes "AI never approves or submits on its own" (AGENTS.md rule 12). No key presses a confirm card, and a background task stops before one.
 - **The line.** These acts have no tool:
   - authorizing or recording a submission;
   - anything sent to a buyer;
@@ -1290,7 +1298,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Parity is a build rule.** A guard fails the build when an exported server action has no definition and no stated reason for leaving it out. Every new button ships with its Ask door.
 - **Closed RFPs.** Every definition that takes an RFP refuses a closed one before the preview and before the run. Reopen, debrief and outcome are the exceptions, and each says so with a flag. The buttons get this refusal too.
   - **Amended 9 Oct (go/no-go summary).** Making the go/no-go summary, and sharing or withdrawing its link, work on a closed RFP too, since a no pursue closes the RFP and its summary is still worth reading. A CRM note of it does not.
-- **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035, `gateway.converse`). It stays on the AI SDK and provider-neutral. AGENTS.md rule 1 gains the exception in step 1.
+- **Rule 1.** The conversation gets one exception to `generateObject`, for streamed text with tools (AI-TASK-035: the SDK's `ToolLoopAgent` in `src/lib/ask/turn.ts`). It stays on the AI SDK and provider-neutral (AGENTS.md rule 1).
 - **Shape.** Ask is one conversation in three sizes: closed, a panel (⌘J) and full size (⌘⇧J). There is no new top-level page. It is called "Ask" and has no persona.
 - **Artifacts** are typed (brief, matrix, chart, checklist, draft) and drawn by the app.
 - **Tasks** show a plan with its cost first. They hold their proposals for one review and stop at anything confirm-class.
@@ -1318,7 +1326,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   25% of each pool is held for system work. When people's spending reaches the other 75%, personal work stops and system work runs on until the whole pool is used.
 - **Where it shows.** Settings › System shows each person's week. Ask's composer shows "$3.40 of your $20 this week".
 - **Values.** The new values go in `src/config/policy.ts` at Connor's numbers, for a super admin to approve on /policy (D-090): the viewer allowance ($5), the system share (25%) and the turn pause ($0.50).
-- **Takes effect** with Ask step 0 (`docs/work-orders/WO-ask.md`). Until then, D-178's pool applies.
 - **Amended 9 Oct (G-03).** Search and ask's suggested answer is an AI read too: it is charged to the person who asks, and a viewer's $5 a week covers it alongside read-only Ask.
 
 ## D-183 · 2026-10-09 · The operator keeps the platform, named on the server
