@@ -19,7 +19,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for what to m
 
 ## Seams: where tests go
 
-A **seam** is the public boundary you test at: the interface where you observe behaviour without reaching inside. Tests live at seams, never against internals. AGENTS.md's definition of done already asks for seam tests (`npm test`, vitest).
+A **seam** is the public boundary you test at: the interface where you observe behaviour without reaching inside. Tests live at seams, never against internals. AGENTS.md's "A module is done" convention already asks for the self-check and passing tests (`npm test`, vitest).
 
 **Test only at agreed seams.** Before writing a test, write down the seams under test, each with a one-line note on what it catches and what it misses. Where they are agreed depends on the work:
 - A work order's **Tests** list counts as agreed. Work from it.
@@ -42,4 +42,4 @@ When the shape of the interface is itself in question (how deep the module is, w
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (the PR's review, or the `code-review` skill), not to the red → green cycle.
 - **Guards are tests too.** A build rule (every action is defined, every page has a view, every page calls `showViewerTimes()`) is written as a failing test first, and it fails by name when someone breaks it later.
-- **Run `npm test` before and after every change** (AGENTS.md), plus `npm run typecheck` and `npm run lint` before you push.
+- **Run `npm test` before and after every change** (`docs/WORKFLOW.md`), plus `npm run typecheck` and `npm run lint` before you push.
