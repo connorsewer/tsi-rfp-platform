@@ -1,6 +1,6 @@
 # Build board — TSI RFX Platform
 
-The board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs. The demo for Nikki Parker ran on 2026-09-25; the app has been in daily use since.
+The board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md` and `docs/WORKFLOW.md`); project memory carries the day-to-day, and this file carries what a fresh session needs. The demo for Nikki Parker ran on 2026-09-25; the app has been in daily use since.
 
 ## State right now (2026-10-14)
 

@@ -1,0 +1,79 @@
+{
+ "key": "55896d8c97b8ea1bfad12fcbc3fddd3c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0329c655bbfae874006acfa44020e087d2a0eb139b1c8265b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0329c655bbfae874006acfa44020e087d2a0eb139b1c8265b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0329c655bbfae874006acfa44020e087d2a0eb139b1c8265b7",
+   "delta": "I couldn’t find a named buyer contact for this RFP. The solicitation identifies the City of Maple Ridge as the buyer but gives no contact name in the file on record. [[/rfps/⟨id:1⟩]][[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0329c655bbfae874006acfa44020e087d2a0eb139b1c8265b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0329c655bbfae874006acfa44020e087d2a0eb139b1c8265b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29589,
+     "noCache": 3,
+     "cacheRead": 28908,
+     "cacheWrite": 678
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29589,
+     "input_tokens_details": {
+      "cache_write_tokens": 678,
+      "cached_tokens": 28908
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29710
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0329c655bbfae874006acfa43ea91887d2ae10c0489db706b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

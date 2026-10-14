@@ -4,6 +4,7 @@ import { requirementsView, type ArtifactView, type CitationRef, type Requirement
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside, typed } from "../untrusted";
+import { rowScanMark } from "../scan-mark";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
@@ -27,6 +28,7 @@ function row(r: RequirementView, lines: Lines) {
     // The gate's id, which recording its disposition takes (gate_record), as the opened row's gate carries it.
     gate: r.gate ? { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
     library: r.library?.level ?? null,
+    ...(r.scan && { scan: rowScanMark(r.scan) }),
   };
 }
 
@@ -45,6 +47,8 @@ function opened(r: RequirementView, lines: Lines) {
     character_limit: r.character_limit,
     answer_slot: r.slot,
     part_of: r.parent_label,
+    // The words the engine doubted, as it read them: the page has the buyer's.
+    ...(r.scan && { scan: rowScanMark(r.scan), ...(r.scan.doubtful.length > 0 && { doubted: r.scan.doubtful.map((d) => outside("buyer_file", d.word)) }) }),
     sources: r.citations.map(cite),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g

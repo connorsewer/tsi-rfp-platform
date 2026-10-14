@@ -1,0 +1,176 @@
+{
+  "task_id": "AI-TASK-036",
+  "task_version": "1.0.0",
+  "prompt_hash": "2dda3161172d4b5fd4fa3ad2a3032ca17a1c399eb7183a4f5dc56a4ef655ffe6",
+  "provider": "openai",
+  "recorded_at": "2026-10-14T15:46:00.323Z",
+  "cost_usd": 0.012560800000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "informational",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "other"
+        },
+        {
+          "id": "P2",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "experience"
+        },
+        {
+          "id": "P3",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "experience"
+        },
+        {
+          "id": "P4",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P5",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "privacy"
+        },
+        {
+          "id": "P6",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "reporting"
+        },
+        {
+          "id": "P7",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P8",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "references"
+        },
+        {
+          "id": "P9",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "implementation"
+        },
+        {
+          "id": "P10",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        },
+        {
+          "id": "P11",
+          "kind": "question",
+          "heading_level": null,
+          "parent": null,
+          "continues": null,
+          "mandatory_level": "requested",
+          "response_type": "form",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "category": "operations"
+        }
+      ],
+      "required_artifacts": [
+        {
+          "name": "Appendix A - Questionnaire.xlsx",
+          "passages": [
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9",
+            "P10",
+            "P11"
+          ]
+        }
+      ]
+    },
+    "failure": null
+  }
+}

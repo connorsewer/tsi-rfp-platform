@@ -8,6 +8,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { mentionedIn } from "@/lib/ask/mentions";
 import type { Db } from "@/lib/domain/db";
 import { accounts, domain_owners, people, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { expertQuestionText } from "@/lib/governance/expert-text";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
@@ -281,7 +282,7 @@ export const SME_ACTIONS = {
       }
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
       if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
-      const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: q.subject, due_at: q.due_at });
+      const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: expertQuestionText(q.subject), due_at: q.due_at });
       if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {
@@ -293,8 +294,8 @@ export const SME_ACTIONS = {
         rfp_id: q.rfp_id,
         due_at: q.due_at,
         expires_at: link.request.expires_at,
-        topic: q.subject,
-        body: q.body,
+        topic: expertQuestionText(q.subject),
+        body: expertQuestionText(q.body),
       });
       return {
         ok: true,

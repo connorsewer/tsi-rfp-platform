@@ -14,6 +14,7 @@ import { plainText } from "@/lib/text/rich";
 import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
+import { expertQuestionText } from "@/lib/governance/expert-text";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -130,7 +131,7 @@ export async function draftSmeQuestion(
       // The label comes from the solicitation, so only a short plain label ("4.01", "C-3(a)") goes in the trusted half.
       requirement_label: requirement.source_label && /^[\w.()\- ]{1,16}$/.test(requirement.source_label) ? requirement.source_label : null,
       requirement_text: requirement.requirement_text,
-      open_question: input.open_question,
+      open_question: expertQuestionText(input.open_question),
       draft_excerpt: item ? plainText(item.response_text).slice(0, 600) || null : null,
       domain: input.domain,
       recipient_context: [
@@ -156,9 +157,9 @@ export async function draftSmeQuestion(
       response_item_id: item?.response_item_id ?? null,
       domain: input.domain,
       sme_person_id: recipient.person_id,
-      subject: draft.subject,
-      // Verbatim. Nikki reads what would go out, not a summary of it.
-      body: draft.body,
+      // Nikki reads what would go out, word for word, less any evidence ids the drafter echoed.
+      subject: expertQuestionText(draft.subject),
+      body: expertQuestionText(draft.body),
       status: "pending_dispatch_approval",
       due_at: addDays(policy.sme.default_question_due_days.value),
       ai_run_id: run.ai_run_id,
@@ -236,9 +237,21 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   if (!existing.sme_person_id && !picked) return { ok: false, error: "Choose who to ask first." };
 
   const at = new Date().toISOString();
+  // The clock starts here, not when the question was drafted. A day a person picked while it waited stays.
+  const moved = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_id, existing.sme_question_id), eq(workflow_events.event_type, "sme_question.due_changed")))
+    .get();
   const question = db
     .update(sme_questions)
-    .set({ status: "awaiting_response", dispatch_approved_by: input.approved_by, dispatch_approved_at: at, ...(picked ? { sme_person_id: picked.person_id } : {}) })
+    .set({
+      status: "awaiting_response",
+      dispatch_approved_by: input.approved_by,
+      dispatch_approved_at: at,
+      ...(moved ? {} : { due_at: addDays(policy.sme.default_question_due_days.value) }),
+      ...(picked ? { sme_person_id: picked.person_id } : {}),
+    })
     .where(eq(sme_questions.sme_question_id, input.sme_question_id))
     .returning()
     .get();
@@ -320,6 +333,41 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
     review_ids: links.map((l) => l.review_id),
   });
   return { ok: true, question, changed: true, links };
+}
+
+/** What `setQuestionExpert` hands back: the question, and how many open links stopped because they were made for the earlier expert. */
+export type ExpertUpdate = { ok: true; question: SmeQuestionRow; changed: boolean; links_stopped: number } | { ok: false; error: string };
+
+/**
+ * A person changes who is asked, before or after the link is made. An open link was made for the
+ * earlier expert, so it stops and the question needs a new one; nothing is sent. The question,
+ * its words and its due date stay. One `sme_question.expert_changed` event names both people.
+ */
+export function setQuestionExpert(db: Db, input: { sme_question_id: string; sme_person_id: string; actor_id: string }): ExpertUpdate {
+  const actor_id = input.actor_id.trim();
+  if (!actor_id) return { ok: false, error: "A person has to make this change." };
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
+  if (!existing) return { ok: false, error: "No such question." };
+  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it can't be passed to someone else.` };
+  const person = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
+  if (!person) return { ok: false, error: "Choose someone on People." };
+  if (existing.sme_person_id === person.person_id) return { ok: true, question: existing, changed: false, links_stopped: 0 };
+
+  const question = db.update(sme_questions).set({ sme_person_id: person.person_id }).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).returning().get();
+  const at = new Date().toISOString();
+  const links = db
+    .update(review_requests)
+    .set({ status: "revoked", revoked_by: actor_id, revoked_at: at })
+    .where(and(eq(review_requests.sme_question_id, existing.sme_question_id), eq(review_requests.status, "open")))
+    .returning({ review_id: review_requests.review_id })
+    .all();
+  writeEvent(db, question, "sme_question.expert_changed", "user", actor_id, existing.status, question.status, {
+    domain: question.domain,
+    previous_person_id: existing.sme_person_id,
+    sme_person_id: person.person_id,
+    review_ids: links.map((l) => l.review_id),
+  });
+  return { ok: true, question, changed: true, links_stopped: links.length };
 }
 
 /** Past due and unanswered. The row stays open: overdue is a state, not a close. */

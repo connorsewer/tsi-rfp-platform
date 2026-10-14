@@ -1,0 +1,79 @@
+{
+ "key": "9bb87754194e40982e8e26aaf23e5a14",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0763057e4a802fa3006acfaae62e4087d2925c13caa5c2dac4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0763057e4a802fa3006acfaae62e4087d2925c13caa5c2dac4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0763057e4a802fa3006acfaae62e4087d2925c13caa5c2dac4",
+   "delta": "No recheck link was made or sent. The Library shows no entries owned by Neil Carter and none due for recheck within 30 days. Assign his entries and set their recheck dates on **Library**, then request the link again. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0763057e4a802fa3006acfaae62e4087d2925c13caa5c2dac4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0763057e4a802fa3006acfaae62e4087d2925c13caa5c2dac4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 40359,
+     "noCache": 3,
+     "cacheRead": 40136,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 40359,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 40136
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 40415
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0763057e4a802fa3006acfaae4bedc87d2bbdbf1a999e91e60",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

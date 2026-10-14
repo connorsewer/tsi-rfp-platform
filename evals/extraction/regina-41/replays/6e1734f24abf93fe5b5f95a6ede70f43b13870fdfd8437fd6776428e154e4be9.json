@@ -1,0 +1,128 @@
+{
+  "task_id": "AI-TASK-037",
+  "task_version": "1.0.0",
+  "prompt_hash": "6e1734f24abf93fe5b5f95a6ede70f43b13870fdfd8437fd6776428e154e4be9",
+  "provider": "openai",
+  "recorded_at": "2026-10-14T15:47:17.899Z",
+  "cost_usd": 0.000653425,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P1",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P2",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P3",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P4",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P5",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P6",
+          "kind": "instruction"
+        },
+        {
+          "id": "P7",
+          "kind": "instruction"
+        },
+        {
+          "id": "P8",
+          "kind": "instruction"
+        },
+        {
+          "id": "P9",
+          "kind": "instruction"
+        },
+        {
+          "id": "P10",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P11",
+          "kind": "question"
+        },
+        {
+          "id": "P12",
+          "kind": "question"
+        },
+        {
+          "id": "P13",
+          "kind": "question"
+        },
+        {
+          "id": "P14",
+          "kind": "question"
+        },
+        {
+          "id": "P15",
+          "kind": "question"
+        },
+        {
+          "id": "P16",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P17",
+          "kind": "question"
+        },
+        {
+          "id": "P18",
+          "kind": "question"
+        },
+        {
+          "id": "P19",
+          "kind": "question"
+        },
+        {
+          "id": "P20",
+          "kind": "question"
+        },
+        {
+          "id": "P21",
+          "kind": "question"
+        },
+        {
+          "id": "P22",
+          "kind": "question"
+        },
+        {
+          "id": "P23",
+          "kind": "question"
+        },
+        {
+          "id": "P24",
+          "kind": "question"
+        },
+        {
+          "id": "P25",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P26",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P27",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P28",
+          "kind": "instruction"
+        }
+      ]
+    },
+    "failure": null
+  }
+}

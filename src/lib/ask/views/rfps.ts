@@ -59,7 +59,7 @@ export const rfpsView = defineView({
           lead: name(r.lead_id, r.lead_name),
           tier: r.support_tier,
           due: r.submission_deadline,
-          time_zone: r.submission_timezone,
+          submission_time_zone: r.submission_timezone,
           // The top act's line, marked as actWords marks it; a next action from anywhere else is the app's.
           next: r.next_action ? { what: act && act.title === r.next_action ? actWords(act).title : r.next_action, due: r.next_action_due_at } : null,
           blocker: r.blocker,
