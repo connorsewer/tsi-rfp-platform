@@ -153,16 +153,57 @@ export function commentsFromWord(
     byKey.set(values.word_key!, row);
     return row;
   };
-  /** Its words changed in Word: the earlier words go to its history, under the person who brought the file back. */
-  const edited = (mine: Row, c: CommentInFile, text: string): boolean => {
-    if (mine.withdrawn_at || same(mine.body, text)) return false;
+  /** A reply on `root`'s thread under the name typed in Word; a reply on a resolved thread opens it. False when it came before. */
+  const reply = (root: Row, c: CommentInFile, text: string, word_key: string): boolean => {
+    if (root.withdrawn_at || byKey.has(word_key)) return false;
+    const next = (db.select({ n: sql<number>`max(${answer_comments.ordinal})` }).from(answer_comments).where(eq(answer_comments.thread_id, root.thread_id)).get()?.n ?? 0) + 1;
+    const reopens = root.state === "resolved";
+    const row = insert({
+      comment_id: crypto.randomUUID(),
+      rfp_id: input.rfp_id,
+      requirement_id: root.requirement_id,
+      thread_id: root.thread_id,
+      ordinal: next,
+      body: text,
+      author_id: null,
+      author_name: c.author,
+      via: "word",
+      created_at: whenWritten(c.date, input.now),
+      document_import_id: input.document_import_id,
+      word_key,
+    });
+    if (reopens) {
+      db.update(answer_comments).set({ state: "open", resolved_by: null, resolved_at: null, resolved_note: null }).where(eq(answer_comments.comment_id, root.comment_id)).run();
+      root.state = "open";
+    }
+    event("comment.replied", row, { word_author: c.author, ...(reopens ? { reopened: true } : {}) });
+    return true;
+  };
+  /**
+   * Its words changed in Word. Only a comment's author changes its words (comments.ts): the uploader's
+   * own comment, or one born in Word under the same typed name, takes the edit, the earlier words in
+   * its history. Anyone else's comment keeps its words, and the new words land as a reply on its
+   * thread under the name typed in Word, so nobody's comment ever says what they didn't write.
+   */
+  const changed = (mine: Row, c: CommentInFile, text: string): "edited" | "replied" | null => {
+    if (mine.withdrawn_at || same(mine.body, text)) return null;
+    const theirs = (mine.author_id !== null && mine.author_id === input.uploader) || (mine.author_id === null && mine.via === "word" && mine.author_name === c.author);
+    if (!theirs) {
+      const root = rows.find((r) => r.comment_id === mine.thread_id);
+      const key = `edit:${mine.comment_id}:${createHash("sha256").update(text).digest("hex").slice(0, 12)}`;
+      return root && reply(root, c, text, key) ? "replied" : null;
+    }
     db.update(answer_comments)
       .set({ body: text, history: [...mine.history, { body: mine.body, by: input.uploader, at: input.now.toISOString() }] })
       .where(eq(answer_comments.comment_id, mine.comment_id))
       .run();
     event("comment.edited", mine, { word_author: c.author }, { previous_state: mine.body, new_state: text });
     mine.body = text;
-    return true;
+    return "edited";
+  };
+  const tally = (how: "edited" | "replied" | null) => {
+    if (how === "edited") counts.edited++;
+    else if (how === "replied") counts.replies++;
   };
   /** A comment the app didn't send, as a new thread on the words its range covers; false when it has nowhere to go or came before. */
   const newThread = (c: CommentInFile, text: string): boolean => {
@@ -201,7 +242,7 @@ export function commentsFromWord(
     if (!text) continue;
     const mine = ours(c);
     if (mine) {
-      if (edited(mine, c, text)) counts.edited++;
+      tally(changed(mine, c, text));
       continue;
     }
     if (newThread(c, text)) counts.added++;
@@ -212,7 +253,7 @@ export function commentsFromWord(
     if (!text) continue;
     const mine = ours(c);
     if (mine) {
-      if (edited(mine, c, text)) counts.edited++;
+      tally(changed(mine, c, text));
       continue;
     }
     if (byKey.has(keyOf(c))) continue;
@@ -223,29 +264,7 @@ export function commentsFromWord(
       if (newThread(c, text)) counts.added++;
       continue;
     }
-    if (root.withdrawn_at) continue;
-    const next = (db.select({ n: sql<number>`max(${answer_comments.ordinal})` }).from(answer_comments).where(eq(answer_comments.thread_id, root.thread_id)).get()?.n ?? 0) + 1;
-    const reopens = root.state === "resolved";
-    const row = insert({
-      comment_id: crypto.randomUUID(),
-      rfp_id: input.rfp_id,
-      requirement_id: root.requirement_id,
-      thread_id: root.thread_id,
-      ordinal: next,
-      body: text,
-      author_id: null,
-      author_name: c.author,
-      via: "word",
-      created_at: whenWritten(c.date, input.now),
-      document_import_id: input.document_import_id,
-      word_key: keyOf(c),
-    });
-    if (reopens) {
-      db.update(answer_comments).set({ state: "open", resolved_by: null, resolved_at: null, resolved_note: null }).where(eq(answer_comments.comment_id, root.comment_id)).run();
-      root.state = "open";
-    }
-    event("comment.replied", row, { word_author: c.author, ...(reopens ? { reopened: true } : {}) });
-    counts.replies++;
+    if (reply(root, c, text, keyOf(c))) counts.replies++;
   }
 
   // Resolved in Word: recorded under the uploader, naming the file. A reply written in the app after

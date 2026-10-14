@@ -324,7 +324,7 @@ export const DRAFTING_ACTIONS = {
       const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
       const resolved = settles.filter((thread_id) => resolveThread(db, principal, { rfp_id: i.rfp_id, thread_id }).ok).length;
-      const message = resolved ? `${result.message} Resolved ${resolved === 1 ? "its comment" : `${resolved} comments`}.` : result.message;
+      const message = resolved ? `${result.message} Resolved ${resolved === 1 ? "the comment on its words" : `${resolved} comments`}.` : result.message;
       // An accepted answer is a new version: the checks read it, as after any edit.
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);

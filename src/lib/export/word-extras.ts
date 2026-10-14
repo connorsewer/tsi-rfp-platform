@@ -45,6 +45,8 @@ const W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
 const isW = (n: XNode, name: string) => n.nodeType === 1 && n.localName === name && n.namespaceURI === W;
 const attr = (n: XNode, name: string) => n.getAttributeNS?.(W, name) || n.getAttribute?.(`w:${name}`) || "";
 const attrIn = (n: XNode, ns: string, prefix: string, name: string) => (n.getAttributeNS?.(ns, name) || n.getAttribute?.(`${prefix}:${name}`) || "").toUpperCase() || null;
+/** A paragraph id as Word writes one, eight hex digits; anything else in a file is no key at all. */
+const paraId = (v: string | null) => (v && /^[0-9A-F]{8}$/.test(v) ? v : null);
 const kids = (n: XNode) => Array.from(n.childNodes);
 
 /** A node's words as they'd print with tracked changes accepted: deletions out. */
@@ -146,9 +148,9 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
     const all = (n: XNode): XNode[] => kids(n).flatMap((k) => (k.nodeType === 1 ? [k, ...all(k)] : []));
     for (const e of all(parse(extXml).documentElement)) {
       if (e.localName !== "commentEx" || e.namespaceURI !== W15) continue;
-      const key = attrIn(e, W15, "w15", "paraId");
+      const key = paraId(attrIn(e, W15, "w15", "paraId"));
       if (!key) continue;
-      const parent = attrIn(e, W15, "w15", "paraIdParent");
+      const parent = paraId(attrIn(e, W15, "w15", "paraIdParent"));
       if (parent) parentOf.set(key, parent);
       if (/^(1|true)$/i.test(attrIn(e, W15, "w15", "done") ?? "")) doneKeys.add(key);
     }
@@ -169,7 +171,7 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
         .join("\n");
       if (!text) continue;
       const last = paras.at(-1);
-      const key = last ? attrIn(last, W14, "w14", "paraId") : null;
+      const key = last ? paraId(attrIn(last, W14, "w14", "paraId")) : null;
       const id = attr(c, "id");
       const range = ranged.get(id)?.replace(/\s+/g, " ").trim();
       comments.push({
@@ -203,6 +205,6 @@ export function appWords(db: Db, rfp: { rfp_id: string; rfp_name: string; issuer
     // "3.3.1 · Describe how…": the question's own words after its label.
     const dot = t.indexOf(" · ");
     if (dot >= 0 && exact.has(t.slice(dot + 3))) return true;
-    return /^(Version \d+, |No answer yet: |Working copy, \d{4}-\d{2}-\d{2}\.$|Edit the answers in their boxes|The app's notes on the words are Word comments|Comments from the team are on their words|Answer \S+$)/.test(t);
+    return /^(Version \d+, |No answer yet: |Working copy, \d{4}-\d{2}-\d{2}\.$|Edit the answers in their boxes|The app's notes on the words are Word comments|Comments from the team are on the words|Answer \S+$)/.test(t);
   };
 }

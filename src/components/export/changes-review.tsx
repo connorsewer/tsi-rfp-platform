@@ -223,11 +223,11 @@ function ChangeCard({
   const { hold } = useUndo();
   const heldKey = `change:${row.change_id}`;
   const held = useHeld(heldKey);
-  const threads = row.threads === 1 ? "its comment" : `${row.threads} comments`;
+  const one = row.threads === 1;
   const acceptAndResolve = () =>
     hold({
       key: heldKey,
-      message: `Accepted ${row.label} and resolved ${threads}`,
+      message: `Accepted ${row.label} and resolved ${one ? "the comment on its words" : `${row.threads} comments`}`,
       commit: async () => {
         const r = await decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version, resolve: true });
         if (r.ok && (r.touched?.length || r.facts?.length)) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
@@ -268,6 +268,7 @@ function ChangeCard({
       ) : (
         <Diff parts={row.parts} />
       )}
+      {resolves && row.threads > 0 && row.decision === "pending" && <p className="text-meta text-muted-foreground">{one ? "1 open comment" : `${row.threads} open comments`} on these words</p>}
       {row.current_text !== null && (
         <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
           <p className="font-semibold">The {noun(row)} moved on to version {row.current_version} after this was proposed.</p>
@@ -289,7 +290,8 @@ function ChangeCard({
         // A viewer reads the proposal; deciding it is a writer's.
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" && held ? (
-        <p className="text-table text-muted-foreground">Accepting, and resolving {threads}. Undo takes back both.</p>
+        // The buttons' height, so the card doesn't jump while Undo is offered.
+        <p className="flex min-h-8 items-center text-table text-muted-foreground">Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>

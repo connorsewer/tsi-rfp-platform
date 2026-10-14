@@ -107,7 +107,7 @@ describe("comments out to Word", () => {
     const copy = await answersWorkingCopy(db, rfp_id);
     expect(copy.comments).toBe(3);
     const { doc, comments, ext } = await parts(copy.buffer);
-    expect(doc).toContain(COMMENTS_LINE);
+    expect(doc).toContain(COMMENTS_LINE.replace("'", "&apos;"));
     // Resolved threads stay home; withdrawn comments never travel.
     expect(comments).not.toContain("Settled.");
     expect(comments).not.toContain("Never mind.");
@@ -146,14 +146,15 @@ describe("comments out to Word", () => {
 
   it("leaves the cover line out when nothing travels", async () => {
     const { doc } = await parts((await answersWorkingCopy(db, rfp_id)).buffer);
-    expect(doc).not.toContain(COMMENTS_LINE);
+    expect(doc).not.toContain("Comments from the team");
   });
 });
 
 describe("comments back from Word", () => {
   it("lands replies, new comments, edits and resolves on the threads, once", async () => {
     const root = said(addComment(db, nikki, { rfp_id, requirement_id: q1, response_item_id: item(q1), quote: "within 30 days", body: "Ryan, is 30 days still right?" }));
-    const other = said(addComment(db, nikki, { rfp_id, requirement_id: q2, body: "Name the vendor." }));
+    // The uploader's own comment: their edit in Word is an edit.
+    const other = said(addComment(db, neil, { rfp_id, requirement_id: q2, body: "Name the vendor." }));
     const copy = await answersWorkingCopy(db, rfp_id);
     const back = await inWord(copy.buffer, {
       add: [
@@ -189,6 +190,21 @@ describe("comments back from Word", () => {
     const again = await upload(back, new Date("2026-10-14T17:00:00Z"));
     expect(again).toMatchObject({ ok: true, comments: { replies: 0, added: 0, edited: 0, resolved: 0, kept_open: 0 } });
     expect(rows()).toHaveLength(count);
+  });
+
+  it("never rewrites someone else's comment: their changed words come back as a reply under the Word author", async () => {
+    const root = said(addComment(db, nikki, { rfp_id, requirement_id: q1, body: "Check the term." }));
+    const copy = await answersWorkingCopy(db, rfp_id);
+    const back = await inWord(copy.buffer, { retext: ["Check the term.", "Check the term. It is 60 days now."] });
+    const r = await upload(back, new Date("2026-10-14T16:00:00Z"));
+    expect(r).toMatchObject({ ok: true, comments: { replies: 1, edited: 0 } });
+    expect(row(root)).toMatchObject({ body: "Check the term.", history: [] });
+    const replies = rows().filter((c) => c.thread_id === root && c.comment_id !== root);
+    expect(replies).toHaveLength(1);
+    expect(replies[0]).toMatchObject({ body: "Check the term. It is 60 days now.", author_id: null, author_name: "Nikki Parker", via: "word" });
+    // The same file again adds nothing.
+    await upload(back, new Date("2026-10-14T17:00:00Z"));
+    expect(rows().filter((c) => c.thread_id === root)).toHaveLength(2);
   });
 
   it("keeps a thread open when someone answered in the app after the file's last word on it", async () => {

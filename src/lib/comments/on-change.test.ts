@@ -50,7 +50,7 @@ describe("Accept and resolve", () => {
   it("accepts the change and resolves those threads in one press, each with its own event", async () => {
     const r = await runAction(DRAFTING_ACTIONS.change_decide, nikki, { rfp_id, change_id: change().proposed_change_id, decision: "accepted", seen_version: 1, resolve: true }, { db });
     expect(r).toMatchObject({ ok: true });
-    expect((r as { message: string }).message).toMatch(/Resolved its comment\.$/);
+    expect((r as { message: string }).message).toMatch(/Resolved the comment on its words\.$/);
     expect([state(onWords), state(elsewhere), state(whole)]).toEqual(["resolved", "open", "open"]);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "comment.resolved")).all()).toHaveLength(1);
     expect(changeRows(db, [change()])[0].threads).toBe(0);
