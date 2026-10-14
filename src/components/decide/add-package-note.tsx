@@ -7,7 +7,7 @@ import { ActFooter, HELP, submitOnModEnter, useActSubmit } from "@/components/ts
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 
 /**
- * D-194 "Add a note for the package" (design audit C2): a link standing alone that opens one box.
+ * D-194 "Add a note for the package": a link standing alone that opens one box.
  * The one-form rule: the person's name above the button, and the button names the act. The legend
  * sits under the box, where it is read while writing, not above the notes.
  */

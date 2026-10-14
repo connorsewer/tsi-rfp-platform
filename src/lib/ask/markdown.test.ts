@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appHref, citesIn, inline, parseAnswer } from "./markdown";
 
-// WO-ask step 1 item 5 (C1) and red team R-04, R-22: Ask's text never becomes HTML, an image, or a
+// Ask's text never becomes HTML, an image, or a
 // link to another site.
 
 const none = new Set<string>();

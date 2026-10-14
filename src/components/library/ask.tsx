@@ -14,7 +14,7 @@ import { mapCitationMarkers } from "@/components/write/citations";
 import type { ComposedAnswer } from "@/lib/library/ask";
 import { Tip } from "@/components/tsi/tip";
 
-/** Audit A-01. The question box. A plain GET, so a search has a link and Back works. */
+/** The question box. A plain GET, so a search has a link and Back works. */
 export function AskForm({ initial }: { initial: string }) {
   return (
     <Form action="/content/search" className="flex gap-2" role="search">

@@ -7,7 +7,7 @@
 /*
  * Tokens: docs/DESIGN.md (source of truth) and docs/ui/prototypes/tokens.css.
  * Check with `python3 docs/ui/check-contrast.py docs/ui/prototypes/tokens.css` after any change.
- * WO-UI-01. Old names (gov-green, accent-strong, ...) stay as aliases until WO-UI-37.
+ * WO-UI-01. Old names (gov-green, accent-strong, ...) stay as aliases.
  */
 @theme inline {
   /* shadcn names, mapped onto the design tokens in :root */

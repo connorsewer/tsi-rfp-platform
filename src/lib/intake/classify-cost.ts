@@ -9,7 +9,7 @@ const PROMPT_TOKENS = 2_500;
 const OUTPUT_TOKENS = 400;
 
 /**
- * Audit SH-15. What reading one intake item costs, shown beside the act that spends it: the
+ * What reading one intake item costs, shown beside the act that spends it: the
  * average of past classifier runs, or the fast tier's price for a typical notice before any.
  */
 export async function estimatedClassifyCostUsd(db: Db): Promise<number | null> {

@@ -57,7 +57,7 @@ function signInText(a: { role: keyof typeof ROLE_LABEL; state: string } | undefi
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: teamZone() });
 
 /**
- * Audit T-10. The SME directory in one place (D-022): who answers each subject area and who
+ * The SME directory in one place (D-022): who answers each subject area and who
  * covers for them, and everyone on the roster. Everything on it is edited in place: click an
  * owner or backup to change them, a name to edit the person, the row menu to rename or remove
  * an area. The SME import still seeds it; gaps are named here and on Today.
@@ -67,12 +67,12 @@ export default async function PeoplePage() {
   const db = getDb();
   const { areas, people, domains } = directoryView(db);
   const files = filesByPerson(db, people);
-  // Audit A5-20: what a new owner of each area could take over in the Library.
+  // What a new owner of each area could take over in the Library.
   const entriesOf = areaEntries(db);
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
   const signed = await me();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
-  // A5-26: People and areas are a super admin's to change (with sign-in off, the admin password asks
+  // People and areas are a super admin's to change (with sign-in off, the admin password asks
   // on save). Anyone else reads the page; a writer can still mark someone away.
   const edits = !signInOn() || signed.role === "super_admin";
   const canAway = signed.role !== "viewer";
@@ -129,7 +129,7 @@ export default async function PeoplePage() {
           meta={areas.length}
           actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
         />
-        {/* Beauty pass P8: the gap named once; the add form lists the uncovered topics first. */}
+        {/* The gap named once; the add form lists the uncovered topics first. */}
         {bare.length > 0 && (
           <p className="text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
@@ -241,7 +241,7 @@ export default async function PeoplePage() {
                   Getting started
                 </TableHead>
               )}
-              {/* Design audit B14: the away control's width, not more, so Name keeps at least 160 px at 1440. */}
+              {/* The away control's width, not more, so Name keeps at least 160 px at 1440. */}
               <TableHead numeric className="w-44 @max-2xl:w-[50%]">
                 <span className="sr-only">Away</span>
               </TableHead>
@@ -269,7 +269,7 @@ export default async function PeoplePage() {
                 <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 {accounts && (
                   <TableCell hide="2xl" className="max-w-0 py-1">
-                    {/* Audit A5-25: sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
+                    {/* Sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
                     {p.left && !accounts.get(p.person_id) ? (
                       <span className="text-tertiary">None</span>
                     ) : (

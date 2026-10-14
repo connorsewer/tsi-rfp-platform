@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Audit R3. The keys of `content_items.metadata` that retrieval reads, written down once. Search,
+ * The keys of `content_items.metadata` that retrieval reads, written down once. Search,
  * drafting and the library counts read them straight from the JSON in SQL (`'$.refine.duplicate_of'`),
  * so a misspelt path or a value of the wrong shape doesn't fail: it quietly turns a filter off.
  * The schema checks the shapes (the library health check counts entries that break it); the paths

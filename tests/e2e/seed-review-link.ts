@@ -1,5 +1,5 @@
 /**
- * G-31. Run by scripts/fixture-server.sh (FIXTURE_SEED_EXTRA) after the UI fixture is seeded: mints one
+ * Run by scripts/fixture-server.sh (FIXTURE_SEED_EXTRA) after the UI fixture is seeded: mints one
  * review link for answer 4.01's approved version, to Dani, and leaves its path where the specs read it
  * (E2E_REVIEW_LINK_FILE). The token is made here and never stored in the database, only its hash.
  */

@@ -63,7 +63,7 @@ export function currentVersion(db: Db, requirement_id: string): ResponseItemRow 
 const load = (db: Db, response_item_id: string) => db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
 
 /**
- * Adversarial H8: two people with the same answer open. The second save or approval would act
+ * Two people with the same answer open. The second save or approval would act
  * on a version that is no longer current, writing a duplicate version or approving words the
  * other person already replaced. Refuse it and say what changed.
  */
@@ -88,7 +88,7 @@ export function editResponse(db: Db, input: { response_item_id: string; response
 }
 
 /**
- * Backlog M7: an older version's words come back as the next version, under the name of the
+ * An older version's words come back as the next version, under the name of the
  * person who restored them. History is never rewritten: every version stays. Like an edit, it
  * clears an approval, and the checks read it again.
  */
@@ -102,7 +102,7 @@ export function restoreVersion(db: Db, input: { response_item_id: string; actor_
 }
 
 /**
- * WO-ask S2e-2. Words restored in an Ask turn record what Undo this turn checks before it withdraws
+ * Words restored in an Ask turn record what Undo this turn checks before it withdraws
  * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
  * leaves as it was, so there is no status to put back.
  */
@@ -127,7 +127,7 @@ function nextVersion(
     const row = db
       .insert(response_items)
       .values({
-        // Sources and routing ride along; approval and every check belong to the old text (day-2 review E1, E3).
+        // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
         status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
@@ -137,7 +137,7 @@ function nextVersion(
         risk_score: null,
         // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
         confidence_profile: null,
-        // So were its claims: the sentence check fills them from these words (AI plan phase 1).
+        // So were its claims: the sentence check fills them from these words.
         claims: [],
         response_item_id: crypto.randomUUID(),
         created_at: at,
@@ -226,7 +226,7 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
 
 /**
  * A `blocked` governance flag is a compliance stop, not a warning: the answer can't be
- * approved while the claim is in its text (design audit RF-18). Edit
+ * approved while the claim is in its text. Edit
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */
@@ -254,7 +254,7 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     requirement_id: row.requirement_id,
     version: row.version,
     override_reason: override ?? null,
-    // RF-18: a blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
+    // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
     overridden_flags: [] as string[],
     note: input.note ?? null,
   });

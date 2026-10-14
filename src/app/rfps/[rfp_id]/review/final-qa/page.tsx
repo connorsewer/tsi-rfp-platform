@@ -26,7 +26,7 @@ export const metadata = { title: "Final QA · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * Audit A5-13. Review › Final QA: a person reads the whole response once every question is
+ * Review › Final QA: a person reads the whole response once every question is
  * approved, then signs it off. It moved here from the Submit checklist, which now links to it,
  * so the stage that lights is the stage where the work happens.
  */
@@ -50,7 +50,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   return (
     <PageFrame width="split">
       <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
-      {/* Rule 15 (change 16): one section, so no heading and no number column; the tab already says Final QA. */}
+      {/* Rule 15: one section, so no heading and no number column; the tab already says Final QA. */}
       <Section
         id="s-final-qa"
         label="Final QA"

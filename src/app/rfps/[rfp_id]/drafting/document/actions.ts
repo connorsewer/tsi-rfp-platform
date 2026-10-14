@@ -3,8 +3,8 @@
 import { serverAction } from "@/lib/actions/server";
 
 /**
- * The Document's section hand-off. Each act is defined once in `lib/write/section-actions.ts`
- * (WO-ask step 0a); these keep the arguments the buttons hand over.
+ * The Document's section hand-off. Each act is defined once in `lib/write/section-actions.ts`;
+ * these keep the arguments the buttons hand over.
  */
 
 /** Writer view W1: "Mark 3.3 ready". Held for Undo on the page. */

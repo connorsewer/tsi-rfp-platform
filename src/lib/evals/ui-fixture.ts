@@ -95,7 +95,7 @@ export function seedUiFixture(db: Db): UiFixture {
   // A few items in the other trust states so every chip family renders.
   const extraStates = ["review_needed", "review_needed", "review_needed", "reference_only", "approved_trusted", "stale"];
   [...items.values()].slice(20, 20 + extraStates.length).forEach((i, n) => (i.trust_status = extraStates[n]));
-  // LI-02: the prototype snapshot cut bodies at 420 characters, mid-word. The full text isn't in the
+  // The prototype snapshot cut bodies at 420 characters, mid-word. The full text isn't in the
   // snapshot, so end each cut body at its last whole sentence (or word) rather than mid-word.
   function wholeBody(body: string): string {
     if (body.length < 400 || /[.!?)"”:]\s*$/.test(body)) return body;

@@ -3,8 +3,7 @@
 import { serverAction } from "@/lib/actions/server";
 
 /**
- * D-102. The buyer Q&A acts, each defined once in `lib/rfp/buyer-actions.ts` (WO-ask step 2,
- * conversion slice A); these keep the arguments the page hands over. Each records one event under
+ * D-102. The buyer Q&A acts, each defined once in `lib/rfp/buyer-actions.ts` (*); these keep the arguments the page hands over. Each records one event under
  * the person's name; nothing sends.
  */
 
@@ -34,7 +33,7 @@ export const dropSuggestionAction = serverAction("buyer_suggestion_drop", (rfp_i
 /** D-120: suggest questions again, from the RFP as it reads now, charged to the person who asks. */
 export const suggestAction = serverAction("buyer_questions_suggest", (rfp_id: string) => ({ rfp_id }));
 
-/** AG-14: an answer an addendum gives goes into the log, in the person's wording if they changed it. */
+/** An answer an addendum gives goes into the log, in the person's wording if they changed it. */
 export const recordAddendumAnswerAction = serverAction("addendum_answer_record", (rfp_id: string, fd: FormData) => ({
   rfp_id,
   key: str(fd, "key"),

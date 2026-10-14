@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
@@ -47,6 +47,36 @@ describe("RFPs portfolio", () => {
     expect(rows.find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: top.title, next_action_href: top.href });
     // Without Today's acts the stored note still shows.
     expect(portfolioRows(db, NOW).find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: "Draft the responses", next_action_href: null });
+  });
+
+  it("says Watch for an overdue next step, and nothing with no deadline and nothing late (M1)", () => {
+    const { db } = seed();
+    const late = db
+      .insert(rfp_opportunities)
+      .values({ rfp_name: "Decision overdue", issuer_name: "Denver Health", lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: "2026-09-05" })
+      .returning()
+      .get();
+    const quiet = db.insert(rfp_opportunities).values({ rfp_name: "No files yet", issuer_name: "Unity Health", lifecycle_state: "package_acquisition" }).returning().get();
+    const rows = portfolioRows(db, NOW);
+    expect(rows.find((r) => r.rfp_id === late.rfp_id)?.schedule).toBe("amber");
+    const none = rows.find((r) => r.rfp_id === quiet.rfp_id)!;
+    expect(none.schedule).toBeNull();
+    // The CSV leaves the cell empty rather than writing "On track".
+    const csv = portfolioCsv([none]).split("\r\n");
+    const at = csv[0].split(",").indexOf("Schedule");
+    expect(csv[1].split(",")[at]).toBe("");
+  });
+
+  it("gives the CRM line no due date, so an old stored one never reads as Watch (M1)", () => {
+    const { db } = seed();
+    const crm = db
+      .insert(rfp_opportunities)
+      .values({ rfp_name: "From the CRM", issuer_name: "Regina Health", lifecycle_state: "package_acquisition", submission_deadline: "2026-11-30T20:00:00.000Z", next_action_due_at: "2026-09-01" })
+      .returning()
+      .get();
+    db.insert(zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: crm.rfp_id }).run();
+    const row = portfolioRows(db, NOW).find((r) => r.rfp_id === crm.rfp_id)!;
+    expect(row).toMatchObject({ next_action: "Tracked in the CRM", next_action_due_at: null, schedule: "green" });
   });
 
   it("filters the six views and the text filter", () => {

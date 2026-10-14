@@ -77,7 +77,7 @@ export function DocumentView({
   desk?: React.ReactNode;
   /** Sections with answers out in Word, by section key: who has them and since when. */
   out?: Record<string, SectionOut>;
-  /** Design audit B16: an answer is edited where it sits, saved as its next version (`saveEdit`). */
+  /** An answer is edited where it sits, saved as its next version (`saveEdit`). */
   save?: (formData: FormData) => Promise<ReviewActionResult>;
   /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
   draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
@@ -108,7 +108,7 @@ export function DocumentView({
 
   if (total === 0) {
     return (
-      // Rule 14 (change 14): left-aligned, never centred.
+      // Rule 14: left-aligned, never centred.
       <EmptyState variant="panel" title="The document fills in as questions come from Requirements." action={<TextLink href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>} />
     );
   }
@@ -336,7 +336,7 @@ const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 /** The words' notes first (they are marked in the text), then what to know about the question: the same notes Answers shows. */
 function Margin({ label, notes, about }: { label: string; notes: DocumentNote[]; about: AboutNote[] }) {
   return (
-    // Design audit B10: a group inside the question, not a page landmark repeated once per question.
+    // A group inside the question, not a page landmark repeated once per question.
     <div role="group" aria-label={`Notes on ${label}`} className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
       {notes.map((n, i) => (
         <div key={i} className="flex flex-col gap-0.5">
@@ -363,7 +363,7 @@ function Margin({ label, notes, about }: { label: string; notes: DocumentNote[];
 }
 
 /**
- * Design audit B16: opening the dock narrows the page and folds the margin notes, which reflows
+ * Opening the dock narrows the page and folds the margin notes, which reflows
  * every answer. The answer at the top of the view stays where the reader had it: its offset is
  * noted as they scroll, and put back whenever the page changes size.
  */

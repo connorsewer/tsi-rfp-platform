@@ -39,7 +39,7 @@ function seen(at: string | null, now: Date = new Date()): string {
 const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b border-border py-1.5 text-table";
 
 /**
- * Settings › Team (audit C-05, D-112). Settings opens on what an admin decides about people:
+ * Settings › Team (D-112). Settings opens on what an admin decides about people:
  * who can sign in, what each role can change, and whether edits need the admin password.
  * A super admin manages sign-in right here (D-166): everyone with an account, and Invite.
  * People themselves are edited on People; the models, keys and spend that keep the app
@@ -94,12 +94,12 @@ export default async function SettingsPage() {
                   <span className="text-muted-foreground tabular-nums">{invited}</span>
                 </li>
               )}
-              {/* Audit A5-25: sign-in is managed here only, by a super admin. */}
+              {/* Sign-in is managed here only, by a super admin. */}
               <li className="pt-3 text-table text-muted-foreground">A super admin invites people and sets roles here.</li>
             </ul>
           ) : (
             <p className="text-table text-pretty text-muted-foreground">
-              {/* Beauty pass C3: the variable is for whoever runs the server; it sits in the tooltip. */}
+              {/* The variable is for whoever runs the server; it sits in the tooltip. */}
               Off.{" "}
               <Tip plain text={"Railway variable SIGN_IN=on"}><span className="underline decoration-border decoration-dotted underline-offset-2">
                 Connor turns this on

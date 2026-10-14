@@ -10,7 +10,7 @@ let minute = { start: 0, seen: 0 };
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
 
 /**
- * G-14b. A page's error boundary reports here, behind the same sign-in as the page, so the error
+ * A page's error boundary reports here, behind the same sign-in as the page, so the error
  * reaches the server log and (when ERROR_TRACKER_DSN is set) the tracker without the DSN ever
  * going to the browser. Takes a few named fields and nothing else; the logger redacts them.
  */

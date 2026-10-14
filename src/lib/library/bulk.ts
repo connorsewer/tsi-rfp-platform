@@ -203,7 +203,7 @@ export function bulkTrustDecision(
   }
 
   const rows = load(db, unique);
-  // Audit A-02: an approval over a blocked claim or a contradicted figure needs a note. One entry's note is
+  // An approval over a blocked claim or a contradicted figure needs a note. One entry's note is
   // its reason; a batch's note is about the batch, so a flagged entry is left for its own page whatever it says.
   const checks = isApproval(choice) && (!note || input.hold !== false) ? beforeApproveMany(db, rows) : new Map();
   if (input.hold === false && !note && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
@@ -267,7 +267,7 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
         // D-049: a decision undone straight after is a person's reversing record, with what it replaced put back.
         const saved = (e.metadata as { before?: { last_reviewed_at: string | null; approver_id: string | null; next_review_due_at: string | null; expert_hold?: unknown } }).before;
         if (!saved || item.trust_status !== e.new_state || !e.previous_state) continue;
-        // An expert's hold the decision settled (H9) comes back with it.
+        // An expert's hold the decision settled comes back with it.
         const { expert_hold, ...before } = saved;
         const held = expert_hold ? { metadata: { ...(item.metadata ?? {}), expert_hold } } : {};
         const prev = e.previous_state as typeof item.trust_status;

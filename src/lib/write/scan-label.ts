@@ -1,5 +1,5 @@
 /**
- * Audit W-06. The Write list shows each question in a narrow column, so the words that tell
+ * The Write list shows each question in a narrow column, so the words that tell
  * questions apart have to come first. This drops the opener RFPs repeat on every line ("The
  * application/solution/service…", "Describe how your company…", "The proponent must…") and keeps
  * the rest as written. Pure text work: nothing is rewritten, summarized or sent anywhere.

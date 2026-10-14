@@ -29,7 +29,7 @@ const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
   q: parseAsString.withDefault(""),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
-  // Insights › Leadership links a stage row here (audit 2 IN-01).
+  // Insights › Leadership links a stage row here.
   stage: parseAsStringLiteral(STAGES.map((s) => s.key)),
 };
 
@@ -38,9 +38,9 @@ export interface PortfolioViewProps {
   roster: Array<{ person_id: string; name: string }>;
   actorId: string;
   nowIso: string;
-  /** Outcomes and library health, drawn on the server at the end of the facts line (audit P-03). */
+  /** Outcomes and library health, drawn on the server at the end of the facts line. */
   facts: React.ReactNode;
-  /** A5-26: false for a viewer, whose role can't add an RFP or assign an owner, so neither is offered. */
+  /** False for a viewer, whose role can't add an RFP or assign an owner, so neither is offered. */
   canWrite?: boolean;
   /** A super admin can name someone new from the owner picker. */
   canAddPeople?: boolean;
@@ -58,7 +58,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
   const [adding, setAdding] = useState(false);
 
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
-  // Audit P-02: a view with nothing in it isn't offered. All stays, and so does the view you're on.
+  // A view with nothing in it isn't offered. All stays, and so does the view you're on.
   const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
   const stage = STAGES.find((s) => s.key === p.stage) ?? null;
   const shown = useMemo(
@@ -126,7 +126,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           open(selected.rfp_id);
         },
       },
-      // A5-29: O opens, as it does on Today; assigning an owner is A.
+      // O opens, as it does on Today; assigning an owner is A.
       { keys: "o", label: "Open the selected RFP", enabled: !!selected, run: () => void (selected && open(selected.rfp_id)) },
       { keys: "h", label: "Open the handoff card", enabled: !!selected, run: () => void (selected && setHandoffId(selected.rfp_id)) },
       { keys: "a", label: "Assign an owner", enabled: !!selected && canWrite, run: () => void (selected && setOwnerId(selected.rfp_id)) },
@@ -211,7 +211,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           <span className="contents @max-2xl:hidden">
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
           </span>
-          {/* Audit SH-27: on a phone it sits beside the search as an icon, not alone on a row. */}
+          {/* On a phone it sits beside the search as an icon, not alone on a row. */}
           <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length} aria-label="Export CSV">
             <Download aria-hidden />
             <span className="@max-2xl:sr-only">Export CSV</span>

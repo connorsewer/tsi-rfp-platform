@@ -1,5 +1,5 @@
 /**
- * US dollars in copy (audit CS-10). Each variant matches a way the app already wrote money, so
+ * US dollars in copy. Each variant matches a way the app already wrote money, so
  * moving a screen onto these changes no text. Pure string work, safe in client components.
  */
 

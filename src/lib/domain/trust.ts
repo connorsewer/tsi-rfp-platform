@@ -31,7 +31,7 @@ export function promoteContentItem(
     // Documents keep the valid-through date from their filename (D-021).
     const next_review_due_at =
       item.content_type === "attachment" ? item.next_review_due_at : IN_USE.has(input.to) ? nextRecheckAfter(ledger.at, item.domain_tags, item.review_cadence) : null;
-    // A trust decision settles an expert's "can't support" verdict (H9), whichever way it went.
+    // A trust decision settles an expert's "can't support" verdict, whichever way it went.
     const { expert_hold: hold, ...metadata } = (item.metadata ?? {}) as Record<string, unknown>;
     tx.update(content_items)
       .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at, ...(hold ? { metadata } : {}) })

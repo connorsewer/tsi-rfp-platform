@@ -10,9 +10,9 @@ import { useStill } from "./shimmer";
 export interface AskLaunch {
   open: boolean;
   toggle: () => void;
-  /** R10: a turn of the person's runs while Ask isn't in front. */
+  /** A turn of the person's runs while Ask isn't in front. */
   working: boolean;
-  /** Something in Ask waits on the person while Ask isn't showing it: a Needs you, an unpressed card, or (R10) a turn that ended while they were away. */
+  /** Something in Ask waits on the person while Ask isn't showing it: a Needs you, an unpressed card, or a turn that ended while they were away. */
   waiting: boolean;
 }
 
@@ -26,9 +26,9 @@ export const useAskOn = () => useContext(Launch) !== null;
  * in front of Evidence, or closes it. Pressed while Ask is open. While Ask is closed and something
  * in it waits on the person (a turn that stopped with "Needs you", a card nobody pressed), it
  * carries the blue dot that means the next act is theirs (DESIGN.md), named in its label too, and
- * opens that conversation (audit B1).
+ * opens that conversation.
  *
- * R10: while a turn of the person's runs and Ask isn't in front, it carries the working dot instead,
+ * While a turn of the person's runs and Ask isn't in front, it carries the working dot instead,
  * quiet and never blue, and that dot is the screen's one pulse. One sign per button, so running
  * beats waiting: a card waiting in one conversation while another runs shows from the first read
  * after the run ends, which carries both.
@@ -57,7 +57,7 @@ export function AskButton() {
   );
 }
 
-/** R10: Ask at work out of sight. It breathes as the screen's one pulse (`data-pulse`, so the job tray's spinner holds still); under reduced motion it sits still and isn't a pulse. */
+/** Ask at work out of sight. It breathes as the screen's one pulse (`data-pulse`, so the job tray's spinner holds still); under reduced motion it sits still and isn't a pulse. */
 function WorkingDot() {
   const ref = useRef<HTMLSpanElement>(null);
   const still = useStill();

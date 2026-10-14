@@ -11,7 +11,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { CHECKS_KIND } from "@/lib/draft/check-answer";
 
-// Conversion slice A: an answer's acts on Answers and Today, defined once for the buttons and for Ask.
+// An answer's acts on Answers and Today, defined once for the buttons and for Ask.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -54,7 +54,7 @@ describe("an answer's acts", () => {
   it("sort as the note sorted them: restore runs, send back goes on a card, approve on the always-human card, edit and write are the person's", () => {
     expect(actWay(act("answer_restore"))).toBe("runs");
     expect(actWay(act("answer_send_back"))).toBe("card");
-    // WO-ask step 3 (2b): the person presses the approval themselves, on Ask's always-human card.
+    // The person presses the approval themselves, on Ask's always-human card.
     expect(actWay(act("answer_approve"))).toBe("confirm");
     for (const name of ["answer_edit", "answer_write"] as const) expect(actWay(act(name)), name).toBeNull();
   });
@@ -75,7 +75,7 @@ describe("an answer's acts", () => {
     expect(versions(s)).toHaveLength(2);
   });
 
-  // H2: the version the button or the card read, or the newest for null; one saved since refuses as stale.
+  // The version the button or the card read, or the newest for null; one saved since refuses as stale.
   it("send back only the version the person read, with their reason, and refuse one a newer version replaced", async () => {
     const s = setup();
     const back = act("answer_send_back");

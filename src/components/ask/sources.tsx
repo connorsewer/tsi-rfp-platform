@@ -46,7 +46,7 @@ export function citedSources(numbers: ReadonlyMap<string, number>, cited: Readon
 }
 
 /**
- * R7 §2: "Used N sources" under a settled answer, folded. Open, each source by its number, the icon
+ * "Used N sources" under a settled answer, folded. Open, each source by its number, the icon
  * for its kind and its label; a press does what its pill does. Pages read are the work line's.
  */
 export function Sources({ list }: { list: Array<{ n: number; source: Shown }> }) {
@@ -78,7 +78,7 @@ export function Sources({ list }: { list: Array<{ n: number; source: Shown }> })
                 {source.detail && <span className="min-w-0 shrink truncate text-tertiary">{source.detail}</span>}
               </>
             );
-            // R7, C3: pointing at a row, or focusing it, lights the sentences its source backs.
+            // Pointing at a row, or focusing it, lights the sentences its source backs.
             const light = (on: boolean) => (e: { currentTarget: Element }) => lightCited(e.currentTarget, n, on);
             return (
               <li key={n} className="animate-in fade-in-0 duration-(--dur-1) ease-out-ui" onPointerEnter={light(true)} onPointerLeave={light(false)} onFocus={light(true)} onBlur={light(false)}>

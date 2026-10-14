@@ -7,7 +7,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { staleMonth, staleQuestion, staleText, type StaleMark } from "./staleness";
 
 /**
- * Audit A-05. Reads library text as current or likely stale with this month's question, and
+ * Reads library text as current or likely stale with this month's question, and
  * keeps the read on the entry when the text read is the entry's current text. The tagging pass
  * and drafting's source check both come through here, so neither pays for a read the other
  * already made this month.

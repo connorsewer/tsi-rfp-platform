@@ -2,7 +2,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { cspMode } from "@/lib/shell/csp";
 
 /**
- * WO-ask step 1. Whether Ask's tab is in the dock: `ASK=on`, off by default. Ask ships dark, and it
+ * Whether Ask's tab is in the dock: `ASK=on`, off by default. Ask ships dark, and it
  * comes on only with `CSP=enforce` too, so a conversation that read a buyer's file can't send
  * anything on the page to another site.
  */
@@ -11,7 +11,7 @@ export function askOn(ask = process.env.ASK, csp = process.env.CSP): boolean {
 }
 
 /**
- * WO-ask step 2. Whether Ask may act: its do and show tools, and presses on its cards. `ASK_ACTS=on`
+ * Whether Ask may act: its do and show tools, and presses on its cards. `ASK_ACTS=on`
  * on top of `askOn`, off by default, so turning Ask on to read can never turn on its writes. It
  * stays off in production until staging (D-104) has run it: an agent that changes records meets
  * the staging copy first.
@@ -24,7 +24,7 @@ export function askActsOn(acts = process.env.ASK_ACTS, ask = process.env.ASK, cs
 export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (principal.role === "writer" || principal.role === "super_admin");
 
 /**
- * WO-ask step 2, decision B. In a conversation that read text from outside TSI (marked),
+ * Decision B. In a conversation that read text from outside TSI (marked),
  * Ask's acts still run, each event saying so. `ASK_ACTS_MARKED=cards`, off by default, is the
  * fallback: there, every act goes on a card the person presses instead.
  */

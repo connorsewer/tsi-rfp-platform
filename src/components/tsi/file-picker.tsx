@@ -10,7 +10,7 @@ import { addPicked, pickedKey, pickedLine, removePicked } from "@/lib/ingest/pic
 const NO_SUBSCRIBE = () => () => {};
 
 /**
- * Design audit B17: the one file control. A button in the app's own style, a line with what was
+ * The one file control. A button in the app's own style, a line with what was
  * picked ("3 files, 4.2 MB"), and a row per file with its size and a remove. A second pick adds to
  * the first: the list is kept here and written back into the native input, which stays in the form
  * out of sight, so the form posts every picked file and a label's `htmlFor` still reaches it.

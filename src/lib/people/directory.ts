@@ -360,7 +360,7 @@ export function updatePerson(db: Db, input: PersonInput & { person_id: string; a
     after[k] = c.value[k];
   }
   if (!Object.keys(after).length) return { ok: true, message: "Nothing changed." };
-  // G-07a: sign-in finds an account by its email, so no two accounts may share one.
+  // Sign-in finds an account by its email, so no two accounts may share one.
   if (after.email && signsInWith(db, after.email, p.person_id)) return { ok: false, message: `Someone else signs in with ${after.email}.` };
   db.update(people).set(after).where(eq(people.person_id, p.person_id)).run();
   logEvent(db, { event_type: "person.updated", actor_id: input.actor_id, previous_state: p.name, new_state: c.value.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before, after } });
@@ -528,7 +528,7 @@ export interface DirectoryPerson extends Contact {
 }
 
 /**
- * Audit T-10. The whole directory for Settings › People: every current area with its owner
+ * The whole directory for Settings › People: every current area with its owner
  * and backup, every library topic (so a topic nobody covers still shows), and everyone on
  * the roster, including people who aren't on the SME list and people who left.
  */

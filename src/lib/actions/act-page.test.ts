@@ -5,7 +5,7 @@ import { VIEWS } from "@/lib/ask/views";
 import { ACT_PAGE, actPageName, actPagePath } from "./act-page";
 
 /**
- * D-189 (S2f-2). Where a person takes an act Ask doesn't run, as the manual names it and as an
+ * D-189. Where a person takes an act Ask doesn't run, as the manual names it and as an
  * agent's request opens it. The table lives under lib/actions so lib/agent never imports Ask's
  * manual; the manual re-exports it, and its own test still holds every listed act to a real page.
  */

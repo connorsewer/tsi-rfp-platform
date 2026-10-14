@@ -60,7 +60,7 @@ export function functions(src: string): Array<{ name: string; exported: boolean;
 }
 
 /**
- * WO-ask step 0a: `export const x = serverAction("name", …)` serves the definition called `name`.
+ * `export const x = serverAction("name", …)` serves the definition called `name`.
  * The action's gate is that definition's `who`, which `serverAction` checks on the request.
  */
 export function servedDefinitions(src: string): Map<string, string> {

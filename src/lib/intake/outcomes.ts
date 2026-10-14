@@ -12,7 +12,7 @@ export const INTAKE_OUTCOMES = [
 ] as const;
 
 /**
- * Audit I-02: the one list both Today and the Intake page offer. The last two act as well as
+ * The one list both Today and the Intake page offer. The last two act as well as
  * record: Convert creates an RFP, and Add to an RFP moves the files into one already on file.
  */
 export const ROUTED_OUTCOME = "routed";
@@ -26,7 +26,7 @@ export const INTAKE_DECISIONS = [
 
 export const CLOSING_OUTCOMES: readonly string[] = ["deleted_untracked", "passed_before_zoho"];
 
-/** Backlog M19: what the two ways to close mean, said under the choices once one is picked. */
+/** What the two ways to close mean, said under the choices once one is picked. */
 export const CLOSING_HELP: Record<string, string> = {
   deleted_untracked: "Not an opportunity: junk, or no fit for TSI.",
   passed_before_zoho: "A real bid TSI chose not to pursue, closed before it reached the CRM.",

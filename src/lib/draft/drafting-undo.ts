@@ -5,7 +5,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2 (S2e-2). The reverse of Drafting's two field changes, for Undo this turn
+ * The reverse of Drafting's two field changes, for Undo this turn
  * (`@/lib/actions/reverse`): a question's owner and the RFP's drafting notes. Each goes back by the
  * same kind of event, before and after swapped, and only while the field still holds what the act
  * left. The owners Fill from areas placed are its own run's (`rule` other than "manual"), so Undo

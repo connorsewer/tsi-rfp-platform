@@ -11,7 +11,7 @@ import { pairId, samplePairs, toLabelCsv } from "./judge-labels";
 import { readsFromJudgeEval, reportLines, type LineReport } from "./policy-lines";
 
 /**
- * D-116 (AI gaps item 4). Measure before automating, in the app. Settings › System samples real
+ * D-116. Measure before automating, in the app. Settings › System samples real
  * pairs from the app's own drafts (what the sentence check reads), a person labels them with one
  * key each, and Measure reads the labeled ones with the check's own Jev question: agreement, wrong
  * reds, wrong greens, and where the citation line would sit for the 2% target. The same labels

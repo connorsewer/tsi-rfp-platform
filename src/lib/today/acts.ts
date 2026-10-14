@@ -150,7 +150,7 @@ export interface Act {
   /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
   running?: string | null;
   /**
-   * Audit T-06. Today's "Mine": the person leads or owns the RFP, the act is theirs alone (their
+   * Today's "Mine": the person leads or owns the RFP, the act is theirs alone (their
    * questions, an agent's ask for them, their library entries), or it is the keeper's upkeep and they
    * are a keeper.
    */
@@ -193,7 +193,7 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
   const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return "anytime";
-  // Audit SH-17: overdue work is its own group, above today's.
+  // Overdue work is its own group, above today's.
   if (days < 0) return "overdue";
   if (days === 0) return "due_today";
   if (days <= 7) return "this_week";
@@ -217,7 +217,7 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
   return { dueText: weekdayDate(dueAt), dueNow: false };
 }
 
-/** Sidebar v2: an RFP's deadline in Today's own due words ("Today", "Overdue", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
+/** An RFP's deadline in Today's own due words ("Today", "Overdue", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
 export const dueWords = (dueAt: string | null, now: Date): string | null => (dueAt ? dueTextFor(dueAt, null, now).dueText : null);
 
 /** The nearest submission deadline among some RFPs, or null. */
@@ -289,11 +289,11 @@ type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
 export interface Viewer {
   ids: string[];
   keeper: boolean;
-  /** A5-26: the person's role, signed in. Acts the role can't complete don't show; none when unset. */
+  /** The person's role, signed in. Acts the role can't complete don't show; none when unset. */
   role?: Role;
 }
 
-/** A5-26: what each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
+/** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
 const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
@@ -378,7 +378,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary: next
           ? `Nobody owns ${short} yet. The ${lowerFirst(next.title)} milestone is planned for ${shortDate(next.planned_at)} and needs a person accountable for the pursuit and a lead who runs the response.`
           : `Nobody owns ${short} yet. Name the person accountable for the pursuit and the lead who runs the response.`,
-        // Audit A5-16: the link opens the Assign dialog it names.
+        // The link opens the Assign dialog it names.
         href: `${root}?assign=1`,
         stage: "RFP",
         formKind: "assign_owner",
@@ -418,7 +418,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       });
     }
 
-    // decide_gates. Audit A5-02: a recorded pursue settles the gates as an act; any still open wait on the
+    // decide_gates. A recorded pursue settles the gates as an act; any still open wait on the
     // Submit checklist as conditions to confirm, with no due date of their own.
     const gates = db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, rfp.rfp_id), eq(requirement_gates.final_disposition, "unresolved"))).all();
     if (gates.length > 0 && !pursued(db, rfp.rfp_id)) {
@@ -457,7 +457,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         kind: "record_decision",
         title: "Record the pursue decision",
         objectLabel: `${short} · ${rfp.work_started_before_decision ? "work started before the decision" : "decision package ready"}`,
-        // Audit T-05: a blocker with no date of its own is due by the next milestone, else the deadline.
+        // A blocker with no date of its own is due by the next milestone, else the deadline.
         dueAt: pkg.decision_due_at ?? blockerDue,
         dueLabel: null,
         evidenceSummary:
@@ -469,7 +469,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         priority: "overdue_decision",
       });
     }
-    // AI plan 3.5: assign_tier and approve_plan are one act, "Confirm tier and plan", on Plan & assign.
+    // assign_tier and approve_plan are one act, "Confirm tier and plan", on Plan & assign.
     // assign_tier is the pursued RFP with no tier recorded; approve_plan the one with a tier and a plan to approve.
     const tier = db.select({ id: support_tier_assignments.support_tier_assignment_id }).from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp.rfp_id)).get();
     const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
@@ -680,7 +680,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     if (TRIAGE_STATES.has(rfp.lifecycle_state) && !triageAttested(db, rfp.rfp_id)) {
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
-      // Audit A5-14: with no files there is nothing to confirm yet, so the act asks for the files.
+      // With no files there is nothing to confirm yet, so the act asks for the files.
       const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
       drafts.push({
         ...base,
@@ -936,7 +936,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
       dueLabel: null,
       evidenceSummary: `${count(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
-      // Audit A5-16: Open Intake opens the item the form starts on.
+      // Open Intake opens the item the form starts on.
       href: `/intake/${oldest.intake_event_id}`,
       stage: "Intake",
       formKind: "classify_intake",
@@ -1013,7 +1013,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const libraryAct = libraryReview(db, viewer);
   if (libraryAct) drafts.push(libraryAct);
 
-  // Audit A5-21: the library's keeper gets one act while Library › From RFPs holds suggestions.
+  // The library's keeper gets one act while Library › From RFPs holds suggestions.
   const fromRfps = viewer.keeper ? inboxCount(db, now) : 0;
   if (fromRfps > 0) {
     drafts.push({
@@ -1076,7 +1076,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
-  // G-01b: backups that aren't running at all never fail loudly, so the keeper hears it here. A
+  // Backups that aren't running at all never fail loudly, so the keeper hears it here. A
   // backup that ran and failed is already in the act above, so it isn't said twice.
   const noBackup = viewer.keeper && !stalled.some((t) => t.task === "backup") ? backupsNotRunning(db, process.env, now) : null;
   if (noBackup) {
@@ -1098,7 +1098,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
-  // G-07a: an account locked by ten wrong passwords, for the super admin, until the lock runs out.
+  // An account locked by ten wrong passwords, for the super admin, until the lock runs out.
   // It may be someone who forgot, or someone guessing; a super admin can unlock it here.
   for (const l of viewer.keeper ? lockedAccounts(db, now) : []) {
     drafts.push({
@@ -1119,7 +1119,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
-  // G-11a: for three days after the nightly purge first runs, the keeper hears what it did.
+  // For three days after the nightly purge first runs, the keeper hears what it did.
   const retention = viewer.keeper ? retentionNotice(db, now) : null;
   if (retention) {
     drafts.push({
@@ -1178,7 +1178,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
       dueLabel: null,
       evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
-      // Audit A5-06: the RFP page asks the same question, in a line under its header.
+      // The RFP page asks the same question, in a line under its header.
       href: `/rfps/${rfp.rfp_id}#crm-match`,
       stage: "RFP",
       formKind: "crm_match",
@@ -1220,7 +1220,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       rfpName: r.rfp_name,
       dueAt: null,
       dueLabel: null,
-      // The agent's own reason is its words, so Today quotes it under the act (H4), never as "Why this is here".
+      // The agent's own reason is its words, so Today quotes it under the act, never as "Why this is here".
       evidenceSummary: `agent.${r.agent_name} asks you to do this. Only a person can.`,
       href: r.href,
       stage: REQUEST_STAGE[r.kind],
@@ -1301,7 +1301,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
   const reviewed = sql.join(REVIEWED.map((s) => sql`${s}`), sql`, `);
-  // Audit T-05: library upkeep is a standing weekly batch; it never outranks an RFP blocker.
+  // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
   if (viewer.keeper) {
@@ -1390,7 +1390,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
     objectLabel: `Library · ${parts.join(", ")}`,
     rfpId: null,
     rfpName: null,
-    // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline (audit T-05).
+    // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline.
     dueAt: null,
     dueLabel: "Weekly",
     group: "anytime",
@@ -1427,7 +1427,7 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
     objectLabel: rfps === 1 ? `${shortNameOf(db, first.rfp_id) ?? first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${count(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
     rfpId: rfps === 1 ? first.rfp_id : null,
     rfpName: rfps === 1 ? first.rfp_name : null,
-    // The answers go out with their RFP: the nearest submission among them (audit T-05).
+    // The answers go out with their RFP: the nearest submission among them.
     dueAt: earliestDeadline(db, [...new Set(items.map((c) => c.rfp_id))]),
     dueLabel: null,
     evidenceSummary: items.some((c) => c.kind === "retired")
@@ -1441,7 +1441,7 @@ function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
 }
 
 /**
- * D-071 (audit L-06). A review link never changes trust: the entry's owner records the decision.
+ * D-071. A review link never changes trust: the entry's owner records the decision.
  * One act for every verdict still waiting on that decision; it opens the oldest one's trust
  * sheet with the verdict filled in, and recording any decision on the entry closes it.
  */
@@ -1586,8 +1586,8 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
-  // An act Undo this turn took back isn't done, and neither is the undo (WO-ask step 2): both leave the list.
-  // Nor is an Ask card closed for a fresh one in its place: it was made again, not dismissed (audit B5).
+  // An act Undo this turn took back isn't done, and neither is the undo: both leave the list.
+  // Nor is an Ask card closed for a fresh one in its place: it was made again, not dismissed.
   const undone = new Set(recorded.flatMap((ev) => (typeof ev.metadata?.reverses === "string" ? [ev.metadata.reverses] : [])));
   const events = recorded.filter((ev) => !undone.has(ev.event_id) && ev.metadata?.undoes_turn === undefined && !(ev.event_type === "proposed_change.rejected" && ev.metadata?.replaced_by !== undefined));
   // One owner assignment over many questions is one act, and so are gate passes recorded

@@ -12,7 +12,7 @@ import { useAddress } from "./address";
 
 /**
  * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
- * A name shows only once the shell state is for this very id, so a crumb never names the previous RFP (audit T-08).
+ * A name shows only once the shell state is for this very id, so a crumb never names the previous RFP.
  */
 type Crumb = { label: string; href: string; last: boolean };
 
@@ -20,7 +20,7 @@ type Crumb = { label: string; href: string; last: boolean };
 const NO_PAGE = new Set(["changes", "compare"]);
 
 /**
- * Audit RF-10: inside an RFP the crumb names the stage as the stage bar does, then the view when
+ * Inside an RFP the crumb names the stage as the stage bar does, then the view when
  * the stage has more than one ("Draft › Library used", "Triage › Requirements").
  */
 function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
@@ -34,14 +34,14 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
 }
 
 /**
- * Audit U3-38: every Settings view is titled "Settings" and its tabs say which one you're on, so the
+ * Every Settings view is titled "Settings" and its tabs say which one you're on, so the
  * tabs are the crumb. Policy lives at /policy but is one of those views.
  */
 function settingsPlace(segments: string[]): Crumb[] | null {
   const tab = segments[0] === "policy" || (segments[0] === "settings" && segments.length === 2 && ["crm", "agents", "system"].includes(segments[1]));
-  // Rule 20 (change 20): the place is the crumb on every tab, so a landing names where you are.
+  // The place is the crumb on every tab, so a landing names where you are.
   if (tab) return [{ label: "Settings", href: "/settings", last: true }];
-  // Design audit B17 (A-S3): a page under System is "System › <page>", the one way back, so the page needs no line of its own.
+  // A page under System is "System › <page>", the one way back, so the page needs no line of its own.
   const under = segments[0] === "settings" && segments[1] === "system" && segments.length === 3 ? SYSTEM_PAGES[segments[2]] : undefined;
   if (!under) return null;
   return [
@@ -88,9 +88,9 @@ export function Breadcrumb() {
     if (!crumbs.length) crumbs.push({ label: "Today", href: "/today", last: false });
     crumbs.push({ label: named, href: pathname, last: true });
   }
-  // Audit SH-29: a one-level page's crumb only repeats its title. A lone crumb above the page
+  // A one-level page's crumb only repeats its title. A lone crumb above the page
   // (an intake item) stays as the way back.
-  // Rule 20 (change 20): the exception is a place with tabs; its H1 names the tab, so the crumb names the place.
+  // Rule 20: the exception is a place with tabs; its H1 names the tab, so the crumb names the place.
   const tabbedPlace = ["content", "insights", "settings", "policy"].includes(segments[0]);
   if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last && !tabbedPlace)) return null;
   // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.

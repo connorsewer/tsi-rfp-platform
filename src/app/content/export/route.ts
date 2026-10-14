@@ -24,7 +24,7 @@ export function GET(request: NextRequest) {
   let rows = loadLibraryRows(db);
   let snippets = new Map<string, string>();
   if (q) {
-    // L-09: every match, not the top 200, so the file holds what the page counts.
+    // Every match, not the top 200, so the file holds what the page counts.
     const hits = searchLibrary(db, q, { snippets: 0 });
     const rank = new Map(hits.map((h) => [h.id, h.rank]));
     rows = rows.filter((r) => rank.has(r.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
@@ -41,7 +41,7 @@ export function GET(request: NextRequest) {
       .map((r) => [r.id, r]),
   );
 
-  // Owners are people ids (the SME map); the CSV carries their names (audit L-11).
+  // Owners are people ids (the SME map); the CSV carries their names.
   const roster = peopleNames(db);
 
   const header = ["Title", "Answer", "Trust", "Topic", "Line of business", "Used", "Last used", "Last reviewed", "Owner", "Origin", "Origin reference", "Type", "Length", "Id", ...(q ? ["Why it matched"] : [])];

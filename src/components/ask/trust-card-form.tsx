@@ -13,7 +13,7 @@ export interface TrustDrawn {
 }
 
 /**
- * Design call B13, "one decision has one form", on an always-human card: the entry page's trust decision, hosted as its sheet
+ * "one decision has one form", on an always-human card: the entry page's trust decision, hosted as its sheet
  * hosts it. The checks first, then the expert's verdict as a suggestion (never picked, and never filled in), the six choices,
  * conditions when the choice takes them, why, "Records as" and the button named by the choice. Its submit is the card's press.
  */
@@ -24,7 +24,7 @@ export function TrustCardForm({ checks, suggested, recordsAs, press }: TrustDraw
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const spec = choice ? entryChoiceSpec(choice) : null;
-  // Approving over a blocked claim or a contradicted figure needs a reason (A-02), as on the entry's page.
+  // Approving over a blocked claim or a contradicted figure needs a reason, as on the entry's page.
   const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
   const missing = trustMissing(spec, { conditions, note, noteNeeded });
 

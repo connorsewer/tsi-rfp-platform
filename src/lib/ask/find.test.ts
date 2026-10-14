@@ -7,7 +7,7 @@ import { FIND_MAX, findPeople, inDocument, inPlan, nameMatches } from "./find";
 import { askTools } from "./tools";
 import { VIEWS } from "./views";
 
-// R3: Ask turns a name into the id an act takes, through the person's own views, and never more.
+// Ask turns a name into the id an act takes, through the person's own views, and never more.
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "ask", correlation_id: "ask.wendy.one.t" };
 const V1: Principal = { person_id: "p-v1", actor_id: "vic.one", role: "viewer", via: "ask", correlation_id: "ask.vic.one.t" };

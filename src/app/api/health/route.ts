@@ -12,7 +12,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * so a deploy whose migration fails answers 503 and is marked failed instead of serving errors.
  * Open without the site password; it says nothing about the workspace.
  *
- * G-14c. `?deep=1` is for a super admin only (signed in, or the site password with sign-in off):
+ * `?deep=1` is for a super admin only (signed in, or the site password with sign-in off):
  * queue depth, failing timers, backup age, disk and provider reachability, as JSON. Anyone else
  * gets the plain answer, so the open path still says nothing more than ok.
  */

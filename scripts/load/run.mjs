@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * G-30. The load run: 50 connections, 30 seconds each, over the pages people sit on most (Today, an
+ * The load run: 50 connections, 30 seconds each, over the pages people sit on most (Today, an
  * RFP's Draft, the Library list with a search, Library search and Ask's read), against a running
  * copy of the app on the UI fixture. Prints p50, p95 and p99 per target with errors, and exits 1
  * when a p95 is over its budget in `budgets.json` or any request failed.

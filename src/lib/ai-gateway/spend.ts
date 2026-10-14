@@ -77,7 +77,7 @@ function pricesFor(price: Price, inputTokens: number): Omit<Price, "long_prompt"
   return price.long_prompt && inputTokens > price.long_prompt.over_input_tokens ? price.long_prompt : price;
 }
 
-/** Pre-call ceiling estimate. An unpriced model estimates as Infinity so the ceiling refuses it: add a price in settings first (day-1 review R3). */
+/** Pre-call ceiling estimate. An unpriced model estimates as Infinity so the ceiling refuses it: add a price in settings first. */
 export function estimateCostUsd(
   inputTokens: number,
   outputTokens: number,
@@ -280,7 +280,7 @@ export async function ensureSpendAllowed(
 // ------------------------------------------------------------ Jev (TypeSafe) meter
 
 /**
- * AI plan phase 1. Jev reads were neither counted against a ceiling nor capped, and a 150-question
+ * Jev reads were neither counted against a ceiling nor capped, and a 150-question
  * RFP makes a few thousand of them. TypeSafe publishes no per-call price here, so the cap counts
  * calls: every Jev read in the last 24 hours, cached reads excluded (they make no call).
  */
@@ -310,7 +310,7 @@ export function jevCallsToday(db: Db, now: Date = new Date()): number {
   return row?.n ?? 0;
 }
 
-/** Jev audit. The reads library batch work may use in 24 hours: the limit less the share kept for live RFP work. */
+/** The reads library batch work may use in 24 hours: the limit less the share kept for live RFP work. */
 export function jevBatchLimit(): number {
   const reserve = Math.min(Math.max(policy.spend.jev_live_reserve.value, 0), 1);
   return Math.floor(jevDailyLimit() * (1 - reserve));
@@ -329,7 +329,7 @@ export function ensureJevAllowed(db: Db, batch = false): void {
 /** TypeSafe charges per input token; output is free. jev-1.13 list price, docs.typesafe.ai/models (27 Sep 2026). */
 export const JEV_USD_PER_MTOK = 0.042;
 
-/** Jev audit. What one read cost: a set price per call when configured, else its input tokens at the list price. */
+/** What one read cost: a set price per call when configured, else its input tokens at the list price. */
 export function jevCostUsd(inputTokens: number): number {
   const perCall = process.env.TYPESAFE_PRICE_PER_CALL_USD;
   if (perCall) return Number(perCall);

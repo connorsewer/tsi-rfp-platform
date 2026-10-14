@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const HEADERS = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
 /**
- * G-27b. The prompt behind an AI run, as plain text, for a super admin reading a run in the
+ * The prompt behind an AI run, as plain text, for a super admin reading a run in the
  * evidence panel. A super admin sees every RFP, so nothing weaker gates it: the same gate as a
  * super-admin edit, which with sign-in off also wants the admin unlock (D-075). Anyone else gets
  * "not found", the same as a prompt that wasn't kept. Each read is a `prompt.read` event (who read

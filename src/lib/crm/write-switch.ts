@@ -5,7 +5,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { putSetting } from "@/lib/settings/put";
 
 /**
- * Audit A5-23. CRM write-back's off switch in the app, beside the CRM_WRITE=off variable. A super
+ * CRM write-back's off switch in the app, beside the CRM_WRITE=off variable. A super
  * admin turns it off or back on from Settings › CRM; the five-minute sync and a person's write both
  * honour it. One settings row, no migration; each change is one event under the person's name.
  */

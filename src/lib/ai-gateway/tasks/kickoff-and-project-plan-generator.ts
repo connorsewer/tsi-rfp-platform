@@ -8,7 +8,7 @@ import { systemPrompt, userPrompt } from "./shared";
  * Purpose: prepare kickoff questions and a backward-planned milestone/task schedule
  * after a pursue decision.
  *
- * AI plan 6.2 (version 1.1.0): the same call drafts two to four win themes from TSI's notes on
+ * The same call drafts two to four win themes from TSI's notes on
  * similar past bids and this RFP's scoring weights, so the themes cost no call of their own.
  * The plan schema in task-schemas.ts is unchanged; this task extends it.
  *
@@ -25,9 +25,9 @@ export interface KickoffAndProjectPlanInput {
   owner_input: string | null;
   domain_owner_roles: string[];
   working_calendar_notes: string | null;
-  /** AI plan 6.2: TSI's own notes on similar past bids, closest first. Trusted. Empty: draft no themes from them. */
+  /** TSI's own notes on similar past bids, closest first. Trusted. Empty: draft no themes from them. */
   past_bids?: string[];
-  /** AI plan 6.2: the RFP's scoring weights or criteria, as the buyer wrote them. Fenced. */
+  /** The RFP's scoring weights or criteria, as the buyer wrote them. Fenced. */
   scoring?: UntrustedText[];
   /** D-117: what the buyer wrote about the bid (extraction's background, objectives, volumes, scope). Fenced. */
   buyer_context?: UntrustedText[];

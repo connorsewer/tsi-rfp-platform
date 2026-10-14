@@ -2,7 +2,7 @@ import { policy } from "@/config/policy";
 import type { EvalRead } from "./judge-eval";
 
 /**
- * AI plan phase 2.4. Where each judged policy line sits against measured reads. Every one of these
+ * Where each judged policy line sits against measured reads. Every one of these
  * lines works the same way: the app acts on a Jev read when its probability is at or above the line
  * (or, for a `_min` line, below it). A labeled read says whether acting would have been right. At a
  * given line, then:

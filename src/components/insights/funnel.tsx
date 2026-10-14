@@ -14,12 +14,12 @@ const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%
 export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
   const top = Math.max(1, f.steps[0]?.count ?? 0);
   return (
-    // IN-03: a card-level container, so a half-width card drops the money before it crowds.
+    // A card-level container, so a half-width card drops the money before it crowds.
     <div className="@container flex flex-col gap-3">
       <BarList label="RFPs from received to won">
         {f.steps.map((s, i) => {
           const prev = f.steps[i - 1];
-          // Audit 2 IN-02: no "– of 0 decided" or "0% of pursued"; a share only when both sides have something.
+          // No "– of 0 decided" or "0% of pursued"; a share only when both sides have something.
           const share =
             s.key === "won"
               ? f.decided > 0
@@ -28,7 +28,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
               : prev && prev.count > 0 && s.count > 0
                 ? `${pct(s.count, prev.count)} of ${prev.label.toLowerCase()}`
                 : null;
-          // IN-03: Won is drawn against the bids decided: the bar is as long as the decided bids, the ink part is the wins.
+          // Won is drawn against the bids decided: the bar is as long as the decided bids, the ink part is the wins.
           const segments =
             s.key === "won" ? [{ value: s.count }, { value: Math.max(0, f.decided - s.count), className: "bg-data-3" }] : [{ value: s.count, className: "bg-data-2" }];
           return (
@@ -40,7 +40,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
               max={top}
               segments={segments}
               value={
-                // IN-03: on a narrow card the share drops to a second line instead of crowding the bar.
+                // On a narrow card the share drops to a second line instead of crowding the bar.
                 <span className="flex flex-col items-end leading-tight @md:flex-row @md:gap-1">
                   <span>
                     <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
@@ -71,7 +71,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
   );
 }
 
-/** IN-04: past this many reasons the rest fold into "Other". */
+/** Past this many reasons the rest fold into "Other". */
 const REASONS_SHOWN = 6;
 
 /** Passed bids by the reason given, largest first; the unexplained ones last. */

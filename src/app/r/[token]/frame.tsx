@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * The review link's own shell: no workspace nav, since the link can open nothing else. The privacy
- * promise is said once, under the ask (audit U3-42), not again in a footer.
+ * promise is said once, under the ask, not again in a footer.
  */
 export function Frame({ children, kind = "Review request" }: { children: ReactNode; kind?: string }) {
   return (

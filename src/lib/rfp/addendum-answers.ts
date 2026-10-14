@@ -15,7 +15,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { askBuyer, recordBuyerAnswer } from "./buyer-questions";
 
 /**
- * D-130 follow-on (AI gaps AG-14). A Q&A addendum prints the buyer's answers to bidders'
+ * D-130 follow-on. A Q&A addendum prints the buyer's answers to bidders'
  * questions, TSI's among them. D-130 reads an addendum for the questions it adds; this reads it
  * for the answers it gives. Each one waits on The RFP › Q&A as a suggestion with its passage:
  * an answer to a question TSI logged is recorded against that question, and an answer to a
@@ -27,7 +27,7 @@ import { askBuyer, recordBuyerAnswer } from "./buyer-questions";
 export const READ_EVENT = "package_item.addendum_answers_read";
 
 /**
- * Jev audit step 9. The model says which logged question an answer is for, and nothing checked
+ * The model says which logged question an answer is for, and nothing checked
  * it; a wrong link records the buyer's answer against the wrong question. Jev reads each link.
  * Checked live on 8 pairs before building: answers to TSI's own question (reworded) 0.74 to
  * 0.97, answers to a nearby question (total value for volume, meetings in person for on-site)

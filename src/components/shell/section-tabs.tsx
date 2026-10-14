@@ -7,8 +7,8 @@ import { InsightsTabs } from "@/components/insights/insights-tabs";
 import { SettingsNav } from "./settings-nav";
 
 /**
- * Rule 20 (change 20): a page under a place keeps its tab row (the search is under Entries). The place name is the top-bar crumb.
- * Audit 6 P3: a section's views sit in one place, a row of tabs right under the top bar, for the
+ * A page under a place keeps its tab row (the search is under Entries); the place name is the top-bar crumb.
+ * A section's views sit in one place, a row of tabs right under the top bar, for the
  * Library, Insights and Settings alike. An RFP's views stay under its stages.
  */
 export function SectionTabs() {

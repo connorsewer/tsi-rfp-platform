@@ -23,7 +23,7 @@ const PROVISIONS = ["library", "outside_library", "key_personnel"] as const;
 export type Provision = (typeof PROVISIONS)[number];
 
 /**
- * How a provided event says the form was provided. `source` since WO-ask S2e (fork 3): an act's events
+ * How a provided event says the form was provided. `source` since WO-ask (fork 3): an act's events
  * carry how the act arrived under `via` (`domain/events.ts`), so an event written before the key moved
  * keeps its meaning under `via`, read here as the fallback.
  */

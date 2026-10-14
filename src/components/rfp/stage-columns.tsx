@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
  * The read-and-act stage pages (Decide, Checklist, Export): the numbered sections on the
  * left, and a sticky rail on the right with the verdict, the counts and the act that is open
  * now, so the act never sits below the reading. Under 56rem the rail stacks above. The rail has
- * no scroller of its own (audit RF-14): the page scrolls, and the rail rides along.
+ * no scroller of its own: the page scrolls, and the rail rides along.
  */
 export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode; railLabel: string; children: React.ReactNode }) {
   return (
@@ -20,7 +20,7 @@ export function StageColumns({ rail, railLabel, children }: { rail: React.ReactN
   );
 }
 
-/** One block of the rail: a quiet sentence-case label (audit 2 RF-31), then its content. Blocks after the first sit under a rule. */
+/** One block of the rail: a quiet sentence-case label, then its content. Blocks after the first sit under a rule. */
 export function RailBlock({ id, label, children, className }: { id: string; label: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-1.5 border-t border-border pt-5 first:border-t-0 first:pt-0", className)}>

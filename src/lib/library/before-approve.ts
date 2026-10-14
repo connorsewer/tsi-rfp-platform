@@ -6,7 +6,7 @@ import { cleanupFlags, type CleanupFlag } from "./cleanup";
 import { keptFlags, textHash, type FactsCheckMark } from "./facts-check";
 
 /**
- * Audit A-02. What a person should see before approving a library entry: the checks a draft gets,
+ * What a person should see before approving a library entry: the checks a draft gets,
  * run on the entry's current text where they cost nothing, and the stored reads of the cleanup
  * passes. The certification check is pure and always runs now. The registry number read needs Jev,
  * so it is the stored `facts_check` when it was read from this text, and says so when it wasn't.

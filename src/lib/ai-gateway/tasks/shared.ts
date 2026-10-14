@@ -2,7 +2,7 @@ import type { UntrustedText } from "../contracts";
 import { wrapUntrusted } from "../trust-boundary";
 
 /**
- * Identical across every P00x prompt spec (vault 05_AI/prompts/P001–P009). Also
+ * Identical across every P00x prompt spec. Also
  * vault 05_AI/01_AI_System_Behavior.md ("Global rules").
  */
 const SHARED_INSTRUCTION_BLOCK = `You are a bounded evidence-processing component in the TSI RFP application.

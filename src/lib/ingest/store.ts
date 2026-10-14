@@ -72,7 +72,7 @@ async function copyAndHash(src: Pick<AddPackageItemFile, "path" | "buffer">, des
 }
 
 /**
- * WO-ingest step 1. Copies each file to `data/packages/<rfp_id>/<package_item_id>/<original_filename>`
+ * Copies each file to `data/packages/<rfp_id>/<package_item_id>/<original_filename>`
  * (bytes preserved exactly, name never changed — BR-007), inserts a `package_items`
  * row, and appends a `package_item.captured` workflow event per file.
  *

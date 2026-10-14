@@ -25,7 +25,7 @@ function firstChars(db: Db, package_item_id: string, n: number): string {
 }
 
 /**
- * Jev audit step 5. The inventory model can call a file "reference", and a reference file is left
+ * The inventory model can call a file "reference", and a reference file is left
  * out of extraction (extract/context.ts). A file dropped by mistake loses its questions and dates
  * without anyone seeing it, so the model's word alone isn't enough: Jev reads the same opening
  * text, and the file is left out only when Jev agrees at or above the policy line. Without a read,
@@ -53,7 +53,7 @@ export interface RunInventoryResult {
 }
 
 /**
- * WO-ingest step 6. TSI's own prior-response files are loaded with
+ * TSI's own prior-response files are loaded with
  * `version_status: "reference"` directly (see demo-load.ts) and are excluded
  * from the model input here — they're TSI's output, not part of the package
  * to classify, and must not be reclassified by the model.

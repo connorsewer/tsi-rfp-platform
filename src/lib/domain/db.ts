@@ -11,7 +11,7 @@ import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
 
-/** G-06b: the hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
+/** The hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
   "Running as root on the live database. A -wal or -shm file this creates belongs to root and locks the site out until the next deploy. Run it as node: railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/...";
 
@@ -37,10 +37,10 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
   sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);
-  // G-10a. A declared-change flag a killed process left behind would disarm the triggers; clear it.
+  // A declared-change flag a killed process left behind would disarm the triggers; clear it.
   const leftover = clearLeftoverFlag(db as unknown as Parameters<typeof clearLeftoverFlag>[0]);
   if (leftover.length) log.warn("event_chain", "cleared a declared-change flag left set", { reasons: leftover });
-  // G-10a. Events written before the chain get their hashes once, oldest first (new columns only).
+  // Events written before the chain get their hashes once, oldest first (new columns only).
   fillChain(db as unknown as Parameters<typeof fillChain>[0]);
   return db;
 }
@@ -79,7 +79,7 @@ export function getDb(): Db {
     applyPolicyValues(_db);
     // D-164: the team's time zone, for every time shown and every "today".
     loadTeamZone(_db);
-    // G-32b: the request limits count in the database from here on, so a restart keeps them.
+    // The request limits count in the database from here on, so a restart keeps them.
     keepCountersIn(_db.$client);
   }
   return _db;

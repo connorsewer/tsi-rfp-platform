@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Audit 2 CS-02: text sizes come from the type scale in globals.css (text-meta, text-table, …).
+ * Text sizes come from the type scale in globals.css (text-meta, text-table, …).
  * A hand-typed size of 11 px or more has a token; only the 9 and 10 px micro labels stay literal.
  */
 function sources(dir: string): string[] {
@@ -23,7 +23,7 @@ describe("type scale", () => {
   });
 
   /**
-   * Audit 3 CS3-09: Tailwind's own sizes bypass the scale (text-lg is 18/28, the scale's title is 18/24).
+   * Tailwind's own sizes bypass the scale (text-lg is 18/28, the scale's title is 18/24).
    * text-base stays allowed: 16px on touch inputs keeps iOS from zooming, with a pointer-fine: size after it.
    */
   it("has no Tailwind default text size outside components/ui", () => {
@@ -35,7 +35,7 @@ describe("type scale", () => {
   });
 
   /**
-   * Design audit B9: text-reading is a size (15/24), not the face. Words a buyer reads (answers,
+   * Text-reading is a size (15/24), not the face. Words a buyer reads (answers,
    * requirements, library text) wear Literata in read and edit, so every class list that sets the
    * reading size also sets font-reading (or is the .reading block). UI words take a UI size.
    */
@@ -50,7 +50,7 @@ describe("type scale", () => {
   });
 
   /**
-   * Audit 2 CS-03, DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
+   * DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
    * in a row, 500 only on button and tab labels. These files hold a button, tab, segment or the rail's
    * label-xs group label; anything else that reaches for font-medium picks 400 or 600 instead.
    */

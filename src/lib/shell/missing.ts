@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, intake_events, practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 
 /**
- * Design audit B17. A page for a record that was never there answers 404, not the not-found page
+ * A page for a record that was never there answers 404, not the not-found page
  * at 200: the shell streams before the page can call `notFound()`, so the proxy asks first. It
  * asks only one thing, whether the key has a row, the same test the pages make (rfpFrame,
  * intakeDetailPage, loadContentDetail): a closed RFP, a converted intake item or a retired entry
@@ -74,4 +74,14 @@ export function missingRecord(db: Db, pathname: string, actorId: string | null):
         ? db.select({ id: intake_events.intake_event_id }).from(intake_events).where(eq(intake_events.intake_event_id, id)).get()
         : db.select({ id: content_items.content_item_id }).from(content_items).where(eq(content_items.content_item_id, id)).get();
   return !row;
+}
+
+/**
+ * The address the not-found page draws its shell for (proxy.ts sends it as x-asked-path). A missing
+ * record's own request names itself; on the rewritten /_missing request one that came with it counts
+ * only if it names a record this person can't see, so nobody can steer the shell by sending it.
+ */
+export function askedPath(db: Db, pathname: string, sent: string | null, missing: boolean, actorId: string | null): string | null {
+  if (missing) return pathname;
+  return pathname === "/_missing" && sent && missingRecord(db, sent, actorId) ? sent : null;
 }

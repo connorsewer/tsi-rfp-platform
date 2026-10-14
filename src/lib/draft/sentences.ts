@@ -1,7 +1,7 @@
 import { proseText } from "@/lib/text/rich";
 
 /**
- * AI plan phase 1. Model-free pieces of the sentence check: split an answer into the sentences a
+ * Model-free pieces of the sentence check: split an answer into the sentences a
  * reviewer signs, find the passage of a source that best matches one, and say whether a sentence
  * is new text (found in no source). Pure, so the check and the page share one reading.
  */
@@ -13,7 +13,7 @@ const ID = String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const PAREN_MARKER = new RegExp(String.raw`\((${ID}(?:\s*[;,]\s*${ID})*)\)`, "gi");
 
 /**
- * DT-5: now and then the drafter cites in parentheses, "(3f80…)", which no reader turns into a
+ * Now and then the drafter cites in parentheses, "(3f80…)", which no reader turns into a
  * citation, so the raw id showed in the answer and in what a person copied. Ids in parentheses
  * become the bracket marker every reader knows. Pure.
  */
@@ -85,7 +85,7 @@ const NEW_TEXT_OVERLAP = 0.4;
 export const isNewText = (bestOverlap: number) => bestOverlap < NEW_TEXT_OVERLAP;
 
 /**
- * Gaps review small fix (citation hover). Per cited source, the passage that backs the sentences
+ * Per cited source, the passage that backs the sentences
  * citing it: those sentences read together against the source, as the check reads them. Pure, so
  * Write shows it on the pill and the evidence panel highlights the same words.
  */

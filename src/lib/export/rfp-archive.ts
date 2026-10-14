@@ -8,11 +8,11 @@ import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpTables } from "@/lib/rfp/delete";
 
 /**
- * G-11c. Everything the app holds for one RFP, as a zip a super admin downloads before deleting it
+ * Everything the app holds for one RFP, as a zip a super admin downloads before deleting it
  * (D-145), since the delete keeps none of it: its files (package, exports, uploads), every row that
  * names it (`rfp.json`, from the same table walk the delete uses, history included), what its AI
  * runs wrote (`ai-output/`, one file per run; the ledger rows in `rfp.json` carry no output), and
- * a README saying what is where. Kept prompts stay out (G-27b, D-186): they are the model's input,
+ * a README saying what is where. Kept prompts stay out (D-186): they are the model's input,
  * read in the app, and often shared with other RFPs. The zip streams, so a large package is never
  * held in memory whole.
  */

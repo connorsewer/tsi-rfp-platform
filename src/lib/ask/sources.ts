@@ -8,12 +8,12 @@ import { matchRoute } from "./view";
 import { VIEWS } from "./views";
 
 /**
- * WO-ask step 1 item 8 (citations with several sources). What a citation chip shows, read from the
+ * What a citation chip shows, read from the
  * records when the panel draws them, for the person reading: never from the model's words. A
  * record that's gone shows "Not available to you". Quotes are plain text; the panel never sets
  * them as HTML.
  *
- * Audit B4: `row` is the key a page marks the record's row with (`data-row`), so a press lands on
+ * `row` is the key a page marks the record's row with (`data-row`), so a press lands on
  * the row itself: a question or an answer by its question's id, an entry, a fact or a file by its own.
  * `ev` opens the record's words in Evidence; a question's are the buyer's, where its file says it.
  * `on` names the page `href` opens, by its title, so a pill can say where a press goes.

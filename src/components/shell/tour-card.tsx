@@ -90,8 +90,7 @@ function useAnchor(selector: string | null): Box | null {
 }
 
 /**
- * Flow review Phase 3 (FX-05), anchored in audit 2 (SH-09, P7), in chapters with a spotlight since
- * D-131. One step per page: the page dims around what the step is about and the card sits beside
+ * In chapters with a spotlight since D-131. One step per page: the page dims around what the step is about and the card sits beside
  * it, clear of the act bar. It shows only while the URL carries the tour, so following any other
  * link ends it; X or Esc ends it and keeps the place, so "Take the tour" picks up there.
  */

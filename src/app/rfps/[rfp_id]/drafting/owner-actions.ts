@@ -4,7 +4,7 @@ import { serverAction } from "@/lib/actions/server";
 
 /**
  * Question owners: the Draft page's picker and Plan's bulk assign, Undo and fill. Each act is
- * defined once in `lib/write/owner-actions.ts` (WO-ask step 2, S2e-2); these keep the arguments the
+ * defined once in `lib/write/owner-actions.ts`; these keep the arguments the
  * pages hand over and turn them into the definition's input.
  */
 export interface OwnerActionResult {

@@ -12,7 +12,7 @@ import { peopleNames } from "@/lib/people/roster";
 export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
 
 /**
- * What Submit › Checklist shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * What Submit › Checklist shows: the page renders it, and Ask reads it
  * through the submission's view. Null when the RFP doesn't exist.
  */
 export function submissionPage(db: Db, rfp_id: string) {
@@ -30,7 +30,7 @@ export function submissionPage(db: Db, rfp_id: string) {
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
   const { checksum, files } = packageChecksum(db, rfp_id);
-  // Audit 2 RF-13: a check with nothing to check yet reads "Not yet" and stays out of the count.
+  // A check with nothing to check yet reads "Not yet" and stays out of the count.
   const counted = checklist.filter((i) => !i.vacuous);
   const met = counted.filter((i) => i.ok).length;
   const next: SubmissionNext | null =

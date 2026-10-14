@@ -106,7 +106,7 @@ describe("command palette search", () => {
   });
 });
 
-// WO-ask step 1 item 7: with Ask on, "Ask the app" becomes one row that opens Ask with the words typed.
+// With Ask on, "Ask the app" becomes one row that opens Ask with the words typed.
 describe("the palette's Ask row", () => {
   it("opens Ask empty, or with what was typed waiting in the composer", () => {
     expect(askRow("")).toEqual({ label: "Ask\u2026", prompt: undefined, first: false });
@@ -121,7 +121,7 @@ describe("the palette's Ask row", () => {
   });
 });
 
-// D-134 and WO-ask step 1 item 7: Ask takes over only the model's answer. The word-matched topics,
+// D-134 and WO-ask: Ask takes over only the model's answer. The word-matched topics,
 // free and each with its Show me, stay in ⌘K with Ask on.
 describe("the palette's How do I", () => {
   it("keeps the topics and their Show me with Ask on", () => {

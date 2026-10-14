@@ -7,7 +7,7 @@ import { buyerQuestionsByRequirement, type BuyerQuestionRow } from "@/lib/rfp/bu
 import { sameQuestionNote, sameQuestions, type SameQuestion, type SameQuestionNote } from "./reworded";
 
 /**
- * The things to know about a question that aren't in its words (audit W-12): a cited entry that
+ * The things to know about a question that aren't in its words: a cited entry that
  * changed or was retired, an addendum that mentions it, what TSI asked the buyer, a restricted
  * entry it cites, and the same question asked again. Answers shows them under the answer; the
  * Document shows the same notes in its margin (writer view W1), so both read this one list.

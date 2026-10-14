@@ -119,7 +119,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
       );
     }
 
-    // AI plan 3.5: one act, the same form as Plan & assign. While the plan is drafted, the act opens the page.
+    // One act, the same form as Plan & assign. While the plan is drafted, the act opens the page.
     case "assign_tier":
     case "approve_plan": {
       const v = decisionView(db, rfpId);

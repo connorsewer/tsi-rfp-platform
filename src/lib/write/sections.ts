@@ -65,7 +65,7 @@ export function outlineSections(db: Db, rfp_id: string): OutlineSection[] {
 
 /**
  * The `section.*` events that stand, oldest first. One Undo this turn reversed is left out with the
- * event that reversed it (WO-ask step 2), so the section reads exactly as it did before.
+ * event that reversed it, so the section reads exactly as it did before.
  */
 function standingSectionEvents(db: Db, rfp_id: string) {
   const events = db
@@ -149,7 +149,7 @@ export function markSectionReady(db: Db, input: { rfp_id: string; section_id: st
 }
 
 /**
- * WO-ask step 2 (S2c): Undo this turn takes back a mark or a reopen Ask made, while it is still the
+ * Undo this turn takes back a mark or a reopen Ask made, while it is still the
  * section's latest. The opposite event goes on the record naming the one it reverses, and both drop
  * out of `sectionStates`, so the section is as it was, its earlier mark and versions included.
  */
@@ -197,7 +197,7 @@ export function reopenSection(db: Db, input: { rfp_id: string; section_id: strin
 }
 
 /*
- * WO-ask step 2: the cards for these two acts. Ask runs them itself (Undo this turn reverses each),
+ * The cards for these two acts. Ask runs them itself (Undo this turn reverses each),
  * so a card is drawn only in a conversation that read outside text while ASK_ACTS_MARKED=cards. A
  * section's number and heading are the buyer's words, so the sentence comes back to Ask labelled.
  */

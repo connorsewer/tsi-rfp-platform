@@ -34,13 +34,13 @@ export function opsFor(agent: AgentIdentity): Op[] {
 
 /** An op the surface keeps of its own while it serves the definitions: every read, and the few its areas haven't defined yet. */
 const kept = (op: Op) => op.kind === "read" || Object.hasOwn(KEPT_OPS, op.name);
-/** A kept op as served beside the definitions: ask_person also asks for a confirm act by name (S2f-2). */
+/** A kept op as served beside the definitions: ask_person also asks for a confirm act by name. */
 const servedAs = (op: Op) => (op.name === "ask_person" ? askPersonOp(op) : op);
 
 /**
  * What the surface serves this agent, the MCP server and the CLI alike. With AGENT_ACTS off, the
  * ops of D-079 exactly. On (D-189), the reads, the ops no definition serves yet, and the act tools
- * for the key's lanes; a key whose person can't change anything gets the reads alone (H3).
+ * for the key's lanes; a key whose person can't change anything gets the reads alone.
  */
 export function servedOps(db: Db, agent: AgentIdentity): Op[] {
   if (!agentActsOn()) return opsFor(agent);
@@ -48,7 +48,7 @@ export function servedOps(db: Db, agent: AgentIdentity): Op[] {
   return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")).map(servedAs), ...(writes ? actOps(agent.lanes) : [])];
 }
 
-/** What a retired op is now; an act only a person confirms is reached through ask_person (S2f-2). */
+/** What a retired op is now; an act only a person confirms is reached through ask_person. */
 function retiredFor(name: string, instead: readonly string[]): string {
   const asked = instead.some((a) => {
     const def = definitions().find((d) => d.name === a);
@@ -97,7 +97,7 @@ const OWNED_BY = [
 export function practiceRefusal(db: Db, args: Record<string, unknown>): { error: string } | null {
   const practice = practiceIds(db);
   if (!practice.size) return null;
-  // The input an agent names for an act it asks a person to do (ask_person's `input`, S2f-2) is read the same way (H10).
+  // The input an agent names for an act it asks a person to do (ask_person's `input`) is read the same way.
   const named = args.input;
   if (named && typeof named === "object" && !Array.isArray(named)) {
     const inner = practiceRefusal(db, named as Record<string, unknown>);
@@ -123,7 +123,7 @@ export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string
   const dry = (parsed as { dry_run?: boolean }).dry_run === true;
   if (op.kind === "work" && !dry) ensureAgentBudget(ctx.db, ctx.agent.name, ctx.agent.daily_cap_usd);
   const correlation_id = `${correlationPrefix(ctx.agent.name)}${name}:${randomUUID().slice(0, 8)}`;
-  // Every event the call writes names the person the key acts for (D-189, H6).
+  // Every event the call writes names the person the key acts for (D-189).
   return chargeTo({ owner: agentOwner(ctx.agent.name), via: "mcp", for: ctx.agent.on_behalf_of }, () => op.run({ ...ctx, correlation_id }, parsed));
 }
 

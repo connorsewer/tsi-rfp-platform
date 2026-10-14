@@ -18,7 +18,7 @@ export interface NavPlace {
 }
 
 /**
- * IA.md Rail. Flow review FX-07: seven places, one word each. The Library's views
+ * IA.md Rail. Seven places, one word each. The Library's views
  * (entries, the review queue, answers from RFPs, Ask) are tabs on the Library itself;
  * People sits with the work because experts are daily work; Policy lives in Settings.
  */
@@ -26,7 +26,7 @@ export const NAV_PLACES: NavPlace[] = [
   { href: "/today", label: "Today", icon: "today", count: "today", mine: true },
   { href: "/rfps", label: "RFPs", icon: "rfps", count: "rfps" },
   { href: "/intake", label: "Intake", icon: "intake", count: "intake" },
-  // Audit A5-21: the count is what waits under Library › From RFPs, as Intake counts its own.
+  // The count is what waits under Library › From RFPs, as Intake counts its own.
   { href: "/content", label: "Library", icon: "library", count: "inbox", match: (p) => p.startsWith("/content") },
   { href: "/people", label: "People", icon: "people" },
   { href: "/insights", label: "Insights", icon: "insights" },
@@ -39,10 +39,10 @@ export const NAV_PLACES: NavPlace[] = [
   },
 ];
 
-/** Sidebar v2: the rail's two groups under the places, each shown only when it has a row. */
+/** The rail's two groups under the places, each shown only when it has a row. */
 export const RAIL_GROUPS = { rfps: "Your RFPs", allRfps: "Live RFPs", conversations: "Conversations" } as const;
 
-/** Sidebar v2, audit condition 5: a dotted row's words, the Ask button's own. */
+/** A dotted row's words, the Ask button's own. */
 export const WAITING_WORDS = "something is waiting for you";
 
 /** Library pages the palette can open by name, now that they are tabs rather than rail items. */

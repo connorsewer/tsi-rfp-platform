@@ -52,7 +52,7 @@ async function copyQuestion(r: SmeRow) {
   }
 }
 
-/** Chips only where a row differs (design audit UI-02): waiting on you is a pill, overdue reads in emphasis, the rest are words. */
+/** Chips only where a row differs: waiting on you is a pill, overdue reads in emphasis, the rest are words. */
 function RowState({ row, now }: { row: SmeRow; now: Date }) {
   if (row.status === "pending_dispatch_approval") return <StatePill mine>{statusWord(row, now)}</StatePill>;
   return <span className={cn("shrink-0 text-meta", isOverdue(row, now) ? "font-semibold text-attention" : "text-muted-foreground")}>{statusWord(row, now)}</span>;
@@ -75,7 +75,7 @@ export function ApproveDispatch({
   actorName: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   focusRef?: React.RefObject<HTMLFormElement | null>;
-  /** Audit E-01: approving makes the expert's link, shown once. */
+  /** Approving makes the expert's link, shown once. */
   onLink?: (link: MadeLink) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +87,7 @@ export function ApproveDispatch({
     // The expert's link is shown once, so approving is written at once, never held (D-100).
     hold: false,
   });
-  // Audit E-06: nobody on file for this subject area, so the approver picks who to ask right here.
+  // Nobody on file for this subject area, so the approver picks who to ask right here.
   const missing = row.person || who ? null : "Choose who to ask.";
   return (
     <form
@@ -177,7 +177,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
 }
 
 /**
- * AE-2 (admin-editing gap 9). When the question is due, changed where the date is shown. The
+ * When the question is due, changed where the date is shown. The
  * day picked means the end of that day; an open link on the question shows the new date too.
  */
 function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
@@ -257,7 +257,7 @@ export function SmeQuestions({
   actorName?: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
-  /** AE-2: moves a question's due date. Left out, the date reads only. */
+  /** Moves a question's due date. Left out, the date reads only. */
   setDue?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   toolbar: React.ReactNode;
 }) {
@@ -271,7 +271,7 @@ export function SmeQuestions({
   const [made, setMade] = useState<MadeLink | null>(null);
   const emailOn = useEmailOn();
   const [relinking, startRelink] = useTransition();
-  // Design C1: a viewer reads the questions and answers; approving, linking and recording are a writer's.
+  // A viewer reads the questions and answers; approving, linking and recording are a writer's.
   const canWrite = useCanWrite();
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));

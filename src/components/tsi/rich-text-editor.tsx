@@ -12,7 +12,7 @@ import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
- * so a person can't break a marker by editing inside it (audit W-11).
+ * so a person can't break a marker by editing inside it.
  */
 const Citation = Node.create({
   name: "citation",

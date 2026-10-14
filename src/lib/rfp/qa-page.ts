@@ -7,7 +7,7 @@ import { suggestionsState } from "./buyer-suggestions";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * What the RFP › Q&A shows (D-102, WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * What the RFP › Q&A shows (D-102): the page renders it, and Ask reads it
  * through its view. The log of questions to the buyer with the addenda, the suggested questions,
  * the answers the addenda give that nobody has recorded, and the RFP's questions for "About".
  * Null when the RFP doesn't exist.
@@ -27,7 +27,7 @@ export function qaPage(db: Db, rfp_id: string, now = new Date()) {
 }
 
 /**
- * The logged questions that joined the log from an addendum (AG-14): another bidder asked them,
+ * The logged questions that joined the log from an addendum: another bidder asked them,
  * so their words are the buyer's file's, not TSI's. Recording one writes its `drafted` event with
  * the addendum answer's key.
  */

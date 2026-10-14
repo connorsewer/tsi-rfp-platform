@@ -26,7 +26,7 @@ export default async function IntakePage() {
   await showViewerTimes();
   const db = getDb();
   // On the laptop demo the queue seeds itself once, so it never opens on a blank page. Idempotent.
-  // Never on a hosted copy: sample mail must not land among TSI's real intake (audit T-09).
+  // Never on a hosted copy: sample mail must not land among TSI's real intake.
   if (isDemoMode() && db.select().from(intake_events).limit(1).all().length === 0) seedIntakeQueue(db);
   const rows = intakeList(db);
   const open = rows.filter((r) => r.open);
@@ -34,7 +34,7 @@ export default async function IntakePage() {
   const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
-  // A5-26: a viewer can't record or import intake, so neither is offered.
+  // A viewer can't record or import intake, so neither is offered.
   const canWrite = (await me()).role !== "viewer";
 
   return (

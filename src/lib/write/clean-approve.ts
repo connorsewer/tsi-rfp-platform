@@ -12,11 +12,11 @@ import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
 
 /**
- * Audit W-10. An answer is clean when nothing about it asks for a person's judgement: the checks
+ * An answer is clean when nothing about it asks for a person's judgement: the checks
  * ran on this version and every claim reads as supported, confidence clears every policy line, the
  * drafter left no open question or unsupported inference, no cited library text changed, and it
  * fits the character limit. Flagged answers, and answers Jev reads as committing TSI, never approve
- * in bulk (write-answers.md, AI plan phase 1).
+ * in bulk (write-answers.md).
  */
 export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   const rows = db

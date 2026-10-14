@@ -9,7 +9,7 @@ import { recordEvent } from "@/lib/domain/events";
 
 /**
  * WO-extract item 3. The human gate on an extracted field. This is the only
- * path that sets `human_confirmed` (day-review H4) and, apart from the
+ * path that sets `human_confirmed` and, apart from the
  * 0.8-and-`found` rule in `extractMetadata`, the only writer of a deadline onto
  * `rfp_opportunities`.
  */

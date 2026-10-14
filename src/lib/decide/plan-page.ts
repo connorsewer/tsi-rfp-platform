@@ -19,7 +19,7 @@ import { outlineFor } from "@/lib/write/answers";
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
 /**
- * What Plan & assign shows one person (WO-ask step 0b item 6): the page renders it, and Ask reads
+ * What Plan & assign shows one person: the page renders it, and Ask reads
  * it through the plan's view. Null when the RFP doesn't exist. `frame` is the RFP header's
  * reading, passed by the page so it shares the layout's (`rfpFrameForPage`).
  */
@@ -33,7 +33,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = frame(db, rfp_id)?.deadlineSource ?? null;
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
-  // AE-2: the deadline day on the RFP's clock is the latest day a plan date picker offers.
+  // The deadline day on the RFP's clock is the latest day a plan date picker offers.
   const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
@@ -49,7 +49,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
   const load = rfpAssignments(db, rfp_id);
-  // Audit A5-09: the bulk owner sheet groups questions by section, as the Answers list does.
+  // The bulk owner sheet groups questions by section, as the Answers list does.
   // D-174: by the RFP's own headings once it has them.
   const outline = outlineFor(db, rfp_id);
   const sections = [
@@ -101,9 +101,9 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
 export type PlanPage = NonNullable<ReturnType<typeof planPage>>;
 
 /**
- * What "Confirm tier and plan" stands on (AI plan 3.5): the plan, the tier on record and the one suggested, the tier the plan
+ * What "Confirm tier and plan" stands on: the plan, the tier on record and the one suggested, the tier the plan
  * was drafted for, whether it can be confirmed now, and the kick-off answers. Plan & assign and the act's always-human card on
- * Ask (WO-ask step 3) both read it here, so the card offers what the page offers.
+ * Ask both read it here, so the card offers what the page offers.
  */
 export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) {
   const { milestones, tasks } = planFor(db, rfp.rfp_id);

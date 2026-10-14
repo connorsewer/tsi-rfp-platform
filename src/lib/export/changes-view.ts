@@ -36,7 +36,7 @@ export interface ChangeRow {
   current_text: string | null;
   /** Claims TSI may not make that the proposal would add (D-086): accepting refuses until they are edited out. */
   blocked: string[];
-  /** Proposed in an Ask conversation that had read text from outside TSI (WO-ask step 2), so the review says so. */
+  /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
   marked: boolean;
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Leaf } from "@/components/tsi/rich-text";
 
 /**
- * Gaps review small fix (citation hover). The passage a citation pill stands for, handed from the
+ * The passage a citation pill stands for, handed from the
  * pill to the evidence panel when it opens that source, so the panel marks the same words.
  */
 const wanted = new Map<string, string>();

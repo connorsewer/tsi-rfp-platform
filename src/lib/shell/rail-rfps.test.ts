@@ -4,7 +4,7 @@ import * as S from "@/lib/domain/schema";
 import type { Act, ActGroup } from "@/lib/today/acts";
 import { RAIL_RFPS, railRfps } from "./rail-rfps";
 
-// Sidebar v2: the rail's "Your RFPs", sorted by what needs the person.
+// The rail's "Your RFPs", sorted by what needs the person.
 
 const NIKKI = "nikki.parker";
 const NOW = new Date("2026-10-12T15:00:00.000Z");

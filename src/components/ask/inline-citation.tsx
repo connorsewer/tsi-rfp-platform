@@ -17,9 +17,9 @@
  * limitations under the License.
  *
  * Modified for TSI RFX (see NOTICE in this folder): only the card's body, shown by the app's own
- * citation pill (B4: the pill keeps its look, so no badge and no hostname). No Embla carousel: the
+ * citation pill (the pill keeps its look, so no badge and no hostname). No Embla carousel: the
  * card steps through the sources one claim cites with two icon buttons and an "n of m" index, never
- * wrapping, and a button that would step past an end is hidden in place (audit IX-05). Each source
+ * wrapping, and a button that would step past an end is hidden in place. Each source
  * is the app's, by the icon for its kind, its label and detail, and the quote already in the turn's
  * sources; nothing is read to draw it. The app's type scale, tokens and focus ring.
  */

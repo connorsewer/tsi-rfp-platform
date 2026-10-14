@@ -16,7 +16,7 @@ export const metadata = { title: "Activity · System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * G-10b. Every event on the record, across RFPs and outside them (sign-ins, settings, backups,
+ * Every event on the record, across RFPs and outside them (sign-ins, settings, backups,
  * policy), newest first, two hundred at a time. Filters by person, kind of event, RFP and the
  * team's days; the filtered set downloads as CSV or JSON. Read-only: nothing here changes the
  * record. A super admin's page, as the record names people and what they did.

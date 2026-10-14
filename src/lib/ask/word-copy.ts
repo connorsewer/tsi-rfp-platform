@@ -7,7 +7,7 @@ import { isHeading } from "@/lib/extract/outline";
 import type { WordCopy } from "./word-link";
 
 /**
- * WO-ask step 2 (S2d-2): the Word copy, as a link and nothing more. Ask builds no file and sends
+ * The Word copy, as a link and nothing more. Ask builds no file and sends
  * nothing: it hands the person the link the RFP's Export menu offers, built here from the RFP's id,
  * and says what the copy holds as of now. The person's own click downloads it through the route,
  * under their session, and the route writes its own event. Ask writes nothing.

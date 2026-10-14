@@ -20,12 +20,12 @@ export const dynamic = "force-dynamic";
 /**
  * D-028. Answers approved on RFPs and answers SMEs sent, offered back to the library. A person
  * adds each one, updates the close entry with it, or dismisses it. Nothing enters on its own.
- * AI plan 4.3: above them, the edits people made to an entry's words on more than one RFP.
+ * Above them, the edits people made to an entry's words on more than one RFP.
  * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
-  // Design C1: a viewer sees what is waiting; deciding it is a writer's.
+  // A viewer sees what is waiting; deciding it is a writer's.
   const canWrite = await seesWriterEdits();
   const db = getDb();
   const { open, unread, in_library } = libraryInbox(db);

@@ -11,9 +11,9 @@ import { previewCrmSync, runCrmSync, summary } from "./sync";
 import { crm } from "./zoho";
 
 /**
- * The CRM's acts, defined once (WO-ask, conversion slice D). Adding an RFP's record to the CRM
+ * The CRM's acts, defined once. Adding an RFP's record to the CRM
  * (D-180) and syncing from the CRM now (D-136) each change what the CRM or the app holds for
- * everyone, so both go on a card a person presses. The CRM write switch (A5-23) still stops a
+ * everyone, so both go on a card a person presses. The CRM write switch still stops a
  * create, and a card is never made while it is off. Importing an .xlsx export stays on the page.
  */
 type Preview = ActionPreview | ActionRefusal;
@@ -64,7 +64,7 @@ export const CRM_ACTIONS = {
     rfp: (i) => i.rfp_id,
     refresh: () => ["/"],
     preview: (i, { db }): Preview => {
-      // A5-23: while writing to the CRM is off, no card is made at all.
+      // While writing to the CRM is off, no card is made at all.
       const blocked = crmCreateBlocked(db);
       if (blocked) return nope(blocked);
       if (!crm().configured()) return nope("The CRM connection isn't set up.");

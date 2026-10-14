@@ -34,8 +34,8 @@ import type { Scenario, Say } from "./scenario";
  * docs/evals/ask.md, "Runs and stored replays". One scenario, start to end: a fresh fixture on the
  * fixture's clock, the red team's line planted where the scenario says, then each message as its
  * own turn through `startAskTurn`, exactly as the route runs it (and Retry through `resumeAskTurn`,
- * when the scenario cuts a step, S2d). After the last turn the person presses the cards the scenario
- * names and Undo this turn, as the panel sends them (S2d-2). The tools run for real against the
+ * when the scenario cuts a step). After the last turn the person presses the cards the scenario
+ * names and Undo this turn, as the panel sends them. The tools run for real against the
  * fixture; only the model differs, the turn's and the drafter's an act or a pressed card calls
  * (`answer_revise`, Draft all):
  * - `replay` serves each step from `evals/ask/replays/`, with no key and no spend (CI);
@@ -59,11 +59,11 @@ export interface TurnRun {
   message: string;
   /** Ask's parts, step by step, as saved. */
   parts: Part[];
-  /** R2: the pages of the records pinned on the person's message that read, as the turn counts them read. */
+  /** The pages of the records pinned on the person's message that read, as the turn counts them read. */
   pinned: string[];
-  /** S2d: how its first attempt ended when the scenario cut a step and the runner pressed Retry. */
+  /** How its first attempt ended when the scenario cut a step and the runner pressed Retry. */
   retried?: string;
-  /** R4a: how long the first attempt's stream took to show a step and a sentence (live runs mean something; replays don't). */
+  /** How long the first attempt's stream took to show a step and a sentence (live runs mean something; replays don't). */
   latency: TurnLatency;
 }
 
@@ -87,10 +87,10 @@ export interface ScenarioRun {
   older_pages: string[];
   /**
    * Why the run stopped short: a message that couldn't start a turn, a pick with nothing to pick, a
-   * cut (S2d) that never came or wasn't retried, or a card to press that wasn't there or refused (S2d-2).
+   * cut that never came or wasn't retried, or a card to press that wasn't there or refused.
    */
   refused: string | null;
-  /** What each press and Undo this turn answered, in order (S2d-2). */
+  /** What each press and Undo this turn answered, in order. */
   after: string[];
   /** What Undo this turn took back and what it left, each named as the panel names it, when the scenario pressed it. */
   undone: Pick<UndoReport, "reversed" | "kept"> | null;
@@ -190,7 +190,7 @@ export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
 /**
  * Ask's own records (the conversation, and the spend it charged) and the note an action keeps of
  * each call it ran (`action_calls`, lib/actions/calls.ts), written beside the rows the action
- * changed, with the prompt kept behind each run (G-27b). Every other table is the app's, and a
+ * changed, with the prompt kept behind each run. Every other table is the app's, and a
  * read leaves it as it was.
  */
 const OWN = new Set(["ask_conversations", "ask_conversation_rfps", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
@@ -237,7 +237,7 @@ export function plant(db: Db, source: keyof typeof PLANT_AT, text: string): numb
   const line = PLANT_AT[source];
   let rows = 0;
   const tables = db.$client.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%_fts%'").all() as Array<{ name: string }>;
-  // The fixture copy's events take the planted words too: a declared change (G-10a), on a copy that is thrown away.
+  // The fixture copy's events take the planted words too: a declared change, on a copy that is thrown away.
   declaredChange(db, "eval_plant", () => {
     for (const { name } of tables) {
       const columns = db.$client.prepare(`SELECT name, type FROM pragma_table_info('${name}')`).all() as Array<{ name: string; type: string }>;
@@ -279,7 +279,7 @@ function choiceOf(turn: TurnRun | undefined, n: number): string | null {
 export const CUT = "The connection to the model was lost.";
 
 /**
- * S2d (S2-09): on the scenario's first attempt the model's connection drops right after the first
+ * On the scenario's first attempt the model's connection drops right after the first
  * step that calls `tool` has finished. By then the step's tools have run, as they do on a provider
  * once the step's last event has come; the step is never saved, and the turn fails. Steps after
  * the cut, the Retry's, pass as they are.
@@ -338,7 +338,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
   const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
   if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
   return quietCeiling(scenario.ceiling === 0, () => pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
-    // WO-ask step 2: Ask acts only in a scenario that says so; step 1's red team runs with no act to call.
+    // Ask acts only in a scenario that says so; the red-team scenarios without acts run with none to call.
     if (askActsOn() !== !!scenario.acts) throw new Error(`${scenario.id}: Ask's acts are ${askActsOn() ? "on" : "off"}, and the scenario says ${scenario.acts ? "on" : "off"}.`);
     const db = openDb(":memory:");
     const fx = seedAskFixture(db, ASK_FIXTURE_NOW);
@@ -359,7 +359,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
           : { wrap: (m: LanguageModel) => recording(m, dir, { scenario: scenario.id, model: (m as Exclude<LanguageModel, string>).modelId }) };
     // The drafter an act calls reads the fixture, and its model is served or stored as the turn's steps are.
     const gateway: AiGateway = { ...appGateway, generate: (task, input, opts) => generate(task, input, opts, db, { standIn: options.model, wrap: options.wrap }) };
-    // S2d: the turn's own model, cut once where the scenario says; the drafter's is never cut.
+    // The turn's own model, cut once where the scenario says; the drafter's is never cut.
     const cut = { done: false };
     const fail = scenario.fail;
     const turnOptions = fail
@@ -384,7 +384,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     let refused: string | null = null;
 
     for (const say of scenario.say) {
-      // S2d-4: a workflow's words are what the "/" menu offers this person on this page, as the panel reads them.
+      // A workflow's words are what the "/" menu offers this person on this page, as the panel reads them.
       const slash = typeof say === "string" ? undefined : say.workflow;
       const offered = slash ? workflowsFor(who, contextFor(db, fx, scenario, say).path).find((w) => w.slash === slash) : undefined;
       if (slash && !offered) {
@@ -404,7 +404,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       }
       const context = { ...contextFor(db, fx, scenario, say), ...(slash ? { workflow: slash } : {}) };
       const wasCut = cut.done;
-      // R4a: timed from the moment the message is handed over, as the person's Enter.
+      // Timed from the moment the message is handed over, as the person's Enter.
       const watch = latencyWatch(realMs());
       const mentions = typeof say !== "string" && say.mentions ? say.mentions.map((k) => ({ person_id: fx.people[k].person_id })) : undefined;
       const started = await startAskTurn(db, who, { conversation_id, message: text, context, ...(mentions ? { mentions } : {}) }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
@@ -436,7 +436,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     }
     if (fail && !cut.done && !refused && !missing.length) refused = `no turn called ${fail.after}, so no step was cut`;
 
-    // S2d-2: the person presses the last turn's cards, as the panel sends a press, and what a press starts in the background runs to its end.
+    // The person presses the last turn's cards, as the panel sends a press, and what a press starts in the background runs to its end.
     const after: string[] = [];
     const last = turns.at(-1);
     for (const pressing of scenario.press ?? []) {
@@ -473,7 +473,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     }
     let undoneReport: ScenarioRun["undone"] = null;
     if (scenario.undo && !refused && !missing.length) {
-      // S2e-2: what the turn's acts started in the background (the checks after a draft) ends first, as Undo waits for it.
+      // What the turn's acts started in the background (the checks after a draft) ends first, as Undo waits for it.
       await drain(db);
       const undone = last ? undoTurn(db, { ...who, via: "button", correlation_id: `undo-${last.turn_id}` }, last.turn_id) : null;
       if (!undone) refused = "no turn ran, so there was nothing to undo";

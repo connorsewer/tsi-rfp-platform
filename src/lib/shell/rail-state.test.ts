@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { RAIL_CONVERSATIONS, shellState } from "./state";
 
-// Sidebar v2: the rail's rows ride ShellState, so /api/shell's refresh after a move updates them.
+// The rail's rows ride ShellState, so /api/shell's refresh after a move updates them.
 
 const NIKKI = { actorId: "nikki.parker", role: "writer" as const };
 

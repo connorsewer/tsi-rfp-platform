@@ -91,9 +91,14 @@ describe("riskLevel", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-2), lifecycle_state: "package_acquisition" }), NOW)).toBe("red");
   });
 
-  it("is not red once drafting has started, however close the deadline", () => {
+  it("is not red once drafting has started and the deadline is still ahead", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(4), lifecycle_state: "drafting" }), NOW)).toBe("green");
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(4), lifecycle_state: "final_qa" }), NOW)).toBe("green");
+  });
+
+  it("is red once the deadline has passed and the bid isn't in, whatever the stage (M1)", () => {
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-2), lifecycle_state: "drafting" }), NOW)).toBe("red");
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-30), lifecycle_state: "final_qa" }), NOW)).toBe("red");
   });
 
   it("is amber on an unresolved gate or a blocker", () => {
@@ -101,8 +106,40 @@ describe("riskLevel", () => {
     expect(riskLevel(row("x", { blocker: "No Q&A response" }), NOW)).toBe("amber");
   });
 
-  it("is green with no crunch, no gate and no blocker", () => {
+  it("is amber when the next act is overdue or a milestone is at risk, deadline or not (M1)", () => {
+    // Denver on the fixture: no deadline, and the pursue decision overdue by 18 days.
+    const denver = row("denver", { lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: hoursFromNow(-18 * 24) });
+    expect(riskLevel(denver, NOW)).toBe("amber");
+    expect(riskLevel({ ...denver, submission_deadline: hoursFromNow(500) }, NOW)).toBe("amber");
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), at_risk_milestone_count: 1 }), NOW)).toBe("amber");
+  });
+
+  it("reads overdue as the Next action cell does: past the moment, a bare day from its noon", () => {
+    const at = (due: string) => riskLevel(row("x", { submission_deadline: hoursFromNow(500), next_action: "Draft the answers", next_action_due_at: due }), NOW);
+    expect(at(hoursFromNow(-1))).toBe("amber");
+    expect(at(hoursFromNow(1))).toBe("green");
+    expect(at("2026-09-20")).toBe("amber");
+    expect(at("2026-09-22")).toBe("green");
+  });
+
+  it("doesn't call a due date late when there is no next act to be late on", () => {
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), next_action: null, next_action_due_at: hoursFromNow(-48) }), NOW)).toBe("green");
+  });
+
+  it("is green with a deadline ahead and nothing overdue, at risk, unresolved or blocked", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), lifecycle_state: "planning" }), NOW)).toBe("green");
+    // An expert question still inside its time is waiting, not late.
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), awaiting_sme_count: 1 }), NOW)).toBe("green");
+  });
+
+  it("says nothing with no deadline and nothing late, never On track (M1)", () => {
+    expect(riskLevel(row("x", { lifecycle_state: "package_acquisition" }), NOW)).toBeNull();
+    expect(riskLevel(row("x", { lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: hoursFromNow(48) }), NOW)).toBeNull();
+  });
+
+  it("says nothing once the bid is sent or closed, whatever is still recorded", () => {
+    for (const lifecycle_state of ["submitted", "awaiting_outcome", "won_closed", "lost_closed"])
+      expect(riskLevel(row("x", { lifecycle_state, submission_deadline: hoursFromNow(-200), open_gate_count: 2, blocker: "Old blocker" }), NOW)).toBeNull();
   });
 });
 

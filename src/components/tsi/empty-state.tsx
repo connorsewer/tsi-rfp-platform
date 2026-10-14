@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Nothing to show (rule 14, change 14). One anatomy: left-aligned at the content's start, one
+ * Nothing to show (rule 14). One anatomy: left-aligned at the content's start, one
  * sentence in muted body text, one act. No heading unless the whole page is empty (`as="h1"`,
  * not found and error), never centred, and an icon only there too. `inline` is one quiet line
  * where a list or chart would be; it never keeps the height of the thing it replaces. `panel` is

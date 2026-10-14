@@ -40,7 +40,7 @@ const LISTS = TABLE_VIEWS.map((v) =>
 
 /**
  * Who the op reads as: the agent itself, for its person, with the person's own role
- * capped at writer (G-04), so a super admin's key reads as a writer and a viewer's as a viewer.
+ * capped at writer, so a super admin's key reads as a writer and a viewer's as a viewer.
  * Null when the person is turned off or, while sign-in is on, has no account, as `agentRole` reads
  * them; with sign-in off, someone with no account reads as a writer.
  */
@@ -65,8 +65,8 @@ export function appOrigin(env: Record<string, string | undefined> = process.env)
 
 /**
  * D-122 for an agent: every free text in a column of outside words goes out marked untrusted, as
- * `list_questions` hands out a question's text. Ask reads a line a person reviewed as plain text
- * (audit B4); an agent reads it marked, with the source its column's other words carry.
+ * `list_questions` hands out a question's text. Ask reads a line a person reviewed as plain text;
+ * an agent reads it marked, with the source its column's other words carry.
  */
 export function markedForAgent(block: TableBlock): TableBlock {
   const outside = block.columns.filter((c) => c.type === "outside").map((c) => c.key);
@@ -105,9 +105,9 @@ export const SHOW_TABLE: Op = define({
     if (!page.startsWith("/") || page.startsWith("//")) return { error: "A page is a path in this app, starting with one /.", fix: `Pages: ${PAGES}.` };
     const pathname = new URL(page, "http://app.local").pathname.replace(/(.)\/$/, "$1");
     const view = TABLE_VIEWS.find((v) => matchRoute(v.route, pathname));
-    // Review H3: only the pages above, refused before anything is read.
+    // Only the pages above, refused before anything is read.
     if (!view) return { error: `show_table shows only these pages: ${PAGES}.`, fix: `Lists: ${LISTS}.` };
-    // D-132, review H2: an agent never sees a practice RFP, its own person's included, refused as practiceRefusal refuses an rfp_id.
+    // D-132: an agent never sees a practice RFP, its own person's included, refused as practiceRefusal refuses an rfp_id.
     const rfp_id = matchRoute(view.route, pathname)?.rfp_id;
     if (rfp_id && practiceIds(db).has(rfp_id)) return { error: `No RFP ${rfp_id}.` };
     const reader = agentReader(db, agent, correlation_id);

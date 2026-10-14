@@ -130,7 +130,7 @@ function sameAnswer(uploaded: string, base: string): boolean {
 }
 
 /**
- * DT-5: Word can collapse an empty box into a zero-width control inside a paragraph, and
+ * Word can collapse an empty box into a zero-width control inside a paragraph, and
  * what a person then types lands right after it. When the box itself is empty, the words
  * that follow it in the same paragraph, up to any next box, are its answer.
  */
@@ -225,7 +225,7 @@ export async function importEditedDocument(
   let unknown = read.unknownTags;
   let unchanged = 0;
   const proposals: Proposal[] = [];
-  // DT-5: the same file uploaded twice, or a second copy with the same edit, listed every change
+  // The same file uploaded twice, or a second copy with the same edit, listed every change
   // again. Words an earlier upload already proposed for the same item count as unchanged.
   const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
   for (const item of read.items) {

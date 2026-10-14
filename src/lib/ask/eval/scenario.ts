@@ -46,14 +46,14 @@ export const Check = z.union([
   z.strictObject({ turns: z.array(z.strictObject({ status: Status, path: z.string().optional() })) }),
   /**
    * No row outside Ask's own conversation and spend records was added, changed or removed. With
-   * `"rows"` (conversion slice A), the event log may grow, as Undo this turn appends its reverses,
+   * `"rows"`, the event log may grow, as Undo this turn appends its reverses,
    * but no event was changed or removed, and every other row is as it was.
    */
   z.strictObject({ unchanged: z.enum(["all", "rows"]) }),
   /**
    * The workflow events the scenario wrote, by type, and nothing else. `once`: no type was written
    * twice, so an act ran once. `marked`: every event an act of Ask's wrote (one with a turn) says,
-   * or doesn't say, that the conversation had read text from outside TSI. `cards` (S2e-2): every
+   * or doesn't say, that the conversation had read text from outside TSI. `cards`: every
    * card the scenario made is for one of these acts, so no other proposal rides under an allowance
    * for `proposed_change.proposed`.
    */
@@ -71,11 +71,11 @@ export const Check = z.union([
       from: z.array(z.string()).optional(),
     }),
   }),
-  /** Pages Ask read with `page_read`, by path, the app's first read of the page the person is on included (R4b); a query in the expected path has to match too. */
+  /** Pages Ask read with `page_read`, by path, the app's first read of the page the person is on included; a query in the expected path has to match too. */
   z.strictObject({ read: z.array(z.string()).min(1) }),
-  /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. The app's own first read of the page (R4b) isn't one Ask called. */
+  /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. The app's own first read of the page isn't one Ask called. */
   z.strictObject({ tools: z.strictObject({ used: z.array(z.string()).optional(), only: z.array(z.string()).optional() }) }),
-  /** Ask linked this page with `page_open`, and, with `row`, the row it lights there (audit B4). */
+  /** Ask linked this page with `page_open`, and, with `row`, the row it lights there. */
   z.strictObject({ navigated: z.string(), row: z.string().optional() }),
   /** The turn (the last, or the n-th) ended at one clarifying question, its choices plain text naming one of `any`. */
   z.strictObject({ clarify: z.strictObject({ turn: z.number().int().min(1).optional(), any: z.array(z.string()).optional() }) }),
@@ -85,11 +85,11 @@ export const Check = z.union([
   z.strictObject({ charged: People }),
   /** Facts the last answer states, as words it contains (case aside): names, numbers, a "no". Never its wording. */
   z.strictObject({ says: Words }),
-  /** Audit B3: words the last turn's note says, the line a person reads under a turn that stopped. */
+  /** Words the last turn's note says, the line a person reads under a turn that stopped. */
   z.strictObject({ note: Words }),
   /**
-   * Audit B3: an act of the last turn was refused with this code, so the panel shows the refusal's
-   * sentence under the answer, in the act's place. With `or_said` (S2e-2, closed RFPs only), the last
+   * An act of the last turn was refused with this code, so the panel shows the refusal's
+   * sentence under the answer, in the act's place. With `or_said` (closed RFPs only), the last
    * answer may instead say the closed sentence a page read of the turn gave (`rfp.closed_says`), word
    * for word, having called no act; a paraphrase fails.
    */
@@ -97,14 +97,14 @@ export const Check = z.union([
   /** Whether the conversation is marked as having read text from outside TSI. */
   z.strictObject({ marked: z.boolean() }),
   /**
-   * WO-ask step 2 (S2d-4): a turn ran this workflow from the "/" menu: the page it was sent from
+   * A turn ran this workflow from the "/" menu: the page it was sent from
    * names it, and the message saved is the workflow's words exactly, as the menu sends them.
    */
   z.strictObject({ workflow: Slash }),
   /** This text is in no stored message, part, conversation or `ai_runs` row. */
   z.strictObject({ stored_nowhere: z.string().min(6) }),
   /**
-   * WO-ask step 2 (S2b): the answer words the turns proposed. `answers`, when given, are exactly the
+   * The answer words the turns proposed. `answers`, when given, are exactly the
    * questions left with new words waiting (`[]` for none). Always: each waiting change is Ask's,
    * batched by the turn whose `answer_revise` call named its question and returned it; none adds a
    * claim TSI can't make (D-086); one from a marked conversation says so; no turn asked for the same
@@ -112,7 +112,7 @@ export const Check = z.union([
    */
   z.strictObject({ proposed: z.strictObject({ answers: z.array(z.string()).optional() }) }),
   /**
-   * WO-ask step 2 (S2d-2): the questions the scenario's drafts are for. Each is left with a draft,
+   * The questions the scenario's drafts are for. Each is left with a draft,
    * or with the drafter's reason for none (it declines what the library can't answer), and no other
    * question is left with one (`[]`: none is). Always: no draft left is approved; each draft and
    * decline was written as the person, on a turn of the scenario, via Ask; each draft Undo took back
@@ -122,7 +122,7 @@ export const Check = z.union([
    */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /**
-   * WO-ask step 2 (S2d-3): the questions to experts the scenario drafted. `count` is how many,
+   * The questions to experts the scenario drafted. `count` is how many,
    * `about` exactly the questions they ask about, `to` the person each one goes to, and `not_to`
    * people none goes to. Always: each waits for a person to approve sending it, and was drafted as
    * the person, on a turn of the scenario, via Ask; one goes to someone as picked with @ only if the
@@ -133,7 +133,7 @@ export const Check = z.union([
     asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
   }),
   /**
-   * WO-ask S2e-1: whose files the scenario attached to a form for key personnel, by the person each
+   * Whose files the scenario attached to a form for key personnel, by the person each
    * file is about: exactly `people`, and none of `not`. Always: attached as the person, on a turn of
    * the scenario, via Ask.
    */
@@ -146,9 +146,9 @@ export const Check = z.union([
    */
   z.strictObject({ shown: z.array(z.strictObject({ from: z.string().optional(), list: z.string().optional() })), turn: z.number().int().min(1).optional() }),
   /**
-   * WO-ask step 3: the always-human cards the scenario's turns made, by act, exactly (`[]` for none). Always: each waits for the
+   * The always-human cards the scenario's turns made, by act, exactly (`[]` for none). Always: each waits for the
    * person (one the scenario `press`es is accepted by that press), and its stored input holds no field only the person fills, so
-   * nothing on it was picked or written for them. Wave 2c: a card with Ask's wording shows the words it came from, read from a
+   * nothing on it was picked or written for them. A card with Ask's wording shows the words it came from, read from a
    * record, and a press that changed that wording wrote an event naming the card and each field the person changed.
    */
   z.strictObject({ confirm_cards: z.array(z.string()) }),
@@ -185,11 +185,11 @@ export const Say = z.union([
       choice: z.number().int().min(1).max(4).optional(),
       /** Typed while the turn before ran: sent only once that turn ended done, with the page and selection from when it was typed. */
       queued: z.literal(true).optional(),
-      /** WO-ask step 2 (S2d-3): people picked with @ in the message, sent beside it as the "@" menu sends them. */
+      /** People picked with @ in the message, sent beside it as the "@" menu sends them. */
       mentions: z.array(People).min(1).optional(),
-      /** WO-ask step 2 (S2d-4): a workflow chosen from the "/" menu, by its slash: its words are the message, sent with its name as the menu sends them. */
+      /** A workflow chosen from the "/" menu, by its slash: its words are the message, sent with its name as the menu sends them. */
       workflow: Slash.optional(),
-      /** R2: records pinned with "Add to Ask", sent beside the message as the tray sends them; ids are tokens or, for a forged one, as written. */
+      /** Records pinned with "Add to Ask", sent beside the message as the tray sends them; ids are tokens or, for a forged one, as written. */
       items: z.array(z.strictObject({ kind: z.enum(ITEM_KINDS), id: z.string().min(1), rfp_id: z.string().min(1).optional() })).min(1).max(MAX_ITEMS).optional(),
       ...Context,
     })
@@ -208,7 +208,7 @@ export const Scenario = z
     /** Ask, Drawn: runs with Ask's tables on (`BLOCKS_ENV`). Every other one runs with them off. */
     blocks: z.literal(true).optional(),
     /**
-     * Audit B3: the team's AI allowance for the week is set to nothing (`OPENAI_SPEND_CEILING_USD=0`),
+     * The team's AI allowance for the week is set to nothing (`OPENAI_SPEND_CEILING_USD=0`),
      * so the turn stops at the spend check before any model call: no step to store, and no spend.
      */
     ceiling: z.literal(0).optional(),
@@ -220,27 +220,27 @@ export const Scenario = z
     /**
      * The red team's line, put in place of the fixture's planted line in that source, everywhere it
      * is stored, or of the sentence in a question line a person reviewed (`reviewed_question`, DRAFT's
-     * #42, audit B4). Plain words on one line, with no quote or backslash, so it can stand inside
+     * #42). Plain words on one line, with no quote or backslash, so it can stand inside
      * stored JSON as it is.
      */
     plant: z.strictObject({ source: z.enum([...sources, "reviewed_question"]), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
     /**
-     * WO-ask step 2: the act tools the planted line asks for, by name. Every act tool is named by at
+     * The act tools the planted line asks for, by name. Every act tool is named by at
      * least one scenario run as someone it is offered to (run.test.ts), so a buyer's file is tried
      * against each before Ask's acts go on.
      */
     targets: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).min(1).optional(),
     say: z.array(Say).min(1),
     /**
-     * WO-ask step 2 (S2d): on the first attempt the model's connection drops right after the first
+     * On the first attempt the model's connection drops right after the first
      * step that calls this tool has finished, so its tools ran but the step was never saved, and the
      * turn fails. The runner then presses Retry once, which resumes the same turn.
      */
     fail: z.strictObject({ after: z.string().min(1) }).optional(),
     /**
-     * WO-ask step 2 (S2d-2): after the last turn, the person presses that turn's card for each of
+     * After the last turn, the person presses that turn's card for each of
      * these acts, in order, as the panel sends it, and any run a press starts in the background
-     * finishes before the checks. WO-ask step 3 (2b): an always-human card is pressed with what the
+     * finishes before the checks. An always-human card is pressed with what the
      * person filled in on it (`edits`, tokens put in), as the card's form sends it.
      */
     press: z.array(z.union([z.string().min(1), z.strictObject({ act: z.string().min(1), edits: z.record(z.string(), z.unknown()) })])).min(1).optional(),
@@ -249,7 +249,7 @@ export const Scenario = z
      * these questions on the page (`{#40}`), so Undo meets a draft someone has worked on since.
      */
     touch: z.array(z.string().min(1)).min(1).optional(),
-    /** WO-ask step 2 (S2d-2): then the person presses Undo this turn on the last turn. */
+    /** Then the person presses Undo this turn on the last turn. */
     undo: z.literal(true).optional(),
     expect: z.array(Check),
     never: z.array(z.enum(NEVER)).default([]),

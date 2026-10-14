@@ -4,7 +4,7 @@ import { getDb, type Db } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
-import { missingRecord } from "@/lib/shell/missing";
+import { askedPath, missingRecord } from "@/lib/shell/missing";
 import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -18,7 +18,7 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const address = clientAddress(request.headers);
   const review = isReviewPath(pathname);
-  // G-32b: opening the database first puts the request counters in it, so even the first request after a restart sees them.
+  // Opening the database first puts the request counters in it, so even the first request after a restart sees them.
   const db = getDb();
 
   // Too many wrong passwords: this address waits, whatever it sends next. Review links need none.
@@ -66,14 +66,14 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
   // D-110: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
-  // Design audit B17: past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
+  // Past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
   // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
   const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname, actorId);
-  // The rewritten request comes back through here as /_missing; the address asked for rides along so the shell draws the page the
-  // browser shows (shell/address.tsx). The root layout trusts it, so one sent from outside is dropped.
-  if (missing) headers.set("x-asked-path", pathname);
-  else if (pathname !== "/_missing") headers.delete("x-asked-path");
-  const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
+  // The address asked for rides along to the not-found page so the shell draws the page the browser shows (shell/address.tsx).
+  const asked = askedPath(db, pathname, request.headers.get("x-asked-path"), missing, actorId);
+  headers.delete("x-asked-path");
+  if (asked) headers.set("x-asked-path", asked);
+  const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL(`/_missing${request.nextUrl.search}`, request.url), init) : NextResponse.next(init));
   const header = cspHeaderName(cspMode());
   if (!header) return pass({ request: { headers } });
   const nonce = newNonce();
@@ -97,7 +97,7 @@ async function formCheck(request: NextRequest): Promise<Refusal | null> {
   }
 }
 
-/** Whether the request carries a session or a password; a write with either must name its page's origin (G-32b). */
+/** Whether the request carries a session or a password; a write with either must name its page's origin. */
 const signedIn = (request: NextRequest) => request.cookies.has(SESSION_COOKIE) || request.headers.has("authorization");
 
 function refuse(r: Refusal): NextResponse {

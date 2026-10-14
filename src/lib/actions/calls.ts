@@ -6,7 +6,7 @@ import { isActionRefusal, type ActionRefusal } from "./refusal";
 import { refusal } from "./refusals";
 
 /**
- * WO-ask step 0b (H2). A tool call writes once. Each call carries an idempotency key made from its
+ * A tool call writes once. Each call carries an idempotency key made from its
  * turn and its number, so when Ask retries a step, or an agent resends a request, the call that
  * already ran answers with its first result and nothing runs again.
  *
@@ -14,7 +14,7 @@ import { refusal } from "./refusals";
  * changed. A result is kept as JSON, so a replay reads what the first call returned, as data.
  *
  * A caller can keep what it made of the result in the same row (`keep`): Ask keeps the tool result
- * the model read, so a Retry after the step was lost puts the call back from this one row (S2d).
+ * the model read, so a Retry after the step was lost puts the call back from this one row.
  */
 
 /** Marks a row that holds an outcome beside the act's own result. */

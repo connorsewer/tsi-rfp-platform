@@ -323,7 +323,7 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
 }
 
 /*
- * WO-ask step 2: what each act's card says before anyone presses it, and what it read to say it.
+ * What each act's card says before anyone presses it, and what it read to say it.
  * Each reads what its act reads and writes nothing; it refuses, in the one shape, when the act has
  * nothing to do or would refuse for the person anyway.
  */
@@ -401,7 +401,7 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
 
 const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
-/** Defined once (WO-ask step 0a): the choice under an accepted change, and the steward's answer to a request. */
+/** Defined once: the choice under an accepted change, and the steward's answer to a request. */
 export const FACT_HOME_ACTIONS = {
   fact_place_change: defineAction({
     name: "fact_place_change",

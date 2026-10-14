@@ -16,14 +16,14 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { swapColumn, type Swap } from "./words";
 
 /**
- * G-11b. Erasing a person, for a super admin, when someone asks to be forgotten. What they did
+ * Erasing a person, for a super admin, when someone asks to be forgotten. What they did
  * stays on the record under "Former colleague": their actor id becomes `former.<first 4 of their
  * person id>` in every column that holds actor ids, and their name, email, phone and old actor id
  * are replaced wherever the app kept them as text (event details, AI output, Ask), and Ask turn ids
  * filed elsewhere (`ask.<actor id>.<uuid>`) take the new id with the uuid kept, so a turn's events,
  * runs and kept calls still meet. Their own Ask conversations are deleted. Event rows are
  * rewritten in place, a declared change: the `person.erased` event lists every row it touched, so
- * the hash chain check (G-10a) can tell this from tampering. Answers and library text they wrote
+ * the hash chain check can tell this from tampering. Answers and library text they wrote
  * stay; they are TSI's content. Refused while they still own open work, so nothing is orphaned.
  */
 
@@ -118,7 +118,7 @@ const TEXT_COLUMNS: ReadonlyArray<{ table: string; key: string; column: string; 
   { table: "ai_runs", key: "ai_run_id", column: "output", json: true },
   { table: "ai_runs", key: "ai_run_id", column: "error", json: false },
   { table: "ai_runs", key: "ai_run_id", column: "correlation_id", json: false },
-  // The prompt kept behind a run (G-27b): the RFP's words and passages, and the task's instructions.
+  // The prompt kept behind a run: the RFP's words and passages, and the task's instructions.
   { table: "prompts", key: "prompt_hash", column: "user", json: false },
   { table: "prompt_texts", key: "text_hash", column: "text", json: false },
   { table: "jobs", key: "job_id", column: "correlation_id", json: false },
@@ -334,7 +334,7 @@ export function erasePerson(
     }
 
     // Events: the words in each, then the actor on each. Every row changed is listed on the erasure.
-    // A declared change (G-10a): the append-only triggers allow it only while the flag is held.
+    // A declared change: the append-only triggers allow it only while the flag is held.
     const touched = new Set<number>();
     declaredChange(tx, "person_erase", () => {
       for (const c of EVENT_COLUMNS) for (const k of swapColumn(tx, { table: "workflow_events", key: "sequence", column: c.column, json: c.json }, swaps)) touched.add(Number(k));
@@ -369,7 +369,7 @@ export function erasePerson(
       related_object_id: p.person_id,
       metadata: {
         placeholder,
-        // G-10a: the chain check accepts a changed row only when an erasure lists it with the hash it keeps.
+        // The chain check accepts a changed row only when an erasure lists it with the hash it keeps.
         touched: storedHashes(tx, [...touched]),
         resumes_and_bios_removed: papers.length,
         library_deletes,

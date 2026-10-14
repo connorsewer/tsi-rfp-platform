@@ -3,7 +3,7 @@ import { drafterReads, drafterReadsWords } from "@/lib/draft/reads";
 import { TextLink } from "@/components/tsi/text-link";
 
 /**
- * D-194 3d (design audit C3): one sentence on what the drafts will read about the bid, appended
+ * D-194 3d: one sentence on what the drafts will read about the bid, appended
  * where the spend is asked for. "Kick-off" links to the form on Plan. Server-safe: no hooks.
  */
 export function DrafterReads({ db, rfpId }: { db: Db; rfpId: string }) {

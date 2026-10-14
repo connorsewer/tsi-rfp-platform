@@ -51,7 +51,7 @@ const RFX: Record<Rfx, string> = {
   unknown: "cannot tell",
 };
 /**
- * Jev audit step 9. Whether the notice is new work, an addendum to a solicitation already issued,
+ * Whether the notice is new work, an addendum to a solicitation already issued,
  * or the buyer's decision on one. Checked live on 12 notices: every one read the
  * right kind at 0.89 to 1.00, including two new RFPs that mention a Q&A, a "responses to vendor
  * questions" sheet and a "successful proposer" letter. Asked beside the
@@ -74,7 +74,7 @@ const URGENCY: Record<Urgency, string> = {
 };
 
 /**
- * Jev audit step 8. Counting days to a date is one of Jev's known weak spots, and the notice's
+ * Counting days to a date is one of Jev's known weak spots, and the notice's
  * own due date is already read in code (prefill's `dueFrom`), so urgency comes from that date
  * when the notice names one. Jev is asked only when it names none. Past due reads as urgent.
  */
@@ -109,10 +109,10 @@ export interface TriageRead {
   canada: number | null;
   rfx_type: LabelRead<Rfx> | null;
   urgency: LabelRead<Urgency> | null;
-  /** Jev audit step 9. Absent on reads made before it. */
+  /** Absent on reads made before it. */
   notice_kind?: LabelRead<NoticeKind> | null;
   calibrated: boolean;
-  /** Audit H12: the notice carried a line addressed to AI readers, taken out before the read. */
+  /** The notice carried a line addressed to AI readers, taken out before the read. */
   planted?: boolean;
 }
 
@@ -185,7 +185,7 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
 
   const jevNonFit = sure(read.fit) && read.fit.label === "obvious_non_fit";
   if (read.planted) {
-    // Audit H12: the written read saw the planted line too (fenced), so an owner decides either way.
+    // The written read saw the planted line too (fenced), so an owner decides either way.
     Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: "The notice carries a line addressed to AI readers, so an owner looks before it goes anywhere." });
   } else if (model.classification === "obvious_non_fit" && !jevNonFit) {
     // Prefer a false-positive review over closing something relevant (P001): a close needs both reads.
@@ -198,7 +198,7 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
       note: `Jev reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
     });
   }
-  // Adversarial M4: the meter shows how likely the label that was stored is, not whichever label Jev
+  // The meter shows how likely the label that was stored is, not whichever label Jev
   // picked. A fitting label reads potential_fit's share, a close reads obvious_non_fit's; a routed
   // item keeps the written read's own confidence.
   if (read.fit) {

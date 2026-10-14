@@ -106,7 +106,7 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
 /**
  * Names who keeps the fact, their backup, and how often it is checked. The event keeps what the
  * row held before, and when it was last changed (null when there was no row), so Undo this turn
- * can put it back (WO-ask S2e-3, `./registry-undo`).
+ * can put it back (`./registry-undo`).
  */
 export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };

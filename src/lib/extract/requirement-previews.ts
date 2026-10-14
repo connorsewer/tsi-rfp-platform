@@ -23,7 +23,7 @@ import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
 
 /**
- * WO-ask step 2 (S2e): what each Requirements act's card says before anyone presses it, and what it
+ * What each Requirements act's card says before anyone presses it, and what it
  * read to say it. A preview refuses, in the one shape, when there is nothing to show: the row or form
  * is gone, or the act would change nothing. The checks the act itself makes stay in the act; a preview
  * repeats only those a card shouldn't be made without. Requirements and forms keep no version, so a
@@ -180,7 +180,7 @@ export function formRemovePreview(db: Db, i: { rfp_id: string; required_artifact
   return { says: `Take ${quoted(a.name)} off the list of forms and exhibits`, shows: { name: a.name }, versions: formVersion(a), from: "buyer_file" };
 }
 
-/** WO-ask step 3: a person's word that a form is provided some other way (D-021), on Ask's always-human card. */
+/** A person's word that a form is provided some other way (D-021), on Ask's always-human card. */
 export function markProvidedPreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);
@@ -194,7 +194,7 @@ export function markProvidedPreview(db: Db, i: { rfp_id: string; required_artifa
 }
 
 /**
- * WO-ask step 3 (2b): a person's disposition on one gate, on Ask's always-human card, which draws the Requirements page's own
+ * A person's disposition on one gate, on Ask's always-human card, which draws the Requirements page's own
  * gate form with the props the page gives it (`gateFormProps`). The page shows a gate while its requirement is on the list,
  * decided or not: a new disposition goes on the record beside the one recorded now. The system's classification is the
  * suggestion, a dashed mark the person may follow or not.

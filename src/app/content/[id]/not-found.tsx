@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame } from "@/components/tsi/page-header";
 import { Button } from "@/components/ui/button";
 
-/** Audit IX-02. A library link that points nowhere, in the same shape as the app's 404. */
+/** A library link that points nowhere, in the same shape as the app's 404. */
 export default function ContentItemNotFound() {
   return (
     <PageFrame width="pane">

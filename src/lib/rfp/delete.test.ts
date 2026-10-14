@@ -214,7 +214,7 @@ describe("deleting an RFP (D-145)", () => {
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: NIKKI }, null).ok).toBe(true);
     const after = db.select().from(S.intake_events).get();
     expect(after).toMatchObject({ converted_rfp_id: null });
-    // G-11c: the notice's files wait out their keep-time from the deletion, not the conversion.
+    // The notice's files wait out their keep-time from the deletion, not the conversion.
     expect(Date.now() - Date.parse(after!.updated_at)).toBeLessThan(60_000);
   });
 });

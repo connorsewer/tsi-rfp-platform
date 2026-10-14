@@ -21,7 +21,7 @@ import { recordEvent } from "@/lib/domain/events";
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
  * line of business and, for a file the filename rules couldn't place, a document type; a second
- * asks the library's one out-of-date question (A-05, library/staleness.ts); one AI-TASK-012 call on the fast tier writes a summary line and reads the
+ * asks the library's one out-of-date question (library/staleness.ts); one AI-TASK-012 call on the fast tier writes a summary line and reads the
  * issuer and dates in a document. Results go to `metadata.enrichment`.
  *
  * What it changes: a topic at `policy.library.topic_accept` or above joins the item's tags; a document with
@@ -353,7 +353,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
         tags: tagText(metadataTagText(metadata), item.line_of_business_tags, domain_tags),
       });
     }
-    // A-05: after the retitle, so the read is kept against the text the entry now has.
+    // After the retitle, so the read is kept against the text the entry now has.
     if (!opts.skipJudge) {
       report.judge_calls++;
       const judge: Pick<AiGateway, "judge"> = { judge: (state, questions, o) => deps.judge(state, questions, { ...ctx, cache: o.cache, feature: o.feature }, db) };
@@ -367,7 +367,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
   async function worker() {
     while (!report.stopped) {
       if (opts.limit !== undefined && next >= opts.limit) return stop("limit");
-      // Jev audit: each entry makes two reads (tags, then the stale read), so the cap counts reads, not entries.
+      // Each entry makes two reads (tags, then the stale read), so the cap counts reads, not entries.
       if (!opts.skipJudge && report.judge_calls >= maxJudge) return stop("judge_cap");
       report.spend_usd = await runSpend(db, correlation_id);
       if (report.spend_usd >= maxUsd) return stop("spend_cap");

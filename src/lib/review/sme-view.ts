@@ -39,7 +39,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   const answeredBy = new Map(answeredEvents.map((e) => [e.id, e.actor] as const));
   // D-037: Jev's read of the reply rides on the same event.
   const replyNotes = new Map(answeredEvents.map((e) => [e.id, smeReplyNote(((e.metadata ?? {}) as { reply_read?: SmeReplyRead }).reply_read ?? null)] as const));
-  // S2d-3: a question Ask drafted in a conversation that read outside text carries the mark on its drafted event.
+  // A question Ask drafted in a conversation that read outside text carries the mark on its drafted event.
   const marked = new Set(
     db
       .select({ id: workflow_events.related_object_id })

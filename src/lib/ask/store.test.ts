@@ -32,7 +32,7 @@ import {
   type Part,
 } from "./store";
 
-// WO-ask step 0b (H4, H7): conversations, turns and parts, saved at every step boundary.
+// Conversations, turns and parts, saved at every step boundary.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
 const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };
@@ -160,7 +160,7 @@ describe("one turn at a time", () => {
   });
 });
 
-// WO-ask step 2 (S2d): Retry resumes the failed turn itself, claimed in one update.
+// Retry resumes the failed turn itself, claimed in one update.
 describe("Retry resumes the failed turn", () => {
   const failed = (db: Db, turn_id: string) => endTurn(db, turn_id, "failed", "The model didn't answer.");
 
@@ -270,7 +270,7 @@ describe("Retry resumes the failed turn", () => {
   });
 });
 
-// WO-ask step 2 (S2d-4): Keep going carries a paused turn on, claimed in the same one update as Retry.
+// Keep going carries a paused turn on, claimed in the same one update as Retry.
 describe("Keep going carries a paused turn on", () => {
   const paused = (db: Db, turn_id: string) => endTurn(db, turn_id, "paused", "Paused at $0.50.");
 

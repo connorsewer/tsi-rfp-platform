@@ -28,10 +28,10 @@ const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, PortfolioRow>();
 
 /**
- * Widths, drop points and alignment. Fixed layout: the header row sets the widths. Audit 2 SH-06
- * and IX-47: Tier, Gates and SME step aside below an 80rem container, then Priority (the rows are
- * already in its order), then Owner, and Next action last because it says what to do (design audit
- * S3), so Name keeps room and nothing scrolls sideways. The optional columns are a table the user
+ * Widths, drop points and alignment. Fixed layout: the header row sets the widths. Tier, Gates
+ * and SME step aside below an 80rem container, then Priority (the rows are already in its order),
+ * then Owner, and Next action last because it says what to do, so Name keeps room and nothing
+ * scrolls sideways. The optional columns are a table the user
  * widened on purpose, so they keep their width and the frame scrolls.
  */
 const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
@@ -68,7 +68,7 @@ const Second = ({ children, title }: { children: React.ReactNode; title?: string
 
 export interface RowActs {
   onHandoff: (id: string) => void;
-  /** Unset for a viewer (A5-26). */
+  /** Unset for a viewer. */
   onOwner?: (id: string) => void;
   onCopyLink: (id: string) => void;
 }
@@ -114,7 +114,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         cell: (c) => {
           const meta = PRIORITY_LEVELS.find((l) => l.level === c.getValue());
           return (
-            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "No risk" stays quiet.
+            // The word carries the priority; the rows are already in order, so no rank digit. "Routine" stays quiet.
             <span className={cn("block truncate", c.getValue() === 8 ? "text-muted-foreground" : "text-foreground")} title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
               {meta?.short}
               <span className="sr-only">: {meta?.label}</span>
@@ -141,7 +141,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         id: "owner",
         header: "Owner",
         cell: (c) => {
-          // Audit P-02: one Owner cell. The lead shows only when it's someone else.
+          // One Owner cell. The lead shows only when it's someone else.
           const r = c.row.original;
           const name = r.owner_name ?? r.lead_name;
           const lead = r.lead_name && r.lead_name !== r.owner_name ? r.lead_name : null;
@@ -172,11 +172,13 @@ function useColumns(nowIso: string, acts: RowActs) {
                   </span></Tip>
                 )}
               </span>
-              {/* Schedule reads in neutral text: it's timing, not a governance verdict. */}
-              <Tip plain text={RISK_EXPLAIN[schedule]}><span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground">
-                <Icon aria-hidden className="size-3 shrink-0" />
-                {SCHEDULE_WORD[schedule]}
-              </span></Tip>
+              {/* Schedule reads in neutral text: it's timing, not a governance verdict. Nothing to say, nothing drawn. */}
+              {schedule && (
+                <Tip plain text={RISK_EXPLAIN[schedule]}><span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground">
+                  <Icon aria-hidden className="size-3 shrink-0" />
+                  {SCHEDULE_WORD[schedule]}
+                </span></Tip>
+              )}
             </>
           );
         },
@@ -195,7 +197,7 @@ function useColumns(nowIso: string, acts: RowActs) {
           if (!r.submission_deadline) return <span className="text-muted-foreground">No deadline yet</span>;
           return (
             <>
-              {/* Audit P-02: an unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
+              {/* An unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
               <span
                 className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
                 title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on your clock until someone confirms it."}

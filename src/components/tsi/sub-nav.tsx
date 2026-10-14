@@ -8,9 +8,9 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { cn } from "@/lib/utils";
 
 /**
- * One segmented control for the whole app (audit DS-05). A `track` with a raised segment for
+ * One segmented control for the whole app. A `track` with a raised segment for
  * the selected item; the radii are concentric (container `rounded-sm` with `p-0.5`, segments
- * `rounded-xs`). Audit 6 P2: the track is for filters, a choice that narrows what's on screen.
+ * `rounded-xs`). The track is for filters, a choice that narrows what's on screen.
  */
 const TRACK = "inline-flex h-(--control-h) w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
 const SEGMENT =
@@ -19,7 +19,7 @@ const ON = "bg-surface text-foreground shadow-raised";
 const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 
 /**
- * Audit 6 P2: views that are pages read as tabs, an underline on a hairline, so they never look
+ * Views that are pages read as tabs, an underline on a hairline, so they never look
  * like the filter track under them. The hairline is an inset shadow, so a row that already draws
  * its own bottom border (the stage bar's views row) passes `rule={false}`.
  */
@@ -109,7 +109,7 @@ export function Segmented<V extends string>({
   const natural = useRef(0);
   const [fits, setFits] = useState(true);
   useLayoutEffect(() => {
-    const row = box.current?.parentElement;
+    const row = rowOf(box.current);
     if (!row) return;
     const check = () => {
       const track = box.current?.querySelector<HTMLElement>("[data-track]");
@@ -145,9 +145,23 @@ export function Segmented<V extends string>({
 function beside(row: HTMLElement, self: HTMLElement): number {
   const style = getComputedStyle(row);
   if (!style.display.includes("flex") || style.flexWrap !== "nowrap") return 0;
-  const others = [...row.children].filter((c): c is HTMLElement => c !== self && c instanceof HTMLElement && c.getClientRects().length > 0);
+  const others = laidOut(row, self).filter((c) => c.getClientRects().length > 0);
   const gap = parseFloat(style.columnGap) || 0;
   return others.reduce((sum, c) => sum + (c.dataset.shrink !== undefined ? parseFloat(getComputedStyle(c).minWidth) || 0 : c.offsetWidth) + gap, 0);
+}
+
+const flat = (el: Element | null) => !!el && el instanceof HTMLElement && getComputedStyle(el).display === "contents";
+
+/** The box the track is laid out in: the nearest parent that isn't `display: contents`. */
+function rowOf(el: HTMLElement | null): HTMLElement | null {
+  let row = el?.parentElement ?? null;
+  while (row && flat(row)) row = row.parentElement;
+  return row;
+}
+
+/** A row's laid-out children, looking through `display: contents` wrappers (a group that is one row wide and two narrow). */
+function laidOut(row: HTMLElement, self: HTMLElement): HTMLElement[] {
+  return [...row.children].flatMap((c) => (c === self || !(c instanceof HTMLElement) ? [] : flat(c) ? laidOut(c, self) : [c]));
 }
 
 function Track<V extends string>({

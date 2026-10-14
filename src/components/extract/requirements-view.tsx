@@ -265,23 +265,30 @@ export function RequirementsView({
         </div>
         {/* Parsing step 3: one line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
         <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={!!p.check} onCheck={() => void setP({ check: p.check ? null : "differ", filter: null })} gated={gated} />
-        {/* Rule 16 (change 12): one toolbar row from a tablet's width up (a phone wraps it). Views, facets, Find, then the secondary acts; a track that won't fit becomes a select. */}
-        <div className="mt-2 flex flex-wrap items-center gap-2 @3xl/page:flex-nowrap">
-          <Segmented
-            label="Show"
-            value={p.filter}
-            onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
-            options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
-          />
+        {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
+            and the acts. A track that won't fit its row becomes a select. */}
+        <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
+          <div className="flex min-w-0 flex-nowrap items-center gap-2 @3xl/page:contents">
+            <Segmented
+              label="Show"
+              value={p.filter}
+              onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
+              options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
+            />
+            {p.filter !== "artifacts" && (
+              <>
+                {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
+                <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
+                <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                {data.coverage?.at && (
+                  <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
+                )}
+              </>
+            )}
+          </div>
           {p.filter !== "artifacts" && (
-            <>
-              {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
-              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
-              <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-              {data.coverage?.at && (
-                <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
-              )}
-              <label data-shrink className="ml-auto flex h-(--control-h) w-[280px] min-w-36 shrink items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
+              <label data-shrink className="flex h-(--control-h) min-w-36 flex-1 items-center gap-2 rounded-sm @3xl/page:ml-auto @3xl/page:w-[280px] @3xl/page:flex-none @3xl/page:shrink border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
                 <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
                 <span className="sr-only">Find a requirement</span>
                 <input
@@ -295,7 +302,7 @@ export function RequirementsView({
               </label>
               {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
               {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
-            </>
+            </div>
           )}
         </div>
       </div>

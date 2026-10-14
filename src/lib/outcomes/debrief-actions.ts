@@ -18,7 +18,7 @@ import { hasAward, readOutcomeNotes, NOTES_MAX, NOTES_MIN } from "./notes-reader
 import { BIDDERS_MAX, currentMarks, debriefInputError, editDebrief, markAnswer, recordDebrief } from "./outcomes";
 
 /**
- * The debrief, defined once (WO-ask step 2, slice C). Its RFP is usually closed by the time anyone
+ * The debrief, defined once. Its RFP is usually closed by the time anyone
  * writes it, and Undo this turn never reverses on a closed RFP, so every act here goes on a card
  * the person presses, and each carries `closedOk` (D-181: debrief and outcome work on a closed RFP).
  */
@@ -113,7 +113,7 @@ export const DEBRIEF_ACTIONS = {
     },
   }),
 
-  /** Audit AE-2: an earlier debrief's words corrected in place. Who recorded it stays on it. */
+  /** An earlier debrief's words corrected in place. Who recorded it stays on it. */
   debrief_edit: defineAction({
     name: "debrief_edit",
     title: "Correct a debrief",

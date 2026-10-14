@@ -18,8 +18,7 @@ export interface DocxExtractionResult {
 
 /**
  * `mammoth` to HTML, split into paragraph and table chunks. Falls back to
- * parsing `word/document.xml` straight out of the zip (WO-ingest step 3;
- * see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
+ * parsing `word/document.xml` straight out of the zip (* see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
  * in-process on a 524k-word docx on this machine).
  */
 export async function extractDocxText(filePath: string): Promise<DocxExtractionResult> {

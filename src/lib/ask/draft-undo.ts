@@ -8,7 +8,7 @@ import { sha256Hex } from "@/lib/text/hash";
 import { readySections } from "@/lib/write/sections";
 
 /**
- * WO-ask step 2 (S2d-2, S2e-2's newest-version reverser): Undo this turn takes back a version a
+ * Undo this turn takes back a version a
  * turn wrote: a draft of Draft all's or of one question, a copy of the answer it repeats, or older
  * words restored. The version is withdrawn only while it is still the question's newest, exactly
  * what the act left, and nobody has done anything with it since; otherwise it stays, named in the

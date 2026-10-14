@@ -11,7 +11,7 @@ import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
 
 /**
- * The facts registry's super-admin acts, defined once (WO-ask step 2, S2e-3, D-101): who keeps a
+ * The facts registry's super-admin acts, defined once (D-101): who keeps a
  * fact, the keeper's word that it still holds, a new value for a fact added in the app, and the
  * figures the library states that become facts or are dismissed. Library › Facts and Draft › Facts
  * registry serve them through `serverAction`. The number check reads these values in every answer.
@@ -87,7 +87,7 @@ function confirmPreview(db: Db, i: { fact_id: string }): Preview {
 }
 
 /**
- * WO-ask step 3 (2c): a fact's new value on Ask's always-human card. The sentence names the fact and its value now, the
+ * A fact's new value on Ask's always-human card. The sentence names the fact and its value now, the
  * record's own words; the new value is Ask's wording, shown beside the words it came from, and where it comes from is the
  * person's to say (`where`, empty on the card until they fill it).
  */
@@ -111,7 +111,7 @@ const proposalQuotes = (p: NonNullable<ReturnType<typeof proposalOf>>) =>
   p.examples.map((e) => entryQuote({ content_item_id: e.content_item_id, title: e.title, words: e.context })).filter((q): q is SourceQuote => !!q);
 
 /**
- * WO-ask step 3 (2c): a proposed figure made a fact on Ask's always-human card. Its name and value are Ask's wording, shown
+ * A proposed figure made a fact on Ask's always-human card. Its name and value are Ask's wording, shown
  * beside the library answers the proposal read the figure in (its own source, review addition 1); where it comes from is the
  * person's to say.
  */
@@ -176,7 +176,7 @@ export const REGISTRY_ACTIONS = {
     who: "super_admin",
     undo: "none",
     input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person.") }),
-    // WO-ask step 3 (2c): the value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
+    // The value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
     person: [{ name: "where", label: "Where the new value comes from", kind: "line", required: true, fromSource: true }],
     wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
@@ -200,7 +200,7 @@ export const REGISTRY_ACTIONS = {
       where: z.string().describe("Where the value comes from: a document or a person."),
       owner_id: z.string().min(1).nullable().describe("Who keeps it, from the People list, or null for nobody yet."),
     }),
-    // WO-ask step 3 (2c): the name and value are TSI's record, worded beside the answers the proposal read; where is the person's.
+    // The name and value are TSI's record, worded beside the answers the proposal read; where is the person's.
     person: [{ name: "where", label: "Where the value comes from", kind: "line", required: true, fromSource: true }],
     wording: [
       { name: "label", label: "Name", kind: "line" },

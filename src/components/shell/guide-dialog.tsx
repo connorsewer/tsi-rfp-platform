@@ -51,8 +51,8 @@ export function GuideDialog() {
 
 /**
  * The stages as one track of tabs; the panel under it says what the picked one is. Intake comes
- * before the RFP exists, so the track reads Intake, then the six stages the app names everywhere
- * (design audit B15). Base UI owns the tab roles and the arrow, Home and End keys (B14).
+ * before the RFP exists, so the track reads Intake, then the six stages the app names everywhere.
+ * Base UI owns the tab roles and the arrow, Home and End keys.
  */
 function Process() {
   const [at, setAt] = useState(0);

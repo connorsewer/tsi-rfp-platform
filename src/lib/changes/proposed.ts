@@ -20,7 +20,7 @@ import { recordEvent } from "@/lib/domain/events";
  * Nothing changes until a person accepts it, and they can edit the proposal first. Accepting
  * writes the next version on top of whatever is latest then, so nothing written meanwhile is lost.
  *
- * A row can also hold an act (a typed change, WO-ask step 0b): Ask's cards, made and pressed in
+ * A row can also hold an act (a typed change): Ask's cards, made and pressed in
  * `lib/actions/cards.ts`. Everything here reads and decides text changes only, so a card never
  * shows up as an answer's redline and is never accepted as words.
  */
@@ -228,7 +228,7 @@ export function decideProposed(
     seen_version?: number;
     /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
     who?: Decider;
-    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed (WO-ask step 2). */
+    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed. */
     undoes_turn?: string;
   },
 ): DecideResult {

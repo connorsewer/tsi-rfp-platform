@@ -13,7 +13,7 @@ import { decisionHistory } from "./decision";
 import { decisionView, pursueForm } from "./decision-view";
 
 /**
- * WO-ask step 3 (2b): the pursue decision, its revision and work before the decision on Ask's always-human card. The card is
+ * The pursue decision, its revision and work before the decision on Ask's always-human card. The card is
  * made from the RFP alone, draws the Decision page's own form with the props the page gives it, and only the person's press
  * fills the choice and the reasons, recorded as theirs via Ask.
  */

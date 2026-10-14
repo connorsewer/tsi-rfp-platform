@@ -17,7 +17,7 @@ import { putSetting } from "@/lib/settings/put";
 export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } from "./summary";
 
 /**
- * G-11a. One nightly purge of what the retention policy says is past keeping. Every category
+ * One nightly purge of what the retention policy says is past keeping. Every category
  * counts what it would remove; only a category whose policy value a super admin has approved
  * on /policy removes anything. The event record, people, accounts and the library are never
  * purged here (erasure is G-11b, an always-human act). Ask's own 90 days runs here too, so it
@@ -74,7 +74,7 @@ function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; 
         count: () => countOf(db, ai_runs, where),
         remove: () => {
           const n = db.update(ai_runs).set({ output: null }).where(where).run().changes;
-          // The prompts kept for reading a run back (G-27b) hold the same words: one goes once no run
+          // The prompts kept for reading a run back hold the same words: one goes once no run
           // that still has its output shares it.
           db.delete(prompts)
             .where(and(lt(prompts.created_at, cutoff), notInArray(prompts.prompt_hash, db.select({ h: ai_runs.prompt_hash }).from(ai_runs).where(isNotNull(ai_runs.output)))))

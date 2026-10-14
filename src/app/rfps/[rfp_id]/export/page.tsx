@@ -76,7 +76,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
-  // Dates in the CRM preview read on the RFP header's clock, zone named (audit 2 RF-03).
+  // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
   const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
@@ -85,7 +85,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
-  // Design audit B8: a closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
+  // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
@@ -104,7 +104,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      {/* Audit RF-17 (P3): while answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
+      {/* While answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
         {closed ? null : open > 0 ? (
           <Link href={openHref} className={buttonVariants({ variant: "default" })}>
@@ -225,38 +225,38 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               <FileRow
                 name="CRM fields"
                 what={<>The fields this app keeps on the RFP&rsquo;s CRM record. {preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself; this CSV is for updating it by hand.</>}
-                line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : <p className="text-meta text-muted-foreground tabular-nums">{countLocale(preview.rows.length, "field")}</p>}
+                line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : undefined}
               >
                 <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                   Download the CSV
                 </a>
               </FileRow>
             </ul>
-          <details className="group">
-            <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
-            <Table frameClassName="border-t border-border" aria-label="CRM field preview">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Field</TableHead>
-                  <TableHead>Value here</TableHead>
-                  <TableHead hide="2xl">CRM field</TableHead>
-                  <TableHead hide="3xl">On conflict</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {preview.rows.map((row) => (
-                  <TableRow key={row.field}>
-                    <TableRowHead className="whitespace-nowrap">{row.field}</TableRowHead>
-                    <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
-                    <TableCell hide="2xl" className="text-muted-foreground">
-                      {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
-                    </TableCell>
-                    <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
+            <details className="group">
+              <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
+              <Table frameClassName="border-t border-border" aria-label="CRM field preview">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Field</TableHead>
+                    <TableHead>Value here</TableHead>
+                    <TableHead hide="2xl">CRM field</TableHead>
+                    <TableHead hide="3xl">On conflict</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </details>
+                </TableHeader>
+                <TableBody>
+                  {preview.rows.map((row) => (
+                    <TableRow key={row.field}>
+                      <TableRowHead className="whitespace-nowrap">{row.field}</TableRowHead>
+                      <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
+                      <TableCell hide="2xl" className="text-muted-foreground">
+                        {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
+                      </TableCell>
+                      <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </details>
           </Section>
         </div>
       </StageColumns>

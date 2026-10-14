@@ -10,7 +10,7 @@ import { isActionRefusal } from "@/lib/actions/refusal";
 import { recordKickoffAnswers } from "./kickoff";
 import { PLAN_ACTIONS } from "./plan-actions";
 
-// WO-ask step 0a, the tracer bullet: Plan & assign's acts are definitions, and each refuses a closed RFP (C3).
+// The tracer bullet: Plan & assign's acts are definitions, and each refuses a closed RFP.
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.carter", role: "writer", via: "button", correlation_id: "c-1" };
 
@@ -81,7 +81,7 @@ describe("Plan & assign definitions", () => {
 });
 
 /**
- * WO-ask step 3 (2b): "Confirm tier and plan" on Ask's always-human card. The card is drawn from the RFP alone, offered only
+ * "Confirm tier and plan" on Ask's always-human card. The card is drawn from the RFP alone, offered only
  * where the page offers the act, and the tier and the reasons are the person's, asked as the page's form asks them.
  */
 describe("Confirm tier and plan on Ask's always-human card", () => {

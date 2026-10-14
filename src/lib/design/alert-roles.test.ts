@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * G-34 (docs/ui/accessibility.md): role="alert" interrupts a screen reader, so it is kept for an error,
+ * role="alert" interrupts a screen reader, so it is kept for an error,
  * a failure or a refusal the person must act on now. A confirmation, a progress note, a count, an empty
  * state or a warning given in advance is role="status" (polite). Every alert region below was read and
  * judged an error. A new one must be drawn in the error colour (below), so a progress or info line can't

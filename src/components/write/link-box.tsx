@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 
 /**
- * Audit E-01. A review link, shown once: the field to select, Copy, and what happens next.
+ * A review link, shown once: the field to select, Copy, and what happens next.
  * With email on (D-142) it has already gone to them by email; otherwise the person pastes it.
- * An Ask card's link (WO-ask step 3) may not name who it's for: then it reads "The link".
+ * An Ask card's link may not name who it's for: then it reads "The link".
  */
 export function LinkBox({ path, expiresAt, who, emailedTo }: { path: string; expiresAt?: string | null; who?: string; emailedTo?: string | null }) {
   const zone = useZone();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fieldLinkTarget, imageDependent, parseLibraryDocXml, readLinks, withLinkTarget, type LibraryDocRecord } from "./library-doc";
 
-// M13: the importer's leftovers. Each case goes through parseLibraryDocXml like the real file does.
+// The importer's leftovers. Each case goes through parseLibraryDocXml like the real file does.
 
 const p = (text: string, style?: string) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}<w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
 const cell = (inner: string, props = "") => `<w:tc>${props ? `<w:tcPr>${props}</w:tcPr>` : ""}${inner}</w:tc>`;

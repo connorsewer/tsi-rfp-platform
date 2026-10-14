@@ -51,7 +51,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       .map((c) => [c.content_item_id, c] as const),
   );
 
-  // G-28: approved answers whose words are still the drafter's. The cover counts exactly these.
+  // Approved answers whose words are still the drafter's. The cover counts exactly these.
   const untouched = untouchedAi(db, rfp_id);
   const aiLine = policy.export.ai_unedited_line.value;
   const aiUnedited = rows.filter((r) => untouched.has(r.answer.response_item_id)).length;
@@ -82,9 +82,9 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
 
     const counts = { green: 0, amber: 0, red: 0, blocked: 0 };
     for (const f of answer.governance_flags) if (f.verdict in counts) counts[f.verdict as keyof typeof counts] += 1;
-    // The weakest checked dimension, not the drafter's grade of its own draft (AI plan phase 1).
+    // The weakest checked dimension, not the drafter's grade of its own draft.
     const weakest = answer.confidence_profile ? weakestCheck(answer.confidence_profile, { claims: answer.claims.length }) : undefined;
-    // Adversarial H2: a blocked claim is the one a reader most needs to see, so it is never left out.
+    // A blocked claim is the one a reader most needs to see, so it is never left out.
     const blocked = counts.blocked ? `, ${counts.blocked} blocked` : "";
     children.push(
       para(
@@ -132,7 +132,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     actor_id,
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
-    // Backlog M6: the answer versions this file carries, so "Start from last time" reuses what went out.
+    // The answer versions this file carries, so "Start from last time" reuses what went out.
     metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, ai_unedited_count: aiUnedited, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
   });
   return file;

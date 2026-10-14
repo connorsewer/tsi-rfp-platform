@@ -58,7 +58,7 @@ export interface GovernanceChipProps {
 }
 
 /**
- * The quiet words after the label ("suggested", who decided). Design audit B17: secondary, not tertiary, which fell under
+ * The quiet words after the label ("suggested", who decided). Secondary, not tertiary, which fell under
  * 4.5:1 on the neutral wash; on the blocked fill they keep the chip's own colour.
  */
 const QUIET = { other: "font-normal text-muted-foreground", blocked: "font-normal" } as const;

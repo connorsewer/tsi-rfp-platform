@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
-// G-08 review M1: routing to someone new can't add a row carrying the operator's address.
+// Routing to someone new can't add a row carrying the operator's address.
 const state = vi.hoisted(() => ({ db: null as unknown as Db, me: null as null | { personId: string; actorId: string; name: string; email: string | null; role: string } }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "t" }) }), headers: async () => ({ get: () => null }) }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
@@ -38,7 +38,7 @@ describe("routing an intake item to someone new (G-08)", () => {
     expect(state.db.select().from(S.people).all().length).toBe(before);
   });
 
-  // WO-ask, slice D: adding someone new is a super admin's own act, never part of recording the outcome.
+  // Adding someone new is a super admin's own act, never part of recording the outcome.
   it("adds someone new only for a super admin, and the outcome never adds anyone", async () => {
     state.me = { ...state.me!, role: "writer" };
     const before = state.db.select().from(S.people).all().length;

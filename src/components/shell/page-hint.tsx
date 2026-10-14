@@ -12,7 +12,7 @@ import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * D-131. The first time someone opens a place's landing page, one line says what it's for. "Show me"
- * opens that page's tour card and retires that line. Audit 6 P4: closing a line retires every page's
+ * opens that page's tour card and retires that line. Closing a line retires every page's
  * line, so someone who knows the app closes one, not five.
  *
  * D-198 (DESIGN.md rule 1): the line retires on its own once seen, a second after it first shows, so a

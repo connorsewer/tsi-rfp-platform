@@ -22,7 +22,7 @@ export interface KickoffQuestionView {
 }
 
 /**
- * D-066 (audit D-08). The kick-off questions with a place for their answers. Read mode shows
+ * D-066. The kick-off questions with a place for their answers. Read mode shows
  * what was recorded, or what the RFP already suggests in muted text; nothing is on the record
  * until a person saves. Edit mode starts each answer from the recorded one, else the suggestion.
  *
@@ -49,7 +49,7 @@ export function KickoffAnswers({
   editQuestions: { save: (questions: { id: string | null; text: string }[]) => Promise<QuestionsActResult> } | null;
 }) {
   const start = () => questions.map((_, i) => recorded?.answers[i] || suggestions[i]?.text || "");
-  // Design C1: a viewer reads the answers; recording them is a writer's.
+  // A viewer reads the answers; recording them is a writer's.
   const canWrite = useCanWrite();
   const [mode, setMode] = useState<"read" | "answers" | "questions">("read");
   const [answers, setAnswers] = useState<string[]>(start);
@@ -78,7 +78,7 @@ export function KickoffAnswers({
                     <RichBlocks text={answer} blockClassName="mb-1 last:mb-0" />
                   </div>
                 ) : hint && !hint.text ? (
-                  // AI plan 6.2: nothing to draft from, said plainly instead of a suggestion.
+                  // Nothing to draft from, said plainly instead of a suggestion.
                   <p className="mt-0.5 text-meta text-tertiary">{hint.from}.</p>
                 ) : hint?.text.includes("\n") ? (
                   <div className="mt-0.5 text-muted-foreground">

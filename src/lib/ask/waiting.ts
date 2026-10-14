@@ -5,9 +5,9 @@ import { ask_turns, proposed_changes } from "@/lib/domain/schema";
 /**
  * Ask UI, Needs you: the conversation where something in Ask waits on this person, for the blue
  * dot on the top bar's Ask button while Ask is closed (DESIGN.md: a blue dot means the next act is
- * yours), and for the button to open (audit B1: the dot opens what waits). Either a conversation
+ * yours), and for the button to open (the dot opens what waits). Either a conversation
  * whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed, or new answer
- * words nobody has decided (S2b), that its conversation's latest turn made. One left behind when
+ * words nobody has decided, that its conversation's latest turn made. One left behind when
  * the person asked something else stops lighting the dot, and stays on its turn
  * to decide. With more than one, the one whose turn started last.
  */

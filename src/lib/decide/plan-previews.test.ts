@@ -10,7 +10,7 @@ import { assignTaskOwner, setTaskStatus } from "./kickoff";
 import { PLAN_ACTIONS } from "./plan-actions";
 import { editTask } from "./plan-edits";
 
-// WO-ask step 2: each Plan & assign act's card says what pressing does in the plan's own words,
+// Each Plan & assign act's card says what pressing does in the plan's own words,
 // refuses when there is nothing to show, and moves on when what it read changed before the press.
 
 beforeEach(() => {

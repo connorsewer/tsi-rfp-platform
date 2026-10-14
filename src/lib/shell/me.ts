@@ -39,7 +39,7 @@ export async function me(): Promise<Me> {
 /**
  * Whose Today this is (D-089). With sign-in off, the team queue exactly as before. Signed in: the
  * person's own ids, their People row first (library owners are People rows), and whether they keep
- * the library and directory (a super admin), and their role, so acts they can't complete don't show (A5-26).
+ * the library and directory (a super admin), and their role, so acts they can't complete don't show.
  */
 export async function myViewer(): Promise<string | Viewer> {
   if (!signInOn()) return TEAM_QUEUE;
@@ -47,7 +47,7 @@ export async function myViewer(): Promise<string | Viewer> {
   return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin", role: m.role };
 }
 
-/** Audit T-07. One Today computation per request: the layout's rail count and the Today page share it. */
+/** One Today computation per request: the layout's rail count and the Today page share it. */
 export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
 
 /** The actor id for reads ("my" acts, "you" labels). */
@@ -72,7 +72,7 @@ export async function acting(): Promise<string> {
  * Why an act refused, for code that reads the refusal (Ask's confirm cards, the agent surface,
  * tests) rather than a person: `signed_out` asks for a sign-in, `read_only` is a viewer's role,
  * `super_admin` wants the super admin (or the admin password with sign-in off, D-075), `operator`
- * the platform's operator (G-08).
+ * the platform's operator.
  */
 export type RefusalCode = "signed_out" | "read_only" | "super_admin" | "operator";
 
@@ -112,7 +112,7 @@ export async function superAdmin(): Promise<Gate> {
 }
 
 /**
- * G-08 (D-183). The platform's own controls: models, provider keys, backups, CRM write-back,
+ * D-183. The platform's own controls: models, provider keys, backups, CRM write-back,
  * agent keys' lanes and wake addresses. A super admin first; then, while
  * OPERATOR_EMAILS is set, a signed-in person whose email is on it. A session is always a person,
  * so an agent's key never gets here; the agent surface asks `isOperator` with its own actor type.
@@ -125,7 +125,7 @@ export async function operator(): Promise<Gate> {
   return refuse("operator", operatorOnly(operatorWho(getDb(), list ?? [])));
 }
 
-/** Whether a page shows the operator's controls (G-08): a super admin's, while the list is unset. */
+/** Whether a page shows the operator's controls: a super admin's, while the list is unset. */
 export async function seesOperatorEdits(): Promise<boolean> {
   if (!(await seesSuperAdminEdits())) return false;
   const list = operatorEmails();
@@ -134,7 +134,7 @@ export async function seesOperatorEdits(): Promise<boolean> {
   return !!m && isOperator(getDb(), m, { list, signedIn: signInOn() });
 }
 
-/** Who can change the operator's controls, in words, for the line a page shows in their place (design C1). */
+/** Who can change the operator's controls, in words, for the line a page shows in their place. */
 export function operatorWhoCan(): string {
   const list = operatorEmails();
   return list ? operatorWho(getDb(), list) : "a super admin";
@@ -153,7 +153,7 @@ export async function seesSuperAdminEdits(): Promise<boolean> {
 /**
  * Read acts a page posts to (⌘K, Search and ask, previews): anyone with access, viewers included.
  * A server action can be posted under an open path (/r/, /welcome/, /sign-in), so a read that
- * returns library or CRM text, or spends on a model, asks here who is reading (G-03).
+ * returns library or CRM text, or spends on a model, asks here who is reading.
  */
 export async function reader(): Promise<Gate> {
   const m = await currentMe();

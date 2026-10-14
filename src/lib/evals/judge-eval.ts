@@ -4,7 +4,7 @@ import { CITATION_JUDGE_QUESTION, CITATION_OPTIONS, verdictFor } from "@/lib/dra
 import { answerSentences, bestPassage, contentWords } from "@/lib/draft/sentences";
 
 /**
- * AI plan phase 2. How often the sentence check reads a sentence the way a person would. A pair is
+ * How often the sentence check reads a sentence the way a person would. A pair is
  * a sentence, a source passage and the right answer. Pairs come from a labeled file (Connor's set)
  * or are built from the library, where the answer is known by construction:
  * - supports: a sentence read against the passage of its own entry it came from;

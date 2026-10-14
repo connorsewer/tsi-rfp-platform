@@ -12,7 +12,7 @@ import { REGISTRY } from "./registry";
 import { MESSAGE, resolveSource } from "./wording";
 
 /**
- * WO-ask step 3 (2c, review H2): the always-human card for words that are the record. Ask's wording goes on the card only
+ * The always-human card for words that are the record. Ask's wording goes on the card only
  * beside the words it came from, read from the record when the card is made and again when it is pressed; the person may
  * change it, and what they pressed names the card, its source and what they changed.
  */

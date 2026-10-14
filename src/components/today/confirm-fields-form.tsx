@@ -98,7 +98,7 @@ export function ConfirmFieldsForm({
     });
   }
 
-  // Exceptions only (design audit UI-02): when every field is in the same state, the heading says it once.
+  // Exceptions only: when every field is in the same state, the heading says it once.
   const uniform = new Set(fields.map((f) => f.status)).size <= 1;
 
   return (

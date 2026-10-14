@@ -33,7 +33,7 @@ const AI_TASK_IDS = [
   "AI-TASK-032", // addendum_answer_reader (D-130 follow-on: the buyer's answers in a Q&A addendum, for the Q&A log)
   "AI-TASK-033", // required_forms_reader (D-150: each required form's kind, when it is due, and its duplicates)
   "AI-TASK-034", // drafting_consistency_editor (D-178: drafted answers made to agree, as proposed changes)
-  "AI-TASK-035", // conversation (D-181: Ask's turns, gateway.converse; WO-ask step 1)
+  "AI-TASK-035", // conversation (D-181: Ask's turns, gateway.converse)
   "AI-TASK-036", // requirement_classifier (parsing step 2: what each passage of a file is, by id; the app copies the words)
   "AI-TASK-037", // question_checker (parsing step 2: the independent second read of which passages are questions)
 ] as const;
@@ -66,7 +66,7 @@ export interface UntrustedText {
 
 // ------------------------------------------------------------ provenance
 
-/** Vault 05_AI/02 envelope plus adversarial review B3. One shape, reused. */
+/** Vault 05_AI/02 envelope plus adversarial. One shape, reused. */
 export const ProvenanceEnvelopeSchema = z.object({
   task_id: z.enum(AI_TASK_IDS),
   task_version: z.string(),
@@ -114,7 +114,7 @@ export interface GenerateOptions {
    * it is whoever the work in progress runs for (`@/lib/domain/charge`), else the system.
    */
   spend_owner?: string;
-  /** How the act that asked arrived (WO-ask step 0b). Left out, the work in progress's own. */
+  /** How the act that asked arrived. Left out, the work in progress's own. */
   via?: Via | null;
 }
 
@@ -148,7 +148,7 @@ export const JudgeQuestionSchema = z.discriminatedUnion("kind", [
     kind: z.literal("noul"),
     id: z.string(),
     question: z.string(),
-    /** Jev audit step 8. What a yes and a no mean, in words; TypeSafe reads them as the outcomes' descriptions. */
+    /** What a yes and a no mean, in words; TypeSafe reads them as the outcomes' descriptions. */
     criteria: z.object({ true: z.string(), false: z.string() }).optional(),
   }),
   z.object({
@@ -177,7 +177,7 @@ export const JudgeAnswerSchema = z.discriminatedUnion("kind", [
     choice: z.string(),
     /** option -> probability, sums to about 1. */
     probabilities: z.record(z.string(), z.number().min(0).max(1)),
-    /** Jev audit step 7. TypeSafe's own measure of how far to trust this pick, apart from its probability. Absent on the fallback and on reads stored without it. */
+    /** TypeSafe's own measure of how far to trust this pick, apart from its probability. Absent on the fallback and on reads stored without it. */
     confidence: z.number().min(0).max(1).optional(),
   }),
   z.object({
@@ -185,7 +185,7 @@ export const JudgeAnswerSchema = z.discriminatedUnion("kind", [
     id: z.string(),
     score: z.number(),
     probabilities: z.record(z.string(), z.number().min(0).max(1)).optional(),
-    /** Jev audit step 7. As on a choice. */
+    /** As on a choice. */
     confidence: z.number().min(0).max(1).optional(),
   }),
 ]);
@@ -198,14 +198,14 @@ export interface JudgeResult {
   answers: JudgeAnswer[];
   usage: TokenUsage;
   ai_run_id: string;
-  /** Audit A-07: answered from a stored TypeSafe read of the same state and questions; no call was made. */
+  /** Answered from a stored TypeSafe read of the same state and questions; no call was made. */
   cached?: boolean;
-  /** Audit H12: how many lines addressed to AI readers were taken out of the state before the read. */
+  /** How many lines addressed to AI readers were taken out of the state before the read. */
   planted_removed?: number;
 }
 
 /**
- * Jev audit. Which feature asked, logged on every read so the day's reads can be told
+ * Which feature asked, logged on every read so the day's reads can be told
  * apart. Library batch work draws only on the part of the daily limit not kept for live RFP work.
  */
 export const JUDGE_FEATURES = [
@@ -248,7 +248,7 @@ export const BATCH_JUDGE_FEATURES: ReadonlySet<JudgeFeature> = new Set(["library
 export interface JudgeOptions {
   rfp_id: string | null;
   correlation_id: string;
-  /** Jev audit. The feature that asked; logged on the read and used for the live-work reserve. */
+  /** The feature that asked; logged on the read and used for the live-work reserve. */
   feature?: JudgeFeature;
   /** Force an adapter (tests, the spike). Default: typesafe when a key exists. */
   adapter?: (typeof JUDGE_ADAPTER)[number];
@@ -256,7 +256,7 @@ export interface JudgeOptions {
   spend_owner?: string;
   via?: Via | null;
   /**
-   * Audit A-07. Reuse a stored TypeSafe read of the same state and questions (its `prompt_hash`)
+   * Reuse a stored TypeSafe read of the same state and questions (its `prompt_hash`)
    * instead of calling again. For reads that only change when the text does. The stored run's
    * `ai_run_id` comes back, so provenance points at the read that answered.
    */

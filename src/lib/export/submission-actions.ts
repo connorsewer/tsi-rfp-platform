@@ -44,9 +44,9 @@ import {
  * like any other, so the button runs through the same gate and closed check, but Ask gets no tool
  * for them: it prepares everything up to the act and takes the person to the page.
  *
- * Slice C (WO-ask step 2) adds the rest of Submit. Final QA's sign-off, an instruction's place, "no
+ * Slice C adds the rest of Submit. Final QA's sign-off, an instruction's place, "no
  * forms required" and the outcome are a person's word (rule 12), so they are confirm acts: Ask
- * offers each on its always-human card (WO-ask step 3), drawn from the RFP alone, and only the
+ * offers each on its always-human card, drawn from the RFP alone, and only the
  * person's press fills in their choice and their words. Starting final QA, reading the response
  * again and suggesting places set off background runs, so they go on a card the person presses.
  * Final QA's own two reads stay the app's; reading again or suggesting places on a press is
@@ -105,7 +105,7 @@ function placementsPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   };
 }
 
-// ------------------------------------------------------------------ the always-human cards (WO-ask step 3)
+// ------------------------------------------------------------------ the always-human cards
 
 /** The RFP as its pages title it. */
 const rfpName = (db: Db, id: string) => db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()?.name;
@@ -264,7 +264,7 @@ export const SUBMISSION_ACTIONS = {
     },
   }),
 
-  /** Final QA's start, allowed once every question is approved. It moves the RFP and sets off two reads, so it goes on a card (H3). */
+  /** Final QA's start, allowed once every question is approved. It moves the RFP and sets off two reads, so it goes on a card. */
   final_qa_start: defineAction({
     name: "final_qa_start",
     title: "Start final QA",
@@ -335,7 +335,7 @@ export const SUBMISSION_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, note: z.string().trim().min(1, { error: "Say what final QA checked." }) }),
-    // WO-ask step 3: the note is the record of what was checked, the sign-off form's one field.
+    // The note is the record of what was checked, the sign-off form's one field.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => signOffPreview(db, i.rfp_id),
     rfp: onRfp,
@@ -359,7 +359,7 @@ export const SUBMISSION_ACTIONS = {
       requirement_id: z.string().min(1).describe("The instruction's id, from the RFP's Checklist: a compliance_matrix row of type Instruction whose state is open."),
       how: z.string(),
     }),
-    // WO-ask step 3: where the response meets it is the person's words, the matrix's Confirm field.
+    // Where the response meets it is the person's words, the matrix's Confirm field.
     person: [{ name: "how", label: "Where the response meets it", kind: "line", required: true }],
     preview: (i, { db }) => instructionPreview(db, i),
     rfp: onRfp,
@@ -376,7 +376,7 @@ export const SUBMISSION_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, note: z.string() }),
-    // WO-ask step 3: what they checked is the record; confirmNoArtifacts refuses it empty.
+    // What they checked is the record; confirmNoArtifacts refuses it empty.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => noArtifactsPreview(db, i.rfp_id),
     rfp: onRfp,
@@ -394,7 +394,7 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, deal_status: z.string().nullish(), final_outcome: outcome, outcome_reason: z.string(), client_feedback: z.string() }),
-    // WO-ask step 3: every field is the person's, in the outcome form's order and words; the CRM's side is theirs to pick or leave unset.
+    // Every field is the person's, in the outcome form's order and words; the CRM's side is theirs to pick or leave unset.
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
       { name: "deal_status", label: "CRM disposition", kind: "choice", options: CRM_DISPOSITIONS.map((d) => ({ value: d, label: d })) },
@@ -431,7 +431,7 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, final_outcome: outcome, rationale: z.string() }),
-    // WO-ask step 3: the pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
+    // The pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
       { name: "rationale", label: "Why", required: true },

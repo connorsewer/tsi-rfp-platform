@@ -13,7 +13,7 @@ import { definitions, REGISTRY } from "./registry";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 
 /**
- * WO-ask step 3, wave 2a: the always-human card (D-181 rule 12, AGENTS.md rule 12). A confirm act names the fields only the
+ * The always-human card (D-181 rule 12, AGENTS.md rule 12). A confirm act names the fields only the
  * person fills (`person`); Ask's tool and its card never hold them, and only the person's press brings them, recorded as theirs
  * via Ask with where their reason came from. A link the press makes reaches the card's maker alone.
  */
@@ -278,7 +278,7 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
   });
 });
 
-/** WO-ask step 3's last part (2c): the acts whose words are the record, on the card with Ask's wording beside its source. */
+/** The acts whose words are the record, on the card with Ask's wording beside its source. */
 const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve"];
 
 /** A field named like a reason, a choice or a note: only the person fills it on an always-human card (contract 1). */

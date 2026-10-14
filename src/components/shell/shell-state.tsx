@@ -11,13 +11,13 @@ const ReloadCtx = createContext<() => void>(() => {});
 const JOB_POLL_MS = 4000;
 
 /**
- * Audit T-08. The root layout renders the shell state once and again on router.refresh();
+ * The root layout renders the shell state once and again on router.refresh();
  * a client navigation doesn't re-render it, so the shell fetches the new path's state here.
  * While a job runs, it polls so the tray clears when the job does. When one finishes, the
  * page refreshes too: a job writes after its action returned, so the page on screen is older
  * than its data (extraction, drafting, checks moving stages and acts).
  *
- * R10: it polls while one of the person's Ask turns runs too, and asks how the turn it saw running
+ * It polls while one of the person's Ask turns runs too, and asks how the turn it saw running
  * came out (`turn`), so the shell can say so while Ask isn't in front. A turn ending refreshes
  * nothing: Ask's answer is in Ask, and the page's own acts went through presses.
  */

@@ -25,7 +25,7 @@ import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { undoTurn, undoViews } from "./undo";
 
-// WO-ask step 2 (S2d-2): Draft all from a card, and Undo this turn withdrawing what it drafted. Ask acts here.
+// Draft all from a card, and Undo this turn withdrawing what it drafted. Ask acts here.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -215,7 +215,7 @@ describe("a question asked twice", () => {
     await drain(s.db);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
-    // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it (S2e, fork 3).
+    // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it (fork 3).
     expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "source", "version", "via"]);
     expect(copy.metadata).toMatchObject({ source: "same_question", via: "button" });
   });
@@ -335,7 +335,7 @@ describe("Undo this turn after Draft all", () => {
 });
 
 /**
- * S2e-2: the acts that write one question's next version (a draft, older words brought back, a copy
+ * The acts that write one question's next version (a draft, older words brought back, a copy
  * of the same answer, last time's answer), each verified here as `undo.test.ts`'s cases are: the
  * checks that read the version are the person's, under the turn, so Undo waits for them; once they
  * have read it, Undo puts back every row as it was. The record keeps what was spent and read: the
@@ -362,7 +362,7 @@ const draftBy = (s: Setup, i: number, revise?: string) =>
 
 const VERSIONS: Record<string, { asked_twice?: true; before?: (s: Setup) => Promise<unknown> | void; input: (s: Setup) => Record<string, unknown>; what: string }> = {
   answer_draft: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }), what: "Drafted 1.01" },
-  // S2-21: a fresh draft on request, over words already there; Undo takes only the new version.
+  // A fresh draft on request, over words already there; Undo takes only the new version.
   "answer_draft over a draft": { before: (s) => draftBy(s, 0), input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id }), what: "Drafted version 2 of 1.01" },
   answer_restore_version: {
     // Neil's first words, then a revision of them.
@@ -374,7 +374,7 @@ const VERSIONS: Record<string, { asked_twice?: true; before?: (s: Setup) => Prom
     input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, version: null }),
     what: "Brought back version 1's words for 1.01",
   },
-  // Answers' Restore on an earlier version (conversion slice A): the same withdrawal as taking a revision back.
+  // Answers' Restore on an earlier version: the same withdrawal as taking a revision back.
   answer_restore: {
     before: async (s) => {
       await draftBy(s, 0);
@@ -422,7 +422,7 @@ describe("Undo this turn after one question's next version (S2e-2)", () => {
     expect(s.db.select({ v: S.response_items.version }).from(S.response_items).all().map((r) => r.v)).toEqual([1, 2, 3]);
   });
 
-  // S2e-3, fork 3 (#513 review): the card and the run hold the same answers, and neither holds the page's Redraft.
+  // The card and the run hold the same answers, and neither holds the page's Redraft.
   it("draws the card exactly where the run would draft: the page's Redraft on an approved answer, never Ask", async () => {
     const s = setup();
     await draftBy(s, 0);

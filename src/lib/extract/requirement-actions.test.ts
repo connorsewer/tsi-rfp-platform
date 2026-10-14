@@ -10,7 +10,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "./edit";
 
-// WO-ask step 2, S2e-1: Requirements' acts, run through their definitions as a page's button and as Ask.
+// Requirements' acts, run through their definitions as a page's button and as Ask.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

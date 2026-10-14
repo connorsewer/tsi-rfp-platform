@@ -52,7 +52,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
   const picked = entries && open ? entries.filter((e) => !off.has(e.id)) : null;
   const count = picked ? picked.length : g.count;
 
-  // Design audit B15: more than one entry asks first, naming the count; the toast's Undo takes the whole batch back.
+  // More than one entry asks first, naming the count; the toast's Undo takes the whole batch back.
   const assign = () =>
     start(async () => {
       const here = `${window.location.pathname}${window.location.search}`;
@@ -87,7 +87,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
           </button>
         </div>
         <div className="flex items-center gap-2">
-          {/* IX-05: no disabled control; with nothing ticked the act steps aside and says why. */}
+          {/* No disabled control; with nothing ticked the act steps aside and says why. */}
           {count === 0 ? (
             <span className="text-meta text-muted-foreground">Tick an entry first.</span>
           ) : (

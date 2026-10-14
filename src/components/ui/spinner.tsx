@@ -2,7 +2,7 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * The one progress spinner (audit DS-11). Decorative: the button or line beside it says what is
+ * The one progress spinner. Decorative: the button or line beside it says what is
  * happening. It takes the size of the icon slot it sits in; reduced motion stops it (globals.css).
  * The job tray's (`tray`) also holds still while Ask's working line sweeps: one pulse per screen.
  */

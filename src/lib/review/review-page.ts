@@ -16,7 +16,7 @@ export interface ReviewQuery {
 }
 
 /**
- * What Review › Expert questions shows (WO-ask step 0b item 6), and Reviewer packets with
+ * What Review › Expert questions shows, and Reviewer packets with
  * `?view=packets`: the page renders it, and Ask reads it through its view. The questions with
  * what the Ask an expert sheet needs; or the reviewers with answers waiting, one reviewer's
  * packet, and every review link on the RFP. Null when the RFP doesn't exist. Read-only.
@@ -35,7 +35,7 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
       .orderBy(asc(requirements.ordinal))
       .all()
       .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
-    // Audit A5-10: the same Ask an expert sheet as Answers, saying who each subject area goes to.
+    // The same Ask an expert sheet as Answers, saying who each subject area goes to.
     const domains = ownedDomains(db);
     const lob = rfpLob(db, rfp_id);
     const askTo: Record<string, string> = {};
@@ -60,7 +60,7 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
       .map((r) => [r.id, fix(r.label) ?? "Answer"] as const),
   );
   const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library entry") }));
-  // G-28: answers whose current words are still the drafter's, for the line beside each one.
+  // Answers whose current words are still the drafter's, for the line beside each one.
   const untouched = packet ? untouchedAi(db, rfp_id) : new Set<string>();
   return { packets: true as const, fix, reviewers, personId, packet, linkRows, untouched };
 }

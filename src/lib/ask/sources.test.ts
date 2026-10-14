@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { citedIds, sourcesFor } from "./sources";
 
-// WO-ask step 1 item 8: a chip's sources come from the records, for the person reading, and a
+// A chip's sources come from the records, for the person reading, and a
 // record that's gone says so.
 
 describe("what Ask's citations stand for", () => {
@@ -16,7 +16,7 @@ describe("what Ask's citations stand for", () => {
   const file = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", normalized_display_name: "Addendum 1.pdf", captured_by: "nikki.parker", storage_reference: "x", downloaded_or_captured_at: "2026-09-21T00:00:00.000Z" }).returning().get();
   const person = db.insert(S.people).values({ name: "Patty Peterson", title: "UAS lead" }).returning().get();
   const line = db.insert(S.document_chunks).values({ package_item_id: file.package_item_id, rfp_id: rfp.rfp_id, ordinal: 1, locator_type: "page", locator_value: "2", text: "Questions now   close on October 9.", char_count: 33 }).returning().get();
-  // Audit B4: a question opens the buyer's words where its file says them. An email's reference doesn't open in Evidence, so the file's does.
+  // A question opens the buyer's words where its file says them. An email's reference doesn't open in Evidence, so the file's does.
   const mail = db.insert(S.source_references).values({ source_object_type: "email", source_object_id: "m-1", locator_type: "page", locator_value: "1", captured_by: "nikki.parker" }).returning().get();
   const said = db.insert(S.source_references).values({ source_object_type: "package_item", source_object_id: file.package_item_id, locator_type: "page", locator_value: "2", evidence_text: "Describe your call recording.", captured_by: "nikki.parker" }).returning().get();
   db.update(S.requirements).set({ source_reference_ids: [mail.source_reference_id, said.source_reference_id] }).run();

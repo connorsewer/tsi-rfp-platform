@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-028 outcome_notes_reader (D-118, AI gaps item 7). Fast tier. A buyer's award or regret
+ * AI-TASK-028 outcome_notes_reader (D-118). Fast tier. A buyer's award or regret
  * notice, or a person's notes from the debrief call or the score sheet, read into what the Debrief
  * page records: the outcome, who won and the award (D-194 3c), why, the client's feedback, what worked and what to change,
  * and which answers to reuse or rework. Everything it returns is a suggestion in the forms; a

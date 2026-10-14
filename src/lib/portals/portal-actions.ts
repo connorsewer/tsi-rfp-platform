@@ -8,7 +8,7 @@ import { classifyInBackground } from "@/lib/intake/auto-classify";
 import { applyPortalWatch, planPortalWatch, portalSources, watchSummary } from "./watch";
 
 /**
- * D-143, defined once (WO-ask, conversion slice D): read every buyer portal now and add what's new
+ * D-143, defined once: read every buyer portal now and add what's new
  * to Intake, as the morning watch does, and start that watch. The page's button serves it from
  * `app/settings/system/portals/actions.ts`. New notices land for everyone, so it goes on a card;
  * the titles it shows are the portals', and Ask reads them labelled.

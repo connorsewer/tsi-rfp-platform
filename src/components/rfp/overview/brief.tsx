@@ -7,7 +7,7 @@ import { SystemMark } from "./system-mark";
 
 /**
  * D-193 section 1, the one focal block: what this opportunity is (left) and where TSI stands on it
- * (right, on the subtle surface). C1: the one figure-size word on the page is the person's decision,
+ * (right, on the subtle surface). The one figure-size word on the page is the person's decision,
  * or the outcome once closed, or "Not yet recorded"; the system's suggestion is body-size beside it.
  */
 export function Brief({ brief, verdict, closed }: { brief: OverviewBrief; verdict: OverviewVerdict; closed: boolean }) {

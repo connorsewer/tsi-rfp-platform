@@ -1,5 +1,5 @@
 /**
- * G-06. What fails CI in `npm audit`: a high or critical advisory in a package the running app
+ * What fails CI in `npm audit`: a high or critical advisory in a package the running app
  * ships (`--omit=dev`), unless it is listed below with why it can't reach the running app and the
  * day someone looks again. A listed advisory past its date fails too, so the list can't go stale.
  */

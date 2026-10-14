@@ -15,7 +15,7 @@ const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
 /**
  * D-069 (audit A-06). How many questions the library already answers with an approved entry, and
- * the rest as filters. Rule 16 (change 12): it ends the count line rather than adding a band under it.
+ * the rest as filters. Rule 16: it ends the count line rather than adding a band under it.
  */
 export function LibraryCoverage({
   rfpId,

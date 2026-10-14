@@ -42,7 +42,7 @@ export async function savePerson(fd: FormData): Promise<PeopleActionResult> {
   const id = field(fd, "person_id");
   const db = getDb();
   const p = person(fd);
-  // G-08: giving someone an operator's address, or taking it away, would make or unmake an operator.
+  // Giving someone an operator's address, or taking it away, would make or unmake an operator.
   if (emailTouchesList(id ? personEmail(db, id) : null, p.email, operatorEmails())) {
     const op = await operator();
     if (!op.ok) return op;
@@ -72,7 +72,7 @@ export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
   return refresh(r);
 }
 
-/** The subject-area acts, each defined once in `lib/people/area-actions.ts` (WO-ask, conversion slice D). */
+/** The subject-area acts, each defined once in `lib/people/area-actions.ts`. */
 export const setAreaCover = serverAction("area_set_cover", (fd: FormData) => ({ ...area(fd), role: field(fd, "role"), person_id: field(fd, "person_id") || null, move_entries: field(fd, "move_entries") === "1", move_from: field(fd, "move_from") || null }));
 
 export const createSubjectArea = serverAction("area_create", (fd: FormData) => ({ ...area(fd), subject: field(fd, "subject"), owner_id: field(fd, "owner_id"), backup_id: field(fd, "backup_id") || null }));

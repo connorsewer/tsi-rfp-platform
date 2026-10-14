@@ -47,7 +47,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   );
 }
 
-/** Governance's 1 to 5 triage score as the reviewer's next move (design audit RF-22). */
+/** Governance's 1 to 5 triage score as the reviewer's next move. */
 function riskWords(score: number): string {
   if (score >= 4.5) return "Read this one first";
   if (score >= 3.5) return "Read closely";
@@ -62,7 +62,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
   const counts = countVerdicts(flags);
   const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
   const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
-  // AI plan phase 1: say so when checks ran without Jev, instead of showing stand-in reads as calibrated ones.
+  // Say so when checks ran without Jev, instead of showing stand-in reads as calibrated ones.
   const standIn = flags.filter((f) => f.calibrated === false).length;
   const unread = flags.filter((f) => f.detail.startsWith("Not checked")).length;
   const reduced = [standIn && `${standIn} read by a stand-in model instead of Jev`, unread && `${unread} didn’t come back`].filter(Boolean);
@@ -77,7 +77,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
         {checking}
       </div>
       {!checked && (
-        // Design audit RF-01: an approved version never says it can't be approved.
+        // An approved version never says it can't be approved.
         <p className="text-table text-muted-foreground">
           {approved
             ? "This version was approved before the checks read it. Run checks from More to read it now; the approval stands."
@@ -155,7 +155,7 @@ export function Claims({ detail, checked = true }: { detail: AnswerDetail; check
                       <CitationRef key={t.content_item_id} target={t} responseItemId={item.response_item_id} />
                     ))}
                   </p>
-                  {/* CS-18: what the sentence check found, in the open rather than a title. */}
+                  {/* What the sentence check found, in the open rather than a title. */}
                   {flag && flag.verdict !== "green" && <p className="mt-1 text-pretty text-muted-foreground">{plainDetail(flag.detail)}</p>}
                 </div>
               </li>

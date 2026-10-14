@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 
 /**
  * The Draft page's buttons. Each act is defined once in `lib/draft/drafting-actions.ts` and
- * `lib/draft/draft-actions.ts` (WO-ask step 2, S2e-2); these keep the arguments the page hands over
+ * `lib/draft/draft-actions.ts`; these keep the arguments the page hands over
  * and turn them into the definition's input.
  */
 
@@ -23,23 +23,23 @@ function versionAt(response_item_id: string) {
   return { requirement_id: row?.requirement_id ?? "", version: row?.version ?? null };
 }
 
-/** Draft one answer. The checks then read every claim back in the background (audit D-03). */
+/** Draft one answer. The checks then read every claim back in the background. */
 export const draftOneAnswer = serverAction("answer_draft", (rfp_id: string, requirement_id?: string) => ({ rfp_id, requirement_id: requirement_id ?? "" }));
 
 /**
- * Starts drafting every question still without a draft and returns at once (audit W-04). The run
+ * Starts drafting every question still without a draft and returns at once. The run
  * takes minutes, so it goes on without the request; the page reads the `jobs` row and offers Stop.
  * One definition with Ask's card (`lib/draft/draft-actions.ts`), charged to the person who pressed it (D-182).
  */
 export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) => ({ rfp_id }));
 
-/** W-04: ends the drafting run after the draft in progress. What it drafted stays. */
+/** Ends the drafting run after the draft in progress. What it drafted stays. */
 export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));
 
-/** Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. */
+/** Approves every clean answer, each on its own record; re-read at the moment of approval. */
 export const approveCleanAnswersAction = serverAction("answer_approve_clean", (rfp_id: string) => ({ rfp_id }));
 
 /** D-115. Revise with a note: the next version of the answer as it stands. The checks read it after, as after a draft. */

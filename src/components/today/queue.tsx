@@ -20,7 +20,7 @@ export { MINE, type TodayView };
 
 const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
 
-/** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own (audit T-06). */
+/** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own. */
 export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {
   const q = new URLSearchParams();
   if (view !== "needs") q.set("view", view);
@@ -92,7 +92,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               {act.dueText}
             </span></Tip>
           )}
-          {/* Verdicts only where something is wrong; a count of work is already in the title (design audit UI-02). */}
+          {/* Verdicts only where something is wrong; a count of work is already in the title. */}
           {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
           {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
         </span>

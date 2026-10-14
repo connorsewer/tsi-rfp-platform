@@ -138,7 +138,7 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
 export type TableAsk = Pick<ShowInput, "from" | "list" | "columns" | "sort" | "limit">;
 
 /**
- * D-191 (H2): a table named in the app's words, as a block's sentence names its list and its page
+ * D-191: a table named in the app's words, as a block's sentence names its list and its page
  * ("Acts on Today", or the page alone where the list is the page), with the RFP's name when the
  * page has one: "Requirements, Acme RFP", cut to a title's length. Never a title the model chose;
  * an RFP name that isn't plain words leaves the list and the page alone.
@@ -249,7 +249,7 @@ export function turnSoFar(db: Db, turn_id: string): { shown: number; read: Set<s
     .where(and(eq(ask_parts.turn_id, turn_id), sql`json_extract(${ask_parts.part}, '$.type') in ('tool-ask_show', 'tool-page_read')`, sql`json_extract(${ask_parts.part}, '$.output.ok') = 1`))
     .all()
     .map((r) => r.part as { type: string; input?: { path?: unknown } });
-  // R2: a record pinned on the person's message was read on its page as they sent it (items.ts' ITEMS_PART), so that page counts as read.
+  // A record pinned on the person's message was read on its page as they sent it (items.ts' ITEMS_PART), so that page counts as read.
   const pinned = db
     .select({ part: ask_parts.part })
     .from(ask_parts)

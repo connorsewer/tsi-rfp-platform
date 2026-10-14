@@ -70,7 +70,7 @@ describe("approving over flags needs a note", () => {
     const bulk = bulkTrustDecision(db, { ids: [id, other.content_item_id], choice: "approve_trusted", note: "Checked against the facts list", actor_id: "nikki.parker" });
     expect(bulk.ok && bulk.changed).toBe(1);
     expect(bulk.ok && bulk.held.map((h) => h.id)).toEqual([id]);
-    // B13: the batch's note is about the batch, so a flagged entry still waits for its own page.
+    // The batch's note is about the batch, so a flagged entry still waits for its own page.
     expect(bulk.ok && bulk.held[0].why).toMatch(/checks flag/);
   });
 });

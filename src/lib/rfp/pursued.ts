@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { bid_decisions } from "@/lib/domain/schema";
 
 /**
- * Audit A5-02. A recorded pursue settles the gates as Triage work: any still undecided stop being a
+ * A recorded pursue settles the gates as Triage work: any still undecided stop being a
  * Today act, a next action or an open-gate priority, and wait on the Submit checklist as conditions
  * to confirm. Nothing stored changes; this reads the latest bid decision.
  */

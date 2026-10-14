@@ -1,5 +1,5 @@
 /**
- * G-14a. One structured log line per event, in place of bare console calls. On the live site each
+ * One structured log line per event, in place of bare console calls. On the live site each
  * line is JSON (time, level, scope, message, fields) so Railway's log search can filter on any of
  * them; on a laptop it stays a readable "[scope] message" line. Every string that leaves here goes
  * through redact(): agent keys, hook secrets, provider keys, session cookies and email addresses
@@ -70,7 +70,7 @@ function write(level: Level, scope: string, message: string, fields?: Fields) {
     if (level === "error") console.error(out);
     else if (level === "warn") console.warn(out);
     else console.log(out);
-    // G-14b. Errors also go to the tracker when one is set up, scrubbed the same way. Server only:
+    // Errors also go to the tracker when one is set up, scrubbed the same way. Server only:
     // the browser has no DSN, and its errors come back through /api/client-error.
     if (level === "error" && typeof window === "undefined" && process.env.ERROR_TRACKER_DSN) void report(scope, redact(message), scrub(fields ?? {}) as Fields);
   } catch {

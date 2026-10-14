@@ -1,5 +1,5 @@
 /**
- * R1, DESIGN.md Ask "Ask follows the person". While Ask is open, a move to another page of the app
+ * DESIGN.md Ask "Ask follows the person". While Ask is open, a move to another page of the app
  * keeps it open. The URL stays the source of truth: the page the person lands on gets `ask` and
  * `askv` back by a replace (never a push), so Back goes to the page before, and a pasted link
  * opens the same conversation. Back and Forward follow history as they always have, so Back to a

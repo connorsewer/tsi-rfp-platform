@@ -60,7 +60,7 @@ export interface SearchHit {
   /** bm25 score (negative, lower is a better match). Reranking overwrites this. */
   score: number | null;
   snippet: string;
-  /** Library mode: holds some of the query's words, not all (audit L-10). */
+  /** Library mode: holds some of the query's words, not all. */
   near?: boolean;
 }
 
@@ -82,12 +82,12 @@ export interface SearchOptions {
   /** For tests: "now" for the recent-use lift. */
   now?: Date;
   /**
-   * Audit L-10. `library` (the Library and the palette): the last word matches as a prefix while
+   * `library` (the Library and the palette): the last word matches as a prefix while
    * it's typed, and entries holding every word rank above those holding some, which are marked
    * `near`. `retrieve` (default, drafting): any word, for recall.
    */
   mode?: "retrieve" | "library";
-  /** Outcome signals already read for this request, so a caller searching many times reads them once (audit L-20). */
+  /** Outcome signals already read for this request, so a caller searching many times reads them once. */
   signals?: Map<string, OutcomeSignal>;
 }
 
@@ -147,7 +147,7 @@ export function filterClauses(opts: SearchFilters): { where: string[]; params: u
     where.push(`c.trust_status NOT IN (${placeholders(UNUSABLE_TRUST.length)})`);
     params.push(...UNUSABLE_TRUST);
     where.push(`json_extract(c.metadata, '$.refine.duplicate_of') IS NULL`);
-    // H9: an expert said TSI can't support it, and its owner hasn't decided yet (library/expert-verdicts.ts).
+    // An expert said TSI can't support it, and its owner hasn't decided yet (library/expert-verdicts.ts).
     where.push(`json_extract(c.metadata, '$.expert_hold') IS NULL`);
     where.push(`NOT EXISTS (SELECT 1 FROM json_each(c.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
     params.push(...UNUSABLE_QUALITY);
@@ -171,7 +171,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   if (!match) return [];
 
   const { where, params } = filterClauses(opts);
-  // Audit L-20: the filters read the joined row, so only matching entries are checked (was a scan of the whole library per search).
+  // The filters read the joined row, so only matching entries are checked (was a scan of the whole library per search).
   const filter = where.length ? `AND ${where.join(" AND ")}` : "";
 
   const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);

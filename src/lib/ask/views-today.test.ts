@@ -9,7 +9,7 @@ import { readView } from "./views";
 import { systemView } from "./views/system";
 import { todayView } from "./views/today";
 
-// WO-ask step 0b item 6: Today's and Settings › System's views.
+// Today's and Settings › System's views.
 
 const VIEWS = [systemView, todayView];
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.nikki.parker.t1" };

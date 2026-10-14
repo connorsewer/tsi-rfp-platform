@@ -13,7 +13,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 export { goToEntries, matchesQuery, type PaletteEntry } from "./palette-entries";
 
 /**
- * WO-UI-20, audit T-11. What ⌘K finds (IA.md Command palette): your open acts, Go to, RFPs,
+ * WO-UI-20. What ⌘K finds (IA.md Command palette): your open acts, Go to, RFPs,
  * questions (in this RFP, or in any RFP: "sgi 4.01"), answers by their text, library entries by
  * full text, and the page's own acts (registered on the client). Every lookup is local SQL or
  * the library's FTS index: no model is called as you type.
@@ -48,7 +48,7 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
   }
 
   // Every word against the stored name, issuer and number, and the short name the app shows ("SGI RFP 26-26").
-  // A name that starts with the query ranks first (audit 2 SH-02).
+  // A name that starts with the query ranks first.
   const lower = q.toLowerCase();
   const rfps = db
     .select()
@@ -189,7 +189,7 @@ export const entryName = (title: string) => {
 };
 
 /**
- * Design audit B15: library hits ranked by the Library search's own scorer, on the words that name
+ * Library hits ranked by the Library search's own scorer, on the words that name
  * something. Entries that hold every word come first and alone; when none does, the four closest
  * that hold some of them, so a question doesn't fill the list with entries that only share "what is".
  */

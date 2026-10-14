@@ -11,7 +11,7 @@ import { TrustCardForm, type TrustDrawn } from "./trust-card-form";
 export type FormPressed = { ok: boolean; message: string };
 
 /**
- * WO-ask step 3 (2b), "one decision has one form": an always-human card whose act has a page form draws that form, with the
+ * "one decision has one form": an always-human card whose act has a page form draws that form, with the
  * props its page gives it (drawn from the preview as things stand), empty and with nothing preselected, its own "Records as"
  * and its own act-named button. Its submit is the card's press: the page's fields as the person filled them, the person's own
  * fields only, since the card holds which record. Ask never fills it.

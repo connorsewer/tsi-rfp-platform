@@ -7,7 +7,7 @@ import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
 
 /**
- * WO-ask step 1. What a turn says in words, for the panel's one polite live
+ * What a turn says in words, for the panel's one polite live
  * region and for the line under a turn that ended: a screen reader hears each finished paragraph
  * once, as it finishes, and then how the turn ended, every ending included. Pure, so it's tested
  * without a browser.
@@ -55,7 +55,7 @@ export function cardSays(p: ToolPart): string | null {
   return typeof says === "string" && says.trim() ? says.trim() : null;
 }
 
-/** The answer an act proposed new words for (S2b), as the page names it; null for any other tool. */
+/** The answer an act proposed new words for, as the page names it; null for any other tool. */
 export function proposedFor(p: ToolPart): string | null {
   const proposed = (p.output as { ok?: boolean; proposed?: { label?: unknown } } | undefined)?.proposed;
   return p.output?.ok && typeof proposed?.label === "string" ? proposed.label : null;
@@ -84,7 +84,7 @@ export function needsYou(turn: ShownTurn): { says: string; href: string | null; 
   return { says: `${(turn.note?.trim() || "Ask needs you before it can go on").replace(/\.$/, "")}.`, href: href ? appHref(href) : null, place: place ?? "the page" };
 }
 
-/** The sentence after a failed turn's note, by what it wrote before it stopped (WO-ask step 2, S2d). */
+/** The sentence after a failed turn's note, by what it wrote before it stopped. */
 const FAILED_LEFT: Record<FailedWrote, string> = {
   nothing: "Nothing was changed.",
   undo: "What it did before it stopped stays; Undo this turn takes it back.",
@@ -101,13 +101,13 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
     case "stopped":
       return { says: "Stopped. Nothing after this point ran." };
     case "paused": {
-      // Keep going carries the turn on to its next line (S2d-4), so the sentence says where it stands, not that it's done.
+      // Keep going carries the turn on to its next line, so the sentence says where it stands, not that it's done.
       if (turn.note?.startsWith("Paused at")) return { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` };
       const steps = turn.note?.match(/after (\d+) steps/)?.[1];
       return { says: steps ? `Ask has taken ${steps} steps on this. Keep going?` : "Ask paused here. Keep going?" };
     }
     case "over_allowance":
-      // Audit B3 and DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
+      // DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
       return { says: spend ? `${NOTES.over_allowance.did}: ${NOTES.over_allowance.why}. It starts again ${resetWords(spend.resets_at, zone)}.` : note("over_allowance") };
     case "interrupted":
       return { says: "Interrupted by an update." };

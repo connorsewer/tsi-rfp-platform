@@ -27,7 +27,7 @@ export const metadata = { title: "Review · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * D-049 (audit L-01, L-02), docs/ui/pages/content-review.md. The queue on the left, one entry
+ * D-049, docs/ui/pages/content-review.md. The queue on the left, one entry
  * on the right with the decision under it. Recording opens the following entry; the
  * toast carries Undo. J and K move through the queue; 1 to 6 pick a decision. D-155: an entry that
  * went out in shipped bids says so, and `owner` narrows the queue to one owner's batch.
@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
 export default async function ReviewPage({ searchParams }: PageProps<"/content/review">) {
   await showViewerTimes();
   const signed = await me();
-  // Design C1: a viewer reads the queue; editing and the decision are a writer's.
+  // A viewer reads the queue; editing and the decision are a writer's.
   const canWrite = signed.role !== "viewer";
   const sp = await searchParams;
   const db = getDb();
@@ -43,7 +43,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const scope = (v: string, id?: string) => new URLSearchParams({ ...(v !== "all" ? { v } : {}), ...(owner ? { owner } : {}), ...(id ? { id } : {}) }).toString();
   const href = (id: string) => `/content/review?${scope(view, id)}`;
 
-  // Audit IX-40: one line of facts, and only the ones that aren't at their default. The entry's
+  // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
   const facts = item
     ? [
@@ -90,7 +90,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             <SubNav
               label="Views"
               variant="segmented"
-              // Audit A5-22: "Sent in bids" is a view like the others, not only a count link.
+              // "Sent in bids" is a view like the others, not only a count link.
               // Four views don't fit the queue column on one line, so the track wraps.
               className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"
               items={REVIEW_VIEWS.map((v) => ({

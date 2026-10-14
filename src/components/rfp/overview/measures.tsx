@@ -3,12 +3,12 @@ import { usd } from "@/lib/format/money";
 import type { Measure, SpendPart } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
 
-/** The spend bar's segments, in data grays only (design audit note: no hue, no ring). */
+/** The spend bar's segments, in data grays only (no hue, no ring). */
 const SEGMENT = ["bg-fill-strong", "bg-data-2", "bg-data-3", "bg-border-strong", "bg-border"];
 
 /**
  * D-193 section 2: the six numbers people quote in a status meeting, AI spend among them, in one row
- * with no cards. C6: each is one link over its figure and label to the list it counts, named in words
+ * with no cards. Each is one link over its figure and label to the list it counts, named in words
  * ("18 of 62 answers approved"), styled like the rail's rows; the figure is never blue.
  */
 export function Measures({ measures: all, spend, closed }: { measures: Measure[]; spend: SpendPart[]; closed: boolean }) {

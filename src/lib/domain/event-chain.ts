@@ -5,7 +5,7 @@ import { declared_change, workflow_events } from "./schema";
 import type { Tx } from "./tx";
 
 /**
- * G-10a. The record is tamper-evident. Each workflow event carries `hash`, a sha256 over the hash
+ * The record is tamper-evident. Each workflow event carries `hash`, a sha256 over the hash
  * of the event before it (`prev_hash`) and every field of its own, so changing, inserting or
  * removing a row anywhere breaks every link after it. recordEvent (./events.ts) is the only
  * writer; triggers (drizzle/0040) refuse UPDATE and DELETE outright, except on the paths that make
@@ -16,7 +16,7 @@ import type { Tx } from "./tx";
  * - A D-145 RFP delete removes that RFP's events by design. Before it does, its `rfp.deleted`
  *   event lists each removed event's sequence and hash (`removed_events`): what was taken out is
  *   accounted for, though its text is gone.
- * - A person's erasure (G-11b) rewrites their name, contact details and actor id in the events
+ * - A person's erasure rewrites their name, contact details and actor id in the events
  *   that hold them. Its `person.erased` event lists each rewritten row's sequence and stored hash
  *   (`touched`); the stored hashes are left as they were, so the links after it still hold, and
  *   a row whose fields no longer match its hash is accepted only when a later erasure lists it.

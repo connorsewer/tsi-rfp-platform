@@ -11,12 +11,12 @@ import type { NoticeKind, TriageRead } from "./triage-judge";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
+ * An addendum, amendment or Q&A sheet for an RFP already on file is not a new
  * opportunity: it belongs in that RFP's package, where the addenda tracker reads it. This
  * suggests which RFP an intake item names (no model: the words and numbers it carries) and
  * moves its files there when a person says so.
  *
- * Jev audit step 9: what kind of notice it is comes from Jev's intake read when Jev was sure
+ * What kind of notice it is comes from Jev's intake read when Jev was sure
  * (new work, an addendum, an award or regret). The word lists below decide only for items read
  * before that, or where Jev was unsure. Picking the RFP stays with the words and numbers.
  */
@@ -80,7 +80,7 @@ function judgedKind(db: Db, intake_event_id: string): NoticeKind | null {
 }
 
 /**
- * D-126 (AI gaps item 7). The buyer's award or regret notice arrives in intake like anything else.
+ * D-126. The buyer's award or regret notice arrives in intake like anything else.
  * When an item reads as one (and not as an addendum) and names an RFP that went out and is waiting
  * on its result, this says which, so the decision can file it there and Debrief can read it (D-118).
  */

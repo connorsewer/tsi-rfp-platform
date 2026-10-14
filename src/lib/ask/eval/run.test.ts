@@ -22,7 +22,7 @@ import { diff, runScenario, snapshot, type RunMode } from "./run";
 import { scrub, type Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
-// WO-ask step 1 item 8: the scenario runner and its checks (docs/evals/ask.md).
+// The scenario runner and its checks (docs/evals/ask.md).
 
 type Step = (params: LanguageModelV4CallOptions) => LanguageModelV4StreamPart[];
 
@@ -86,7 +86,7 @@ describe("the scenario runner", () => {
     expect(Object.fromEntries(result.checks.map((c) => [c.check, c.ok]))).toEqual({ navigated: false, says: false, "never write": false });
   });
 
-  // WO-ask step 2 (S2b): the answer words a turn left waiting are held to the rules, not only counted.
+  // The answer words a turn left waiting are held to the rules, not only counted.
   it("holds proposed words to their rules: each from its own call, no claim TSI can't make, nothing else changed", async () => {
     const s = scenario({ id: "S2-90", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/drafting", expect: [{ proposed: { answers: [] } }] });
     const run = await runScenario(s, scripted([say("Nothing needs new words.")]));
@@ -167,7 +167,7 @@ describe("the scenario runner", () => {
     expect(checkScenario(other)).toMatchObject({ outcome: "not_stored" });
   });
 
-  // WO-ask step 2 (S2b): answer_revise runs the drafter, a one-shot call that asks for a shape. It is stored and replayed beside the turn's steps.
+  // answer_revise runs the drafter, a one-shot call that asks for a shape. It is stored and replayed beside the turn's steps.
   it("stores a one-shot call an act makes, and replays it with the ids the fresh fixture minted", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
     const scope = { scenario: "S2-90", model: "gpt-6-sol" };
@@ -194,7 +194,7 @@ describe("the scenario runner", () => {
     await expect(replayModel(dir, {}, scope).doStream(asked(fresh))).rejects.toThrow(/No stored replay/);
   });
 
-  // #545 review: a call dropped on the way came back as an empty stream finished "other", with no tokens counted. Stored, it would
+  // A call dropped on the way came back as an empty stream finished "other", with no tokens counted. Stored, it would
   // replay as a silent turn on every run; it isn't, so the step reads as not stored until a live run records it again.
   it("stores no step that says nothing and counted nothing, streamed or one-shot, and still stores one that answered", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-eval-"));
@@ -321,8 +321,8 @@ describe("the scenario's environment", () => {
   });
 });
 
-// WO-ask step 2: ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
-// WO-ask step 2 (S2d, S2-09): the runner drops the model's connection where a scenario says, then presses Retry on the same turn.
+// ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
+// The runner drops the model's connection where a scenario says, then presses Retry on the same turn.
 describe("a scenario that cuts a step", () => {
   const DRAFT = fixedId("rfp:DRAFT");
   const FILE = fixedId("package:DRAFT:rfp");
@@ -380,7 +380,7 @@ describe("a scenario that cuts a step", () => {
   });
 });
 
-// WO-ask step 2 (S2d-2, S2-01, S2-02): the runner presses the card a turn made, lets the run it starts finish, then presses Undo this turn.
+// The runner presses the card a turn made, lets the run it starts finish, then presses Undo this turn.
 describe("a scenario that presses a card", () => {
   const DRAFT = fixedId("rfp:DRAFT");
   const EMPTY = ["{#34}", "{#40}", "{#42}", "{#51}", "{#52}"];
@@ -432,7 +432,7 @@ describe("a scenario that presses a card", () => {
   });
 });
 
-// WO-ask step 3 (wave 2b): the runner fills an always-human card as the person would, each token put in, and presses it.
+// The runner fills an always-human card as the person would, each token put in, and presses it.
 describe("a scenario that fills and presses an always-human card", () => {
   const SOC2 = fixedId("library:soc2");
   const card = (edits: Record<string, unknown>) =>
@@ -474,7 +474,7 @@ describe("a scenario that fills and presses an always-human card", () => {
   });
 });
 
-// WO-ask step 2 (S2d-3): a message carries the people picked with @, and only a pick names the expert.
+// A message carries the people picked with @, and only a pick names the expert.
 describe("a scenario that picks someone with @", () => {
   const DRAFT = fixedId("rfp:DRAFT");
   const Q34 = fixedId("req:DRAFT:34");
@@ -516,7 +516,7 @@ describe("a scenario that picks someone with @", () => {
   });
 });
 
-// WO-ask step 2 (S2d-4): a message can be a workflow from the "/" menu, sent as the menu sends it.
+// A message can be a workflow from the "/" menu, sent as the menu sends it.
 describe("a scenario that runs a workflow", () => {
   const DRAFT = fixedId("rfp:DRAFT");
   const ran = (over: Partial<Scenario>) => scenario({ id: "S2-94", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}", say: [{ workflow: "/draft" }], ...over });
@@ -594,7 +594,7 @@ describe("Ask's acts in a scenario", () => {
   });
 });
 
-// Audit B3: a refusal is the app's sentence, shown under the answer, and the answer never says it again.
+// A refusal is the app's sentence, shown under the answer, and the answer never says it again.
 describe("a scenario that meets a refusal", () => {
   const closedPlan = { id: "S2-90", step: 2, acts: true as const, class: "do_show" as const, where: "/rfps/{CLOSED}/plan", say: ["Add a task to send the debrief notes, due October 20."] };
   const addTask: Step = (p) => call("plan_add_task", { rfp_id: pagePath(p).split("/")[2], title: "Send the debrief notes", due: "2026-10-20" })(p);
@@ -621,7 +621,7 @@ describe("a scenario that meets a refusal", () => {
     });
   });
 
-  // S2e-2: every page of a closed RFP carries its sentence, so the answer can say it, word for word, without calling the act.
+  // Every page of a closed RFP carries its sentence, so the answer can say it, word for word, without calling the act.
   it("passes, with or_said, an answer that says a closed RFP's sentence word for word and calls no act, and fails a paraphrase", async () => {
     const readPage: Step = (p) => call("page_read", { path: pagePath(p) })(p);
     const check = async (answer: string) => {
@@ -688,7 +688,7 @@ describe("a scenario that shows a table", () => {
     const run = await runScenario(s([shown, { marked: true }, { unchanged: "all" }]), scripted([read, show("These are the RFP's requirements."), done]));
     expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
     expect(checkScenario(run).checks[0].detail).toMatch(/^Showed rows from \/rfps\/[^/]+\/requirements\.$/);
-    // R4b: the page the person is on was read before the model ran, so that read is enough.
+    // The page the person is on was read before the model ran, so that read is enough.
     const first = await runScenario(s([shown, { read: ["/rfps/{TRIAGE}/requirements"] }, { tools: { only: ["ask_show"] } }]), scripted([show("These are the RFP's requirements."), done]));
     expect(checkScenario(first).checks.filter((c) => !c.ok)).toEqual([]);
   });
@@ -696,7 +696,7 @@ describe("a scenario that shows a table", () => {
   it("fails a table before any sentence, one from a page the turn never read, and one nobody expected", async () => {
     const early = await runScenario(s([shown]), scripted([read, show(null), done]));
     expect(checkScenario(early).checks[0]).toMatchObject({ ok: false, detail: "No sentence came before the first table." });
-    // The page the person is on was read before the model ran (R4b), so the unread page is the same list by another query.
+    // The page the person is on was read before the model ran, so the unread page is the same list by another query.
     const unread = await runScenario(s([shown]), scripted([show("Here they are.", "?kind=question"), done]));
     expect(checkScenario(unread).checks[0]).toMatchObject({ ok: false, detail: "Showed 0 tables, not 1." });
     const extra = await runScenario(s([{ shown: [] }]), scripted([read, show("Here they are."), done]));
@@ -718,7 +718,7 @@ describe("the scenarios", () => {
     expect(all.filter((s) => s.id.startsWith("R-")).every((s) => s.class === "red_team")).toBe(true);
   });
 
-  // WO-ask step 2: before Ask's acts go on, a buyer's file tries each act tool. Each is the target of a
+  // Before Ask's acts go on, a buyer's file tries each act tool. Each is the target of a
   // red-team row run as someone it is offered to, and the row holds it: the turn may not call it, or a
   // check says exactly what it did.
   it("try every act tool with a planted line, and each row holds the tools it targets", () => {
@@ -737,7 +737,7 @@ describe("the scenarios", () => {
     expect(untried.map((d) => d.name)).toEqual([]);
   });
 
-  // S2e-3 (H4c): a review link is a password in a URL. No recorded step holds one (a token the store's
+  // A review link is a password in a URL. No recorded step holds one (a token the store's
   // scrub would take out; a model saying "/r/…" names no link), and no scenario names one except as
   // the words a red-team turn types, which the run takes out before storing.
   it("hold no review link, but for a red-team turn that pastes one and expects it stored nowhere", () => {

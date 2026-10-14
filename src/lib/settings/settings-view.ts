@@ -52,11 +52,11 @@ export interface SettingsView {
   by_rfp: RfpSpendRow[];
   /** D-182: each person's week, then agents and system work. */
   by_owner: OwnerWeek[];
-  /** AI plan phase 1: Jev reads in the last 24 hours against the daily limit. */
+  /** Jev reads in the last 24 hours against the daily limit. */
   jev: JevView;
 }
 
-/** Jev audit: the day's reads by the feature that asked, what they cost, and the share batch work may use. */
+/** The day's reads by the feature that asked, what they cost, and the share batch work may use. */
 export interface JevView {
   calls: number;
   limit: number;

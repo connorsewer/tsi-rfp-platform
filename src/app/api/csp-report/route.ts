@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const MAX_BYTES = 64 * 1024;
 
 /**
- * G-32a. Where browsers post what the page script policy blocked (csp.ts names it in report-uri).
+ * Where browsers post what the page script policy blocked (csp.ts names it in report-uri).
  * Open without a session or the site password, as browsers send reports without either; it keeps
  * only the redacted rule and counts it, and answers nothing a caller could read.
  */

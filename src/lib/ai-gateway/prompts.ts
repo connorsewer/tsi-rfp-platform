@@ -5,7 +5,7 @@ import { log } from "@/lib/log/logger";
 import { sha256Hex } from "@/lib/text/hash";
 
 /**
- * G-27b. The prompt behind a run, kept once per distinct prompt_hash, so a run can be read back
+ * The prompt behind a run, kept once per distinct prompt_hash, so a run can be read back
  * (and run again) as it was sent. The system text is shared and stored once. A person's erasure
  * replaces their details in both texts, so a prompt read back after one differs from its hash.
  * Never throws: a run must not fail because its prompt couldn't be kept.

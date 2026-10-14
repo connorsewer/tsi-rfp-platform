@@ -30,10 +30,10 @@ function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplicates" |
 const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About ${usd(n)}`);
 
 /**
- * The mailbox feed on /intake, in one "Mailbox" menu beside New intake (audit SH-16): Import
+ * The mailbox feed on /intake, in one "Mailbox" menu beside New intake: Import
  * emails takes .eml files a person saved; Check mailbox pulls from the configured source (a
  * folder today, the shared mailbox through Graph once Entra access is granted); Read the unread
- * runs the paid classifier over what arrived unread, with its cost shown first (SH-15).
+ * runs the paid classifier over what arrived unread, with its cost shown first.
  */
 export function MailboxActions({
   source,
@@ -185,7 +185,7 @@ export function MailboxActions({
               onSubmit={(event) => {
                 event.preventDefault();
                 if (pending) return;
-                // IX-05: Import stays live; over the limit, the line under the files already says why and focus goes to them.
+                // Import stays live; over the limit, the line under the files already says why and focus goes to them.
                 if (tooBig) return void focusMissing(event.currentTarget);
                 const formData = new FormData(event.currentTarget);
                 start(async () => {

@@ -87,7 +87,7 @@ describe("show_table", () => {
   it("never shows a practice RFP, its own person's included, refused before reading and again by the read", async () => {
     const practice = fx.rfps.PRACTICE;
     for (const who of ["W1", "W2", "SA"] as const) expect(await show(who, { ...ROWS, page: requirements("PRACTICE") }), who).toEqual({ error: `No RFP ${practice}.` });
-    // The second layer: the read itself hides it from the agent's actor, its person's own practice RFP included (D-132, #524).
+    // The second layer: the read itself hides it from the agent's actor, its person's own practice RFP included (D-132).
     expect(await readView(db, agentReader(db, agentFor("W1"), "c")!, requirements("PRACTICE"), TABLE_VIEWS)).toMatchObject({ ok: false, message: `There's no such page: ${requirements("PRACTICE")}.` });
   });
 

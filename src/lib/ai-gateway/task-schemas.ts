@@ -20,7 +20,7 @@ import { CitedClaimSchema, SourceLocatorSchema } from "@/lib/domain/source-refer
 
 /**
  * Task-output schemas: what a model may produce, and nothing else.
- * No ids, no timestamps, no actor fields (plan §5b rule 2; review B4).
+ * No ids, no timestamps, no actor fields (plan §5b rule 2).
  * The app maps these onto the Drizzle rows and adds the provenance envelope.
  *
  * Every task can also return the vault's structured failure instead of a result.
@@ -97,7 +97,7 @@ export const PackageInventoryOutput = taskOutput(PackageInventorySchema);
 
 // ------------------------------------------------ AI-TASK-003 metadata_extractor
 /**
- * D-117 (AI gaps item 8). What the buyer says about the bid, read by the same call: the current
+ * D-117. What the buyer says about the bid, read by the same call: the current
  * provider, their goals, what prompts the RFP, the volumes and how they score. They feed the
  * kick-off suggestions and the plan, never a date or a gate, so one the package doesn't state is
  * simply not kept (no "missing" row, nothing for a person to confirm).

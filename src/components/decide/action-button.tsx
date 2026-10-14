@@ -70,7 +70,7 @@ export function ActionButton({
       >
         {label}
       </Button>
-      {/* Audit U3-23: the consequence follows the act it describes, never reads as its label. */}
+      {/* The consequence follows the act it describes, never reads as its label. */}
       {hint && !pending && !error && <span className="text-table text-muted-foreground">{hint}</span>}
     </span>
   );

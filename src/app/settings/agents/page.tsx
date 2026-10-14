@@ -48,7 +48,7 @@ function outcome(status: string | null): string {
   return status;
 }
 
-/** The token's first characters, opened if it is sealed (G-32c); none when it can't be read, so saving asks for it again. */
+/** The token's first characters, opened if it is sealed; none when it can't be read, so saving asks for it again. */
 function tokenHint(db: Db, h: NonNullable<ReturnType<typeof hookFor>>): string | null {
   try {
     return hookSecrets(db, h, process.env, { seal: false }).token?.slice(0, 16) ?? null;
@@ -57,7 +57,7 @@ function tokenHint(db: Db, h: NonNullable<ReturnType<typeof hookFor>>): string |
   }
 }
 
-/** G-32c: what the operator should know about how wake-address secrets are stored. */
+/** What the operator should know about how wake-address secrets are stored. */
 const SECRETS_LINE = {
   unset: "Signing secrets and routine tokens are stored unencrypted until SECRETS_KEY is set for the service in Railway.",
   short: "SECRETS_KEY is shorter than 32 characters, so signing secrets and routine tokens are stored unencrypted. Use a longer random value.",
@@ -119,12 +119,12 @@ export default async function AgentsPage() {
   const live = liveKeys.length;
   // D-113: a key is a credential, so only a super admin changes one.
   const canEdit = await seesSuperAdminEdits();
-  // G-08: lanes, key changes and wake addresses are the operator's (every super admin's while OPERATOR_EMAILS is unset).
+  // Lanes, key changes and wake addresses are the operator's (every super admin's while OPERATOR_EMAILS is unset).
   const operates = await seesOperatorEdits();
   const myId = await actorId();
-  // G-04: a viewer's key would act for someone who changes nothing, so they get no form.
+  // A viewer's key would act for someone who changes nothing, so they get no form.
   const canMake = (await writer()).ok;
-  // #395 L2, L3: what a super admin should know about a key that its row doesn't otherwise say.
+  // What a super admin should know about a key that its row doesn't otherwise say.
   const notes = canEdit ? keyNotes(db, keys) : new Map<string, { granted_by?: string; no_account?: true }>();
 
   return (
@@ -140,7 +140,7 @@ export default async function AgentsPage() {
       />
 
       <div>
-        {/* Design C1: approving for an agent is a writer's. */}
+        {/* Approving for an agent is a writer's. */}
         {canMake && requests.length > 0 && (
           <SettingsGroup id="asks" title="Your agents ask" description="Things only a person may do. Approving answers here approves each one as you.">
             <div className="flex flex-col gap-3">

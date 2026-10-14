@@ -92,7 +92,7 @@ function countdown(iso: string, now: Date, timezone: string | null): string | nu
 
 /** Title, RFP, submission deadline, stage and the way out to the act's own page. */
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
-  // Audit A5-11: the same stage the RFPs list and the stage bar name, from the lifecycle state.
+  // The same stage the RFPs list and the stage bar name, from the lifecycle state.
   const stageKey = frame ? currentStage(frame.facts) : null;
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
@@ -270,7 +270,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
     if (answers.length > 0) {
       return (
         <>
-          {/* Audit D-03: checks run in the background; the pane re-reads until they land. */}
+          {/* Checks run in the background; the pane re-reads until they land. */}
           <AutoRefresh active={answers.some((a) => a.checking)} />
           <AnswersInlineForm
           rfpId={act.rfpId}
@@ -427,9 +427,9 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
   );
 }
 
-/** Audit SH-19: with nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
+/** With nothing selected the pane says so and offers the one useful move (DESIGN.md Empty states). */
 function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; first: string | null }) {
-  // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act (design audit B12).
+  // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act.
   if (view === "needs" && needs > 0 && first)
     return (
       <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
@@ -556,12 +556,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   }
   const now = new Date();
   const actor = signed.name;
-  // Audit T-06: one RFP at a time, the library's upkeep on its own, or the person's own.
+  // One RFP at a time, the library's upkeep on its own, or the person's own.
   const done = doneToday(db, signed.actorId, now);
   const { allNeeds, allWaiting, pool, mineCount, counts, list } = todayQueue(await myActs(), done, view, facet);
   const rfpRows = db.select().from(rfp_opportunities).all();
   const shortNames = new Map(rfpRows.map((r) => [r.rfp_id, rfpShortName(r)] as const));
-  // Audit U3-12: a chip never shows a clipped name. With no number to go by, the buyer's name is enough when it's their only RFP.
+  // A chip never shows a clipped name. With no number to go by, the buyer's name is enough when it's their only RFP.
   const issuers = Map.groupBy(rfpRows, (r) => r.issuer_name.trim());
   const chipName = (id: string) => {
     const short = shortNames.get(id);
@@ -573,7 +573,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     label: key === "library" ? "Library" : (chipName(key) ?? xs[0].rfpName ?? "RFP"),
     count: xs.length,
   }));
-  // "Mine" (audit T-06): what the person leads, owns or keeps. Only worth a chip when it narrows the list.
+  // "Mine": what the person leads, owns or keeps. Only worth a chip when it narrows the list.
   const showMine = signInOn() && mineCount > 0 && mineCount < pool.length;
 
   const found = list.findIndex((a) => a.id === wanted);
@@ -586,7 +586,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
 
   const dateLine = [
     now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: shownZone() }),
-    // Audit T-06: a sense of progress through the day.
+    // A sense of progress through the day.
     done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
     `${allWaiting.length} waiting on others`,
   ].join(" · ");
@@ -599,7 +599,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   ];
   const setupLeft = signed.role === "super_admin" && setup.some((x) => !x.done);
   const checklist = gettingStarted(db, signed, started, { signIn: signInOn(), practiceHref: practiceRfp ? chapterStart("practice", practiceRfp) : null });
-  // Audit T-16: below a 48rem pane the list and the open act stack; an act picked from the list takes the screen.
+  // Below a 48rem pane the list and the open act stack; an act picked from the list takes the screen.
   const picked = found >= 0;
 
   const selectedAct = view !== "done" ? (selected as Act | null) : null;
@@ -611,7 +611,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}
-          {/* Audit SH-10: the invitation is the queue's first row while it stands, not below the fold. */}
+          {/* The invitation is the queue's first row while it stands, not below the fold. */}
           {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} practiceRfp={practiceRfp} offerPractice={offerPractice} checklist={setupLeft ? null : checklist} retired={!started.welcomed && welcomeRetired(db, signed.actorId, started)} />}
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />

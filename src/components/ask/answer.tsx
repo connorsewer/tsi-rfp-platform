@@ -13,7 +13,7 @@ import { CitationCard } from "./inline-citation";
 import { land, landAfter, rowOf } from "./land";
 
 /**
- * WO-ask step 1 items 5 and 8, audit B4. Ask's answer as the panel draws it: plain React from
+ * WO-ask items 5 and 8. Ask's answer as the panel draws it: plain React from
  * parsed markdown (never HTML), links only to the app's own pages, and a numbered pill for each
  * source it cites, the page's own citation pill. A source keeps its number wherever the turn cites
  * it again. Its words come from the records, read for the person reading, never from the model's;
@@ -94,7 +94,7 @@ function Cite({ id, group, cites }: { id: string; group: readonly string[]; cite
       </CitePill>
     );
   const opens = source.ev ? "Opens in the evidence panel" : source.href ? `Opens on ${source.on ?? source.label}` : null;
-  // B4 touch: the card steps through the sources this claim cites, from this pill's; spoken, the pill says where it is among them (C1).
+  // The card steps through the sources this claim cites, from this pill's; spoken, the pill says where it is among them.
   const shown = shownOf(group, cites);
   const at = shown.indexOf(id);
   const place = shown.length > 1 ? `${name}, ${at + 1} of ${shown.length}` : name;
@@ -113,7 +113,7 @@ function Cite({ id, group, cites }: { id: string; group: readonly string[]; cite
   );
 }
 
-/** The claim a pill sits at the end of: its span, which pointing at or focusing the pill lights (C3). */
+/** The claim a pill sits at the end of: its span, which pointing at or focusing the pill lights. */
 const ClaimContext = createContext<RefObject<HTMLSpanElement | null> | null>(null);
 
 /** A run of an answer's words up to the citation that backs them, or words no citation backs. */
@@ -129,7 +129,7 @@ const ENDS_CLAIM = /(?:[.?!]\s+|\n)$/;
 const blank = (pieces: readonly Inline[]) => pieces.every((p) => p.t === "text" && !p.v.trim());
 
 /**
- * B4 touch: a block's words cut into the claims its citations back. A claim runs from the end of the
+ * A block's words cut into the claims its citations back. A claim runs from the end of the
  * sentence before it, or the citation before it, up to its own citation; a citation right after a
  * sentence's stop backs that sentence (the manual's "Calls are kept. [[a]]"), and a citation with
  * nothing but space before it backs the same claim as the one before.
@@ -180,7 +180,7 @@ function ClaimSpan({ numbers, children }: { numbers: string; children: ReactNode
   );
 }
 
-/** Light, or stop lighting, every claim in this turn that source `n` backs: a sources row pointed at or focused (R7, C3). */
+/** Light, or stop lighting, every claim in this turn that source `n` backs: a sources row pointed at or focused. */
 export function lightCited(from: Element, n: number, on: boolean) {
   for (const el of from.closest("article")?.querySelectorAll(`[data-claim~="${n}"]`) ?? []) el.toggleAttribute("data-lit", on);
 }
@@ -203,7 +203,7 @@ const WORD_MS = 12;
 const CASCADE_MS = 240;
 
 /**
- * R6: a sentence that just settled in Ask takes the word cascade in place of the blur: its words fade
+ * A sentence that just settled in Ask takes the word cascade in place of the blur: its words fade
  * in one after another, as opacity on text already laid out, so nothing reflows. Under reduced
  * motion the sentence fades in as one (DESIGN.md "Streamed text settles by the sentence").
  */

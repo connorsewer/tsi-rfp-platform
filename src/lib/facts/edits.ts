@@ -12,7 +12,7 @@ import type { DiffPart } from "@/lib/export/changes-view";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * D-123 (AI plan 4.1, review item 13). A registry fact that a library answer states differently
+ * D-123 (review item 13). A registry fact that a library answer states differently
  * comes with the edit, not only the red flag: "Company headcount: 12 answers say 4,900. The
  * registry says 10,000+." Each answer's words are shown with the figure changed, and a person
  * updates them one at a time or all at once. Model-free: the facts check already linked the
@@ -178,7 +178,7 @@ export interface FactEditResult {
   ok: boolean;
   message: string;
   content_item_id?: string;
-  /** Some approved answer went back to To review (audit A5-21). */
+  /** Some approved answer went back to To review. */
   demoted?: boolean;
 }
 

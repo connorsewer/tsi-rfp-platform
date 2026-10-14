@@ -7,10 +7,10 @@ const PAD = 6;
 const LABEL_ROOM = 9;
 
 /**
- * D-193 section 3, the run: the one time chart in the app (C2). Stages as a band (done, here, and
+ * D-193 section 3, the run: the one time chart in the app. Stages as a band (done, here, and
  * what is ahead dashed), the plan's milestones as ticks, answers drafted and approved as two lines,
  * the plan's pace dashed, today in `activity`. Neutral marks only: no verdict hue and no animation.
- * C2a: the drawing is hidden from assistive tech and the sentence under it says what it shows.
+ * The drawing is hidden from assistive tech and the sentence under it says what it shows.
  * At 400 px the drafted line and the tick labels drop before anything scrolls sideways.
  */
 export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }) {

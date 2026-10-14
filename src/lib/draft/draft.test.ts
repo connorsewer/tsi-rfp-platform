@@ -86,11 +86,11 @@ interface StubScript {
   coverage?: number;
   /** The judge's likely-stale read for every cited source. Without it the drafter's freshness stands. */
   stale?: number;
-  /** The subject area Jev picks for the answer's review (Jev audit step 9). Without it there is no pick. */
+  /** The subject area Jev picks for the answer's review. Without it there is no pick. */
   review?: { domain: string; probability: number };
   /** The judge's commits-TSI read (D-044). Without it there is no read. */
   binding?: number;
-  /** The model declines every draft (W-04). */
+  /** The model declines every draft. */
   decline?: boolean;
   /** Called on each generate, e.g. to press Stop mid-run. */
   onGenerate?: (n: number) => void;
@@ -469,7 +469,7 @@ describe("checkCitations", () => {
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ coverage: 0.1, binding: 0.9 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    // One sentence-source pair, one joint coverage and commits-TSI read (Jev audit step 6), one stale read per source read.
+    // One sentence-source pair, one joint coverage and commits-TSI read, one stale read per source read.
     expect(result.calls).toBe(3);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
@@ -528,7 +528,7 @@ describe("checkCitations", () => {
     expect(added.verdict).toBe("amber");
     expect(added.detail).toMatch(/New text/);
     // An edited version has no drafter profile, and this stub gives no coverage read, so none is
-    // built: a read that never came isn't a coverage of 0 that sends the answer back (Jev audit).
+    // built: a read that never came isn't a coverage of 0 that sends the answer back.
     expect(row.confidence_profile).toBeNull();
     expect(row.required_domain_reviews).not.toContain("return_to_drafting");
   });

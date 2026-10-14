@@ -6,7 +6,7 @@ import { editResponse, writeResponse } from "./states";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * Adversarial H8: two saves of one answer in the same instant both pass the stale-version
+ * Two saves of one answer in the same instant both pass the stale-version
  * check, because each reads the answer before the other writes. The unique index on
  * (requirement_id, version) stops the second. Here the check is made to read the old state,
  * as the losing save would have, so the index is what refuses it.

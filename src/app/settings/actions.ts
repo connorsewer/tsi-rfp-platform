@@ -15,7 +15,7 @@ export interface ActionResult {
   admin?: true;
 }
 
-/** G-08: which model runs is the platform's, so the operator's. */
+/** Which model runs is the platform's, so the operator's. */
 export async function saveTiers(formData: FormData): Promise<ActionResult> {
   const gate = await operator();
   if (!gate.ok) return gate;

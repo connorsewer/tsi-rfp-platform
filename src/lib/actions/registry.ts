@@ -31,7 +31,7 @@ import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
 /**
- * Every action definition, by name (WO-ask step 0a). Definitions live in `lib/`, beside the code
+ * Every action definition, by name. Definitions live in `lib/`, beside the code
  * they run. The registry never imports a `"use server"` file: 45 of the 46 import `next/headers`
  * or `next/cache`, and some modules they load register job kinds as they load. Which exported
  * actions serve which definition is read from those files' text (`shell/action-scan.ts`).
@@ -77,7 +77,7 @@ const isName = (name: string): name is ActionName => Object.hasOwn(REGISTRY, nam
 
 /**
  * For the gate table: a definition's `who` is the gate its button reaches (`serverAction` checks it on the request).
- * Never `operator` (G-08): the platform's controls are ASK_EXCLUDED, and `action-gates.test.ts` fails on one that serves a definition.
+ * Never `operator`: the platform's controls are ASK_EXCLUDED, and `action-gates.test.ts` fails on one that serves a definition.
  */
 export function definitionGates(name: string): GateSet | undefined {
   if (!isName(name)) return undefined;

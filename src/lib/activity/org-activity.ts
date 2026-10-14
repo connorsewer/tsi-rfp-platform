@@ -9,7 +9,7 @@ import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * G-10b. The record across every RFP, for a super admin: who did what, when, on which RFP, with
+ * The record across every RFP, for a super admin: who did what, when, on which RFP, with
  * the filters an auditor asks for (a person, a kind of event, an RFP, a date range) and the
  * filtered set as CSV or JSON. Read-only like the per-RFP Activity page (rule 7); events that
  * belong to no RFP (sign-ins, settings, backups, policy) are here too, which that page can't show.

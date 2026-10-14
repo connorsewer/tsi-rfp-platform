@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 
 /**
- * Audit A5-09. Plan & assign's primary act: who writes which question, in bulk. One question at a time stays on the answer itself.
+ * Plan & assign's primary act: who writes which question, in bulk. One question at a time stays on the answer itself.
  */
 export function AssignOwnersButton(props: {
   rfpId: string;

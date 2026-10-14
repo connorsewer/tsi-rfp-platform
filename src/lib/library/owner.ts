@@ -42,7 +42,7 @@ export function assignContentOwner(
 }
 
 /**
- * Audit A5-20. The entries a subject area's new owner can take over: those in the area's library
+ * The entries a subject area's new owner can take over: those in the area's library
  * topic that the old owner holds, or that nobody holds. Retired entries stay where they are.
  * Read once per page; `of(topic, owner)` answers each area from the same rows.
  */

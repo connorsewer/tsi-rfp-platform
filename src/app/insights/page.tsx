@@ -30,10 +30,10 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const view = views.find((v) => v.key === raw) ?? views[0];
   const db = getDb();
   return (
-    // IN-13: dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
-    // IN-11: the view tabs are in the top bar; the heading names the view.
+    // Dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
+    // The view tabs are in the top bar; the heading names the view.
     <PageFrame width="full" className="max-w-[96rem] gap-8">
-      {/* Rule 20 (change 20): the heading names the tab; "Insights" is the top-bar crumb. */}
+      {/* Rule 20: the heading names the tab; "Insights" is the top-bar crumb. */}
       <PageHeader title={view.label} />
       {view.key === "mine" ? <Mine db={db} /> : render(view.key, db)}
     </PageFrame>

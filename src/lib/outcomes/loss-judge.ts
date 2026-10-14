@@ -14,7 +14,7 @@ import { latestOutcomes } from "./signals";
  * no TypeSafe key, where a read would be a paid fallback call on a page view) the keyword
  * rules stand for that loss.
  *
- * Audit D-06: the Decision page only reads stored themes. A new read happens when a loss is
+ * The Decision page only reads stored themes. A new read happens when a loss is
  * recorded or its debrief is (`readLossOnRecord`), in the background, so opening a page never
  * spends money.
  *
@@ -70,7 +70,7 @@ export async function readLossThemes(
 }
 
 /**
- * Audit D-06. When an RFP's outcome or debrief is recorded as a loss, Jev reads its text once, in
+ * When an RFP's outcome or debrief is recorded as a loss, Jev reads its text once, in
  * the background (callers don't wait), and the read is stored for every later Decision page.
  * Needs the TypeSafe key: without it a read would be a paid fallback call, and the keyword
  * themes stand.

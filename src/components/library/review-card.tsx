@@ -14,10 +14,10 @@ import { TrustDecisionForm, trustMissing } from "./trust-decision-form";
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 
 /**
- * D-049 (audit L-02). The decision under the entry on the review page, through the one trust
- * decision form (B13). 1 to 6 pick, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which brings the entry back.
+ * D-049. The decision under the entry on the review page, through the one trust
+ * decision form. 1 to 6 pick, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which brings the entry back.
  */
-export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Audit A-02: approving needs a note. */ blocking?: boolean }) {
+export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Approving needs a note. */ blocking?: boolean }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [choice, setChoice] = useState<BulkTrustChoice | null>(null);
@@ -58,9 +58,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 
   const submit = async () => {
     if (pending) return;
-    // Audit IX-05: the button stays live and says what's missing (SubmitButton), instead of sitting disabled.
+    // The button stays live and says what's missing (SubmitButton), instead of sitting disabled.
     if (missing || !choice) return;
-    // Audit IX-25: an unsaved edit in the editor would be lost, and the decision would land on the saved words.
+    // An unsaved edit in the editor would be lost, and the decision would land on the saved words.
     if (!(await confirmLeave())) return;
     const here = `${window.location.pathname}${window.location.search}`;
     start(async () => {

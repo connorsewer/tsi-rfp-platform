@@ -41,7 +41,7 @@ export function ExpertLine({
   cover: SubjectCover;
   today: string;
   setAway: (fd: FormData) => Promise<{ ok: boolean; message: string }>;
-  /** Audit W-12: on the owner's line, the subject area moves to the hover. */
+  /** On the owner's line, the subject area moves to the hover. */
   inline?: boolean;
 }) {
   const router = useRouter();

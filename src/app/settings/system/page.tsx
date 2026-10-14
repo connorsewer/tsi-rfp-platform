@@ -55,7 +55,7 @@ export const metadata = { title: "System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * Settings › System (audit C-05, D-112): how the app runs, for whoever keeps it running. Team is
+ * Settings › System (D-112): how the app runs, for whoever keeps it running. Team is
  * the view Settings opens on.
  *
  * docs/ui/pages/settings.md (WO-UI-29), redrawn in the design audit: one frame, a group per
@@ -64,7 +64,7 @@ export const dynamic = "force-dynamic";
  */
 const CSP_MODE = { enforce: "Enforced", report: "Reports only", off: "Off" } as const;
 
-/** G-08: a platform group's one line for someone who isn't its operator. */
+/** A platform group's one line for someone who isn't its operator. */
 const keptBy = (who: string) => `Kept by ${who}`;
 function KeptLine({ who, can = "see and change this" }: { who: string; can?: string }) {
   return <p className="text-table text-pretty text-muted-foreground">Only {who} can {can}.</p>;
@@ -82,17 +82,17 @@ export default async function SystemSettingsPage() {
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
   const [viewer, isSuperAdmin, isOperator] = await Promise.all([me(), seesSuperAdminEdits(), seesOperatorEdits()]);
-  // G-08: once OPERATOR_EMAILS names the operator, the platform's own groups are theirs; everyone else sees who keeps them (design C1).
+  // Once OPERATOR_EMAILS names the operator, the platform's own groups are theirs; everyone else sees who keeps them.
   const kept = operatorEmails() !== null && !isOperator ? operatorWhoCan() : null;
-  // WO-ask step 1 item 6: Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
+  // Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
   const trace = (await superAdmin()).ok ? await askTrace(db) : null;
-  // WO-ask step 2: what Ask may do here, named with the switch for the next thing.
+  // What Ask may do here, named with the switch for the next thing.
   const ask = askMode();
-  // G-32a: what the page script policy blocked this week, per rule.
+  // What the page script policy blocked this week, per rule.
   const csp = { mode: cspMode(), reports: cspReportCounts(db) };
   const cspTotal = csp.reports.reduce((n, r) => n + r.count, 0);
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
-  // Beauty pass P6: each group folds to one line with its state, and opens in place.
+  // Each group folds to one line with its state, and opens in place.
   const summary = {
     models: MODEL_TIER.map((t) => `${t === "fast" ? "Fast" : "Reasoning"}: ${tiers[t].model_id}`).join(" · "),
     search: [
@@ -114,7 +114,7 @@ export default async function SystemSettingsPage() {
       `Jev ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
     ].join(" · "),
   };
-  // Audit A5-24: a group that needs someone to act opens on its own.
+  // A group that needs someone to act opens on its own.
   const needs = {
     accuracy: cases.left > 0,
     email: email.on && (!email.owner || !email.owner.email || mailState === "not_set_up"),
@@ -233,7 +233,7 @@ export default async function SystemSettingsPage() {
             <ul className="mt-3 flex flex-col">
               {caseRows.map((r) => (
                 <li key={r.key} className="flex min-h-(--row-h) flex-wrap items-center justify-between gap-x-3 border-b border-border py-1 text-table">
-                  {/* Audit A5-24: measured here, set on Policy. */}
+                  {/* Measured here, set on Policy. */}
                   <Link href={`/policy#${r.line.path}`} className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
                     {settingName(r.line.path)}
                     {r.line.view ? ` (${r.line.view})` : ""}
@@ -624,7 +624,7 @@ export default async function SystemSettingsPage() {
           </SettingsGroup>
         )}
 
-        {/* G-02b: the commit the site runs; the promote workflow's live-… release names it. */}
+        {/* The commit the site runs; the promote workflow's live-… release names it. */}
         <p className="border-t border-border pt-3.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
       </div>
     </PageFrame>

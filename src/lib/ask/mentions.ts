@@ -4,7 +4,7 @@ import { ask_parts } from "@/lib/domain/schema";
 import { pickerRoster } from "@/lib/people/directory";
 
 /**
- * WO-ask step 2 (S2d-3). The people a person @-mentions in their own message, picked from the "@"
+ * The people a person @-mentions in their own message, picked from the "@"
  * menu (R5b sends each as `{ person_id }`). Each id resolves against the People roster on the
  * server, and the resolved list rides on the person's own message as one data part. A name typed
  * in the message mentions no one: text can be pasted from anywhere, so only a pick names a person.

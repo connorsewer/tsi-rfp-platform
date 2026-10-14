@@ -14,7 +14,7 @@ import { NEW_PERSON } from "./outcomes";
 // Reading on arrival calls the model in the background; these tests read what the acts write, not that.
 vi.mock("./auto-classify", () => ({ classifyInBackground: vi.fn(), isClassifying: () => false }));
 
-// WO-ask, conversion slice D: Intake's acts, as Ask and a button run them.
+// Intake's acts, as Ask and a button run them.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -73,7 +73,7 @@ describe("a notice Ask adds to Intake (intake_create)", () => {
       raw_message_reference: `ask-turn:${JOANNA.correlation_id}`,
     });
     const created = db.select().from(S.workflow_events).where(eq(S.workflow_events.intake_event_id, row.intake_event_id)).get()!;
-    // A card Ask made is Ask's whatever surface presses it, so what its press writes reads via Ask (WO-ask step 3, review H1).
+    // A card Ask made is Ask's whatever surface presses it, so what its press writes reads via Ask.
     expect(created.metadata).toMatchObject({ notes: "Due in three weeks.", via: "ask", turn_id: JOANNA.correlation_id });
     // Ask reads the item it made as it reads any notice: the sender's words, labelled.
     const read = intakeView.read({ db, search: new URLSearchParams(), params: {} } as never) as { items: Array<{ subject: unknown }> };

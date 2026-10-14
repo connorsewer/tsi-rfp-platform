@@ -42,7 +42,7 @@ export interface BindingRead {
 }
 
 /**
- * Jev audit step 6. Coverage and commits-TSI read the same requirement and draft, so they are one
+ * Coverage and commits-TSI read the same requirement and draft, so they are one
  * request with two questions. Measured before switching (12 requirement and draft pairs, live Jev):
  * each answer read together landed within 0.06 of its read alone, most within 0.02. The draft is
  * clipped at 12,000 characters for both, far inside Jev's context.
@@ -51,7 +51,7 @@ const DOMAINS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
 const NO_SUBJECT = "none";
 
 /**
- * Jev audit step 9. Jev picks the subject area from the same list the experts are mapped to, in
+ * Jev picks the subject area from the same list the experts are mapped to, in
  * the same request, so an expert's packet finds the answer by its area.
  * Measured (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
  * the third question, and every pick was the right area.
@@ -110,13 +110,13 @@ export async function bindingCheck(
 }
 
 /**
- * The stored read per key, from `ai_runs`, of these very words. Backlog M3: an edited version
+ * The stored read per key, from `ai_runs`, of these very words. An edited version
  * never borrows the read of the version it came from. Until its own read lands it has none, so
  * it isn't marked as committing TSI and bulk approve leaves it out. Words read before (a
  * restored version) keep their read, because it is theirs.
  */
 export function storedBinding(db: Db, entries: Array<{ key: string; requirement: string; answer: string }>): Map<string, number> {
-  // Jev audit step 6: the joint read first; a read made before it (binding alone) still counts.
+  // The joint read first; a read made before it (binding alone) still counts.
   const joint = entries.map((e) => draftReadHash(e.requirement, e.answer));
   const alone = entries.map((e) => bindingPromptHash(e.requirement, e.answer));
   const all = [...new Set([...joint, ...alone])];
@@ -127,7 +127,7 @@ export function storedBinding(db: Db, entries: Array<{ key: string; requirement:
   const rows = db
     .select({ hash: ai_runs.prompt_hash, output: ai_runs.output })
     .from(ai_runs)
-    // Jev audit: like storedJudgeRead, a read from an older Jev doesn't count once a newer one answers.
+    // Like storedJudgeRead, a read from an older Jev doesn't count once a newer one answers.
     .where(and(inArray(ai_runs.prompt_hash, all), eq(ai_runs.status, "ok"), ...(current ? [eq(ai_runs.model_id, current)] : [])))
     .orderBy(desc(ai_runs.generated_at))
     .all();
