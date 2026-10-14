@@ -71,6 +71,7 @@ describe("type scale", () => {
       "components/shell/rail.tsx",
       "components/today/facet-chips.tsx",
       "components/today/queue.tsx",
+      "components/today/welcome.tsx",
       "components/tsi/facet-menu.tsx",
       "components/tsi/identity-tag.tsx",
       "components/tsi/rich-text-editor.tsx",

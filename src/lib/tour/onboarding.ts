@@ -94,7 +94,7 @@ export function markTourEnded(db: Db, actorId: string, value: string, finished: 
   }
 }
 
-/** "Not now" on the line that offers to pick the tour back up. */
+/** Hide on the line that offers to pick the tour back up. */
 export function forgetTourPlace(db: Db, actorId: string, now: Date = new Date()) {
   save(db, actorId, { tour_at: null }, now);
 }

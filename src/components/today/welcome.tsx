@@ -162,10 +162,9 @@ export function TourResume({ href, where }: { href: string; where: string }) {
           setClosed(true);
           void forgetTourAction();
         }}
-        aria-label="Not now"
-        className="-mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
       >
-        <X aria-hidden className="size-3.5" />
+        Hide
       </button>
     </div>
   );
@@ -191,10 +190,9 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
           setClosed(true);
           void welcomedAction();
         }}
-        aria-label="Not now"
-        className="-mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
       >
-        <X aria-hidden className="size-3.5" />
+        Hide
       </button>
     </div>
   );

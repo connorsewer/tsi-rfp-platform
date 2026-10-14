@@ -7,7 +7,9 @@ import { Noticed } from "@/components/rfp/overview/noticed";
 import { RunChartView } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
+import { entityForLine } from "@/lib/rfp/entity";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
+import { label } from "@/lib/rfp/labels";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { myActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -39,6 +41,8 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const ov = rfpOverview(db, rfp_id, { frame, yours: await myActs() });
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
+  // The header's identity tag names a sister company (D-206); the brief doesn't say it again.
+  const entity = frame.rfp.entity ?? entityForLine(frame.rfp.line_of_business);
   let i = 0;
   return (
     <PageFrame width="full" className="@container/ov mx-auto max-w-content-max gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
@@ -53,7 +57,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
           <Decision verdict={ov.verdict} closed={ov.closed} />
         </div>
         <div {...settle(i++)}>
-          <Brief brief={ov.brief} />
+          <Brief brief={ov.brief} entity={entity === "TSI" ? null : label(entity)} />
         </div>
         {ov.measures.length > 0 && (
           <div {...settle(i++)}>

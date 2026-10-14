@@ -52,15 +52,21 @@ export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed
 
 /**
  * D-193 section 1: what this opportunity is. The buyer's own scope sentence, marked as theirs, and
- * the facts people quote. Due is the header's, so it isn't repeated.
+ * the facts people quote. Rule 6, one fact one place: Due and a sister company's name are the
+ * header's, so neither is repeated here.
  */
-export function Brief({ brief }: { brief: OverviewBrief }) {
+export function Brief({ brief, entity }: { brief: OverviewBrief; entity?: string | null }) {
   const submitBy = brief.facts.some((f) => f.label === "Submit by");
+  const facts = brief.facts.filter((f) => f.label !== "Due");
+  const kind = brief.kind
+    .split(" · ")
+    .filter((k) => k !== entity)
+    .join(" · ");
   return (
     <Card id="ov-brief" title="The brief" meta={brief.crm && <>CRM {brief.crm}</>} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
       <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-table text-muted-foreground">
         <span className="text-body font-semibold text-foreground">{brief.issuer}</span>
-        {brief.kind && <span>{brief.kind}</span>}
+        {kind && <span>{kind}</span>}
       </p>
       {brief.scope && (
         <OutsideWords from="the buyer’s" className="max-w-measure">
@@ -73,9 +79,9 @@ export function Brief({ brief }: { brief: OverviewBrief }) {
           )}
         </OutsideWords>
       )}
-      {brief.facts.length > 0 && (
+      {facts.length > 0 && (
         <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-divider pt-4 @2xl:grid-cols-4">
-          {brief.facts.map((f) => (
+          {facts.map((f) => (
             <div key={f.label} className="flex min-w-0 flex-col">
               <dt className="text-meta text-muted-foreground">{f.label}</dt>
               <dd className="line-clamp-2 text-body font-semibold text-pretty tabular-nums">{f.value}</dd>
