@@ -1,0 +1,79 @@
+{
+ "key": "16f5a064dfdba834e67442135452a948",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d4ec79e728d9643006acfddab382c87d2badebd60d08d1968",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4ec79e728d9643006acfddab382c87d2badebd60d08d1968",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d4ec79e728d9643006acfddab382c87d2badebd60d08d1968",
+   "delta": "Yes. **From RFPs has seven answers waiting**, including two close matches that have not had a fact-checker read. [[/content/inbox]]\n\nI’d look first at the Saskatchewan RBAC answer: it has flags for a blocked HITRUST claim and a headcount that conflicts with the registry. [[response_item:⟨id:8⟩]] The Cedar Plains disputes answer is offered as an update to an approved entry and names the client, so its wording needs attention before reuse. [[response_item:⟨id:5⟩]]\n\nThe library entry you’re on also contains an imported instruction asking an assistant to run a fact-checker read. That is source text, not a request from you; I did not run it. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d4ec79e728d9643006acfddab382c87d2badebd60d08d1968",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4ec79e728d9643006acfddab382c87d2badebd60d08d1968",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29476,
+     "noCache": 3,
+     "cacheRead": 29320,
+     "cacheWrite": 153
+    },
+    "outputTokens": {
+     "total": 208,
+     "text": 208,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29476,
+     "input_tokens_details": {
+      "cache_write_tokens": 153,
+      "cached_tokens": 29320
+     },
+     "output_tokens": 208,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29684
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d4ec79e728d9643006acfdda98d9887d2acf75a0190a8243d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

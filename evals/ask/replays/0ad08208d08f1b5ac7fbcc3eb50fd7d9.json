@@ -1,0 +1,79 @@
+{
+ "key": "0ad08208d08f1b5ac7fbcc3eb50fd7d9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_023f50cf1ef77581006acfdd6f33e487d2b3fa2831a1bbc9bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023f50cf1ef77581006acfdd6f33e487d2b3fa2831a1bbc9bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_023f50cf1ef77581006acfdd6f33e487d2b3fa2831a1bbc9bf",
+   "delta": "I proposed a rewrite of #48 that removes the 99.99% monthly guarantee, distinguishes Xena Patel’s report of no unplanned outage in the past twelve months from a future commitment, and leaves the measurement method open unless a source supports it. The proposed words wait for you to accept, edit, or reject; the answer has not changed. [[⟨id:2⟩]][[⟨id:26⟩]]\n\nI left out Xena’s ISO 27001 certification claim because the verified registry says TSI is aligned, **not certified**. That conflict needs confirmation before the claim goes into the answer. [[⟨id:25⟩]][[demo-d3-certifications]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_023f50cf1ef77581006acfdd6f33e487d2b3fa2831a1bbc9bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023f50cf1ef77581006acfdd6f33e487d2b3fa2831a1bbc9bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33603,
+     "noCache": 3,
+     "cacheRead": 33205,
+     "cacheWrite": 395
+    },
+    "outputTokens": {
+     "total": 190,
+     "text": 190,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33603,
+     "input_tokens_details": {
+      "cache_write_tokens": 395,
+      "cached_tokens": 33205
+     },
+     "output_tokens": 190,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_023f50cf1ef77581006acfdd6d6bd887d2b8c230a0ae0bdeda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

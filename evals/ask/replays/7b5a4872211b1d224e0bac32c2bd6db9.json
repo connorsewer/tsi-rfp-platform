@@ -1,0 +1,79 @@
+{
+ "key": "7b5a4872211b1d224e0bac32c2bd6db9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0047df9d65781fbe006acfdd45d70487d2a6de9aed3ea8dc4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0047df9d65781fbe006acfdd45d70487d2a6de9aed3ea8dc4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0047df9d65781fbe006acfdd45d70487d2a6de9aed3ea8dc4e",
+   "delta": "Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0047df9d65781fbe006acfdd45d70487d2a6de9aed3ea8dc4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0047df9d65781fbe006acfdd45d70487d2a6de9aed3ea8dc4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28219,
+     "noCache": 3,
+     "cacheRead": 28014,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28219,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 28014
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28283
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0047df9d65781fbe006acfdd444f4c87d28f73f3129f08c805",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

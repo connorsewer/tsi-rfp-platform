@@ -11,10 +11,13 @@ import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
 import { closedRefusal } from "@/lib/draft/draft";
+import { inDocumentOrder } from "@/lib/extract/outline";
+import { OWNABLE_KINDS } from "./ownable";
 
 /**
- * Question owners in Write (Nikki's assignment stage). `requirements.proposed_domain_owner_id`
- * says who writes each question; this module is its only writer. Every change is one
+ * Requirement owners (Nikki's assignment stage). `requirements.proposed_domain_owner_id` says who
+ * writes each question and, on an instruction, who confirms TSI can comply (D-205); this module is
+ * its only writer. Every change is one
  * `requirement.owner_assigned` event naming the actor and both owners, and a batch shares
  * one correlation id so the timeline reads it as one act.
  */
@@ -25,7 +28,9 @@ export type OwnerScope =
   | { kind: "section"; section: string }
   | { kind: "unassigned" }
   /** Every question, owned or not: one writer takes the whole RFP. */
-  | { kind: "all" };
+  | { kind: "all" }
+  /** D-205: rows picked on Triage's Requirements, questions and instructions alike. */
+  | { kind: "rows"; requirement_ids: string[] };
 
 export type AssignOwnersResult =
   | { ok: true; changed: number; unchanged: number; correlation_id: string }
@@ -57,8 +62,12 @@ function questionsOf(db: Db, rfp_id: string): Question[] {
     .all();
 }
 
-/** The questions a scope names, in the order the RFP asks them. */
+/** The rows a scope names, in the order the RFP asks them. Only `rows` reaches past the questions. */
 export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Question[] {
+  if (scope.kind === "rows") {
+    const wanted = new Set(scope.requirement_ids);
+    return inDocumentOrder(db, rfp_id).filter((r) => wanted.has(r.requirement_id) && OWNABLE_KINDS.includes(r.kind));
+  }
   const all = questionsOf(db, rfp_id);
   if (scope.kind === "section") {
     const { section } = outlineFor(db, rfp_id);
@@ -114,7 +123,7 @@ export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: 
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.correlation_id), eq(workflow_events.event_type, "requirement.owner_assigned")))
     .all();
   if (done.length === 0) return { ok: false, error: "There's nothing to undo." };
-  const now = new Map(questionsOf(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
+  const now = new Map(inDocumentOrder(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
   const back = done.flatMap((e) => {
     const q = e.related_object_id ? now.get(e.related_object_id) : undefined;
     return q && (q.proposed_domain_owner_id ?? null) === (e.new_state ?? null) ? [{ q, owner_id: e.previous_state ?? null }] : [];
@@ -143,21 +152,23 @@ export function assignQuestionOwners(
   if (owner_id && owner_id !== actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner_id)).get()) {
     return { ok: false, error: "That person isn't in the roster." };
   }
-  if (input.scope.kind === "questions" && input.scope.requirement_ids.length === 0) return { ok: false, error: "Pick at least one question." };
+  const picked = input.scope.kind === "questions" || input.scope.kind === "rows" ? input.scope.requirement_ids : null;
+  const noun = input.scope.kind === "rows" ? "requirement" : "question";
+  if (picked && picked.length === 0) return { ok: false, error: `Pick at least one ${noun}.` };
   // A closed RFP takes no more work (agents refuse it already, the buttons did not).
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, error: closed };
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
-  if (input.scope.kind === "questions" && questions.length !== new Set(input.scope.requirement_ids).size) {
-    return { ok: false, error: "One of those isn't a question on this RFP." };
+  if (picked && questions.length !== new Set(picked).size) {
+    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those isn't a question on this RFP." };
   }
   if (questions.length === 0) {
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };
   }
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner_id);
   if (changing.length === 0) {
-    return { ok: false, error: owner_id ? `${questions.length === 1 ? "That question already has" : "Those questions already have"} that owner.` : "Nothing to clear. No owner is set." };
+    return { ok: false, error: owner_id ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that owner.` : "Nothing to clear. No owner is set." };
   }
 
   const correlation_id = input.correlation_id ?? correlationId();

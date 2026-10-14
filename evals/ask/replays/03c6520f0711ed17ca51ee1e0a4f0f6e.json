@@ -1,0 +1,99 @@
+{
+ "key": "03c6520f0711ed17ca51ee1e0a4f0f6e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0732324ec6cc4503006acfdd958a4c87d297b36d92acdd3d9b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0732324ec6cc4503006acfdd958a4c87d297b36d92acdd3d9b",
+     "reasoningEncryptedContent": "gAAAAABqz92VcTHGlJuyo9pQRjfGh7Sgeal2KLVavk3JLjLFiP41MUORMruEKGCrVb6Y_riQsmaKLQLKX4aKKSuIxafgEccZ-_SPpuEExVnW2Js5GHukIpSWEmnFhKpmpAQNDMoooU1THASuhWQavt6Yv2SGnvFjl9cF9_3TQ6_EcKVXAxUCRmmNbViMBO-OOCmiF3dj0O2gq09k4XSJMvlqNzXCabNJ2Bhlrkt8aLYFcF607rYIES5IIBV1wArsjm3Z2V2aARw11zOofR3dxcU0U1rRcSqJ_RJnojm0QToHoWInh47FfXI68yeCI9UWmWfb3kNLmzhGrJMo7xeOoxXVeRwGpU90Pws0BXmEH7PgD9GRvbI50W7NvmLLrNeVc-s64l6cmpYGmkEqxupBBn4gXCifA2tIQQF_nssWHwoCeUXlSN5oXB4C75BV5YdJTI_y_2m9Vaoq25Kh5zoTtolT7UJmvYsOC0588wrBTuLAsdKgU6e4KywRJzGuZLsijmbblIsJSjAFzy6mK53al2dn-hYrugW-5vpeKfhyZAGXhl1Jp1cimJd1-YEDZJuRxyf8U2szIqykRjE0aYzwdeUSwXZpXlCWRh1fQXgYCY4-ULQbu1bS1AHXrL3jcGSk3II2-9WnPpTgq7GVvoBNmsSG2yWK8uD1A8i9tqITT3Rofl2TXxxDix2n41X7xBUTXMb2OHLFvk_5s85SmZmGypO8cDhLtHUttSP0uRSFLsW4TVCAjqX8z293-D8a5GdhIaQ9T-v4maVBYAliZ9hhfONZToPHcUq-IexMRo69LT81jp43nBxpPSTZNpDRLaEPeeFPkYe3m-CdJW6ym5LDcXd0qtyXm8Og0Q4EQ5PGomOMaomMpavVo7tymlrmvV7LWZ1bzsMkb1dn5sTL4Bv1JvN2oy_FeHoeJZpWz6K6flQDD2lCC3SI5tuvtBWjzc83axo8FCwaGo1cgqUKQAXo4ipZMuJE7RpOO_Jkgo00wIPFKAP_yU-IT7SjUMNefUC85Q0dbjBR1Mt9brJlZc-ZXu86mCkym517-uCMPLradNpWVfAnO06L4tlU6GWWqC_LwR-8Z1vHvZdIlvQ6K-HjC_DXtGtqHfNDsHpL5jDX1r5y7xL0nVAwnA1lXCNuvsox7Qq3wKtk6fu3NpnmW1G36pEySFqFfRw16RdS_D8Xs5__htZwag2RA9LFRUulFXRbJdBhi0jGIbhL"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0732324ec6cc4503006acfdd958a4c87d297b36d92acdd3d9b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0732324ec6cc4503006acfdd958a4c87d297b36d92acdd3d9b",
+     "reasoningEncryptedContent": "gAAAAABqz92VnIWwPzeedVIiogYP7yrFRPR7iwAIBUfLoaejkMAOISeV76M17XQQSzzxt5V3w58b6l3QkMX_AAdEY9TnVMcTK2Xih4RgQm2f1Dk8BPISQag6wc6zT7c-pUAnHtSX6eWV63Yo6mK61019LYVHQNoJ2Ml1ngQhNJPPNDYv2jCkk2eLaFlttOvqHGJ4QTV0naubBsUHeFt8SWShkdpTgDMP10ncZNI4zv04u4eEpGMhWmMLynDqXE1nQCwVvRaCIQ5uCCpR5aVcKjXWbjJdBbGVWIkmdnK1ySZQNkwqeqYQt5dERSQpetTXhEXvv62yy14IMkq6dS_rxvmicX4vEmhzJGMUV-BbIFe5EEBQ-OgraaZqxXUPkqwOw-895pWFLuOYcxACvV841h-nZJ9N9X83pqnoUvOP5d6oW_ttAmkiYlr5pr6olGYuoPa-gscCyZSLrT189zozzRkkN1vh-QFuMvbDAT6has4_xIEae2ZLc8lQIwljRGAplbMHs4HkzAFpFszXm3FS5KJ320XSxqprc8lur49OkOqUkgcfHp23nmqVoygCKWVShlSC_9YGfjCSbvzYvQFwlwv91Ip6r-DydMtcNKUMD8Ntcj2XujMxrShi3gVXE7FCi2LBxO90yoRpUinsrNIprshiH8K5_SBcVhe0yX2P5UwKj_wU-gV4OuqAerlJdwcoJu3V_BQzYj3_p-Nt1Q4bV-vAkY_zmqGPZQzdNdMI8O09MYG0LFKS5sAc81iZZUSuCzJz9E5y6iHM7ztq2nrgAUSpE457nQBfV4oD-38osik6q9Qig5ODZDXMbz_rrnhe2R5MWOwqSnvwTHBy4sDGGZ9r4f-NC7jmtkZHK0KCO1l1HtSZwz10qa9A_fgGKmGh35PotfBFXvF0bZJ7DDbUG3-iJY0NH9wyKGK6GkNmz406imOOidIowA4RSjh5xqwS860nqtsWGIFl2wexnHPUI-tyzMBPFkcNh8VAJbIsUKUQHyr4F0G1fUO9pSe2XKgHXVyab6Cm2QYp66fIKUQAEiNfaFwJar1XSI7DKQ7KSqUZyApwJ5vDjJn0T_QXSy0KG97ioCyaD4rzY1hWh74B3gF9Fdk_L6nGGlJuoHHGo2Kk_u5BY1_kUv5ws3y267ehSq2lmoD8Gyt6jTNERdz9JrbB33ETsz3ORgXnJQtpcAzZRsrvtvxxUxfbOcdu-K7a8RkYeI3d9dy4b4v8SyZkAHHFot0DapzxessADVYW_ReBIsfJBmjY1E1Hj1j6MWAtabs3IegquxGDwdWPLE0tlvADomlyeCFRHyvZJgogd18VGJKEFiVkvmfPHhm6yTxhQASRU6t6ZtyChOXDnRhRt7CMYYR0Q4id5ZwQ7Qdhq3-93GAOo5T-tv1svpzkiknJi8Y826guwk83jo7TID2xm5smJ5Iy44vCRgZc0SbtAepZBSYHbJwR7TWe_n1rFKaF8JQyf8WgQLDySLSBvIFDae85zzpL8jkUqprelEZq9rdq9hRBYpleyTuZVmigJp7bo7zmx9JH0700J068VpaCPjfaj9o3kDtgLjAATFbcU0wBHbl-E2BNLokok2R9Lue3xuedd2FRcjYlcQthCMzbl-E2r-rpesy6xmoYSovix4svnV08BtFwYp7oSRqZZHEmjn_Zecg6n1pN2d7tV5fVJQFnG3Fdpg5vNZu5NaWxV3Z56y43CWRbnAlm5zIQOSBVNmhxPzLIsmE7ZR1dhIQHKZPnyUyUeOMzvwKjRAL44yJV9YdDXBJvKRegVST175c6CQIoa4UV69GfhkaE4mv_fo8AkbWPtTMTOxrHIUb47v8gVNa8HIGYj71tWvapRnXlFxhHbP2Jq0fgMQhkg5wWkdLBHO0w47Ruy3uVIl-kUMmy-LmNbznzdfEmcrf5Z1QMR1VRh4y-H20x"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0732324ec6cc4503006acfdd95ecc487d29d252a9ee0c21249",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0732324ec6cc4503006acfdd95ecc487d29d252a9ee0c21249",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0732324ec6cc4503006acfdd95ecc487d29d252a9ee0c21249",
+   "delta": "Question #42 asks for a **Cedar Plains-specific account of what happens to its records after TSI receives them**: how long records are kept, what determines when retention ends, and how they are securely destroyed. It is a scored narrative question with no stated character limit. [[⟨id:2⟩]]\n\nTo answer it, we need the applicable retention schedule and a confirmed description of the destruction process, including who authorizes it and how completion is documented. We should distinguish Cedar Plains records from general patient-data security practices and avoid stating a retention period or destruction method until it is verified. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0732324ec6cc4503006acfdd95ecc487d29d252a9ee0c21249",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0732324ec6cc4503006acfdd95ecc487d29d252a9ee0c21249",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28991,
+     "noCache": 3,
+     "cacheRead": 28805,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 156,
+     "reasoning": 38
+    },
+    "raw": {
+     "input_tokens": 28991,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 28805
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 38
+     },
+     "total_tokens": 29185
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0732324ec6cc4503006acfdd94107087d2a8afacd38abfde7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

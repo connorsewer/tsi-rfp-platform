@@ -1,0 +1,79 @@
+{
+ "key": "bb8779cc327e713bd885ffd90a434326",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd4f3a722ebcc1b006acfe1afb27887d2a27249ec671921ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd4f3a722ebcc1b006acfe1afb27887d2a27249ec671921ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd4f3a722ebcc1b006acfe1afb27887d2a27249ec671921ce",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added a plan task to prepare that process and timing, due October 12. Undo this turn reverses it. [[⟨id:32⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd4f3a722ebcc1b006acfe1afb27887d2a27249ec671921ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd4f3a722ebcc1b006acfe1afb27887d2a27249ec671921ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29881,
+     "noCache": 3,
+     "cacheRead": 29639,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29881,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 29639
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29979
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd4f3a722ebcc1b006acfe1ae33bc87d288b7a1a74b146e57",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

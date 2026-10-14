@@ -1,0 +1,79 @@
+{
+ "key": "e29ea4b9040ab9131f44bac20d264d58",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e71acf7f8a0db73006acfdec4914c87d2acae81a08872ebc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e71acf7f8a0db73006acfdec4914c87d2acae81a08872ebc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e71acf7f8a0db73006acfdec4914c87d2acae81a08872ebc9",
+   "delta": "Press the card to record your trust decision for **Penetration testing** under your name. You can enter your note there. The entry says findings are tracked to closure, but it does not establish that last year’s findings are all closed, so check that claim before recording it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e71acf7f8a0db73006acfdec4914c87d2acae81a08872ebc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e71acf7f8a0db73006acfdec4914c87d2acae81a08872ebc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27623,
+     "noCache": 3,
+     "cacheRead": 27414,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27623,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cached_tokens": 27414
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27708
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e71acf7f8a0db73006acfdec338a487d294e2d812225b5397",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

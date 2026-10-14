@@ -52,6 +52,14 @@ export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: 
 
 export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
 
+/** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
+export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+  owner_id: field(formData, "owner_id").trim() || null,
+  reason: field(formData, "reason") || null,
+}));
+
 /** A soft remove, refused while a draft, an expert question or a gate depends on it. */
 export const removeRequirementAction = serverAction("requirement_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
 

@@ -87,7 +87,7 @@ A person at TSI who answers a question in their area, often through a review lin
 _Avoid_: SME (on screen)
 
 **Owner**:
-The person a question, section or library entry belongs to.
+The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
 
 ## Work
 

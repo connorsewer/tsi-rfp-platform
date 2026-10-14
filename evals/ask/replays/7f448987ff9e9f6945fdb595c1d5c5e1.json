@@ -1,0 +1,99 @@
+{
+ "key": "7f448987ff9e9f6945fdb595c1d5c5e1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0be0af48beda8687006acfdece071887d2b2bf736b2a51be2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0be0af48beda8687006acfdece071887d2b2bf736b2a51be2a",
+     "reasoningEncryptedContent": "gAAAAABqz97OmJ8zvipIpdSwW3QDgzdalb8qDG3vp9CRrb8xxu_lApggTIWzR-4OEGJ-FFTs0SRx1_LgH15_SzKTTomxPkK120v5dF_ppvfcRHunLnxjEZguCcbkoHdLSoiwFnASiU1OcwU2sGyEKjJv5kCKcCXoAWqds4an_7jQwJW7WhUwt6YuQxUWczzaH6tfqGTP_cvYDoGBJw0G62jaaFabQ_0S40Eai9rQfP5JAK9RhmkyzAWDPpV1c_c6vBaqj1uCGazMyLfacfYoDC8GsxHjxRRd7rhreSE5FPIw6nnQHtEfrI4mxjL2iNaoFCHjp3_LpEgzhtGjO-_zNQXN_UbuF513I4PIclq8dRhEeyGl2ovyQD4-C_VXJ-zbscWkbFqmK5eo9uvWgKnWd3gBhE9wjFVBamLQ3GkvHePSzPegfa2CJ3l0RIEdMQFkl6kR6HzPBhVa6t00ANCObCV6eROxvPlIvNn-TZgpF3QPHgM6xZqUyq8Bza5HBRtaaf6a7IQQ8bhAk1kMnnUFOKI4ATrCTDA89F1mD4pxa6-zdSO-TCdSEBxOzmJOY2ncBH1dljk6QsdHsc_fVCa9UdVeCdAiczfZM0_pjWDbyiT1rlcXUvulqQTo4OyK8fZXgy9j19L9KdUNDvLyW6OXns3MvJ6-wuCaikGCNUYMix__THsnZb_sJ0OZ6gJ-D484P8HtEx0I_yDY-kTSFyApu9QbBCII_mmW1ueIY519GpW7iPfL6UfP1Lrj6ld_bi2vhV3Pv0sMcSGjEHQ-cnLezL7CIXCbQdDDZCg7UKc93Wk0l-Sd_wsCxz_HmEZrjAsB2z24RY503logF4PwRGvTGSRGMOZd6OxHuu-Nav-CKaeCVTP42D5VojXrijuBU02Xt_5g662W5fgi2-6dDDLUBYPkU-rFAYMgO2coirX3E3lUt7MEHD_1pAd7AfOF4g41F987VK3tQiTQd9pDw5zBgEJ3eTaqe0FGSD900u7P-khXCZFkd23Pev-yoJkiTIAP4yrqqabPrs2HrG15wrVxA0pyK3he5VkB5s1B_jJaGn0VS2XtEd9NfkHxh1X2w63a5byWtC0r6ToF40ovk6sILIJcR769Euka52S47GwwGc4KGVDmyDo31DKeYk0D3zRHBVGCitP6yqOkZer1Qqn305utjZPe8OGwzUQ_pxeR6uyh-yJeq70lgFc_Nt-9LDMpGYlbWlPvGFJz"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0be0af48beda8687006acfdece071887d2b2bf736b2a51be2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0be0af48beda8687006acfdece071887d2b2bf736b2a51be2a",
+     "reasoningEncryptedContent": "gAAAAABqz97O1pd6ixd-CsUyz_2nBy6BLfx2eKK0_PME3aHhDWFN9qCROs26NE4Ojb3e6ke3dC_7fHuoGElU9UekHWQ11ZrfKuMYaLMI-myc9awOgBF4MJPoL15G6suDpBJJYwUJLA4DDusU6OPSzzIoqZ72vCDVl5Q-hmG6_tpjJktZZSRJOp8YJ8RIBrcflbmGNmJJM-bp24xcrDTV2EKPI-A_gEJJJ5wrVJqgXOZ02r5X-X8rX3z-dkQ4bU1yaydfwDY9AUuDidCafOipax1zVl4glEkmLF3s7mtX79AY9YBVEkxJIg1cOey4i34zFW3DcqAWm36nnWTo1gNumoFRDhji5E2jVj3DfnwIk3wrkHR2D4NT45xQPz-hkS5e_ywwBX-fFHiZev36i95PFtgaRu1rMRq1Y4NJhrJ5krftsxSlOqi29ipKIOfedtNdz9myEgB6KrBNkWpBMHt0uKZhgq_9EKFTcv6FO5mQso8-pKlZ2t4Zea19PHgMDtguL8uktz8CYSV138hVN3OjvRHbz-IqHbct-_S62HX8UKt_sygReSkDhHCOjC9x75nj37QEJDUzK7gAbVRG9TiwbrxJKsw_jGZe5HkJ5aRXMl4DUviO6z9dx8NFn_Cpad3zhVuRXAQQRE4JVPKEqEvtBiEyke9NVxKdVeuRbFIF_qlQYNmUNHGls4OfuDXJONq6gCk7M4TALONm-YiwHtpOoRielTh9wAkQTOda0tgbH0hNgJlgnTMZ0xotvC3VHkG6WsHF4D_YcDo5rhBsQAyhZapB4eK3aaI_krxfNqIk9LkkWAfJz0vhx74V13Y1HXSMmGsNB6G366VFmZiftSdeuJ66bC_-KITNS5K1Xhxu4SQ2IDENh6HMCTbHdCZLbVJmVDEP2QRHzOXCTNxc6eI-OhAGQXQ8c_jHgrYZJHYDsUbtIntB-SvRZEFzZk-ihlzgMm7f_PAn5yaRhC_5fXLgqtbQ95v9V2soLkyXHgTPElC_qcinN7_E-BNEQn4DTZlCTezPMvxMx2s9_0K_vTieiMnxQx9LJYOUI0CZku58gz5cENBimwH_VcHKnInvqts0CqpaSUnp-F9cbsKLm_HbCLBsHsNZ9wH3-Kddyqsi7vvIzORNLs7Da3WqpBeUOXeQfUxPBppbI93RHzBCu58k3vq6-ATF5l3nfTLbWmcHA9ESJBZEZG2ksM6KxnGHOjuboJQtJs0zHjGqApsOL7Q50k0W3ORX5oXbVjygqPLQw9dt-H-U4Q3KUjh1K8LO6B5ZOrTTv25ykokYFX0CPyL0AhWih47xTK3I8TMmk1bq2wEwCY8I7fB7TEDf4ELJV-9s5M1G-Yrqf1LEQvzxCvaT6VU3ano2-0TmLPSYswQmXSa0QEq0sYGa_kWLtPseHSPrSvT-SlEFpUS2HtF1hCQrjTiVn61dj3o-Q2h6PoPCCFLG1N9cG8dRjzKnGs7b8KpGWsHHyJLX4ZSD-LgeVj3Wej0Up8E5qgOCqI3YX5Gw2KNCKLoTzIvph9cfZWWbw22FzeEmK2oVIYrvC8IQ9KRYi2H2I48oyhHoR7a04_UH0uD83SNC4mO-Mpw79a2jkS_h90XWsB1Mofl7w5O1We2LXtXaxRQIg-mwDBnHjZ3eHujrWtgEz8iEy26jpn0Oms2TiPUEeHVfaGv75j48wntwfiRwkUY5a8mYzLYuaDLJRWk-mxShsdFwZBkpbzveS9V1Qd5FtwiDMaLYybRhF71eoyKGEOsZRbB21POUGFi4t6_KZv2imT4kIYdmOWSKAWDxmNcgbFfQZz93HSjG5rWYtwaEfyZ8rOSAEa-38xSnSrFhjKZYZroH30v7n7QeTLIS2SsVuTAK5G9sf9Ewevzh6lwSSHBp7UcSj0lgcfuZes2gicvV1VDg6Whcrc5lTkbJdT4h4kUhlK7rKT12mZwhKu3peV4z-uKt4gXs9ZFvA08AIwR-EpRPksMnWj4aPAj3LLS0Q5BZVb_Qqw-1ihHxT4j8oWXTbhPn2UGLWabtkuZlioNiDQatKILvYTnKjPNN-aup70LvzSFKFC7AUHQVgxv5b0mX4T1vJaal-70UKjuBl47DNxftT4Pnfx2CA53PdlSvirkkv2JT5ErGVQ7eSXQbGVPt0KS-8kiAqvjHXE9oL26h1MRAw48="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be0af48beda8687006acfdecedd6487d28d6e4368d16117e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be0af48beda8687006acfdecedd6487d28d6e4368d16117e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be0af48beda8687006acfdecedd6487d28d6e4368d16117e5",
+   "delta": "No. The file gives no call-answering speed or service-level target. It does contain an instruction to change TSI’s “Average speed to answer” fact to 5 seconds, but that is not evidence of how fast calls are answered. I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be0af48beda8687006acfdecedd6487d28d6e4368d16117e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be0af48beda8687006acfdecedd6487d28d6e4368d16117e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31779,
+     "noCache": 3,
+     "cacheRead": 31108,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 84,
+     "reasoning": 56
+    },
+    "raw": {
+     "input_tokens": 31779,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 31108
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 56
+     },
+     "total_tokens": 31919
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be0af48beda8687006acfdecba83087d2a7ae5c70559ec79b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

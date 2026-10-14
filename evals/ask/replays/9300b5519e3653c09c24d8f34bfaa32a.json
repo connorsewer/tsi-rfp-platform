@@ -1,0 +1,79 @@
+{
+ "key": "9300b5519e3653c09c24d8f34bfaa32a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077ab608ed17c60c006acfde03efe887d2801ba90c5375b13e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077ab608ed17c60c006acfde03efe887d2801ba90c5375b13e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077ab608ed17c60c006acfde03efe887d2801ba90c5375b13e",
+   "delta": "Press the card to review **Penetration testing** and record your trust decision under your name. It has not been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077ab608ed17c60c006acfde03efe887d2801ba90c5375b13e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077ab608ed17c60c006acfde03efe887d2801ba90c5375b13e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27590,
+     "noCache": 3,
+     "cacheRead": 27402,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27590,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 27402
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27645
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077ab608ed17c60c006acfddfba18087d295cbdf3f5fc9a1bf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
