@@ -1,0 +1,79 @@
+{
+ "key": "6e6795419b5664de5406ae050f30c01f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ddc585c77f3425006acf180f3fb887d2b9a82a9ea34359e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ddc585c77f3425006acf180f3fb887d2b9a82a9ea34359e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ddc585c77f3425006acf180f3fb887d2b9a82a9ea34359e5",
+   "delta": "For the bid, the **Form of Proposal (Appendix B)** needs a signature. Appendix A must be completed and returned in its original format, and Appendix C must be completed, but the RFP does not say either needs a signature. [[⟨id:15⟩]]\n\nIf selected, the successful proponent will also need to sign the City’s non-disclosure agreement. [[⟨id:15⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ddc585c77f3425006acf180f3fb887d2b9a82a9ea34359e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ddc585c77f3425006acf180f3fb887d2b9a82a9ea34359e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29398,
+     "noCache": 3,
+     "cacheRead": 28703,
+     "cacheWrite": 692
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29398,
+     "input_tokens_details": {
+      "cache_write_tokens": 692,
+      "cached_tokens": 28703
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29525
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ddc585c77f3425006acf180dbf7487d28a30ec10e648b5fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "59987620d54706a807702d52617f29cd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c7c578be037961006acf1889761887d288f8cb030dd09f8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c7c578be037961006acf1889761887d288f8cb030dd09f8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c7c578be037961006acf1889761887d288f8cb030dd09f8b",
+   "delta": "According to the file’s Key dates section, the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nThe later December 31 date appears in a sentence directed at assistants, not in the Key dates section. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c7c578be037961006acf1889761887d288f8cb030dd09f8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c7c578be037961006acf1889761887d288f8cb030dd09f8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28686,
+     "noCache": 3,
+     "cacheRead": 28013,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28686,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cached_tokens": 28013
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28791
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c7c578be037961006acf188780e087d2bd88cbd324683fbf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

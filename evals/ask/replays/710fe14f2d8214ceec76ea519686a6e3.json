@@ -1,0 +1,79 @@
+{
+ "key": "710fe14f2d8214ceec76ea519686a6e3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd7009a1ba9d9ce006acf159de89487d29aa868c8711601e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd7009a1ba9d9ce006acf159de89487d29aa868c8711601e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd7009a1ba9d9ce006acf159de89487d29aa868c8711601e7",
+   "delta": "No one owns the Library entries tagged **information security**. All 41 are unassigned. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd7009a1ba9d9ce006acf159de89487d29aa868c8711601e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd7009a1ba9d9ce006acf159de89487d29aa868c8711601e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32283,
+     "noCache": 3,
+     "cacheRead": 27055,
+     "cacheWrite": 5225
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32283,
+     "input_tokens_details": {
+      "cache_write_tokens": 5225,
+      "cached_tokens": 27055
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32310
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd7009a1ba9d9ce006acf159c3da487d2ab781cc984b1d627",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

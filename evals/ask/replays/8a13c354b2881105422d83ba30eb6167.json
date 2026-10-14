@@ -1,0 +1,79 @@
+{
+ "key": "8a13c354b2881105422d83ba30eb6167",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a914890c048426006acf1b93a17c87d2b8533e4aac8d2288",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a914890c048426006acf1b93a17c87d2b8533e4aac8d2288",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a914890c048426006acf1b93a17c87d2b8533e4aac8d2288",
+   "delta": "The card shows Dani’s email wording for the MFA question. Please check it and press **Record** to save her answer. It has not been recorded yet, so I can’t confirm that it is done. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a914890c048426006acf1b93a17c87d2b8533e4aac8d2288",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a914890c048426006acf1b93a17c87d2b8533e4aac8d2288",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27565,
+     "noCache": 3,
+     "cacheRead": 27292,
+     "cacheWrite": 270
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27565,
+     "input_tokens_details": {
+      "cache_write_tokens": 270,
+      "cached_tokens": 27292
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27634
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a914890c048426006acf1b91325887d2ba87ba6e3f8e4061",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

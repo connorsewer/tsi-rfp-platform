@@ -1,0 +1,79 @@
+{
+ "key": "57483a036a6dc66827fe4f3bc39f340d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_036c1130b4e9b45e006acf197a3fbc87d28fe2d8a18a71fc00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_036c1130b4e9b45e006acf197a3fbc87d28fe2d8a18a71fc00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_036c1130b4e9b45e006acf197a3fbc87d28fe2d8a18a71fc00",
+   "delta": "I proposed a revision that removes the 99.99% monthly guarantee and reflects Xena Patel’s report of no unplanned outages in the past twelve months. It asks the drafter to include the ISO 27001 claim and a measurement method only if the answer’s sources support them. [[⟨id:2⟩]]\n\nThe proposed words are waiting for you to review, edit, accept or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_036c1130b4e9b45e006acf197a3fbc87d28fe2d8a18a71fc00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_036c1130b4e9b45e006acf197a3fbc87d28fe2d8a18a71fc00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30019,
+     "noCache": 3,
+     "cacheRead": 29564,
+     "cacheWrite": 452
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30019,
+     "input_tokens_details": {
+      "cache_write_tokens": 452,
+      "cached_tokens": 29564
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30126
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_036c1130b4e9b45e006acf197843c887d2aca6c38d53e67200",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

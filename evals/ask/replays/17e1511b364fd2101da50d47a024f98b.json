@@ -1,0 +1,79 @@
+{
+ "key": "17e1511b364fd2101da50d47a024f98b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d960ee4e05630a2006acf1aee98ac87d28f98f4fd21dde562",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d960ee4e05630a2006acf1aee98ac87d28f98f4fd21dde562",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d960ee4e05630a2006acf1aee98ac87d28f98f4fd21dde562",
+   "delta": "Press the card to approve version 1 of #12 under your name. It has been checked, with no flags or open questions; approval has not been recorded yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d960ee4e05630a2006acf1aee98ac87d28f98f4fd21dde562",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d960ee4e05630a2006acf1aee98ac87d28f98f4fd21dde562",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37000,
+     "noCache": 3,
+     "cacheRead": 36792,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 37000,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cached_tokens": 36792
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 37067
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d960ee4e05630a2006acf1aed3dbc87d2a21976b55e14b211",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

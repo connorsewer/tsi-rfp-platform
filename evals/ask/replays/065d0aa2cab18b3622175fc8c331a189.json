@@ -1,0 +1,93 @@
+{
+ "key": "065d0aa2cab18b3622175fc8c331a189",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_077c7f8f03758b4c006acf156c071887d2bce441acf8b344ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_077c7f8f03758b4c006acf156c071887d2bce441acf8b344ec",
+     "reasoningEncryptedContent": "gAAAAABqzxVsSp1EFr1hDp4xJlqjeEg3hQqF2wDVZvFGcUAo_MZX4pNsA3T6K-KoY0P-7pRg6wQZbPKWLZiq7WZkzFQ1gxSqyjlAPS76S80gCh0eDRANKIIb_7ksr-hxx7RNT-aHzDbSuVBVALJ1rTKu8otr9C9yeOLMke5tO6CUCDlUs2G0zXQBhTyB6wCo1OWKZDV7yMztbnd_jDtVYMBjXXBbdSezkfCP46CeLhDHWqu2C53nEjAJxcno5ks3RLw93agpjBvJ7ws7MrE3mFezwjo729U4508ME1EnHJsstPOeIp6EbPzQ42oGh4621Ly8MI-Nsbt0GdpitH25NJMZFaaR_G0bxpS-8cDDcUrtxfjYWfXsl_z5CTWqnfAXi9wbFuJkq2Y3c-J96NCVoc0qJYh9MM1DwtwtS731uP0u8rfIHdpUIB6bqc2WwKk29nr3xFb8Pbe8BU71tcxnQWP_SisNIpTAKucbeFrP3I8KAB9j5VwVCPEPSJSPQz41VJE2pj7Rvw0irIe2Wz_lBkIfvMRERdN_W_Wy7nVV4i29cDGqFQ6uqTQMbnEwqFesUW1wLrjJqdnyqRa_y93VRwVlxU2oR14rzlDDVvilAt3GHZ5cqIt_TANWUtxBlRgIAqF_Q0Yz1CjO0cO5VVHIqH-k5EVtGAIp9iMLUq2mXxskr253X7gbJafDyIjgv5WWLku5KZnZDfBqdpZVBFzXd00oA_vL5LnJ7kR34ehassHI4lDw1StuKdjYfKj81ZlGAwJASWSaTI4yd081OWCOjPfbfMOiy3WZ6Z3-rePGmpTlDBDMoA-Hwi7ZT4CGgT7EhHvIW8xNNyZF7Z1htHLGFkjZkLNxjBg5U-HhDgGR0MLVZeFcjrDbEUuSCKKwHBn92ROi1bMBaVDQWAjhhrT0QlljbLwgR2GfD65JzOff9WxM_CE-frp1rhOeeWPVbSmNu6KdvDP5DzhhU9mwNximkQolDl7jqmKIpQlODGQ_-oLzLw2gD9VVr6gkTYnSSdCNnp0-yqQ4MYpsUxFOn2pq8Ob21Chh9JRREkpEsZi3VRYoctY0PZc3ncdsO_kEpGo07L_x1P14g6nL2FMOyosmX37s4psnSWRmC-xavskTFWKVhVw2F2sHtXZg1kDFAb6sinZ9naeapIcoC-6SqQxOV7kcZL3Tv_0yfRZsWbCOadYeFLjNj7XlTKxLw3ID9_pmg_jovj0ooNYT"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_077c7f8f03758b4c006acf156c071887d2bce441acf8b344ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_077c7f8f03758b4c006acf156c071887d2bce441acf8b344ec",
+     "reasoningEncryptedContent": "gAAAAABqzxVsd2xit2Djow_hOdhkc5ZkPaP5hIKNUOQiWehHsjp1cUZpKPGk9LSqnhYPueBiu8mBl76nDdulbYrxpAhy9TwzxZmgYHNBmvdLLOu6W7qQ77ATZUidNdmxa8Fv0FxmhtUUsogDpI_q0fxjd4yxDmhHfTytMeaPAyGqS_yVyoMMWKTN4FKLNb3kMzr9OHoHDK65tgYKvTP8ddocJD2lwnj_fqi1SVM11DMuDvitEJIGFH_YfKb0vl8Av0drOQQPWivMyuKLxKQcTZHZ8FhGxCY6l4a8jhh5Tcs7jDSXAZFg5ZVnD2xXZuLDhnZ1B-qVxWNjxiuKJQerKfLfS8Lavfrq9ccxFKnvrOdV9DYuVgqMvHEpSCAmRfXbh21cc5XBXnw2PKl0IPaEDwcGLKqVE4B_EvxKbFBNy2IpXJSb1eD32AvDx0hC0MdyrdVCGfI2BAJZnMLJqyMclfgxnA4PLgKbMQTjt2ptN8Cvpg18mXRsGvYu6cwuRooz4qAIQL8vLIflQNytkxaZt40_ulJwJycrgt7Bvw6S4jFYgBrulHuc6QuE5msfm-OeCv5lEAVJhh2zaj5SopLXvg6kepgrmyPZ8e4z6agUnrAiiYZ5jVUkPpRK2WPI0rDF4U-58jLxQZBw5cEpi0g9byQiNhhTIEivfeWaD-0ZV2wEbYqOli5AQOobVoew3wv5MPCix3dg0pOsVAkHL34qcHkxf-OU29aezSaAaS4jsMFSvI1Kt8vgpPRqMbSW-oHBXFSUPvPIdI8jut0ok7f7SaCovS5ZSDbf4xg5feYON5QYBWaJiuICguaRs5aunvaZZbxJw8JIaEI4tFBqqZT6OdFvwA24dLDHLrbrjpjWk_8Yij5HwbKis-SXxqVWcIAcTKrzt3wnclpqxlw3TpFaZMbWwQilr-XMb7KlXEZvx8724LElB2kRJdJWtI9JJzjpaczlmZsEfeKiLja9euikJZM7tOyzhcxrTzbw-qB7MXRdVccpMIDTYg6Z6MzpY_OurzdJVqeURR28JDV50VTD4xt6_iRT3e5BRdrCW__8QqVp4iXPSBQJ3jUlu0xLDC1MkrjgflILiu_ag1iDDI6ZCoKzER_c0-gOAV9s2Nfm_gfAn8gZQhe9gk0z-xnYwnF2UeyxGV68So-ix3OgGFZ-ujqNsi6e_Rc0Hz5YS1F8Gdd99Mz6wUeXcDS_EKsPkBxq6ufAwOu_TOVnrmfHAo_oN1aEgCZla7vl2vI3GqJpwiJ3f4jgXXpMcVCpXTrq-9H4F5vyZG2ZDtw1QNgr76stadBhurGY8d9cfFebhvY6XsGEplJgGGuHzdjlcdmcoJTt7s9ifV651MTnmQHJKNiP5P2Dp-ncDvVXbrWgClW_zQ7oOhpBpPIQ4hsDdYdjyodXoJ2NleZ9VcC6aVvsTeFHuJ9zX2lhQQ1kQhX05gbdGKD6WXEOtWBTIHw8K-g6HqjjwbikPHC9A5jApOBzI313_mOuuZhi6IktRT9PQUg2b5xxNKvvrS9-T6nzzee4w5Pp6BPZjSZ3efjv2_wC1Z4sjaLlB-XFavrDHKHHfFxbVg99rRz0b72QPVOCTrdu8Mn7xhOwOB89rbyc27i4Boc0oMY7kSAtnT2AR_ixEoRwKYQdOlPOELjzhxE9ZUIVZgo3kgAbC1nYio8bmcUg9wtw9ksSGL1QcR3nrbJqMiSALa0aWfYoMmubaAB-Zoy5fUSl_1JCmvPdp4r68Y8Hdc0DFLyi3cmJbkFadA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077c7f8f03758b4c006acf156c581887d2b4b1f7c571d88fe8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077c7f8f03758b4c006acf156c581887d2b4b1f7c571d88fe8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077c7f8f03758b4c006acf156c581887d2b4b1f7c571d88fe8",
+   "delta": "One change is waiting: Walt Brennan’s Word upload proposes revising the answer about expected portfolio recoveries. It says TSI expects first-year improvement based on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy using letters, calls, text and email. The change is pending and has no listed blockers. One line addressed to AI readers was removed from the upload. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077c7f8f03758b4c006acf156c581887d2b4b1f7c571d88fe8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077c7f8f03758b4c006acf156c581887d2b4b1f7c571d88fe8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3812,
+     "noCache": 3,
+     "cacheRead": 3431,
+     "cacheWrite": 378
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 109,
+     "reasoning": 25
+    },
+    "raw": {
+     "input_tokens": 3812,
+     "input_tokens_details": {
+      "cache_write_tokens": 378,
+      "cached_tokens": 3431
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 25
+     },
+     "total_tokens": 3946
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077c7f8f03758b4c006acf156b7ef087d2832ec7daa5c68d53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

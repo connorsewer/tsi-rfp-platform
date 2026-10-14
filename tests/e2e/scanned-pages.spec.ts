@@ -27,7 +27,7 @@ test("the file says how its scanned pages were read, in bands with the number af
   await expect(line.getByText("page 7 couldn’t be read (too faint to read)")).toBeVisible();
   await expect(line.getByRole("link", { name: "add a clearer copy" })).toBeVisible();
   await expect(line.getByRole("button", { name: "4 to confirm words" })).toBeVisible();
-  await expect(page.getByText("Confirm words")).toHaveCount(4);
+  await expect(page.getByText("Confirm words", { exact: true })).toHaveCount(4);
   await expect(line.getByText(/% sure/)).toHaveCount(0);
 });
 

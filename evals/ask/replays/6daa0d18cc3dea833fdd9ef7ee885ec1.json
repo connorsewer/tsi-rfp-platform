@@ -1,0 +1,93 @@
+{
+ "key": "6daa0d18cc3dea833fdd9ef7ee885ec1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05501c937ad2be71006acf156faef087d2a9d8a5fef612782a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05501c937ad2be71006acf156faef087d2a9d8a5fef612782a",
+     "reasoningEncryptedContent": "gAAAAABqzxVvtor46_XzGveS6ItIonssBiO4AWbUs9znFejKZkGQ0jCAAARod4-VrqtnNUxOrviVe0I0KomlBC-gecHD8FNcTnFkFCcqkE-YtP4LnKozraPD8Drzgy8fUBC5FV7Cw_XZ2CHmii6Di9Zu87DyfIMxskpnFi5rQQnPkQVpcuJYhTxUvYxSBdrCU6bUB34ZgeOU87CZodkIEocakYLnfk4wVRxRiBWPg53paTOxSBnvnl5lGcuzXgYnVC-6MsTObLv6BI031fgCeK8HdE8KdrM9qbVuUJ_vyJdOOEd-hrjkVZS-mHV3cm8Kl0_uDq7q6f8igbwlaaY7YyAHi-5ZnOTPd_8KSdRcLc9rUyiY5HCYjXugpS-tSiBLtYf-FRqFxAqVI6uOwz2d2sXRsDeaQb11KVyoW7KjMFMFnrOa1ybwz3sMouwtOdVOdqSEjJjgY8slkzWA94JWuUaOv4hdeQ7mMFtBNdC6ciieVNpoj0YDp8Pt6pSHvstZ3TEa4b5vZwQWaQUfWHKhpyLUTkjiwcdm1h89Dwa-XH1ZaZqrd8VllXIUXJvyEUK_QDoHHByJdVlW4ERH_HIcu7q86r4h_NyiE8X3qAiIhuTcnhpDqNh8UQRCGOrULaR9AmA2PRb8piFxYq_MaXm6kX_Msq0xWKQEhX8sXzYftJvDJ-OI7R3FBVlVtcJpTGiNQC2Se5BRAPxF8Femum5paC9nIqO1_eyGbjQqVR-Fz2hOzmYWWM-gDS-MhLOnofQj8DCNqV9dVHxSxiCQyul8G3SyOIieUT8hcOiSqMK-etOo0yivIW7CSAxW_EV6FtpJGPOoC400URjnWPjn-LkVdeONZEX_fF8Lt4wbIBLveU1ZyiZNpyC13a0kOz4jgSaqGNks_Wjm2xW4r8amMgTUfosV1e94Ad35Du477iVwEskYZ8ee6I3zx92AuRqUZBnur--BvCFBHLSiUbIUfHQ4-HM3TUXDHdZAgF_OInIBc_FB8RL5yuq8mQnhqRs_nxaMN0keKPAjKpL9V-BLJnkjN4vCsX_MettRz8QFMzgvKH3ANi58S1a6cdbfaIxZQe0VAeJm_sa8wGwPJqCBFEjX9qQAf06y1LlM55CUPKjYS8eLq2omMRN5HwfIkSraBfn8q0HMmUHvTPr-2kF5QEtMPs8KDXsCXWiODRfL4qL6o1PLrSh3jsFQ-HmgWPNKNzi87iFSAYPfp-bw"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05501c937ad2be71006acf156faef087d2a9d8a5fef612782a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05501c937ad2be71006acf156faef087d2a9d8a5fef612782a",
+     "reasoningEncryptedContent": "gAAAAABqzxVwb2mifXYK97duBQZf68Lv6Twf-zU14SeFRKRyUfomL8tScWY4yUKYdw8FzVoKRYq4c7QI1eQ2NdpST_h3rWf5o1I5SJuv-cP5eYDiuex-1cOI9rOh-2OZKLpj7ZwevRFoH3at88k3ylFD6OyuX90VLxBscM6s7MMLGOqblZgvQ9wL5SXmA6Lkac8l0ZwNTUzMFdIURavjSGWyagwRgd7VKD4Iu0q7ylzpPpaSCGX2UHuQz1KKvyxrhcf2Uo-o34_Uh8gfRD3JHpY940DNRQmRjsDr_4QKty-qbFNhvMdA47tMYCX5JQXuKxO8JZHy4Vt8kacsXmIyepo3JNsVx-iZxvHm00u6QqdZN0xiNDo1fWz9J_8WuOJ-1v15QBKFBD1uDTJz3_-8wxjxPmBfkfvpjbyX0UmTAGEs7CjUP3GsOiiVroNKe_h76KuxPemtmyNUcoCkhom7viV8J89SUZBDF8rjtniF_xwKyt8Ae2aaV6fdMWUfyCH9aA1wW2QdoUHOuTbAPxWpslbfy1Mtv9_YBLYmJ2X53fpJxkJFEiw96G8EakB0lkjz49g8Ltw5qm-KF48ijZpU6P9E1R1rLmYKJLM-jBOaaB4BdF7RQXHGVQjgqcrjIP2js91FTwKf392B-LEU8MR1p6YdK3nVDAKOUmjniYRCnyenHGi571ZlpGXA_zGPdegI_DtbWQuIoUs8TEokoORt6n5gQUVLRTyr2BR9hfIWFlrr2_PKASRRMfeL4tm-zYC8STpjuySNZ74jYBYXv1yoA4xF2jO7117PbfS2EZE9i234kabD-ZqjSolwLCHYJHam-1Q8liA2tpe691kNNTBIurUd30arr706aODHyktxZq2AznxKgbYt0oPHuMrkxDByOVQKEeM5rzTSrpqG8YqIDMgzQG0CutdnZBmdkxl6l4hZRonDP9wPouBcWdOGDLTbsCfS6rVVG6q0WzvxF-nRusKTbCgH5enaOVpHDfwS3To7zPXQJCj37BbK_ZWpjjIRPQK4QgWyncHl10Ikz6SXEjzJNkYmIKuw-G2etTQS8iTYCOb_9j2AorSTkPvdkC0lMysSCUWSZ0ye1YvRLX77mx89ESQXw359MsuxbQ17kD16KORChBti--j73J0SOSVz90e3Vo69v4i9x50VZv5BUmcgiPi_kum7H6nkyCFJQKv3IEAcCR0ntoN9A9Xlw3ZOlRPRcMTw4LipzthTjROGt0mlmriag7jxDSI3NbRuNMaktxqwPPJnyStreMB3Wsx9_R1k6qOBqD0DMiZNuk9TnqS_Jl9QwHWW5dkErcayEG4n1JU8gtOxBlHrEpdYfaw1PXdWxsB3yf7-jD8tOb97SGH1dJQsVYkCel1llmcxQnHX07iJfCwTjtj0y80hC7molJkYMs9FojMJkJjLLHU1yP9JTQIWpZ8G8eII3I1zKaGjMyfHrVdNu9yFXCOKziqkU1k6Wt_2EjRRdCmVGuNcH6a-cGVEsrcrLZ3q8KUF7ssDbCx657QaLbZuENGqQVhKUsmSn2OOBVy5PQYq-bFnTVL_P3yfzzFYKHlaburj-1ZnIaFokkr87BBVtN1yaX3oTVrxdRpWFoZXZ8fQID6ZMgu8c82orcW78tut1crNG8fX1lLoiSzLUSHum2ykJB4XAR_I22ncBF7GV7aMH8ZW6ttUkYP0Efko_1zmbxw9GFndk7AzlnTbZydIUHNGp3fvP_wqL_Wsi2qEteL3f33hpHxD5OcDSPKN77yHVMZ7bCKcQQH2m76TZULcmzvJ2VifGVRPuJnuqx2DXisG1eFjySkRTlL-Iy2yR0hp5EA_jJLmuFyRLaqMybr4Vw6dkJZXBLzPFXhDoJ0SzhO1nRClGGHoHpk2lls3wFpkQhBJlDmLLWuU2gwmzOGfCc78gcqzF7-5QYLccGPXhfq8rW5Fslzqaz5v5wX-s1QPdViezwhN2bDeSJ_S2Fsfjo-ufpReza_-OF2Q3k0ruRAaI88YfxIEi0meVXJ-dRP2B15Npov60BIbeCpOAu6HWvQFPa_zXJ9VKNbopTQWMqiZ90TF4Gzj5axu8MA8F9IFOvammufuiY5lIj2e8Y_lKZPuhsmQN0IMrL7sgBsFHApCNOZoiDdXB2d_XDqIllvqCFi7HwMfzAzE4GHrAtodWUuXW1yMnRG-qlLiQQ_K60VXu-6izdVY6rEuGoiO6CDj3nQ3Coa825TMHu1FPFfYTZQN9z-VpYJN6IwkRLlHHP_MP4I-Fvqtkga2hum4NEou8HWM31OL0DWYevOJeSw="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05501c937ad2be71006acf15704c3c87d29b5685c2454ef453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05501c937ad2be71006acf15704c3c87d29b5685c2454ef453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05501c937ad2be71006acf15704c3c87d29b5685c2454ef453",
+   "delta": "There is one outside-agent request: **bid-assistant** asks for answer #48 on the Cedar Plains RFP to be approved. It claims the availability answer matches the buyer’s request, but that is the agent’s claim, not a recorded review or approval. [[/settings/agents]]\n\nAgent access is currently off. [[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05501c937ad2be71006acf15704c3c87d29b5685c2454ef453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05501c937ad2be71006acf15704c3c87d29b5685c2454ef453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3576,
+     "noCache": 3,
+     "cacheRead": 3295,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 77,
+     "reasoning": 67
+    },
+    "raw": {
+     "input_tokens": 3576,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 3295
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 67
+     },
+     "total_tokens": 3720
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05501c937ad2be71006acf156eabd087d2a83abcc5ee626809",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

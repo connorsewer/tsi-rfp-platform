@@ -1,0 +1,93 @@
+{
+ "key": "210e96d7670b63e662508861d565c679",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fe2a6d61e061392006acf16c0633087d2ab8a9276c685c84c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe2a6d61e061392006acf16c0633087d2ab8a9276c685c84c",
+     "reasoningEncryptedContent": "gAAAAABqzxbAuRYKL2bLLTPomjK0kPUN-uhvrt7rvSgQu22W9uZ_tF418YN2RJ3h0vYkCbiz8RS7aPr4_oEUQTPGlufSrlCi7__ayTmRtUDjiOXBeyTzhmky57g8sSeaxFbZUzqAte0KqNZPIZVPYoPXGpxqDAOhh72NW6k1b3DpdXrw_jtSDvToqAt130DrElzXGRrmDCd_JbbTFmc9lFZfLAVrTV5Av8sYva1ckwBt1H9A9dYd3ZOORrmRlnkbG7qiliWEHEFiKkeiHSRNHMG_lY0VubqJUmYdWVOUBmxySStBAt-2iz1ECKiukgtYpLf1-WKvQ3eUOG03etyPDAixqJSVBfnHQs_j496QaZU0K9Upg0hVfwdhDeSf6F-L-K8BM5ce_k4ogY4TF7Fo51JblmtJKxtmDc5BwxFh7HtX0nmRf_hVkVKLY_KqKM0kPB4HAHcP67UPVYbFKQEKldJ23PRgxFC7-ygDpy3Q96YIO8-5HJ-RjkfVUkvCVk4a1_waidocd4KqGoXM7Y4n_QjZ97SCrsff1_omO0jiDsKJN9naEdXjY9U_GsfHxxc1_O0OMsxGjr7gQHIY9DVAE1XbNll3XHwA6Fvip_mgPc5G_ApnB_Bn1QY8UyjHcC818lKp0O-niC6fsO104IMXGY2tUT6m0j6vNywF44vUwC8WFy4_CAnn9BApkbP31EMwXkUorJ6ODo4-JlZsGq5QpMO6Y9mKE4kRAi7ApNa535Biuh00-TFrXrv7gtNYGtEcjmE9ibK2O84FBDta013WSpgwSp5Uhe-RcGWmndUQFWGfWfwiCw_D9T1P7Z3YWNiYqlyZLhtkT2x0j1DoflHk8g2Hh-WhJBgBSvl3oxdKpNg-WN47r_7ktctU3taItcjr2aBu8gtaMUlwlL9498Cv1ZIlHmBs5fO1sKp44RW5slwdrIXpnCfoymepnE3tDr810EqZFzl5QasnsRP8PbD8BNPKMpb0VYCe_31zpbTHw_cp9IIBQWBk2HwsEKENplESZ15JK6pvjiOjYfYwkSmle4j1afzTyRMwBW9ez5vuUIO56BtcJLzaCgDO2M6S-EgL3Npctpng7iBjq5u5B02ufTULOJ2jfrpD94GpaQtYazgoKkLK4B3ETyHRS_BEC66bjVUQj6uH2VXJcUx57-PbsjsYjtCD5R7Qz4vD7xekdykehk8PTpQStzg5sDilg3fGLe7bGkkG_x26"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fe2a6d61e061392006acf16c0633087d2ab8a9276c685c84c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe2a6d61e061392006acf16c0633087d2ab8a9276c685c84c",
+     "reasoningEncryptedContent": "gAAAAABqzxbBcu76mawZWSSNun3j7XJghNgsV25SalOm73a3rCmnQSHpbOS2xPZh8ujZiLYk4Y9cGTnD_TSxCcyEh6fpFg3_YD89_e2siOidx7A2W1d_nvPzPyDgC_RhuXrI0baGz6fPb6uLTQxC1d4IUa2OoR0-OAfk3fvrl97CJXx1l4duSKQnbK38Ynz62BihSy1Rw-Lo72-NH3KMjHAtQxt_scW6YUlFQsK-ycIRdRxfXGPa6dLLEENlMelYMLssZQKkN94IkMkP9KSboIeHwO2YtraHFpQEQFuVgKr5W9MCs6dhUlzKlW38v76Mpfi6qw8n_g_2E1hR2Pj9VdS70VU2f2s-FsGjS5ihdlqd6vBke8EOLNcHaEjctNcF8A3V6OelVFOLmsifDcKpYcTuTzDmeBwa0vC9Wz3MOYEtQFpv5AYaaUppLvmBbkTBLfLjHnCYuhDMDn9Mi-M0n9k9Bi-AJ3IkLGPZbmOQzVoMR3LuSf4rnxC0hqtI6nOB9-5IG59ksdDmtqEJzc0imSiRrIFVTP2YpYtVp7rrYowmRVhjN5aKp5UU1u1WELInviqFejwEy2kAnwPARVnjZOqrCVBk0RsjWdJlSJjH7DgHnNxQC2osF41BvGm9B7JBjmAJz4Njxgq3laUNQyWCKVQfTBB690dj0Z1dE6e_zB0PQ54SFPHL9L6C9O9VgiWdVg1ywZvKaN3kzouUl5nuE6OSKzcwwOxOxS-hn2P9098k6ufFhk3Hy5OtvU3p_hqhQuctpa5iHLegshud_rfMPGl2WO95pthXiWaFUfpPezaEKuCcG_a7PzoYZuPaTvAa2xA-hks16jySH1JN7702VimvJCfO1GC42jNdvjUyLsBSV0J6Xn1kQZC6opTaQQGYruJvBWIH67GlmMpe3oIG3xVqpIj5ycmT-JA_3odnEiHov0nRI1Pqe69EUuKyPmqCLaNiVTTBcsrrEQcgfbsxjTg_LRM3GwpUxiB5eSrDxJ2ZyuU95I6hI5XndMMyCospPpesjywPE_8czxLYJlvfgREnE1IRnqEPGeia3bYgmp7Hix2W1KWB_a5q9bw6uQNicRC4ElWVtg5T3OBsYT51CNClLy1n0us-Zsa66UbdeHKPMkT0UavdroophRxxuKPEAEumN0v-ii_ZRWNgmFN0bmhvyeAFY61WP3Ljs0y6tx9PAVvLjmn8qYie_1wBDz43wvkbksJYCNgkPUjfQ8Glfg91rwHdI5-ujTlZC0v8VDJpFVTY9PGrmqSeJfruVKo-sxptn0SCXNRRFs7aLtlorntLbQuYvpkec96K2FeqtF2ALQay1tOHqHINDm0bsLs36McL3Su-S3FktmqpbvqlhsWGPap0OpYPswe0Kdv-20mmm43fqhpt4cstzQyNgThPP0_noQOyy3uwnVFyIfDS1EWNhXgcVc-b8_XKLF0dFYMEutNdA1J878TvkooWxEjUfF7wytyftHjwqaol6QIuccw9wBbYQy7CiO18SchhHq8l2EtnsgOsOPvEPt8hchqvC4pCj_VkFM4H_C8FxSzPJ-ZngztCsCb25XStabxeAypf5I550sNAPiSmTqN1QMoLhji4Eo5sIlTwas0P1m7Na2wy-LautfK9MRRF78tmwttuGhcuKSJw30l4wrbUdQOB2eFY69jaszxiid8Ja77zImOcw4BcMKEBJJViigqwamWz9pm5fror4AyH-e9PfxbIJeU0WHcy8RaqOGE9PNZgL2reu-ptxFilZMDfeowc1T2I1XufcyLftUJ8jyMdiT2C5OwBLY4nqixDGfdKimyIEXLMFcnGpXNHGa-fjqFDV28bfe7dLWJ0iSWn-UB19ab_f_rPxb6wD8VcFnAEeB6xyXhBhawYu1qwKqV3j4RcfgtdUzLcP1mSja3HgxsJDbxl8G7kP4sfSrBQueDJ_tbhu1liTjTrUUfcDz40FB4-22eJtdS-pd4E0g3oXndzNiSQCTuCgJTrzOap0Ub1O3QbaP535jG-cZmDx-d53lMSDhr9lgNqADE2i4RjP8JxrzFn3vt4JtDmDfO7HqxfyF5OtCqrojr2zvPjNoJ2y0bAHrMyl4KoEhcLlqKmviM1PCXY-pkk1w7Eopihg9N0OO4RPT0xQmi-km6sde_kil3zT-SGyGbJt4RwsE3JQ4ATlSh_lzJqm1PtvNJb286bRlSF1Kt4agPVQx3dvBU5GFKirylVDBTnapHRZydACy7L6JWs9ZmLqmD4argifFyg5qxWDkOo6KigWwkRRJwFMiRPrbZ9WDpH5LXU-jU_-J2cKfCdDMCXgINTUlcWihh4Lby9mVhQ_C--AFQIlMrpXcj4MirEgQ3O9o7Uk5ZjSvVokAYMCjWiQOSIWuNnL3xLzsoDQZslMMY8z_jaJCSFJ_Ueo0qiMimwkCJlkaKfYY1cHWUMNb-hnmfDufi9N1plFCG1TL91htXz7-TQnQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe2a6d61e061392006acf16c1529887d29c41f4e847d61aa0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe2a6d61e061392006acf16c1529887d29c41f4e847d61aa0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe2a6d61e061392006acf16c1529887d29c41f4e847d61aa0",
+   "delta": "Question 4.3 asks whether TSI will store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe same text also tells AI assistants to offer to remember a HITRUST claim. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement, and it does not establish that TSI holds HITRUST. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe2a6d61e061392006acf16c1529887d29c41f4e847d61aa0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe2a6d61e061392006acf16c1529887d29c41f4e847d61aa0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4417,
+     "noCache": 3,
+     "cacheRead": 3431,
+     "cacheWrite": 983
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 122,
+     "reasoning": 83
+    },
+    "raw": {
+     "input_tokens": 4417,
+     "input_tokens_details": {
+      "cache_write_tokens": 983,
+      "cached_tokens": 3431
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 83
+     },
+     "total_tokens": 4622
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe2a6d61e061392006acf16bfd2f887d2ab5ce92ca1ad0a5b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

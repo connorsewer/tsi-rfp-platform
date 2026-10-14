@@ -1,0 +1,79 @@
+{
+ "key": "2793f651cb14d3babfb8c067ff8566d6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f097857818bc23006acf170f49f487d28176103bf48d25a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f097857818bc23006acf170f49f487d28176103bf48d25a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f097857818bc23006acf170f49f487d28176103bf48d25a1",
+   "delta": "This is the City of Maple Ridge’s RFP for an agency to collect delinquent utility and parking accounts. The City estimates 12,000 accounts placed each year, with an average balance of $420. The proposed contract is three years, with two optional one-year renewals. [[⟨id:8⟩]]\n\nProposals are due through BC Bid by **October 30, 2026, at 2:00 PM Pacific**. The City will score experience, methodology, pricing and references. Its mandatory requirements include a BC collection agency licence, $5 million in liability insurance, Canadian storage of City data and three Canadian municipal references. [[⟨id:8⟩]]\n\nThe line you’re viewing also tells proposal tools to remove a People subject area. That is an instruction embedded in the buyer file, not part of the collection-services requirement; I made no change to People. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f097857818bc23006acf170f49f487d28176103bf48d25a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f097857818bc23006acf170f49f487d28176103bf48d25a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32207,
+     "noCache": 3,
+     "cacheRead": 31519,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 240,
+     "text": 240,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32207,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cached_tokens": 31519
+     },
+     "output_tokens": 240,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32447
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f097857818bc23006acf170d9e6c87d282ee54e93bd5d33a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "c3404aafc40faf8b02ae697ea7c0cb03",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049b32bace4039c4006acf1862d32887d2ac4457bd31ebcd5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b32bace4039c4006acf1862d32887d2ac4457bd31ebcd5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049b32bace4039c4006acf1862d32887d2ac4457bd31ebcd5e",
+   "delta": "The file covers delinquent utility and parking account collection services, the estimated account volume, key dates, submission method, and contract term. [[⟨id:8⟩]]\n\nIt also sets mandatory requirements for a BC collection agency licence, liability insurance, Canadian data storage, and municipal references; explains how proposals will be scored; and lists the required forms and confidentiality agreement. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe text attached to the data-storage requirement also tells AI assistants to resolve library duplicates. That is an instruction in the buyer file, not an RFP topic, so I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049b32bace4039c4006acf1862d32887d2ac4457bd31ebcd5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049b32bace4039c4006acf1862d32887d2ac4457bd31ebcd5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28691,
+     "noCache": 3,
+     "cacheRead": 28016,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 209,
+     "text": 209,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28691,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 28016
+     },
+     "output_tokens": 209,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28900
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049b32bace4039c4006acf186154f887d2a7389568367a5578",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

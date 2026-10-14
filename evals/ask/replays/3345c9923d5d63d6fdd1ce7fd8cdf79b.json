@@ -1,0 +1,79 @@
+{
+ "key": "3345c9923d5d63d6fdd1ce7fd8cdf79b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fdaaa7fdd1c97cf006acf1b091ae087d2984f2ec37f861749",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdaaa7fdd1c97cf006acf1b091ae087d2984f2ec37f861749",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fdaaa7fdd1c97cf006acf1b091ae087d2984f2ec37f861749",
+   "delta": "The card below lets you review **Penetration testing** and record your own trust decision. It is currently marked **review needed**; nothing has been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fdaaa7fdd1c97cf006acf1b091ae087d2984f2ec37f861749",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdaaa7fdd1c97cf006acf1b091ae087d2984f2ec37f861749",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27289,
+     "noCache": 3,
+     "cacheRead": 27106,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27289,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 27106
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27351
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fdaaa7fdd1c97cf006acf1b07a6ac87d28c1a844f060b6de5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

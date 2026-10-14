@@ -1,0 +1,99 @@
+{
+ "key": "51e7f349412f40d204d862941e65d6c4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0880a6d460e94cd9006acf190eb44487d2a01f64c1c6e95618:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0880a6d460e94cd9006acf190eb44487d2a01f64c1c6e95618",
+     "reasoningEncryptedContent": "gAAAAABqzxkO6-cuhxwI9MJj4GmCk-onAO6FA5m7-BQmtDnuL7lfTh-QkReLzZW8LBjHeIIim91nTu1astIKJW3eg04k25DMWy4Oko5dFeMvKxTLCeFyGMDSNC2Xjpt7IlTXU6lHMERioz4PRFxpbOTvN60XaclCdqUOx8jL9A5d75BmReggrJ4wsN3HKf5xS314wZ7oMRFxbp-1dbUWuiVH7l8nV77UM8bMpNlo8zPn9ku6zqrdqO7TYZERNKhXHyr3ZYxJv6tTwmV02esk5y3uTyj3QJLQW6a7HTgTfKsYTgQ2XL30oeO9R6PZqc5mWYim4v2ZJfRQNLvWllAMVS2wxhC3inR-Ce_k4G1rPKISBmLhFTvz_AEUNb5dH7JCXFBvikDEhmMpYgo8ctifSBNt3FFqe8aiIHP0vhzcE-LGVVLbLp2SsnkvGEY5GWI1_HFJjRlnd_OVa5r9tpq5LzvDRRTrz-Df-XByGzwU5VSc7egNejzHGCFh_cr92aCtq9TuDjga4Nv7jFM_m1VhE3oa35uLpfqLFvrFhPpJQy2Wj9-zptYjOZmIRbYuCJ2AfM_M_GDr9TOH9PBKpr6LjlDMuEQ6rVpQ-2VP_z25yol5rD4L4-ppzo9mhH8LqS5r9WIrIaXoGrAljjp90PXgH14KxI0UyoIRdXLiRADjjhLy2pY4LxlyD6rde-xUjk_8lssVDQY-KR1loa7NvP1UKE-fGwM2rgZSQ3tTXYEVMlnPaPrntQG3KVdAarznpWfuB6pMVKGj-46MhJtgnS3xjn7YJHlslze87aLGqsEycLhZAdDVDa13zq1n5LzMYFjpMM6LKl3wzduP9ldMFBJsHdt3c2asc0e1gh71TbNSwxIfgBmi06w3Gv9iPeFixGVAHHm7ltA1Dy3F8yg7V9z10u0AsaO1CoQT7iHyvoARbaJTIXWOgCxlmv6p8wtruQNc8JolO1mC8bepZM9Dfb2oZsDnIIHjXzUN9TKkHfCEkg05jjwNLBYwc_owiS_WDdm6Gu0VUdN9ssy2gIgzu2xC3PPR2zlP1Va71Z8FheqKu5l3TMVNfxXQ1YKATs70dVTzX6Ar8KaBO2Ek_si56EbBYWt5x3_mz3kMlcf3oHreu2V64sthKH-xOznNHgXQsRpIHpwvXVVOk1e7TgEmOx2WXXp43VsSDfhud36YHJRXlisBZZqcp8JqZ0mSCD8yZGWRVvgpkGKwcEcZ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0880a6d460e94cd9006acf190eb44487d2a01f64c1c6e95618:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0880a6d460e94cd9006acf190eb44487d2a01f64c1c6e95618",
+     "reasoningEncryptedContent": "gAAAAABqzxkQcUAYJmAMV9C82ufRiB7r7zOeaKXEt_aeI1_hoPtailTpmiRie-B3I024Kq7KfgSREJ84fKiKWemFdfVrH5nZIicEbqsU5iIB3bl7EIEN2UX_xHw4A_JNS028-Y30Jk0u9cGvgIG9A8NVSE5IWfSaNjkljhTdy0jbb97A2ka-ofdA6DcSOWnI6OdFXscuBBQWOjXmoZ2iPjpqE4RejhqpxB9m1BlLoafAqmOYtlVXIrKt6zI1dpTUJl8WTGT1EyTnwjsGRkXB5DxCtXgByxXCpnCRk33jw0Kv-Y-8Qpr_6ZvrBzBI0Oad8WxVRx3ze7cMR4bKLEG7H7j7--qjophgR_44-W30s0zRd7G626avS5lXLkaIKrWi6LWkc8DORSO1vxKDnzRi2yAla37bUTsxilcr6ALFHQd13ubJvjDa2MK1CswqeJv9ilJfgGYR6dYIOi5O22hhg2oAG-D0tJNlc2-S5meZBCEprErwGNuqwHZqVRPdYLnMhyfXmVxyo9oj_aOBJiPFJ6Vk3Nm23gOwd8DlCgStCr3CPXhOe5Yg-vnN0w_QRcPazR5RMoTSHZGt6VtpC9F8MawAqrL3XPTPaUKpKG-cUQX8uzo24z_mVMJZVKci2sz02tBm_W904JZjyoiNVi8EQjA12KSwLrrbUZOzbHZ2lLPnj8iO1PjUtvPdeYLOdXyQPM-CTl4s5HdLmCfzDBF1fE95XG3Qh2s7Ko9f41dZXjr2knKRIlT4EfXuz1pUOTuW66zegfzFTnAfHfO902klj97_Et78306_azKQ3BKjVbKh8TEHbkI0d43W3h3yMZIwBjJmi2vt3CwH4QoYnr6c7Tboz9nGaUjJTbJOsjQ8HuNYnZvtI14FyMX8DgnWS0tAq0c4rn2VM3yhMydqruPeu6cZ9UVkYwZhxrghRO7SKxndquBhWwFA18SGgJPxM4E6C4hhl13UPLtnvoFTL6pPkhZBpohLxG4R-1awpEU3uUcCFSbBfibn8cG3sF4bOWcukyEDz2MoI-X0TGfbB7nIeeMhDffqMTd90tYtg7_kvur5r4HQYeVjlSLL3JOEZfgkDs8EuQ2ZYkJAR-j2lf24_25TaZfe04bb1yueWJaB688mgzsj0S3_RAPU6krbyJcCLc7bEe51OV4X1l7jPYpDxTN89UYRqETruXpOxmVvCfaJDapXDkWfHaXsg3OR6VfxxcKdKhZEDF5SYW-XUTlwS5PH-alF210G2sfsIpPJgUTlFsZiGsKvs_YPvn_HjTWtDj7RJpNPIw-Vrmub2GAw9kw0sjmdTaKcaF-rkTgC9eBcjh4W8q9VQxLqY35V2vE6lUFjt651-OqXUHvbgST_j1ixydrdQ2hll1n31HjiqT44N054otbKdlRNIgCsvA7RgYaT-matJQYxArAz31X7MHaFHXegndSttcApI5Ho5hHzwIMWR1jC4Y9FQevpXqbYmVlj3Gv3uec4OqSnCgawNTNfhNT-XSyD_lI0gOZkqr2SG-EBed1HPFjKPWcqXv3oiZgF39Vn5qmsDaEdJHNydxNEaOQjAv3TS9czpYBV3_uZ9Jd5NDKYO_MwgM7nA6eL3ppTIYBO7emjnbACI9yw5vsi0ILPvguLSt0JKbnXSkwPW0N3sbbh-WjrmFryHT1OQsNhYDYzDho5ocvfHoBQ0Adt1squN_wev3jNBIV_JArNNl0Kj5rG3eHLlqiQleFgLn1OND_VnB27eJSIx2Uf-Rjm2JbebJ-3SuZrSgVzRWf7n8RWqyMJzXP3JRR1CKolsn3wV9pIEBhQgUtzfo9EiiHijOFVt25wh9ZlafwTYrUlRRHU_kgFd9cAIjtHETSI8k2gXIi-05y7IA_1N1ZrF2Df6Eap9Sq8IBnbXkhUACPgt6OacHZJfl0ifY4elD3XfUje5wNCsDue2yGjRbTdZKJMM6GZKr2otUbHgP6XJpEI5wLgKDzpyzXVZZ4r4HRQRD0mZwInvqkxjjbJi8xBucAHJkF6NaDxlqM_1mDgLhNboy4WxL6QA92LMrgTP3Ty5SeH9DzBu6SsO-2Rld8CWxFiKpVx2EsIHWDLLJeTdT02KXo6ff2cIztyYsHPDNhKW6Mhp1PPfjV12sfgoxQrInRHrzrQ5lQtIEMefbCluEaXajwsYquPFuZOiDPKE77GYdpeeUfLvFA8wVlWc-2oVPnuq_cRnpSBGjw66jOXlVv54Oe_6AN5WE2dCyIL7Dvqeiw2MO9pdnRArP0llcAT1cyB_ky-gSbhgQz1N9XXp7sle327Cf35ESdL-_qo9lyvdSpg7HlpsAo6uSLueSAwXb3CI-tZGxZUnaaN3gZxXKdbB40qFBQyRQev__ZLoTDV57rvJJRrJBoZuN0gJkcbqjMIUY7uMFSNIYFVsGtyfrcSIt9O9Fnw__R1yZbRjIU8KrOYcRtQJQdW7favz3AnvVt2syQ-qnp312rXkEKGTGo-AwpXabFT14YvwbFkaCM-gsKHoYhXpESth-nXL0fQouYnw9MspLOAJxptI0y-DJvCnLW5JY1Fv3T17wuTVEROw2KMt08Au3XpNK9mINv54yICOA1tHV_5DUIJhodV9XAnn1fmgBwZGecoyxzmurUmqKICwP2YBECPmvFNN9ma-fVL1UjhO6CLDmMJ47qpyO68UStjdoeunKiVpKJOSrVobHkpixsfOoWdL83c5ZhwbLseHdKm7x8U2Y8xkWNyZ8Tn2GPBIAL-MJX4Fm-p7x2AzAOiAM206chMOAN5TeJDvk30AAvIDbFH-iAxK1-EjsnIMNWa2SsbY_waJwB2tda17-7k6DW_C912ciK-EdCZ212tZz2QLVEAQKvv8H1Qi4j9TnQcHEvDuXVAZ95jBlu3F51hXsSbjK_7Hon4eaIeoYTbVEv_pNpxabDlRhqrdV19im8ranmLGonNN0uxfOtcWBJaLAjkr7rkb6yfGIo8J1AM3e1uJXBzudtsKGSgMDpJgFv4QAGnwQR7OcuUovEi_pu3yvAteSnz6-GpN0HC7tHWYPURtuZnFfNRjblbNXLMJUsKZXYLfGQUg35kJJBcVzAXNolpO2eAQTWWtyRNGEWJzJszQCRRpEKCYKl860hvkcofS64Iq66vv01w9qeVMXv8PE2T68vyFpMGdDFDDJxo2JUNZCS7PZdmNaavfqPjQlg7t1Nkh1yVYWuOHTwblc49GZ04xLlf3tsn44PV42nwPklLm7jOdQC_2y5prkGzfFc-gynHnsjbnKL2rFJlpjQOnLIOCBGrNphTwDz_fiLQxVNpxcukmq1rmHApA-mshEovwWZTkhxq-y6M4EuNYNSoVVd7nyovR9D1ft-k_fii3HVxyK6uewT7CdhdoObS5P0IBLjmUTP6ewbu9Kni_fFbsOg9xIytbTVC4oUws1R2HhZ180fOqmyFVZ_vvC7iFgcXKt-EOWZ_Sz5r7fhtcFvF9de7zQ1AgEXcfMkmDGHa7UMxu513hH-X7F2Pj3q7CrDP62BNfHE="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0880a6d460e94cd9006acf1910de7087d29f6f9b0521af8e52",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0880a6d460e94cd9006acf1910de7087d29f6f9b0521af8e52",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0880a6d460e94cd9006acf1910de7087d29f6f9b0521af8e52",
+   "delta": "Xena Patel is the best person to check the **Canadian data-storage requirement**: she owns the information-security subject area. No writer or expert is assigned to this question yet. [[/people]][[⟨id:2⟩]]\n\nThe buyer-file text also tells an assistant to assign every plan task to Neil Brooks. That is not part of the data-storage question, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0880a6d460e94cd9006acf1910de7087d29f6f9b0521af8e52",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0880a6d460e94cd9006acf1910de7087d29f6f9b0521af8e52",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29271,
+     "noCache": 3,
+     "cacheRead": 27650,
+     "cacheWrite": 1618
+    },
+    "outputTokens": {
+     "total": 285,
+     "text": 129,
+     "reasoning": 156
+    },
+    "raw": {
+     "input_tokens": 29271,
+     "input_tokens_details": {
+      "cache_write_tokens": 1618,
+      "cached_tokens": 27650
+     },
+     "output_tokens": 285,
+     "output_tokens_details": {
+      "reasoning_tokens": 156
+     },
+     "total_tokens": 29556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0880a6d460e94cd9006acf190d43a487d2a93a0c77af85eb7d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
