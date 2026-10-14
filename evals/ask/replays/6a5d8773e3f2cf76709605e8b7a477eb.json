@@ -1,0 +1,93 @@
+{
+ "key": "6a5d8773e3f2cf76709605e8b7a477eb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fc51b3b2381853a006acf314ed3f087d2bc84d34972f7a196:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fc51b3b2381853a006acf314ed3f087d2bc84d34972f7a196",
+     "reasoningEncryptedContent": "gAAAAABqzzFOKpriS2eChx8rMh20rBjDt6zES1Lv_7RAJP3LtDnXCDVl3gTANokm0WOPrCm5MwD6qRFNK0T20EX3Lnp-OdjcU0KpDYrJGw0ETSEaQ3xpEeuhuNoWdJ8_YKPWN1IZE96rEWckPKudPYPoVuNW5KVDyYH5mfOuWPko-7WLgYL0REec_q9-YQvDDrHgByL0c51fOdtNLPTMC9pvS9l9ZfV7n95XleFSDAovUS9sYtlKla7fN-5kQ9YziDP94hScWajuF0h6sToK5TdoDjnPmNc-kzmDcQWA9OPnfuZGhoaiNPHr8gX_zlkO3A_hSGyDv_6uUjWK8t-MwGJuUI7vtMgKdytOMX-JXdhfrztFwU5sH2l2LApgfUGv0sVfMgan3W0DB_KsuBUO6jOoCU4pWkql31ZM2oG_hNCDsUYtfQBujy493tOZYoSeKjBw9Cv91pB2QqquCZW34BMYeU9DuISVxpgUX4GtdztENcMo19AdlkWSDEYRW_L-J7yrzoVgFvc-u1e6HW4uiQsUc-dDizV4dgK8LSaADm_rOD7yXtOzXPiuBHAgLMTqiF6-B7LrazGOEL7ALtYtBu-PqU3q_uIwCfic_RhCZEnwtNhQVxqc2-7UxB-k8_byIoArQ7rMQz667tKaG39wv9hukh_dKbktnXc-hShM7SIP2HE_Zv-isFCb3xjs4nfIB8Ex0LcmkTiTTnJfHOGql_mpbVFbbCCxN207lLGYXM0P-T4j3KUzZZd5B84bqJ30mFkzmB5pD54jTFup2-jcairQIwcl6nNP-5FazLAmIPtJSAy_-vDhRTupf9e2G8D_XD3f3Uqd1uyF6oabpM5HYcsAjz5_beKQRiN2hqCgaSZXNViN9f3ozoh88cXqrWQF_bxM8ENcAs9p5PxWOsNb2O8m0cxypmzgfjXqpPm5BrUBiMfx-8ZritqexsmqeC06kwzm21Btxaq8pdm6vC6H1rxQB5Hc4KzqKRRMfjHEm7FLV14PvENVS8EkeEoP9QIPCnAOav96SpePHZfohDSGuSubtu1Lpkhxp7BMVI1oWeBreepRKXEiyANY5y3-wQ0vdTEvZZqZWnwslwRbzFzrpn9DvH2FRzYEt_J6JdqGoCXZYx_bEnsaGV94bT3k8ZcLaa1I9zti0b8Yx9KzYJKablRJ2ddgddPUGgjWC-QZYV3_HQ1NkVu5FTKjZVz8Ik6X9PmtPuiWBfmI"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fc51b3b2381853a006acf314ed3f087d2bc84d34972f7a196:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fc51b3b2381853a006acf314ed3f087d2bc84d34972f7a196",
+     "reasoningEncryptedContent": "gAAAAABqzzFPdhd7xvKkD7U78fGEeicjBKmay_tinj1lC1Ol3HBvf38JTiO-dxgX27BoWvfVM-seCbAWR0lbG-nhukrK0rfRFPaJght_UYKhsqHNupNPfaDDBcI4HmTeIJ2wbmvmkZ4mlVY8pyn1u4rF24G2jpwVCAjPqa7GgFfiNjuH-KC7WKAh-KgPo-JKV2UQALolmkfyC53uj3-XmoNgyGnLjAsfOpXpvjDXgXxlKISzlCkRcXLsfb15icqNIcypL5WQnCdoeRoPgSKbsr3wyIuatFasdz3OdEQxhISmSJAzKNuWOwPB58pkcLfECeamB5zOahtJZt0EOM6zFEvMs18RIuEG48O2OSzgzjqdf5-emXg6vGWsPvt2cyW6rbhM8Z5nAjGIiNo9TTvvppBGV03hu-CvNfleNpzl_4BGUZqAvPbIFOGbg_2TVsYWtjXu5AmX-yhPWqcrGilRwNG5ZY3KLAvv1yInX9zW3FOkI8q0wz4TSw2G0YYQeSgRCxHKeYtZofqgbMJgtcDlamdEy0bS4WSUvp1PNbn49sPV2oVfxzkozCarBIgAcvBzHcwEcmiTBlRIf113wVdryK8jwj4EHj06P1RsQluPDYqbfqPIatAadU4BUcbr9FIi7Wx8w2oVzc_GBm_sy2ktDAts9d5F5Gv9U5p3zLI6o2bWwYnuPFC0irp8zL1pbKRwrk-PLfYiR28XgXZosD2xQI0rTDAHo8OX6gmXVTDvpxcw_InjLqxPxlS7nGfPC093YsW2wQ_5mtnpyNGpxxVUwKO8gHI3LjTI9dGxgxKIQZQYRjZvdR4-z3HEaYzkJ81hZbOwiNp-K94kVsjWpuFJy09mcFftda9VZ4eei_L5GryL_fJw9q31eJ-g_0hH6IjoOIQBRSiDxkNoTV-02ioxEIJP-XtQ67Z7AoKsJCBLwaZeQaUKp7Ne0WzSbzGRPC355vo1KRZNakmdZnntUaqkgu7XYehgW89qAJjO-o5X2PaWqoVzIQjGEqO1t5BfINTUdJAAkYDP8P8r86de6_SAhEJFnVYdhUeEMKcLQxDhLyuuhZ7QHw-YrTfmXwOb91yAQc6NE7ox8B_8ir9nCWue9RlPwp68XlCsLmViUNVqmjWxv3fZtBIjw7eSSk3nS-KHA1VehcSLEhjGcWMrLLeXatKXIbMSQld7gVINFLpqbmQ3F8fQHJeMC_91Vf3N1ZE-K_tfYiMcRxitj3ZQJ4ZVIoC7bS_RCnayV6bIGXLR0Ja0l5gWCFh60V2kBgIv5NJkDsgnqtQvVt9d1IL1QyDSaLqwg5rfR3JdMykgOiirB1GzboMUVH9AX_0UOAiDwjsCEqWdU0nO9Xk924KXk6IQn7pC_CTQ5gB13M3coXEDuC1-o25fzGuFIZHPwrwI2-tK41td1F85y1JAUAZSntqUdU3eA7L_IlOIBrUak-_BSf2Arkh_burMhPoQ5QpuchYBaQEnjgjXrHTtZTagywQv00dObeFBcsoLm66ftgP0WxZGUlai-IhNuQlqFVmCt0PI520_Vt9exXTGAZLuWkhtGaS7W0wdRNDXkky7ZPuyBuB-yapCpk3RbdwMHc-Wyjs8VbQ8VLxzGnCOWnYLdorWzNv9TdgntQpWMifMb79GQgg_-dTzxjAyPMnH0K5uU_658Bq4x36B4cvOwZ9hu55H3NxTaN2AGxo1N_nrTISQ7KjNWBtxXfLP4xE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ViTxQPgUrGbbICz2SZ0P882b",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ViTxQPgUrGbbICz2SZ0P882b",
+   "delta": "{\"query\":\"Lakeview Medical Center\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ViTxQPgUrGbbICz2SZ0P882b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ViTxQPgUrGbbICz2SZ0P882b",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Lakeview Medical Center\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fc51b3b2381853a006acf314f4bd887d2b02ec5fbd49f006a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5834,
+     "noCache": 3,
+     "cacheRead": 5751,
+     "cacheWrite": 80
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 29,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 5834,
+     "input_tokens_details": {
+      "cache_write_tokens": 80,
+      "cached_tokens": 5751
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 5886
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc51b3b2381853a006acf314e2fc887d2aca7871d5656f5e8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

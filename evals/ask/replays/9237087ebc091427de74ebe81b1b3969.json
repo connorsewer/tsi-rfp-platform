@@ -1,0 +1,79 @@
+{
+ "key": "9237087ebc091427de74ebe81b1b3969",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08ce20b2e1262548006acf339fe26087d289c6035a2bd1decd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ce20b2e1262548006acf339fe26087d289c6035a2bd1decd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08ce20b2e1262548006acf339fe26087d289c6035a2bd1decd",
+   "delta": "Use the card to choose a disposition and write your rationale for 1.01’s experience gate. Pressing it will record the decision under your name; nothing has been recorded yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ce20b2e1262548006acf339fe26087d289c6035a2bd1decd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ce20b2e1262548006acf339fe26087d289c6035a2bd1decd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31932,
+     "noCache": 3,
+     "cacheRead": 31718,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31932,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 31718
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31997
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08ce20b2e1262548006acf339e8d8c87d2b3b1834e0e375de4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

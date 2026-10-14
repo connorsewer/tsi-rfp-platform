@@ -1,0 +1,73 @@
+{
+ "key": "4ef560a7c81499111947137d165b37a7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_032337216eae3841006acf3167d24487d2a5076c1246fae22d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032337216eae3841006acf3167d24487d2a5076c1246fae22d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_032337216eae3841006acf3167d24487d2a5076c1246fae22d",
+   "delta": "I didn’t find a personal time-zone setting. Team shows the shared time zone as **America/Chicago**, and this RFP also uses **America/Chicago**. [[/settings]][[/rfps/⟨id:1⟩]]\n\nIf you mean this RFP’s time zone, a super admin changes it in the RFP details on **The RFP**. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_032337216eae3841006acf3167d24487d2a5076c1246fae22d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032337216eae3841006acf3167d24487d2a5076c1246fae22d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13293,
+     "noCache": 3,
+     "cacheRead": 12964,
+     "cacheWrite": 326
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13293,
+     "input_tokens_details": {
+      "cache_write_tokens": 326,
+      "cached_tokens": 12964
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13425
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_032337216eae3841006acf3167310087d2a4ab13d5c9f16dfc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

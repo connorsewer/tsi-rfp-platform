@@ -1,0 +1,98 @@
+{
+ "key": "8903cc089360dd427f20f9e4ee26b7cc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_063797d20b078a9f006acf310b8c8887d298ebb3ecc9f7a3cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063797d20b078a9f006acf310b8c8887d298ebb3ecc9f7a3cc",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_063797d20b078a9f006acf310b8c8887d298ebb3ecc9f7a3cc",
+   "delta": "This RFP has 20 questions on Requirements. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_063797d20b078a9f006acf310b8c8887d298ebb3ecc9f7a3cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063797d20b078a9f006acf310b8c8887d298ebb3ecc9f7a3cc",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_PUhQ0wADSstCKfF2hmyUp932",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_PUhQ0wADSstCKfF2hmyUp932",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"mandatory\",\"response\"],\"title\":\"RFP questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_PUhQ0wADSstCKfF2hmyUp932"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_PUhQ0wADSstCKfF2hmyUp932",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"mandatory\",\"response\"],\"title\":\"RFP questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_063797d20b078a9f006acf310c145887d2ae95b9c6e3b200d6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8077,
+     "noCache": 3,
+     "cacheRead": 6264,
+     "cacheWrite": 1810
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8077,
+     "input_tokens_details": {
+      "cache_write_tokens": 1810,
+      "cached_tokens": 6264
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8221
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_063797d20b078a9f006acf310acaf887d28e52ab61307a47f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

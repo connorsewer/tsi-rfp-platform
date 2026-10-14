@@ -1,0 +1,79 @@
+{
+ "key": "241418b6bab46d51085ca62e81e620d4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4c15ed2b8fb177006acf3352f3a487d2b16251569078eec3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4c15ed2b8fb177006acf3352f3a487d2b16251569078eec3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4c15ed2b8fb177006acf3352f3a487d2b16251569078eec3",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates, and library read. The run starts only when you press it; the package is not written yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4c15ed2b8fb177006acf3352f3a487d2b16251569078eec3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4c15ed2b8fb177006acf3352f3a487d2b16251569078eec3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27152,
+     "noCache": 3,
+     "cacheRead": 27007,
+     "cacheWrite": 142
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27152,
+     "input_tokens_details": {
+      "cache_write_tokens": 142,
+      "cached_tokens": 27007
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27226
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4c15ed2b8fb177006acf3350fba087d289eb3a6a6079ebdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
