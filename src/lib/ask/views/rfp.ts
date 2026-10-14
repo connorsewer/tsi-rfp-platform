@@ -40,7 +40,7 @@ export const rfpView = defineView({
     const read = packageRead(status);
     const brief = rfpBrief(db, rfp_id, acts);
     const closed = CLOSED_STATES.has(rfp.lifecycle_state);
-    // Audit A5-06: "Same RFP?" asked on the header, until someone answers it.
+    // "Same RFP?" asked on the header, until someone answers it.
     const match = closed ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
     const act = (title: string, detail?: string | null) => outside("buyer_file", detail ? `${title} · ${detail}` : title);
     return {

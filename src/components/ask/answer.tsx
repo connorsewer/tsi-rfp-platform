@@ -13,7 +13,7 @@ import { CitationCard } from "./inline-citation";
 import { land, landAfter, rowOf } from "./land";
 
 /**
- * WO-ask items 5 and 8. Ask's answer as the panel draws it: plain React from
+ * Ask's answer as the panel draws it: plain React from
  * parsed markdown (never HTML), links only to the app's own pages, and a numbered pill for each
  * source it cites, the page's own citation pill. A source keeps its number wherever the turn cites
  * it again. Its words come from the records, read for the person reading, never from the model's;
@@ -44,7 +44,7 @@ export interface Cites {
 export const opensSomewhere = (source: Exclude<Source, { kind: "missing" }>) => !!(source.ev || source.href || source.row);
 
 /**
- * What pressing a source does, the one way for every place that names one (a pill, R7's sources
+ * What pressing a source does, the one way for every place that names one (a pill, the sources
  * footer): Evidence for words to show, the row lit when it is on this page, else its page and the
  * row lit there. Called only from a press (the no-navigation guard holds every caller to it).
  */

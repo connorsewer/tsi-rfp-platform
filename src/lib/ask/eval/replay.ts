@@ -20,7 +20,7 @@ import { pageList, PAGES_PLACEHOLDER, pagesSection } from "../manual";
  * often differ only in what is planted, which the model reads a step later), and the model answers
  * each its own way; one file for both would replay one scenario's answer into the other's.
  *
- * An act can call a model of its own (WO-ask: `answer_revise` runs the drafter). That call is
+ * An act can call a model of its own (`answer_revise` runs the drafter). That call is
  * one-shot, not streamed, and asks for a shape (`responseFormat`, part of its key); it is stored and
  * replayed the same way, beside the turn's steps.
  *

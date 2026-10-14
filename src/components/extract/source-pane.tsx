@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { ACTIVE_CLASS, MarkLegend, PdfPage, TEXT_MARK_CLASS, usePdf, type Overlay } from "./pdf-page";
 
 /**
- * Parsing step 3 (D-196): the RFP beside its requirements list. On a wide page the file's page sits
+ * D-196: the RFP beside its requirements list. On a wide page the file's page sits
  * to the right of the list; selecting a row turns to its passage and outlines it, and selecting a
  * passage selects its row. Narrower (Ask docked, a phone), the open row shows a crop of its page,
  * and "See the whole page" opens it in the Evidence tab. Word, Excel and text files show their

@@ -96,7 +96,7 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   run_checks: ["answer_run_checks"],
   draft_sme_question: ["sme_question_draft"],
   set_question_owner: ["owner_assign", "owner_assign_scope"],
-  // A person's word now (slice C): an agent asks its person for it with ask_person, naming the act.
+  // A person's word: an agent asks its person for it with ask_person, naming the act.
   confirm_field: ["extracted_field_confirm"],
   // A person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
   edit_answer: ["answer_revise"],
@@ -268,7 +268,7 @@ export async function pressActRequest(db: Db, principal: Principal, request_id: 
 }
 
 /**
- * S2f-2 (D-189): the confirm acts an agent may ask its person to do. A writer's, with a page to do
+ * D-189: the confirm acts an agent may ask its person to do. A writer's, with a page to do
  * it on (`ACT_PAGE`): a confirm act is a person's word, so the request only opens that page. A super
  * admin's act is never asked for by name, and a line act never (it is a person's own).
  */
@@ -333,7 +333,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, { ...act_input, rfp_id }) ?? filed.open_in_app };
 }
 
-/** An open request for the same act with the same input, for the same person, by any agent (H4 of the S2f-2 review). */
+/** An open request for the same act with the same input, for the same person, by any agent. */
 function alreadyAsked(db: Db, on_behalf_of: string, act: string, act_input: Record<string, unknown>) {
   const same = JSON.stringify(act_input);
   return db

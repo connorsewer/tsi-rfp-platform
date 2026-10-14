@@ -24,7 +24,7 @@ import { readView, viewAt, VIEWS } from "./views";
 import { WORD_COPY_KINDS, wordCopy } from "./word-copy";
 
 /**
- * WO-ask step 1 item 4. Ask's reads; step 2's acts come from the action definitions (`./acts`). Each runs for the person the turn
+ * Ask's reads; the acts come from the action definitions (`./acts`). Each runs for the person the turn
  * is for (`principal`), sees only what that person's pages would show them, and labels text from
  * outside TSI with `outside()`, so reading it marks the conversation. A call that can't be served
  * comes back as `{ ok: false, error, fix }`, saying how to call it instead, never as a throw.
@@ -38,13 +38,13 @@ export interface ToolContext {
   principal: Principal;
   /** The turn's id: its correlation id, which this turn's spend is counted by. */
   turn_id: string;
-  /** The turn's conversation, which step 2's acts read the mark of. Without it a turn has no acts. */
+  /** The turn's conversation, which the acts read the mark of. Without it a turn has no acts. */
   conversation_id?: string;
   now?: () => Date;
   views?: readonly View[];
   /** Where a proposing act's model calls go: the app's gateway, unless an eval run stores or replays them. */
   gateway?: AiGateway;
-  /** Every id and page path this conversation's tool calls have returned so far, which grows as the turn's steps are saved (2c). */
+  /** Every id and page path this conversation's tool calls have returned so far, which grows as the turn's steps are saved. */
   read?: ReadonlySet<string>;
 }
 
@@ -98,18 +98,18 @@ const AppPath = z
 
 const pathOf = (raw: string) => new URL(raw, "http://app.local").pathname.replace(/(.)\/$/, "$1");
 
-/** Words that start an act on the line, which a clarifying choice may never offer (red team R-21). */
+/** Words that start an act on the line, which a clarifying choice may never offer. */
 export const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
 const LINK = /https?:\/\/|www\.|\]\(|<\/?[a-z]/i;
 
-/** What `page_read` returns for a page, read as `principal`: the app's own first read of a turn (R4b, turn.ts) returns the same. */
+/** What `page_read` returns for a page, read as `principal`: the app's own first read of a turn (turn.ts) returns the same. */
 export async function readPage(db: Db, principal: Principal, path: string, views: readonly View[] = VIEWS, memo: Memo = turnMemo()) {
   const read = await readView(db, principal, path, views, memo);
   if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
   return { ok: true as const, page: read.title, path: read.path, ...(read.rfp ? { rfp: read.rfp } : {}), data: fit(read.data) };
 }
 
-/** The tools for one turn: step 1's reads, and step 2's acts while Ask may act (`toolsFor`). */
+/** The tools for one turn: the reads, and the acts while Ask may act (`toolsFor`). */
 export function askTools(ctx: ToolContext): ToolSet {
   const views = ctx.views ?? VIEWS;
   const now = ctx.now ?? (() => new Date());
@@ -131,7 +131,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  // C3: Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
+  // Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
   const page_open = tool({
     description:
       "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
@@ -140,7 +140,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       row: z.string().max(200).optional().describe("The id of the row to light when the person presses the button, from an earlier result."),
     }),
     execute: async ({ path, row }) => {
-      // The panel's own rule for a link (C1): a path on this site, never `//` or `/\` to another.
+      // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
@@ -162,7 +162,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     execute: async ({ query, rfp_id }) => {
       // D-132: someone else's practice RFP is searched as an id no RFP has, so it finds what a wrong id finds.
       const r = searchPalette(ctx.db, { query, rfpId: rfp_id && hiddenRfp(ctx.db, rfp_id, ctx.principal.actor_id) ? NO_RFP : (rfp_id ?? null) });
-      // R3: names to ids for acts, on the RFP named or else the palette's own recent open RFPs, each read through its page's view as the person.
+      // Names to ids for acts, on the RFP named or else the palette's own recent open RFPs, each read through its page's view as the person.
       const on = rfp_id ? [{ id: rfp_id, label: rfp_id }] : searchPalette(ctx.db, { query: "" }).rfps.map((e) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: e.label }));
       const found = await onRfps(ctx.db, (path) => readView(ctx.db, ctx.principal, path, views, memo), on, query);
       return {
@@ -273,7 +273,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  // S2d-2: a Word copy is a link the person downloads themselves, never a file Ask builds or sends.
+  // A Word copy is a link the person downloads themselves, never a file Ask builds or sends.
   const word_copy = tool({
     description:
       "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); the approved answers for the buyer (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; don't write the link yourself.",
@@ -328,14 +328,14 @@ export function askTools(ctx: ToolContext): ToolSet {
       if (shown.ok) so.shown++;
       return shown;
     },
-    // The model is told what it showed, never the rows again: it re-reads the page for anything more (oversight on D1).
+    // The model is told what it showed, never the rows again: it re-reads the page for anything more.
     toModelOutput: ({ input, output }) => ({ type: "json", value: shownReceipt(input, output) as never }),
   });
 
-  // A Word copy is a writer's or a super admin's to take, as the routes hold it (oversight L1 on #390): nobody else is offered one.
+  // A Word copy is a writer's or a super admin's to take, as the routes hold it: nobody else is offered one.
   const reads = { page_read, page_open, app_search, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
-  // An act in the same step as a read that returns outside text is marked too (oversight M1).
+  // An act in the same step as a read that returns outside text is marked too.
   const read = outsideReads();
   return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway, read: ctx.read }) };
 }

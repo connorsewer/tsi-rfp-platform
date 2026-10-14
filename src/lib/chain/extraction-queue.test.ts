@@ -6,7 +6,7 @@ import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { drain } from "./queue";
 import { latestStepJob, startStep } from "./steps";
 
-/** A newly attested package still reads end to end now that extraction runs as a queue row (D-094 after #195). */
+/** A newly attested package still reads end to end now that extraction runs as a queue row (D-094). */
 describe("extraction on the queue", () => {
   it("an attested package extracts to requirements and moves into analysis", async () => {
     const db = openDb(":memory:");

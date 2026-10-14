@@ -182,7 +182,7 @@ describe("the panel", () => {
     expect(ids(withTurn(running, turn("t3")))).toEqual(["t1", "t2", "t3"]);
   });
 
-  it("keeps the key a turn was sent with when its saved copy replaces it (review on #459)", () => {
+  it("keeps the key a turn was sent with when its saved copy replaces it", () => {
     const sent = [turn("t1"), turn("t2", { status: "running", key: "sent-a" })];
     expect(withTurn(sent, turn("t2", { status: "done" }))[1].key).toBe("sent-a");
     expect(withTurn(sent, turn("t1", { status: "done" }))[0].key).toBeUndefined();
@@ -190,7 +190,7 @@ describe("the panel", () => {
   });
 });
 
-describe("the running line's clock (R4a)", () => {
+describe("the running line's clock", () => {
   const at = Date.parse("2026-10-09T15:00:00.000Z");
 
   it("counts whole seconds from Enter, never below zero", () => {
@@ -219,7 +219,7 @@ describe("the running line's clock (R4a)", () => {
   });
 });
 
-describe("a card in its turn (audit B5)", () => {
+describe("a card in its turn", () => {
   const read = (path: string, page: string) => tool("page_read", "output-available", { path }, { ok: true, page, path, data: {} });
   const card = (id: string) => tool("plan_draw", "output-available", { rfp_id: "r1" }, { ok: true, card: { id, says: "Draw the plan for Quarry again", undo: "none" }, waits: "The person presses the card." });
   const text = (t: string) => ({ type: "text", text: t }) as Part;

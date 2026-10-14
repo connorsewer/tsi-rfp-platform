@@ -11,7 +11,7 @@ import { STEP_NAME, STEP_PATH, STEP_WORKING, stepJobs, type StepKind } from "./s
 /**
  * D-067. What the stage bar's status line reads: the step running now, a step that stopped,
  * and the act the RFP waits on a person for. Plain data, so the line is a client component
- * that can toast when a step it watched lands. A5-08: it is the one place that says the AI is
+ * that can toast when a step it watched lands. It is the one place that says the AI is
  * working on this RFP, so drafting runs and answer checks are on it too, and Fields and The RFP
  * drawer read their extraction status from it.
  */
@@ -34,7 +34,7 @@ export interface ChainStatus {
   drafting: string | null;
   /** Answers whose checks are waiting or running. */
   checking: number;
-  /** The newest step that stopped, until it runs again or a person dismisses it (A5-08). */
+  /** The newest step that stopped, until it runs again or a person dismisses it. */
   failed: ChainJob | null;
   /** The act this RFP waits on a person for. */
   waiting: { title: string; href: string } | null;

@@ -12,15 +12,15 @@ import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
-import { bandLine } from "@/lib/ingest/passages/scan-bands";
+import { scanSummary } from "@/lib/ingest/passages/scan-bands";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 
 /**
- * Parsing step 3 (D-196). One line per file the requirements come from, above the list: how many
+ * D-196. One line per file the requirements come from, above the list: how many
  * rows, whether the file was read whole, the rows whose kind waits on a person, and who confirmed
- * the list. Replaces step 2's status line. A writer's confirm button is always live; a list that
+ * the list. A writer's confirm button is always live; a list that
  * can't be confirmed yet says what comes first beside it, and refuses if pressed (interaction.md).
  */
 export function FileLists({
@@ -112,24 +112,16 @@ export function FileLists({
 }
 
 /**
- * Parsing step 4 (design C6): how a file's scanned pages were read, one muted line under the file's own. A page that gave no words folds
+ * How a file's scanned pages were read, one muted line under the file's own. A page that gave no words folds
  * under it with something to press (a clearer copy goes in on Files). While the pages are read the job tray's spinner is the only one.
  */
 function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable<FileReadView["scan"]>; canReread: boolean }) {
   const scanned = scan.pictures + scan.layers + scan.pending + scan.not_read.length;
   if (scan.reading) return <p className="text-meta text-muted-foreground">Reading {count(scan.pending || scanned, "scanned page")}</p>;
-  const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
-  const how = [
-    scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",
-    scan.layers ? `${count(scan.layers, "page")} kept the scan\u2019s own text` : "",
-  ].filter(Boolean);
   const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
   return (
     <div className="flex flex-col gap-0.5 text-meta text-muted-foreground">
-      <p>
-        {of}
-        {how.length ? `, ${how.join("; ")}` : ""}
-      </p>
+      <p>{scanSummary(scan)}</p>
       {scan.pending > 0 && (
         <p>
           {count(scan.pending, "scanned page")} not read yet.{" "}

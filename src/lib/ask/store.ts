@@ -53,8 +53,6 @@ const liveIn = (db: Db) => {
 
 const iso = (d: Date = new Date()) => d.toISOString();
 
-// ------------------------------------------------------------------ scrub
-
 const SECRETS: ReadonlyArray<readonly [RegExp, string]> = [
   // A review link (`/r/`) or an invite (`/welcome/`) is a password in a URL.
   [/(\/(?:r|welcome)\/)[A-Za-z0-9_-]{16,}/g, "$1[link removed]"],
@@ -69,8 +67,6 @@ export function scrub<T>(value: T): T {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrub(v)])) as T;
   return value;
 }
-
-// ------------------------------------------------------------ conversations
 
 export function openConversation(
   db: Db,
@@ -98,8 +94,6 @@ function owned(db: Db, principal: Principal, conversation_id: string): Conversat
 }
 
 const notYours = () => refusal("conversation_missing");
-
-// ------------------------------------------------------------------ turns
 
 /**
  * Starts a turn with the person's message, as step 0. One turn runs per conversation at a time;
@@ -375,8 +369,6 @@ export function interruptStale(db: Db, opts: { now?: Date; conversation_id?: str
     .run().changes;
 }
 
-// ----------------------------------------------------------------- reading
-
 export type LoadedTurn = Turn & { parts: SavedPart[] };
 
 /** Each turn's saved parts, in order, read in one go. */
@@ -511,8 +503,6 @@ export function readFromOutside(db: Db, principal: Principal, conversation_id: s
   return sources.length ? sources : ["unlabelled"];
 }
 
-// ----------------------------------------------------------------- erasure
-
 /** Everything a person said to Ask goes with them: their conversations, turns and parts. Erasure waits while one of their turns runs. */
 export function forgetConversations(db: Db | Tx, person_id: string): number {
   return db.delete(ask_conversations).where(eq(ask_conversations.person_id, person_id)).run().changes;
@@ -552,8 +542,6 @@ export function replaceWords(db: Db | Tx, swaps: Swap[], now: Date = new Date())
     : 0;
   return { titles, parts: partIds.length, turns: turnIds.size, calls, ended };
 }
-
-// --------------------------------------------------------------- retention
 
 /**
  * Turns older than 90 days go, with their parts, unless their conversation is pinned or shared; a

@@ -16,7 +16,7 @@ const field = (name: string, kind: CardPersonField["kind"], extra: Partial<CardP
   ...extra,
 });
 
-describe("a page form's submit, as an always-human card's press (WO-ask step 3, 2b)", () => {
+describe("a page form's submit, as an always-human card's press (2b)", () => {
   const person = [
     field("decision", "choice"),
     field("rationale", "words"),

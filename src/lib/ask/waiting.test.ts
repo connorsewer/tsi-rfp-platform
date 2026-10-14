@@ -61,7 +61,7 @@ describe("whether Ask waits on the person", () => {
     expect(askWaiting(db, "joanna.neal")).toBe(conversationOf(db, theirs));
   });
 
-  it("names the conversation whose turn started last, for the button to open (audit B1)", () => {
+  it("names the conversation whose turn started last, for the button to open", () => {
     const { db, convo, turn, card } = setup();
     const stopped = convo(neil);
     turn(neil, stopped, "needs_you");
@@ -73,7 +73,7 @@ describe("whether Ask waits on the person", () => {
     expect(askWaiting(db, "neil.brooks")).toBe(stopped);
   });
 
-  it("does while new answer words a turn proposed wait (S2b), and not for the Writer's own proposals", () => {
+  it("does while new answer words a turn proposed wait, and not for the Writer's own proposals", () => {
     const { db, card } = setup();
     db.insert(S.proposed_changes)
       .values({ source: "notes", batch_id: "drafting-batch-1", target_type: "response_item", target_id: "r-1", base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "neil.brooks" })

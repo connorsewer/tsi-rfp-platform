@@ -12,7 +12,7 @@ import { matchRoute, type ColumnType, type Memo, type View, type ViewList } from
 import { readView, type ViewRead } from "./views";
 
 /**
- * Ask, Drawn (generative UI slice 1, behind ASK_BLOCKS): `ask_show` turns a list Ask read into a
+ * Ask, Drawn (behind ASK_BLOCKS): `ask_show` turns a list Ask read into a
  * table the app draws. The model points (a page it read this turn, a list that page declares, the
  * columns it wants); the server fills every cell from the same `readView` result `page_read`
  * returned, for the same person, through the list's declared columns. The model never writes a value, a colour, markup or a button. Text from outside TSI stays

@@ -10,7 +10,7 @@ const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
 const route = readFileSync("src/app/api/ask/next/route.ts", "utf8");
 const ghost = readFileSync("src/components/ask/ghost.ts", "utf8");
 
-describe("the ghost next move (R5b, oversight's six conditions)", () => {
+describe("the ghost next move", () => {
   it("places every kind of act in one list or the other, never both", () => {
     for (const kind of ACT_KINDS) expect(kind in NEXT_MOVE !== kind in NO_NEXT_MOVE, kind).toBe(true);
   });

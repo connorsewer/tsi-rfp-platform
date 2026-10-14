@@ -7,6 +7,9 @@ import { AddendumCheck } from "@/components/package/addendum-check";
 import { FileCorrection } from "@/components/package/file-correction";
 import { ReadThisFile } from "@/components/package/read-this-file";
 import { fileReadOf } from "@/lib/extract/sources";
+import { fileReads } from "@/lib/extract/requirements-view";
+import { scanSummary } from "@/lib/ingest/passages/scan-bands";
+import { count } from "@/lib/format/count";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { AttestSheet } from "@/components/package/attest-sheet";
@@ -50,7 +53,7 @@ function fileList(files: { original_filename: string; note: string | null }[]): 
 
 
 /**
- * docs/ui/pages/package.md Files (WO-UI-23). Completeness and the attestation on the left,
+ * docs/ui/pages/package.md Files. Completeness and the attestation on the left,
  * the file table on the right; a file's text opens in the evidence panel.
  */
 export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
@@ -66,6 +69,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const page = packagePage(db, rfp_id);
   if (!page) notFound();
   const { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead, years } = page;
+  // One muted line under a file’s name for the pages read from a scan; a file with none gets no line.
+  const scans = new Map(fileReads(db, rfp_id).flatMap((r) => (r.scan ? [[r.package_item_id, r.scan] as const] : [])));
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
   // Another read of the files would collide with one that's running, so no row offers one meanwhile.
   const readingFiles = reading || (["reread", "extraction"] as const).some((k) => isJobLive(latestStepJob(db, rfp_id, k)));
@@ -122,7 +127,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             {!canEdit ? (
               <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
             ) : items.length === 0 ? (
-              // A5-14, design C1: nothing to check until the files are in; a line, never a disabled button.
+              // Nothing to check until the files are in; a line, never a disabled button.
               <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
             ) : (
               <div>
@@ -217,7 +222,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             actions={
               <>
                 {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} />}
-                {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
+                {/* A viewer gets neither. The first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
                 {canEdit &&
                   items.length > 0 &&
                   (firstRead ? (
@@ -309,6 +314,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 {items.map((item) => {
                   const chunks = chunkStats.get(item.package_item_id);
                   const name = item.original_filename ?? item.normalized_display_name;
+                  const scan = scans.get(item.package_item_id);
                   const superseded = changes.superseded_by.has(item.package_item_id);
                   const kind = backgroundKind(item);
                   const fix = corrected.get(item.package_item_id);
@@ -317,8 +323,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-0 truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
-                        {name}
+                      <TableCell className="max-w-0 font-semibold @2xl:max-w-[320px]">
+                        <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
+                        {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
                         {kind ? "Background" : notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type === "reference" ? "background" : item.document_type)}

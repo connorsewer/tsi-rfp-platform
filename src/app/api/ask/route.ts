@@ -35,7 +35,7 @@ export const dynamic = "force-dynamic";
  *   keeps an idle stream open. The response names the conversation and the turn.
  * - GET reads the person's conversations and their AI spend this week; or one conversation with its
  *   turns, parts, what each turn spent, what its citations stand for now, the cards its turns made,
- *   the answer words they proposed, and what Undo this turn can still take back (step 2), all of them or the last `limit` before
+ *   the answer words they proposed, and what Undo this turn can still take back, all of them or the last `limit` before
  *   the turn `before`; or one turn by its id (`turn`), which is how the panel comes back to a running
  *   turn after a reload or a dropped stream, from what was saved at each step. A conversation a
  *   teammate shared reads read only (`sharedRead`); `turn` stays the owner's.

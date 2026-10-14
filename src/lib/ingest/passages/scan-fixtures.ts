@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
 
 /**
- * Scanned PDFs made on purpose, for the tests and the eval of parsing step 4: a page of a real PDF
+ * Scanned PDFs made on purpose, for the tests and the eval of scanned-page reading: a page of a real PDF
  * drawn to a picture (the way a scanner would give it, optionally skewed, blurred and compressed),
  * and a PDF assembled from such pictures with no text layer, or with a text layer laid over it.
  * Deterministic: the same page and settings always give the same bytes.

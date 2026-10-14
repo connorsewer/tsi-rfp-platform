@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 /**
  * The people Ask's "@" menu lists, as every picker in the app lists them: everyone on People,
  * by name and id, nothing more. A pick is only a convenience; the server resolves each mention
- * against the same roster when the message is sent. S2d Fork 5: the list matches what People
+ * against the same roster when the message is sent. The list matches what People
  * shows each role, and every signed-in role can open People with every name on it
  * (app/settings/people/page.tsx gates only its edit and sign-in columns), so everyone is listed.
  */

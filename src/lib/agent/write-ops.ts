@@ -20,7 +20,7 @@ import { chargeFields, currentCharge } from "@/lib/domain/charge";
 import { listHold } from "@/lib/extract/list-gate";
 
 /**
- * Work and propose ops (agent phase 1). Each wraps the same library function the app's own
+ * Work and propose ops. Each wraps the same library function the app's own
  * server action calls, so an agent's draft or edit is the same row a person's would be.
  * Every one takes `dry_run`, which says what would happen and changes nothing.
  */

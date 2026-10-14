@@ -26,7 +26,7 @@ import type { TurnMemo } from "./view";
  * presses. So Ask runs an act itself only when Undo this turn can reverse it (`undo: "reversed"`).
  * Every other do act, and every show act, goes on a card: the act still runs exactly as defined, but
  * a person pressed it. A card needs a preview, so an act without one has no tool yet. A confirm act
- * that names its person fields goes on the always-human card (step 3, `confirmable`): its tool takes
+ * that names its person fields goes on the always-human card (`confirmable`): its tool takes
  * only the context, and the person fills their own fields and presses. Line acts have no tool: Ask
  * takes the person to the page.
  *

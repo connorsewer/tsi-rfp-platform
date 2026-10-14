@@ -12,7 +12,7 @@ import type { ViewRead } from "./views";
  * engine: each group is capped, and a row is its id, its label, one line of detail and the page it
  * opens on, never body text.
  *
- * People come from the roster S2d-3's mentions resolve against (`pickerRoster`), so finding and
+ * People come from the roster mentions resolve against (`pickerRoster`), so finding and
  * mentioning agree on who exists. Everything on an RFP is read through Ask's own view of the page,
  * as the person (`readView`, with the turn's memo), and filtered: a row that page wouldn't show them
  * isn't found, and a label the page marks as outside text stays marked. A found id gives no right

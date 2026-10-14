@@ -32,7 +32,7 @@ export type TurnMemo = Memo & { clear(): void };
 /**
  * A memo for one turn. A person acting on a page meanwhile shows on the next turn. A promise is
  * kept as it is, so an async read runs once however many pages wait on it. A read that fails is not
- * kept: the next page that asks tries it again. Ask's acts (step 2) clear it before and after they
+ * kept: the next page that asks tries it again. Ask's acts clear it before and after they
  * write, so a read after an act in the same turn sees what the act did.
  */
 export function turnMemo(): TurnMemo {

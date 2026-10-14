@@ -2,13 +2,13 @@ import { z } from "zod";
 import { appHref } from "./markdown";
 
 /**
- * Ask, Drawn (generative UI slice 1): what the panel needs to draw a block `ask_show` filled, kept
- * apart from the fill so the panel loads none of the reads. Pure. The panel draws a stored block
+ * Ask, Drawn: what the panel needs to draw a block `ask_show` filled, kept
+ * apart from the fill so the panel loads none of the reads. The panel draws a stored block
  * only through `blockOf`, which takes the shape apart again, so a turn saved by an older build, or
  * a part nobody should have saved, draws as its `says` line or not at all, never as markup.
  */
 
-/** The kinds of block the panel can draw. Slice 1 has one; the catalog grows a kind at a time. */
+/** The kinds of block the panel can draw. Tables are the only kind so far; the catalog grows a kind at a time. */
 export const BLOCK_KINDS = ["table"] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 

@@ -19,7 +19,7 @@ export const submissionView = defineView({
     const check = (i: ChecklistItem) => ({
       key: i.key,
       label: i.label,
-      // Audit 2 RF-13: met only because there is nothing to check yet reads "not yet".
+      // Met only because there is nothing to check yet reads "not yet".
       status: i.vacuous ? "not_yet" : i.ok ? "met" : i.unchecked ? "not_checked" : "not_met",
       blocking: i.blocking,
       detail: NAMES_BUYER_FILES.has(i.key) ? outside("buyer_file", i.detail) : i.detail,

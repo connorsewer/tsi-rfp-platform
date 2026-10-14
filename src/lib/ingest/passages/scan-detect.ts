@@ -1,7 +1,7 @@
 import { countChars } from "./types";
 
 /**
- * Parsing step 4: which pages of a PDF are scans. Decided per page from what the PDF worker saw
+ * Which pages of a PDF are scans. Decided per page from what the PDF worker saw
  * (`pdf-runs-worker.mjs`): the characters on it, the pictures drawn on it, how its text is
  * drawn. Pure, so the rules are tested without a file.
  */

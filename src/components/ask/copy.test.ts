@@ -15,7 +15,7 @@ const view = readFileSync("src/components/ask/turn-view.tsx", "utf8");
 const table = readFileSync("src/components/ask/blocks/table-block.tsx", "utf8");
 const actions = readFileSync("src/components/ask/actions.tsx", "utf8");
 
-describe("Copy the answer (R7, oversight condition 2)", () => {
+describe("Copy the answer", () => {
   it("turns each kept citation into its source's label, and drops one the check didn't keep", () => {
     const shown: Piece[] = [{ kind: "text", text: "Due by 30 June [[q1]]. Owners are on the plan [[/rfps/r1/plan]][[q9]].", cited: new Set(["q1", "/rfps/r1/plan"]) }];
     expect(answerText(shown, sources)).toBe("Due by 30 June (Source: Question 4.2). Owners are on the plan (Source: Plan & assign).");
@@ -55,7 +55,7 @@ describe("Copy the answer (R7, oversight condition 2)", () => {
   });
 });
 
-describe("Copy on a table block (R7 §5)", () => {
+describe("Copy on a table block", () => {
   const block: TableBlock = {
     kind: "table",
     title: "Open questions",
@@ -101,7 +101,7 @@ describe("Copy on a table block (R7 §5)", () => {
   });
 });
 
-describe("the actions row (R7 §1, oversight's rulings)", () => {
+describe("the actions row", () => {
   it("is one named group; Edit is the latest turn's while idle; Ask again only on a turn that changed nothing", () => {
     expect(view).toMatch(/<Actions\s+aria-label="This answer"/);
     expect(view).toMatch(/const edits = !readOnly && latest && idle;/);

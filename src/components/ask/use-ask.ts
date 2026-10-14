@@ -16,7 +16,7 @@ import type { Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
- * WO-ask items 1 and 8. One conversation in the Ask tab: its turns as the server saved
+ * One conversation in the Ask tab: its turns as the server saved
  * them, plus the turn streaming now. The history lives on the server: the panel sends only
  * the new message, reads the answer as it streams, then reads the saved turn back, with its
  * citations checked and what they stand for. A stream that drops comes back by the turn's id: the

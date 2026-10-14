@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * A5-05. The one way to read an RFP again, on Files and on Requirements: the files, fields,
+ * The one way to read an RFP again, on Files and on Requirements: the files, fields,
  * requirements and required forms, keeping what a person confirmed. The confirmation says
  * what is read and what stays.
  */

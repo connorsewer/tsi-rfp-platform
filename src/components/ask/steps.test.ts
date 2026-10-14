@@ -6,7 +6,7 @@ import { stepIcon, stepPage, verb, type ToolPart } from "./work-line";
 const tool = (name: string, output: Record<string, unknown> | undefined, state: ToolPart["state"] = "output-available"): ToolPart => ({ type: `tool-${name}`, toolCallId: name, state, input: {}, output });
 const line = readFileSync("src/components/ask/work-line.tsx", "utf8");
 
-describe("the steps timeline (R7 §3, oversight condition 3)", () => {
+describe("the steps timeline", () => {
   it("gives each kind of step its icon", () => {
     expect(stepIcon(tool("page_read", { ok: true, page: "Plan & assign", path: "/rfps/r1/plan" }))).toBe(FileText);
     expect(stepIcon(tool("library_search", { ok: true }))).toBe(Search);

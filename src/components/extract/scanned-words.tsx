@@ -33,7 +33,7 @@ function marks(text: string, scan: Scan): Array<{ part: string; tip: string | nu
 export const hasHighlights = (text: string, scan: Scan | null) => !!scan && marks(text, scan).some((m) => m.tip);
 
 /**
- * Parsing step 4 (design C2): a scanned row's words with the doubtful ones and every number highlighted, each with its tip.
+ * A scanned row's words with the doubtful ones and every number highlighted, each with its tip.
  * A highlight is a fill, never an underline (underline means a link or a tooltip).
  */
 export function ScannedWords({ text, scan, className }: { text: string; scan: Scan; className?: string }) {
@@ -64,7 +64,7 @@ export function ScanLegend({ text, scan }: { text: string; scan: Scan }) {
 }
 
 /**
- * Design C3: a person's word that the words match the page, beside the crop. An outline button that never greys out; it is held for
+ * A person's word that the words match the page, beside the crop. An outline button that never greys out; it is held for
  * Undo (six seconds, a toast), so taking it back writes nothing. It records the actor in the activity, so it carries no "Records as".
  * Correcting the words with Edit counts as checking them.
  */

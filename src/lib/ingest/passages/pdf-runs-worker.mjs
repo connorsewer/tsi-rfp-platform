@@ -1,4 +1,4 @@
-// Reads one PDF's text runs, with position and font, inside a worker thread (parsing step 1).
+// Reads one PDF's text runs, with position and font, inside a worker thread.
 // Same guard as ../text/pdf-worker.mjs: pdf.ts watches memory and time and ends the thread.
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
 import fs from "node:fs";
@@ -17,7 +17,7 @@ const multiply = (m, n) => [
   m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 
-// What the page's operators say about scans (parsing step 4): how many text-showing operators draw
+// What the page's operators say about scans: how many text-showing operators draw
 // invisibly (render mode 3, an OCR layer laid over a picture), and how much of the page its pictures cover.
 function signalsOf(ops, pageArea) {
   let mode = 0;

@@ -173,7 +173,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
         ) : (
           <GovernanceChip family="unverified" label={outdated ? "Out of date" : "Not provided"} icon="circle-dashed" />
         )}
-        {/* AE-2: one the RFP doesn't ask for after all. A provided one is cleared first. */}
+        {/* One the RFP doesn't ask for after all. A provided one is cleared first. */}
         {canEdit && !a.provided && (
           <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" disabled={pending && !busy(removeArtifactAction)} pending={busy(removeArtifactAction)} onClick={() => run(removeArtifactAction, {})}>
             Take off list

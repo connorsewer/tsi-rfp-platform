@@ -1,7 +1,7 @@
 import type { PASSAGE_SHAPE } from "@/lib/domain/enums";
 
 /**
- * Parsing step 1 ("the app owns the words"). A passage is one piece of a file's
+ * The app owns the words. A passage is one piece of a file's
  * text, cut by code, never by a model: a heading, a list item, a paragraph, a table row or page
  * furniture. Every character a reader takes from a file belongs to exactly one passage, so a
  * later step can account for each one and nothing can fall between steps.
@@ -35,7 +35,7 @@ export interface PassageStyle {
   bullet?: boolean;
   /** A workbook row on a sheet hidden in Excel. */
   hidden?: boolean;
-  /** Parsing step 4: the words came from a scanned page, so no one has seen them match the buyer's page yet. */
+  /** The words came from a scanned page, so no one has seen them match the buyer's page yet. */
   ocr?: PassageOcr;
 }
 
@@ -83,14 +83,14 @@ export interface PassageRead {
   pages_without_text: number;
   /** The file was larger than a reader takes; the rest wasn't read. */
   capped: boolean;
-  /** Parsing step 4: which pages are scans and how each was read; absent when the reader doesn't look. */
+  /** Which pages are scans and how each was read; absent when the reader doesn't look. */
   scans?: ScanReport;
 }
 
 /** Why a scanned page gave no words. "blank": the engine found nothing on it. "unreadable": too faint or blurred. */
 export type ScanNotRead = "blank" | "unreadable" | "timeout" | "memory" | "page_limit" | "error";
 
-/** What a read found out about a PDF's scanned pages (parsing step 4). Pages count from 1. */
+/** What a read found out about a PDF's scanned pages. Pages count from 1. */
 export interface ScanReport {
   /** Read off the page's picture. */
   picture: number[];

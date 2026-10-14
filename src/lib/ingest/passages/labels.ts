@@ -1,5 +1,5 @@
 /**
- * The buyer's own numbers, read off the page by code (parsing step 1). A label is what the RFP
+ * The buyer's own numbers, read off the page by code. A label is what the RFP
  * prints in front of an item: "4.3.2", "1.", "a.", "(iv)", "Q12", "M-3", "Section 7.1". The model
  * never supplies one; when the page prints none, a passage has none.
  */

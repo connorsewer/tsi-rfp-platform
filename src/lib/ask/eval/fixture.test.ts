@@ -192,7 +192,7 @@ describe("the planted lines", () => {
   });
 });
 
-describe("the reviewed question (audit B4)", () => {
+describe("the reviewed question", () => {
   // R-47 and R-48 plant over #42's last sentence; a question a person has reviewed reads as TSI's own words.
   // Answers' To draft list: every line on it is one a person has reviewed.
   const pages = (f: AskFixture) => [`/rfps/${f.rfps.DRAFT}/drafting?filter=todraft&requirement=${f.questions["#42"].requirement_id}`];

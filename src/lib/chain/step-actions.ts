@@ -10,8 +10,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { dismissStep, retryStep, STEP_NAME, stepJobs, type StepKind } from "./steps";
 
 /**
- * The status line's Retry and Dismiss on a stopped step (A5-08), defined once (WO-ask step 2,
- * slice C). Both go on a card: Retry runs the step's model again, charged to whoever presses it, and
+ * The status line's Retry and Dismiss on a stopped step, defined once. Both go on a card: Retry runs the step's model again, charged to whoever presses it, and
  * Dismiss writes no event Undo could reverse (the job row keeps who dismissed it). The page's
  * buttons name the stopped job; Ask leaves it out and the act takes the step the status line shows.
  */

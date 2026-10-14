@@ -5,7 +5,7 @@ import { pickerRoster } from "@/lib/people/directory";
 
 /**
  * The people a person @-mentions in their own message, picked from the "@"
- * menu (R5b sends each as `{ person_id }`). Each id resolves against the People roster on the
+ * menu (each is sent as `{ person_id }`). Each id resolves against the People roster on the
  * server, and the resolved list rides on the person's own message as one data part. A name typed
  * in the message mentions no one: text can be pasted from anywhere, so only a pick names a person.
  * Only that part names an expert for an act (`sme_question_draft`'s `to`), so

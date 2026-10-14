@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Parsing step 4: reads the words off scanned pages. The engine runs in a child process, not in
+ * Reads the words off scanned pages. The engine runs in a child process, not in
  * this one, so the guard below can end it cleanly: on a page that takes too long, on memory over
  * the limit, on the file's whole time. Whatever pages were done by then are kept, the rest named
  * "not read" with the reason. Nothing is kept warm: the child ends after every file.
@@ -144,8 +144,6 @@ export async function ocrPdfPages(filePath: string, pages: number[], opts: Parti
     });
   });
 }
-
-// ------------------------------------------------------------------ the cache
 
 /**
  * What the engine found is kept beside the database (`data/ocr/<rfp>/<file>.json`), so reading the file

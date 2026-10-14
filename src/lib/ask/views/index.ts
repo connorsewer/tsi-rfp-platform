@@ -53,7 +53,7 @@ import { todayView } from "./today";
 import { wordChangesView } from "./word-changes";
 
 /**
- * WO-ask step 0b item 6. Every page's view, by route. `views.test.ts` holds every page under
+ * Every page's view, by route. `views.test.ts` holds every page under
  * src/app to this list, or to its reason for having none.
  */
 export const VIEWS: readonly View[] = [
@@ -104,7 +104,7 @@ export const VIEWS: readonly View[] = [
 ];
 
 /**
- * WO-ask S2e-2 (S2-15): the RFP a page belongs to, beside what the page shows: its name, its state
+ * The RFP a page belongs to, beside what the page shows: its name, its state
  * in the stage bar's words, and, closed, the sentence an act on it is refused with (`closedRefusal`),
  * word for word. Here once, so every page of an RFP says it and no view words it its own way.
  */

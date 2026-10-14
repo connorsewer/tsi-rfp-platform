@@ -16,7 +16,7 @@ import { openConversation, startTurn, type Part } from "./store";
 import { MAX_STEPS, nextLine, plain, resumeAskTurn, SAME_AS_READ, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
 import { workflowsFor } from "./workflows";
 
-// WO-ask items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
+// One turn, saved step by step, metered and charged to the person.
 
 type Step = (params: LanguageModelV4CallOptions) => LanguageModelV4StreamPart[];
 const script: Step[] = [];
@@ -124,7 +124,7 @@ describe("a turn", () => {
     expect(JSON.stringify(sent[0].prompt)).toContain(`I'm on Harbor County Collections (/rfps/${rfp_id})`);
   });
 
-  it("keeps who the person picked with @ on their own message, and the model reads them by name and id (S2d-3)", async () => {
+  it("keeps who the person picked with @ on their own message, and the model reads them by name and id", async () => {
     db.insert(S.people).values({ person_id: "p-neil", name: "Neil Brooks" }).run();
     script.push(() => say("I'll ask Neil."), () => say("Done."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "Ask @Neil Brooks about 4.3", context: { path: `/rfps/${rfp_id}`, rfp_id }, mentions: [{ person_id: "p-neil" }, { person_id: "p-forged" }] });
@@ -164,7 +164,7 @@ describe("a turn", () => {
     expect(db.select().from(S.workflow_events).all()).toEqual([]);
   });
 
-  it("names the manual each step ran under and hashes the instructions it was sent (G-27a)", async () => {
+  it("names the manual each step ran under and hashes the instructions it was sent", async () => {
     script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");
 
@@ -270,7 +270,7 @@ describe("a turn", () => {
     expect(out).toMatchObject({ status: "paused", note: `Paused after ${MAX_STEPS} steps.`, steps: MAX_STEPS });
   });
 
-  it("puts a turn's next line strictly above where it is, for its spend and its steps alike (S2d-4)", () => {
+  it("puts a turn's next line strictly above where it is, for its spend and its steps alike", () => {
     expect([0, 0.3, 0.6, 1, 1.2].map((at) => nextLine(at, 0.5))).toEqual([0.5, 0.5, 1, 1.5, 1.5]);
     expect([0, 5, 12, 13, 24].map((at) => nextLine(at, MAX_STEPS))).toEqual([12, 12, 24, 24, 36]);
     // The database's sum a hair under the meter's is the line the meter reached, not short of it.
@@ -339,7 +339,7 @@ describe("a turn", () => {
   });
 });
 
-// R4b (DESIGN.md Ask, "Something true within half a second"): the page the person is on is read before the model runs.
+// The page the person is on is read before the model runs (DESIGN.md Ask, "Something true within half a second").
 describe("the first read", () => {
   const first = (turn_id: string) => parts(turn_id).filter((p) => p.role === "assistant" && p.step === 1).map((p) => p.part as Part & { output?: Record<string, unknown> });
 
@@ -662,7 +662,7 @@ describe("a failed turn's note", () => {
     expect(plain(echo)).not.toContain("system prompt");
   });
 
-  it("names the allowance a spend ceiling stopped, never the provider or the dollars (audit B3)", () => {
+  it("names the allowance a spend ceiling stopped, never the provider or the dollars", () => {
     expect(plain(new SpendCeilingError("openai", 20.5, 20, "pool"))).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
     expect(plain(new SpendCeilingError("openai", 15.2, 15, "people"))).toBe("Ask stopped: the share of this week's AI allowance for people is used up. Settings › System shows the week's spend; the allowance is set by policy.");
   });
