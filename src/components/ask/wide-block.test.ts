@@ -9,7 +9,7 @@ const panel = src("src/components/ask/ask-panel.tsx");
 const shell = src("src/components/shell/app-shell.tsx");
 const wide = src("src/components/ask/wide-block.tsx");
 
-describe("the workspace (R9)", () => {
+describe("the workspace", () => {
   it("adds no motion package: the layout settles by the app's own blur, and widths never animate", () => {
     const pkg = JSON.parse(src("package.json")) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
     expect({ ...pkg.dependencies, ...pkg.devDependencies }).not.toHaveProperty("motion");

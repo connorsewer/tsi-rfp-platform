@@ -1,7 +1,7 @@
 /**
  * The "@" and "/" menus in Ask's composer, as plain text work. Pure, so the tests hold the
  * containment rules: a mention exists only because the person picked a name into their own words,
- * and only names still in the words are sent (S2d-3's `mentions: [{ person_id }]`).
+ * and only names still in the words are sent (the turn's `mentions: [{ person_id }]`).
  */
 
 export interface Person {

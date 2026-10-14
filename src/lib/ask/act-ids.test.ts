@@ -5,7 +5,7 @@ import { definitions } from "@/lib/actions/registry";
 import { actWay } from "./acts";
 
 /**
- * R3's guard: every id an act Ask may take asks for, other than the RFP's own, is one Ask can get:
+ * Every id an act Ask may take asks for, other than the RFP's own, is one Ask can get:
  * a view returns it, or app_search finds it by name. Each source is checked in its file, so a view
  * that stops returning an id fails here, and so does a new act whose id nothing returns. An id that
  * comes from elsewhere is listed below with the sentence that says where. An always-human card's
@@ -53,7 +53,7 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/fields.ts`, returns: /const field = \(f: FieldView\) => \{\n      const value = f\.confirmed \?\? f\.normalized \?\? f\.extracted;\n      return \{\n        id: f\.id,/ },
     { file: "src/lib/extract/fields-view.ts", returns: /id: f\.extracted_field_id,/ },
   ],
-  // The library's Inbox and Suggested owners (slice B).
+  // The library's Inbox and Suggested owners.
   candidate_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /answers: open\.slice\(0, LIST_MAX\)\.map\(\(c\) => \{\n        const w = wordsOf\(c\);\n        return \{\n          id: c\.id,/ }],
   proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
@@ -61,14 +61,14 @@ const SOURCES: Record<string, Source[]> = {
     { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
     { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
   ],
-  // A file on Files and checks, and an addendum to check, by the id the page lists it under (slice C).
+  // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [
     { file: `${VIEW}/package.ts`, returns: /files: p\.items\.map\(\(i\) => \{[^]*?return \{\n          id: i\.package_item_id,/ },
     { file: `${VIEW}/package.ts`, returns: /addenda_to_check: p\.addenda\.map\(\(a\) => \(\{\n        id: a\.package_item_id,/ },
   ],
   // A gate to propose a fact on, by the id the opened row's gate carries (D-194 3e).
   gate_id: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
-  // A debrief to correct, by the id Debrief lists it under (slice C).
+  // A debrief to correct, by the id Debrief lists it under.
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
@@ -95,7 +95,7 @@ const SOURCES: Record<string, Source[]> = {
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   person_id: [
     { file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ },
-    // The expert map's suggested owners, on Suggested owners (slice B).
+    // The expert map's suggested owners, on Suggested owners.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
@@ -143,7 +143,7 @@ const idFields = () =>
         .map((field) => ({ act: d.name, field }));
     });
 
-describe("every id an Ask act takes is one Ask can get (R3)", () => {
+describe("every id an Ask act takes is one Ask can get", () => {
   it("finds id fields to check", () => {
     expect(idFields().length).toBeGreaterThan(10);
   });

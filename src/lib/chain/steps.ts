@@ -29,7 +29,7 @@ import { addendaLog } from "@/lib/rfp/buyer-questions";
 import { label } from "@/lib/rfp/labels";
 
 /**
- * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
+ * D-067. The AI steps between the human acts, as background jobs. Each
  * step is a `jobs` row: it runs without the request, survives leaving the page, and says
  * what it is doing. A human act that opens the next step starts it (the inventory of files that
  * came in starts extraction (D-151), extraction starts the decision package, the pursue decision starts the tier
@@ -100,11 +100,11 @@ type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string,
 const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
   inventory: async (db, gateway, rfp_id, correlation_id) => {
     const r = await runInventory(gateway, db, rfp_id, correlation_id);
-    // AI plan phase 3: a file added after the questions were read is read for questions it changes without naming them.
+    // A file added after the questions were read is read for questions it changes without naming them.
     const read = await readAddendumChanges(db, gateway, rfp_id, correlation_id).catch(() => 0);
     // D-130: and for questions it adds. One fast read per file, once.
     const readForNew = await readAddendumRequirements(db, gateway, rfp_id, addendaToCheck(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
-    // AG-14: and for the buyer's answers, which wait on The RFP › Q&A for a person to record.
+    // And for the buyer's answers, which wait on The RFP › Q&A for a person to record.
     const readForAnswers = await readAddendumAnswers(db, gateway, rfp_id, addendaLog(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
     // D-151: files in and read make the package ready; extraction follows without waiting for an attestation.
     markPackageReady(db, rfp_id, correlation_id, "chain.inventory");
@@ -131,7 +131,7 @@ const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
     return `Plan ready: ${count(r.milestones.length, "milestone")}, ${count(r.tasks.length, "task")}.${pulled}`;
   },
   owner_fill: async (db, gateway, rfp_id, correlation_id, job) => {
-    // WO-ask step 0a: the fill acts for the person who started it, read again now, never the demo actor.
+    // The fill acts for the person who started it, read again now, never the demo actor.
     const who = principalForJob(db, job);
     if (!who.ok) throw new Error(who.message);
     const judged = await judgeSubjects(db, gateway, rfp_id, correlation_id);
@@ -154,7 +154,7 @@ export type StartResult = { ok: true; job_id: string; message: string } | { ok: 
  * Starts one step as a background job and returns at once. A step already running is not
  * started twice. `after` names the step or act that started it, for the record.
  *
- * D-182 (WO-ask S2e, fork 5): a step a person starts (`actor_id`) is charged to them, whether from a
+ * D-182: a step a person starts (`actor_id`) is charged to them, whether from a
  * button or from Ask, and started on an Ask turn it carries the turn, so what it writes is the turn's
  * and Undo this turn waits for it. `charge` names it otherwise: a retry keeps a system run the system's.
  */
@@ -187,7 +187,7 @@ export function startStep(
   return { ok: true, job_id: job.job_id, message: `${working}. You can leave this page; the result stays.` };
 }
 
-/** AI plan 2.6: one step, run by the queue's worker from its row. */
+/** One step, run by the queue's worker from its row. */
 async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   const kind = job.kind as StepKind;
   const rfp_id = job.rfp_id!;
@@ -207,7 +207,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     }
   }
   const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
-  // A5-05: questions read again carry new ids, so a library read already on file is read again with them.
+  // Questions read again carry new ids, so a library read already on file is read again with them.
   // (An addendum read adds no rows to the list, so the library read stands.)
   if (kind === "reread" && done?.status === "succeeded" && job.payload.read_kind !== "addendum" && latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
   // D-069: the library read only informs the package, so the package starts either way.
@@ -215,7 +215,7 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
 }
 
 /**
- * A5-05: "Read the RFP again", one act for the whole package. The files are typed again, then the
+ * "Read the RFP again", one act for the whole package. The files are typed again, then the
  * fields, the requirements and the forms are read, each keeping what a person confirmed: a corrected
  * file type, a confirmed field (extractMetadata), a requirement someone worked on (D-168) and a
  * sorted form stay as they are. The decision package and anything later are left alone.
@@ -236,7 +236,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   return `${fields.status === "ok" ? `${count(fields.fields_written, "field")} read. ` : ""}${rereadSentence(r)}`;
 }
 
-// AI plan 2.6: a step runs again, after a restart or a passing failure, only while its result still isn't there.
+// A step runs again, after a restart or a passing failure, only while its result still isn't there.
 for (const kind of STEP_KINDS) defineJobKind(kind, { run: runStep, again: (db, job) => (job.rfp_id && readyToStart(db, job.rfp_id, kind) ? job.payload : null) });
 
 const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
@@ -299,7 +299,7 @@ export function continueChain(db: Db, gateway: AiGateway, rfp_id: string, after:
   return startStep(db, gateway, rfp_id, next, { after, actor_id: opts.actor_id }).ok ? next : null;
 }
 
-/** A5-08: the step a failure on the status line names, while that failure is still the latest of its kind. */
+/** The step a failure on the status line names, while that failure is still the latest of its kind. */
 function failedStep(db: Db, rfp_id: string, job_id: string): JobRow | null {
   const job = withExpiry(db.select().from(jobs).where(and(eq(jobs.job_id, job_id), eq(jobs.rfp_id, rfp_id))).get());
   if (!job || !(STEP_KINDS as readonly string[]).includes(job.kind) || job.status !== "failed") return null;

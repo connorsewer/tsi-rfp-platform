@@ -27,7 +27,7 @@ const STATUS: Record<ActionRefusal["code"], number> = { invalid_input: 400, sign
 
 /**
  * Every press on an Ask card comes here, "Make a fresh card" included, and only while Ask may act
- * (`askActsOn`, step 2): a press writes, so Ask on to read is not enough. The proxy has already refused a cross-site request; this takes JSON only, gates
+ * (`askActsOn`): a press writes, so Ask on to read is not enough. The proxy has already refused a cross-site request; this takes JSON only, gates
  * the person as the card's act needs, and hands the press to `press`, which reads the card again
  * before anything runs. Every refusal has the one shape and its status.
  */

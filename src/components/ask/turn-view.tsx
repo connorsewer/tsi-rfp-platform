@@ -34,7 +34,7 @@ import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 /**
  * One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
- * put in front of the person (step 2), the new words it proposed for answers, to read and decide
+ * put in front of the person, the new words it proposed for answers, to read and decide
  * here, a Word copy's download link, each list it showed as a table (Ask, Drawn), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
  * object while another streams, so it doesn't render again.
  */
@@ -172,7 +172,7 @@ export interface TurnActions {
   /** Starts this turn's question again, in its place. */
   retry: (turn: ShownTurn) => void;
   edit: (turn: ShownTurn) => void;
-  /** Asks this turn's question again as a new turn, from the page it was asked on (R7 Ask again). */
+  /** Asks this turn's question again as a new turn, from the page it was asked on (Ask again). */
   again: (turn: ShownTurn) => void;
   /** Says a line once through the panel's one polite region ("Copied."). */
   say: (line: string) => void;

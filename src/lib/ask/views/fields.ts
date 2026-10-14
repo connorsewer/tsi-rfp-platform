@@ -24,7 +24,7 @@ export const fieldsPageView = defineView({
     const { rfp_id } = params;
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     const fields = fieldsView(db, rfp_id);
-    // A5-08: the read's status is the stage bar line's, as the page shows it.
+    // The read's status is the stage bar line's, as the page shows it.
     const read = packageRead(chainStatus(db, rfp_id, principal.actor_id, new Date(), []));
     const missing = fields.filter((f) => f.status === "missing");
     const field = (f: FieldView) => {

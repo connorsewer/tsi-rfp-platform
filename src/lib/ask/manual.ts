@@ -20,7 +20,7 @@ import type { View } from "./view";
 import { VIEWS } from "./views";
 
 /**
- * WO-ask step 1 item 3. Ask's instructions, compiled from code: the stages and their pages, every
+ * Ask's instructions, compiled from code: the stages and their pages, every
  * page Ask can read (the views), the line (D-181) and how to cite. It names the person and the
  * day, and nothing that changes within a day, so one person's turns share the cached prefix.
  * Where the person is goes with each message instead (`turn.ts`).
@@ -98,10 +98,10 @@ const inLine = (acts: readonly string[]) => {
 };
 
 /**
- * Audit B3, "Who does it": each act Ask doesn't take, or takes only for a super admin, with who
+ * "Who does it": each act Ask doesn't take, or takes only for a super admin, with who
  * takes it and on which page, by the page's title. Compiled from the registry's `who` and `title`
  * and the always-human table, so the model names who can instead of saying it can't. One line per
- * page and who, naming each act's verb (S2e F1), so the list stays short as acts are defined.
+ * page and who, naming each act's verb, so the list stays short as acts are defined.
  */
 export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEWS): string {
   const title = (route: string) => views.find((v) => v.route === route)?.title ?? "its page";
@@ -122,8 +122,7 @@ export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEW
 const dayOf = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TSI_ZONE, weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now);
 
 /**
- * D-181 rule 12, the always-human acts. While Ask may act, a tool for one puts the always-human card in the conversation (WO-ask
- * step 3): the person fills in their own words and presses it, and Ask never picks or writes them.
+ * D-181 rule 12, the always-human acts. While Ask may act, a tool for one puts the always-human card in the conversation: the person fills in their own words and presses it, and Ask never picks or writes them.
  */
 function alwaysHuman(acts: boolean): string {
   const which =
@@ -132,7 +131,7 @@ function alwaysHuman(acts: boolean): string {
   return `${which} You never do them. Where a tool offers one, it puts the always-human card in this conversation for the person to fill in and press: offer the card, never pick their choice or write their reason, and never say it's done until they press it. A card that records words (what an expert or the buyer said, a field's or a fact's value, an entry's new words) shows your wording beside the words it came from, which the person checks and may change: word it only from what you read or from the person's own message.`;
 }
 
-/** What Ask can do: read only (step 1), or make the changes its act tools offer (step 2, `ASK_ACTS`). */
+/** What Ask can do: read only, or make the changes its act tools offer (`ASK_ACTS`). */
 function canDo(acts: boolean): string {
   if (!acts)
     return `You read pages, search, and give the person a page's button to press (${OPEN}). Ask doesn't make changes here: no drafting, editing, approving, assigning, sending, exporting or recording. Changes on an RFP's pages are a writer's or a super admin's. When they ask for one, say in one sentence where they make it and who can (Who does it, below, or the page's own button), and give that page's button.`;
@@ -166,7 +165,7 @@ export function manual(db: Db, principal: Principal, opts: ManualOptions = {}): 
 }
 
 /**
- * G-27a. Which manual a turn ran under: a hash of its words as every role reads them, for a stand-in
+ * Which manual a turn ran under: a hash of its words as every role reads them, for a stand-in
  * reader on a fixed day, so it changes when any role's wording does and never with who asks or when.
  * Line endings are evened out first, so a checkout on Windows hashes the same.
  */

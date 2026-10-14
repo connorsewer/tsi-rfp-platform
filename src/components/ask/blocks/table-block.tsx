@@ -16,7 +16,7 @@ import { keepAsk } from "../answer";
 import { tableTsv } from "../copy";
 
 /**
- * Ask, Drawn (generative UI slice 1): a list Ask read, drawn as the app's own table under the
+ * Ask, Drawn: a list Ask read, drawn as the app's own table under the
  * sentence that answers. Every cell is the server's, typed by the view's declaration: a state is
  * the app's state pill, a day reads in the person's zone, and text from outside TSI keeps the
  * reading face, its column header saying whose words they are and the footer where they came from.

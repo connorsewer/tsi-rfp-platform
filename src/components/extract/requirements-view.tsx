@@ -71,12 +71,12 @@ const PARAMS = {
   mandatory: parseAsString,
   q: parseAsString.withDefault(""),
   library: parseAsStringLiteral(COVERAGE_LEVELS),
-  /** Parsing step 2: only the rows the two reads differ on; step 4: only the scanned rows whose words wait on a check. */
+  /** "differ": only the rows the two reads differ on. "words": only the scanned rows whose words wait on a check. */
   check: parseAsStringLiteral(["differ", "words"] as const),
   req: parseAsString,
 };
 
-/** A settled gate carries its verdict hue. Audit 6 P8: an open one is the column's normal, so it reads quiet and the suggestion carries the row. */
+/** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   if (!gate) return null;
   if (gate.disposition !== "unresolved" || gate.decided_by) {
@@ -137,11 +137,11 @@ export function RequirementsView({
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   recordPasses?: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
-  /** AE-2: add, correct and remove questions and required artifacts. Left out for a viewer. */
+  /** Add, correct and remove questions and required artifacts. Left out for a viewer. */
   edit?: EditActs;
   /** D-196: a person's confirm of one file's list. Left out for a viewer. */
   confirm?: Act;
-  /** Parsing step 4: a person's check of scanned rows' words against the page. Left out for a viewer. */
+  /** A person's check of scanned rows' words against the page. Left out for a viewer. */
   confirmWords?: Act;
   /** D-196: Draft waits on confirmed lists on this RFP. */
   gated?: boolean;
@@ -174,7 +174,7 @@ export function RequirementsView({
     });
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
-  // Audit D-09: the suggested passes still open, settled together on the Gates filter as on Today.
+  // The suggested passes still open, settled together on the Gates filter as on Today.
   const passes = useMemo(() => data.rows.filter((r): r is GateRow => r.gate?.classification === "pass_candidate" && r.gate.disposition === "unresolved"), [data.rows]);
   const active = cursor ?? open?.id ?? null;
 
@@ -232,11 +232,11 @@ export function RequirementsView({
 
   const f = data.facts;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
-  // Parsing step 3: the RFP's page beside the list, on a wide page, wherever the list has rows from read files.
+  // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
-  // Audit RF-36: a column where every row says the same thing is left out.
+  // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
@@ -247,9 +247,9 @@ export function RequirementsView({
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
-          {/* Audit RF-36: counts a reader acts on, in plain words. */}
+          {/* Counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
-          {/* Audit FX-04c, U3-24: what a gate is sits on the count itself rather than a paragraph under it. */}
+          {/* What a gate is sits on the count itself rather than a paragraph under it. */}
           <Tooltip>
             <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
               {f.unresolved === 0 ? `${f.gates} gates` : f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}
@@ -259,7 +259,7 @@ export function RequirementsView({
             </TooltipContent>
           </Tooltip>
         </p>
-        {/* Parsing step 3: one line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
+        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
         <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={p.check} onCheck={(mode) => void setP({ check: p.check === mode ? null : mode, filter: null })} gated={gated} />
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -271,7 +271,7 @@ export function RequirementsView({
           />
           {p.filter !== "artifacts" && (
             <>
-              {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
+              {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
               <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               {data.coverage?.at && (
@@ -374,7 +374,7 @@ export function RequirementsView({
                   selected={on}
                   tabIndex={0}
                   onOpen={() => openRow(r.id)}
-                  // CS-13: a row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
+                  // A row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
                   onFocus={() => setCursor(r.id)}
                   onKeyDown={(e) => {
                     // Space on a row's box picks it; it doesn't open the row.
@@ -410,12 +410,12 @@ export function RequirementsView({
                       {r.label}
                     </RowLink>
                   </TableCell>
-                  {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
+                  {/* Narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
                       <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
-                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it (design review, #576). */}
+                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
@@ -476,7 +476,7 @@ function Detail({
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   edit?: EditActs;
   onClose: () => void;
-  /** Parsing step 3: the files read for requirements and every row, for the crop of the row's page. */
+  /** The files read for requirements and every row, for the crop of the row's page. */
   reads: RequirementsData["reads"];
   rows: RequirementView[];
   confirmWords?: Act;
@@ -573,7 +573,7 @@ function Detail({
 const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
 const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
 
-/** Parsing step 3: a row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
+/** A row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
 function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
   const [pending, start] = useTransition();
   const router = useRouter();

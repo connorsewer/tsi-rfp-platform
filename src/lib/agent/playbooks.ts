@@ -44,7 +44,6 @@ export interface AskWorkflow {
   slash: `/${string}`;
   /** What the "/" menu and the person's message call it. */
   label: string;
-  /** The message it sends. */
   says: string;
   /** Where it's offered: on any page, or on an RFP's pages, where "this RFP" is the one open. */
   where: "any" | "rfp";

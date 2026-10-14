@@ -7,7 +7,7 @@ import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
 
 /**
- * Parsing step 3 (D-196): one page of an RFP's PDF drawn in the browser, with the passages the
+ * D-196: one page of an RFP's PDF drawn in the browser, with the passages the
  * reader found tinted by what each became, so a person checks the list against the RFP's own page.
  * pdf.js runs in a worker; nothing in the file runs as script (no annotations, no forms, and the page CSP allows no eval).
  */

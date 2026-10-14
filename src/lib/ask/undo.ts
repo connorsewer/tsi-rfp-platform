@@ -385,7 +385,6 @@ function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
     .all();
 }
 
-/** "3.2": an answer's question, as the page names it. */
 /** A question as the app names it: its own label, or its place in the RFP ("#40") when the RFP gave it none. */
 export function answerName(db: Db, requirement_id: string): string {
   const q = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
@@ -427,7 +426,7 @@ class Stays extends Error {
  * Whether a background run this turn started is still writing: Draft all pressed on its card (queued,
  * running, or stopped but still finishing the draft in progress, since Stop ends the run between
  * drafts), or another run an act started for the turn, a read of the RFP again or of the library
- * (WO-ask: such runs are charged to their starter and carry the turn). A row whose worker went
+ * (such runs are charged to their starter and carry the turn). A row whose worker went
  * quiet reads as stopped.
  */
 export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {

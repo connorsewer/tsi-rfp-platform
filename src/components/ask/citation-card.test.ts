@@ -7,7 +7,7 @@ import type { Source } from "@/lib/ask/sources";
 import { claimsOf } from "./answer";
 import { CitationCard } from "./inline-citation";
 
-// A pill's card, the claims a pill lights, and the review's conditions on both.
+// A pill's card, the claims a pill lights.
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 const q: Shown = { kind: "question", label: "Question 4.2", detail: "SGI RFP 26-26", quote: "Describe your call recording.", href: "/rfps/r1/drafting?requirement=q1" };
@@ -49,7 +49,7 @@ describe("a citation's card", () => {
     expect(src).toMatch(/if \(to === 0\) next\.current\?\.focus\(\);\s+else if \(to === sources\.length - 1\) prev\.current\?\.focus\(\);/);
   });
 
-  it("keeps the pill's spoken words where the card replaces the tooltip, and says where a pill is in its claim (C1)", () => {
+  it("keeps the pill's spoken words where the card replaces the tooltip, and says where a pill is in its claim", () => {
     // The tip is still the pill's description when a card is given; the card is only what the eye sees.
     expect(pill).toMatch(/aria-describedby=\{words\.length \? id : undefined\}/);
     expect(pill.indexOf("if (card)")).toBeLessThan(pill.indexOf("if (!words.length) return pill;"));
@@ -57,7 +57,7 @@ describe("a citation's card", () => {
     expect(answer).toMatch(/tip=\{\{ title: source\.label, detail: source\.detail, quote: source\.quote \}\}\s+card=/);
   });
 
-  it("lights its claim on pointing and on focus, and so does a sources row (C3, R7)", () => {
+  it("lights its claim on pointing and on focus, and so does a sources row", () => {
     expect(pill).toMatch(/onFocus=\{onPoint && \(\(\) => onPoint\(true\)\)\}/);
     expect(answer).toMatch(/onPoint=\{claim \? \(on\) => claim\.current\?\.toggleAttribute\("data-lit", on\) : undefined\}/);
     expect(footer).toMatch(/onPointerEnter=\{light\(true\)\} onPointerLeave=\{light\(false\)\} onFocus=\{light\(true\)\} onBlur=\{light\(false\)\}/);

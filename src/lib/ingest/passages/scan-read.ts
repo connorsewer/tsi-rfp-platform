@@ -3,8 +3,8 @@ import type { PdfPageRuns, PdfRun } from "./pdf-layout";
 import { countChars, type Passage, type PassageOcr } from "./types";
 
 /**
- * Parsing step 4: turns what the engine found on a scanned page into the runs the PDF cutter takes,
- * and marks the passages cut from them. Pure. One run to a word, so the cutter's table-cell split keeps
+ * Turns what the engine found on a scanned page into the runs the PDF cutter takes,
+ * and marks the passages cut from them. One run to a word, so the cutter's table-cell split keeps
  * working; a line's words share one baseline and one size (from the engine's row height), because the
  * engine says nothing of fonts.
  */

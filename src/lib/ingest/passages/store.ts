@@ -10,7 +10,7 @@ import { readerForMime } from "./readers";
 import { pageTextPassages, PAGE_TEXT_READER } from "./office";
 import { emptyScans, type LayoutReader, type Passage, type ScanReport } from "./types";
 
-/** One file's passage read and whether it took everything: the coverage count (parsing step 1). */
+/** One file's passage read and whether it took everything: the coverage count. */
 export interface FileCoverage {
   package_item_id: string;
   status: (typeof document_reads.$inferSelect)["status"];
@@ -23,7 +23,7 @@ export interface FileCoverage {
   pages_read: number | null;
   pages_without_text: number;
   capped: boolean;
-  /** Parsing step 4: how the file's scanned pages were read (all empty for a file with none). */
+  /** How the file's scanned pages were read (all empty for a file with none). */
   scans: ScanReport;
   /**
    * Every character the reader took is in a passage, every page was read, and nothing was cut off
@@ -187,8 +187,7 @@ export function passagesOf(db: Db, package_item_id: string) {
 }
 
 /**
- * Parsing step 2: the file's passages, read now if it never was (a file stored before passages
- * existed). When no layout reader can take it but its page text is stored, the passages are cut
+ * The file's passages, read now if it never was (a file stored before passages existed). When no layout reader can take it but its page text is stored, the passages are cut
  * from that text instead, and the read says so, so a file extraction could read before is never
  * left out.
  */

@@ -1,8 +1,8 @@
 import type { UIMessageChunk } from "ai";
 
 /**
- * R4a (DESIGN.md Ask, "Something true within half a second"). How long a turn left the person
- * waiting, measured as the turn's stream reaches the panel: from the moment the runner hands the
+ * How long a turn left the person waiting (DESIGN.md Ask, "Something true within half a second"),
+ * measured as the turn's stream reaches the panel: from the moment the runner hands the
  * message over (the person's Enter) to the first working step the line can name, and to the first
  * sentence of the answer that has settled. The runner's clocks are stopped (clock.ts), so this
  * reads the process's own monotonic clock, which nothing stops.

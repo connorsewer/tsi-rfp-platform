@@ -4,7 +4,7 @@ import { outside } from "../untrusted";
 import { defineView } from "../view";
 
 const n = (v: unknown) => Number(v ?? 0);
-/** When a file was last written, and its name (S-03: never a server path). */
+/** When a file was last written, and its name (never a server path). */
 const written = (e: ExportEventRow | undefined) => (e ? { at: e.event_at, file: String(e.metadata.path ?? "").split("/").pop() || null, event: `event:${e.sequence}` } : null);
 
 /**

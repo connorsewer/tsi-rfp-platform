@@ -47,7 +47,7 @@ describe("names to ids (pure)", () => {
   });
 });
 
-describe("app_search's four new groups (R3)", () => {
+describe("app_search's four new groups", () => {
   const db = openDb(":memory:");
   const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
   const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Bay", issuer_name: "Bay City", lifecycle_state: "drafting" }).returning().get();
@@ -85,7 +85,7 @@ describe("app_search's four new groups (R3)", () => {
   });
 });
 
-describe("a found person is never the expert a question goes to (S2d-3)", () => {
+describe("a found person is never the expert a question goes to", () => {
   it("is said in the tool, the manual, and held by the act", () => {
     const tools = readFileSync("src/lib/ask/tools.ts", "utf8");
     const manual = readFileSync("src/lib/ask/manual.ts", "utf8");

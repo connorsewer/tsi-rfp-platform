@@ -21,7 +21,7 @@ describe("Ask's tools", () => {
     expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
   });
 
-  it("hand the person a Word copy's link, built here, with what it holds as of the call (S2d-2)", async () => {
+  it("hand the person a Word copy's link, built here, with what it holds as of the call", async () => {
     const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor Word", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
     expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "This RFP has no questions to put in Word yet." });
     const qs = ["Describe your MFA.", "Describe your RBAC.", "Give your fees."].map((text, ordinal) => db.insert(S.requirements).values({ rfp_id: harbor.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "security", kind: "question", source_label: `2.${ordinal + 1}` }).returning().get());

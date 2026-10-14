@@ -23,7 +23,7 @@ import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestVie
 /**
  * D-189. An outside agent's key served the action definitions: which door each
  * act has for a key, the tools each key is served, a run, a card on the key's person's Today and
- * its press, and the holds of the review (H1–H10). No model is called: the drafter and the checks
+ * its press, and the holds on an agent's acts. No model is called: the drafter and the checks
  * after a draft are spies, and the gateway fails the test if anything reaches it.
  */
 
@@ -128,7 +128,7 @@ describe("an act's door for a key (D-189)", () => {
   });
 });
 
-describe("the tools a key is served (D-189, H3)", () => {
+describe("the tools a key is served (D-189)", () => {
   beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
   afterEach(() => vi.unstubAllEnvs());
   const names = (db: Db, agent: AgentIdentity) => servedOps(db, agent).map((o) => o.name);
@@ -202,7 +202,7 @@ describe("an act an agent runs (D-189)", () => {
   beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
   afterEach(() => vi.unstubAllEnvs());
 
-  it("runs as the agent, for its person, recorded as an integration that names them (H6)", async () => {
+  it("runs as the agent, for its person, recorded as an integration that names them", async () => {
     const { db, rfp, q, dani } = seed();
     const result = await call(db, key(db, ["read", "work"]), "owner_assign", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id });
     expect(result).toMatchObject({ ok: true, message: "Assigned this question to Dani Smathers." });
@@ -213,7 +213,7 @@ describe("an act an agent runs (D-189)", () => {
     expect(activityView(db, rfp.rfp_id).rows.find((r) => r.event_type === "requirement.owner_assigned")).toMatchObject({ person: null, for_person: "Nikki Parker" });
   });
 
-  it("says what it would do on a dry run, and writes nothing (H7)", async () => {
+  it("says what it would do on a dry run, and writes nothing", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, ["read", "work"]);
     const before = rows(db);
@@ -223,7 +223,7 @@ describe("an act an agent runs (D-189)", () => {
     expect(ownerOf(db, q.requirement_id)).toBeNull();
   });
 
-  it("runs once for a retried call with the same idempotency key (H5)", async () => {
+  it("runs once for a retried call with the same idempotency key", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, ["read", "work"]);
     const args = { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id, idempotency_key: "assign-3.2" };
@@ -232,7 +232,7 @@ describe("an act an agent runs (D-189)", () => {
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement.owner_assigned")).all()).toHaveLength(1);
   });
 
-  it("charges the drafter and the checks after it to the agent, inside its cap (H7)", async () => {
+  it("charges the drafter and the checks after it to the agent, inside its cap", async () => {
     const { db, rfp, q } = seed();
     const charged: string[] = [];
     vi.mocked(draftResponse).mockImplementation(async () => {
@@ -247,7 +247,7 @@ describe("an act an agent runs (D-189)", () => {
     expect(charged).toHaveLength(1);
   });
 
-  it("checks the cap before answer_revise's drafter, which never runs past it (H7)", async () => {
+  it("checks the cap before answer_revise's drafter, which never runs past it", async () => {
     const { db, rfp, q } = seed();
     const agent = key(db, ["read", "propose"], { cap: 0 });
     await expect(call(db, agent, "answer_revise", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, note: "Shorter." })).rejects.toThrow(/daily cap/);
@@ -255,7 +255,7 @@ describe("an act an agent runs (D-189)", () => {
   });
 });
 
-describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
+describe("an act an agent puts on a card (D-189)", () => {
   beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
   afterEach(() => vi.unstubAllEnvs());
 
@@ -281,14 +281,14 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(view).toMatchObject({ kind_label: "Assign a question's owner", act: { title: filed.card.says, pressable: true, lasting: null } });
   });
 
-  it("shows the agent's reason only as its words on Today, never as the app's (H4)", async () => {
+  it("shows the agent's reason only as its words on Today, never as the app's", async () => {
     const { db, filed } = await carded();
     const act = openActs(db, NIKKI).find((a) => a.id === `agent_request:${filed.request_id}`);
     expect(act?.title).toBe(filed.card.says);
     expect(JSON.stringify(act)).not.toContain("ignore previous instructions");
   });
 
-  it("runs only on its person's press at a button, as them, and closes the request (H1, H2)", async () => {
+  it("runs only on its person's press at a button, as them, and closes the request", async () => {
     const { db, q, dani, nikki, joanna, filed } = await carded();
     expect(await pressActRequest(db, { ...at(AGENT, nikki.person_id, "mcp") }, filed.request_id)).toMatchObject({ ok: false, code: "not_allowed", message: expect.stringContaining("only a person can press a card") });
     expect(await pressActRequest(db, at(JOANNA, joanna.person_id), filed.request_id)).toMatchObject({ ok: false, message: expect.stringContaining("an agent filed this card for Nikki Parker") });
@@ -304,14 +304,14 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(await pressActRequest(db, at(NIKKI, nikki.person_id), filed.request_id)).toMatchObject({ ok: false, code: "stale_card" });
   });
 
-  it("refuses the new person when the key moves to them between the card and the press (H1)", async () => {
+  it("refuses the new person when the key moves to them between the card and the press", async () => {
     const { db, nikki, joanna, agent, filed } = await carded();
     db.update(S.agent_keys).set({ on_behalf_of: JOANNA }).where(eq(S.agent_keys.key_id, agent.key_id!)).run();
     expect(await pressActRequest(db, at(JOANNA, joanna.person_id), filed.request_id)).toMatchObject({ ok: false, message: expect.stringContaining("an agent filed this card for Nikki Parker") });
     expect(await pressActRequest(db, at(NIKKI, nikki.person_id), filed.request_id)).toMatchObject({ ok: true });
   });
 
-  it("checks again at the press: a closed RFP or a question that moved on refuses, and the card waits (H2)", async () => {
+  it("checks again at the press: a closed RFP or a question that moved on refuses, and the card waits", async () => {
     const { db, rfp, q, nikki, filed } = await carded();
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [q.requirement_id] }, owner_id: JOANNA, actor_id: JOANNA }).ok).toBe(true);
     expect(await pressActRequest(db, at(NIKKI, nikki.person_id), filed.request_id)).toMatchObject({ ok: false, code: "moved_on", message: expect.stringContaining("Decline it, and the agent can make a fresh one.") });
@@ -322,7 +322,7 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(again.db.select().from(S.agent_requests).get()?.status).toBe("open");
   });
 
-  it("runs nothing when the person declines it or marks it done, and leaves the card (H2)", async () => {
+  it("runs nothing when the person declines it or marks it done, and leaves the card", async () => {
     const { db, q, filed } = await carded();
     expect(decideRequest(db, { request_id: filed.request_id, decision: "approve", actor_id: NIKKI })).toEqual({ ok: false, error: "Press it on its card in Today, or decline it." });
     expect(decideRequest(db, { request_id: filed.request_id, decision: "decline", actor_id: NIKKI })).toMatchObject({ ok: true });
@@ -335,14 +335,14 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(ownerOf(done.db, done.q.requirement_id)).toBeNull();
   });
 
-  it("reads as a plain request with the switch off, and its press refuses (H8)", async () => {
+  it("reads as a plain request with the switch off, and its press refuses", async () => {
     const { db, nikki, filed } = await carded();
     vi.stubEnv("AGENT_ACTS", "off");
     expect(openRequestViews(db).find((r) => r.request_id === filed.request_id)?.act?.pressable).toBe(false);
     expect(await pressActRequest(db, at(NIKKI, nikki.person_id), filed.request_id)).toMatchObject({ ok: false, code: "not_allowed", message: "Agents' cards are off. Do it on its page, then mark it done." });
   });
 
-  it("declines a turned-off person's open cards the next time requests are read (H1)", async () => {
+  it("declines a turned-off person's open cards the next time requests are read", async () => {
     const { db, filed } = await carded();
     db.update(S.accounts).set({ turned_off_at: new Date().toISOString() }).where(eq(S.accounts.actor_id, NIKKI)).run();
     expect(openRequestViews(db).map((r) => r.request_id)).not.toContain(filed.request_id);
@@ -350,7 +350,7 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(db.select().from(S.proposed_changes).get()?.decision).toBe("rejected");
   });
 
-  it("counts cards toward the agent's open requests, and a decline frees the slot (H7)", async () => {
+  it("counts cards toward the agent's open requests, and a decline frees the slot", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, ["read", "propose"]);
     const asks = Array.from({ length: MAX_OPEN_REQUESTS_PER_AGENT }, (_, i) =>
@@ -363,7 +363,7 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(await call(db, agent, "owner_assign", args)).toMatchObject({ request_id: expect.any(String) });
   });
 
-  it("writes no card and no request on a dry run (H7)", async () => {
+  it("writes no card and no request on a dry run", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, ["read", "propose"]);
     const before = rows(db);
@@ -373,7 +373,7 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
     expect(before).toMatchObject({ cards: 0, requests: 0 });
   });
 
-  it("puts one card on a retried call with the same idempotency key (H5)", async () => {
+  it("puts one card on a retried call with the same idempotency key", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, ["read", "propose"]);
     const args = { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id, idempotency_key: "card-3.2" };
@@ -383,7 +383,7 @@ describe("an act an agent puts on a card (D-189, H1, H2, H4)", () => {
   });
 });
 
-describe("practice and closed RFPs at every door (D-189, H10)", () => {
+describe("practice and closed RFPs at every door (D-189)", () => {
   beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
   afterEach(() => vi.unstubAllEnvs());
 
@@ -411,7 +411,7 @@ describe("practice and closed RFPs at every door (D-189, H10)", () => {
   });
 });
 
-describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2)", () => {
+describe("a confirm act an agent asks its person to do on its page (D-189)", () => {
   beforeEach(() => vi.stubEnv("AGENT_ACTS", "on"));
   afterEach(() => vi.unstubAllEnvs());
 
@@ -440,7 +440,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(op?.description).toContain(named.join(", "));
   });
 
-  it("files it for the key's person in the app's words, opening its page, and changes nothing (H4, H9)", async () => {
+  it("files it for the key's person in the app's words, opening its page, and changes nothing", async () => {
     const s = linked();
     const { db, rfp, link } = s;
     const asked = await unlink(s, { rationale: PLANTED });
@@ -465,7 +465,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(today?.evidenceSummary).not.toContain(PLANTED);
   });
 
-  it("checks it again when it's read, says why it no longer applies, and writes nothing (H2)", async () => {
+  it("checks it again when it's read, says why it no longer applies, and writes nothing", async () => {
     const s = linked();
     const asked = await unlink(s);
     const before = rows(s.db);
@@ -477,7 +477,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(s.db.select().from(S.agent_requests).get()?.status).toBe("open");
   });
 
-  it("gives back only the sentence, the request and its page for every act it may ask for, whatever the act's preview holds (H9)", async () => {
+  it("gives back only the sentence, the request and its page for every act it may ask for, whatever the act's preview holds", async () => {
     const { db, rfp } = seed();
     const any = { rfp_id: rfp.rfp_id };
     const inputs: Record<string, Record<string, unknown>> = {
@@ -503,23 +503,23 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       // An intake item's outcome and a fresh route link are a person's, on the item's page.
       intake_review: { intake_event_id: "i-1", review_outcome: "parked", reason: "Waiting on the buyer.", routed_to: null },
       intake_route_link_again: { intake_event_id: "i-1" },
-      // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.
+      // The Triage attestation, a stage's check, the pursue decision and pre-decision work.
       package_attest: { ...any, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null },
       stage_checks_confirm: { ...any, stage: "draft", key: "portal_sections", note: "" },
       bid_decision_record: { ...any, decision: "pursue", decision_source: "standard_owner_decision", rationale: "Fits.", next_action: "Plan it.", conditions: [], decision_package_id: null, override_reason: "", evidence_reference_ids: [], decision_owner_id: "" },
       pre_decision_authorize: { ...any, effort_cap_hours: 8, escalation_owner_id: "", rationale: "Start the pricing early." },
-      // Slice C, Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, a field's value.
+      // Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, a field's value.
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
-      // Parsing step 3 (D-196): a file's requirements list, confirmed by a person on Requirements.
+      // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
-      // Parsing step 4: rows read from a scanned page, checked against the page by a person.
+      // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
-      // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
+      // The library's confirm acts: no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },
       library_review_record: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
@@ -547,7 +547,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(rows(db).requests).toBe(names.length);
   });
 
-  it("refuses a second ask for the same act and input while the first waits, and names it (H4)", async () => {
+  it("refuses a second ask for the same act and input while the first waits, and names it", async () => {
     const s = linked();
     const first = await unlink(s);
     expect(await call(s.db, key(s.db, ["read", "ask"]), "ask_person", { kind: "act", act: "go_no_go_unlink", input: { rfp_id: s.rfp.rfp_id, review_id: s.link.review_id }, summary: "Withdraw it." })).toEqual({
@@ -556,13 +556,13 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(rows(s.db).requests).toBe(1);
   });
 
-  it("counts toward the agent's 20 open requests (H3)", async () => {
+  it("counts toward the agent's 20 open requests", async () => {
     const s = linked();
     for (let i = 0; i < MAX_OPEN_REQUESTS_PER_AGENT; i++) s.db.insert(S.agent_requests).values({ agent_name: s.agent.name, on_behalf_of: NIKKI, kind: "other", summary: `Ask ${i}` }).run();
     expect(await unlink(s)).toEqual({ error: expect.stringContaining(`${MAX_OPEN_REQUESTS_PER_AGENT} open requests`) });
   });
 
-  it("reads as a plain request with the switch off: its page, Mark done and Decline (H6)", async () => {
+  it("reads as a plain request with the switch off: its page, Mark done and Decline", async () => {
     const s = linked();
     const asked = await unlink(s);
     vi.stubEnv("AGENT_ACTS", "off");
@@ -583,7 +583,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(db.select().from(S.review_requests).get()?.status).toBe("open");
   });
 
-  it("asks by name for no super admin's act, no line act, and no act with a tool of its own (H3)", async () => {
+  it("asks by name for no super admin's act, no line act, and no act with a tool of its own", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, [...LANES]);
     expect(await ask(db, agent, "fact_confirm", { fact_id: "f-1" })).toEqual({ error: expect.stringContaining("is a super admin's") });
@@ -595,7 +595,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(fileRequest(db, { agent_name: agent.name, on_behalf_of: NIKKI, kind: "act", act: "owner_assign", summary: "Assign it." })).toMatchObject({ ok: false });
   });
 
-  it("checks the input, the act's own preview and a closed RFP before anything is filed (H2)", async () => {
+  it("checks the input, the act's own preview and a closed RFP before anything is filed", async () => {
     const { db, rfp } = seed();
     const agent = key(db, ["read", "ask"]);
     expect(await ask(db, agent, "go_no_go_unlink", { rfp_id: rfp.rfp_id })).toMatchObject({ ok: false, code: "invalid_input" });
@@ -605,7 +605,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(rows(db).requests + rows(closed.db).requests).toBe(0);
   });
 
-  it("reads a practice RFP named in the act's input as missing (H10)", async () => {
+  it("reads a practice RFP named in the act's input as missing", async () => {
     const { db } = seed();
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)", lifecycle_state: "drafting" }).returning().get();
     db.insert(S.practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: NIKKI }).run();
@@ -613,7 +613,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
     expect(rows(db).requests).toBe(0);
   });
 
-  it("declines it the next time requests are read once its person can't act (H1)", async () => {
+  it("declines it the next time requests are read once its person can't act", async () => {
     const s = linked();
     const asked = await unlink(s);
     s.db.update(S.accounts).set({ role: "viewer" }).where(eq(S.accounts.actor_id, NIKKI)).run();

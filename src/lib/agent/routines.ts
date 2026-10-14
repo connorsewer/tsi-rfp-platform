@@ -203,8 +203,6 @@ export function hookSecrets(
   return { secret, token };
 }
 
-// ---------------------------------------------------------------- schedules
-
 const isoWeekday = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7;
@@ -314,8 +312,6 @@ export function routinesFor(db: Db, key_id: string): RoutineRow[] {
 export function recentDeliveries(db: Db, key_id: string, limit = 8): DeliveryRow[] {
   return db.select().from(agent_deliveries).where(eq(agent_deliveries.key_id, key_id)).orderBy(desc(agent_deliveries.created_at)).limit(limit).all();
 }
-
-// ---------------------------------------------------------------- the wake-up
 
 export interface WakeEventView {
   sequence: number;

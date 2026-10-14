@@ -72,7 +72,7 @@ describe("/api/ask", () => {
     expect((await GET(new NextRequest(url))).status).toBe(404);
   });
 
-  it("tells the panel whether Ask may make changes, only with ASK_ACTS on top of Ask (WO-ask step 2)", async () => {
+  it("tells the panel whether Ask may make changes, only with ASK_ACTS on top of Ask", async () => {
     expect((await (await GET(new NextRequest(url))).json()).acts).toBe(false);
     vi.stubEnv("ASK_ACTS", "on");
     expect((await (await GET(new NextRequest(url))).json()).acts).toBe(true);
@@ -145,7 +145,7 @@ describe("/api/ask", () => {
     expect(await missing.json()).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
-  it("says a conversation that isn't the person's, or a wrong link, can't be found, with the panel's own lines (audit B1)", async () => {
+  it("says a conversation that isn't the person's, or a wrong link, can't be found, with the panel's own lines", async () => {
     const theirs = getDb().insert(S.ask_conversations).values({ person_id: "p-someone", actor_id: "someone.else", scope: "across" }).returning().get().conversation_id;
     const other = await GET(new NextRequest(`${url}?conversation=${theirs}`));
     const garbage = await GET(new NextRequest(`${url}?conversation=garbage`));
@@ -159,7 +159,7 @@ describe("/api/ask", () => {
     expect(await garbage.json()).toEqual(body);
   });
 
-  it("loads a conversation's latest turns, and the ones before by the first one's id (H7)", async () => {
+  it("loads a conversation's latest turns, and the ones before by the first one's id", async () => {
     script.push(say("One."), say("Two."), say("Three."));
     const first = await post({ message: "First", context: { path: "/today" } });
     await first.text();
@@ -177,11 +177,11 @@ describe("/api/ask", () => {
     expect((await GET(new NextRequest(`${url}?conversation=${conversation}&limit=0`))).status).toBe(400);
   });
 
-  it("reads back the cards a turn made and where its changes stand, for the panel to draw, and what a marked conversation read (WO-ask step 2)", async () => {
+  it("reads back the cards a turn made and where its changes stand, for the panel to draw, and what a marked conversation read", async () => {
     vi.stubEnv("ASK_ACTS", "on");
     const rfp_id = getDb().insert(S.rfp_opportunities).values({ rfp_name: "Quarry", issuer_name: "Quarry Water", lifecycle_state: "drafting" }).returning().get().rfp_id;
     script.push(call("plan_add_task", { rfp_id, title: "Book the courier", due: "2030-01-15" }), call("plan_draw", { rfp_id }), say("I added it. Press the card to draw the plan again."));
-    // Sent from Plan, whose read carries no outside text, so the conversation stays unmarked until the test marks it (R4b reads the page first).
+    // Sent from Plan, whose read carries no outside text, so the conversation stays unmarked until the test marks it (the page is read first).
     const res = await post({ message: "Add a task to book the courier, then redraw the plan", context: { path: `/rfps/${rfp_id}/plan`, rfp_id } });
     await res.text();
     const conversation = res.headers.get("x-ask-conversation")!;

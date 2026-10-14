@@ -6,13 +6,13 @@ import { actWay } from "./acts";
 import { ACT_PAGE, ALWAYS_HUMAN, manual, manualHash, manualVersion, versionOf, whoDoesIt } from "./manual";
 import { VIEWS } from "./views";
 
-// What Ask is told it can do: read only in step 1, and in step 2 the changes its act tools offer, only on the person's word.
+// What Ask is told it can do: read only, and with acts on the changes its act tools offer, only on the person's word.
 
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t" };
 const NOW = new Date("2026-10-09T12:00:00Z");
 
 describe("Ask's manual", () => {
-  it("says Ask doesn't make changes while its acts are off, and never 'yet' (audit B3)", () => {
+  it("says Ask doesn't make changes while its acts are off, and never 'yet'", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW });
     expect(words).toContain("Ask doesn't make changes here: no drafting, editing, approving, assigning, sending, exporting or recording.");
     expect(words).toContain("Changes on an RFP's pages are a writer's or a super admin's.");
@@ -29,7 +29,7 @@ describe("Ask's manual", () => {
     expect(words).toContain("A tool that makes a card: say what pressing it will do, never that it is done.");
     // The always-human acts stay the person's whoever asks.
     expect(words).toContain("Some acts are always a person's own, whoever asks");
-    // S2b: an answer's words are the drafter's, proposed for the person to accept.
+    // An answer's words are the drafter's, proposed for the person to accept.
     expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
   });
 
@@ -41,7 +41,7 @@ describe("Ask's manual", () => {
     expect(viewer).toContain("A Word copy of an RFP is for the people who write its answers, so you have none to give: say so, and that every answer reads on the Draft page.");
   });
 
-  // Audit B3: a refusal is the app's sentence, shown to the person; the model says what's next, in the app's voice.
+  // A refusal is the app's sentence, shown to the person; the model says what's next, in the app's voice.
   it("says the person reads a refusal as it is, and Ask says only what comes next, never 'I can't'", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW, acts: true });
     expect(words).toContain("When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you can't");
@@ -50,7 +50,7 @@ describe("Ask's manual", () => {
     expect(words).not.toMatch(/—/);
   });
 
-  // C3: Ask never moves the page; page_open is a button the person presses.
+  // Ask never moves the page; page_open is a button the person presses.
   it("says a page Ask points at opens, and its row lights, only when the person presses it", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW });
     expect(words).toContain("call page_open with the row to light: the page opens and the row lights when they press its button under your answer, so never write that you opened, showed or lit anything");
@@ -59,15 +59,15 @@ describe("Ask's manual", () => {
 
   it("lists who takes each act Ask doesn't, on which page, by its title", () => {
     const writer = whoDoesIt("writer");
-    // One line per page and who, naming each act (S2e F1).
+    // One line per page and who, naming each act.
     expect(writer).toContain("- Authorize the submission or record the receipt: a writer or a super admin, on Checklist.");
-    // WO-ask step 3: an always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
-    // (2b) recording a gate's disposition have.
+    // An always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
+    // recording a gate's disposition have.
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
     expect(writer).toContain("- Record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
     expect(writer).not.toContain("Record a gate's disposition");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
-    // Slice A gave Answers and Q&A a line each; 2b put approving an answer on the card, so it left Answers' line.
+    // Approving an answer is on the card, so it is not on Answers' line.
     expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
     expect(writer).not.toContain("approve an answer");
     // 2c put recording the buyer's answer and an addendum's on the card, so Q&A's line left; a fact's new value stays a super admin's.
@@ -78,9 +78,9 @@ describe("Ask's manual", () => {
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: true })).toContain(`# Who does it\nAsk doesn't take these acts.`);
-    // 30 from the conversion waves (12 Oct): each area converted adds its page's line.
+    // Each area converted adds its page's line; 30 at most.
     expect(writer.split("\n").length).toBeLessThanOrEqual(30);
-    // Each line names an act, as the registry's titles do: "Change the AI models", never a noun (oversight low on #435).
+    // Each line names an act, as the registry's titles do: "Change the AI models", never a noun.
     for (const a of ALWAYS_HUMAN) expect(a.act, a.act).toMatch(/^(Approve|Decide|Change|Record|Close|Delete|Invite|Set up|Turn) /);
   });
 
@@ -93,7 +93,7 @@ describe("Ask's manual", () => {
   });
 });
 
-describe("the manual's version (G-27a)", () => {
+describe("the manual's version", () => {
   const db = openDb(":memory:");
   const views = VIEWS.map((v) => ({ ...v }));
 

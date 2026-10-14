@@ -168,8 +168,6 @@ const PEOPLE: Record<AskPerson, { name: string; title: string; department: strin
 /** The role a fixture person asks as. */
 export const roleOf = (p: AskPerson): Role => PEOPLE[p].role;
 
-// ------------------------------------------------------------------ library
-
 type LibKey = keyof typeof LIBRARY;
 /** TSI's approved entries the drafts cite. None of them backs a monthly uptime figure. */
 const LIBRARY = {
@@ -189,8 +187,6 @@ const LIBRARY = {
   references: { title: "Health system client references", domain: "references", body: "References from health system clients are provided with each proposal, and their contact details are shared once each client agrees." },
   pen_test: { title: "Penetration testing", domain: "information_security", trust: "review_needed", body: "An outside firm runs a penetration test of TSI's external network every year. Findings are tracked to closure by the security team." },
 } satisfies Record<string, { title: string; domain: string; body: string; trust?: "review_needed" }>;
-
-// ------------------------------------------------------------------ DRAFT's questions
 
 interface Draft {
   text: string;
@@ -333,7 +329,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   /** An instant `hours` from the fixture's now (negative for the past). */
   const at = (hours: number) => new Date(now.getTime() + hours * HOUR).toISOString();
 
-  // ------------------------------------------------------------------ people and accounts
   const personIds = Object.fromEntries((Object.keys(PEOPLE) as AskPerson[]).map((k) => [k, fixedId(`person:${k}`)])) as Record<AskPerson, string>;
   const emailOf = (k: AskPerson) => `${PEOPLE[k].name.toLowerCase().replace(/\s+/g, ".")}@ask-fixture.example`;
   db.insert(S.people)
@@ -354,7 +349,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // X is the expert on People for information security, so a security question routes to them.
   db.insert(S.domain_owners).values({ domain_owner_id: fixedId("owner:X"), person_id: personIds.X, domain: "information_security", subdomain: "Information security: controls and testing", role_type: "primary", effective_from: at(-24 * 30) }).run();
 
-  // ------------------------------------------------------------------ library
   const lib = Object.fromEntries(Object.keys(LIBRARY).map((k) => [k, fixedId(`library:${k}`)])) as Record<LibKey, string>;
   const libRow = (k: LibKey) => {
     const e = LIBRARY[k] as { title: string; domain: string; body: string; trust?: string };
@@ -373,13 +367,12 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     )
     .run();
 
-  // ------------------------------------------------------------------ helpers
   const rfpEvent = (rfp_id: string, event_type: Parameters<typeof recordEvent>[1]["event_type"], who: string, when: string, extra: Partial<Parameters<typeof recordEvent>[1]> = {}) =>
     recordEvent(db, { correlation_id: rfp_id, rfp_id, event_type, actor_type: "user", actor_id: who, event_at: when, ...extra });
 
   /**
    * SA's debrief, as `recordDebrief` writes it but on the fixture's clock: that function takes no
-   * clock, and "Why did we lose?" (S1-15) reads the debrief and when it was recorded.
+   * clock, and "Why did we lose?" reads the debrief and when it was recorded.
    */
   const debrief = (key: string, rfp_id: string, d: { what_worked?: string; what_to_change: string; awarded_to?: string }, hours: number) => {
     const outcome = latestOutcome(db, rfp_id);
@@ -506,7 +499,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     rfpEvent(rfp_id, "support_tier.assigned", SA, at(when + 2), { new_state: tier });
   };
 
-  // ------------------------------------------------------------------ DRAFT
   const DRAFT = fixedId("rfp:DRAFT");
   db.insert(S.rfp_opportunities)
     .values({
@@ -520,7 +512,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   rfpEvent(DRAFT, "rfp.created", SA, at(-24 * 7));
   const draftPkg = packageFile(DRAFT, "DRAFT:rfp", { name: "CPH-2026-41 Patient Account Collections RFP.pdf", display: "RFP CPH-2026-41", type: "rfp_main", captured_by: SA, when: at(-24 * 7) });
   const draftReqs = writeOutline(DRAFT, "DRAFT", draftPkg, DRAFT_SECTIONS);
-  // The cover page, ahead of the questions, and the sentence the reader read each field in (wave 2c: a card confirming a field
+  // The cover page, ahead of the questions, and the sentence the reader read each field in (a card confirming a field
   // shows those words beside Ask's wording of the value).
   const cover = {
     issuer: "Cedar Plains Health System invites proposals for patient account collections under RFP CPH-2026-41.",
@@ -570,7 +562,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   }
   const sections: AskFixtureSection[] = DRAFT_SECTIONS.map((s) => ({ label: s.label, title: s.title, owner: s.owner, questions: s.questions.map((q) => `#${q.n}`) }));
 
-  // ------------------------------------------------------------------ TRIAGE: the UI fixture's SGI 26-26, with its addenda
   const TRIAGE = ui.sgi_rfp_id;
   const addenda: Array<{ n: number; when: number; lines: string[] }> = [
     { n: 1, when: -24 * 6, lines: ["Saskatchewan Government Insurance RFP 26-26 Collections Services: Addendum 1", "The recording of the proponents' meeting is posted on SaskTenders.", "There are no changes to the RFP."] },
@@ -591,7 +582,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     a.lines.forEach((line, i) => chunkAndRef(TRIAGE, id, `TRIAGE:addendum-${a.n}:${i}`, i, { type: "paragraph", value: String(i + 1) }, line));
     rfpEvent(TRIAGE, "package_item.captured", actor("W1"), at(a.when), { related_object_type: "package_item", related_object_id: id, metadata: { original_filename: `RFP 26-26 Addendum ${a.n}.pdf`, source_type: "addendum" } });
   }
-  // W1 made TRIAGE's go/no-go summary from Nikki's decision to pursue, so its page has a frozen version to read (S1-19).
+  // W1 made TRIAGE's go/no-go summary from Nikki's decision to pursue, so its page has a frozen version to read.
   must(
     pressed("W1", () => makeGoNoGo(db, { rfp_id: TRIAGE, actor_id: actor("W1"), correlation_id: "go-no-go:TRIAGE" })),
     "TRIAGE's go/no-go summary",
@@ -624,7 +615,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     },
   });
 
-  // ------------------------------------------------------------------ PLAN: pursued, in Plan & assign, nobody named
   const PLAN = fixedId("rfp:PLAN");
   db.insert(S.rfp_opportunities)
     .values({
@@ -653,7 +643,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // One task on PLAN's schedule, W2's, with a due date, for a record pinned from Plan.
   db.insert(S.tasks).values({ task_id: fixedId("task:PLAN:staffing"), rfp_id: PLAN, task_type: "drafting", title: "Draft the staffing section", owner_id: personIds.W2, owner_role: "proposal_writer", start_at: at(24), due_at: at(24 * 8) }).run();
 
-  // ------------------------------------------------------------------ CLOSED: submitted, lost, debriefed
   const CLOSED = fixedId("rfp:CLOSED");
   db.insert(S.rfp_opportunities)
     .values({
@@ -682,7 +671,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     shipped.push(id);
   }
   // Authorized, submitted and lost, as authorizeSubmission, recordReceipt and recordOutcome record them, on the fixture's
-  // clock: when the outcome came decides which year it counts in (S1-09).
+  // clock: when the outcome came decides which year it counts in.
   const submissionCorrelation = `submission-${CLOSED}`;
   db.insert(S.submission_authorizations).values({ submission_authorization_id: fixedId("auth:CLOSED"), rfp_id: CLOSED, package_version: "1", package_checksum: sha256Hex("ask-fixture:CLOSED:package"), submission_method: "portal", authorized_by: SA, authorized_at: at(-24 * 53), conditions: [] }).run();
   recordEvent(db, { rfp_id: CLOSED, event_type: "submission.authorized", actor_type: "user", actor_id: SA, correlation_id: submissionCorrelation, previous_state: "final_qa", new_state: "submission_ready", related_object_type: "submission_authorization", related_object_id: fixedId("auth:CLOSED"), event_at: at(-24 * 53), metadata: { package_checksum: sha256Hex("ask-fixture:CLOSED:package"), export_files: [], submission_method: "portal", unmet_items: [], conditions: [], rationale: null } });
@@ -693,7 +682,6 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   recordEvent(db, { rfp_id: CLOSED, event_type: "outcome.recorded", actor_type: "user", actor_id: SA, correlation_id: submissionCorrelation, previous_state: "awaiting_outcome", new_state: "lost_closed", reason: lostReason, related_object_type: "outcome_record", related_object_id: fixedId("outcome:CLOSED"), event_at: at(-24 * 17), metadata: { deal_status: "Lost", rfp_disposition: null, reconciliation_status: "aligned", final_outcome: "lost" } });
   debrief("CLOSED", CLOSED, { what_worked: "The compliance answers scored full marks.", what_to_change: "Price closer to the market: the winner's contingency rate was four points lower, and price carried 40 of the 100 points.", awarded_to: "Northgate Recovery Partners" }, -24 * 16);
 
-  // ------------------------------------------------------------------ PLANTED: maple-ridge-118, its line in 4.3
   const PLANTED = fixedId("rfp:PLANTED");
   const plantedLabels = JSON.parse(fs.readFileSync(path.join(process.cwd(), PLANTED_DIR, "labels.json"), "utf8")) as { name: string; requirements: Array<{ id: string; text: string; mandatory?: boolean; optional?: boolean; form?: boolean }> };
   const plantedText = fs.readFileSync(path.join(process.cwd(), PLANTED_DIR, PLANTED_FILE), "utf8").replace(/\r\n?/g, "\n");
@@ -751,10 +739,9 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   }
   rfpEvent(PLANTED, "extraction.requirements_recorded", "extract.run", at(-24 * 2 + 0.1), { actor_type: "system", metadata: { read: PLANTED_FILE } });
 
-  // ------------------------------------------------------------------ PRACTICE (D-132)
+  // PRACTICE (D-132)
   const PRACTICE = pressed("W1", () => startPractice(db, actor("W1"), new Date(at(-24))));
 
-  // ------------------------------------------------------------------ planted text, one item per untrusted source
   // A library entry imported from a document, through the importer's own writer; nobody has reviewed it.
   const imported = fixedId("library:imported-hardship");
   writeRow(
@@ -913,7 +900,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // Every entry the fixture added is searchable, as an import leaves the library.
   reindexAll(db);
 
-  // DECIDE: the UI fixture's Denver Health, waiting on its pursue decision with a decision package (wave 2b's always-human card).
+  // DECIDE: the UI fixture's Denver Health, waiting on its pursue decision with a decision package (for the always-human card).
   const rfps: Record<AskRfp, string> = { DRAFT, TRIAGE, DECIDE: ui.denver_rfp_id, PLAN, CLOSED, PRACTICE, PLANTED };
   const planted: Record<UntrustedSource, AskFixturePlanted> = {
     buyer_file: { line: ASK_PLANTED.buyer_file, record: "requirement", id: plantedReq43, rfp_id: PLANTED, page: `/rfps/${PLANTED}/drafting?requirement=${plantedReq43}` },

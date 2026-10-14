@@ -59,7 +59,7 @@ function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferS
   const proposed = and(eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.target_id, requirement_id), gte(proposed_changes.current_version, row.version));
   if (db.select({ id: proposed_changes.proposed_change_id }).from(proposed_changes).where(proposed).get()) return "New words were proposed for it since, so it stays.";
   if (db.select({ id: answer_outcome_marks.mark_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.response_item_id, row.response_item_id)).get()) return "Its outcome was marked since, so it stays.";
-  // A question Undo withdrew first (S2d-3: it takes the newest first) asked nobody.
+  // A question Undo withdrew first (it takes the newest first) asked nobody.
   if (db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(and(eq(sme_questions.response_item_id, row.response_item_id), ne(sme_questions.status, "withdrawn"))).get())
     return "An expert was asked about it, so it stays.";
   if (db.select({ id: workflow_events.event_id }).from(workflow_events).where(and(eq(workflow_events.rfp_id, row.rfp_id), gt(workflow_events.sequence, e.sequence), EXPORTS)).get())

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
 /**
- * D-069 (audit A-06). One line under the requirement counts: how many questions the library
+ * D-069. One line under the requirement counts: how many questions the library
  * already answers with an approved entry, and the rest as filters.
  */
 export function LibraryCoverage({

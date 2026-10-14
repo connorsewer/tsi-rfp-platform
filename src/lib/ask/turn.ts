@@ -36,8 +36,8 @@ import { readView, VIEWS } from "./views";
 import { isWorkflowWords, workflowsFor } from "./workflows";
 
 /**
- * WO-ask items 1, 2 and 5. One turn: the person's message, then Ask's steps until it
- * answers, asks one question, or stops. `gateway.converse` (AI-TASK-035) in the work order.
+ * One turn: the person's message, then Ask's steps until it
+ * answers, asks one question, or stops. `gateway.converse` (AI-TASK-035).
  *
  * - The model comes from `checkedModel`, so every step meets the spend check first, charged to the
  *   person (`via: "ask"`), and each step is an `ai_runs` row with no words in it.
@@ -254,7 +254,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
 export const SAME_AS_READ = "Nothing on this page has changed since it was read earlier in this conversation: answer from that read.";
 
 /**
- * R4b (DESIGN.md Ask, "Something true within half a second"). The page the person is on, read as
+ * The page the person is on (DESIGN.md Ask, "Something true within half a second"), read as
  * them before the model runs, saved as the turn's first step and streamed at once: the work line
  * names it while the model starts, and the model answers from it without spending a step on it.
  * It is `page_read`'s own read, so it counts as a page read in this turn everywhere one does:
@@ -333,7 +333,7 @@ async function runTurn(
   const { turn_id, provider, model_id, price, tier } = t;
   const req = { conversation_id: t.conversation_id, context: t.context };
   const now = opts.now ?? (() => new Date());
-  // Everything the turn does carries its id (WO-ask, Words: turn).
+  // Everything the turn does carries its id.
   const principal: Principal = { ...person, correlation_id: turn_id, turn_id };
 
   const history = historyFor(db, principal, req.conversation_id) ?? [];

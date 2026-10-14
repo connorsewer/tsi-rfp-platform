@@ -3,7 +3,7 @@ import type { ChainJob, ChainStatus } from "./status";
 import type { StepKind } from "./steps";
 
 /**
- * A5-08. The status line's words, from `chainStatus`. Pure, so the line (a client component),
+ * The status line's words, from `chainStatus`. Pure, so the line (a client component),
  * Fields and The RFP drawer all say the same thing from the same read.
  */
 

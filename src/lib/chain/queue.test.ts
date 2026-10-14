@@ -32,7 +32,7 @@ function seed(state = "drafting") {
   return { db, rfp };
 }
 
-describe("the job queue (AI plan 2.6)", () => {
+describe("the job queue", () => {
   it("claims a queued row once, oldest first, and only when its wait is over", () => {
     const { db } = seed();
     const later = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "b", status: "queued", run_after: new Date(Date.now() + 60_000).toISOString(), created_at: ago(2_000) }).returning().get();

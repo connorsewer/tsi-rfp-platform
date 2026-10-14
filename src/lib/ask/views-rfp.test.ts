@@ -60,7 +60,7 @@ describe("the RFP's view", () => {
   });
 });
 
-describe("every page of an RFP (S2e-2)", () => {
+describe("every page of an RFP", () => {
   it("says which RFP it is and whether it's closed, and a closed one's sentence word for word, as the door refuses", async () => {
     const { db, read } = setup();
     for (const path of ["", "/requirements", "/qa"]) expect((await read(path)).rfp).toEqual({ name: "Harbor County", state: "in Draft", closed: false });

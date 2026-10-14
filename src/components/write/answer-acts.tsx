@@ -258,7 +258,7 @@ export interface ActionBarProps {
   /** The checks are reading this version in the background. */
   checkingNow?: boolean;
   /** The checks have read this version. They start by themselves after every draft and edit, so
-   * Run checks is only offered while they haven't (AG-S4). */
+   * Run checks is only offered while they haven't. */
   checked?: boolean;
   /** The version about to be approved is the drafter's words, unchanged. */
   drafterWords?: boolean;
@@ -510,10 +510,10 @@ export function ActionBar(props: ActionBarProps) {
                 Send back
               </Button>
             )}
-            {/* Connor 2026-09-25 (AG-S4): the checks run by themselves and Ask an expert is an
-                override, so both live in More. Run checks shows only while the checks haven't read
-                this version. On a phone Send back folds into More too, so the bar keeps one row
-. The two triggers swap by the bar's width; the menus open in a portal. */}
+            {/* The checks run by themselves and Ask an expert is an override, so both live in More.
+                Run checks shows only while the checks haven't read this version. On a phone Send
+                back folds into More too, so the bar keeps one row. The two triggers swap by the
+                bar's width; the menus open in a portal. */}
             {[false, true].map((narrow) => (
               <DropdownMenu key={narrow ? "narrow" : "wide"}>
                 <DropdownMenuTrigger render={<Button variant="outline" className={narrow ? NARROW : WIDE} />}>
@@ -927,7 +927,7 @@ export function DraftThisAnswer({
   declined?: string | null;
   /** D-196: the file whose requirements list waits on a person's confirm; drafting waits with it. */
   held?: string | null;
-  /** Parsing step 4: it waits on a person checking its scanned words against the page, not on the list. */
+  /** It waits on a person checking its scanned words against the page, not on the list. */
   heldWords?: boolean;
   heldList?: boolean;
 }) {

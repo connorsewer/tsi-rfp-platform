@@ -8,7 +8,7 @@ const at = (started_at: string, title: string | null = "Today") => ({ started_at
 const answer = readFileSync("src/components/ask/answer.tsx", "utf8");
 const css = readFileSync("src/app/globals.css", "utf8");
 
-describe("markers between turns (R6, DESIGN.md Ask Markers)", () => {
+describe("markers between turns (DESIGN.md Ask Markers)", () => {
   it("names a day as Today, Yesterday, or its weekday and date, in the team's zone", () => {
     expect(dayWords("2026-10-09T13:00:00Z", Z, NOW)).toBe("Today");
     // 1 am UTC on the 9th is still the 8th in Chicago.
@@ -31,7 +31,7 @@ describe("markers between turns (R6, DESIGN.md Ask Markers)", () => {
   });
 });
 
-describe("the word cascade (R6, DESIGN.md Motion)", () => {
+describe("the word cascade (DESIGN.md Motion)", () => {
   it("fades each word 12 ms apart, capped at 240 ms, as opacity only, and the sentence as one under reduced motion", () => {
     expect(answer).toMatch(/const WORD_MS = 12;/);
     expect(answer).toMatch(/const CASCADE_MS = 240;/);

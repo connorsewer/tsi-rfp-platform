@@ -130,7 +130,7 @@ describe("the AI chain (D-067)", () => {
     expect(status.failed?.message).toMatch(/tier recommendation/i);
   });
 
-  it("a failure stays on the line until a person retries or dismisses it (A5-08)", async () => {
+  it("a failure stays on the line until a person retries or dismisses it", async () => {
     const { db, rfp_id, gateway } = setup();
     await generateDecisionPackage(db, gateway, rfp_id, "c1");
     startStep(db, gateway, rfp_id, "tier_recommendation");
@@ -154,7 +154,7 @@ describe("the AI chain (D-067)", () => {
     expect(latestStepJob(db, rfp_id, "tier_recommendation")!.payload).toMatchObject({ dismissed_by: "nikki.parker" });
   });
 
-  it("drafting runs and answer checks are on the same line (A5-08)", () => {
+  it("drafting runs and answer checks are on the same line", () => {
     const { db, rfp_id } = setup();
     const at = new Date().toISOString();
     db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "d", status: "running", progress: 0.25, progress_message: "3 of 12 drafted", payload: { queued: 12 }, started_at: at, heartbeat_at: at }).run();
@@ -168,7 +168,7 @@ describe("the AI chain (D-067)", () => {
   });
 });
 
-describe("Read the RFP again (A5-05)", () => {
+describe("Read the RFP again", () => {
   it("reads the files, fields, requirements and forms again, keeping what a person confirmed", async () => {
     const { db, rfp_id } = setup();
     db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
@@ -198,7 +198,7 @@ describe("Read the RFP again (A5-05)", () => {
   });
 });
 
-// WO-ask step 0a: the owner fill acts for the person who approved the plan, read again when it runs.
+// The owner fill acts for the person who approved the plan, read again when it runs.
 describe("the owner fill runs as a person", () => {
   function drafting() {
     const { db, rfp_id, gateway } = setup();
@@ -238,7 +238,7 @@ describe("the owner fill runs as a person", () => {
     }
   });
 
-  it("charges a run to the person who starts it, with the Ask turn it came from (S2e, fork 5)", () => {
+  it("charges a run to the person who starts it, with the Ask turn it came from", () => {
     const { db, rfp_id, gateway } = drafting();
     chargeTo({ owner: "joanna.neal", via: "ask", turn_id: "turn-1" }, () => startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
     expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask", turn_id: "turn-1" });

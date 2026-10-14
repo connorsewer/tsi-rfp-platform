@@ -47,7 +47,7 @@ export const packageView = defineView({
       arrived_since_inventory: p.changes.since_inventory.map(file),
       arrived_since_attestation: p.attestedBy ? p.changes.since_attestation.map(file) : [],
       reading: p.reading,
-      // A5-05: the first read is the act until requirements are read and every file is typed.
+      // The first read is the act until requirements are read and every file is typed.
       first_read_due: p.firstRead,
       // The fixed wording when the item is one of the usual kinds; otherwise the reader's own note.
       suspected_missing: p.missing.open.map((item) => plainMissing(item)?.line ?? outside("buyer_file", item)),

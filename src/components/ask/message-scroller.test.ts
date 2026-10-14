@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const scroller = readFileSync("src/components/ask/message-scroller.tsx", "utf8");
 const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
 
-describe("Ask's message scroller (R6)", () => {
+describe("Ask's message scroller", () => {
   it("is a copy-in that keeps shadcn's MIT header and is listed in NOTICE", () => {
     expect(scroller).toMatch(/Copyright \(c\) 2023 shadcn/);
     expect(scroller).toMatch(/Permission is hereby granted, free of charge/);
@@ -31,7 +31,7 @@ describe("Ask's message scroller (R6)", () => {
     expect(panel).toMatch(/<MessageScrollerItem messageId=\{turn\.key \?\? turn\.turn_id\} scrollAnchor/);
   });
 
-  it("keys a sent turn by the key it was sent with, so its id arriving doesn't remount it (review on #459)", () => {
+  it("keys a sent turn by the key it was sent with, so its id arriving doesn't remount it", () => {
     expect(panel).toMatch(/<Lands key=\{t\.key \?\? t\.turn_id\}/);
     expect(panel).not.toMatch(/key=\{t\.turn_id\}|messageId=\{t\.turn_id\}/);
   });

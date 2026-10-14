@@ -100,7 +100,7 @@ const form = (a: ArtifactView) => ({
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
  * forms and exhibits. The requirements, headings, files and quotes are the buyer's, and so are the
  * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
- * requirements and headings a person has reviewed with nothing planted in them (`./lines`, audit B4).
+ * requirements and headings a person has reviewed with nothing planted in them (`./lines`).
  */
 export const requirementsPageView = defineView({
   route: "/rfps/[rfp_id]/requirements",

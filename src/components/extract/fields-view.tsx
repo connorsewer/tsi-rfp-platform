@@ -23,7 +23,7 @@ import { useZone } from "@/components/shell/zone";
 
 function StatusChip({ f }: { f: FieldView }) {
   const e = encode("extracted_field", f.status);
-  // Audit D-10. A field the package doesn't state isn't an evidence problem, so it reads as plain
+  // A field the package doesn't state isn't an evidence problem, so it reads as plain
   // text, not the amber kept for "not verified". Found is the model's reading: a neutral, dashed
   // suggestion until a person confirms it, never the green a confirmation gets.
   if (f.status === "missing") return <span className="text-table text-muted-foreground">Not in the package</span>;
@@ -55,7 +55,7 @@ export function FieldsView({
   fields: FieldView[];
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
-  /** The read's status, drawn on the server from the stage bar's line (A5-08). */
+  /** The read's status, drawn on the server from the stage bar's line. */
   toolbar: React.ReactNode;
 }) {
   const zone = useZone();
@@ -63,11 +63,11 @@ export function FieldsView({
   const [p, setP] = useQueryStates({ field: parseAsString, ev: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(p.field);
   const [editing, setEditing] = useState(false);
-  // Audit RF-35: the fields the package doesn't state fold into one line until asked for.
+  // The fields the package doesn't state fold into one line until asked for.
   const [showMissing, setShowMissing] = useState(false);
   const open = fields.find((f) => f.id === p.field) ?? null;
   const active = cursor ?? open?.id ?? null;
-  // Audit D-02: opening a row opens its first citation in the evidence panel, so the value sits
+  // Opening a row opens its first citation in the evidence panel, so the value sits
   // beside the passage it came from.
   const openRow = (id: string | null) => {
     setCursor(id);
@@ -157,7 +157,7 @@ export function FieldsView({
                         </button>
                     </TableFullRow>
                   )}
-                  {/* CS-13: a row is a tab stop and opens on Enter or Space, not only on a click. */}
+                  {/* A row is a tab stop and opens on Enter or Space, not only on a click. */}
                   <TableRow
                     data-row={f.id}
                     tabIndex={0}

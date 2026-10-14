@@ -23,7 +23,7 @@ const entry = db.insert(S.content_items).values({ title: "Call recording", conte
 
 const as = (p: Principal) => (path: string) => readView(db, p, path, VIEWS);
 
-describe("pins (R2)", () => {
+describe("pins", () => {
   it("reads each kind as its own row on its own page", async () => {
     const got = await readItems(as(W1), [
       { kind: "rfp", id: harbor.rfp_id },

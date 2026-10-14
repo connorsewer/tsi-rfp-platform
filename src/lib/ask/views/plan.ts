@@ -40,7 +40,7 @@ export const planView = defineView({
         questions: p.load.questions,
         unowned: p.load.unowned,
         people: p.load.people.map((l) => ({ name: name(l.person_id), writes: l.questions, approved: l.approved, expert_questions_open: l.asked, next_due: l.nextDue })),
-        // Who a task can go to, with the id the owner picker sends, so an assignment names a real person (audit B3).
+        // Who a task can go to, with the id the owner picker sends, so an assignment names a real person.
         team: p.roster.map((r) => ({ id: r.id, name: r.name })),
       },
       milestones: p.milestones.map((m) => ({ id: m.milestone_id, title: m.title, planned: m.planned_at, status: m.status, owner: name(m.owner_id), late: p.deadlineMs !== null && Date.parse(m.planned_at) > p.deadlineMs })),

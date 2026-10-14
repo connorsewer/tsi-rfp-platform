@@ -9,7 +9,7 @@ import { defineView } from "../view";
 const rates = (r: { line: number; wrong_act: number | null; missed_act: number | null } | null) => (r ? { line: r.line, wrong_act: r.wrong_act, missed_act: r.missed_act } : null);
 
 /**
- * Settings › System (audit C-05, D-112): the models each tier runs, AI spend against the
+ * Settings › System (D-112): the models each tier runs, AI spend against the
  * ceilings with each person's week (D-182) and each RFP's total, Jev's reads today, search's
  * index and health, how accurate the checks measure, the portal watch, email and backups, and
  * which providers have a key, what Ask may do here, and for a super admin, Ask's trace this week (tools, cost and how
@@ -55,7 +55,7 @@ export const systemView = defineView({
       },
       portal_watch: p.watching ? { last: p.watched ? { at: p.watched.at, added: p.watched.added, portals: p.watched.sources.map((s) => ({ portal: s.name, read: s.read, matched: s.matched, missing: s.missing })) } : null } : "not_started",
       email: { state: p.mailState, owner: p.email.owner?.name ?? null },
-      // WO-ask step 2: whether Ask is off, reads, or makes changes here, and where a marked conversation's changes go.
+      // Whether Ask is off, reads, or makes changes here, and where a marked conversation's changes go.
       ask: askMode(),
       ask_trace: trace
         ? {

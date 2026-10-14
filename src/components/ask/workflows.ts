@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** A workflow the "/" menu offers (S2d-4's GET /api/ask/workflows): its slash, its name, and the words it sends. */
+/** A workflow the "/" menu offers (GET /api/ask/workflows): its slash, its name, and the words it sends. */
 export interface WorkflowRow {
   slash: string;
   label: string;

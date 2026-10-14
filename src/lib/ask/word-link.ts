@@ -1,6 +1,6 @@
 /**
  * What the panel needs to draw a Word copy's link, kept apart from the reads
- * that make it so the panel loads none of them. Pure.
+ * that make it so the panel loads none of them.
  */
 
 /** One download link `word_copy` hands the person: where, its name, and what it holds as of the call. */

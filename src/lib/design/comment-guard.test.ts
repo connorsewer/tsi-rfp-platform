@@ -11,10 +11,8 @@ import { describe, expect, it } from "vitest";
  */
 const ROOT = join(process.cwd(), "src");
 
-/** Eval replay keys depend on the text of these, so their comments stay as they are. */
-const KEPT = ["lib/ask/tools.ts", "lib/ask/manual", "lib/ask/views/", "lib/design/comment-guard.test.ts"];
-/** Stripped once the open OCR PR merges. */
-const NOT_YET = ["lib/ingest/passages/", "lib/chain/", "components/extract/", "app/rfps/[rfp_id]/package/"];
+/** This file names the tags it looks for. */
+const KEPT = ["lib/design/comment-guard.test.ts"];
 
 const TAGS: Array<[string, RegExp]> = [
   ["Oversight ... on #nnn", /\boversight\b[^\n]{0,30}\bon #\d+/i],
@@ -62,7 +60,7 @@ describe("comment guard", () => {
     const offenders: string[] = [];
     for (const file of sources(ROOT)) {
       const rel = relative(ROOT, file).split("\\").join("/");
-      if ([...KEPT, ...NOT_YET].some((p) => rel.startsWith(p))) continue;
+      if (KEPT.some((p) => rel.startsWith(p))) continue;
       for (const comment of comments(file, readFileSync(file, "utf8"))) {
         for (const [name, re] of TAGS) {
           const hit = re.exec(comment);

@@ -140,7 +140,7 @@ export function AskPanel({
   else if (wide && ((!full && !wide.awaitingFull) || wide.conversation !== askId)) setWide(null);
   const columnShown = full && workspace !== "one";
   // The server draws "two" at every width, the sheet's too, since `roomy` starts true there (app-shell.tsx); the client matches it and
-  // the flip to "one" is the sheet's own, after mount. Don't read window here to "fix" it: that breaks hydration (R9 H2).
+  // the flip to "one" is the sheet's own, after mount. Don't read window here to "fix" it: that breaks hydration.
   const onCanvasNow = full && workspace === "three" && !!canvas;
   const conversationsNav = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<ShownTurn | null>(null);
@@ -327,7 +327,7 @@ export function AskPanel({
     const message = draft.trim();
     // D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
     if (!message) return composer.current?.focus();
-    // Only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
+    // Only the people picked from "@" whose names are still in the words (the server resolves them again).
     if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;
     setDraft("");
     // A pick rides on the message it was made in; a later message that only types the name mentions no one.
@@ -379,7 +379,7 @@ export function AskPanel({
     },
     [undoTurn, router],
   );
-  // R9 Open wide: onto the canvas when full size has one, else over the conversation; from the panel it goes to full size first, by the press.
+  // Open wide: onto the canvas when full size has one, else over the conversation; from the panel it goes to full size first, by the press.
   const openWide = (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => {
     setWide({ block, asked_at: turn.started_at, opener, settle: full, conversation: askId, awaitingFull: !full });
     if (!full) onSize("full", "click");
@@ -450,7 +450,7 @@ export function AskPanel({
     onCanvas?.(covering);
   }, [covering, onCanvas]);
   useEffect(() => () => onCanvas?.(false), [onCanvas]);
-  // D-193 C5: pressing Full size where it has a canvas, on a conversation of the person's filed under an RFP and over a page on no
+  // D-193: pressing Full size where it has a canvas, on a conversation of the person's filed under an RFP and over a page on no
   // RFP (Today, Insights), puts that RFP's Overview on the canvas. Only the press moves the page; a key keeps it.
   const growFromPress = () => {
     const c = ask.conversation;
@@ -570,7 +570,7 @@ export function AskPanel({
                   ) : (
                     ask.turns.map((t, i) =>
                       replaced.has(t.turn_id) ? (
-                        // An edited question's turn keeps what it changed until it is undone (WO-ask: editing never reverses a write).
+                        // An edited question's turn keeps what it changed until it is undone (editing never reverses a write).
                         <MessageScrollerItem key={t.key ?? t.turn_id} messageId={t.key ?? t.turn_id} className="flex flex-col gap-1">
                           <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
                           <Marker>

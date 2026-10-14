@@ -12,7 +12,7 @@ const view = readFileSync("src/components/ask/turn-view.tsx", "utf8");
 const footer = readFileSync("src/components/ask/sources.tsx", "utf8");
 const answer = readFileSync("src/components/ask/answer.tsx", "utf8");
 
-describe("the sources footer (R7 §2, oversight Q3)", () => {
+describe("the sources footer", () => {
   it("lists the cited sources the person may see, by their numbers, and counts only those", () => {
     const numbers = new Map([["e1", 2], ["q1", 1], ["gone", 3], ["dropped", 4]]);
     const list = citedSources(numbers, new Set(["q1", "e1", "gone"]), sources);

@@ -215,7 +215,7 @@ describe("a question asked twice", () => {
     await drain(s.db);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
-    // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it (fork 3).
+    // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it.
     expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "source", "version", "via"]);
     expect(copy.metadata).toMatchObject({ source: "same_question", via: "button" });
   });
@@ -388,7 +388,7 @@ const VERSIONS: Record<string, { asked_twice?: true; before?: (s: Setup) => Prom
   answer_reuse_last_time: { before: (s) => lastBidOf(s), input: (s) => ({ rfp_id: s.rfp_id }), what: "Started 1.01 from the 2024 submission" },
 };
 
-describe("Undo this turn after one question's next version (S2e-2)", () => {
+describe("Undo this turn after one question's next version", () => {
   for (const [name, c] of Object.entries(VERSIONS)) {
     it(`${name}: waits for the version's checks, then puts back every row as it was`, async () => {
       const s = setup(c.asked_twice ? { asked_twice: true } : {});
@@ -456,7 +456,7 @@ describe("the checks a person's draft starts (D-182, hold 5)", () => {
   });
 });
 
-describe("Stop drafting (W-04, S2e-2)", () => {
+describe("Stop drafting", () => {
   const STOP = REGISTRY.draft_all_stop as unknown as ActionDef;
 
   it("is the presser's on the record, under the run, saying how far it got", async () => {
