@@ -38,6 +38,7 @@ export const packageView = defineView({
         const fix = p.corrected.get(i.package_item_id);
         const bg = backgroundKind(i);
         const untyped = p.notInventoried.has(i.package_item_id) && !fix?.fields.has("document_type");
+        const scan = scanLine(i.package_item_id);
         return {
           id: i.package_item_id,
           name: outside("buyer_file", i.original_filename ?? i.normalized_display_name),
@@ -50,7 +51,7 @@ export const packageView = defineView({
           pages: i.page_count,
           size_bytes: i.size_bytes,
           passages: p.chunkStats.get(i.package_item_id)?.n ?? 0,
-          ...(scanLine(i.package_item_id) && { scan: scanLine(i.package_item_id) }),
+          ...(scan && { scan }),
           corrected_by: fix ? name(fix.by) : null,
         };
       }),
