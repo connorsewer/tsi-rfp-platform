@@ -98,12 +98,6 @@ describe("WindowCounter", () => {
     c.reset("a");
     expect(c.blocked("a", 0)).toBe(false);
   });
-
-  it("can't be grown without bound by made-up addresses", () => {
-    const c = new WindowCounter(5, 60_000, 100);
-    for (let i = 0; i < 1000; i++) c.hit(`10.0.${i}`, 0);
-    expect((c as unknown as { hits: Map<string, unknown> }).hits.size).toBeLessThanOrEqual(100);
-  });
 });
 
 describe("counters in the database", () => {

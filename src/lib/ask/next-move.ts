@@ -1,10 +1,16 @@
+import { inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Act, ActKind } from "@/lib/today/acts";
+import { hiddenPractice } from "@/lib/tour/practice-scope";
 
 /**
  * The ghost next move in Ask's composer, one sentence the person can take with Tab. Until
  * WO-ask's next-moves rules exist, it comes from this person's open acts on the page's RFP
  * (Today's own list), never from a model. Each sentence is the app's, says "this RFP", and asks Ask
- * to read; the acts on the always-human list, and those only a person takes on their page, have none.
+ * to read; on Today the RFP's name takes the place of "this RFP". The acts on the always-human list,
+ * and those only a person takes on their page, have none.
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",
@@ -53,10 +59,81 @@ export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MO
   sign_in_locked: "not on an RFP",
 };
 
-/** The ghost for this RFP: the first of the person's open acts on it, in Today's order, that has one. */
-export function nextMove(acts: readonly Pick<Act, "kind" | "rfpId">[], rfp_id: string | null): string | null {
-  if (!rfp_id) return null;
-  const moves: Partial<Record<ActKind, string>> = NEXT_MOVE;
-  const act = acts.find((a) => a.rfpId === rfp_id && moves[a.kind]);
-  return act ? (moves[act.kind] ?? null) : null;
+type ActAt = Pick<Act, "kind" | "rfpId">;
+
+const MOVES: Partial<Record<ActKind, string>> = NEXT_MOVE;
+
+/** Each RFP's short name, as Today's rows say it, by id. An RFP missing from it is one the person can't see. */
+export type RfpNames = ReadonlyMap<string, string>;
+
+/**
+ * The names behind the acts that have a sentence, in one read. A practice RFP is its person's own
+ * (D-132, `hiddenRfp`'s rule): someone else's, or a retired one, has no name, so no sentence names it.
+ */
+export function rfpNames(db: Db, acts: readonly ActAt[], actor_id: string): RfpNames {
+  const ids = [...new Set(acts.flatMap((a) => (a.rfpId && MOVES[a.kind] ? [a.rfpId] : [])))];
+  if (!ids.length) return new Map();
+  const hidden = hiddenPractice(db, actor_id);
+  const rows = db.select().from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all();
+  return new Map(rows.filter((r) => !hidden.has(r.rfp_id)).map((r) => [r.rfp_id, rfpShortName(r)] as const));
+}
+
+/** An act's sentence with its RFP's name in place of "this RFP", or null when it has none to say. */
+function named(act: ActAt, names: RfpNames): string | null {
+  const sentence = MOVES[act.kind];
+  const name = act.rfpId ? names.get(act.rfpId) : undefined;
+  return sentence && name ? sentence.replace("this RFP", name) : null;
+}
+
+/** Today's ghost act: the first of the person's acts, in Today's order, with a sentence that names its RFP. */
+const ghostAct = (acts: readonly ActAt[], names: RfpNames): ActAt | undefined => acts.find((a) => named(a, names));
+
+/**
+ * The ghost. On an RFP's page, the first of the person's open acts on it that has one, in Today's
+ * order. On Today, with no RFP in the address, `names` is given and it is the first across their
+ * RFPs, naming its RFP. Anywhere else, nothing.
+ */
+export function nextMove(acts: readonly ActAt[], rfp_id: string | null, names?: RfpNames): string | null {
+  if (!rfp_id) {
+    if (!names) return null;
+    const act = ghostAct(acts, names);
+    return act ? named(act, names) : null;
+  }
+  const act = acts.find((a) => a.rfpId === rfp_id && MOVES[a.kind]);
+  return act ? (MOVES[act.kind] ?? null) : null;
+}
+
+/**
+ * Ask's empty state off an RFP: the app's own three. ask-panel.tsx says the same in its `Empty`
+ * (next-move.test.ts keeps the two equal); Today's suggestions fill from them.
+ */
+export const appMoves = (viewer: boolean): string[] => ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+
+export const TODAY_MOVES = 3;
+
+/**
+ * Ask's suggestions on Today: questions about the person's open acts, in Today's order, each naming
+ * its RFP, one per kind of act. The ghost already says the first act's sentence, so the chips start
+ * after it and leave its kind out: no sentence shows twice on the screen (rule 6). Another RFP than
+ * those already named comes first, so the chips don't all name one bid. Fewer than three, and `fill`
+ * (the app's own) gives the rest. Nothing comes from a model, and an always-human act has no sentence.
+ */
+export function todayMoves(acts: readonly ActAt[], names: RfpNames, fill: readonly string[]): string[] {
+  const ghost = ghostAct(acts, names);
+  const kinds = new Set<ActKind>(ghost ? [ghost.kind] : []);
+  const rfps = new Set<string | null>(ghost ? [ghost.rfpId] : []);
+  const moves: string[] = [];
+  for (const anotherRfp of [true, false]) {
+    for (const act of acts) {
+      if (moves.length === TODAY_MOVES) break;
+      if (act === ghost || kinds.has(act.kind) || (anotherRfp && rfps.has(act.rfpId))) continue;
+      const sentence = named(act, names);
+      if (!sentence) continue;
+      kinds.add(act.kind);
+      rfps.add(act.rfpId);
+      moves.push(sentence);
+    }
+  }
+  for (const f of fill) if (moves.length < TODAY_MOVES && !moves.includes(f)) moves.push(f);
+  return moves;
 }

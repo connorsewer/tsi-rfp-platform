@@ -123,3 +123,34 @@ for (const pane of PANES) {
     expect(broke, "pages that break at this width").toEqual([]);
   });
 }
+
+// Today's Ask field: under the queue on a phone, one line, whole and inside the pane; not drawn beside docked Ask, so the screen has one composer.
+test("Today's Ask field at the narrowest panes", async ({ browser }) => {
+  for (const pane of PANES) {
+    const context = await browser.newContext({ storageState: E2E.storageState, viewport: pane.viewport, reducedMotion: "reduce" });
+    await context.addCookies([
+      { name: "tsi_ev_width", value: "560", url: E2E.baseURL },
+      { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
+    ]);
+    const page = await context.newPage();
+    await open(page, "/today");
+    const field = page.getByRole("textbox", { name: "Ask about today's work" });
+    await expect(field, pane.name).toBeVisible();
+    if (pane.ask) {
+      await expect(async () => {
+        if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
+        await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
+      }).toPass();
+      await expect(field, "not drawn beside docked Ask").toHaveCount(0);
+    } else {
+      const box = (await field.boundingBox())!;
+      const send = (await page.locator("[data-ask-foot]").getByRole("button", { name: "Send" }).boundingBox())!;
+      expect(box.height, "one line").toBeLessThanOrEqual(40);
+      expect(box.x + box.width, "inside the pane").toBeLessThanOrEqual(pane.viewport.width);
+      expect(send.y >= box.y && send.y + send.height <= box.y + box.height && send.x + send.width <= box.x + box.width, "Send sits inside the field").toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "no sideways scroll").toBe(true);
+      expect((await findBreaks(page)).map((b) => say("/today", b))).toEqual([]);
+    }
+    await context.close();
+  }
+});
