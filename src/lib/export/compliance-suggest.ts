@@ -13,7 +13,7 @@ import { count } from "@/lib/format/count";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { complianceMatrix } from "./compliance-matrix";
 import { recordEvent } from "./paths";
-import { approvedAnswers } from "./response-read";
+import { draftedAnswers } from "./response-read";
 
 /**
  * D-121. "How it's met", suggested. Every open mandatory instruction on the compliance matrix
@@ -22,6 +22,10 @@ import { approvedAnswers } from "./response-read";
  * Use, which fills the Confirm field; a person still confirms, and the words they confirm are
  * the record. It runs when final QA starts and on request, and is kept as a
  * `requirement.compliance_suggested` event. Instructions with no place found get no suggestion.
+ *
+ * D-208: it reads every answer with words in it, drafts nobody has approved too, so a writer finds out
+ * before final QA. A place in a draft says so, and an instruction the read looked at and found no place for
+ * says that on its row. A confirm still needs the person.
  *
  * Jev reads each place the model names: does this part of the response do what the instruction
  * requires? A place under the line is dropped, and a quote that isn't in the answer's words is
@@ -39,6 +43,8 @@ export interface Placement {
   requirement_id: string;
   where: string;
   passage: string | null;
+  /** The place is an answer nobody has approved yet: the words may still change. */
+  draft?: true;
   /** Jev's read that this place meets the instruction. Absent when Jev couldn't be asked, and on older suggestions. */
   probability?: number;
 }
@@ -67,6 +73,8 @@ export interface PlacementState {
   failed: string | null;
   /** Open instructions on the matrix: nothing to suggest when there are none. */
   open: number;
+  /** Open instructions the last read looked at and found no place for, in the answers (drafts too) or the documents. */
+  none: string[];
 }
 
 export function placementState(db: Db, rfp_id: string): PlacementState {
@@ -74,9 +82,12 @@ export function placementState(db: Db, rfp_id: string): PlacementState {
   const ids = new Set(open.map((r) => r.id));
   const last = lastRun(db, rfp_id);
   const job = latestJob(db, rfp_id);
-  const all = ((last?.metadata as { placements?: Placement[] } | undefined)?.placements ?? []) as Placement[];
+  const meta = last?.metadata as { placements?: Placement[]; checked?: string[] } | undefined;
+  const all = meta?.placements ?? [];
+  const placed = new Set(all.map((p) => p.requirement_id));
   return {
     suggested: Object.fromEntries(all.filter((p) => ids.has(p.requirement_id)).map((p) => [p.requirement_id, p])),
+    none: (meta?.checked ?? []).filter((id) => ids.has(id) && !placed.has(id)),
     running: isJobLive(job),
     last_at: last?.event_at ?? null,
     failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions didn't finish.") : null,
@@ -90,7 +101,7 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
   let placements: Placement[] = [];
   let ai_run_id: string | null = null;
   if (open.length) {
-    const answers = approvedAnswers(db, rfp_id);
+    const answers = draftedAnswers(db, rfp_id);
     const documents = artifactLibraryStates(db, rfp_id).map((a) => ({ name: a.name, provided: a.provided }));
     const run = await gateway.generate(
       compliancePlacementTask,
@@ -109,6 +120,9 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
     const real = (where: string) => places.has(where.toLowerCase()) || where.split(/\s+and\s+/i).every((w) => places.has(w.trim().toLowerCase()));
     const seen = new Set<string>();
     const answerText = new Map(answers.map((a) => [`answer ${a.label}`.toLowerCase(), a.text]));
+    const unapproved = new Set(answers.filter((a) => !a.approved).map((a) => `answer ${a.label}`.toLowerCase()));
+    // D-208: an answer nobody has approved can still change, so a place in one says so.
+    const inDraft = (where: string) => unapproved.has(where.toLowerCase()) || where.split(/\s+and\s+/i).some((w) => unapproved.has(w.trim().toLowerCase()));
     const proposed = run.output.result.placements.flatMap((p) => {
       const r = byRef.get(p.about.trim().toLowerCase());
       const where = p.where?.trim();
@@ -118,12 +132,12 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
       const text = answerText.get(where.toLowerCase());
       const quoted = p.passage?.trim() || null;
       const passage = quoted && (!text || squash(text).includes(squash(quoted))) ? quoted : null;
-      return [{ requirement_id: r.id, instruction: r.requirement, where, passage, read: (passage ?? text ?? where).slice(0, JUDGE_CHARS) }];
+      return [{ requirement_id: r.id, instruction: r.requirement, where, passage, draft: inDraft(where), read: (passage ?? text ?? where).slice(0, JUDGE_CHARS) }];
     });
     const judged = await mapLimit(proposed, 4, async (p) => {
       const result = await advisory(() => gateway.judge({ instruction: p.instruction, where: p.where, passage: p.read }, [PLACEMENT_QUESTION], { rfp_id, correlation_id, cache: true, feature: "placement" }));
       const probability = result ? readNoul(result, "meets") : null;
-      return { requirement_id: p.requirement_id, where: p.where, passage: p.passage, ...(probability === null ? {} : { probability }) };
+      return { requirement_id: p.requirement_id, where: p.where, passage: p.passage, ...(p.draft ? { draft: true as const } : {}), ...(probability === null ? {} : { probability }) };
     });
     // Unread places stay as suggestions: a person confirms every one either way.
     placements = judged.filter((p) => p.probability === undefined || p.probability >= policy.drafting.placement_accept.value);
@@ -137,7 +151,7 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
     reason: placements.length ? `${count(placements.length, "place")} suggested for ${count(open.length, "instruction")}` : "No places found",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
-    metadata: { placements, open: open.length, ai_run_id },
+    metadata: { placements, open: open.length, checked: open.map((r) => r.id), ai_run_id },
   });
   return placements;
 }

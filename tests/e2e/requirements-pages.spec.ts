@@ -92,7 +92,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   // The confirm is live from the start; pressed early, it says what comes first.
   const confirm = page.getByRole("button", { name: /^Confirm \d+ rows$/ });
   await confirm.click();
-  await expect(page.getByText("the two reads still differ on the kind of 10 rows")).toBeVisible();
+  await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
   await page.getByRole("button", { name: "10 to confirm kind" }).click();
   for (let left = 10; left > 0; left--) {
     await page.locator("tbody tr").first().click();
