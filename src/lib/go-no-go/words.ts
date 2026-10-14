@@ -83,7 +83,7 @@ function factRow(f: GoNoGoFact): Row {
   return { label: f.label, value, note, cites: f.cites };
 }
 
-/** D-202. The company that bids, when it isn't TSI: "DebtNext". */
+/** D-202. The company that bids, when it isn't TSI: "DebtNext", named once, in the line under the title. */
 const bidderName = (s: GoNoGoSummary): string | null => (s.rfp.entity && isEntity(s.rfp.entity) && s.rfp.entity !== "TSI" ? COMPANY[s.rfp.entity] : null);
 
 function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWords, "headline" | "sub" | "conditions" | "rationale"> {
@@ -101,7 +101,7 @@ function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWor
     const due = h.due_at ? ` Decision due ${monthDay(h.due_at, zone)}` : "";
     const owner = h.owner_id ? `${due ? "" : " Decision"} from ${name(h.owner_id)}` : "";
     return {
-      headline: `The system suggests ${lower(h.suggested)}${bidderName(s) ? ` for ${bidderName(s)}` : ""}.`,
+      headline: `The system suggests ${lower(h.suggested)}.`,
       sub: `${label(h.confidence)} confidence. Not decided yet.${due}${owner}${due || owner ? "." : ""}`,
       conditions: [],
       rationale: null,
@@ -171,7 +171,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
   return {
     eyebrow: "Go/no-go summary",
     title: s.rfp.name,
-    about: [s.rfp.buyer, bidderName(s), label(s.rfp.line_of_business), rfx].filter((v, i, all) => !!v && all.indexOf(v) === i).join(" · "),
+    about: [s.rfp.buyer, bidderName(s) ? `${bidderName(s)} bid` : null, bidderName(s) === label(s.rfp.line_of_business) ? null : label(s.rfp.line_of_business), rfx].filter(Boolean).join(" · "),
     ...headlineOf(s, name, zone),
     team: (s.team ?? []).filter((n) => said(n.text)).map((n) => teamNoteWords(n, name, zone)),
     glance: [...(deadline ? [deadline] : []), ...s.glance.filter((f) => said(f.value)).map(factRow)],

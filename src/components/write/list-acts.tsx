@@ -62,7 +62,7 @@ export function ListActs({
   approveClean: Run;
   /** Change 7: Review › To approve. Its one act is approving the clean answers; drafting stays on Draft. */
   review?: boolean;
-  /** D-202: "Library scope: DebtNext and shared entries" on a DebtNext or VetVantage bid. */
+  /** D-202: "Drafts from DebtNext and shared entries." on a DebtNext or VetVantage bid. */
   scope?: string | null;
 }) {
   const router = useRouter();

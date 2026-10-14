@@ -129,11 +129,11 @@ describe("shared entries in a DebtNext bid", () => {
 describe("the line under Draft all", () => {
   it("says what a branded bid reads, and nothing on a TSI bid", async () => {
     const { db, rfp } = seed({ entity: "DEBTNEXT", line_of_business: "DEBTNEXT" });
-    expect(libraryScopeLine(db, rfp.rfp_id)).toBe("Library scope: DebtNext entries");
+    expect(libraryScopeLine(db, rfp.rfp_id)).toBe("Drafts from DebtNext entries only.");
     await readCompanyScope(db, stubJudge({ [ENTRIES.ethics.title]: 0.95 }).judge);
-    expect(libraryScopeLine(db, rfp.rfp_id)).toBe("Library scope: DebtNext and shared entries");
+    expect(libraryScopeLine(db, rfp.rfp_id)).toBe("Drafts from DebtNext and shared entries.");
     const arm = db.insert(rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City", lifecycle_state: "drafting", entity: "DEBTNEXT", line_of_business: "ARM" }).returning().get();
-    expect(libraryScopeLine(db, arm.rfp_id)).toBe("Library scope: ARM, DebtNext and shared entries");
+    expect(libraryScopeLine(db, arm.rfp_id)).toBe("Drafts from ARM, DebtNext and shared entries.");
     const tsi = db.insert(rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City", lifecycle_state: "drafting", entity: "TSI", line_of_business: "ARM" }).returning().get();
     expect(libraryScopeLine(db, tsi.rfp_id)).toBeNull();
   });

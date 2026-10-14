@@ -205,8 +205,8 @@ describe("summary words", () => {
     if (!made.ok) throw new Error("not made");
     expect(made.version.summary.rfp.entity).toBe("DEBTNEXT");
     const w = summaryWords(made.version.summary, { at: "2026-10-09T12:00:00.000Z", by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
-    expect(w.headline).toBe("The system suggests pursue for DebtNext.");
-    expect(w.about).toBe("Unity Health · DebtNext");
+    expect(w.headline).toBe("The system suggests pursue.");
+    expect(w.about).toBe("Unity Health · DebtNext bid");
   });
 });
 

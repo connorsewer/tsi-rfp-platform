@@ -40,8 +40,8 @@ export function libraryScope(rfp: { entity: string | null; line_of_business: str
 }
 
 /**
- * The quiet line under Draft all on a DebtNext or VetVantage bid, "Library scope: DebtNext and
- * shared entries". Null on a TSI bid, where the whole library is in scope. Shared entries are named
+ * The quiet line under Draft all on a DebtNext or VetVantage bid, "Drafts from DebtNext and
+ * shared entries.". Null on a TSI bid, where the whole library is in scope. Shared entries are named
  * only once some are read as neutral.
  */
 export function libraryScopeLine(db: Db, rfp_id: string): string | null {
@@ -54,5 +54,5 @@ export function libraryScopeLine(db: Db, rfp_id: string): string | null {
   const shared = neutralSharedCount(db) > 0;
   const list = shared ? [...names, "shared"] : names;
   const joined = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0];
-  return `Library scope: ${joined} entries`;
+  return `Drafts from ${joined} entries${shared ? "" : " only"}.`;
 }
