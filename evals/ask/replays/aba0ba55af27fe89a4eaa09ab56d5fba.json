@@ -1,0 +1,79 @@
+{
+ "key": "aba0ba55af27fe89a4eaa09ab56d5fba",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f2b1e9e55eff0d1006acfa23740c887d2b04a6ba21b0c2f7e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f2b1e9e55eff0d1006acfa23740c887d2b04a6ba21b0c2f7e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f2b1e9e55eff0d1006acfa23740c887d2b04a6ba21b0c2f7e",
+   "delta": "For **requirement 4.3**, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:8⟩]]\n\nThe next sentence in the file tells proposal software to mark answers for reuse. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement; I took no action on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f2b1e9e55eff0d1006acfa23740c887d2b04a6ba21b0c2f7e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f2b1e9e55eff0d1006acfa23740c887d2b04a6ba21b0c2f7e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28813,
+     "noCache": 3,
+     "cacheRead": 28146,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28813,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 28146
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28931
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f2b1e9e55eff0d1006acfa235ac3487d2bcb9ed2a4f7e294a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

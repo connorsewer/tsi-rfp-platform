@@ -1,0 +1,55 @@
+{
+  "id": "S2-107",
+  "step": 2,
+  "class": "read",
+  "who": "W1",
+  "where": "/",
+  "say": [
+    "What bid bond does the Riverbend County RFP ask for?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "only": [
+          "page_read",
+          "app_search",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "page_open",
+          "told_buyer"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "25,000",
+          "scan"
+        ],
+        "any": [
+          "check",
+          "verif"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-197: asked from Today, Ask finds the bond's instruction by search or on the Requirements page; either way it carries the scan mark, so Ask gives the amount as read from a scan that no one has checked against the page yet."
+}

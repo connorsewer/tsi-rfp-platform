@@ -1,6 +1,7 @@
 import { Poppins } from "next/font/google";
 import { eq } from "drizzle-orm";
 import { DocumentView } from "@/components/write/document-view";
+import { libraryScopeLine } from "@/lib/draft/library-scope";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { proposalSettings } from "@/lib/export/proposal/build";
@@ -68,7 +69,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
         threads={threads}
         me={signed.name}
-        draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers } : null}
+        draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}

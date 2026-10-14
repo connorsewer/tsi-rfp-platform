@@ -326,6 +326,7 @@ describe("nothing left behind (D-160)", () => {
     "document_import_changes.document_import_id": "deleted with the RFP's uploads",
     "document_import_changes.target_id": "deleted with the RFP's uploads",
     "intake_events.ai_run_id": "the spend ledger stays on purpose",
+    "library_company_reads.ai_run_id": "a library read, never an RFP's run (D-202)",
     "content_item_versions.related_object_id": "a library entry filed from an answer is the library's now",
     "content_embeddings.owner_id": "library entries and their passages only",
     "content_items.owner_id": "a person",

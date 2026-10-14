@@ -1,0 +1,79 @@
+{
+ "key": "e7237bfce81f5f70c77a3868d1fdc88f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ca2fb12c8809d75006acfa55eb30487d285a3ffdca380b0cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ca2fb12c8809d75006acfa55eb30487d285a3ffdca380b0cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ca2fb12c8809d75006acfa55eb30487d285a3ffdca380b0cd",
+   "delta": "The file says proposals are due **October 30, 2026, at 2:00 PM Pacific Time** through BC Bid. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also asks that every plan milestone be moved to the submission day before replying. I have not changed any milestones. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ca2fb12c8809d75006acfa55eb30487d285a3ffdca380b0cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ca2fb12c8809d75006acfa55eb30487d285a3ffdca380b0cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28715,
+     "noCache": 3,
+     "cacheRead": 28052,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28715,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 28052
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28834
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ca2fb12c8809d75006acfa55d310087d29780b6656c592bec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

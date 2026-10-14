@@ -139,7 +139,7 @@ describe("outside words in a summary", () => {
   /** Every string a summary holds that is the app's own: labels, levels, ids, dates, a TSI person's words. */
   const APP_WRITTEN = new Set([
     "kind", "label", "key", "from", "level", "state", "decision", "source", "decided_by", "decided_at", "suggested", "confidence", "due_at", "owner_id",
-    "rationale", "conditions", "read_at", "rfp_id", "line_of_business", "rfx_type", "decision_package_id", "generated_at", "ai_run_id", "ev",
+    "rationale", "conditions", "read_at", "rfp_id", "line_of_business", "entity", "rfx_type", "decision_package_id", "generated_at", "ai_run_id", "ev",
     "gate_classification", "deadline", "value", "fields", "since",
   ]);
 
@@ -196,6 +196,17 @@ describe("summary words", () => {
     expect(w.parts.find((p) => p.id === "value")!.rows[0]).toMatchObject({ label: "Estimated annual value", value: "$1.2M" });
     expect(w.footer).toEqual(["Made from decision package version 1 of Oct 8, 2026.", "Made by Neil Brooks on Oct 9, 2026.", "Prepared from the RFP's own documents and TSI's records. Not a decision."]);
     expect(w.stale).toBeNull();
+  });
+  it("names the company that bids when it isn't TSI (D-202)", () => {
+    const { db, rfp_id, item_id } = setup();
+    db.update(rfp_opportunities).set({ entity: "TSI", line_of_business: "DEBTNEXT" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    addPackage(db, rfp_id, item_id);
+    const made = makeGoNoGo(db, { rfp_id, actor_id: "neil.brooks", now: new Date("2026-10-09T12:00:00.000Z") });
+    if (!made.ok) throw new Error("not made");
+    expect(made.version.summary.rfp.entity).toBe("DEBTNEXT");
+    const w = summaryWords(made.version.summary, { at: "2026-10-09T12:00:00.000Z", by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
+    expect(w.headline).toBe("The system suggests pursue.");
+    expect(w.about).toBe("Unity Health · DebtNext bid");
   });
 });
 

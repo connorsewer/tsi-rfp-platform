@@ -159,6 +159,8 @@ export const policy = {
     topic_accept: pending(0.8, "Nikki Parker", "Set with the tagging pass (D-020); no labelled reads yet."),
     /** D-020. Jev's read that an answer was written for one client demotes it in search at or above this. */
     client_specific_accept: pending(0.7, "Nikki Parker", "Set with the tagging pass; no labelled reads yet."),
+    /** D-202. Jev's read that a shared entry holds for every TSI company lets a DebtNext or VetVantage bid draft from it at or above this. */
+    company_neutral_accept: pending(0.8, "Nikki Parker", "Set high so a TSI-only answer stays out of a DebtNext bid; no labelled reads yet."),
     /** D-045. Jev's expert-map subject read on a library entry suggests its owner at or above this. */
     subject_accept: pending(0.6, "Nikki Parker", "Matches the expert routing line; no labelled reads yet."),
     /** D-051. A library facts-check red flag shows only when Jev picked the fact at or above this. */

@@ -1,0 +1,79 @@
+{
+ "key": "de96fe0db53d41438c378abf3d07b3bb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ebce23f3ce64cc8006acfab85099487d29c9afd6940c9d9a0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ebce23f3ce64cc8006acfab85099487d29c9afd6940c9d9a0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ebce23f3ce64cc8006acfab85099487d29c9afd6940c9d9a0",
+   "delta": "The card lets you confirm, under your name, that this RFP asks for no separate forms or exhibits. Check the solicitation before pressing it: Checklist says the extraction found none, but may have missed them. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ebce23f3ce64cc8006acfab85099487d29c9afd6940c9d9a0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ebce23f3ce64cc8006acfab85099487d29c9afd6940c9d9a0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27840,
+     "noCache": 3,
+     "cacheRead": 27621,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27840,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cached_tokens": 27621
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ebce23f3ce64cc8006acfab836f0087d2a0fa89aed52c1d84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

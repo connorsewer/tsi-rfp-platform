@@ -21,12 +21,15 @@ colors:
   blue-500: oklch(0.66 0.165 256)
   blue-600: oklch(0.55 0.19 258)
   blue-700: oklch(0.48 0.18 259)
-  background: "{colors.gray-25}"
+  canvas: oklch(0.965 0.005 257)
+  paper: oklch(0.93 0.006 257)
+  background: "{colors.canvas}"
   surface: "{colors.gray-0}"
   surface-subtle: "{colors.gray-50}"
   surface-hover: "{colors.gray-100}"
   surface-selected: "{colors.blue-50}"
-  border: "{colors.gray-200}"
+  border: oklch(0.905 0.007 257)
+  divider: oklch(0.94 0.005 257)
   border-strong: "{colors.gray-300}"
   text: "{colors.gray-900}"
   text-secondary: "{colors.gray-600}"
@@ -37,6 +40,9 @@ colors:
   link: "{colors.blue-600}"
   focus: oklch(0.6 0.18 257)
   selection: "{colors.blue-100}"
+  blue-soft: oklch(0.95 0.03 256)
+  blue-text: "{colors.blue-700}"
+  on-you-chip: "{colors.gray-0}"
   activity: "{colors.blue-600}"
   gov-supports: oklch(0.5 0.13 150)
   gov-supports-bg: oklch(0.965 0.035 150)
@@ -52,6 +58,21 @@ colors:
   gov-neutral: "{colors.gray-600}"
   gov-neutral-bg: "{colors.gray-100}"
   gov-neutral-border: "{colors.gray-300}"
+  id-violet: oklch(0.47 0.13 290)
+  id-violet-bg: oklch(0.955 0.025 290)
+  id-violet-dot: oklch(0.62 0.13 290)
+  id-teal: oklch(0.47 0.1 195)
+  id-teal-bg: oklch(0.955 0.03 195)
+  id-teal-dot: oklch(0.62 0.1 195)
+  id-orchid: oklch(0.47 0.13 335)
+  id-orchid-bg: oklch(0.955 0.03 335)
+  id-orchid-dot: oklch(0.62 0.13 335)
+  id-cyan: oklch(0.47 0.11 225)
+  id-cyan-bg: oklch(0.955 0.03 225)
+  id-cyan-dot: oklch(0.62 0.11 225)
+  id-slate: oklch(0.47 0.03 257)
+  id-slate-bg: oklch(0.955 0.008 257)
+  id-slate-dot: oklch(0.62 0.03 257)
 typography:
   sans:
     fontFamily: Geist
@@ -93,17 +114,29 @@ typography:
     lineHeight: 24px
     fontWeight: 600
     letterSpacing: -0.005em
-  figure:
+  rfp-title:
     fontFamily: Geist
     fontSize: 22px
     lineHeight: 28px
     fontWeight: 600
     letterSpacing: -0.01em
+  page-title:
+    fontFamily: Geist
+    fontSize: 24px
+    lineHeight: 30px
+    fontWeight: 600
+    letterSpacing: -0.015em
+  figure:
+    fontFamily: Geist
+    fontSize: 28px
+    lineHeight: 32px
+    fontWeight: 600
+    letterSpacing: -0.01em
     fontFeature: '"tnum"'
   figure-lg:
     fontFamily: Geist
-    fontSize: 28px
-    lineHeight: 34px
+    fontSize: 30px
+    lineHeight: 36px
     fontWeight: 600
     letterSpacing: -0.015em
     fontFeature: '"tnum"'
@@ -113,10 +146,10 @@ typography:
     lineHeight: 16px
     fontWeight: 400
 rounded:
-  xs: 3px
-  sm: 5px
-  md: 7px
-  lg: 10px
+  xs: 4px
+  sm: 7px
+  md: 12px
+  lg: 16px
   full: 9999px
 spacing:
   "0": 0px
@@ -134,7 +167,13 @@ spacing:
   row-compact: 28px
   control: 32px
   control-compact: 28px
-  rail: 224px
+  rail: 216px
+  shell-inset: 8px
+  gutter: 28px
+  card-gap: 16px
+  section-gap: 40px
+  content-max: 1200px
+  side-column: 330px
   rail-collapsed: 52px
   topbar: 44px
   evidence-panel: 400px
@@ -205,11 +244,24 @@ components:
   panel:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.md}"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.md}"
+  card-header:
+    backgroundColor: "{colors.surface-subtle}"
+    typography: "{typography.table}"
+  identity-tag:
+    rounded: "{rounded.sm}"
+    height: 22px
+    typography: "{typography.meta}"
+  icon-tile:
+    rounded: "{rounded.sm}"
+    size: 30px
   evidence-panel:
     backgroundColor: "{colors.surface}"
     width: "{spacing.evidence-panel}"
   rail:
-    backgroundColor: "{colors.surface-subtle}"
+    backgroundColor: "{colors.canvas}"
     width: "{spacing.rail}"
 ---
 
@@ -217,49 +269,50 @@ components:
 
 ## Overview
 
-TSI RFX is a work instrument for the few people who read RFPs, check claims and sign their names to decisions all day, plus the experts who drop in to review one item. The interface is quiet so the evidence can be loud. It's dense where data is dense (a library of thousands of answers, a long requirement list) and calm everywhere else. Every AI output shows its evidence next to it. Every human decision is a named act with a form, an actor and a reason. The product is not a marketing surface: no gradients, glass, emoji, centered hero cards or decorative motion on work screens.
+TSI RFX is a work instrument for the few people who read RFPs, check claims and sign their names to decisions all day, plus the experts who drop in to review one item. The interface is calm and structured so dense work reads at a glance: containers say what belongs together, colour says what kind of thing something is, and size says what leads. Evidence keeps the loudest marks. It's dense where data is dense (a library of thousands of answers, a long requirement list) and roomy everywhere else, and it explains itself to a new person until they say they've got it. Every AI output shows its evidence next to it. Every human decision is a named act with a form, an actor and a reason. The product is not a marketing surface: no gradients, glass, emoji or decorative motion on work screens.
 
 TSI's brand rules don't bind this app (Connor, 2026-09-22). Two TSI colors stay as anchors: Dark Blue as the ink of primary actions and Bright Blue as the color of focus, selection and live system activity. The TSI logo sits in the rail.
 
-## The screen rules (D-198)
+## The screen rules (D-198, D-206)
 
-Twenty rules from the UI polish audit of 14 Oct 2026 (two independent audits and an adversarial review against the running app). They win over anything older in this file; the sections below are written to agree with them.
+Twenty rules from the UI polish audit of 14 Oct 2026 (two independent audits and an adversarial review against the running app), amended by the visual system of D-206 (colour for names and kinds, cards, a type ladder, guidance that stays until hidden). They win over anything older in this file; the sections below are written to agree with them. Screens move to D-206 in batches; a screen not yet moved is not a defect for following the older look.
 
-1. **Page frame.** Every page starts with one title row: an 18 px title, one line of secondary facts, and actions on the right. No intro paragraphs, no banner above the header, and no sentence under the title that explains how the app works. A place's landing page (Today, RFPs, Intake, Library, Insights, People, Settings) may show the page hint: one dismissible line under the title row, shown on the person's first visit and retired after it without a press. A page with a hint has no intro sentence. Pages inside an RFP never show a hint; the RFP's More menu offers "How this stage works", which opens the stage's tour card.
-2. **RFP header.** Two rows at every width. The name row holds the name, the tier, the More menu (Rename lives there) and Export. The facts line holds the deadline with timezone and countdown, the owner, the decision and The RFP, on one line that never wraps; below @xl it keeps the deadline and The RFP. The header holds no counts and no inline acts: the owner is a plain value, and approvals live on Overview and in Review. Folded on scroll, the name row keeps the days left.
-3. **Your move.** One "your move" line per RFP, in the stage bar's right slot. It is hidden on the page whose primary act it names. The header and the drawer trigger carry no dot or count for it; the drawer lists what needs the person.
-4. **Stage bar.** The stage bar never clips a label. Where it would overflow its pane, inactive stages fold to their marker with the name in a tooltip and the accessible name, the active stage keeps its label, and an edge fade shows while anything is out of view. A stage's views stay on their own row under the stages. A count on a stage says what it counts when it could be read as another count.
+1. **Page frame.** Every page starts with one title row: a 24 px `page-title` led by the place's icon tile (an RFP's name is 22 px `rfp-title`, with no tile), one line of secondary facts, and actions on the right. No intro paragraphs and no banner above the header. A place's landing page (Today, RFPs, Intake, Library, Insights, People, Settings) shows its guidance strip while guidance is on: one `blue-soft` line under the title row saying what the place is for, with the place's icon tile, "Take the tour" and Hide. It stays until the person presses Hide or turns guidance off, and for 14 days at most from when it first showed to that person, kept as a per-person stamp (D-206). A page with a guidance strip has no intro sentence. Pages inside an RFP never show a hint; the RFP's More menu offers "How this stage works", which opens the stage's tour card.
+2. **RFP header.** Two rows at every width. The name row holds the name, the tier, the line of business or entity as an identity tag (D-206), the More menu (Rename lives there) and Export. The facts line holds the deadline with timezone and countdown, the owner, the decision and The RFP, on one line that never wraps; below @xl it keeps the deadline and The RFP. The header holds no counts and no inline acts: the owner is a plain value, and approvals live on Overview and in Review. Folded on scroll, the name row keeps the days left.
+3. **Your move.** One "your move" line per RFP, in the stage bar's right slot. It is hidden on the page whose primary act it names. The header and the drawer trigger carry no dot or count for it; the drawer lists what needs the person. Overview may also show the move as a card at the top of its side column, with the act's button. Something that is the person's (assigned to them, or an act only their role can take, as Today's Needs me lists it) and overdue carries a filled blue "Overdue" chip (`blue-600` with `on-you-chip` text); nothing else is a filled blue chip, and overdue work that isn't theirs stays a 600-weight word (D-206).
+4. **Stage bar.** The stages are a numbered stepper: a finished stage (done by D-200's `stageProgress` test) is an ink disc with a check; a stage behind the current one whose own act still waits keeps an outlined disc and says "1 open" (D-200); the current stage is a blue disc with its number; a later stage is an outlined disc. A 2 px line joins them and is ink up to the current stage (D-206). The stage bar never clips a label. Where it would overflow its pane, inactive stages fold to their marker with the name in a tooltip and the accessible name, the active stage keeps its label, and an edge fade shows while anything is out of view. A stage's views stay on their own row under the stages. A count on a stage says what it counts when it could be read as another count.
 5. **Shell beside Ask.** When the dock opens and the page pane would fall under 640 px, the rail folds to 52 px and unfolds when the dock closes. A fold or unfold the person makes while the dock is open wins until it closes.
 6. **One fact, one place.** A fact appears once per screen. The header owns the deadline, owner and decision; the stage bar owns stage progress. A section repeats a header fact only to add who, when or what changed. A tile that restates a header fact is not drawn.
 7. **Norms and exceptions.** A column or list says its norm once, in the count line above it, and marks only the rows that differ. In a verdict column the majority verdict is a quiet word in tertiary text, with the chip's icon and word in its accessible name; only the other rows carry the chip. A facet with one value is not drawn. A repeated act is drawn at most once per row, as one quiet text link; its batch form sits once above the list with its cost beside it.
-8. **Weight.** Two weights on a screen: 400 for content, 600 for titles and for a value that differs from its neighbours (an item waiting on a person, an overdue word, a number that disagrees). Table cells and confidence band words are 400. 500 is for the labels of controls: buttons, tabs, the rail's items, pills and chips, and a menu's rows. Never on running text, a table cell or a title.
+8. **Weight.** Three weights. 400 for content and meta, table cells and confidence band words included; 500 for the labels of controls (buttons, tabs, the rail's items, pills, chips, tags and a menu's rows) and for the one title cell of a row or list item, the cell a person scans by; 600 for page, section and card titles and for a value that differs from its neighbours (an item waiting on a person, an overdue word, a number that disagrees). Never 500 on running text or any other table cell.
 9. **Submit and confirm buttons.** Never disabled and never hidden for missing input. At rest the button stands alone. Pressed early (a click or ⌘↵), the form is not sent: one line beside the button (under it where the bar wraps) says what is missing as a `FormError`, the field is marked `aria-invalid` and takes focus, and the line clears when the input is complete.
 10. **Buttons.** Primary (ink), secondary (bordered), ghost. One primary and at most one secondary per region; further acts go in the region's More menu. Labels are verbs plus objects. An act has one name and, per region, one entry. Destructive acts are secondary buttons that open a confirmation naming the consequence.
 11. **Keyboard hints.** A `kbd` hint is drawn in four places only: the top bar's Search and Ask triggers, the one primary submit on a screen (⌘↵), the shortcuts sheet, and Tab on Ask's suggested text. Exactly one control on a screen shows ⌘↵. Every other shortcut, single letters and number keys included, still works, is named in its control's tooltip ("Draft this answer · D") and is listed in ?. No key rows or key sentences on a page.
-12. **Governance hues.** Green, amber, red and the blocked slab appear only on evidence and governance verdicts. A blocked verdict is always the filled slab with `octagon-x`, alone or in a roll-up. A count, a job state, a schedule, a link that is not a verdict and a suggestion never take a verdict hue. A suggestion keeps its dashed edge and the word "suggested".
+12. **Governance hues.** Green, amber, red and the blocked slab appear only on evidence and governance verdicts. A blocked verdict is always the filled slab with `octagon-x`, alone or in a roll-up. A count, a job state, a schedule, a link that is not a verdict and a suggestion never take a verdict hue. A suggestion keeps its dashed edge and the word "suggested". The identity hues (Colors) mark names and kinds only and never stand in for a verdict.
 13. **Dashed edge.** A dashed border means a suggestion waiting on a person and nothing else. Empty inputs, drop zones and placeholders use solid borders.
-14. **Empty states and empty frames.** One sentence of what is missing and one act, left-aligned at the content's start in body text, with no heading unless the whole page is empty, never centred, and an icon only on not-found. A list and its detail never show two empty states at once. A card, chart or pane with nothing to show is not drawn; its sentence takes its place. The run chart draws once a plan exists; before that its sentence stands alone.
-15. **Headings.** The page title (`title`, 18) is the largest heading on a work screen. Section titles use `title-sm` (16) with counts in secondary text. No body heading repeats its tab's name, a view with one section has no heading, and content without a section number does not sit in the numbered column. Sections own their separators.
+14. **Empty states and empty frames.** One sentence of what is missing and one act, left-aligned at the content's start in body text, never centred. A list and its detail never show two empty states at once. A card with nothing to show keeps its header band and puts its sentence and act inside, led by the section's icon tile, so a new RFP shows where things will appear. A chart with nothing to show is not drawn: the run chart draws once a plan exists, and before that its card holds the sentence.
+15. **Headings.** The page title (`page-title`, 24; an RFP's name `rfp-title`, 22) is the largest heading on a work screen. Section titles use `title-sm` (16); a card's title in its header band is `table` at 600, with its count in tertiary text at the band's inline end. `title` (18) is for dialog and sheet titles only. No body heading repeats its tab's name, a view with one section has no heading, and content without a section number does not sit in the numbered column. Sections own their separators.
 16. **Views and filters.** Views that are pages are underline tabs; the segmented track only filters. A filter toolbar is one row: views, facet menus, search, then secondary acts at the inline end. Below a tablet's width the toolbar is two rows: filters, then find and acts. A segmented track or chip row fits on one line in its pane; where it would wrap, it renders as a select that names the current choice and its count. A toggle is an item in a facet menu, never a bordered button. The Library's, Insights' and Settings' views sit in one tab row under the top bar; the page title names the view, the breadcrumb names the place, and every page under a place keeps its tab row.
-17. **Explanations.** A sentence that explains how the app works appears once, where the act is, one line at most. Longer explanations live in the tour card or in a `Tip` behind an info icon beside the heading they explain. Anything shown to teach a first-time person (a hint, the welcome, Ask's empty-state note) retires on its own after first use.
-18. **Figures.** KPI numbers use `figure` (22); `figure-lg` (28) is for the Insights tiles and the library health strip. A tile with no value yet shows "None yet" in tertiary text at title size, never a dash glyph.
+17. **Explanations.** A sentence that explains how the app works appears once, where the act is, one line at most. Longer explanations live in the tour card or in a `Tip` behind an info icon beside the heading they explain. Anything shown to teach a new person (a guidance strip, the welcome, Ask's empty-state note) stays until they hide it or turn guidance off, and for 14 days at most. While guidance is on, a card's header band may carry one tertiary line on what the section is for. "Hide guidance" in the rail footer turns all of it off at once and "Show guidance" brings it back (D-206).
+18. **Figures.** KPI numbers use `figure` (28) with the denominator in 15 px tertiary text; `figure-lg` (30) is for the Insights tiles and the Overview's recorded decision. A tile with no value yet shows "None yet" in tertiary text at title size, never a dash glyph.
 19. **Narrow panes.** Beside Ask and on a phone the header keeps its two rows (on a phone the name row may wrap, the name taking two lines), the stage bar folds by rule 4 and toolbars follow rule 16: below a tablet's width the toolbar is two rows, filters, then find and acts. `tests/e2e/narrow.spec.ts` guards every page at 560 docked and at 390.
 20. **Hit areas.** Every control a person presses has a hit area of at least 24 by 24 px; on the expert packet, at least 44 by 44 px, even when the visible chip is smaller.
 
 ## Colors
 
-The palette is a cool gray ramp on TSI's blue hue (257) at very low chroma, one ink, one blue, and four reserved governance hues.
+The palette is a cool gray ramp on TSI's blue hue (257) at very low chroma, one ink, one blue, four reserved governance hues and five identity hues for names and kinds (D-206).
 
-- **Surfaces.** The page is `background`; content sits on `surface`. Use `surface-subtle` for the rail, table headers and secondary panels. Separate regions with a 1 px `border`, not with shadow or fill.
-- **Text.** `text` for content, `text-secondary` for labels and metadata, `text-tertiary` only for hints on `surface` or `surface-subtle` (4.71:1). Never lighter.
+- **Surfaces.** Two planes. `canvas` (`background`) is the ground: the rail and the window's edge. The work sits on `surface`: one work panel, and inside it cards. `surface-subtle` is the well: a card's header band, a table header, a properties block and the system's read. `border` edges a card or panel; `divider` separates rows inside one. `paper` is the canvas behind the buyer's file and the Document, where the page is a white sheet.
+- **Text.** `text` for content, `text-secondary` for labels and metadata, `text-tertiary` only for hints on `surface`, `surface-subtle` or `canvas` (4.5:1 or better). Never lighter.
 - **Ink is the action color.** Primary buttons use `primary` (TSI Dark Blue). One primary button per region.
-- **Blue has one job:** where you are and what the system is doing. It marks focus rings, selected rows, links, the "your move" dot and running AI jobs. It never fills a button. A link inside a sentence is underlined at rest, because against secondary text the hue alone is under 1.5:1; one standing alone (a row, a list of files, Download .xlsx) underlines on hover.
+- **Blue has one job:** you and now. It marks focus rings, selected rows, links, the "your move" dot and card, the current stage, the guidance strip (`blue-soft`), running AI jobs, and the filled "Overdue" chip on something that is the person's (rule 3). It never fills a button. Text on `blue-soft` (the guidance strip's "Take the tour") uses `blue-text` (`blue-700`), because `link` on `blue-soft` is 4.29:1. A selection is never shown by hue alone: it also carries the 2 px inset or the white pill. A link inside a sentence is underlined at rest, because against secondary text the hue alone is under 1.5:1; one standing alone (a row, a list of files, Download .xlsx) underlines on hover.
 - **The focus ring reads on every surface it can land on.** `focus` passes 3:1 on `surface`, `background`, `surface-subtle` (the rail), the segmented track and `surface-selected` in both themes, and the checker tests all five pairs. A ring is never clipped by a scroller: a control inside an `overflow` track gets the room its ring needs.
 - **The shimmer is a highlight.** It sweeps over Ask's working verb; the verb's own colour never drops below text contrast, and the sweep carries no verdict hue.
+- **Identity hues name things; they never judge them.** Violet, teal, orchid, cyan and slate (`id-*`, each with a `-bg` tint and a `-dot`) mark what kind of thing something is: a line of business or entity, a requirement's kind (Question violet, Instruction cyan, Boilerplate and Heading slate, on the table and on the file's highlights alike), a kind of work on Today (intake teal, decisions violet, people and assignments cyan, library orchid, files slate), a place's icon tile, and a person's avatar. Each is a tinted tag, tile or avatar with its word or initials, never colour alone. They never mark a state, a schedule, a confidence, a count or a verdict, and the hues stay clear of the governance angles (150, 65 to 85, 27) and of blue (257). Who owns which hue, so one hue never means two things in one view: requirement kinds own violet (Question), cyan (Instruction) and slate (Boilerplate, Heading); a line of business or entity takes teal or orchid, in a fixed order from `src/lib` so a value keeps its hue everywhere, and any value past those two falls back to slate; a place keeps its own tile hue in the rail and on its page title; an avatar hashes the person's id across all five.
 - **Governance hues are reserved.** `gov-supports` (green), `gov-unverified` (amber), `gov-contradicts` (red) and `gov-blocked` (the dark slab) appear only on evidence and governance verdicts: claim citations, number checks, trust status, gate dispositions, conflicting extractions and rule blocks. Workflow state, schedule, confidence, tier, ownership, policy status and form errors never use them.
-- **Errors in forms** use `gov-contradicts` text with an icon and a message, because a failed submit is the system disagreeing with the input. It's the only non-verdict use, and it always carries words and the icon (`FormError`, never a bare red sentence). Everything else that is not a verdict stays neutral: an RFP's outcome (won, lost), a debrief mark (reuse, rework), a field a person confirmed (a named decision chip), a stale card, an overdue date, a client-name warning, and a delete button (secondary, with a confirmation).
+- **Errors in forms** use `gov-contradicts` text with an icon and a message, because a failed submit is the system disagreeing with the input. It's the only non-verdict use, and it always carries words and the icon (`FormError`, never a bare red sentence). Everything else that is not a verdict or an identity stays neutral: an RFP's outcome (won, lost), a debrief mark (reuse, rework), workflow state (a status icon that fills as work moves, in ink), a field a person confirmed (a named decision chip), a stale card, an overdue date that isn't the person's, a client-name warning, and a delete button (secondary, with a confirmation).
 
-Contrast is checked by `docs/ui/check-contrast.py src/app/globals.css`: every text pair passes 4.5:1 in both themes (tertiary text on a governance background included), focus passes 3:1 on all five surfaces above, and every color sits inside sRGB.
+Contrast is checked by `docs/ui/check-contrast.py src/app/globals.css`: every text pair passes 4.5:1 in both themes (tertiary text on a governance background included). The D-206 pairs, measured on the values above: `text-tertiary` on `canvas` 4.57:1, on `surface-subtle` 4.71:1, on `surface` 5.06:1; each identity hue on its tint at least 5.2:1 light and 8.2:1 dark; `on-you-chip` on `blue-600` 4.98:1, and the dark chip's oklch(0.18 0.03 257) on dark blue 8.15:1; `blue-text` on `blue-soft` passes where `link` (4.29:1) does not. The checker gains these pairs in the batch that adds the tokens to `globals.css` (D-206 batch 1). Focus passes 3:1 on all five surfaces above, and every color sits inside sRGB.
 
 ## Themes
 
@@ -267,12 +320,14 @@ Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app
 
 | Token | Light | Dark |
 |---|---|---|
-| background | oklch(0.988 0.002 257) | oklch(0.17 0.012 257) |
+| canvas (background) | oklch(0.965 0.005 257) | oklch(0.15 0.01 257) |
+| paper | oklch(0.93 0.006 257) | oklch(0.24 0.014 257) |
 | surface | oklch(1 0 0) | oklch(0.2 0.014 257) |
 | surface-subtle | oklch(0.975 0.003 257) | oklch(0.225 0.014 257) |
 | surface-hover | oklch(0.955 0.004 257) | oklch(0.25 0.016 257) |
 | surface-selected | oklch(0.97 0.013 256) | oklch(0.29 0.05 258) |
-| border | oklch(0.925 0.006 257) | oklch(0.3 0.016 257) |
+| border | oklch(0.905 0.007 257) | oklch(0.3 0.016 257) |
+| divider | oklch(0.94 0.005 257) | oklch(0.26 0.014 257) |
 | border-strong | oklch(0.87 0.008 257) | oklch(0.37 0.018 257) |
 | text | oklch(0.21 0.04 257) | oklch(0.95 0.005 257) |
 | text-secondary | oklch(0.47 0.018 257) | oklch(0.75 0.012 257) |
@@ -281,6 +336,8 @@ Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app
 | on-primary | oklch(1 0 0) | oklch(0.2 0.03 257) |
 | link, activity | oklch(0.55 0.19 258) | oklch(0.74 0.13 255) |
 | focus | oklch(0.6 0.18 257) | oklch(0.7 0.15 256) |
+| blue-soft | oklch(0.95 0.03 256) | oklch(0.3 0.06 258) |
+| id-* / bg / dot (h = 290, 195, 335, 225; slate 257 at low chroma) | oklch(0.47 0.10–0.13 h) / oklch(0.955 0.025–0.03 h) / oklch(0.62 0.10–0.13 h) | oklch(0.84 0.08 h) / oklch(0.3 0.05 h) / oklch(0.7 0.1 h) |
 | gov-supports / bg | oklch(0.5 0.13 150) / oklch(0.965 0.035 150) | oklch(0.78 0.14 150) / oklch(0.27 0.05 150) |
 | gov-unverified / bg | oklch(0.53 0.12 65) / oklch(0.97 0.03 85) | oklch(0.82 0.13 80) / oklch(0.28 0.05 75) |
 | gov-contradicts / bg | oklch(0.52 0.19 27) / oklch(0.965 0.013 20) | oklch(0.74 0.15 27) / oklch(0.27 0.06 27) |
@@ -293,31 +350,31 @@ In dark, the primary button inverts to near-white with dark text, and the blocke
 Geist for everything, Geist Mono for identifiers. Both load through `next/font/google` with `variable: "--font-sans"` and `"--font-mono"`, subsets `latin`, display `swap`.
 
 - **Base size is 14 px** (`body`). Tables and lists use `table` (13/18). Long answer bodies, library content and expert packets use `reading` (15/24) with a 68ch measure. **The reading face (Literata, `font-reading`) marks the words the buyer will read**: an answer body and its editor, a library entry's text, an expert's review packet, any redline, a compare card, a search snippet, an answer preview on Today, and the buyer's or answer's words quoted inside Ask. A person's own quoted words on the record (a decision rationale, a team note) take the reading face too, inside a quote bar. Everything else (labels, questions, tables, buttons, the app around the words, Ask's own prose) stays Geist. Buyer words always take the pair `font-reading text-reading`: `text-reading` is only a size, so it never marks the words on its own, and the face never switches at a viewport breakpoint or at the edit boundary (an editor keeps the face of what it edits). Literata was picked against Newsreader, Source Serif 4 and Spectral for the largest x-height at 15px (0.505em, closest to Geist's 0.527), so the two sit together without a size jump.
-- **Two weights on a screen (rule 8):** 400 for content, table cells and confidence band words included; 600 for titles and for a value that differs from its neighbours. 500 is for the labels of controls (rule 8).
-- **Page titles are 18 px.** There's no larger heading on a work screen; section titles are `title-sm` (16, rule 15). KPI numbers use `figure` (22) and, on the Insights tiles and the library health strip, `figure-lg` (28, rule 18). The Overview's brief sets the recorded decision (or the outcome, once closed) at `figure` too: one figure-size word per page, and never a system suggestion; with none recorded the slot reads "Not yet recorded".
+- **Three weights (rule 8):** 400 for content, table cells and confidence band words included; 500 for the labels of controls and a row's one title cell; 600 for titles and for a value that differs from its neighbours.
+- **Page titles are 24 px** (`page-title`; an RFP's name 22, `rfp-title`). There's no larger heading on a work screen; section and card titles are `title-sm` (16, rule 15). KPI numbers use `figure` (28) and the Insights tiles `figure-lg` (30, rule 18). The Overview sets the recorded decision (or the outcome, once closed) at `figure-lg`, signed with the person's avatar, name and date: one figure-size word per page, and never a system suggestion; with none recorded the slot reads "Not yet recorded".
 - **Tabular figures only where numbers align:** numeric table cells, counts, money, scores and dates in columns. Don't set `tnum` on body text: it widens Geist's and Inter's hyphens.
 - **Mono** (`code`) sets requirement labels in tables ("4.01"), source locators ("row 12", "p. 77"), hashes, run ids and solicitation numbers when they stand alone. It never sets prose.
 - **Case.** Sentence case for every label, button, heading and column header. No uppercase column headers, no letter-spaced small caps. Group labels in the rail are the one 11 px `label-xs` exception, still in sentence case.
 
 ## Layout
 
-- **Shell.** A 224 px light rail (collapsible to 52 px with `[`) holding the seven places and, under them, the person's own RFPs ("Your RFPs", at most 5, sorted by what needs them; a super admin's is "Live RFPs", the 5 live RFPs that need them most) and, while Ask is on, their last 4 Ask conversations ("Conversations", pinned first). Those two groups are links only (no counts, stages, badges or hover cards), an empty group isn't drawn, the collapsed rail shows only the places, and the one marker is the blue dot for "something here is yours to do now". While the dock would leave the page under 640 px, the rail folds to 52 px and unfolds when the dock closes (rule 5). The places and groups scroll between a pinned logo and footer. Then a 44 px top bar with breadcrumb, the ⌘K trigger and, while Ask is on, the Ask button (⌘J; it carries the blue dot while something in Ask waits on the person: a turn that stopped with Needs you, or a card of theirs nobody pressed), the page, and one right dock that holds the evidence panel and, while Ask is on, the Ask panel as two tabs (tabs only when both are open). The dock is 400 px, resizable from 320 to 560, and the width persists per user. Between 1024 and 1279 px the dock overlays the page; below 1024 it is a bottom sheet.
-- **Page frame (rules 1 and 17).** One title row, no intro paragraph, no banner above it. The page hint is a place landing page's alone, shown on a first visit and retired on its own; an RFP's views have none and offer "How this stage works" in the RFP's More menu.
+- **Shell.** A 216 px rail on `canvas` (collapsible to 52 px with `[`) holding the seven places, each with its 22 px icon tile in its identity hue, the current place a white pill with the `raised` shadow, and, under them, the person's own RFPs ("Your RFPs", at most 5, sorted by what needs them; a super admin's is "Live RFPs", the 5 live RFPs that need them most) and, while Ask is on, their last 4 Ask conversations ("Conversations", pinned first). Those two groups are links only (no counts, stages, badges or hover cards), an empty group isn't drawn, the collapsed rail shows only the places, and the one marker is the blue dot for "something here is yours to do now". While the dock would leave the page under 640 px, the rail folds to 52 px and unfolds when the dock closes (rule 5). The places and groups scroll between a pinned logo and footer. The work area is one `surface` panel inset `shell-inset` (8 px) from the window's top, right and bottom, `rounded.md`, with a 1 px `border` (D-206). Inside it, a 44 px top bar with breadcrumb (led by the place's icon tile), the ⌘K trigger and, while Ask is on, the Ask button (⌘J; it carries the blue dot while something in Ask waits on the person: a turn that stopped with Needs you, or a card of theirs nobody pressed), the page, and one right dock that holds the evidence panel and, while Ask is on, the Ask panel as two tabs (tabs only when both are open). The dock is 400 px, resizable from 320 to 560, and the width persists per user. Between 1024 and 1279 px the dock overlays the page; below 1024 it is a bottom sheet.
+- **Page frame (rules 1 and 17).** One title row, no intro paragraph, no banner above it. The guidance strip is a place landing page's alone and stays until the person hides it (14 days at most); an RFP's views have none and offer "How this stage works" in the RFP's More menu.
 - **RFP frame (rules 2 to 4).** The two-row header (name row: name, tier, More, Export; facts line: due, owner, decision, The RFP), then the stage bar (Triage, Plan & assign, Draft, Review, Submit, Debrief; `src/lib/rfp/stages.ts`; an Overview view sits left of the stages, Activity right of them, neither with a check, dot or count), then the stage's views as underline tabs. Nothing else repeats the stage name: not a banner, not a body heading, not a button label ("Confirm checks", not "Confirm Triage checks"). One "your move" line per RFP, in the stage bar's right slot and hidden on the page it names; the header and The RFP's trigger carry no dot or count for it. "Skip to content" lands on the stage's work region, past the header and the stage bar. A closed RFP reads as a record: the header says when it closed and how ("Closed Aug 14 · Lost") instead of counting down, no page offers a primary act or a checklist's progress, and the acts fold to one "Reopen" for super admins.
 - **Views and filters (audit 6 P2, P3; rule 16).** Views that are pages are underline tabs (`SubNav`); the grey segmented track (`Segmented`, or `SubNav variant="segmented"`) only filters what's on screen, and a track that would wrap becomes a select. The Library's, Insights' and Settings' views sit in one tab row right under the top bar (`shell/section-tabs.tsx`); an RFP's views sit under its stages.
-- **One time chart (D-193).** One time chart exists, the Overview's run. Neutral marks only: approved in `fill-strong`, drafted in a data gray, the plan's pace dashed tertiary, planned stages dashed, Today in `activity`. No verdict hue, no animation, and one sentence under it that says what it shows; that sentence is the chart's accessible text. At phone width the drafted line and the milestone names drop before anything scrolls.
-- **Grid.** Content fills the width between rail and panel with 24 px side padding. List-detail screens use a fixed list (320 to 400 px) and a flexible detail. Reading columns cap at 68ch, Ask's answers included. Nothing scrolls horizontally except a table that the user widened on purpose, and then only inside its own scroller.
+- **One time chart (D-193, amended by D-206).** One full time chart exists, the Overview's run. A count may also carry a sparkline (about 120 by 22, neutral `text-tertiary` stroke, the latest point as an ink dot, no axes) once it has a week of history; its accessible name reads the values. Neutral marks only: approved in `fill-strong`, drafted in a data gray, the plan's pace dashed tertiary, planned stages dashed, Today in `activity`. No verdict hue, no animation, and one sentence under it that says what it shows; that sentence is the chart's accessible text. At phone width the drafted line and the milestone names drop before anything scrolls.
+- **Grid.** Content fills the work panel with a 28 px `gutter`; cards sit 16 px apart (`card-gap`) and sections 40 px apart (`section-gap`). Pages that aren't tables cap their content at 1,200 px (`content-max`). Overview runs as two columns from `@4xl` up: the decision and where it stands in the main column, your move, progress and recent activity in a 330 px side column. List-detail screens use a fixed list (320 to 400 px) and a flexible detail. Reading columns cap at 68ch, Ask's answers included. Nothing scrolls horizontally except a table that the user widened on purpose, and then only inside its own scroller.
 - **Density.** Comfortable (36 px rows, 32 px controls, 12 px cell padding) is the default. Compact (28 / 28 / 8) is a per-user toggle in the rail footer and `⌘⇧D`; it changes only those three tokens. The expert packet ignores density and uses comfortable.
 - **Container queries** size components (tables drop low-priority columns, cards stack) so a panel opening doesn't break the page. Viewport breakpoints only switch the shell: below 1024 px the rail becomes a sheet and the evidence panel becomes a bottom drawer. `<main>` is the page's size container, so page content uses `@xl`, `@2xl`, `@4xl` and so on (Tailwind's named sizes, never arbitrary widths). A split pane (Today's list and open act, the library's filters and table) is a container of its own, and a show/hide pair that must agree across panes queries one named container (`@container/today`, `@2xl/library:hidden`). Dialogs, sheets and popovers render in a portal with no container above them, so they keep viewport breakpoints.
 - **Phone.** Only the expert packet (`/r/[review_id]`) is designed for 375 px. Other pages stay usable, not optimized.
 
 ## Elevation & Depth
 
-Flat by default. Borders separate; fills group. Shadow exists at two levels only: `raised` (1 px, for the selected segment and the active rail item) and `overlay` (popovers, menus, dialogs, drawers, the command palette). Cards never cast shadows on a work screen. The evidence panel is a bordered region, not a floating card.
+Two planes (D-206). The work panel sits on the canvas; inside it, a card is one unit of work (a queue group, a decision, a properties block, a table, a chart) with a `surface-subtle` header band (title, count at the inline end), `rounded.md`, a 1 px `border` and the `raised` shadow. Rows live inside a card and are separated by `divider`; a card never sits inside a card, and a single line is never wrapped in one. The buyer's file and the Document are paper: a white sheet with a soft shadow on the `paper` canvas, under a slim toolbar (file, page, Fit, Key). Shadow exists at two levels: `raised` (1 px: cards, the selected segment, the current rail place) and `overlay` (popovers, menus, dialogs, drawers, the command palette). The evidence panel is a bordered region of the work panel, not a floating card.
 
 ## Shapes
 
-Radii stay small because the product is rectangular data: `xs` 3 px for chips and kbd hints, `sm` 5 px for buttons, inputs and segments, `md` 7 px for panels and popovers, `lg` 10 px for dialogs and the command palette, `full` for state pills and avatars. Don't mix a rounded panel with a square one in the same view.
+`xs` 4 px for chips and kbd hints, `sm` 7 px for buttons, inputs, segments, tags and icon tiles, `md` 12 px for the work panel, cards and popovers, `lg` 16 px for dialogs and the command palette, `full` for state pills and avatars. A shape inside another takes the outer radius minus the padding between them, so nested corners run parallel, and never less than `xs` (4 px). Don't mix a rounded panel with a square one in the same view.
 
 ## Components
 
@@ -345,7 +402,7 @@ Confidence is a quantity, not a verdict. Three neutral bars (filled `gray-700`),
 
 ### State pill
 
-Workflow state (lifecycle, response status, expert status, job status) is a neutral pill with a dot. A blue dot and blue text mean the next act is the viewer's. Tier and LOB are flat tags.
+Workflow state (lifecycle, response status, expert status, job status) is a neutral pill with a dot, or a status icon that fills as work moves (empty ring, quarter, half, full, then a check) in ink beside its word. A blue dot and blue text mean the next act is the viewer's. Tier is a flat slate tag; a line of business or entity is an identity tag in its hue (Colors).
 
 ### Pending-approval marker
 
@@ -406,7 +463,7 @@ Where a row opens (D-105): a page when the row is a workspace (an RFP, an intake
 
 ## Motion
 
-Motion explains a change of state and stops. Tokens: `dur-0` 90 ms (a focus ring, a press, a chip swap), `dur-1` 120 ms (hover, colour), `dur-2` 180 ms (panel open, row insert, approval landing), `dur-3` 240 ms (drawer and dialog enter). Easing: `ease-out` cubic-bezier(0.2, 0, 0, 1) for enter and, in new work, for exit too, at 0.75 of the enter time; no spring curves anywhere; ease-in starts slowly at the moment the person is watching, so the same duration feels slower. Uses:
+Motion explains a change of state and stops. Tokens: `dur-0` 90 ms (a focus ring, a press, a chip swap), `dur-1` 120 ms (hover, colour), `dur-2` 180 ms (panel open, row insert, approval landing), `dur-3` 240 ms (drawer and dialog enter), `dur-4` 400 ms (a progress fill on arrival, D-206). Easing: `ease-out` cubic-bezier(0.2, 0, 0, 1) for enter and, in new work, for exit too, at 0.75 of the enter time; no spring curves anywhere; ease-in starts slowly at the moment the person is watching, so the same duration feels slower. Uses:
 
 - **Approval lands:** the chip crossfades from dashed to solid and the row's background pulses `surface-selected` once (180 ms).
 - **AI job running:** a spinning `loader-circle` in `activity` blue with a count ("Checking claims 4 of 6"). Long jobs also show in the job tray. No shimmer on content that exists; a shimmer on a live status line only (Ask's working verb), counted as the screen's one pulse.
@@ -416,12 +473,13 @@ Motion explains a change of state and stops. Tokens: `dur-0` 90 ms (a focus ring
 - **Opened by a key, no motion.** A surface the person opens with a shortcut (Ask on `⌘J` and `⌘⇧J`, the palette on `⌘K`) appears at once, because it's opened dozens of times a day. Opened by a click, a small popover fades in from 8 px over `dur-2`; a drawer, dialog or sheet enters over `dur-3` and leaves over `dur-2`.
 - **Streamed text settles by the sentence.** Model text that streams (Ask, Draft all, edits in the Document) shows each sentence only once it's whole, fading in from a 3 px blur with the `tsi-morph` keyframes over `dur-2`. No caret, no per-token typing, so a paragraph never reflows while someone reads it. In Ask, the newest sentence takes a word cascade in place of the blur fade (Draft all and Document edits keep the blur): its words fade in 12 ms apart, capped at 240 ms, as opacity on text already laid out; earlier sentences never replay. Under reduced motion the sentence fades as one.
 - **A turn lands.** A new question or answer fades in and rises 4 px over `dur-2`; under reduced motion it keeps the fade and skips the rise.
+- **Progress fills (D-206).** A progress bar, the stepper's line and a sparkline draw from zero on arrival over `dur-4` (400 ms) `ease-out`, once per visit. A count that changes ticks to its new value over `dur-2`. A list's rows settle in on first load (4 px rise, 20 ms apart, capped at 200 ms). A card that opens something darkens its border on hover over `dur-1`; no lift, no scale. Under reduced motion all of them land at once, and Ask's working verb is still the screen's one pulse.
 
-Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states, the sign-in page and one "AI is working" illustration on a first-run job. Never on a table, form or review screen.
+Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states, the sign-in page and one "AI is working" illustration on a first-run job. Never on a table, form or review screen; the row settle and count tick above are state motion, not decoration.
 
 ## Iconography
 
-Lucide only (already installed), 16 px in the UI, 14 px inside chips and dense rows, and 12 px only inline with meta-size text (a sort arrow, a late clock, a trailing chevron), stroke 2, `currentColor`. A glyph inside a filled 16 px step or checkbox may use stroke 3 so it reads at that size. An icon never stands alone as a meaning carrier except in the collapsed rail, where every icon has a tooltip and an accessible name. One icon per concept: `circle-check` supports, `circle-dashed` unverified, `circle-x` contradicts, `octagon-x` blocked, `loader-circle` running, `panel-right` evidence, `scale` policy and decisions.
+Lucide only (already installed), 16 px in the UI, 14 px inside chips and dense rows, and 12 px only inline with meta-size text (a sort arrow, a late clock, a trailing chevron), stroke 2, `currentColor`. A glyph inside a filled 16 px step or checkbox may use stroke 3 so it reads at that size. An icon never stands alone as a meaning carrier except in the collapsed rail, where every icon has a tooltip and an accessible name. A place and a kind of work each own one icon, drawn in an icon tile (22, 26 or 30 px, `rounded.sm`, its identity hue's `-bg` with the icon in its hue) beside its words; the tile is a landmark, not a verdict. Activity rows lead with the actor's avatar or the event's icon; a properties block leads each line with a 14 px tertiary icon. One icon per concept: `circle-check` supports, `circle-dashed` unverified, `circle-x` contradicts, `octagon-x` blocked, `loader-circle` running, `panel-right` evidence, `scale` policy and decisions.
 
 ## Voice
 
@@ -438,7 +496,7 @@ UI copy follows VoiceDNA. Plain words, short sentences, no em dashes, contractio
 The product is a careful colleague who has already read everything: quiet, exact, quick to act, never theatrical. Its character shows in how the page answers back, not in decoration.
 
 - Every reversible act gets a toast with Undo and `⌘Z`; a bulk act gets a confirmation that names the count and an Undo after.
-- The row a person or Ask just changed lands once and stays; nothing else moves.
+- After a page has loaded, only the row a person or Ask just changed moves: it lands once and stays. The row settle happens on first load only.
 - A button says what it will do and, after, what it did ("Record outcome" → "Recorded").
 - "Show me" shows: the thing it names is lit when the page arrives.
 - One blue dot means one thing waits on you, and pressing it opens that thing.
@@ -452,11 +510,14 @@ The product is a careful colleague who has already read everything: quiet, exact
 - Do use the primary color for one action per region.
 - Don't preselect the human choice in a decision form, even when the system recommends it.
 - Don't show a bare confidence number or a bare percentage without its band.
-- Don't use more than two font weights on a screen, except 500 on the labels of controls.
-- Don't put intro paragraphs under page titles, or a hint inside an RFP.
+- Do use an identity hue only with its word, and only for a name or a kind.
+- Don't put green or any celebratory colour on a count, a finished stage or an "all good" line; finished is ink.
+- Don't let an identity hue, a card or a tint make a system output look approved; the system's read stays in its labelled well with its dashed "suggested" mark.
+- Don't use 500 on running text or on a table cell other than the row's title cell.
+- Don't put intro paragraphs under page titles, or a guidance strip inside an RFP.
 - Don't show a count in the RFP header, or the same fact twice on one screen.
 - Don't print a key on a button that isn't the screen's one primary submit.
-- Don't wrap every section in a card.
+- Don't put a card inside a card, or wrap a single line in one.
 - Don't use uppercase column headers.
 - Don't render a control for an act the viewer can't take, disabled or live. Hide it and, where it would be, say in one line who can ("Only writers record outcomes"). The server still refuses, but a person never meets the refusal.
 - Don't let a refused press replace the page or lose the place in a queue.

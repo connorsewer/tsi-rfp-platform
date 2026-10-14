@@ -86,7 +86,7 @@ export function DocumentView({
   /** An answer is edited where it sits, saved as its next version (`saveEdit`). */
   save?: (formData: FormData) => Promise<ReviewActionResult>;
   /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
-  draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
+  draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }>; scope?: string | null } | null;
   /** D-204: each answer's comment threads, by question. */
   threads?: Record<string, ThreadView[]>;
   /** The reader's name, on a comment they just wrote. */
@@ -148,6 +148,8 @@ export function DocumentView({
         )}
         {desk && <div className="ml-auto">{desk}</div>}
       </div>
+      {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
+      {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
         {outline && (
