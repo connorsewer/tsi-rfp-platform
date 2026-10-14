@@ -35,3 +35,12 @@ describe.each(stores)("CounterStore: %s", (_name, make) => {
     expect(s.peek("posts", "a", 1000, 1500)).toBeUndefined();
   });
 });
+
+describe("memoryStore", () => {
+  it("can't be grown without bound by made-up addresses", () => {
+    const hits = new Map<string, Window>();
+    const s = memoryStore(hits, 100);
+    for (let i = 0; i < 1000; i++) s.hit("", `10.0.${i}`, 60_000, 0);
+    expect(hits.size).toBeLessThanOrEqual(100);
+  });
+});

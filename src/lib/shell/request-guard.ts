@@ -142,7 +142,6 @@ const PRUNE_EVERY = 256;
  * run; without one, or until then, or if the database refuses a write, it counts in its own memory.
  */
 export class WindowCounter {
-  private hits = new Map<string, Window>();
   private memory: CounterStore;
   private sinceSweep = 0;
   constructor(
@@ -151,7 +150,7 @@ export class WindowCounter {
     maxKeys = 10_000,
     private readonly scope?: string,
   ) {
-    this.memory = memoryStore(this.hits, maxKeys);
+    this.memory = memoryStore(new Map(), maxKeys);
   }
 
   /** Counts one hit. False once the key is over its limit for this window. */

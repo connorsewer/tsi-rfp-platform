@@ -197,20 +197,22 @@ export interface ContextWindow {
   locators: ChunkLocator[];
 }
 
+/** Fixed window sizes in pages, rows and chars; no token counting, chars are close enough here. */
+export const CONTEXT_WINDOW = { pages: 40, rows: 150, overlap: 2, maxChars: 60_000 } as const;
+
 /**
  * WO-extract item 4: a 287-page PDF goes in windows of about 40 pages with an
  * overlap of 2. Row and paragraph chunks are far smaller, so they get a larger
  * window; either way a window is capped by `maxCharsPerWindow`.
- * ponytail: fixed window sizes, no token counting — chars are close enough here.
  */
 export function contextWindows(
   item: ContextItem,
   opts: { pageWindow?: number; rowWindow?: number; overlap?: number; maxCharsPerWindow?: number } = {},
 ): ContextWindow[] {
-  const overlap = opts.overlap ?? 2;
-  const maxCharsPerWindow = opts.maxCharsPerWindow ?? 60_000;
+  const overlap = opts.overlap ?? CONTEXT_WINDOW.overlap;
+  const maxCharsPerWindow = opts.maxCharsPerWindow ?? CONTEXT_WINDOW.maxChars;
   const isPaged = item.locators[0]?.locator_type === "page";
-  const size = isPaged ? (opts.pageWindow ?? 40) : (opts.rowWindow ?? 150);
+  const size = isPaged ? (opts.pageWindow ?? CONTEXT_WINDOW.pages) : (opts.rowWindow ?? CONTEXT_WINDOW.rows);
 
   const pieces = item.pieces;
   const windows: ContextWindow[] = [];

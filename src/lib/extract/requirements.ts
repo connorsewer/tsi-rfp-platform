@@ -438,16 +438,18 @@ function citation(package_item_id: string, p: PassageRow) {
 
 const DIRECTIVE = /\b(shall|must|should|will|provide|describe|confirm|submit|include|identify|explain|list|attach|indicate|state|demonstrate|complete|specify|propos|require|ensure|maintain|support|name|define|outline|detail|summari[sz]e|give|answer|respond|offer|certify|acknowledge)/i;
 
+/** Lines this many words or longer are never noise. A word-count heuristic; a classifier if real questions start getting dropped. */
+export const NOISE_MAX_WORDS = 8;
+
 /**
  * A page header, footer, page number, banner or sheet title that a fast model
  * emitted as a "requirement". Short, asks nothing, directs nothing.
- * ponytail: word-count heuristic; a classifier if real questions start getting dropped.
  */
 export function isNoise(text: string): boolean {
   const t = text.trim();
   if (isPageFurniture(t)) return true;
   const words = t.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
-  if (words.length >= 8) return false;
+  if (words.length >= NOISE_MAX_WORDS) return false;
   // A short line that is a sentence (ends in . or !) or asks or directs is kept.
   return !/[.!?]$/.test(t) && !DIRECTIVE.test(t);
 }

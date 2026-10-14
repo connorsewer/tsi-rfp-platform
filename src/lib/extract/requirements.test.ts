@@ -7,7 +7,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
-import { decomposeRequirements, isNoise, listItemKeys, readSentence, sameKey, withoutLabel } from "./requirements";
+import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -377,5 +377,13 @@ describe("listItemKeys", () => {
     expect(keys.has(sameKey("Migration approach"))).toBe(true);
     expect(keys.has(sameKey("Proposals should specify any expiration, if applicable."))).toBe(true);
     expect(keys.has(sameKey("A plain line"))).toBe(false);
+  });
+});
+
+describe("NOISE_MAX_WORDS", () => {
+  it("keeps a short undirected line at the limit and drops one just under it", () => {
+    expect(NOISE_MAX_WORDS).toBe(8);
+    expect(isNoise("one two three four five six seven eight")).toBe(false);
+    expect(isNoise("one two three four five six seven")).toBe(true);
   });
 });
