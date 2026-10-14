@@ -1,0 +1,79 @@
+{
+ "key": "1a0ba401878fba53ea507242915bc322",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e0cf16f9c03bfb8006acee7c4a26887d29dc5667e43f0568b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0cf16f9c03bfb8006acee7c4a26887d29dc5667e43f0568b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e0cf16f9c03bfb8006acee7c4a26887d29dc5667e43f0568b",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposed words are waiting for you to review; the answer has not changed. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved and still say “TSI.” You can revise those on **Answers**, then have the new versions checked and approved. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e0cf16f9c03bfb8006acee7c4a26887d29dc5667e43f0568b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0cf16f9c03bfb8006acee7c4a26887d29dc5667e43f0568b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 45915,
+     "noCache": 3,
+     "cacheRead": 45628,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 45915,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cached_tokens": 45628
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 46063
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0cf16f9c03bfb8006acee7c30d4887d2bcd39cc4467c231b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

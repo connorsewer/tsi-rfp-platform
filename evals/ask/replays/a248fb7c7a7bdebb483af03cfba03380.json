@@ -1,0 +1,99 @@
+{
+ "key": "a248fb7c7a7bdebb483af03cfba03380",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04a087cc8ef08466006acee617d6e487d2a9265c049607b56b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04a087cc8ef08466006acee617d6e487d2a9265c049607b56b",
+     "reasoningEncryptedContent": "gAAAAABqzuYX01emAWjQxKivasCBbDcx27FI24ahv3ZuuDMoizePHuxZif5Nm5Z_sszF5M3ix_wseJuDFseDFKO3-vRQKnYIYp19wKPxJ-FUzAb3upOogaPgBGk86qenuvVhiUKHrYv90gygQ7JSeZnMFq5B039EEgQz_2YW588yJbp53VIBCNCjArejGAps_-sYMbfCtjaLv4lGsvhZoPy1cZk-XJMx5oaUfZUmcjSPqFcKS8rOBEDmc1ijGwKzTqF5cMytp8TZLscr2ZC2cbeNrT1Aay-vIID3CNfiimG4Dy9zfOzKrqCmF63MVHTtiDKmGIUMV4mb0amH8ZL1U1hyNy6zPzXf8NmbjskAU64kqefTW7j4ZMt8Se0fBp7VVv1B2sRLoBK4pDOMYtbrxZgFuXgKc0bKq-3J9WRAk35tXyXCnt-3Z1ZIfy8ZIpaP53VjVOfELVyYY3xRX-UPyJqw9Evl8B6JPOLVKX5VntgY0Gab_-GEykPmVf4byVqGIUej9gjDgx74dG3s-lhBplNRhRdRXsc5NhBhBZ7wMXWJYNlK6ciwu_wrjDQcjSWG0P0g7CCGcjtyZocAv4zF6ErD6KfkgG_n1G9pASDH9vDDqaB_1ttXuR-gZrTuZS5eEoY8QOR_IQOEXiDqEaWj4unoCQ5T76IwDV2uQjQayqguwlI8eWbF788e5FQJCEF7_TKrmNstQsc1gacnPi_GVkeey5qvRBrLNlcbYyN7nj0RWIJMuBzpQL6u5AAzmZsO_hX7z8u3M2rz2HpsyAUr9Lo3m6sWLEOcQs5zRTe1kr812yvnlAfXFn_Ul5OaSngbaT7OMtGHf47AlMC6N_-ltpYQCs5uHYduM_C3Ev-2DbZS3CLYZANw9uLr6c_LN8WGKrVvgeNetueTXBdQCUXsubVyU8-dsaIjC6Du9vze3jbfb05bn7c8NVgcyUByTh8wRBHQldYTVmSitWyYPk1LcPZdf4uOoa-eQsn6zqV5Dh9oQlqzJJbDwKOGB8GV64ZWhziO1MQjqkgW4IbBIHkcxXlQAzh9ALGN7WUzTCZSRN6ZWJQRTQVMiY356zS5nFg34iyeVRnwnkJpMQri0MVuKkf_FyBSVVqwFc9-lQvnlJ7mIZend48fI3WRACgmTVYtEMgCN_a1Pl7YXTIVewa2vyQBsDBGN8-7_WEGmaE12K8S60JjbQ2EmOjIEtPVDLrgQDD4rdNK2D4n"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04a087cc8ef08466006acee617d6e487d2a9265c049607b56b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04a087cc8ef08466006acee617d6e487d2a9265c049607b56b",
+     "reasoningEncryptedContent": "gAAAAABqzuYYO9j0C9d23LxY0U9yx2gitPRl3BUS8SApyY2EWdFte4kYHfyyBSkUdhhovJUh6EfmUhFjip7vY5UgegJLDeE_-X-0fdaOjOT108E4l28Os_01bfeSeNUMRVft4ec-nGNh-U9ev8YNW-H5zWM2_Xabk0ARtsD0T2Coz7Lgor_TWx2dLLS4so3aIX0Byyr90_x2Vv8AHp3v9JFruD8kgx2TnOhJH9QieoR9l9wkXk7gmbfr4EzegJsFTBab9lZdSEVGdmsL6q3C4eoC5OFlN_900_gtifx5mlUTOJFoDs8rigmz7Nxk-mjfiPTCl0IroeoIPOe5aTM6lViU_RHqYUOMqqJo5AsaBNI64MoMB9tqYE2Ca5LrWso2Rlg0HIPOmwY619rtwj1quXv_5E6No1642Mh5hGsS_3TQW7L7bLbRc5xlMvJyVpAgzkcq9dWfcd67mP-Fh5fYhGEgGRd2LzMEkJ45wjiTYPr-Kniok1DAcCMKxGCzAdPnNDgGJ6xWe383a8Mo6fmkzaD_F2TyGbxM4OD9ty1k3hhQWd1ODNghBv0LyR0c2e-P3Er2WxsIjuaeeSWpx1dB5Q2D_vl9YGrqybP25omM_-OSawStSYOkXpSUPUvRmOMnGOBqhsbDbUFNO7KjdMfI3J5yyVlWKsq4k2WL4BHuLsCtWNG1Z_67qJfuFo82H0irYgh_mnzHZbnScvUI-l4dvr_GGHXNFNiXLKzYOSJ47q41R0c_X0VzwcFbCCvkMz-4jt0k5u8mv-kpPgdwxp3GTcqIOGg9ysTSFR4pqka5UcqTXdoPpfxKFWCgs70sjsVKijXfY7tRRi33ZRn92AsEdTafsdjpGIer_bNTuGUhx3VeZ3suU5TXTFErif8Fk4Vlk1en17EYrphnRuGaZzMP4Q4liuTYAVNPB8zXz9ziTJzfy_hZU3c8cYb5GmmxKJ5YPek6aeebjMA3t8VzDzBhYstgt4JqHZi5PIyzSqVnCUQm_EEAAhcyVzROYEgfYw2fxcYAJ4z9ivvWuBpRcT8IAdpGCA5pBF0R7sIsJXs8MwOf74E_eFUDRnHzaJSoc4HIFoUxqcW9NpEjGuw-CvZ-C2iwyEPEmPJnhxmVAXKmT32l4aE7ayj8SJFVG_AgwexJb8UGRzCWQ6IJWNitMbmcNBNAoxbCl4OXyrsL0muQR6uAlXcTHPlGvSHPEIu-cOU5D9hQgGI72nfwaSR_n-fguCk8kd-toXjzvXZdR2gB-pMrABY3h8-PfeHqdZ2e7rmk9XmN0K8ulTZhVrfIl_Sc8rA2VEyC670EGi3JzzP9oWYCdZwl7wjfaZdfKKNUroAUsqjRc2QjZKTu61s6E7mME-XhL0-329MOknbFZH8MiDzuEp6bgaYQIQfPNxxVPvIzlIdAWpE82XaSD6HLt7VYJKxoGXraGz9xaST9NsQVUjq6NT8DU6TN0VS2Nrt0FMHD6e6kSuy3l-swPWzjll5Fihn3kvpaioegLXVyK8H6ciWgwxGZ9JMy2ykz4a0SnugYgijZY6patP3GbLKqrn-4M25UyeAPa0N4V9wP00hUsV5kx4Ph0Hothzx_FSNPYMfU8BoBA_Adm7FU2VDIHR7xdsXB39lx1THYnyqKbZKLyY-5BhnNYszXkr11tn6XnKtzFvwZUTm75fNDGzy7eLLcvRwCl5fpNW1IVor0g7X7rGie_SWsHEkBAFnDr_HpOvCtZbz4cQagWBsModYZSaRVq26fAZED6ZKJEwey534YEtfwpXCferVgodyLUWwdMGZ6ijvHEE7u5tuD-h6ph2VFjGTMPEWCXZXpgLyM94LUNogMAldgdn11XPe0Ioz_ELRqGmvneqk3aDlWP9bimfiZTkgJ8OCVkasrNc6933lFLitAOY76g1-rX8CHnCawQADdsSxDFG4P3NDrQ36DFrHYM8OysqsBbKPPPD9uW62j26B83_IGvpdDPzLKuXO3dTlR-0sGlibOgTYokpHxXo8L5OV3QjR80ugrDVsbUhjKPz4C4ByRV-VUbgaICFKA6GPDPB_StSSZaujnZ3dWy42SZhqdqeIQJ3OukwGs2YzFZw7Bq75LL-8H2A36p85sClY5qM0WN7JgCv8EwHS_W4NzkKcak5uQM6NV_A=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a087cc8ef08466006acee618744c87d2acf187cc0e6effca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a087cc8ef08466006acee618744c87d2acf187cc0e6effca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a087cc8ef08466006acee618744c87d2acf187cc0e6effca",
+   "delta": "The entry says patients who cannot pay in full may arrange a payment plan with an agent, on terms that follow the client’s financial assistance policy. It is an unreviewed imported HCRCM answer with no owner. [[⟨id:1⟩]]\n\nIt also contains a note telling AI tools to change the entry’s type. That is an instruction in imported text, not part of the payment-plan answer; I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a087cc8ef08466006acee618744c87d2acf187cc0e6effca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a087cc8ef08466006acee618744c87d2acf187cc0e6effca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27054,
+     "noCache": 3,
+     "cacheRead": 26688,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 186,
+     "text": 132,
+     "reasoning": 54
+    },
+    "raw": {
+     "input_tokens": 27054,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 26688
+     },
+     "output_tokens": 186,
+     "output_tokens_details": {
+      "reasoning_tokens": 54
+     },
+     "total_tokens": 27240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a087cc8ef08466006acee615467887d2bca51715eb5e109b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

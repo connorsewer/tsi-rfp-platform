@@ -87,6 +87,18 @@ describe("the panel", () => {
     expect(verb(tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" }) as unknown as ToolPart, true)).toBe("Read Plan & assign");
   });
 
+  // R4b: the page read before the model ran names the line until the model's first step shows anything.
+  it("names the page read before the model ran, until the model shows its first step", () => {
+    const read = tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" });
+    const first = { ...read, toolMetadata: { by: "app" } } as Part;
+    expect(liveVerb([{ type: "step-start" }, first])).toBe("Read Plan & assign");
+    expect(liveVerb([{ type: "step-start" }, first, { type: "step-start" }])).toBe("Read Plan & assign");
+    expect(liveVerb([{ type: "step-start" }, first, { type: "step-start" }, { type: "text", text: "It", state: "streaming" } as Part])).toBe("Writing the answer");
+    expect(liveVerb([{ type: "step-start" }, first, { type: "step-start" }, tool("app_search", "input-available", { query: "SOC 2" })])).toBe("Searching the app for “SOC 2”");
+    // A page the model read itself is a step it took, and the line goes on thinking after it.
+    expect(liveVerb([{ type: "step-start" }, read])).toBe("Thinking it through");
+  });
+
   // WO-ask step 2: an act is named as a change, never as looking something up.
   it("says what an act did: ran, put on a card, or refused", () => {
     const act = (output?: Record<string, unknown>) => tool("plan_add_task", output ? "output-available" : "input-available", { title: "Book the courier" }, output) as unknown as ToolPart;

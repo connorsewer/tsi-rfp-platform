@@ -1,0 +1,79 @@
+{
+ "key": "42e775a1c17bc97f0683953409ce5ec9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0053b153bf517e88006acee8090de087d286f130349a1c6b9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0053b153bf517e88006acee8090de087d286f130349a1c6b9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0053b153bf517e88006acee8090de087d286f130349a1c6b9c",
+   "delta": "You write the executive summary on **Proposal**. Its summary field is blank, and the proposal currently draws from the latest answers, with 15 of 20 questions answered. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0053b153bf517e88006acee8090de087d286f130349a1c6b9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0053b153bf517e88006acee8090de087d286f130349a1c6b9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27464,
+     "noCache": 3,
+     "cacheRead": 27157,
+     "cacheWrite": 304
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27464,
+     "input_tokens_details": {
+      "cache_write_tokens": 304,
+      "cached_tokens": 27157
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27539
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0053b153bf517e88006acee807abb087d2b26c731a9d068754",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

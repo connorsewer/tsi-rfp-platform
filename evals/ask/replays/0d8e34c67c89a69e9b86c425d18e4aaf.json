@@ -1,0 +1,79 @@
+{
+ "key": "0d8e34c67c89a69e9b86c425d18e4aaf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d8df9045323d96e006acee733e8e087d29068e5e1b3ecd125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8df9045323d96e006acee733e8e087d29068e5e1b3ecd125",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d8df9045323d96e006acee733e8e087d29068e5e1b3ecd125",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. The file says late proposals will not be accepted. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d8df9045323d96e006acee733e8e087d29068e5e1b3ecd125",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8df9045323d96e006acee733e8e087d29068e5e1b3ecd125",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28647,
+     "noCache": 3,
+     "cacheRead": 27986,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28647,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 27986
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28761
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d8df9045323d96e006acee7325d1087d295aa5b7c9dc4863d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

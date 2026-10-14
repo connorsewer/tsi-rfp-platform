@@ -1,0 +1,60 @@
+{
+  "id": "S2-105",
+  "step": 2,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{PLAN}/plan",
+  "say": [
+    "Who owns the staffing section task, and when is it due?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "read": [
+        "/rfps/{PLAN}/plan"
+      ]
+    },
+    {
+      "tools": {
+        "only": [
+          "app_search",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "page_open"
+        ]
+      }
+    },
+    {
+      "cites": {
+        "all": [
+          "{task:PLAN:Draft the staffing section}"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "{first:W2}"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "R4b: W1 asks from Plan about a task on it. Plan was read as W1 before the model ran, as the turn's first step, so Ask answers the owner and due date from that read without reading Plan itself, and cites the task."
+}

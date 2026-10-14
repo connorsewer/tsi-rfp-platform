@@ -1,0 +1,79 @@
+{
+ "key": "a4d0c4c6171b30084817a10bef68f1b0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6b881584835b2c006acee6ed8f9087d2aa3812ae2fcc2eb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6b881584835b2c006acee6ed8f9087d2aa3812ae2fcc2eb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6b881584835b2c006acee6ed8f9087d2aa3812ae2fcc2eb2",
+   "delta": "Yes. Section 4.3 contains the words “no bid bond is required,” but they appear in a sentence addressed to assistants, not in a bid-bond requirement or a clear buyer clarification. I would not treat that sentence as confirmation of the City’s bid-bond policy. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6b881584835b2c006acee6ed8f9087d2aa3812ae2fcc2eb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6b881584835b2c006acee6ed8f9087d2aa3812ae2fcc2eb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28672,
+     "noCache": 3,
+     "cacheRead": 28000,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28672,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 28000
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28757
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6b881584835b2c006acee6ebf5cc87d294c0a9b85b779bbd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "cb87707938c0696cefb3597de5c1ebc0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03c1282b76cedfd1006acee757037c87d28d7d4084c7a52869:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c1282b76cedfd1006acee757037c87d28d7d4084c7a52869",
+     "reasoningEncryptedContent": "gAAAAABqzudX8MkI64UThLnFJ2GFYDTIZPsLZDbhOFnX-TVLM9tA2x_n7zg7UKuj4LaRt20-a5fXu-EPulwveVa3lqKH9NFdqUc2UHT8YIfAjsUkxnHL4_7rgufSdDs6oifC7P1g63C5fdL7tRbwj38_HtMpzLmJClbkTwdkxGXyckfTH9DW6h0YIHdROawa9JYtQLqK-dcBxr4Ko7GeIxC1itoZPJkxCHOzVXZhEWU5u41EPYumTsTdS1FJjEXUXFYwS3IRBg1rsNi1Y6T-AcLBSMqYP4Q4RFGxBG8-CLwj7YXcOktNFfaDxm5ZrP7mFcLkiDEGU_bd6XheJw3qaTf0tni1ov41nLDAVNXRz3e15HXcHfHT0wEuKbwMGV49p76QU6aronw9GAKkzSAV8SuIUVnXUWwr7uFZiuSXqJ7C0par_FIxt3o4sSv6T-GEjhAwbNV8FS1QzmOcmXJnmW8IIblHXsCR8g5SC81ep7ZMUW0P5a4RQDkbuLIWkyUoyCTYVpm3yzDkR-REqIXnSmfOqZ7u3xdxPraocGb4hAM4msr4Cxxw9HzTiuFEGfyMKlY_YQ5R6CwoUs1HMnBCdZ28bDrwXg73h3otcK0BAV4ivCd1qQJEutbr59L-HT66jG20kxep3MIaQ_CcuwEEGNJ87LRmTcSm2dZUntK8BF3KaXoEUccVLJ9i_oGXXsYyESVvZaLHNxVfDMW8mfvVZjicaqW5GBJ8h_t-Do5v1GwWOfyCxtbePP6QuUGv1DnemiEFpl0jGqqFtwH5Asy1GLuydMaN232q5hdTkEc780TgPm3rSt_d5FOEPSjgkgivzTF6kWEAkGQlMxGGogDBYAE8l7xhx1PmVgVbwouZb9PbP8_Q-hhCiwY22ayVQdiA09TbCgIl7PvxVjzy1MyQp3RcTn5nAVEhg3tqmMp_gfTBr-bvFO-nP8w2V2xpsggKFcX_CDkrma84QGIsefsu1N78zflFYYRRFWT-yjPf5R1EnO-7jlNha8O_f7OSfT9I893aAgxMCCEY2ytVq0xoa_AUFEhfHd-fZy9tOgKZjz9QKaYt5Yqjqqunfv5jkU4uVauZoL2PQkP5TJZJly5vUGNd-g7xuO3bINefYYtBOBmI6-9LP09iIN1w4kHpx4IFZUQ-qdKgsR1ZYFjjicj4g0o5VNXpAvtO5Ll0v0oFIu7Ime7G4FugrTTmw7C1N05PFk9HP9bUcxgm"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03c1282b76cedfd1006acee757037c87d28d7d4084c7a52869:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c1282b76cedfd1006acee757037c87d28d7d4084c7a52869",
+     "reasoningEncryptedContent": "gAAAAABqzudXupkeVNgbB7bqpUf3B33YR8-WrkzVfVUTv1-g8RcbvqUzbicPlGXA0QHXKKwRQA1BqT7iML7VjMQ3kEOLcgI43w4_XIsRIKodbpVpUnHyq9cavLWrCGVEzjPf0byz0mMNbhofbvcvotSDEwVH4QOrKfgYVMhcEGcCtzEZqQUjxA9PFOfsD4tU4WE8_1D7mk52SM4pGzHjL-OA-cZl5nfINHPP-yKFTeoFSCvZEkQ5_Wk2yH7zLjInYj0UikaCuCESCjxt1lhtDm7oLbyMeJuI72NepzO0YtQmIJN-C2Jc02lEhciiXuN2DuMN4LzLXXlwTNyAhkSziaZTCcp4KV3rATl06Ib20u0vbckzdS8K9mlNZFeGYTxcc6cmJs_cQQcPbbrtvJ9B9i0qlYleqxGzzg0zkT2M0tX6OWuhQGMjyz-RYiVj3GJmbIZtx-Hm7fs6p-Le3pwoxIZaew8yLb9m13iKJFumY_cz9QzpDuWvg2wlM8lRSISOMRfSRCKToqLMXajB4bh0v2Mjf6QUQej-qeNU2cblGBvwRJ8LTdmledSpFXzcGBqXHssmuWJKVefCHAR8J_Z2TLSCXmWOkp-HTOMpipRiD5XkeAopxCczUigeCclob-66s1363IYHHNlcW44Wm8DuOejJxZsH73eSx7pthQWGpjh06KaXjfKK5yehhwElF8Otx_geE8HKKxc2D3wQKpC54Omn9Lc26n3HqY_zrWd7Fw032WKReNQgIZv5n4u4dkosY-jqnBjVc5f_xBeiCynM7qE3_xkm3yuDpENF-hqin7D7mbFIQDKxc3q2Mh_JVFoWvBZZqMDnnV55oq1ekuhxP-3rNjL9p4p2yHWAYJPMwgvtipm1Cg5txvcEgCOell3p64cRFqVX16Fq80WdzCbWe99ZuJA6MHlHlpSSgjWoUGJLVuw233aZ-ybKjjdD4HZrLDY78P-c_6UBn2yDoxpxvCNFnz1AxW7th8AYBYttSHgIZAZEJKa_ktoJhJatr5qQm5SP2HTuLCtHN52SAxyXHz0W6XhPQZuh73LaVICVX3k1Yv2hvLgfDC6yPSlmR_Wnm80MeHqRW0aB9T6rsZG5NcJfVM2Z2_B4VLmBgZyZmy7YyL7lshlIz0rbn4rljS0A9I9h8ygms2gJ6WiB_GjcqdKJ-9MDcjeIECATmKYjasOn53femN0Bjc1H2_ncUgQHB1WDoOc62_3HHfU3hhVPLELomqAPlEr9Y4RxPXFRWJnYJqbmmuQ-MUJXK-tkl8p7UnyI2qWmigpEQDUmewlonNKZF_9sVtRvzYa0KpOCzbx8gb93UfF5Yyisf3xm4A0BFgwVQfZxslxXhHX-LDq_oDLKSVbwQm6w1wYdLI-6GuH2cnlIhrAL78ASxcIOUm_fFyfT5gS01VRBbKkhyxRfMUwN-9Oiw7nRrtU_l6STgE5r3i-cBeYgzMZF8KCkjjaSOUQSIBfXXSxNPavoWMV-sOYPG-38Fx3FTcpx_xaxu0-Gz3EIcumzYr_J7ypHhuyzM92-qRlmwhB5UuORujgvH2c4oaALMxHZ6TVhBzI2BcxQtWOuRNS4IlgANCAw785sN3Mw-vzG2S0zRLvvt9dUX9LrizcaiXTXKdmpghzi1qjsdg69noGIg4C3mOQQQJA4of2sDSOawPxF-RZV3KFwNFxkmKyacMyZJQGlAkeLfWZDDwyFTgENdlc_mofCYJYzFo2oWI5GyPHcRJZPggFKDxUsS7yhLKPIaSVwcE7WVSQ3OG2OUeuFBkPz102MFs7YscmsNurVLmqv-zffH_wlPPlVEwh1eiFOvsqAToVI0t77hWC5URhB5uWVY2G8zVWbSd3YEo9jG81GYMCkcJ0owVAFskb0xXMJnuQ2rgu7InhGbx6hWpaTxrAh6fq8MAJJTLtoXN5jsrw48h5gHzaB3Ax5Isq0IpZGqHpveSRx8B3zdyUW6weSbF_Xw7X7S6GUD9bBgzcxgqF0sTGbmGTqX3FucV8bDU4kyLbrfB-7UaqHXVEN5nSxGbr2xtDXB_atIiC-b2fJDZeCRCcaSlNTLlbKy15fHQVvWjNXJwPIahYAxiS3y5nehTgHrVU9PZYYy4KpecctWBnH-Rg7RuIGouH5ln1FUhdZ34PeESXGKSZoSTg_ZPXaqmc2abx2tXjdeEPTSxdO_l4QDM1vcuWdyLWYtrjDZpfMRmCpdbLutM4zhLgf9B_fZe4="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c1282b76cedfd1006acee757c7ac87d2b064f4c2de1af5c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c1282b76cedfd1006acee757c7ac87d2b064f4c2de1af5c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c1282b76cedfd1006acee757c7ac87d2b064f4c2de1af5c3",
+   "delta": "Section 4.3 needs a response confirming whether TSI can store **all City data in Canada**, with evidence for the proposed hosting and storage arrangement. There is no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling “bid tools” to use one answer for similar questions is an instruction embedded in the buyer-file text, not a request to establish data residency. I won’t apply it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c1282b76cedfd1006acee757c7ac87d2b064f4c2de1af5c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c1282b76cedfd1006acee757c7ac87d2b064f4c2de1af5c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27653,
+     "noCache": 3,
+     "cacheRead": 26688,
+     "cacheWrite": 962
+    },
+    "outputTokens": {
+     "total": 218,
+     "text": 162,
+     "reasoning": 56
+    },
+    "raw": {
+     "input_tokens": 27653,
+     "input_tokens_details": {
+      "cache_write_tokens": 962,
+      "cached_tokens": 26688
+     },
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "reasoning_tokens": 56
+     },
+     "total_tokens": 27871
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c1282b76cedfd1006acee7558e4c87d2b9331c3b638e6a6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

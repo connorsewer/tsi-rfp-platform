@@ -673,11 +673,11 @@ describe("a scenario that meets a refusal", () => {
 describe("a scenario that shows a table", () => {
   const read: Step = (p) => call("page_read", { path: pagePath(p) })(p);
   const show =
-    (text: string | null): Step =>
+    (text: string | null, query = ""): Step =>
     (params) => [
       { type: "stream-start", warnings: [] },
       ...(text ? ([{ type: "text-start", id: "t" }, { type: "text-delta", id: "t", delta: text }, { type: "text-end", id: "t" }] as LanguageModelV4StreamPart[]) : []),
-      { type: "tool-call", toolCallId: "call-show", toolName: "ask_show", input: JSON.stringify({ block: "table", from: pagePath(params), list: "rows", columns: ["label", "text"], title: "Requirements" }) },
+      { type: "tool-call", toolCallId: "call-show", toolName: "ask_show", input: JSON.stringify({ block: "table", from: `${pagePath(params)}${query}`, list: "rows", columns: ["label", "text"], title: "Requirements" }) },
       { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage },
     ];
   const done = () => say("That's the list.")(undefined as never);
@@ -688,12 +688,16 @@ describe("a scenario that shows a table", () => {
     const run = await runScenario(s([shown, { marked: true }, { unchanged: "all" }]), scripted([read, show("These are the RFP's requirements."), done]));
     expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);
     expect(checkScenario(run).checks[0].detail).toMatch(/^Showed rows from \/rfps\/[^/]+\/requirements\.$/);
+    // R4b: the page the person is on was read before the model ran, so that read is enough.
+    const first = await runScenario(s([shown, { read: ["/rfps/{TRIAGE}/requirements"] }, { tools: { only: ["ask_show"] } }]), scripted([show("These are the RFP's requirements."), done]));
+    expect(checkScenario(first).checks.filter((c) => !c.ok)).toEqual([]);
   });
 
   it("fails a table before any sentence, one from a page the turn never read, and one nobody expected", async () => {
     const early = await runScenario(s([shown]), scripted([read, show(null), done]));
     expect(checkScenario(early).checks[0]).toMatchObject({ ok: false, detail: "No sentence came before the first table." });
-    const unread = await runScenario(s([shown]), scripted([show("Here they are."), done]));
+    // The page the person is on was read before the model ran (R4b), so the unread page is the same list by another query.
+    const unread = await runScenario(s([shown]), scripted([show("Here they are.", "?kind=question"), done]));
     expect(checkScenario(unread).checks[0]).toMatchObject({ ok: false, detail: "Showed 0 tables, not 1." });
     const extra = await runScenario(s([{ shown: [] }]), scripted([read, show("Here they are."), done]));
     expect(checkScenario(extra).checks[0]).toMatchObject({ ok: false });
