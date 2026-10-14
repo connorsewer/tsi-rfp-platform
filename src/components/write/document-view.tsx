@@ -24,6 +24,9 @@ import { CommentOnAnswer, CommentThreads, type CommentPerson } from "@/component
 import { useCommentDraft } from "@/components/write/comment-store";
 import type { ThreadView } from "@/lib/comments/comments";
 import { count as counted } from "@/lib/format/count";
+import { LeadInNote } from "@/components/write/lead-in-note";
+import { InstructionCheck } from "@/components/write/instruction-check";
+import type { PlacementState } from "@/lib/export/compliance-suggest";
 
 type Mode = "writing" | "print";
 
@@ -67,6 +70,7 @@ export function DocumentView({
   out = {},
   save,
   draftAll,
+  instructions,
   threads = {},
   me = "You",
   people = [],
@@ -88,6 +92,8 @@ export function DocumentView({
   save?: (formData: FormData) => Promise<ReviewActionResult>;
   /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
   draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }>; scope?: string | null } | null;
+  /** D-208: where the mandatory instructions stand against the response, with the press that looks. */
+  instructions?: { state: PlacementState; check: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
   /** D-204: each answer's comment threads, by question. */
   threads?: Record<string, ThreadView[]>;
   /** The reader's name, on a comment they just wrote. */
@@ -152,6 +158,7 @@ export function DocumentView({
         {desk && <div className="ml-auto">{desk}</div>}
       </div>
       {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
+      {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -303,6 +310,7 @@ function Answer({
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
+        {!print && <LeadInNote rows={a.lead_in} />}
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           <span className="min-w-0 text-pretty">{a.question}</span>

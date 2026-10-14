@@ -46,6 +46,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { obligationPhrase } from "@/lib/extract/obligation";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -573,10 +574,18 @@ function Detail({
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
+              {row.kind === "boilerplate" ? (
+                // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
+                <p>
+                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)}&rdquo;</> : ""}.{" "}
+                  {edit ? "Pick the one it is, or tick its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
+                </p>
+              ) : (
               <p>
                 <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
                 {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Pick the one it is, or tick its row and use Mark as for another kind." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer picks its kind.`}
               </p>
+              )}
               {edit && <SettleKind rfpId={rfpId} row={row} change={edit.kinds} />}
             </div>
           )}

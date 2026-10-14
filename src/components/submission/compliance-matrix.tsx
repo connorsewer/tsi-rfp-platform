@@ -69,7 +69,7 @@ export function ComplianceMatrix({
         {canWrite && placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
         <ul className="flex flex-col border-t border-border">
           {shown.map((r) => (
-            <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={canWrite ? confirm : null} placement={canWrite ? (placements.suggested[r.id] ?? null) : null} />
+            <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={canWrite ? confirm : null} placement={canWrite ? (placements.suggested[r.id] ?? null) : null} none={canWrite && placements.none.includes(r.id)} />
           ))}
           {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
         </ul>
@@ -127,7 +127,7 @@ function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: Placemen
   );
 }
 
-function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row: MatrixRow; confirm: Confirm | null; placement: Placement | null }) {
+function MatrixLine({ rfpId, row: r, confirm, placement, none }: { rfpId: string; row: MatrixRow; confirm: Confirm | null; placement: Placement | null; none: boolean }) {
   const router = useRouter();
   const [how, setHow] = useState("");
   const [editing, setEditing] = useState(false);
@@ -148,11 +148,13 @@ function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row:
             </Button>
           )}
         </span>
+        {none && !placement && !editing && <span className="text-meta text-muted-foreground">No place found in the response yet</span>}
         {placement && !editing && (
           <span className="flex flex-wrap items-baseline gap-x-2 text-meta">
             <span className="min-w-0 text-pretty">
               <span className="text-muted-foreground">Suggested: </span>
               {placement.where}
+              {placement.draft && <span className="text-muted-foreground"> (a draft, not approved yet)</span>}
               {placement.passage && <span className="text-muted-foreground"> · “{placement.passage}”</span>}
             </span>
             <Button

@@ -193,6 +193,20 @@ describe("decomposeRequirements", () => {
     expect((check.input as { passages: { text: string } }).passages.text).toContain("[P2; line 3; list item; no. 1] 1. Describe your approach.\n[P3; line 4; list item; no. 2] 2. Name your tooling.");
   });
 
+  it("marks boilerplate that tells the bidder what to do for a person to confirm, and leaves other boilerplate alone", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "Bidders must submit the signed form by noon.\n\nThe University may cancel this ITN at any time.\n\nThe University shall pay invoices in 30 days.\n");
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "boilerplate" }), passageClass("P3", { kind: "boilerplate" })]) } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind])).toEqual([
+      ["boilerplate", "instruction"],
+      ["boilerplate", null],
+      ["boilerplate", null],
+    ]);
+    // It is not a disagreement between the reads, so the read's own count and note stay as they were.
+    expect(r.disagreements).toBe(0);
+  });
+
   it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are listed", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);

@@ -79,6 +79,8 @@ import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
+import { leadInOf } from "@/lib/write/lead-in";
+import { LeadInNote } from "@/components/write/lead-in-note";
 
 
 export const metadata = { title: "Answers · TSI RFX" };
@@ -414,6 +416,7 @@ export default async function WriteAnswersPage({
                     ))}
                   </p>
                   {/* The RFP header owns the page's h1. */}
+                  <LeadInNote rows={leadInOf(db, rfp_id, r.requirement_id)} />
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
