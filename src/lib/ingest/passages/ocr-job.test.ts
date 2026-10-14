@@ -145,5 +145,48 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     for (const r of rows) for (const id of r.passage_ids ?? []) expect(db.select().from(document_passages).where(eq(document_passages.passage_id, id)).get(), id).toBeTruthy();
     expect([...textOpenRows(db, rfp.rfp_id).keys()].sort()).toEqual(cited.map((r) => r.requirement_id).sort());
   }, 240_000);
-});
 
+  it("reads one file at a time: two scanned files finishing together are read after the last, one after the other", async () => {
+    vi.stubEnv("SCAN_READ", "on");
+    const page = await renderPdfPage(FAU, 5, { degrade: SCAN_PROFILE });
+    const two = path.join(dir, "two.pdf");
+    fs.writeFileSync(two, buildPdf([{ text: { str: "Describe your approach to the project and the people who will do the work." } }, { image: page }]));
+    const { db, rfp, item } = readBefore(two);
+    const second = db
+      .insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", original_filename: "scan-2.pdf", normalized_display_name: "Scan 2", captured_by: "t.one", storage_reference: two, mime_type: "application/pdf", document_type: "solicitation" })
+      .returning()
+      .get();
+    const gateway = createExtractStubGateway();
+    startWorker(db, gateway, { recover: false });
+    await extractText(db, item.package_item_id, { correlation_id: "d1" });
+    await extractText(db, second.package_item_id, { correlation_id: "d2" });
+    await drain(db);
+
+    const done = jobsOf(db);
+    expect(done.map((j) => j.status)).toEqual(["succeeded", "succeeded"]);
+    // Each file was read for requirements once, never two reads at the same time on the same rows.
+    expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(2);
+    expect(done.filter((j) => String(j.progress_message).includes("after the RFP's other scanned pages"))).toHaveLength(1);
+    expect(done.filter((j) => (j.result as { read_pending?: boolean }).read_pending)).toHaveLength(0);
+    for (const file of [item.package_item_id, second.package_item_id]) {
+      const scanned = passagesOf(db, file).filter((p) => (p.style as { ocr?: unknown }).ocr).map((p) => p.passage_id);
+      expect(scanned.length).toBeGreaterThan(0);
+      const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
+      expect(rows.some((r) => r.passage_ids?.some((id) => scanned.includes(id))), file).toBe(true);
+    }
+  }, 300_000);
+
+  it("says why when the file's read can't run, on the job's line", async () => {
+    vi.stubEnv("SCAN_READ", "on");
+    const page = await renderPdfPage(FAU, 5, { degrade: SCAN_PROFILE });
+    const one = path.join(dir, "one.pdf");
+    fs.writeFileSync(one, buildPdf([{ image: page }]));
+    const { db, item } = readBefore(one);
+    db.update(package_items).set({ document_type: "terms" }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    startWorker(db, createExtractStubGateway(), { recover: false });
+    await extractText(db, item.package_item_id, { correlation_id: "e1" });
+    await drain(db);
+    expect(String(jobsOf(db)[0].progress_message)).toMatch(/Its requirements weren't read from the scanned pages: .*Mark it Read first/);
+  }, 180_000);
+});

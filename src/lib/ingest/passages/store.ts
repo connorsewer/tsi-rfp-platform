@@ -39,6 +39,8 @@ const BATCH = 500;
 /**
  * A passage's id: from the file, the layout reader and the words (and which copy of those words it is),
  * so reading an unchanged file again keeps every id, and a later step's links to them hold.
+ * Known: a passage whose text repeats takes its copy number from its place among the repeats, so a scanned page's passage
+ * inserted before a later copy of the same words shifts that copy's id by one (rare, and the row's citation is re-made by the read after the scan).
  */
 /** The layout reader alone: "pdfjs-layout@1+tesseract-…" is the same passages as "pdfjs-layout@1" once the engine has read the scanned pages, so reading them never renames every id. */
 export const layoutReaderOf = (reader: string | null | undefined): string => (reader ?? "").split("+")[0];

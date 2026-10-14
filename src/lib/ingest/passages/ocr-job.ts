@@ -83,25 +83,48 @@ export function readLine(cov: FileCoverage): string {
   return `${parts.join("; ")}.`;
 }
 
+/** The files whose scanned pages were read while another file's were still being read: their requirements wait for the last one. */
+const deferredFiles = (db: Db, rfp_id: string): Array<{ job_id: string; package_item_id: string; result: Record<string, unknown> }> =>
+  db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.kind, OCR_KIND), eq(jobs.rfp_id, rfp_id), eq(jobs.status, "succeeded")))
+    .all()
+    .filter((j) => (j.result as { read_pending?: boolean } | null)?.read_pending)
+    .map((j) => ({ job_id: j.job_id, package_item_id: (j.payload as { package_item_id: string }).package_item_id, result: j.result as Record<string, unknown> }));
+
 /**
  * What the scanned pages' words open, once they are in the file's passages: the chain's first read of the
  * RFP when no requirements exist yet (it waited for this), else the Read this file read of this file, so
  * the rows from the scanned pages exist and cite the passages the engine made. Never throws: the pages are read either way,
- * and a read that can't run now says so in the job's line (Read this file again does it).
+ * and a read that can't run now says why in the job's line (Read this file again does it).
+ *
+ * One read at a time: this runs inline, not through startStep, so nothing else keeps two of these off the same
+ * RFP's rows. While another scanned-page job of the RFP is live this one only notes that its file is waiting
+ * (`deferred`), and the last job to finish reads every file that waited, one after the other.
  */
-async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<string> {
+async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<{ line: string; deferred: boolean }> {
   try {
+    if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
     const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
     const { isJobLive } = await import("@/lib/extract/jobs");
     if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) {
-      return continueChain(db, gateway, rfp_id, "inventory") ? " The RFP's requirements are being read." : "";
+      return { line: continueChain(db, gateway, rfp_id, "inventory") ? " The RFP's requirements are being read." : "", deferred: false };
     }
-    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) return " Read this file again to read its scanned pages' requirements.";
+    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) return { line: " Read this file again to read its scanned pages' requirements.", deferred: false };
     const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
-    if (readFilePlan(db, rfp_id, package_item_id).refusal) return "";
-    return ` ${await readOneFile(db, gateway, rfp_id, package_item_id, correlation_id, "chain.ocr")}`;
+    const lines: string[] = [];
+    // This file, and any that waited for it.
+    const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
+    for (const file of [package_item_id, ...waiting.map((d) => d.package_item_id)]) {
+      const plan = readFilePlan(db, rfp_id, file);
+      if (plan.refusal) lines.push(`Its requirements weren't read from the scanned pages: ${plan.refusal}`);
+      else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+    }
+    for (const d of waiting) db.update(jobs).set({ result: { ...d.result, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
+    return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
-    return ` Its requirements weren't read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`;
+    return { line: ` Its requirements weren't read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
   }
 }
 
@@ -118,7 +141,7 @@ defineJobKind(OCR_KIND, {
     db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, scans: cov.scans }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
     if (job.rfp_id) {
       const then = await readAfterScan(db, gateway, job.rfp_id, package_item_id, job.correlation_id);
-      if (then) db.update(jobs).set({ progress_message: `${message}${then}`, result: { message: `${message}${then}`, scans: cov.scans } }).where(eq(jobs.job_id, job.job_id)).run();
+      if (then.line || then.deferred) db.update(jobs).set({ progress_message: `${message}${then.line}`, result: { message: `${message}${then.line}`, scans: cov.scans, ...(then.deferred ? { read_pending: true } : {}) } }).where(eq(jobs.job_id, job.job_id)).run();
     }
   },
   // A restart cut the run short: start it again. A page the engine itself couldn't read is named, never repeated.
