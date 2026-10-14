@@ -8,6 +8,7 @@ import { extractXlsxText } from "./text/xlsx";
 import { extractPlainText } from "./text/plain";
 import type { ExtractedChunk } from "./text/types";
 import { recordEvent } from "@/lib/domain/events";
+import { queueScanRead } from "./passages/ocr-job";
 import { readPassages, type FileCoverage } from "./passages/store";
 
 export interface ExtractTextResult {
@@ -72,6 +73,8 @@ export async function extractText(
   }
 
   const passages = await readPassages(db, package_item_id);
+  // Parsing step 4: a scan's pictures are read in the background (SCAN_READ=on), and its pages' words join the page text then.
+  queueScanRead(db, passages, { rfp_id: item.rfp_id, package_item_id, correlation_id: opts.correlation_id });
 
   const text_extracted_at = new Date().toISOString();
   db.update(package_items)

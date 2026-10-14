@@ -5,6 +5,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { refusal, type RefusalKey } from "@/lib/actions/refusals";
 import type { ActionRefusal } from "@/lib/actions/refusal";
 import { isHeading, inDocumentOrder } from "./outline";
+import { textOpenByFile } from "./text-check";
 
 /**
  * Parsing step 3 (D-196). A person reads a file's requirements list beside the RFP's own pages and
@@ -31,6 +32,8 @@ export interface FileListState {
   questions: number;
   /** Rows the two reads differ on, waiting for a person to pick the kind. */
   to_confirm: number;
+  /** Rows read from a scanned page whose words no person has checked against the scan yet (parsing step 4). */
+  text_open: number;
   /** The confirm that counts: given on the latest read. */
   confirmed: { by: string; at: string } | null;
   /** A confirm given on an earlier read, which the latest read set aside. */
@@ -93,6 +96,7 @@ export function listStates(db: Db, rfp_id: string): FileListState[] {
 
   const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
   const fileOf = fileOfRows(db, rfp_id, rows);
+  const textOpen = textOpenByFile(db, rfp_id);
   const count = (file: string, pick: (r: (typeof rows)[number]) => boolean) => rows.filter((r) => fileOf.get(r.requirement_id) === file && pick(r)).length;
 
   return [...latest.values()]
@@ -111,6 +115,7 @@ export function listStates(db: Db, rfp_id: string): FileListState[] {
         rows: count(r.package_item_id, () => true),
         questions: count(r.package_item_id, (x) => x.kind === "question"),
         to_confirm: count(r.package_item_id, (x) => !!x.second_read_kind),
+        text_open: textOpen.get(r.package_item_id) ?? 0,
         confirmed: c && c.requirement_read_id === r.requirement_read_id ? said : null,
         earlier: c && c.requirement_read_id !== r.requirement_read_id ? said : null,
       };
@@ -128,6 +133,7 @@ export function confirmRefusal(state: FileListState | undefined): ActionRefusal 
   if (key) return refusal(key);
   if (!state!.complete) return refusal("list_not_whole", { unread: state!.unread, read_once: state!.read_once });
   if (state!.to_confirm > 0) return refusal("list_kinds_open", { count: state!.to_confirm });
+  if (state!.text_open > 0) return refusal("list_text_open", { count: state!.text_open });
   return null;
 }
 

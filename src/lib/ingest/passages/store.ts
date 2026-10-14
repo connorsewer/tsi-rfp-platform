@@ -1,11 +1,14 @@
-import { asc, eq } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, document_passages, document_reads, package_items } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/domain/events";
+import { document_chunks, document_passages, document_reads, package_items, workflow_events } from "@/lib/domain/schema";
 import { log } from "@/lib/log/logger";
 import { sha256Hex } from "@/lib/text/hash";
+import { ocrCachePath } from "./ocr";
 import { readerForMime } from "./readers";
 import { pageTextPassages, PAGE_TEXT_READER } from "./office";
-import type { LayoutReader, Passage } from "./types";
+import { emptyScans, type LayoutReader, type Passage, type ScanReport } from "./types";
 
 /** One file's passage read and whether it took everything: the coverage count (parsing step 1). */
 export interface FileCoverage {
@@ -20,10 +23,13 @@ export interface FileCoverage {
   pages_read: number | null;
   pages_without_text: number;
   capped: boolean;
+  /** Parsing step 4: how the file's scanned pages were read (all empty for a file with none). */
+  scans: ScanReport;
   /**
    * Every character the reader took is in a passage, every page was read, and nothing was cut off
    * for size. A file whose pages have no text layer can still be complete: there was nothing on
-   * them to take, and `pages_without_text` says so.
+   * them to take, and `pages_without_text` says so. A scan is whole once each of its pages was
+   * read off its picture or named as not read: a scan still waiting to be read is not whole.
    */
   complete: boolean;
 }
@@ -39,9 +45,9 @@ function passageId(package_item_id: string, reader: string, text: string, nth: n
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
 
-export function coverageOf(row: typeof document_reads.$inferSelect): FileCoverage {
+export function coverageOf(row: typeof document_reads.$inferSelect, scans: ScanReport = emptyScans()): FileCoverage {
   const complete =
-    row.status === "read" && !row.capped && row.passage_chars === row.source_chars && (row.page_count == null || row.pages_read === row.page_count);
+    row.status === "read" && !row.capped && row.passage_chars === row.source_chars && (row.page_count == null || row.pages_read === row.page_count) && scans.pending.length === 0;
   return {
     package_item_id: row.package_item_id,
     status: row.status,
@@ -54,8 +60,23 @@ export function coverageOf(row: typeof document_reads.$inferSelect): FileCoverag
     pages_read: row.pages_read,
     pages_without_text: row.pages_without_text,
     capped: row.capped,
+    scans,
     complete,
   };
+}
+
+/** The latest scanned-page report of each file (`package_item.scan_read` events); a file with none reads as having no scans. */
+export function scansOf(db: Db, ids: string[]): Map<string, ScanReport> {
+  const out = new Map<string, ScanReport>();
+  if (!ids.length) return out;
+  const rows = db
+    .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "package_item.scan_read"), inArray(workflow_events.related_object_id, ids)))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  for (const r of rows) if (r.id && !out.has(r.id)) out.set(r.id, { ...emptyScans(), ...((r.metadata as { scans?: Partial<ScanReport> } | null)?.scans ?? {}) });
+  return out;
 }
 
 /**
@@ -63,20 +84,22 @@ export function coverageOf(row: typeof document_reads.$inferSelect): FileCoverag
  * reader that stops is recorded as a failed read with its reason, and the file's page text (the
  * chunks extraction reads today) is untouched. Re-reading replaces the file's passages.
  */
-export async function readPassages(db: Db, package_item_id: string, opts: { reader?: LayoutReader } = {}): Promise<FileCoverage> {
+export async function readPassages(db: Db, package_item_id: string, opts: { reader?: LayoutReader; /** The engine on a PDF's scanned pages: "run" reads them now (the job); the default uses what it found before. */ ocr?: "run" | "cached" } = {}): Promise<FileCoverage> {
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!item) throw new Error(`readPassages: no package_item ${package_item_id}`);
-  const reader = opts.reader ?? readerForMime(item.mime_type ?? "");
+  const reader = opts.reader ?? readerForMime(item.mime_type ?? "", { ocr: opts.ocr ?? "cached", ocrCache: ocrCachePath(item.rfp_id, package_item_id) });
   const base = { package_item_id, rfp_id: item.rfp_id, read_at: new Date().toISOString() };
 
   let row: typeof document_reads.$inferInsert;
   let passages: Passage[] = [];
+  let scans: ScanReport | undefined;
   if (!reader) {
     row = { ...base, status: "unsupported", reader: null, message: `No passage reader takes ${item.mime_type ?? "this file's type"}.` };
   } else {
     try {
       const r = await reader.read(item.storage_reference);
       passages = r.passages;
+      scans = r.scans;
       row = {
         ...base,
         status: "read",
@@ -125,8 +148,22 @@ export async function readPassages(db: Db, package_item_id: string, opts: { read
     tx.insert(document_reads).values(row).onConflictDoUpdate({ target: document_reads.package_item_id, set: { ...emptyCounts, ...row } }).run();
   });
 
+  // Scanned pages ride on an event, so no table changes: written when this read found scans or the last one did.
+  const found = row.status === "read" ? scans : undefined;
+  if (found && (found.picture.length || found.layer.length || found.pending.length || found.not_read.length || scansOf(db, [package_item_id]).has(package_item_id))) {
+    recordEvent(db, {
+      correlation_id: `scan-read-${randomUUID()}`,
+      rfp_id: item.rfp_id,
+      event_type: "package_item.scan_read",
+      actor_type: "system",
+      actor_id: "ingest.readPassages",
+      related_object_type: "package_item",
+      related_object_id: package_item_id,
+      metadata: { scans: found },
+    });
+  }
   const saved = db.select().from(document_reads).where(eq(document_reads.package_item_id, package_item_id)).get()!;
-  return coverageOf(saved);
+  return coverageOf(saved, found ?? scansOf(db, [package_item_id]).get(package_item_id));
 }
 
 /** A failed or unsupported read overwrites every count, not just the ones it has. */
@@ -134,7 +171,9 @@ const emptyCounts = { source_chars: 0, passage_chars: 0, passage_count: 0, page_
 
 /** The coverage count for each file of an RFP that has been read for passages. */
 export function passageCoverage(db: Db, rfp_id: string): FileCoverage[] {
-  return db.select().from(document_reads).where(eq(document_reads.rfp_id, rfp_id)).all().map(coverageOf);
+  const rows = db.select().from(document_reads).where(eq(document_reads.rfp_id, rfp_id)).all();
+  const scans = scansOf(db, rows.map((r) => r.package_item_id));
+  return rows.map((r) => coverageOf(r, scans.get(r.package_item_id)));
 }
 
 /** One file's passages in reading order. */
@@ -150,7 +189,7 @@ export function passagesOf(db: Db, package_item_id: string) {
  */
 export async function ensurePassages(db: Db, package_item_id: string): Promise<FileCoverage> {
   const stored = db.select().from(document_reads).where(eq(document_reads.package_item_id, package_item_id)).get();
-  const first = stored ? coverageOf(stored) : await readPassages(db, package_item_id);
+  const first = stored ? coverageOf(stored, scansOf(db, [package_item_id]).get(package_item_id)) : await readPassages(db, package_item_id);
   if (first.status === "read") return first;
   const chunks = db.select({ locator_value: document_chunks.locator_value, text: document_chunks.text }).from(document_chunks).where(eq(document_chunks.package_item_id, package_item_id)).orderBy(asc(document_chunks.ordinal)).all();
   if (!chunks.length) return first;

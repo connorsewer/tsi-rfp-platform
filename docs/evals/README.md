@@ -7,6 +7,7 @@ Three measurements from phase 2 of the AI plan (D-095), plus the retrieval test 
 | How much of an RFP extraction finds | `npx tsx scripts/eval-extraction.ts` | Nothing. `--live --cap <usd>` pays for windows not stored yet |
 | How often the sentence check agrees with a person | `npx tsx scripts/eval-judge.ts` | One Jev read per pair. Reads made before are reused |
 | Where each judged policy line sits | `npx tsx scripts/eval-policy-lines.ts` | Nothing |
+| How well scanned pages are found and read (parsing step 4) | `npx tsx scripts/eval-scans.ts` | Nothing; about 35 seconds. CI runs it inside `eval:ci` against the `scans` floors |
 
 ## Extraction recall
 

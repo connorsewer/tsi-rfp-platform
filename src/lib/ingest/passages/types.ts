@@ -35,6 +35,20 @@ export interface PassageStyle {
   bullet?: boolean;
   /** A workbook row on a sheet hidden in Excel. */
   hidden?: boolean;
+  /** Parsing step 4: the words came from a scanned page, so no one has seen them match the buyer's page yet. */
+  ocr?: PassageOcr;
+}
+
+/** How a passage's words were read off a scanned page. */
+export interface PassageOcr {
+  /** "picture": read off the page's picture. "layer": the scan's own hidden text layer, kept as the words. */
+  source: "picture" | "layer";
+  /** Mean sureness of the words, 0 to 100; null for a hidden layer (it says nothing about itself). */
+  confidence: number | null;
+  /** Words the engine was under 70% sure of, in reading order (capped). */
+  doubtful: Array<{ word: string; conf: number }>;
+  /** Tokens holding a digit, $ or %: a wrong number is the costliest misread, so a person checks every one. */
+  digit_tokens: number;
 }
 
 export interface Passage {
@@ -69,7 +83,29 @@ export interface PassageRead {
   pages_without_text: number;
   /** The file was larger than a reader takes; the rest wasn't read. */
   capped: boolean;
+  /** Parsing step 4: which pages are scans and how each was read; absent when the reader doesn't look. */
+  scans?: ScanReport;
 }
+
+/** Why a scanned page gave no words. "blank": the engine found nothing on it. "unreadable": too faint or blurred. */
+export type ScanNotRead = "blank" | "unreadable" | "timeout" | "memory" | "page_limit" | "error";
+
+/** What a read found out about a PDF's scanned pages (parsing step 4). Pages count from 1. */
+export interface ScanReport {
+  /** Read off the page's picture. */
+  picture: number[];
+  /** The scan's own hidden text layer was kept as the words. */
+  layer: number[];
+  /** Scans the reader saw and hasn't read the picture of yet (the engine runs later, as a job). */
+  pending: number[];
+  /** Pages whose picture was tried and gave no words, and why. */
+  not_read: Array<{ page: number; why: ScanNotRead }>;
+  /** Mean sureness over the pages read off a picture, 0 to 100; null when none. */
+  confidence: number | null;
+  engine: string | null;
+}
+
+export const emptyScans = (): ScanReport => ({ picture: [], layer: [], pending: [], not_read: [], confidence: null, engine: null });
 
 /**
  * The one seat a layout reader takes: file in, passages out. pdf.js fills it for PDFs today; Docling,

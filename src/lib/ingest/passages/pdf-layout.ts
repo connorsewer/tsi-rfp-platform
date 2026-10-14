@@ -38,6 +38,8 @@ export interface PdfPageRuns {
   /** The page box's lower edge in user space (usually 0). */
   bottom?: number;
   runs: PdfRun[];
+  /** What the page's operators say about scans; absent for pages built by hand (tests, scanned pages read from a picture). */
+  signals?: import("./scan-detect").PageSignals;
 }
 
 interface Segment {

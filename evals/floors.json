@@ -1,5 +1,6 @@
 {
   "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8, "exact_match_pdf": 0.95 },
+  "scans": { "detection": 1, "max_false_alarms": 0, "word_match": 0.945, "label_match": 0.925, "coverage": 1, "marked": 1, "unreadable_named": 1 },
   "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.036, "max_false_red": 0.05 },
   "draft": {
     "citation_validity": 1.0,

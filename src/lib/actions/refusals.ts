@@ -214,6 +214,15 @@ export const REFUSALS = {
     why: `the two reads still differ on the kind of ${a.count === 1 ? "1 row" : `${a.count} rows`}`,
     next: "Pick each one's kind, then confirm.",
   }),
+  /** Parsing step 4: rows read from a scanned page need a person to check their words against the scan first. */
+  list_text_open: (a: { count: number }) => ({
+    code: "invalid_input",
+    did: "The list wasn't confirmed",
+    why: `the words of ${a.count === 1 ? "1 row haven't" : `${a.count} rows haven't`} been checked against the scan`,
+    next: "Check the words of each against the page, then confirm.",
+  }),
+  /** Parsing step 4: a question read from a scan isn't drafted until a person checks its words against the page. */
+  text_not_checked: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the words read from ${a.file} haven't been checked against the scan`, next: "Check them against the page on Requirements." }),
   /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
   list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FloorsSchema, gate, type AskResult, type ExtractionResult } from "./ci-gate";
 import type { DraftScore } from "./draft-eval";
 import { scoreReads, type EvalRead } from "./judge-eval";
+import type { ScanScore } from "./scan-eval";
 
 const floors = FloorsSchema.parse({ extraction: { recall: 0.9, precision: 0.8 }, judge: { red_recall: 0.8, max_false_green: 0.02 } });
 const scored = (recall: number, precision: number): ExtractionResult => ({ slug: "c", windows: 1, windows_not_run: 0, score: { recall, precision, mandatory_recall: null, form_recall: null } });
@@ -93,6 +94,24 @@ describe("the eval step in CI (D-116)", () => {
 
     it("refuses a drafting floor it doesn't know", () => {
       expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation: 0.9 } })).toThrow();
+    });
+  });
+
+  describe("scanned pages (parsing step 4)", () => {
+    const sc = (over: Partial<ScanScore> = {}): ScanScore => ({ planted: 9, detection: 1, false_alarms: 0, word_match: 0.96, label_match: 0.94, coverage: 1, marked: 1, unreadable_named: 1, confidence: 92, seconds: 35, ...over });
+    const held = FloorsSchema.parse({ extraction: {}, judge: {}, scans: { detection: 1, max_false_alarms: 0, word_match: 0.945, label_match: 0.925, coverage: 1, marked: 1, unreadable_named: 1 } });
+
+    it("passes a read at its floors and fails each number under its own", () => {
+      expect(gate(held, [], null, [], null, sc()).failures).toEqual([]);
+      expect(gate(held, [], null, [], null, sc({ false_alarms: 1 })).failures).toEqual(["Pages of text PDFs flagged as scans 1 (at most 0)"]);
+      expect(gate(held, [], null, [], null, sc({ word_match: 0.9, detection: 0.8 })).failures).toEqual(["Scanned pages found 80% (at least 100%)", "Scanned pages: the buyer's words read 90% (at least 95%)"]);
+      expect(gate(held, [], null, [], null, sc({ unreadable_named: 0 })).failures).toEqual(["A page too blurred to read is named, not read 0% (at least 100%)"]);
+    });
+
+    it("ships floors CI can read and refuses one it doesn't know", () => {
+      const shipped = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
+      expect(shipped.scans.max_false_alarms).toBe(0);
+      expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, scans: { words: 0.9 } })).toThrow();
     });
   });
 });
