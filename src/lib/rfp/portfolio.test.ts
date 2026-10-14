@@ -49,6 +49,24 @@ describe("RFPs portfolio", () => {
     expect(portfolioRows(db, NOW).find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: "Draft the responses", next_action_href: null });
   });
 
+  it("says Watch for an overdue next step, and nothing with no deadline and nothing late (M1)", () => {
+    const { db } = seed();
+    const late = db
+      .insert(rfp_opportunities)
+      .values({ rfp_name: "Decision overdue", issuer_name: "Denver Health", lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: "2026-09-05" })
+      .returning()
+      .get();
+    const quiet = db.insert(rfp_opportunities).values({ rfp_name: "No files yet", issuer_name: "Unity Health", lifecycle_state: "package_acquisition" }).returning().get();
+    const rows = portfolioRows(db, NOW);
+    expect(rows.find((r) => r.rfp_id === late.rfp_id)?.schedule).toBe("amber");
+    const none = rows.find((r) => r.rfp_id === quiet.rfp_id)!;
+    expect(none.schedule).toBeNull();
+    // The CSV leaves the cell empty rather than writing "On track".
+    const csv = portfolioCsv([none]).split("\r\n");
+    const at = csv[0].split(",").indexOf("Schedule");
+    expect(csv[1].split(",")[at]).toBe("");
+  });
+
   it("filters the six views and the text filter", () => {
     const { db } = seed();
     const rows = portfolioRows(db, NOW);

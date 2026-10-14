@@ -3,7 +3,7 @@ import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, 
 
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
 
-const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false };
+const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false, hasOwner: true };
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, the Overview and Activity apart", () => {
@@ -62,6 +62,17 @@ describe("stages", () => {
     expect(nextStagePath({ ...F, state: "awaiting_outcome", submitted: true })).toBe("submission/debrief");
   });
 
+  it("keeps the ring on a stage behind whose own act still waits, and counts it (D-200)", () => {
+    const drafting = { ...F, state: "drafting", drafted: 3, hasOwner: false };
+    expect(stageProgress("plan", drafting)).toEqual({ done: false, text: "1 open" });
+    expect(stageProgress("triage", drafting).done).toBe(true);
+    expect(stageProgress("plan", { ...drafting, hasOwner: true })).toEqual({ done: true, text: null });
+    // The stage the RFP is in says nothing extra; Today carries the act.
+    expect(stageProgress("plan", { ...drafting, state: "planning" })).toEqual({ done: false, text: null });
+    // A closed RFP's stages are history.
+    expect(stageProgress("plan", { ...drafting, state: "won_closed", hasOutcome: true }).done).toBe(true);
+  });
+
   it("names every lifecycle state with one of the six stages", () => {
     expect(stageOfState("package_acquisition")).toBe("triage");
     expect(stageOfState("decision_pending")).toBe("triage");
@@ -76,7 +87,7 @@ describe("stages", () => {
   });
 
   it("lands a writer on the Document once there are questions in Draft or Review; everyone else on the stage", () => {
-    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, approved: 0, submitted: false, hasOutcome: false });
+    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, approved: 0, submitted: false, hasOutcome: false, hasOwner: true });
     expect(lensFor("writer", f("drafting"))).toEqual({ landing: "drafting/document#start", background: ["triage", "plan"] });
     expect(lensFor("writer", f("owner_review")).landing).toBe("drafting/document#start");
     expect(lensFor("writer", f("drafting", 0)).landing).toBeNull();

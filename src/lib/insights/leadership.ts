@@ -54,7 +54,7 @@ export interface DueRow {
   submission_deadline: string;
   submission_timezone: string | null;
   days: number;
-  schedule: RiskLevel;
+  schedule: RiskLevel | null;
   /** Latest answers approved, of the questions that need one (as Write counts them; audit P-01). */
   approved: number;
   answers: number;
