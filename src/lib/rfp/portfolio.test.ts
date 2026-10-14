@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
@@ -65,6 +65,18 @@ describe("RFPs portfolio", () => {
     const csv = portfolioCsv([none]).split("\r\n");
     const at = csv[0].split(",").indexOf("Schedule");
     expect(csv[1].split(",")[at]).toBe("");
+  });
+
+  it("gives the CRM line no due date, so an old stored one never reads as Watch (M1)", () => {
+    const { db } = seed();
+    const crm = db
+      .insert(rfp_opportunities)
+      .values({ rfp_name: "From the CRM", issuer_name: "Regina Health", lifecycle_state: "package_acquisition", submission_deadline: "2026-11-30T20:00:00.000Z", next_action_due_at: "2026-09-01" })
+      .returning()
+      .get();
+    db.insert(zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: crm.rfp_id }).run();
+    const row = portfolioRows(db, NOW).find((r) => r.rfp_id === crm.rfp_id)!;
+    expect(row).toMatchObject({ next_action: "Tracked in the CRM", next_action_due_at: null, schedule: "green" });
   });
 
   it("filters the six views and the text filter", () => {

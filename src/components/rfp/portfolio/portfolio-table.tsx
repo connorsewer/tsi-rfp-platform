@@ -114,7 +114,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         cell: (c) => {
           const meta = PRIORITY_LEVELS.find((l) => l.level === c.getValue());
           return (
-            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "No risk" stays quiet.
+            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "Routine" stays quiet.
             <span className={cn("block truncate", c.getValue() === 8 ? "text-muted-foreground" : "text-foreground")} title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
               {meta?.short}
               <span className="sr-only">: {meta?.label}</span>
