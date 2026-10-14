@@ -195,11 +195,9 @@ export function ActCard({
                 <CardForm form={card.form} person={card.person ?? []} recordsAs={card.records_as} disabled={!idle} press={(edits) => pressForm(edits)} />
               ) : (
                 <>
-                  {card.person
-                    ?.filter((f) => askedOn(f, values, card.person!))
-                    .map((f) => (
-                      <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
-                    ))}
+                  {fieldsFor(card.person ?? [], values).map((f) => (
+                    <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
+                  ))}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
               )}
@@ -262,9 +260,8 @@ const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>, worded: Readonly<Record<string, string>>): Record<string, unknown> | undefined {
   if (!card.person && !card.items) return undefined;
   const edits: Record<string, unknown> = { ...wordingEdits(card.wording, worded) };
-  for (const f of card.person ?? []) {
-    // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
-    if (!askedOn(f, values, card.person ?? [])) continue;
+  // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
+  for (const f of fieldsFor(card.person ?? [], values)) {
     const v = sent(f, values[f.name]);
     if (v !== undefined) edits[f.name] = v;
   }
@@ -314,6 +311,9 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
   const choice = person.find((f) => f.name === field.when!.field);
   return !!field.when.differs && !!choice?.suggested && picked !== choice.suggested && !choice.agrees.includes(picked);
 }
+
+/** The fields the card asks for with the picks as they stand: the ones it shows, and the only ones a press sends. */
+export const fieldsFor = (person: readonly CardPersonField[], values: PersonValues) => person.filter((f) => askedOn(f, values, person));
 
 /** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */
 function LinkList({ links }: { links: PressedLinks }) {

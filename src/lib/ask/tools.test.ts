@@ -5,7 +5,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { saveProposalSettings } from "@/lib/export/proposal/build";
 import { citable, citations } from "./cite";
-import { askTools, fit } from "./tools";
+import { askTools, fit, recordIdFromPaletteKey } from "./tools";
 
 // Reads only, errors that say how to fix the call, and results that fit.
 
@@ -143,5 +143,13 @@ describe("citations", () => {
       cited: ["0b3e4f2a-1111-4222-8333-444455556666", "/rfps/0b3e4f2a-1111-4222-8333-444455556666/plan"],
       dropped: ["made-up"],
     });
+  });
+});
+
+describe("recordIdFromPaletteKey", () => {
+  it("cites the record's own id, not the palette's key for its row", () => {
+    expect(recordIdFromPaletteKey("req:r_1")).toBe("r_1");
+    expect(recordIdFromPaletteKey("lib:c:2")).toBe("c:2");
+    expect(recordIdFromPaletteKey("rfp_9")).toBe("rfp_9");
   });
 });
