@@ -660,6 +660,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
         <OwnerPicker
           key={row.id}
           ownerName={name}
+          ownerId={row.owner?.id}
           people={people}
           openKey="o"
           assign={(input) => {
@@ -671,7 +672,14 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
           }}
         />
       ) : (
-        <span>{name ?? "No owner yet"}</span>
+        name ? (
+          <span className="inline-flex items-center gap-1.5 self-center">
+            <Avatar name={name} id={row.owner?.id} size="xs" decorative />
+            {name}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">No owner yet</span>
+        )
       )}
     </div>
   );
