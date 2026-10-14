@@ -27,6 +27,8 @@ function row(r: RequirementView, lines: Lines) {
     // The gate's id, which recording its disposition takes (gate_record), as the opened row's gate carries it.
     gate: r.gate ? { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
     library: r.library?.level ?? null,
+    // D-205: who writes a question, or who confirms TSI can comply with an instruction (owner_assign_rows).
+    owner: r.owner?.name ?? null,
   };
 }
 
@@ -45,6 +47,7 @@ function opened(r: RequirementView, lines: Lines) {
     character_limit: r.character_limit,
     answer_slot: r.slot,
     part_of: r.parent_label,
+    owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
     sources: r.citations.map(cite),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
@@ -116,6 +119,7 @@ export const requirementsPageView = defineView({
         response: { label: "Response", type: "state" },
         gate: { label: "Gate", type: "state", at: ["gate", "decided"] },
         library: { label: "Library", type: "state" },
+        owner: { label: "Owner", type: "text" },
       },
       filters: ["filter", "kind", "mandatory", "library", "q"],
       keep: (row) => !("heading" in row),

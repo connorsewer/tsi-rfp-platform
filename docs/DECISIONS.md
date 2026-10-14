@@ -206,6 +206,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-200 | 2026-10-14 | "On track" means nothing is late, and a stage behind with its own act waiting isn't done (UI polish M1) | here |  |
 | D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
 | D-203 | 2026-10-14 | Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list | here |  |
+| D-205 | 2026-10-14 | An owner on each question and instruction in Triage: who writes it, or who confirms TSI can comply | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Why.** The tour was one nine-step walk through the flow, remembered by a browser flag. A writer, an admin and a viewer saw the same thing, someone who closed it halfway couldn't pick it back up, and a page seen for the first time had nothing to say about itself.
@@ -860,3 +861,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Confirm words.** The check on a row read from a scan is the button "Confirm words", matching the row's marker and "Confirm kind" (amends D-201's "Words match the page").
 - **Disclosure and submission conditions are questions.** In an acknowledgement block (D-195), a condition that asks the bidder to disclose or submit something with the proposal ("must disclose with their proposal the name of any officer…", "must submit the names…") is a question, because the proposal has to carry it; the other conditions stay instructions. Both prompts carry it through `ACKNOWLEDGEMENT_RULE` (`src/lib/ai-gateway/tasks/requirement-classifier.ts`). FAU conditions 5 and 24 are labelled question in `evals/extraction/fau-itn-0008/labels.json`, and the extraction replays were re-recorded on the new prompts.
 - **Writers confirm a file's list.** Already so: `rfp_requirements_confirm` is a writer act on an open RFP. No change.
+
+## D-205 · 2026-10-14 · An owner on each question and instruction in Triage: who writes it, or who confirms TSI can comply
+- **Why.** Nikki's call on 14 Oct: she reads an RFP once, at Triage with the pages beside it, and wants to route what she reads there ("this IT paragraph goes to Mike Morris and Danny", taxes on page 4 to Finance) instead of in Excel. Connor agreed to an optional owner per row in Triage, also editable in Plan & assign.
+- **One store.** The owner is `requirements.proposed_domain_owner_id`, the column Draft and Plan & assign already read, written only through `lib/write/owners.ts` with the same `requirement.owner_assigned` event. No migration and no second assignment table.
+- **Which rows.** Questions and instructions (`OWNABLE_KINDS`, `lib/write/ownable.ts`). On a question the owner writes it, as before. On an instruction the owner is the person who confirms TSI can comply, and the pane says so: "Who confirms we can comply". Headings and boilerplate take no owner. Question-only paths (Draft's list, Fill from areas, the bulk groups on Plan, Today's "Mine") still read questions only.
+- **On the page.** The open row's pane shows the owner with the picker Draft uses (`o` opens it); picked rows get "Assign N to" in the selection bar beside Mark as, counting only the rows that take an owner; the row carries the owner's initials at its end, as Draft's list does. No new column. Optional: confirming a file's list never waits on owners.
+- **The act.** `owner_assign_rows` (writer, do-class, Undo this turn reverses it) takes one or several ids; the existing `owner_assign` stays Draft's. Red-team row R-256.
+- **Plan & assign.** Who's on it gains a Confirms column, the instructions routed to each person, shown once anyone has one.
+- **The seam for compliance gates.** An instruction with an owner is the row that becomes a gate owned by that person (Connor, 14 Oct); that is built on top of this, separately.
+- No migration.
+- `src/lib/write/{owners,owner-actions,ownable}.ts`, `src/lib/extract/requirements-view.ts`, `src/lib/rfp/assignments.ts`, `src/lib/ask/views/{requirements,plan}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`, `src/components/library/detail/owner-picker.tsx`, `src/components/rfp/who-is-on-it.tsx`, `src/app/rfps/[rfp_id]/requirements/`

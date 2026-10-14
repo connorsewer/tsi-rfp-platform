@@ -217,6 +217,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     withdrawAction: ["writer"],
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
+    assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     proposeFactAction: ["writer"],

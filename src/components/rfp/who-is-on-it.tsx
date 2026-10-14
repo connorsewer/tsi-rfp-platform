@@ -32,6 +32,7 @@ export function WhoIsOnIt({
   canChange?: boolean;
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
+  const confirming = load.people.some((p) => p.confirms > 0);
   return (
     <section aria-labelledby="who-h" data-tour="who" className="flex flex-col gap-3">
       <SectionHeading
@@ -87,6 +88,8 @@ export function WhoIsOnIt({
               <TableHead>Person</TableHead>
               <TableHead numeric>Writes</TableHead>
               <TableHead hide="xl">Approved</TableHead>
+              {/* D-205: instructions routed in Triage; the column shows once anyone has one. */}
+              {confirming && <TableHead numeric>Confirms</TableHead>}
               <TableHead>Expert questions waiting</TableHead>
             </TableRow>
           </TableHeader>
@@ -96,6 +99,11 @@ export function WhoIsOnIt({
                 <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
                 <TableCell numeric>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
                 <TableCell hide="xl">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-tertiary">None</span>}</TableCell>
+                {confirming && (
+                  <TableCell numeric>
+                    {p.confirms ? <TextLink href={`/rfps/${rfpId}/requirements?kind=instruction`}>{p.confirms}</TextLink> : <span className="text-muted-foreground">0</span>}
+                  </TableCell>
+                )}
                 <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>

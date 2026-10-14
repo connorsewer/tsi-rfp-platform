@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
+import { useKeys } from "@/components/shell/keymap";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -23,12 +24,15 @@ export function OwnerPicker({
   people,
   assign,
   suggestion,
+  openKey,
 }: {
   ownerName: string | null;
   people: Array<{ id: string; name: string; department: string | null }>;
   assign: (input: { owner_id: string | null; reason?: string }) => Promise<Result>;
   /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner. */
   suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
+  /** A key that opens the picker while it is closed ("o" on Triage's Requirements). */
+  openKey?: string;
 }) {
   const canWrite = useCanWrite();
   const [open, setOpen] = useState(false);
@@ -55,6 +59,8 @@ export function OwnerPicker({
       router.refresh();
     });
   };
+
+  useKeys(openKey ? [{ keys: openKey, label: "Assign the owner", enabled: canWrite && !open, run: () => setOpen(true) }] : [], { group: "Owner" });
 
   // A viewer reads who owns it; changing it is a writer's act.
   if (!canWrite) return <span>{ownerName ?? "No owner yet"}</span>;

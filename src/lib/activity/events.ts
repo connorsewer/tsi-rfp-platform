@@ -14,7 +14,7 @@ const EVENT_LABEL: Record<string, string> = {
   "prompt.read": "AI prompt read",
   "ask.conversation_shared": "Ask conversation shared",
   "ask.conversation_unshared": "Ask conversation no longer shared",
-  "requirement.owner_assigned": "Question owner assigned",
+  "requirement.owner_assigned": "Requirement owner assigned",
   "final_qa.started": "Final QA started",
   "final_qa.signed_off": "Final QA signed off",
   "final_qa.read": "Whole response read",
