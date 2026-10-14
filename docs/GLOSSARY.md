@@ -79,6 +79,9 @@ What a writer sees at the top of the Document's outline: the questions that are 
 **Super admin**, **writer**, **viewer**:
 The three roles. A viewer reads; a writer works on RFPs; a super admin also runs the team and the settings.
 
+**Operator**:
+The capability, named on the server, for the platform's own controls: AI models and provider keys, backups, the page script policy, CRM write-back, agent key lanes and wake addresses (D-183). Held by a signed-in super admin on `OPERATOR_EMAILS`, or by every super admin while that is unset (`operator()` in `src/lib/shell/me.ts`, `src/lib/shell/operator.ts`). Ask never takes these acts.
+
 **Expert**:
 A person at TSI who answers a question in their area, often through a review link.
 _Avoid_: SME (on screen)
@@ -95,7 +98,7 @@ Each person's list of acts waiting on them. It holds acts, not alerts.
 One thing a person does that the record keeps: who, what and why.
 
 **Always-human act**:
-An act only a person may take, on DESIGN.md's form with their rationale. The list is AGENTS.md rule 12: pursue decisions, overrides, pre-decision work, pricing and legal exceptions, compliance claims, promotion to trusted, submission authorization, outcome mismatches.
+An act only a person may take, on DESIGN.md's form with their rationale. The list is in [AGENTS.md rule 12](../AGENTS.md).
 
 **Library**:
 TSI's reusable answers and passages, shared across RFPs, each with a trust status.

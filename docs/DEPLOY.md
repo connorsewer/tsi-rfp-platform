@@ -35,7 +35,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
 1. Sign up at railway.com with GitHub. The Hobby plan is $5 a month and includes $5 of usage.
 2. **New Project → Deploy from GitHub repo →** `connorsewer/tsi-rfp-platform`. Railway finds the `Dockerfile`.
 3. Service **Settings → Source → Branch**: `main` (the `production` branch once the staging setup below is done, D-104).
-4. Right-click the service → **Attach volume**, mount path `/app/data` (or `railway volume add --mount-path /app/data`).
+4. Right-click the service → **Attach volume**, mount path `/app/data` (or `railway volume add --mount-path /app/data`). The live site's volume is named `rfx-data`; it holds the database and the files.
 5. **Variables:**
 
    | Name | Value |

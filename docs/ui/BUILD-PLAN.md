@@ -13,7 +13,7 @@ Spec: [`../DESIGN.md`](../DESIGN.md), [`IA.md`](IA.md), [`components.md`](compon
 5. **Before and after:** `npm test`, `npm run typecheck`, `npx eslint src`, `npm run build`, then a browser check of the listed routes at 1440 × 900 and 1280 × 800 with a screenshot. Run `python3 docs/ui/check-contrast.py docs/ui/prototypes/tokens.css` after any token change.
 6. **Skills:** read `docs/DESIGN.md` first. Use `interface-design` and `impeccable` while building, `baseline-ui` and `better-accessibility` on your own output before reporting, and `fixing-accessibility` for dialogs and forms.
 7. **No new dependency** beyond the ones a work order names (components.md lists them with sizes).
-8. **Coordination.** Another session is editing `src/` this week. Start a work order only on a clean tree at the latest commit, and tell the coordinator the files you touched. Builders never commit (AGENTS.md roles).
+8. **Coordination.** Another session is editing `src/` this week. Start a work order only on a clean tree at the latest commit, and tell the coordinator the files you touched. Builders never commit (`docs/WORKFLOW.md` roles).
 
 ## Wave 1 schedule
 
