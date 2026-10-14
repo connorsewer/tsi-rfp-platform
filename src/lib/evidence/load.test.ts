@@ -84,9 +84,15 @@ describe("loadEvidence", () => {
     expect(loadEvidence(db, { kind: "event", id: "1" }).kind).toBe("event");
   });
 
+  it("loads a page of an RFP's file for the whole-page view, page 1 when the page isn't a number (D-196)", () => {
+    const { db, pi } = seed();
+    expect(loadEvidence(db, parseEvidenceRef(`page:${pi.package_item_id}:4`)!)).toEqual({ kind: "page", rfp_id: pi.rfp_id, package_item_id: pi.package_item_id, file_name: "RFP.pdf", page: 4 });
+    expect(loadEvidence(db, { kind: "page", id: pi.package_item_id, context: "x" })).toMatchObject({ page: 1 });
+  });
+
   it("says what's missing instead of throwing", () => {
     const { db } = seed();
-    for (const kind of ["item", "chunk", "ref", "fact", "run", "event"] as const) {
+    for (const kind of ["item", "chunk", "ref", "fact", "run", "event", "page"] as const) {
       expect(loadEvidence(db, { kind, id: "does-not-exist" }).kind).toBe("missing");
     }
   });

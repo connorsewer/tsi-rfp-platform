@@ -4,9 +4,9 @@ import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
+import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
@@ -18,13 +18,14 @@ type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>
 /**
  * Parsing step 3 (D-196). One line per file the requirements come from, above the list: how many
  * rows, whether the file was read whole, the rows whose kind waits on a person, and who confirmed
- * the list. Replaces step 2's status line. A list that can't be confirmed yet says what comes
- * first rather than showing a button that does nothing (IX-05).
+ * the list. Replaces step 2's status line. A writer's confirm button is always live; a list that
+ * can't be confirmed yet says what comes first beside it, and refuses if pressed (interaction.md).
  */
 export function FileLists({
   rfpId,
   reads,
   confirm,
+  actorName,
   canReread,
   checking,
   onCheck,
@@ -34,6 +35,8 @@ export function FileLists({
   reads: FileReadView[];
   /** Left out for a viewer. */
   confirm?: Confirm;
+  /** Who a confirm records as, until the signed-in name is known. */
+  actorName: string;
   canReread: boolean;
   /** The list shows only the rows the two reads differ on. */
   checking: boolean;
@@ -44,15 +47,23 @@ export function FileLists({
   const zone = useZone();
   if (!reads.length) return null;
   return (
-    <ul aria-label="Requirements by file" className="mt-1 flex flex-col gap-1.5 text-table">
+    <ul aria-label="Requirements by file" className="mt-1 flex flex-col gap-2.5 text-table">
       {reads.map((r) => {
         const unread = r.passages - r.accounted;
         const coverage = r.complete ? "read whole" : r.message ? r.message : unread ? `${unread.toLocaleString()} of ${count(r.passages, "passage")} not read yet` : "not read whole";
-        const waiting = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Settle the kind of ${count(r.to_confirm, "row")} first.` : null;
+        // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
+        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : null;
+        const quiet = [
+          r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDateTime(r.earlier.at, zone)}.` : "",
+          confirm ? (first ?? "Check the rows against the RFP's pages, then confirm.") : "Not confirmed yet. Only writers confirm the list.",
+          gated ? "Drafting from this file waits on the confirm." : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
         return (
-          <li key={r.package_item_id} className="flex flex-col gap-0.5">
+          <li key={r.package_item_id} className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="min-w-0 font-semibold break-words">{r.name}</span>
+              <span className="max-w-full min-w-0 truncate font-semibold">{r.name}</span>
               <span className="text-muted-foreground tabular-nums">{count(r.rows, "row")}</span>
               <span className={r.complete ? "text-muted-foreground" : "text-attention"}>· {coverage}</span>
               {r.read_once > 0 && <span className="text-attention">· {count(r.read_once, "row")} read once, not checked by the second read</span>}
@@ -66,23 +77,17 @@ export function FileLists({
                   {checking ? "Show every row" : `${r.to_confirm} to confirm kind`}
                 </button>
               )}
-              <span className="ml-auto flex items-center gap-2">
-                {r.confirmed ? (
-                  <span className="flex items-center gap-1 text-gov-supports">
-                    <Check aria-hidden className="size-3.5" />
-                    Confirmed by {r.confirmed.by} · {formatDateTime(r.confirmed.at, zone)}
-                  </span>
-                ) : confirm && !waiting ? (
-                  <ConfirmList rfpId={rfpId} file={r} confirm={confirm} />
-                ) : null}
-              </span>
             </div>
-            {!r.confirmed && (
-              <p className="text-meta text-muted-foreground">
-                {r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDateTime(r.earlier.at, zone)}. ` : ""}
-                {waiting ?? (confirm ? "Check the rows against the RFP's pages, then confirm." : "Not confirmed yet.")}
-                {gated ? " Draft starts once the list is confirmed." : ""}
+            {r.confirmed ? (
+              // A person's mark reads neutral, never green.
+              <p className="flex items-center gap-1 text-meta">
+                <Check aria-hidden className="size-3.5 shrink-0" />
+                Confirmed by {r.confirmed.by} · {formatDateTime(r.confirmed.at, zone)}
               </p>
+            ) : confirm ? (
+              <ConfirmList rfpId={rfpId} file={r} confirm={confirm} actorName={actorName} quiet={quiet} />
+            ) : (
+              <p className="text-meta text-muted-foreground">{quiet}</p>
             )}
             {r.unaccounted.length > 0 && <Passages summary={`${count(r.unaccounted.length + r.more_unread, "passage")} not read yet`} items={r.unaccounted} more={r.more_unread} />}
             {r.furniture.length > 0 && <Passages summary={`${count(r.furniture.length + r.more_furniture, "passage")} read as page furniture, not listed`} items={r.furniture} more={r.more_furniture} />}
@@ -110,55 +115,40 @@ function Passages({ summary, items, more }: { summary: string; items: FileReadVi
   );
 }
 
-/** A person's word that the list matches the RFP (rule 12: AI never confirms). Asked once, named in the dialog. */
-function ConfirmList({ rfpId, file, confirm }: { rfpId: string; file: FileReadView; confirm: Confirm }) {
-  const [open, setOpen] = useState(false);
+/**
+ * A person's word that the list matches the RFP (rule 12: AI never confirms), given as the Triage
+ * attestation is: a live button naming what it confirms, and whose name it records.
+ */
+function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string; file: FileReadView; confirm: Confirm; actorName: string; quiet: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   return (
-    <>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Button
         type="button"
         size="sm"
         variant="outline"
-        onClick={() => {
-          setError(null);
-          setOpen(true);
-        }}
+        pending={pending}
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const fd = new FormData();
+            fd.set("package_item_id", file.package_item_id);
+            const r = await confirm(rfpId, fd);
+            if (!r.ok) return setError(r.message);
+            toast(r.message);
+            router.refresh();
+          })
+        }
       >
-        Confirm this list
+        Confirm {count(file.rows, "row")}
       </Button>
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirm the list for {file.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You checked its {count(file.rows, "row")} against the RFP&rsquo;s pages. Your name and the time go on the list. If the file is read again, the list asks for a fresh confirm; corrections made after this don&rsquo;t.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {error && <FormError>{error}</FormError>}
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button
-              pending={pending}
-              onClick={() =>
-                start(async () => {
-                  const fd = new FormData();
-                  fd.set("package_item_id", file.package_item_id);
-                  const r = await confirm(rfpId, fd);
-                  if (!r.ok) return setError(r.message);
-                  toast(r.message);
-                  setOpen(false);
-                  router.refresh();
-                })
-              }
-            >
-              Confirm this list
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+      <span className="text-meta text-muted-foreground">
+        Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
+      </span>
+      <span className="text-meta text-muted-foreground">{quiet}</span>
+      {error && <FormError className="basis-full">{error}</FormError>}
+    </div>
   );
 }

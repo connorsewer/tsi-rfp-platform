@@ -23,6 +23,7 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { PageEvidenceView } from "@/components/extract/source-pane";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -161,6 +162,8 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
   switch (data.kind) {
     case "missing":
       return <p className="p-4 text-body text-muted-foreground">{data.message}</p>;
+    case "page":
+      return <PageEvidenceView data={data} />;
     case "item":
       return data.answer ? <ItemInAnswer data={data} onSelect={onSelect} /> : <ItemCard data={data} />;
     case "chunk":

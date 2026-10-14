@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_passages, draft_gate_exempt, package_items, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { document_passages, draft_gate_exempt, package_items, requirement_reads, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { draftResponse } from "@/lib/draft/draft";
 import { requirementsNeedingDraft } from "@/lib/draft/batch";
@@ -51,6 +51,18 @@ describe("Draft waits on a confirmed list (D-196)", () => {
     expect(listHold(db, rfp_id, a.rows[0])).toBeNull();
     expect(listHold(db, rfp_id, b.rows[0])).toContain("B.pdf");
     expect(requirementsNeedingDraft(db, rfp_id).map((r) => r.requirement_id).sort()).toEqual([a.rows[0], hand].sort());
+  });
+
+  it("still redrafts a question that has an answer, under a list not yet confirmed", async () => {
+    const { db, rfp_id } = setup();
+    const a = readFile(db, rfp_id, "A.pdf", ["Describe your approach."]);
+    db.insert(response_items).values({ rfp_id, requirement_id: a.rows[0], response_text: "Our approach." }).run();
+    // The hold lets it through to the model, which this test doesn't have.
+    const redraft = await draftResponse(db, noModel, { rfp_id, requirement_id: a.rows[0], correlation_id: "c" }).then(
+      (r) => r.reason ?? r.status,
+      (e: Error) => e.message,
+    );
+    expect(redraft).not.toContain("isn't confirmed");
   });
 
   it("leaves an RFP that was drafting when the hold arrived as it was", () => {

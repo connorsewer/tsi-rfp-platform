@@ -225,7 +225,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const empty = { response_item: null, retrieval_snapshot_id: null, ai_run_id: null, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0, input_tokens: 0, output_tokens: 0 };
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!requirement) return { status: "skipped", reason: "No such requirement.", ...empty };
-  const refusal = draftingRefusal(db, input.rfp_id) ?? (input.revise ? null : listHold(db, input.rfp_id, input.requirement_id));
+  const refusal = draftingRefusal(db, input.rfp_id) ?? (input.revise || currentResponse(db, input.requirement_id) ? null : listHold(db, input.rfp_id, input.requirement_id));
   if (refusal) return { status: "skipped", reason: refusal, ...empty };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
 

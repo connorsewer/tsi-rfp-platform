@@ -114,7 +114,8 @@ function common<T>(values: T[]): T | undefined {
  * so the evidence panel stays free for the citation. A gate row carries the disposition form.
  */
 /** What the other read called a row that stays a question, as words in "the other as …". */
-const OTHER_READ: Record<string, string> = { instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+/** A kind in words, as a read gave it. */
+const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
 export function RequirementsView({
   rfpId,
@@ -256,7 +257,7 @@ export function RequirementsView({
           </Tooltip>
         </p>
         {/* Parsing step 3: one line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
-        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} canReread={!!edit} checking={!!p.check} onCheck={() => void setP({ check: p.check ? null : "differ", filter: null })} gated={gated} />
+        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={!!p.check} onCheck={() => void setP({ check: p.check ? null : "differ", filter: null })} gated={gated} />
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented
@@ -499,8 +500,8 @@ function Detail({
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               <p>
-                <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as a question to answer, the other as {OTHER_READ[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. It stays a question
-                until someone {edit ? "picks its kind" : "who can edit confirms it"}.
+                <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
+                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Pick the one it is, or tick its row and use Mark as for another kind." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer picks its kind.`}
               </p>
               {edit && <SettleKind rfpId={rfpId} row={row} change={edit.kinds} />}
             </div>
@@ -583,7 +584,7 @@ function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementVie
     });
   };
   return (
-    <div role="group" aria-label="Is it" className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label="Settle the kind" className="flex flex-wrap items-center gap-2">
       <span className="text-muted-foreground">Is it</span>
       {choices.map((k) => (
         <Button key={k} type="button" size="sm" variant="outline" disabled={pending} onClick={() => pick(k)}>

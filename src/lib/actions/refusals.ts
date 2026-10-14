@@ -201,7 +201,13 @@ export const REFUSALS = {
   // ------------------------------------------------------------------ confirming a file's requirements list (parsing step 3, D-196)
   list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
   list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
-  list_not_whole: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "some of the file is still unread", next: "Read it again to finish, then confirm." }),
+  list_not_whole: (a: { unread: number; read_once: number }) => ({
+    code: "invalid_input",
+    did: "The list wasn't confirmed",
+    // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
+    why: a.unread || !a.read_once ? "some of the file is still unread" : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it`,
+    next: "Read it again to finish, then confirm.",
+  }),
   list_kinds_open: (a: { count: number }) => ({
     code: "invalid_input",
     did: "The list wasn't confirmed",

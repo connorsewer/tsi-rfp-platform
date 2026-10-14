@@ -3,6 +3,7 @@
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
 import type { PassageMark } from "@/lib/extract/source-pages";
+import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,23 +55,72 @@ export interface Overlay {
   row: string | null;
   /** What it is, in words: the row's label and kind, or why it isn't in the list. */
   says: string;
+  /** The passage's name for a screen reader: what it is and its first words. */
+  name: string;
 }
 
-/** How each kind reads on the page; furniture and passages not read yet stay untinted. */
+/**
+ * How each kind reads on the page, in ink on the white page whatever the theme, so the marks hold in
+ * grayscale and dark mode. Blue is kept for the selected passage; amber is the kind a person confirms.
+ * Furniture and passages not in the list stay untinted.
+ */
 export const MARK_CLASS: Record<PassageMark, string> = {
-  question: "bg-activity/12",
-  instruction: "bg-muted-foreground/10",
-  boilerplate: "outline-1 outline-dashed outline-border",
-  heading: "shadow-[inset_3px_0_0_var(--border)]",
-  confirm: "bg-gov-unverified-bg/70 outline-[1.5px] outline-solid outline-gov-unverified-border",
+  question: "bg-black/[0.07] outline-1 outline-solid outline-black/55",
+  instruction: "bg-black/[0.07]",
+  boilerplate: "outline-1 outline-dashed outline-black/45",
+  heading: "shadow-[inset_3px_0_0_rgb(0_0_0/0.55)]",
+  confirm: "bg-[oklch(0.85_0.09_80/0.45)] outline-[1.5px] outline-solid outline-[oklch(0.62_0.13_75)]",
   unlisted: "",
-  unread: "outline-1 outline-solid outline-attention/60",
+  unread: "outline-1 outline-dotted outline-black/70",
 };
+
+/** The same marks on a file without pages, drawn on the app's own surface, so in the theme's ink. */
+export const TEXT_MARK_CLASS: Record<PassageMark, string> = {
+  question: "bg-foreground/[0.07] outline-1 outline-solid outline-foreground/55",
+  instruction: "bg-foreground/[0.07]",
+  boilerplate: "outline-1 outline-dashed outline-foreground/45",
+  heading: "shadow-[inset_3px_0_0_var(--foreground)]",
+  confirm: "bg-gov-unverified-bg outline-[1.5px] outline-solid outline-gov-unverified-border",
+  unlisted: "",
+  unread: "outline-1 outline-dotted outline-foreground/70",
+};
+
+/** The selected passage: the one blue mark. */
+export const ACTIVE_CLASS = "outline-2 outline-offset-1 outline-solid outline-activity";
+
+/** What each mark means, for the legend beside a page. */
+export const MARK_WORDS: Array<[PassageMark, string]> = [
+  ["question", "Question"],
+  ["instruction", "Instruction"],
+  ["boilerplate", "Boilerplate"],
+  ["heading", "Heading"],
+  ["confirm", "Confirm kind"],
+  ["unlisted", "Not listed"],
+  ["unread", "Not read yet"],
+];
+
+/** The marks in words, wrapping to the width it has. */
+export function MarkLegend({ className, text }: { className?: string; text?: boolean }) {
+  const marks = text ? TEXT_MARK_CLASS : MARK_CLASS;
+  return (
+    <ul aria-label="What the marks mean" className={cn("flex flex-wrap gap-x-3 gap-y-1 text-meta text-muted-foreground", className)}>
+      {[...MARK_WORDS, ["selected", "Selected"] as const].map(([mark, word]) => (
+        <li key={mark} className="flex items-center gap-1.5">
+          {/* Each swatch on a scrap of white page, as the marks are drawn. */}
+          <span aria-hidden className={cn("inline-flex rounded-[2px] p-0.5 ring-1 ring-border", !text && "bg-white")}>
+            <span className={cn("inline-block h-2.5 w-3.5 rounded-[2px]", !text && "mix-blend-multiply", mark === "selected" ? ACTIVE_CLASS : marks[mark])} />
+          </span>
+          {word}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** The most a crop zooms in, so a short line doesn't fill the column with a few huge words. */
 const MAX_CROP_SCALE = 2.5;
-/** The least: a phone's column is narrower than a page's lines, and the words must stay readable, so a wide passage scrolls sideways in its box. */
-const MIN_CROP_SCALE = 1.25;
+/** The least: the page's own size, so a crop fits a phone's column and scrolls sideways only where a line is wider than that. */
+const MIN_CROP_SCALE = 1;
 const CROP_PAD = 10;
 
 export function PdfPage({
@@ -144,13 +194,13 @@ export function PdfPage({
 
   return (
     <div
-      role="img"
+      role="group"
       aria-label={label}
       className="relative overflow-hidden bg-white"
       style={shift ? { width: Math.max(width, Math.ceil(shift.width)), height: shift.height } : vp ? { width: vp.width, height: vp.height } : { width, aspectRatio: "8.5 / 11" }}
     >
       <div className="absolute top-0 left-0" style={shift ? { transform: `translate(${-shift.left}px, ${-shift.top}px)` } : undefined}>
-        <canvas ref={canvas} className="block" />
+        <canvas ref={canvas} aria-hidden className="block" />
         {vp &&
           overlays.flatMap((o) =>
             o.boxes
@@ -158,17 +208,24 @@ export function PdfPage({
               .map((b, i) => {
                 const r = rect([b[1], b[2], b[3], b[4]]);
                 if (!r) return null;
-                const on = active.has(o.id);
                 const row = o.row;
+                const pick = row && onPick ? () => onPick(row) : undefined;
+                const props = {
+                  "data-passage": o.id,
+                  "data-label": o.says,
+                  className: cn("absolute rounded-[2px] mix-blend-multiply", MARK_CLASS[o.mark], pick && "cursor-pointer", active.has(o.id) && ACTIVE_CLASS),
+                  style: { left: r.left - 2, top: r.top - 1, width: r.width + 4, height: r.height + 2 },
+                };
+                // A passage in a row is one stop for the keyboard, on its first box; furniture and unread passages stay out of the tab order.
+                // Each box says what its passage is on hover, and the button on focus too.
                 return (
-                  <div
-                    key={`${o.id}-${i}`}
-                    data-passage={o.id}
-                    data-label={o.says}
-                    onClick={row && onPick ? () => onPick(row) : undefined}
-                    className={cn("absolute rounded-[2px] mix-blend-multiply", MARK_CLASS[o.mark], row && onPick && "cursor-pointer", on && "outline-2 outline-offset-1 outline-solid outline-activity")}
-                    style={{ left: r.left - 2, top: r.top - 1, width: r.width + 4, height: r.height + 2 }}
-                  />
+                  <Tip key={`${o.id}-${i}`} text={o.says}>
+                    {pick && i === 0 ? (
+                      <button type="button" aria-label={o.name} aria-pressed={active.has(o.id)} onClick={pick} {...props} className={cn(props.className, "focus-visible:focus-ring")} />
+                    ) : (
+                      <div aria-hidden onClick={pick} {...props} />
+                    )}
+                  </Tip>
                 );
               }),
           )}

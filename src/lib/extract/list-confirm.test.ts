@@ -74,6 +74,11 @@ describe("confirming a file's requirements list (D-196)", () => {
     expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).message).toContain("hasn't been read for requirements");
     readFile(db, rfp_id, a, ["Describe your approach."], { complete: false });
     expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).message).toContain("some of the file is still unread");
+
+    // Rows the second read never reached keep the read from being whole, so they can't be confirmed away.
+    const b = addFile(db, rfp_id, "B.pdf");
+    db.insert(requirement_reads).values({ rfp_id, package_item_id: b, correlation_id: "c", passage_count: 2, accounted: 2, by_kind: { question: 2, read_once: 2 }, complete: false }).run();
+    expect(confirmList(db, { rfp_id, package_item_id: b, actor_id: NIKKI }).message).toContain("the second read never checked 2 rows of it");
   });
 
   it("stands through a person's corrections, and a new read of the file asks for a fresh confirm", () => {

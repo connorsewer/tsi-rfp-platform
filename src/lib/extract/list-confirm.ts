@@ -123,10 +123,10 @@ export function confirmRefusal(state: FileListState | undefined): ActionRefusal 
   const key = ((): RefusalKey | null => {
     if (!state) return "list_no_read";
     if (state.confirmed) return "list_confirmed";
-    if (!state.complete) return "list_not_whole";
     return null;
   })();
   if (key) return refusal(key);
+  if (!state!.complete) return refusal("list_not_whole", { unread: state!.unread, read_once: state!.read_once });
   if (state!.to_confirm > 0) return refusal("list_kinds_open", { count: state!.to_confirm });
   return null;
 }

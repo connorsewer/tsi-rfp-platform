@@ -52,7 +52,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_source_gone: [],
   list_no_read: [],
   list_confirmed: [],
-  list_not_whole: [],
+  list_not_whole: [{ unread: 0, read_once: 3 }],
   list_kinds_open: [{ count: 3 }],
   list_not_confirmed: [{ file: "FAU 2027-ITN-0008-AK.pdf" }],
   drafter_stopped: [{ scope: "person" }],

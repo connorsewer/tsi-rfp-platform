@@ -36,10 +36,11 @@ import {
  *   fact:<fact_id>                                  facts registry row
  *   run:<ai_run_id>                                 AI run provenance
  *   event:<sequence or event_id>                    workflow event
+ *   page:<package_item_id>:<page>                   one page of an RFP's PDF, with its passages marked (D-196)
  */
 
-export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event";
-const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event"];
+export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event" | "page";
+const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event", "page"];
 
 export interface EvidenceRef {
   kind: EvidenceKind;
@@ -186,12 +187,21 @@ export interface EventEvidence {
   run_id: string | null;
 }
 
+/** Parsing step 3: a page of the RFP's own PDF, drawn in the panel with the passages the list came from. */
+export interface PageEvidence {
+  kind: "page";
+  rfp_id: string;
+  package_item_id: string;
+  file_name: string;
+  page: number;
+}
+
 export interface MissingEvidence {
   kind: "missing";
   message: string;
 }
 
-export type Evidence = ItemEvidence | ChunkEvidence | FactEvidence | RunEvidence | EventEvidence | MissingEvidence;
+export type Evidence = ItemEvidence | ChunkEvidence | FactEvidence | RunEvidence | EventEvidence | PageEvidence | MissingEvidence;
 
 const BODY_LIMIT = 6_000;
 const missing = (message: string): MissingEvidence => ({ kind: "missing", message });
@@ -216,7 +226,16 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
       return loadRun(db, ref.id);
     case "event":
       return loadEvent(db, ref.id);
+    case "page":
+      return loadPage(db, ref.id, ref.context);
   }
+}
+
+function loadPage(db: Db, package_item_id: string, page: string | undefined): PageEvidence | MissingEvidence {
+  const f = db.select({ rfp_id: package_items.rfp_id, name: package_items.original_filename, display: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!f) return missing("No package file with this id.");
+  const n = Number(page);
+  return { kind: "page", rfp_id: f.rfp_id, package_item_id, file_name: f.name ?? f.display, page: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {

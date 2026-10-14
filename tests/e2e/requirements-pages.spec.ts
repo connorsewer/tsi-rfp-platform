@@ -38,8 +38,8 @@ test("a row turns the page to its words, and the words select their row", async 
   // The row's passage is drawn on the page and outlined.
   await expect(pane.locator("[data-passage].outline-activity")).toHaveCount(1);
 
-  // Pressing another passage selects its row.
-  await pane.locator('[data-passage][data-label^="3: "]').click();
+  // Pressing another passage selects its row; each passage in a row is a button named for it.
+  await pane.getByRole("button", { name: /^3: instruction, TAXES/ }).click();
   await expect(page.locator("tbody tr[data-selected]", { hasText: "TAXES: FAU is a public body" })).toBeVisible();
 });
 
@@ -64,13 +64,17 @@ for (const pane of [
     }
     await expect(page.getByRole("complementary", { name: "The RFP's pages" })).toBeHidden();
     await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
-    const crop = page.getByRole("img", { name: /^4 on FAU 2027-ITN-0008-AK\.pdf, page 4$/ });
+    const crop = page.getByRole("group", { name: /^4 on FAU 2027-ITN-0008-AK\.pdf, page 4$/ });
     await crop.scrollIntoViewIfNeeded();
     await expect(crop.locator("[data-passage]")).toHaveCount(1);
     expect(await findBreaks(page)).toEqual([]);
 
+    // The whole page opens in the Evidence tab, turned to the row's words.
     await page.getByRole("button", { name: "See the whole page" }).click();
-    await expect(page.getByRole("dialog").getByText("page 4 of 14")).toBeVisible();
+    const evidence = page.getByRole("complementary", { name: "Evidence" });
+    await expect(evidence.getByText("page 4 of 14")).toBeVisible();
+    await expect(evidence.locator("[data-passage].outline-activity")).toHaveCount(1);
+    expect(await findBreaks(page)).toEqual([]);
     await context.close();
   });
 }
@@ -85,17 +89,21 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByRole("button", { name: "Draft this answer" })).toHaveCount(0);
 
   await page.goto(url);
-  await expect(page.getByRole("button", { name: "Confirm this list" })).toHaveCount(0);
+  // The confirm is live from the start; pressed early, it says what comes first.
+  const confirm = page.getByRole("button", { name: /^Confirm \d+ rows$/ });
+  await confirm.click();
+  await expect(page.getByText("the two reads still differ on the kind of 10 rows")).toBeVisible();
   await page.getByRole("button", { name: "10 to confirm kind" }).click();
   for (let left = 10; left > 0; left--) {
     await page.locator("tbody tr").first().click();
-    await page.getByRole("group", { name: "Is it" }).getByRole("button").first().click();
-    await expect(page.getByText(left > 1 ? `Settle the kind of ${left - 1} row` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
+    await page.getByRole("group", { name: "Settle the kind" }).getByRole("button").first().click();
+    await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} kind` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
   }
   await page.goto(url);
-  await page.getByRole("button", { name: "Confirm this list" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Confirm this list" }).click();
+  await expect(page.getByText(/^Records as /)).toBeVisible();
+  await confirm.click();
   await expect(page.getByText(/^Confirmed by .+ · /)).toBeVisible();
+  await expect(confirm).toHaveCount(0);
   await page.goto(drafting);
   await expect(page.getByRole("button", { name: "Draft this answer" })).toBeVisible();
   await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);

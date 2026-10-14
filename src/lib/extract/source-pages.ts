@@ -25,8 +25,10 @@ export interface SourcePassage {
   boxes: Array<[number, number, number, number, number]>;
   /** The words, for a file without pages to draw; null for a PDF, whose page shows them. */
   text: string | null;
-  /** The row the passage is in, when it is in one. */
+  /** The row the passage is in, when it is in one, with the buyer's number for it and its first words. */
   row: string | null;
+  label: string | null;
+  words: string | null;
   mark: PassageMark;
 }
 
@@ -49,8 +51,9 @@ export function sourcePages(db: Db, rfp_id: string, package_item_id: string): So
   if (!passages.length) return null;
   const read = db.select().from(requirement_reads).where(eq(requirement_reads.package_item_id, package_item_id)).orderBy(desc(requirement_reads.read_at), sql`rowid desc`).get();
   const unread = new Set(read?.unaccounted_ids ?? []);
-  const rowOf = new Map<string, { id: string; kind: string; differ: boolean }>();
-  for (const r of inDocumentOrder(db, rfp_id)) for (const p of r.passage_ids ?? []) rowOf.set(p, { id: r.requirement_id, kind: r.kind, differ: !!r.second_read_kind });
+  const rowOf = new Map<string, { id: string; kind: string; differ: boolean; label: string | null; words: string }>();
+  for (const r of inDocumentOrder(db, rfp_id))
+    for (const p of r.passage_ids ?? []) rowOf.set(p, { id: r.requirement_id, kind: r.kind, differ: !!r.second_read_kind, label: r.source_label, words: firstWords(r.requirement_text) });
   const pdf = isPdf(item.mime_type, item.original_filename) && passages.some((p) => p.page !== null);
   return {
     package_item_id,
@@ -67,11 +70,19 @@ export function sourcePages(db: Db, rfp_id: string, package_item_id: string): So
         boxes: pdf ? p.anchor.flatMap((a) => ("box" in a ? [[a.page, ...a.box] as [number, number, number, number, number]] : [])) : [],
         text: pdf ? null : p.text,
         row: row?.id ?? null,
+        label: row?.label ?? null,
+        words: row?.words ?? null,
         mark,
       };
     }),
   };
 }
+
+/** A row's first few words, enough to name it aloud. */
+export const firstWords = (text: string, n = 8): string => {
+  const words = text.trim().split(/\s+/);
+  return words.length > n ? `${words.slice(0, n).join(" ")}…` : words.join(" ");
+};
 
 const markOf = (kind: string): PassageMark => (kind === "question" || kind === "instruction" || kind === "boilerplate" || kind === "heading" ? kind : "boilerplate");
 
@@ -82,9 +93,10 @@ const markOf = (kind: string): PassageMark => (kind === "question" || kind === "
 export function storedPdf(db: Db, rfp_id: string, package_item_id: string): { bytes: Buffer; name: string } | null {
   const item = db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), eq(package_items.rfp_id, rfp_id))).get();
   if (!item || !isPdf(item.mime_type, item.original_filename)) return null;
-  const file = path.resolve(item.storage_reference);
-  if (!file.startsWith(path.resolve("data", "packages", rfp_id) + path.sep)) return null;
   try {
+    // Resolved through links, so a symlink inside the folder can't reach out of it.
+    const file = fs.realpathSync(path.resolve(item.storage_reference));
+    if (!file.startsWith(fs.realpathSync(path.resolve("data", "packages", rfp_id)) + path.sep)) return null;
     return { bytes: fs.readFileSync(file), name: item.original_filename ?? item.normalized_display_name };
   } catch {
     return null;

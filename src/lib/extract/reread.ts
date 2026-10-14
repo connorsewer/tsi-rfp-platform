@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -118,6 +118,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     const had = new Set(before);
     const fresh = db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => r.id).filter((id) => !had.has(id));
     if (fresh.length) db.delete(requirements).where(inArray(requirements.requirement_id, fresh)).run();
+    // And its read: a read that didn't stand mustn't set aside the confirm given on the one before (D-196).
+    db.delete(requirement_reads).where(eq(requirement_reads.correlation_id, correlation_id)).run();
     throw err;
   }
 
