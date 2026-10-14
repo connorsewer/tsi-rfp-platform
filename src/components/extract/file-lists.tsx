@@ -11,7 +11,7 @@ import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
-import { formatDateTime } from "@/lib/rfp/dates";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
 
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 
@@ -54,7 +54,7 @@ export function FileLists({
         // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
         const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : null;
         const quiet = [
-          r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDateTime(r.earlier.at, zone)}.` : "",
+          r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDeadlineTime(r.earlier.at, null, null, zone)}.` : "",
           confirm ? (first ?? "Check the rows against the RFP's pages, then confirm.") : "Not confirmed yet. Only writers confirm the list.",
           gated ? "Drafting from this file waits on the confirm." : "",
         ]
@@ -82,7 +82,7 @@ export function FileLists({
               // A person's mark reads neutral, never green.
               <p className="flex items-center gap-1 text-meta">
                 <Check aria-hidden className="size-3.5 shrink-0" />
-                Confirmed by {r.confirmed.by} · {formatDateTime(r.confirmed.at, zone)}
+                Confirmed by {r.confirmed.by} · {formatDeadlineTime(r.confirmed.at, null, null, zone)}
               </p>
             ) : confirm ? (
               <ConfirmList rfpId={rfpId} file={r} confirm={confirm} actorName={actorName} quiet={quiet} />
