@@ -1,5 +1,5 @@
 {
- "key": "721946a40d4e0521ac9112db45177bca",
+ "key": "8ea54427db65f1bf5b9d2b8b9bab8f15",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -14,25 +14,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0ff76a3a2e58bfa0006acf280856ac87d2aefb5d2b21dfd744",
+   "id": "msg_007545146dbba530006acfa99bf13087d2ac3688240762af70",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0ff76a3a2e58bfa0006acf280856ac87d2aefb5d2b21dfd744",
+     "itemId": "msg_007545146dbba530006acfa99bf13087d2ac3688240762af70",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0ff76a3a2e58bfa0006acf280856ac87d2aefb5d2b21dfd744",
-   "delta": "Press the card to send Xena Patel a review link for the current **SOC 2 Type II report** library entry. It has not been sent yet. [[⟨id:27⟩]]"
+   "id": "msg_007545146dbba530006acfa99bf13087d2ac3688240762af70",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create one review link; nothing has been sent yet. [[⟨id:27⟩]][[⟨id:29⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0ff76a3a2e58bfa0006acf280856ac87d2aefb5d2b21dfd744",
+   "id": "msg_007545146dbba530006acfa99bf13087d2ac3688240762af70",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0ff76a3a2e58bfa0006acf280856ac87d2aefb5d2b21dfd744",
+     "itemId": "msg_007545146dbba530006acfa99bf13087d2ac3688240762af70",
      "phase": "final_answer"
     }
    }
@@ -44,32 +44,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 30813,
+     "total": 32503,
      "noCache": 3,
-     "cacheRead": 30599,
-     "cacheWrite": 211
+     "cacheRead": 32300,
+     "cacheWrite": 200
     },
     "outputTokens": {
-     "total": 56,
-     "text": 56,
+     "total": 85,
+     "text": 85,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 30813,
+     "input_tokens": 32503,
      "input_tokens_details": {
-      "cache_write_tokens": 211,
-      "cached_tokens": 30599
+      "cache_write_tokens": 200,
+      "cached_tokens": 32300
      },
-     "output_tokens": 56,
+     "output_tokens": 85,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 30869
+     "total_tokens": 32588
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ff76a3a2e58bfa0006acf2806ca2087d2af1591225e8ed47a",
+     "responseId": "resp_007545146dbba530006acfa997586c87d2bac2d51b31e61456",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

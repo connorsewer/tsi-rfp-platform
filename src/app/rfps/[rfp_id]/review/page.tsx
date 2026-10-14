@@ -10,12 +10,15 @@ import { getDb } from "@/lib/domain/db";
 import { reviewPage } from "@/lib/review/review-page";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
-import { approveQuestionDispatch, changeQuestionDue, draftQuestion, recordQuestionAnswer } from "./actions";
+import { addRoutePerson } from "@/app/intake/actions";
+import { routeChoices } from "@/lib/intake/intake-view";
+import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, draftQuestion, recordQuestionAnswer } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { seesRfpEdits } from "@/lib/shell/who-can";
+import { seesSuperAdminEdits } from "@/lib/shell/me";
 
 export const metadata = { title: "Expert questions · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -48,6 +51,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
+        expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         toolbar={
           // The act sits at the end of the stage's sub-nav row.
           canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />

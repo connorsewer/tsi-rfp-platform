@@ -248,6 +248,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     approveAnswer: ["writer"],
     approveQuestionDispatch: ["writer"],
     changeQuestionDue: ["writer"],
+    changeQuestionExpert: ["writer"],
     draftQuestion: ["writer"],
     recordQuestionAnswer: ["writer"],
     restoreAnswer: ["writer"],
