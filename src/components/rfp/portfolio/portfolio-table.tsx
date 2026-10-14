@@ -114,7 +114,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         cell: (c) => {
           const meta = PRIORITY_LEVELS.find((l) => l.level === c.getValue());
           return (
-            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "No risk" stays quiet.
+            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "Routine" stays quiet.
             <span className={cn("block truncate", c.getValue() === 8 ? "text-muted-foreground" : "text-foreground")} title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
               {meta?.short}
               <span className="sr-only">: {meta?.label}</span>
@@ -172,11 +172,13 @@ function useColumns(nowIso: string, acts: RowActs) {
                   </span></Tip>
                 )}
               </span>
-              {/* Schedule reads in neutral text: it's timing, not a governance verdict. */}
-              <Tip plain text={RISK_EXPLAIN[schedule]}><span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground">
-                <Icon aria-hidden className="size-3 shrink-0" />
-                {SCHEDULE_WORD[schedule]}
-              </span></Tip>
+              {/* Schedule reads in neutral text: it's timing, not a governance verdict. Nothing to say, nothing drawn (M1). */}
+              {schedule && (
+                <Tip plain text={RISK_EXPLAIN[schedule]}><span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground">
+                  <Icon aria-hidden className="size-3 shrink-0" />
+                  {SCHEDULE_WORD[schedule]}
+                </span></Tip>
+              )}
             </>
           );
         },

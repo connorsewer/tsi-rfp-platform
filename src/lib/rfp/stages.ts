@@ -5,6 +5,7 @@
  */
 
 import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { CLOSED_STATES } from "./lifecycle";
 
 export type StageKey = "triage" | "plan" | "draft" | "review" | "submit" | "debrief";
 
@@ -163,6 +164,8 @@ export interface StageFacts {
   submitted: boolean;
   /** An outcome is on the record. */
   hasOutcome: boolean;
+  /** Someone owns the RFP: Plan & assign's own act ("Assign an owner and lead") is done. */
+  hasOwner: boolean;
 }
 
 /** The stage the RFP is in, from its lifecycle state: the dot, the landing and Today all read this. */
@@ -173,11 +176,23 @@ export function currentStage(f: StageFacts): StageKey {
 const indexOf = (key: StageKey) => STAGES.findIndex((s) => s.key === key);
 
 /**
+ * The acts a stage owns that can still wait after the RFP has moved past it, while the RFP is open: Plan &
+ * assign's owner, as Today's "Assign an owner and lead" asks for it. A closed RFP's stages are history.
+ */
+function openBehind(key: StageKey, f: StageFacts): number {
+  if (CLOSED_STATES.has(f.state)) return 0;
+  return key === "plan" && !f.hasOwner ? 1 : 0;
+}
+
+/**
  * Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. A stage before the one
- * the RFP is in is done, and Debrief is done once an outcome is on the record. The text counts what is left.
+ * the RFP is in is done unless its own act still waits (D-200): then it keeps the ring and says how many are
+ * open. Debrief is done once an outcome is on the record. The text counts what is left.
  */
 export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null } {
-  const done = indexOf(key) < indexOf(currentStage(f)) || (key === "debrief" && f.hasOutcome);
+  const open = indexOf(key) < indexOf(currentStage(f)) ? openBehind(key, f) : 0;
+  const done = (indexOf(key) < indexOf(currentStage(f)) && open === 0) || (key === "debrief" && f.hasOutcome);
+  if (open > 0) return { done, text: `${open} open` };
   switch (key) {
     case "draft":
       return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };

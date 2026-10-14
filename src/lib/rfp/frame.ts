@@ -56,6 +56,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     approved,
     submitted: n(sql`select count(*) as n from submission_receipts where rfp_id = ${rfpId}`) > 0,
     hasOutcome: n(sql`select count(*) as n from outcome_records where rfp_id = ${rfpId}`) > 0,
+    hasOwner: !!rfp.opportunity_owner_id,
   };
   const counts = {
     answers: questions,

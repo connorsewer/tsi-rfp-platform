@@ -1,6 +1,7 @@
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { readInstant, validZone } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
+import { isPast } from "@/lib/rfp/dates";
 import { DONE_STATES, isAwaiting, isClosed } from "@/lib/rfp/lifecycle";
 
 /**
@@ -19,6 +20,9 @@ export interface Prioritizable {
   awaiting_sme_count?: number;
   work_started_before_decision?: boolean;
   package_completeness_state?: string;
+  /** The RFP's next act and when it's due, which the schedule reads for an overdue step. */
+  next_action?: string | null;
+  next_action_due_at?: string | null;
 }
 
 const STATE_ORDER = new Map<string, number>(RFP_LIFECYCLE_STATE.map((s, i) => [s, i]));
@@ -46,7 +50,7 @@ export const PRIORITY_LEVELS = [
   { level: 5, label: "Authorization or receipt risk", short: "Submit risk", explain: "Ready to submit or submitted, waiting on authorization or a receipt." },
   { level: 6, label: "Milestone or reviewer delay", short: "Delay", explain: "A milestone is at risk, or an expert question is awaiting a response." },
   { level: 7, label: "Integration or content exception", short: "Exception", explain: "Not raised in the demo: nothing writes to the CRM or an external content system." },
-  { level: 8, label: "Informational", short: "No risk", explain: "No risk signal. Ordered by deadline, then by process order." },
+  { level: 8, label: "Informational", short: "Routine", explain: "No priority signal. Ordered by deadline, then by process order." },
 ] as const;
 
 export type PriorityLevel = (typeof PRIORITY_LEVELS)[number]["level"];
@@ -95,21 +99,28 @@ export function prioritize<T extends Prioritizable>(rows: readonly T[], now: Dat
 export type RiskLevel = "red" | "amber" | "green";
 
 /**
- * Red: the deadline is inside 72 hours and drafting has not started, so there is
- * not enough runway. Amber: something is unresolved or blocked. Green: neither.
- * A derived value, never a model score.
+ * The Schedule word (UI polish M1: "On track" must be true). Red: the deadline has passed, or it is
+ * inside 72 hours and drafting has not started. Amber: the next act is overdue, a milestone is at
+ * risk or missed, a gate is open or a blocker is recorded. Green: a deadline is set and none of
+ * those holds. Null: nothing to say, because the bid is sent or closed, or because there is no
+ * deadline to be on track for and nothing is late. A derived value, never a model score. After a
+ * pursue, an undecided gate is a condition on the Submit checklist with no due date of its own
+ * (audit A5-02), so it isn't late and doesn't count here.
  */
-export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel {
+export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel | null {
+  if (PAST_DEADLINE_RISK.has(row.lifecycle_state)) return null;
   const hours = hoursUntil(row.submission_deadline, now);
-  if (hours !== null && hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state) && !PAST_DEADLINE_RISK.has(row.lifecycle_state)) return "red";
-  if (row.blocker || (row.open_gate_count ?? 0) > 0) return "amber";
-  return "green";
+  if (hours !== null && (hours < 0 || (hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state)))) return "red";
+  // Overdue as the Next action cell says it ("Past due today", "Overdue by 18 days").
+  const late = !!row.next_action && isPast(row.next_action_due_at ?? null, now);
+  if (late || row.blocker || (row.open_gate_count ?? 0) > 0 || (row.at_risk_milestone_count ?? 0) > 0) return "amber";
+  return hours === null ? null : "green";
 }
 
 export const RISK_EXPLAIN: Record<RiskLevel, string> = {
-  red: "Deadline inside 72 hours and drafting has not started.",
-  amber: "An unresolved gate or a recorded blocker.",
-  green: "No deadline crunch, no unresolved gate, no blocker.",
+  red: "The deadline has passed, or it is inside 72 hours and drafting has not started.",
+  amber: "The next step is overdue, a milestone is at risk, a gate is unresolved or a blocker is recorded.",
+  green: "Nothing is overdue, at risk, unresolved or blocked before the deadline.",
 };
 
 // ----------------------------------------------------------- handoff card

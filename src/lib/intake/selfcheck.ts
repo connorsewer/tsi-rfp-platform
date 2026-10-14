@@ -113,7 +113,7 @@ async function main() {
   console.log(`[selfcheck] command center, ${rows.length} rows in priority order:`);
   for (const row of prioritize(rows)) {
     console.log(
-      `  L${priorityLevel(row)} ${riskLevel(row).toUpperCase().padEnd(5)} ${row.lifecycle_state.padEnd(22)} gates:${row.open_gate_count} milestones:${row.at_risk_milestone_count} sme:${row.awaiting_sme_count}  ${row.rfp_name}`,
+      `  L${priorityLevel(row)} ${(riskLevel(row) ?? "none").toUpperCase().padEnd(5)} ${row.lifecycle_state.padEnd(22)} gates:${row.open_gate_count} milestones:${row.at_risk_milestone_count} sme:${row.awaiting_sme_count}  ${row.rfp_name}`,
     );
   }
 
