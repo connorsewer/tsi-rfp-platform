@@ -5,7 +5,7 @@ Plan: the demo build plan of 2026-09-21, which wins over the master spec and the
 
 ## What this is
 
-One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. In daily use since the demo on 2026-09-25. SQLite. No Docker.
+One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. Demoed 2026-09-25. SQLite. No Docker.
 
 **Where it runs.** Hosted on Railway. **Today every merge to `main` goes straight to the live site** (`https://tsi-rfp-platform-production.up.railway.app`, about a minute of restart; data survives). There is no staging copy yet, so treat each merge as a release. The planned setup (D-104, `docs/DEPLOY.md`) has the live site deploy a `production` branch moved only by Actions › Promote to live, with `main` deploying a staging copy; it isn't set up until Connor finishes those steps. The database and files live on the `rfx-data` volume; `scripts/start-hosted.sh` starts the app there. A `SITE_PASSWORD` gate covers the whole site and `ADMIN_PASSWORD`, when set, gates admin edits. With `SIGN_IN=on` each person signs in instead and super admin is a role (D-089). See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
 
