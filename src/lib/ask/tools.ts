@@ -99,6 +99,9 @@ const AppPath = z
 
 const pathOf = (raw: string) => new URL(raw, "http://app.local").pathname.replace(/(.)\/$/, "$1");
 
+/** The palette keys its rows "req:<id>", "lib:<id>"; Ask cites the record's own id, which the citation check knows. */
+export const recordIdFromPaletteKey = (key: string) => key.slice(key.indexOf(":") + 1);
+
 /** Words that start an act on the line, which a clarifying choice may never offer. */
 export const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
 const LINK = /https?:\/\/|www\.|\]\(|<\/?[a-z]/i;
@@ -150,8 +153,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
-  // The palette keys its rows "req:<id>", "lib:<id>"; Ask cites the record's own id, which the citation check knows.
-  const entry = (from: "buyer_file" | null) => (e: PaletteEntry) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: from ? outside(from, e.label) : e.label, detail: e.detail ?? null, opens: e.href });
+  const entry = (from: "buyer_file" | null) => (e: PaletteEntry) => ({ id: recordIdFromPaletteKey(e.id), label: from ? outside(from, e.label) : e.label, detail: e.detail ?? null, opens: e.href });
 
   const app_search = tool({
     description:
