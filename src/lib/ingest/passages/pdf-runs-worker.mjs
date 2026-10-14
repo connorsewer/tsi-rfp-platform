@@ -1,11 +1,8 @@
 // Reads one PDF's text runs, with position and font, inside a worker thread.
-// Same guard as ../text/pdf-worker.mjs: pdf.ts watches memory and time and ends the thread.
+// Same guard as ../text/pdf-worker.mjs (`pdf-worker-guard.mjs`): pdf.ts watches memory and time and ends the thread.
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
-import fs from "node:fs";
-import { parentPort, workerData } from "node:worker_threads";
-import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
-
-const { filePath, maxPages, maxPageChars, maxTotalChars } = workerData;
+import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { readPdfInThread } from "../text/pdf-worker-guard.mjs";
 
 const BOLD = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 
@@ -55,12 +52,9 @@ function signalsOf(ops, pageArea) {
   return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1) };
 }
 
-const data = new Uint8Array(fs.readFileSync(filePath));
 // Font names arrive with the page operators; `maxImageSize: 1` keeps pdf.js from decoding the page images
 // that come with them, which this reader never needs (a scanned 20 MB file would otherwise unpack here).
-const loadingTask = getDocument({ data, isEvalSupported: false, disableFontFace: true, maxImageSize: 1, verbosity: 0 });
-try {
-  const doc = await loadingTask.promise;
+await readPdfInThread({ maxImageSize: 1, verbosity: 0 }, async (doc, { maxPages, maxPageChars, maxTotalChars }) => {
   const page_count = doc.numPages;
   let capped = page_count > maxPages;
   const pagesToRead = Math.min(page_count, maxPages);
@@ -122,9 +116,5 @@ try {
       break;
     }
   }
-  parentPort.postMessage({ ok: true, pages, page_count, capped });
-} catch (err) {
-  parentPort.postMessage({ ok: false, message: err instanceof Error ? err.message : String(err) });
-} finally {
-  await loadingTask.destroy();
-}
+  return { pages, page_count, capped };
+});

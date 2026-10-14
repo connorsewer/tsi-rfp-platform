@@ -8,7 +8,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { toast } from "sonner";
 import { AskPanel } from "@/components/ask/ask-panel";
-import { OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
+import { NEW_CONVERSATION, OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
@@ -109,7 +109,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [ev, setEv] = useQueryState("ev");
   const lastEv = useRef<string | null>(ev);
-  // The conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
+  // The conversation open in the Ask tab (`NEW_CONVERSATION` until its first turn), and what it was opened with.
   const [, setAskId] = useQueryState("ask");
   const [, setAskv] = useQueryState("askv");
   // Ask follows the person. A move to another page lands without `ask`; the shell holds the
@@ -348,7 +348,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       }
       if (with_) setOpening(with_);
       else if (!askId) setOpening({ view: `${window.location.pathname}${window.location.search}` });
-      void setAskId((id) => to ?? id ?? (with_ ? "new" : (askRunningIn ?? waiting ?? "new")));
+      void setAskId((id) => to ?? id ?? (with_ ? NEW_CONVERSATION : (askRunningIn ?? waiting ?? NEW_CONVERSATION)));
       setActiveTab("ask");
       setFocusAsk((n) => n + 1);
     },

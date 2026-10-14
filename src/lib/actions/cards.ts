@@ -327,6 +327,15 @@ function refusalOf(result: unknown): ActionRefusal {
 }
 
 /**
+ * Who a press runs as. The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask
+ * ran does, and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask
+ * made is Ask's whatever surface presses it, so its press always runs via Ask; an outside agent's keeps D-189's record.
+ */
+function pressPrincipal(db: Db, principal: Principal, card: Card, agent: { request_id: string } | null): Principal {
+  const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : { ...principal, via: "ask", correlation_id: card.batch_id, turn_id: card.batch_id };
+  return markedCard(db, card) ? { ...turned, marked: true } : turned;
+}
+/**
  * One press on a card, for the person pressing. Every refusal has the one shape, with a code. A
  * text change goes to `decideProposed` against the version the person read it against (the
  * review sends it; else the one it was proposed on), exactly as one change on the page does, owner rule included: a proposed change to an answer is the RFP's, as
@@ -379,11 +388,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (!agent && !mine) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one.
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
-  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does,
-  // and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask made is Ask's
-  // whatever surface presses it, so its press always runs via Ask; an outside agent's keeps D-189's record.
-  const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : { ...principal, via: "ask", correlation_id: card.batch_id, turn_id: card.batch_id };
-  const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
+  const on = pressPrincipal(db, principal, card, agent);
   if (card.seal !== sealOf(card)) return refusal("card_sealed");
   const def = lookup(card.action);
   // An always-human card is only ever Ask's: an outside agent's card is never a confirm act's (`confirmable`).
