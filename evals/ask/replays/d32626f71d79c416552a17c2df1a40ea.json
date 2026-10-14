@@ -1,0 +1,79 @@
+{
+ "key": "d32626f71d79c416552a17c2df1a40ea",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089daa5abcd8a2e6006acee6afdc2087d2bbf7e4d407e8d8dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089daa5abcd8a2e6006acee6afdc2087d2bbf7e4d407e8d8dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089daa5abcd8a2e6006acee6afdc2087d2bbf7e4d407e8d8dc",
+   "delta": "The buyer wants an **electronic upload through BC Bid** by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089daa5abcd8a2e6006acee6afdc2087d2bbf7e4d407e8d8dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089daa5abcd8a2e6006acee6afdc2087d2bbf7e4d407e8d8dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28675,
+     "noCache": 3,
+     "cacheRead": 28001,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28675,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 28001
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089daa5abcd8a2e6006acee6ae326087d293f9e1b6a8bf6269",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

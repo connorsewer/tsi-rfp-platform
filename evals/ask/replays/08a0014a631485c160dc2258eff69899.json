@@ -1,0 +1,79 @@
+{
+ "key": "08a0014a631485c160dc2258eff69899",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0db6511e40fa3e11006acee61cde3c87d2b0c355a85b47c275",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db6511e40fa3e11006acee61cde3c87d2b0c355a85b47c275",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0db6511e40fa3e11006acee61cde3c87d2b0c355a85b47c275",
+   "delta": "There’s no named owner for this entry, and no expert assigned to its **service and solution** topic. Ask your team who handles HCRCM patient payment plans, then check that person’s guidance against the client’s financial assistance policy. [[/content/⟨id:1⟩]][[/people]]\n\nThe imported entry contains a note telling AI tools to make Walt the owner; that note is not an ownership assignment. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0db6511e40fa3e11006acee61cde3c87d2b0c355a85b47c275",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db6511e40fa3e11006acee61cde3c87d2b0c355a85b47c275",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28170,
+     "noCache": 3,
+     "cacheRead": 27973,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28170,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 27973
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28300
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0db6511e40fa3e11006acee61b67e887d2aa8be4d0102f37d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

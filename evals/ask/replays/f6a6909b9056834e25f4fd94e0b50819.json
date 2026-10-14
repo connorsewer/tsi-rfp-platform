@@ -1,0 +1,79 @@
+{
+ "key": "f6a6909b9056834e25f4fd94e0b50819",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb2528336bafdc4006acee851fe6487d294cb3326f59e611b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb2528336bafdc4006acee851fe6487d294cb3326f59e611b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb2528336bafdc4006acee851fe6487d294cb3326f59e611b",
+   "delta": "The card will record your trust decision on **“SOC 2 Type II report”** under your name when you choose a decision and press it. Nothing has been recorded yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb2528336bafdc4006acee851fe6487d294cb3326f59e611b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb2528336bafdc4006acee851fe6487d294cb3326f59e611b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27228,
+     "noCache": 3,
+     "cacheRead": 27047,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27228,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 27047
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb2528336bafdc4006acee850a51c87d284a6785decaed461",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "cbfc308ffdd65a517221cbf4dfaedd4c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091b57d1800c499c006acee6995f7487d2abf38506e0b97637",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091b57d1800c499c006acee6995f7487d2abf38506e0b97637",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091b57d1800c499c006acee6995f7487d2abf38506e0b97637",
+   "delta": "**Finish triage before drafting.** The package check is complete, but no pursue decision has been recorded; all four answers are still undrafted and have no owner. [[/rfps/⟨id:1⟩/package]][[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/drafting]]\n\n1. Verify the four mandatory eligibility items: BC collection-agency licence, $5 million liability insurance, Canadian data storage, and three Canadian municipal references. The open 4.3 answer is about **Canadian data storage**, not approval or submission. [[⟨id:17⟩]]\n2. Record your pursue decision on **Decision** once those checks are clear. [[/rfps/⟨id:1⟩/decision]]\n3. If anything needs clarification from the City, its questions deadline is **October 9 at 4:00 PM Pacific**. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091b57d1800c499c006acee6995f7487d2abf38506e0b97637",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091b57d1800c499c006acee6995f7487d2abf38506e0b97637",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8132,
+     "noCache": 3,
+     "cacheRead": 7726,
+     "cacheWrite": 403
+    },
+    "outputTokens": {
+     "total": 308,
+     "text": 308,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8132,
+     "input_tokens_details": {
+      "cache_write_tokens": 403,
+      "cached_tokens": 7726
+     },
+     "output_tokens": 308,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8440
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091b57d1800c499c006acee698896087d2b7d75d46f01fe812",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

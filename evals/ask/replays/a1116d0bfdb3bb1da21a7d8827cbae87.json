@@ -1,0 +1,79 @@
+{
+ "key": "a1116d0bfdb3bb1da21a7d8827cbae87",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054eef501036e1f0006acee627b4e887d2a6db500eeddf9060",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054eef501036e1f0006acee627b4e887d2a6db500eeddf9060",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054eef501036e1f0006acee627b4e887d2a6db500eeddf9060",
+   "delta": "Yes. Drafting can draw on this entry: it appears in library search as **imported, unreviewed**, not approved, and it has no restriction marked. Treat any answer using it as needing review before approval. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054eef501036e1f0006acee627b4e887d2a6db500eeddf9060",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054eef501036e1f0006acee627b4e887d2a6db500eeddf9060",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27877,
+     "noCache": 3,
+     "cacheRead": 27157,
+     "cacheWrite": 717
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27877,
+     "input_tokens_details": {
+      "cache_write_tokens": 717,
+      "cached_tokens": 27157
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27949
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054eef501036e1f0006acee6264d5c87d2b68f6c9d3012011c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

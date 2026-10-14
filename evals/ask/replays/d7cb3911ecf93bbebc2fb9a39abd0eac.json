@@ -1,0 +1,79 @@
+{
+ "key": "d7cb3911ecf93bbebc2fb9a39abd0eac",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b41464c7ab6eaa7006acee7e6828887d2b173cd835c36d397",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b41464c7ab6eaa7006acee7e6828887d2b173cd835c36d397",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b41464c7ab6eaa7006acee7e6828887d2b173cd835c36d397",
+   "delta": "The RFP says to submit one PDF through the Cedar Plains Health System supplier portal, not by email or on paper. [[⟨id:5⟩]] Check the card’s wording and press it to confirm the submission method under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b41464c7ab6eaa7006acee7e6828887d2b173cd835c36d397",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b41464c7ab6eaa7006acee7e6828887d2b173cd835c36d397",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27695,
+     "noCache": 3,
+     "cacheRead": 27360,
+     "cacheWrite": 332
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27695,
+     "input_tokens_details": {
+      "cache_write_tokens": 332,
+      "cached_tokens": 27360
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b41464c7ab6eaa7006acee7e5434c87d288eda047ab1965ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
