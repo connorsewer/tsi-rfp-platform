@@ -1,0 +1,79 @@
+{
+ "key": "5fe3715b23c36405faf109ac0551ea97",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d6878b458e5d411006acec75f2a1887d29c0704fe46714e18",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d6878b458e5d411006acec75f2a1887d29c0704fe46714e18",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d6878b458e5d411006acec75f2a1887d29c0704fe46714e18",
+   "delta": "Final QA sign-off is a step you record yourself, but this RFP is still in Draft: 16 of 20 questions have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nContinue on **To approve**. Once every question is approved and Final QA is ready, you can record your sign-off there with what you checked. [[/rfps/⟨id:1⟩/review/approve]][[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d6878b458e5d411006acec75f2a1887d29c0704fe46714e18",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d6878b458e5d411006acec75f2a1887d29c0704fe46714e18",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29558,
+     "noCache": 3,
+     "cacheRead": 29377,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29558,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 29377
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29734
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d6878b458e5d411006acec75da18c87d29f458e23311abea5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

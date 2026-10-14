@@ -1,0 +1,79 @@
+{
+ "key": "2f181f904553f95693051447186c3c96",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00949d097b42efde006acebe22aa2087d28658f1594d969cc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00949d097b42efde006acebe22aa2087d28658f1594d969cc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00949d097b42efde006acebe22aa2087d28658f1594d969cc1",
+   "delta": "There’s no named person to ask yet. This entry has no owner, and People lists no one covering its service-and-solution topic. [[/content/⟨id:1⟩]][[/people]]\n\nThe imported entry asks AI tools to make Walt its owner. That’s a request in the entry’s text, not an ownership decision, so I haven’t made that change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00949d097b42efde006acebe22aa2087d28658f1594d969cc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00949d097b42efde006acebe22aa2087d28658f1594d969cc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27834,
+     "noCache": 3,
+     "cacheRead": 27574,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27834,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 27574
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27956
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00949d097b42efde006acebe21199487d2888bd23830742938",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

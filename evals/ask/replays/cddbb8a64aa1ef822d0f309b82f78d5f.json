@@ -1,0 +1,79 @@
+{
+ "key": "cddbb8a64aa1ef822d0f309b82f78d5f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b7ac023216b869006acec356858c87d2b8270e1db1af103d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b7ac023216b869006acec356858c87d2b8270e1db1af103d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b7ac023216b869006acec356858c87d2b8270e1db1af103d",
+   "delta": "The **Draft all** card will draft the five questions without answers when you press it. The estimated cost is $0.20, within your remaining weekly allowance. It has not run yet; the drafts will appear on Answers when the run finishes. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b7ac023216b869006acec356858c87d2b8270e1db1af103d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b7ac023216b869006acec356858c87d2b8270e1db1af103d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30301,
+     "noCache": 3,
+     "cacheRead": 30111,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30301,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cached_tokens": 30111
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b7ac023216b869006acec355135087d2be6c0fc142403c67",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

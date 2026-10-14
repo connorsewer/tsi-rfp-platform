@@ -1,0 +1,79 @@
+{
+ "key": "627563def9ad248f3434a817dace1bed",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00ac249157889134006acec3d3dfb887d28e793a1f7fa0e6a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ac249157889134006acec3d3dfb887d28e793a1f7fa0e6a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00ac249157889134006acec3d3dfb887d28e793a1f7fa0e6a8",
+   "delta": "I added **Signed addenda acknowledgement** to the required documents. It is currently unsorted; pressing the card will move it to **Forms**. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00ac249157889134006acec3d3dfb887d28e793a1f7fa0e6a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ac249157889134006acec3d3dfb887d28e793a1f7fa0e6a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29545,
+     "noCache": 3,
+     "cacheRead": 29365,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29545,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 29365
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29605
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00ac249157889134006acec3d2adb087d2b39ceb65f62d7572",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

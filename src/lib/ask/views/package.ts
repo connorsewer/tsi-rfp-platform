@@ -1,3 +1,4 @@
+import { backgroundKind } from "@/lib/ingest/file-roles";
 import { plainMissing } from "@/lib/ingest/missing";
 import { packagePage } from "@/lib/ingest/package-page";
 import { actorName } from "@/lib/shell/people";
@@ -26,12 +27,16 @@ export const packageView = defineView({
         : null,
       files: p.items.map((i) => {
         const fix = p.corrected.get(i.package_item_id);
+        const bg = backgroundKind(i);
         const untyped = p.notInventoried.has(i.package_item_id) && !fix?.fields.has("document_type");
         return {
           id: i.package_item_id,
           name: outside("buyer_file", i.original_filename ?? i.normalized_display_name),
-          type: untyped ? null : i.document_type,
+          type: untyped ? null : bg ? bg : i.document_type,
           version: p.changes.superseded_by.has(i.package_item_id) ? "superseded" : i.version_status,
+          // Background files are never read for requirements; Ask can read and cite them.
+          role: bg ? "background" : "rfp_document",
+          ...(bg === "earlier_round" && p.years.get(i.package_item_id) ? { year: p.years.get(i.package_item_id) } : {}),
           required: i.required_for_response,
           pages: i.page_count,
           size_bytes: i.size_bytes,

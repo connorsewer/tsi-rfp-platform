@@ -6,6 +6,8 @@ import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
+import { correctPackageItem } from "./corrections";
+import { isBackground, validRound, type BackgroundKind } from "./file-roles";
 import { lastTriageEvent } from "./stage-checks";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./upload-limits";
 
@@ -23,7 +25,7 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./uploa
 
 export interface AddFilesInput {
   /** `requirements_source`: the person's tick, Read for requirements or not; unset lets the app decide. */
-  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null }>;
+  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null; /** Background, not part of the RFP: its kind and, for an earlier round, the year. It is never read for requirements. */ background?: { kind: BackgroundKind; round?: number | null } }>;
   /** Why these arrived, in the person's words ("Addendum 2"). Kept on each captured event. */
   note?: string | null;
   added_by: string;
@@ -42,6 +44,8 @@ export interface AddedFile {
   text: AddedFileText;
   /** Read for requirements (true), not (false), or the app decides by type (null). */
   requirements_source: boolean | null;
+  /** The kind it was added as when it is background, not part of the RFP. */
+  background: BackgroundKind | null;
 }
 
 export interface AddFilesResult {
@@ -79,6 +83,8 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   const total = files.reduce((n, f) => n + f.buffer.length, 0);
   if (total > UPLOAD_LIMIT_BYTES) throw new AddFilesError(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
 
+  for (const f of files) if (f.background?.kind === "earlier_round" && !validRound(f.background.round)) throw new AddFilesError("An earlier round needs its year, like 2023.");
+
   const note = input.note?.trim().slice(0, ADD_FILES_NOTE_MAX) || null;
   const correlation_id = input.correlation_id ?? `add-files-${rfp_id}-${crypto.randomUUID()}`;
   const had_requirements = !!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
@@ -93,7 +99,8 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
       original_filename: safeFilename(f.original_filename),
       source_type: input.source_type ?? "manual_upload",
       captured_by: added_by,
-      requirements_source: f.requirements_source,
+      requirements_source: f.background ? undefined : f.requirements_source,
+      background: !!f.background,
     })),
     { correlation_id, actor_type: "user", metadata: { note, added_after_rfp_created: true } },
   );
@@ -108,6 +115,13 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
           .map((r) => [r.id, r] as const)
       : [],
   );
+
+  // A background file is recorded as corrected (kind, and the year) so Activity and the row say who set it; the inventory leaves it out.
+  for (const [n, row] of rows.entries()) {
+    const bg = files[n]?.background;
+    if (!bg) continue;
+    correctPackageItem(db, { rfp_id, package_item_id: row.package_item_id, actor_id: added_by, document_type: bg.kind, version_status: "reference", required_for_response: false, round: bg.kind === "earlier_round" ? bg.round : undefined });
+  }
 
   const added: AddedFile[] = [];
   for (const row of rows) {
@@ -135,6 +149,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
         : null,
       text,
       requirements_source: row.requirements_source,
+      background: files[rows.indexOf(row)]?.background?.kind ?? null,
     });
   }
 
@@ -214,8 +229,10 @@ export function packageChanges(db: Db, rfp_id: string): PackageChanges {
   // Before any inventory, only files added to an existing RFP count as news; the rest are the package.
   const since_inventory = (
     inventoryAt === null ? captured.filter((e) => (e.metadata as { added_after_rfp_created?: unknown }).added_after_rfp_created === true) : captured.filter((e) => e.sequence > inventoryAt)
-  ).map(toFile);
-  const since_attestation = attestedAt === null ? [] : captured.filter((e) => e.sequence > attestedAt).map(toFile);
+  )
+    .filter((e) => !isBackground(byId.get(e.related_object_id!)!)) // a background file is never typed
+    .map(toFile);
+  const since_attestation = attestedAt === null ? [] : captured.filter((e) => e.sequence > attestedAt && !isBackground(byId.get(e.related_object_id!)!)).map(toFile);
 
   return { inventory_ran: inventoryAt !== null, since_inventory, since_attestation, superseded_by };
 }

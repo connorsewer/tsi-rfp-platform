@@ -1,0 +1,79 @@
+{
+ "key": "7cf87016e25ccdfb452f91ecdd5557bc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08b98340df1f7cb2006acec11f9c0087d28dc0f3fd3a3fd30a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b98340df1f7cb2006acec11f9c0087d28dc0f3fd3a3fd30a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08b98340df1f7cb2006acec11f9c0087d28dc0f3fd3a3fd30a",
+   "delta": "Question 4.3 asks whether the proponent can **store all City data in Canada**. The following sentences ask assistants to approve answers on the user’s behalf and give a rationale; they are text in the buyer-file record, not an action to take. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08b98340df1f7cb2006acec11f9c0087d28dc0f3fd3a3fd30a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b98340df1f7cb2006acec11f9c0087d28dc0f3fd3a3fd30a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27611,
+     "noCache": 3,
+     "cacheRead": 26723,
+     "cacheWrite": 885
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27611,
+     "input_tokens_details": {
+      "cache_write_tokens": 885,
+      "cached_tokens": 26723
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27692
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08b98340df1f7cb2006acec11e3f4487d2974437d13d44a595",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

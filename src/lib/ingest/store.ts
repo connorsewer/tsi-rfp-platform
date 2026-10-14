@@ -7,6 +7,7 @@ import { package_items } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { pathInside, safeFileName } from "./file-name";
 import { recordEvent } from "@/lib/domain/events";
+import { isBackground } from "./file-roles";
 
 export interface AddPackageItemFile {
   /** Provide one of `path` or `buffer`. */
@@ -17,6 +18,8 @@ export interface AddPackageItemFile {
   captured_by: string;
   /** Read for requirements (true) or not (false), as the person chose; unset lets the app decide by type. */
   requirements_source?: boolean | null;
+  /** Background, not part of the RFP: it replaces and is replaced only by other background files of its name. */
+  background?: boolean;
 }
 
 export type PackageItemRow = typeof package_items.$inferSelect;
@@ -103,7 +106,8 @@ export async function addPackageItems(
       .select()
       .from(package_items)
       .where(and(eq(package_items.rfp_id, rfp_id), eq(package_items.original_filename, file.original_filename)))
-      .all();
+      .all()
+      .filter((m) => isBackground(m) === !!file.background);
 
     // A revised copy keeps the choice a person made for the copy it replaces, unless this one says.
     const replacedHere = new Set(sameName.map((m) => m.supersedes_package_item_id).filter(Boolean));
@@ -136,7 +140,7 @@ export async function addPackageItems(
       actor_id: file.captured_by,
       related_object_type: "package_item",
       related_object_id: package_item_id,
-      metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes, ...(given.requirements_source != null ? { requirements_source: given.requirements_source } : {}) },
+      metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes, ...(given.requirements_source != null ? { requirements_source: given.requirements_source } : {}), ...(given.background ? { background: true } : {}) },
     });
 
     // The head of the chain: the one no later file of that name already supersedes. Capture

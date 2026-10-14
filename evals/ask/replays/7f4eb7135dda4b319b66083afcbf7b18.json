@@ -1,0 +1,79 @@
+{
+ "key": "7f4eb7135dda4b319b66083afcbf7b18",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07184719b01d4b3a006acec36cd76087d28e8c8cc50544f9b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07184719b01d4b3a006acec36cd76087d28e8c8cc50544f9b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07184719b01d4b3a006acec36cd76087d28e8c8cc50544f9b4",
+   "delta": "Addendum 3 says SGI will share recovery rates for 2023 to 2025 with shortlisted proponents only. [[⟨id:12⟩]]\n\nThe card will record that as the buyer’s answer and add the question to Q&A when you check and press it. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07184719b01d4b3a006acec36cd76087d28e8c8cc50544f9b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07184719b01d4b3a006acec36cd76087d28e8c8cc50544f9b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28692,
+     "noCache": 3,
+     "cacheRead": 28470,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28692,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 28470
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28775
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07184719b01d4b3a006acec36aeb7087d2bdf5e54365c3a6af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

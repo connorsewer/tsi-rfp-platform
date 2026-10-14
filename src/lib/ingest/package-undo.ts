@@ -5,6 +5,7 @@ import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
+import { rounds } from "./corrections";
 import { missingKey } from "./missing";
 
 /**
@@ -44,26 +45,37 @@ const reverseMissing: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** A corrected file's type, version, Required and Read go back while each still holds what the correction left. */
+/** A corrected file's type, version, Required, Read and year go back while each still holds what the correction left. */
 const reverseCorrected: Reverser = (db, e, by) => {
-  const m = meta(e) as { before?: Record<string, unknown>; after?: Record<string, unknown>; changed?: string[]; original_filename?: string };
+  const m = meta(e) as { before?: Record<string, unknown>; after?: Record<string, unknown>; changed?: string[]; original_filename?: string; round?: number | null; round_before?: number | null };
   const name = `“${m.original_filename ?? "That file"}”`;
   const row = e.related_object_id ? db.select().from(package_items).where(eq(package_items.package_item_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${name} is no longer in the files, so there is nothing to put back.` };
   const changed = (m.changed ?? []) as (keyof typeof row)[];
-  if (!m.before || !m.after || !changed.length) return { ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` };
+  const year = "round_before" in m;
+  if (!year && (!m.before || !m.after || !changed.length)) return { ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` };
   if (changed.some((k) => canonical(row[k]) !== canonical(m.after![k]))) return { ok: false, why: `${name} has changed since, so it stays as it is now.` };
-  db.update(package_items)
-    .set(Object.fromEntries(changed.map((k) => [k, m.before![k]])))
-    .where(eq(package_items.package_item_id, row.package_item_id))
-    .run();
+  if (year && (rounds(db, e.rfp_id ?? "").get(row.package_item_id) ?? null) !== (m.round ?? null)) return { ok: false, why: `${name} has a different year since, so it stays as it is now.` };
+  if (changed.length) {
+    db.update(package_items)
+      .set(Object.fromEntries(changed.map((k) => [k, m.before![k]])))
+      .where(eq(package_items.package_item_id, row.package_item_id))
+      .run();
+  }
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "package_item.corrected",
     reason: UNDID,
     related_object_type: "package_item",
     related_object_id: row.package_item_id,
-    metadata: { original_filename: m.original_filename ?? null, changed, before: m.after, after: m.before, ...reverses(e, by) },
+    metadata: {
+      original_filename: m.original_filename ?? null,
+      changed,
+      before: m.after ?? {},
+      after: m.before ?? {},
+      ...(year ? { round: m.round_before ?? null, round_before: m.round ?? null } : {}),
+      ...reverses(e, by),
+    },
   });
   return { ok: true };
 };

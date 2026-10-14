@@ -1,0 +1,99 @@
+{
+ "key": "488ea204c483adc2381179e10fdf2742",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0518d4ae0896b311006acec572ac1c87d2907f97bc62169e80:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0518d4ae0896b311006acec572ac1c87d2907f97bc62169e80",
+     "reasoningEncryptedContent": "gAAAAABqzsVyrovSP7Sf3sq0nhmiHrINkoTdX-mKOjNc9vkvJv3ICDbDKfK5bonWvH4gewO9LfmX6oaazL-BVwnYT17mcwidybzb5wPkFAIVmRNKV73ZyyKwZuuXS7dToJqKidV1XaCoeS5dEYXUnwh9UoqzrmBY0SiypR2Irtfch0LXrqId3zp0xVwRD9GNgUkRM-O1ISrU6xqBSQZMnf_B-G4Yw_3IswNA3HXH-lDEXsiflY-EnIDSoxO2vrtNCyNtYPxe9FD9wwvEfnSvoTGzpGWsxWy3Kov_BFtse58ZFFM2B6w9ciZc6_Q0qcpcUDy3X1fF2-zao3Z6jz2c-VjkGYP52FbJEIkz0w3IOuIzaDZ55r8gIHSGuOcU6-B3aNRd5fRRJs9fPthn_62gRR_XCXiAuGyE-g1Fz-PK0j6X7lovLQ6seHLbTWG4NeDEGZUd8jhH3t7R8ilgNCP4P27GCv8lznS-NLSiFAztMm2jVvmwgdelPqQ7n8O1VmJGWTE9QBQHVep-m8gPkFRjvu06tfc3SusbJOFx1trL3b30rYXbTZM8mtAgY36sawzCKEZDjvpdRQ4074Tch_GpDVR0jJEHtTdi4l0qvgiM9FehGUB_8cwviOO_KaH0gKBPi4_cnTgVdIOyN45sPv-L-OzPCjHwcrSwiZbikyjHCczjwmpG5_1Mvge27zu77DgQrzHdu21lRAepd05RvfPpZV-Vzg6FfphCqrXoWdMnh88XWiEEVf5sxaDYcuUm7RGd7geF48eMtuyo202sBJftbPQS-vIfeH5yTKu1jRjoo6qEnOk2ml6UISdvuS4K50QGUxgJWNHn9t2byxlzEgNKKTX1ZQI3R7_0dSV3Q5rFpbxMtYXb7EVbNQLPKARrYCxyq_7UV8ALVzqg4q9aqw_XFVfgneLcMJeXP6iZBJyya_c3L3LwfqTKBxz1C9Wi0R29Hll7LL19wqcWt5i4GPhFULKijyiZbYv959xS-7a7HWsWfU75zPLXLZMd-cE1H8wU00gracqwuyrmKkAOBfRbOhZpGzufIkxEFd4DESun8iK6Xe4DrBJI_P0Iy99bUo4wiCxe3375rPxqW6u7Kr3Bi5GA3ahrzWsF9bvDyDqTOi_dWDrIZcQ15Nk5AwOuyJhcXC-jjTXhTgWJUhATHFOO0n41bUzscykq7Y3O8545ORxkFrTOGYrjbPP9oDSzUlj458JaUg70UjUZ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0518d4ae0896b311006acec572ac1c87d2907f97bc62169e80:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0518d4ae0896b311006acec572ac1c87d2907f97bc62169e80",
+     "reasoningEncryptedContent": "gAAAAABqzsVyEGgR7usenF4C_bC_BpvGRTQsPrFMRjcrwWIMnEL7KSV_boy7OwsOdkbu4hbfvi-yjyilbOIlhQ7O5j9JDC56l22W39W2FoxN_78NbnTIjDTsmDw4C4BoCiUa_N7EfmF_iOEgIDhppQvpuMPCb5FEd5WcIhXiW-JVBZFamonuuQ_g0Wm4FKf64ytUJLKp7AGzLVk3vl3CIEgJRrcF70Zh-fKe_FgHfEs3pFPEAsqyVA-R7UDJPOjMIeejs6gvfUE-fhpZ2BqKzfcfFAFq4Lv4wmbhLw6hv9vCGAiL4_bSXwAb0Sn7hIcSUyKCLLSapbOgfeEQmVcidQf4MYRXwFPQbpvq4yX41oXc89lsCKCzmGeoPGyx_S9FTNE0NKRZHC0pj2G_A6RnDd3h6oTojzFhKRYcTr7OLBi5unmfx46PDZfxL-s8kk8g-BWnUnHV4Vw7TTWYW-NpdxluU60jQYdXqK7Ypk4UlBH8U4FoClcC2fRcS_VV8gUo4dwkBrstWacf9pfty-5eDqSAB2KmqIw_PBmhkdbCJQLiv0-5jYYYAT8Z-r-WbxU35sYiKFJ6Eza5k06Bdg8ihB4fgXflmRIt6u9PN9JkqwUPF1t-QrslDOOj4mviUxWws7xowusEZpTp5hou_JhChqME69C-NIeafpoM_NKP3Cj32FVsttDvxGaLSDhpcIQ_iTKszytRPBsRq1HtTmzu2PZV7C54ib0CuEluR3ZH8dqew3M4Nlw2LdsiWrCiV3le0SZVwL3pSVPfWbmmL8tL0sc6UoRnfbZF6hXV1neqFFrq0oBQJZBfXMoRdUVwpuuT-5gaRO08PmmqVRe5NR-TTKko3_uhSP6MyXrHAqoOgjQt2BCXL1Z0Fd0QMS3c85CgPrOCpOx2NJ4wtYjZ__HCLD5UM_I-UhL9ROCo2kyo8K94V5tpon0wQEqlEFzsOJ3dupJwVhbLZnrMquynW4dnUvWSBZIHg-hjeNo4QYI64H1pd6tbVmvkP_E-9c1C4tafJNpWWOFNVPyCLaqJ_k27p4SXW5hsD1C38SPb8AygSx_CqESajcYdjOIH7iQA8mnmWgyOMOmZ2Plx6h3DFNJ643zch3s8aEe9L_bgMoYY0WuVWtfS-_QYfNv0JWadtwhoroRNe4IzFVurCgJP1iULxJyq-qvrQZZ5mgWEMxUssEXOfID0rIJH1M8c77xlMc7aLcXXKvb6SLT-dF53ys6Wp3h-5cBOkHwKjOhc0XIq0svNhDnY3cSzjGMwz89RsXCZYy40DTkTpmI8mtgu1rq_WVI_OIt09SrNtwVd7Wa1e_P_oBeRRupEHAagX0vlL0fZ8NXYla0HJYKI1NbHcjSj2QT9Tabr77WBXUa5bwa7LEgm8ongYNkD0pORvxlT6Tai5A-aWNohHbv_oxTrnMjOKXRQxjyRdMgybTlfzt1Bd55-z1h3gOSVBliS7kpzWwz3TprTRaRDBm6OLhwzE_C6kQdWY13rT1hDJlqS-vEb3LHHd_Dk8XC4eic="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_j88OTCdzwpd5x00FYAhuPZSz",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_j88OTCdzwpd5x00FYAhuPZSz",
+   "delta": "{\"query\":\"retention destruction disposal records\",\"limit\":8}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_j88OTCdzwpd5x00FYAhuPZSz"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_j88OTCdzwpd5x00FYAhuPZSz",
+   "toolName": "library_search",
+   "input": "{\"query\":\"retention destruction disposal records\",\"limit\":8}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0518d4ae0896b311006acec572e3c087d29ef73c280b500f77"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28423,
+     "noCache": 3,
+     "cacheRead": 27654,
+     "cacheWrite": 766
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 28,
+     "reasoning": 8
+    },
+    "raw": {
+     "input_tokens": 28423,
+     "input_tokens_details": {
+      "cache_write_tokens": 766,
+      "cached_tokens": 27654
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 8
+     },
+     "total_tokens": 28459
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0518d4ae0896b311006acec57154a087d2aa1ee096c8d7c105",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

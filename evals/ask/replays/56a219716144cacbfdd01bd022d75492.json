@@ -1,0 +1,79 @@
+{
+ "key": "56a219716144cacbfdd01bd022d75492",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6076f9c1315347006acec8321efc87d2baab46c4bed2906d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6076f9c1315347006acec8321efc87d2baab46c4bed2906d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6076f9c1315347006acec8321efc87d2baab46c4bed2906d",
+   "delta": "The confirmation card is ready for you to state where the response meets instruction #41 and press it. Checklist currently shows #41 as open, with no location confirmed. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6076f9c1315347006acec8321efc87d2baab46c4bed2906d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6076f9c1315347006acec8321efc87d2baab46c4bed2906d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27953,
+     "noCache": 3,
+     "cacheRead": 27672,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27953,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 27672
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6076f9c1315347006acec8308a2087d2855c3a23e8f5f199",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
