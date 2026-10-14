@@ -92,35 +92,69 @@ describe("Ask's suggestions on Today (Today as home, PR 1)", () => {
   const names = new Map([["sgi", "SGI RFP 26-26"], ["denver", "Denver Health RFP 1190"], ["regina", "City of Regina RFP 7"]]);
   const fill = appMoves(false);
 
-  it("asks about the person's acts in Today's order, each naming its RFP, three at most", () => {
+  it("asks about the person's acts after the ghost's, in Today's order, each naming its RFP, three at most", () => {
     const acts = [
       { kind: "confirm_fields" as const, rfpId: "sgi" },
       { kind: "draft_assigned" as const, rfpId: "denver" },
       { kind: "assign_owner" as const, rfpId: "regina" },
       { kind: "waiting_buyer" as const, rfpId: "sgi" },
+      { kind: "waiting_sme" as const, rfpId: "denver" },
     ];
-    expect(todayMoves(acts, names, fill)).toEqual(["Which fields on SGI RFP 26-26 still need confirming?", "Which sections of Denver Health RFP 1190 are mine to draft?", "Who could own City of Regina RFP 7?"]);
+    expect(nextMove(acts, null, names)).toBe("Which fields on SGI RFP 26-26 still need confirming?");
+    expect(todayMoves(acts, names, fill)).toEqual(["Which sections of Denver Health RFP 1190 are mine to draft?", "Who could own City of Regina RFP 7?", "What are we waiting on the buyer for on SGI RFP 26-26?"]);
+  });
+
+  it("never says the ghost's sentence again, nor its kind of act (rule 6)", () => {
+    const lists = [
+      [{ kind: "assign_owner" as const, rfpId: "sgi" }, { kind: "assign_owner" as const, rfpId: "denver" }],
+      [{ kind: "record_decision" as const, rfpId: "sgi" }, { kind: "confirm_fields" as const, rfpId: "denver" }, { kind: "waiting_sme" as const, rfpId: "denver" }],
+      [{ kind: "draft_assigned" as const, rfpId: "denver" }],
+    ];
+    const moves: Partial<Record<string, string>> = NEXT_MOVE;
+    for (const acts of lists) {
+      const ghost = nextMove(acts, null, names)!;
+      const kind = acts.find((a) => moves[a.kind])!.kind;
+      const shown = todayMoves(acts, names, fill);
+      expect(shown).not.toContain(ghost);
+      for (const name of names.values()) expect(shown).not.toContain(moves[kind]!.replace("this RFP", name));
+    }
+    // Two RFPs wanting an owner: the ghost asks about the first, and no chip asks about the second.
+    expect(todayMoves(lists[0], names, fill)).toEqual(fill);
+  });
+
+  it("names another RFP before naming one again", () => {
+    const acts = [
+      { kind: "confirm_fields" as const, rfpId: "sgi" },
+      { kind: "draft_assigned" as const, rfpId: "sgi" },
+      { kind: "waiting_sme" as const, rfpId: "sgi" },
+      { kind: "assign_owner" as const, rfpId: "denver" },
+    ];
+    expect(todayMoves(acts, names, fill)).toEqual(["Who could own Denver Health RFP 1190?", "Which sections of SGI RFP 26-26 are mine to draft?", "Which expert questions on SGI RFP 26-26 are still waiting?"]);
   });
 
   it("gives one sentence for two acts of one kind, skips always-human and off-RFP acts, and fills from the app's own", () => {
     const acts = [
       { kind: "record_decision" as const, rfpId: "denver" },
       { kind: "confirm_fields" as const, rfpId: "sgi" },
+      { kind: "draft_assigned" as const, rfpId: "denver" },
       { kind: "confirm_fields" as const, rfpId: "denver" },
+      { kind: "draft_assigned" as const, rfpId: "sgi" },
       { kind: "library_review" as const, rfpId: null },
       { kind: "approve_plan" as const, rfpId: "regina" },
     ];
-    expect(todayMoves(acts, names, fill)).toEqual(["Which fields on SGI RFP 26-26 still need confirming?", "What needs me today?", "Which RFPs are due next?"]);
+    expect(todayMoves(acts, names, fill)).toEqual(["Which sections of Denver Health RFP 1190 are mine to draft?", "What needs me today?", "Which RFPs are due next?"]);
     expect(todayMoves([], names, fill)).toEqual(fill);
     expect(todayMoves([], names, appMoves(true))[2]).toBe("How have we answered SOC 2 questions before?");
   });
 
-  it("names no RFP the person can't see: its act gives no sentence", () => {
+  it("names no RFP the person can't see: its act gives no sentence, and isn't the ghost", () => {
     const acts = [
       { kind: "confirm_fields" as const, rfpId: "someone-elses-practice" },
       { kind: "draft_assigned" as const, rfpId: "denver" },
+      { kind: "waiting_buyer" as const, rfpId: "someone-elses-practice" },
     ];
-    expect(todayMoves(acts, names, fill)[0]).toBe("Which sections of Denver Health RFP 1190 are mine to draft?");
+    expect(nextMove(acts, null, names)).toBe("Which sections of Denver Health RFP 1190 are mine to draft?");
+    expect(todayMoves(acts, names, fill)).toEqual(fill);
   });
 
   it("fills from the same three the panel shows off an RFP", () => {

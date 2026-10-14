@@ -85,6 +85,9 @@ function named(act: ActAt, names: RfpNames): string | null {
   return sentence && name ? sentence.replace("this RFP", name) : null;
 }
 
+/** Today's ghost act: the first of the person's acts, in Today's order, with a sentence that names its RFP. */
+const ghostAct = (acts: readonly ActAt[], names: RfpNames): ActAt | undefined => acts.find((a) => named(a, names));
+
 /**
  * The ghost. On an RFP's page, the first of the person's open acts on it that has one, in Today's
  * order. On Today, with no RFP in the address, `names` is given and it is the first across their
@@ -93,11 +96,8 @@ function named(act: ActAt, names: RfpNames): string | null {
 export function nextMove(acts: readonly ActAt[], rfp_id: string | null, names?: RfpNames): string | null {
   if (!rfp_id) {
     if (!names) return null;
-    for (const act of acts) {
-      const sentence = named(act, names);
-      if (sentence) return sentence;
-    }
-    return null;
+    const act = ghostAct(acts, names);
+    return act ? named(act, names) : null;
   }
   const act = acts.find((a) => a.rfpId === rfp_id && MOVES[a.kind]);
   return act ? (MOVES[act.kind] ?? null) : null;
@@ -113,18 +113,26 @@ export const TODAY_MOVES = 3;
 
 /**
  * Ask's suggestions on Today: questions about the person's open acts, in Today's order, each naming
- * its RFP, one per kind of act. Fewer than three, and `fill` (the app's own) gives the rest. Nothing
- * comes from a model, and an always-human act has no sentence, as for the ghost.
+ * its RFP, one per kind of act. The ghost already says the first act's sentence, so the chips start
+ * after it and leave its kind out: no sentence shows twice on the screen (rule 6). Another RFP than
+ * those already named comes first, so the chips don't all name one bid. Fewer than three, and `fill`
+ * (the app's own) gives the rest. Nothing comes from a model, and an always-human act has no sentence.
  */
 export function todayMoves(acts: readonly ActAt[], names: RfpNames, fill: readonly string[]): string[] {
+  const ghost = ghostAct(acts, names);
+  const kinds = new Set<ActKind>(ghost ? [ghost.kind] : []);
+  const rfps = new Set<string | null>(ghost ? [ghost.rfpId] : []);
   const moves: string[] = [];
-  const kinds = new Set<ActKind>();
-  for (const act of acts) {
-    if (moves.length === TODAY_MOVES) break;
-    const sentence = kinds.has(act.kind) ? null : named(act, names);
-    if (!sentence) continue;
-    kinds.add(act.kind);
-    moves.push(sentence);
+  for (const anotherRfp of [true, false]) {
+    for (const act of acts) {
+      if (moves.length === TODAY_MOVES) break;
+      if (act === ghost || kinds.has(act.kind) || (anotherRfp && rfps.has(act.rfpId))) continue;
+      const sentence = named(act, names);
+      if (!sentence) continue;
+      kinds.add(act.kind);
+      rfps.add(act.rfpId);
+      moves.push(sentence);
+    }
   }
   for (const f of fill) if (moves.length < TODAY_MOVES && !moves.includes(f)) moves.push(f);
   return moves;
