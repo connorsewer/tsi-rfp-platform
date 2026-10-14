@@ -11,6 +11,8 @@ import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { IdentityTag } from "@/components/tsi/identity-tag";
+import { entityHue } from "@/lib/design/identity";
 import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./labels";
 import { Tip } from "@/components/tsi/tip";
 
@@ -50,7 +52,7 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   summary: { w: "w-[36%]", hide: "2xl", td: "text-muted-foreground" },
   trust: { w: "w-[128px]", hide: "xl" },
   topic: { w: "w-[118px] @7xl:w-[180px]", hide: "2xl" },
-  lob: { w: "w-[84px]", hide: "3xl" },
+  lob: { w: "w-[112px]", hide: "3xl" },
   used: { w: "w-[56px]", numeric: true },
   // Chosen columns drop one by one as the frame narrows, so the title always keeps ~200 px or more.
   owner: { w: "w-[120px]", hide: "xl" },
@@ -167,7 +169,12 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("lob", {
           header: "LOB",
-          cell: (c) => lobText(c.getValue()),
+          // D-206: one line of business is its identity tag, in the hue the RFP header gives it; several, or Other, stay words.
+          cell: (c) => {
+            const l = c.getValue();
+            if (l.length === 1 && l[0] !== "OTHER") return <IdentityTag hue={entityHue(l[0]!)}>{lobText(l)}</IdentityTag>;
+            return <span className={cn(l[0] === "OTHER" && l.length === 1 && "text-muted-foreground")}>{lobText(l)}</span>;
+          },
         }),
         helper.accessor("used", {
           header: "Used",

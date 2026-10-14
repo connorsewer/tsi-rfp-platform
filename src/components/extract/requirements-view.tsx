@@ -20,6 +20,8 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode, type GovFamily } from "@/components/tsi/governance-map";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { IdentityTag } from "@/components/tsi/identity-tag";
+import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
@@ -358,9 +360,11 @@ export function RequirementsView({
               )}
               <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
-              <TableHead hide="2xl" className="w-[92px]">
-                Kind
-              </TableHead>
+              {varies.kind && (
+                <TableHead hide="2xl" className="w-[124px]">
+                  Kind
+                </TableHead>
+              )}
               {varies.mandatory && (
                 <TableHead hide="2xl" className="w-[104px]">
                   How required
@@ -433,9 +437,12 @@ export function RequirementsView({
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
-                  <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", varies.kind && r.kind === usual.kind && "text-tertiary")}>
-                    {kindLabel(r)}
-                  </TableCell>
+                  {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
+                  {varies.kind && (
+                    <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
+                      <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+                    </TableCell>
+                  )}
                   {varies.mandatory && (
                     <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
                       {r.kind === "heading" ? null : label(r.mandatory)}
@@ -496,7 +503,7 @@ function Detail({
   const zone = useZone();
   const g = row.gate;
   const heading = row.kind === "heading";
-  const meta = [kindLabel(row), heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  const meta = [heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -513,7 +520,10 @@ function Detail({
         <div className="flex min-w-0 flex-col gap-3">
           {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty" /> : <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
-          <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+            <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
+            {meta.join(" · ")}
+          </p>
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               <p>

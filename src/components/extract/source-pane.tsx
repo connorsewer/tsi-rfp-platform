@@ -171,8 +171,9 @@ export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: stri
 
   if (!files.length) return null;
   return (
-    <aside aria-label="The RFP's pages" className="hidden min-h-0 w-[46%] max-w-[880px] shrink-0 flex-col border-t border-l border-border bg-muted/40 @5xl/page:flex">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-background px-3">
+    <aside aria-label="The RFP's pages" className="hidden min-h-0 w-[46%] max-w-[880px] shrink-0 flex-col border-t border-l border-border bg-paper @5xl/page:flex">
+      {/* D-206: the buyer's file is paper, a white sheet on the paper canvas under a slim toolbar. */}
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-surface px-3">
         {files.length > 1 ? (
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "min-w-0 font-semibold")}>
@@ -193,7 +194,7 @@ export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: stri
         <span className="ml-auto" />
         {src?.shape === "pdf" && <PageTurn page={page} pages={src.pages} onPage={(n) => hold({ page: n })} />}
       </div>
-      <MarkLegend className="shrink-0 border-b border-border bg-background px-3 py-1.5" text={src?.shape === "text"} />
+      <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
         <div ref={frame} className="w-full">
           {pdf.error ? (

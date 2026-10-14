@@ -177,10 +177,10 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             </ContentEditor>
         }
         sections={[
-          waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} /> } : null,
-          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} /> } : null,
-          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} /> } : null,
-          ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} /> } : null,
+          waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} framed={false} /> } : null,
+          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : null,
+          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : null,
+          ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : null,
         ].filter((s) => s !== null)}
         empty={emptyLine(sources.length, usage.length, ledger.length + verdicts.length)}
         side={
