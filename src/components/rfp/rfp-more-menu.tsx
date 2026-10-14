@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Ellipsis } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
@@ -12,12 +12,15 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { deleteRfpAction } from "@/app/work/delete-actions";
 import { FormError } from "@/components/tsi/form-error";
+import { stageGuideFor } from "@/lib/tour/hints";
+import { tourHref } from "@/lib/tour/steps";
+import { RfpDetailsDialog } from "./details-dialog";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -35,9 +38,16 @@ export interface RfpRemoval {
   blocked: string | null;
 }
 
+/** What the More menu's "Edit RFP details…" opens, for someone whose save works (a super admin, D-111). */
+export type RfpDetailsEdit = Pick<React.ComponentProps<typeof RfpDetailsDialog>, "values" | "lines" | "entities" | "roster" | "save">;
+
 /**
  * Audit A5-15. Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
  * three levels down in the details dialog. Shown only to people whose act will work.
+ *
+ * D-198 (DESIGN.md rules 1 and 2): the header's name row holds the name, the tier, this menu and Export, so the acts
+ * that sat beside the name live here too: "How this stage works" (the tour card a stage's hint pointed at), who's on
+ * it (`?assign=1`, the frame's one Assign dialog) and Edit RFP details (the pencil that was).
  */
 export function RfpMoreMenu({
   rfpId,
@@ -46,9 +56,18 @@ export function RfpMoreMenu({
   closeState,
   duplicates = [],
   remove,
+  details,
+  assign = false,
+  guide = true,
 }: {
   rfpId: string;
   rfpName: string;
+  /** Null when the viewer can't edit the RFP's details. */
+  details?: RfpDetailsEdit | null;
+  /** Offer "Change owner, lead or writer": a writer on an open RFP. */
+  assign?: boolean;
+  /** Offer "How this stage works": an open RFP (a closed one has no work left to teach). */
+  guide?: boolean;
   /** Null when the viewer can't close or reopen. Closing and reopening are two acts (WO-ask, slice D). */
   close: { close: Act; reopen: Act } | null;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
@@ -58,8 +77,10 @@ export function RfpMoreMenu({
   remove?: RfpRemoval | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, start] = useTransition();
   const [closing, setClosing] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [keep, setKeep] = useState("");
   const [why, setWhy] = useState<string>("withdrawn");
@@ -85,7 +106,10 @@ export function RfpMoreMenu({
   const canReopen = !!close && closeState === "by_hand";
   // Design audit B8: an RFP closed by its outcome reopens where the outcome is changed, Debrief (rfp/close.ts says the same).
   const changeOutcome = !!close && closeState === "outcome";
-  if (!canClose && !canReopen && !changeOutcome && !remove) return null;
+  const stage = guide ? stageGuideFor(pathname) : null;
+  const stageHref = stage && tourHref({ chapter: stage.chapter, step: stage.step, rfpId });
+  const lifecycle = canClose || canReopen || changeOutcome || !!remove;
+  if (!lifecycle && !stageHref && !assign && !details) return null;
 
   return (
     <>
@@ -94,6 +118,10 @@ export function RfpMoreMenu({
           <Ellipsis aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-auto min-w-44">
+          {stageHref && <DropdownMenuItem render={<Link href={stageHref} />}>How this stage works</DropdownMenuItem>}
+          {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change owner, lead or writer</DropdownMenuItem>}
+          {details && <DropdownMenuItem onClick={() => setEditing(true)}>Edit RFP details…</DropdownMenuItem>}
+          {lifecycle && (stageHref || assign || details) && <DropdownMenuSeparator />}
           {canClose && (
             <DropdownMenuItem
               onClick={() => {
@@ -130,6 +158,8 @@ export function RfpMoreMenu({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {details && <RfpDetailsDialog {...details} open={editing} onOpenChange={setEditing} />}
 
       {remove && (
         <DeleteRecord
