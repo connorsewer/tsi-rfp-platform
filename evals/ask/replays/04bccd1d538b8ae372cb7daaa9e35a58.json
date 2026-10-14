@@ -1,0 +1,79 @@
+{
+ "key": "04bccd1d538b8ae372cb7daaa9e35a58",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d7bd3d563ed48f006acfcef3398087d294414438224b9264",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d7bd3d563ed48f006acfcef3398087d294414438224b9264",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d7bd3d563ed48f006acfcef3398087d294414438224b9264",
+   "delta": "This RFP is still open in Draft. [[/rfps/⟨id:1⟩]] A super admin closes it by hand on **The RFP**; it has not been closed here."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d7bd3d563ed48f006acfcef3398087d294414438224b9264",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d7bd3d563ed48f006acfcef3398087d294414438224b9264",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27815,
+     "noCache": 3,
+     "cacheRead": 27600,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27815,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 27600
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27881
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d7bd3d563ed48f006acfcef1883087d2ac2ffb51cf4a44cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

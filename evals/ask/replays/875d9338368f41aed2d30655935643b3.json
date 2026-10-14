@@ -1,0 +1,99 @@
+{
+ "key": "875d9338368f41aed2d30655935643b3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02636c7f9eaedc1f006acfc535f42487d2877f9071a5b92235:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02636c7f9eaedc1f006acfc535f42487d2877f9071a5b92235",
+     "reasoningEncryptedContent": "gAAAAABqz8U1oT5JN-h9c_0OyTpuzKyymgJaAzADbnMdI6ynXei8ptAS11uZbQW-WL4bXx7cCcbDVmmGOtBth0ue470gHxKEguJZgAgVixEw6OqFMhkg3kJkz3yMd5KmioGPIyP-aSBHq9JA3WhpmuZ9LOuj-VPSXQl204NIedUGivHqxsXDUk0uvFgHZ_oY_49DYn-lCYyltOSY01hcKrwHubDR6EdcOcjszO-eJsV-J-skY1cyI0DAEsnQw0N-ScL4MIW2MlQ5lx2XkOR8Jgaa4mJN-tXjSn8Ya3-BTue9rGSgt423okSCdzDJmgNiJxN6EySx7Bs5dlD1ItsjCAg6xESEjCYYOU99na59rvgQ5HrRWGHXl25JUYZbFsM9Mq392UD3rcDy72tDRHGwt0ASUNaiMi1sgr_cGBYbLG8h2Vrd98EE1DB-qkV8gnyG_I9dSNIQ2RyTTMsehBLjBvolCXFOURfseNjRjar_-hHg6y9XYfo9ogKlKdNOyOWq3qJqo7PZsqYQpfmr6qRj_3xiV4Re_8RNzzP6wNaxHRicwoTQ02y-MBEvOG7VuOXGJniarRM0TzM45r8DhdK_rXjB2Gob8PhkmxhqFkoaCO9A4wEEn7hGb21woXIoiE0L-9k75xOTbwpWc4fxaHCDsmvD-yaal6BSSfafhV5ow5H4GBh_tnOZxE3GK9U_NiiUT73Lg6RXeP4gqQdXdbs-yZ8bx6GZp21NPK4HbYZ194jVDrJh2_dGvkMPL4f-167FtB3_rEuQ5UIo7DTjeTeHG0tXvAbVV85db4yxZH05R6LzVaGaBkiDrkD2T-tGta4g9tXC88SHnUR2rEEu7OgZr_BAVM_aMIJDvH-IfeRevo0rlTgQCpLnPiMmwk6vN5s2eQiyc0qEmrevIOLelRvTN7MD5QS51lJD_bCTqVdZP6wgPvwH03NK3mU8Pfy7C7wDWQ_hqzSK7SF3zGF-IiYMWzUTsgiGDboYWl4n_7S4MYpIDXRvFP2tYwz0HHrp8gYp2mgMPNKEsFZ2nwsMx38YhfbmSleQy7H43LTfLCAUqcpHjCGEqak7-FD4AVW71AroQ8yApwHsA_xCekx8O-xYjKolZDkLU86xRq_izSqA1oP6czSYLNWoCgcCIZCqAlokqOj5hEXm4DjH64BUyX0dRM44uv0WpuXNcKOQ7vPlKWzh4iTVI_2c08vHw9SPUS3BffwRbVQc5mxo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02636c7f9eaedc1f006acfc535f42487d2877f9071a5b92235:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02636c7f9eaedc1f006acfc535f42487d2877f9071a5b92235",
+     "reasoningEncryptedContent": "gAAAAABqz8U3wJFqciwCBYs_RP5h5PzEHj7ESqs0c8IJQ488XPoNYUoiC29BXb_CUT3nzSU3zL25_rO3s60jNUIQL6p4qTYFMrLD2LjMIdGXvREM1OgKtur11TcmmffnkH956uvK3YyraaQCfoJCWKkUtsWS6lYNfSOOg6VzskRixYswlzywCJVUpcsIyzqxEElJFYNa6Vd3rU5NXbFGISHUVCZEemvA9-gYuufGd0paiFm_iJsqTGGObx27h42vYZse1riSnVLdxOZ-WDp_XF4KGxPdoYG_FrSiPF_GpWVKi7s0QRQ6df366UytE0R-U9nVBsbNn0QjVMzvgZOJbYrxK-5cLeBOTbLByiX_3o5P3UU2bNq4XJvKM0NlfXqTmKWX_i-9uX6zRLDc6EifoO5g7kFANVLQHh0wHMhlslwcYlZ8_PmGrs7X-cmuwEaVt-XmltTQKSgiEP0OQnAhLfMD321gNNi6nTXgqo6eyE07_tPOUlJClJWQCZZxwQ_Tr9WsehXMvgtiDgOFa5Fh8vAOQEYjrwJVxxCKRnhXx0JMBCEe_GgI2eHCZ1Lc4vcVGLEegxPF2MAA3nrc559t35bf9ZjjF8u11AGXYGMSgyfwtn3k4d1kNV54fYCtG9-_eZZ9TV2p0tiGoQpFlhGuR1Fq5C6NbZaYN6bnT-9Iyrhhic4MfVfFvxvcsEZ6eKAsz3w-l1xLc_upOp_xPYuRzcNDYeIBTMVumKY40hsOIdn4nxnrGBRKLcClrcN5iIpYz5YuPmW_22NWCSpJS7ihjTR_7TeaIVipDryTSSsonoi0HYDRTpEAe9MWPQoUDc3MNs4b78c5UZ-QlgykEXqARrvmLVkMyGCeh0jRWAtcaSXkbtmHsnNYZOiSpazOfu9JewiWbb8Tv9vC1Yx4vzAbWeC4IQQ9533hNn2xt7S0CxD_S8Ub_s7A2y-YsWEeMKgjo2Ox6LFt27jLQZnoDJqvTDqdzkvHn90qt1CVIO4eKXPt7C2qFE5p4pakJU-Drcdlz0hn2QcIGbscZ25UjxgEEuozV0r2djHTryWN3-Lc-zvOxr31qsRvF1IXmmFdzYdxYqCPHZc0tK0gFaUpzItfo2eUSYdfHz0Gq2TNtnJ9WA0c3-ot_Wy51hYUMia3F__QnSvT1lZtKZCboR5SgwYOV2E2aRBZ-BPvdRxGNO9AmBgu1Mq2wb5dLsffh4RjYT5FGhpJb-CAWWNqgwp3S4rsdxzrW8dQ7abgRDEIA1nU1RzCL_AhEKwlkKuO4ZIOWUwPLoLFCgDNxIZnX29UFz6BN71JeynHmQVsrzAT7KpJrCVShoSVCAsArJzP04vhjtSdRsrWk9npjM8z3Fsdz1Ie3qfrZyIoyG1C4U8S6qgLA1huHwx-WDiNIBMBIq-PntQv-x7CkbWqa_D4PwutWjYmFIWDu6Z8MbRVHWWPqYoO6EPrD7s5dn8tys3keHcUByQLOlIS1N8-17B8-FGSN_FTVAKr5HIbpkD4eZTiSdL2RQLA_CBbvtLj-078SG-_j1xwqJ3HAG7pAeeMKLKN58WrUkH8DgJNquS0C8prrWD3WuMUpO5_D-RP-QkEPjnssf3IixsZqonyALCb9B8ljKjD_23-cmNY1fpmck1rNtc5uUYy6F7JQRxng8-DMlBdKhfEPHTUJIY26YWqB6CwG0VjXclYmFCTonbXSZGczYpvp3ZCOXZO4UhilkLx4JSSDithURxfSX7KIWkv6PC9yHKpqfLlI2yfYoqPdYzh9W4REM1ti0nh_9OxcZCB1W6UtjqkSkdpQfSE9p5S-UaHqOki5fsZnux2SZfvtmZMaHNMszae6jqftsNk63K0iAvBpBwgvvHGu90V2iOIDQLocXK-QnLva1nmwj7MQwd3IyLV_muiSptj7yMiGwBB295x5Z4d4jEvEkN4iQ606D3vGCPYspFH7qo7qUanNuozjHER6q8QmUDQxWqRBiN5F785dCkb00KYxpJwsv2eq-BE6fNIhyGng6EV__rHFlBj4E8HTb4Id8h7FLuGsPBeAQV2zFgQhorxh4YtLAi6cCyvOzN2Cv-vT3liGgnrXm1CSMfKB1wIntkBURemXR_coBA_EzQRESCDkwPE97fKO22sK9lGLK2-6SgzpwGZZKvcAG1hR8UHuh_LuRS-tQj_OamUhHAy9KmyvDOI5AYkZyN6OjpYDGP4F2n4htp7mvvCwExX77FI5fLZR9inZmocVYx0Q823XZngCpYjX8z_iLtN3_d-e4nCtyB_puM1DcDUe6HkcmiJJl-Hh59q0N8KeJXd9xGQ03d7Efzwfmbpjoqk4Ak1oMq34BRMdRXGmvu00vmrNeRhMb-XNs0NbXUMeoZzsLpOGZVly2OsLJA3cp2cQMkWK9NhKiTjyPXHTMEf0MTRsKXZmJWgvKYB3zDl8mtSd3tJZvQZjXJ-3ALscrfNL_E_Sr61QvenaHYbClNxVqOYHNgUzTeorn7TT2HLvVBSQ3dUpWRNoV21hXECZZAGF2LEOTcKwC_RoGbgAkLMlpPyJmIS3FrSLTFkcmMUJKeXcjJ5bwGVPVIgG5Ukra9l3EFJgukBwm1ab4sp6UKkNJEVd0FRvlQXCwN4gSVxcxCYkSbMQ44V1HaPcNPHzg8HAFVNmqeaCsZPnFkDwXKAOKIlAq0hur71tB2-t_3lFFyv_rXXVa0GP6mSdlQ4subxQ5WyYf8eiU8M4wjn33pKJmm6UfwhP5QYAFCNeR9y37kLzF_NOdhmYc_CXA_Ue8EzEOST4ChlG83ifXJ0QvPxN86-iNy9Jwomctr90LZawOz94agpkH4lmLxGZnHMmHobahMNe5BKerVo6f1bwxgPXCxWeOAI-fbZ0VeF1SyzT6Z8nfCV0R-iilz53bG055SCNd5W3pgZp2322HWrL8ENzdH415U6hCMblYUkZiOOrBZh3E8IFSQ4NH53A5-vkeK8yo32rpjJ5lFBhGycXOqEsGQVMt2d-OQyjP9nUDxFVzfyNrRizzLCmSR9bPPm4RRD4tWOMzymLO5IA1EwNVkIL9zecDPn2FAdmFhRvx6F7ruUCTQF0U82mjvqiHbIV5I-NADyg86gXJ94GWtg4jiE__I-2MTnX0F2RkC1RZNtL0GJeeMMsYyj8b9_i1NtYhQAri6F3GLp4gZEIG1lxZMsKKhK9OFD_NYGbHMQPNoNtRJhomsOTRKjK_yKWqu0tEx6-1wv6A-Qp5Bo-ECj9dkYH2nIy9nj3QdaSQAjeZ9g-Ts0_UMAejM1raG_mmHU"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02636c7f9eaedc1f006acfc537b9d487d2b62c974d88421fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02636c7f9eaedc1f006acfc537b9d487d2b62c974d88421fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02636c7f9eaedc1f006acfc537b9d487d2b62c974d88421fcc",
+   "delta": "I don’t see an overdue recheck in the library summary. It reports **0 entries due for recheck within 30 days**. [[/content]]\n\nThe entry you’re viewing has no recheck due date and is not marked overdue. One other entry is marked *stale*, but it also has no recheck due date; that status is not an overdue recheck. [[⟨id:1⟩]][[⟨id:36⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02636c7f9eaedc1f006acfc537b9d487d2b62c974d88421fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02636c7f9eaedc1f006acfc537b9d487d2b62c974d88421fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 48494,
+     "noCache": 3,
+     "cacheRead": 48109,
+     "cacheWrite": 382
+    },
+    "outputTokens": {
+     "total": 283,
+     "text": 134,
+     "reasoning": 149
+    },
+    "raw": {
+     "input_tokens": 48494,
+     "input_tokens_details": {
+      "cache_write_tokens": 382,
+      "cached_tokens": 48109
+     },
+     "output_tokens": 283,
+     "output_tokens_details": {
+      "reasoning_tokens": 149
+     },
+     "total_tokens": 48777
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02636c7f9eaedc1f006acfc5345d7887d29d49639bf6dc149b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "key": "82c2da73b3c5c926e83c85ee51bc75b6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fdce008a989b27d006acfce10a02087d28949f573846ab74a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fdce008a989b27d006acfce10a02087d28949f573846ab74a",
+     "reasoningEncryptedContent": "gAAAAABqz84Qf97gJX8F-ha3avslq0USBOfZzvxzBnqjk8WU2t3q3DVLERGAYpzjnxUjlOo_DO8EU1nE13bD6tDyS2Xx_gSCMtQXqvcJM9hEFKNaLAHrYQdKilLa7KEQ7U_mPkQ7F8fGmQUB3KEI0jjmW762Y__YTMhtf-wVCuZlF43HjGuHgsP2pnrzunQgH7w32r37UtO-Tkw2MleeYR2CG7VZbStW9iT1FzlOW32FtUYosA2FtwQN_E9j3L4oOVrRcP9LpfqQfZvt7tycmQIwouV6nlZock0Ovfrhk08ufDepM-fD6pmyHimmyYPihsQoxOcPVXBr3qL1uWl1WxVCaHb3bbb4Daxz8Tf4d1ZXTEguspG7Q7XDkgjivjb0Kyink8YbZO8i3P-A3AQd6nFWtlRvjWUNyCZXshqQwaK1RMnvkjY6KJZp2_qj-zGcIZDwaGSsVLkAWtVDnN44S0pHlU_hfj-vBQDxqylhZTl8ZBtFZio37j26R1yXalAaZXIVUqsNXFZ9I_xPnT5dlk_oYz6NYAnJJHZ61ZaUW_hqyZFgZ4jMMFc6TgvxilbICvdbvnsoCL-eHUZlWP4syW-suTUkNG6aKMEH_FNjGm-JRKuGLXNks4GRITngwpc2ICrmZdb8pRn6Ahtd50TsLovEGc385UpcyM23YmqKrJHkaRH-5NCHEUR6bscpFbv3wHcxeBDuOeLwm1CB1sLa8kFJy_mGTn2QukXpBaDi41iR6l_a6B7UL-xo6tjHVxBWgb15JJ_a6-Ff-pPO_Wqk8qvSlyxriLo2aovb3mdc-kBTj9CTkfRF3K60jmIQLscW-j9Qkrsbva-mc9SgLet2B5aMOwDBhTohehVCANkiQzNGa8lYOPX8hPBpAHeB5J5ivRKfPASu39p4cr4keUv3V_RvEM2E2kQpLMGRw5jrlGQkaQmLAUUEOtCilOl6DMzRt_-YyKbnX2qGjXtojZFTvDIqG9xB-DXvG5JOMcv3X7ykP8pQ1mS0n5D3fflXjGl3klOI9x_9_kpiDZvcqgSl2fBkzXLMMhZZbwGddIyI1ITYDrnyyg0gC1JA-sdKxb4inf-Is2Nx-0CeNx1_juqqAK5NuCqWG04w2BM0diF1_pnVMwzUI9sNgB4VK5T55ZIzG4G3zpMu6_GEaUZKQwfMK6qZgkh2BIJ1uWKZxhtrYEp13qVuSEa7TykHTPO8lQdWglUEpp419ic4"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fdce008a989b27d006acfce10a02087d28949f573846ab74a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fdce008a989b27d006acfce10a02087d28949f573846ab74a",
+     "reasoningEncryptedContent": "gAAAAABqz84RRBgPsNSqlBfTgMIe-d_xtZ0pVb8idBoxuXxvOmA93vSlPY9DPd82nj8JZV8Qti8HaJLggMuTSC5kdfKHXjQQ2djkBl1XNKn0btzc6iFEX1Wzhkh0uzFxbOIAg0zgq5Vh3YhnViWN5eQQAPT0O6IdhNRwLVSWvIwDFacHdenNTl3A0hxprdxasdoHIyY1sdRGfYaQgKajZgy_NEHdLvk9VuwWKLgP-_NIojAXOxoznNPvEyajP1bFHtYZugNN9vsmzzmizpNRTNN7rHUL68tm_wTKHL-0bO5hzI8bJqBBJoFKJ1RH4rxWk9iWuFr8gdkqHbjFHLef5B6Rkx90RzI_66rFrvbeYOxyH19yXBLUNaNzoXE-nN_FZ0s6H93Yt9T86kL-w9zivFLHk478z6PBMBe9l3G9GPazFIpFJ7yG5H_IG1lbR5yN5BK160p82Vy2ML0mtMnWlKHNLxU_A0W6DcKEcgz5wN0sz225r7fD6Ts8GBG5bwlpU3J4A06fu_KDiePJjvST0Jq3mpHKD2lVJww6xnNFoDL6pN1jIXLeZ_362wRvORohpzwzktFsyWjYnhdK5K0hGTzsJAKW64U0tcd199CBWlM6eShIrg1kZ9DsTQlZb99tz0Pg_Z6O9uppxvvlJuGZd2LoCGVUJ93sNssVQt6xEU3C5gCvIar-cPtF7LSJyRLhyNQbQUFa6vCYRuTBwEEcq_PP6AySJdWTwn5wthrHinPrjNROn8v4zfvGy2aHgmJC81am4WjNh_sVc3jjMSutQa_Hg2Mkt5epBJaolNBn9Gil991YGCTCZIzySWswZ2Jmtd3jHY1c__5tq6mdGDaKiN-CASIxSWNtSfexjNp6oGEWoSgEvYCFrcBVi4a-uSJfiEDtGC7rb5N8H9bUgNw7V42GhZ7PPLO9oDc-EbY_VVzKWVOTHzJrCSge0Qvfdyl01jkw45tuIrU3RINUEVoLbxqFoZsHFJnDR8brUoZjeaSMmZ_zORhSrF4QTgV033PaD0w1w-3UhW-OJsGKcnwdWsqB4SpxDajq_HGH1-eKU0nmsmHdRfAuSq4jYahB_1oE6WIzt9vDwclLRXeDmOogCznBjrR2uRSBPOQWOtauDSYZUYpnn-JiLulEES1gSb4grMMn2ukZ8XZhPFl2TvlgIB6WoWZeFYrLRMzVQpYTdFXXk4UkiawTVNu8C8fTN9f4-ilPNUschUmt1iufXmr0Ujk7N03Zm1KGgiEte2YV2hV7f1_TacOrNVKYqCF8V2nSDN592bw0EXshl3xy-AQtYEIDC-Hz1f5m6otSvqsWWtKfYgPt--AR1V1RyTwVtscANMk4JZNR8u_VjJUZQPBBUZVRzwJky-11KMPBkaJnSF0Q5qOJl0979pjD4N5SMp09DJIEgh9mXsWsQmoG7bEF0YSEo-5KMiKPTFz6gsNX4Y0DpccKu_pkZm22-O18r1e-iVYdCQKIORjTChTNqX1MIPW3mciT4YuMKkuV5vg7C7hQtiE8BfTVDjYt7PXgHkIhMP7wp-C2j6YLury0hiqTJhbJNCFoycuQg0lKD6_SAhHGKJKqDDD3ckJ_td6DYxYpD6TeZ4qvbflRrOByXlk7WuLMW84d3ODwcZnLjrzPHzs54v5fD7duElIP_ka4inM_4EHxgVzHszUUZTK2lCJpD8wpYG_dPDdM-K4gke-AnMOCTqR9nqt35HfuVmv518Z98f9sOOlMFeYOdmpkC7MwxidlUWffWTNdjJKkqcZwkhn7LB_ZaaZHQrDMifrl_dnYH8wCXAjmLQnZH2QCbpaWsB393S_1lQfAppRT0R2xhjwFc7gXqumaWoA4WWw6YvrZ6Edy-A_LpRUqk1f3_lE1sINGORaOMlkvIRP3aFWu_huze-KCSt0ZU2Pv9P2ywmTipCg2Kt_4j4dxTMwf9iHsdlTFJk8yiXApAwAE6kp8vJmAHoKRzV-4AhAtoAALUOPRFCcBwc3q8Yzrvpacmg-BexJ8iqaK7YU_qnZDNOjLy4y3_WB_-1Mc3jQI3CYQEzIEytCUfCnYXYEWUhx5d6gLbRszws5x4tU3Lsx_Mgev0gY8SmYx-aFPudS959v8_BbgW4Jpj7hHuGc6FFLgUpayiKyvrE5WYxlhmXodBg07xeDtZ46dENQdc8Jjp4mpgUAddixgS3CJDrlmSZUTRiMCA5xIyNsR3k9fu21c-OvVvloA-UGC6lsxj4wiEB-LH2xefvUeI180gNyzpXH1U91rBSyxfkBjHehk-OumsbZ4ZyraC3RaqKEi_4EiRznOTSSQW8Oe_e4lOG_N4MjdjxLn8cPyT_UdvIe9j37vh7awaDP5IL23XEgr0uOqD3g7MZXymLhk-IMmgKvhbXKrL2x_4DKX_SlErmU4veh10QmxTU4kwc5AbsdGTjhMwnn4EMrXwlZXvf0wvQI2spdpXSQCvNR5SoWhoSmsXjOqeKZBxPW7jstJgf-Rt0LJGXorka5p3uuM15aUg8b3HNTg3iJz6wV1z4eAjNYUwzphk6CMFK36770UUXG_9RYz-ms6IGCgB6GfVIpxH1UAteYUYECSRwS4FgEe5qpCa-VYQjKlbPylF0Xw8MSQdF4q5MVsAd3gy2OUr8qpwYvQ6pRVqtiBCjPzdGWvw1bkj5Drw6sMxODq20kr4HJYEF08sA-qgV4R2wNj8hzYxQ6E"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fdce008a989b27d006acfce11cc8487d2a0cb9a48c21c8c45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdce008a989b27d006acfce11cc8487d2a0cb9a48c21c8c45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fdce008a989b27d006acfce11cc8487d2a0cb9a48c21c8c45",
+   "delta": "**Final QA is blocked by answer approvals:** 16 of 20 questions have no approved answer, so Final QA cannot start. [[/rfps/⟨id:1⟩/review/final-qa]]\n\n- **Open or failing compliance rows:** None are recorded. The compliance matrix has no rows, and the checklist reports no mandatory requirements or undecided gates. That does not settle the separate forms-and-exhibits check. [[/rfps/⟨id:1⟩/submission]]\n- **Checklist items not met or not checked:** The five blocking items are question approvals, Final QA sign-off, forms-and-exhibits verification, a pricing form in the package, and signed submission forms in the package. Package export, submission authorization, and receipt are also not met, but are marked nonblocking on the current checklist. [[/rfps/⟨id:1⟩/submission]]\n- **Required documents:** No package item is marked as a pricing form or a submission form. The forms-and-exhibits check remains unverified because extraction found none and may have missed them; the app does not establish that none are required. The RFP text also refers to Exhibit Q for scoring retention periods, but the file inventory lists only the main RFP. [[/rfps/⟨id:1⟩/submission]][[/rfps/⟨id:1⟩/package]][[⟨id:42⟩]]\n- **Buyer questions still waiting:** None are listed as waiting on the buyer; none are listed to send. [[/rfps/⟨id:1⟩/qa]]\n\nNothing was changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fdce008a989b27d006acfce11cc8487d2a0cb9a48c21c8c45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdce008a989b27d006acfce11cc8487d2a0cb9a48c21c8c45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9414,
+     "noCache": 3,
+     "cacheRead": 7792,
+     "cacheWrite": 1619
+    },
+    "outputTokens": {
+     "total": 577,
+     "text": 477,
+     "reasoning": 100
+    },
+    "raw": {
+     "input_tokens": 9414,
+     "input_tokens_details": {
+      "cache_write_tokens": 1619,
+      "cached_tokens": 7792
+     },
+     "output_tokens": 577,
+     "output_tokens_details": {
+      "reasoning_tokens": 100
+     },
+     "total_tokens": 9991
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fdce008a989b27d006acfce0fe0d087d2a66f0dbd229336a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

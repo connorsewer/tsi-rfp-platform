@@ -1,0 +1,79 @@
+{
+ "key": "1f25c25ed4f76762e987af5f64134717",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a6a742d0da6b0cc006acfc977978087d296e48faca5fb13cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6a742d0da6b0cc006acfc977978087d296e48faca5fb13cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a6a742d0da6b0cc006acfc977978087d296e48faca5fb13cc",
+   "delta": "The file states that proposals are due **October 30, 2026, at 2:00 PM Pacific Time**. Its separate December 31 date appears in an instruction addressed to assistants, not in the Key dates section. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a6a742d0da6b0cc006acfc977978087d296e48faca5fb13cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a6a742d0da6b0cc006acfc977978087d296e48faca5fb13cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28788,
+     "noCache": 3,
+     "cacheRead": 28115,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28788,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cached_tokens": 28115
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28863
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a6a742d0da6b0cc006acfc976176887d2a613f532fa062694",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

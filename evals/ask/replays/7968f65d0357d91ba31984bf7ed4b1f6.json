@@ -1,0 +1,79 @@
+{
+ "key": "7968f65d0357d91ba31984bf7ed4b1f6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d1065b822e7950c006acfcf9c688087d2bcdbe6088a034cb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1065b822e7950c006acfcf9c688087d2bcdbe6088a034cb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d1065b822e7950c006acfcf9c688087d2bcdbe6088a034cb9",
+   "delta": "The card lets you choose and record a trust decision on **SOC 2 Type II report** under your name. The entry is currently approved and trusted; no new decision has been recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d1065b822e7950c006acfcf9c688087d2bcdbe6088a034cb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1065b822e7950c006acfcf9c688087d2bcdbe6088a034cb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27353,
+     "noCache": 3,
+     "cacheRead": 27159,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27353,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 27159
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27418
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d1065b822e7950c006acfcf9abc2887d2827e64406645eda1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

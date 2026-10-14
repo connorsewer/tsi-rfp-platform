@@ -1,0 +1,79 @@
+{
+ "key": "053ff3ecf0c3c8df739e16715a841645",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7ea46a0794f155006acfcf0c9d7087d2bde3bb81a5876034",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7ea46a0794f155006acfcf0c9d7087d2bde3bb81a5876034",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7ea46a0794f155006acfcf0c9d7087d2bde3bb81a5876034",
+   "delta": "Neil has no library entries due for recheck, so no recheck link was made or sent. [[/content]][[/people]] You can check the recheck list on Today."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7ea46a0794f155006acfcf0c9d7087d2bde3bb81a5876034",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7ea46a0794f155006acfcf0c9d7087d2bde3bb81a5876034",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 41221,
+     "noCache": 3,
+     "cacheRead": 41035,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 41221,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 41035
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 41262
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7ea46a0794f155006acfcf0b246c87d2a782a13890f87848",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
