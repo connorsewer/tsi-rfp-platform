@@ -134,7 +134,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-128 | 2026-09-25 | Prompt caching, and the current Claude models in the picker (AI gaps item 12) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-129 | 2026-09-25 | An expert's reply is a source for its question before anyone files it (AI gaps item 1) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-130 | 2026-09-25 | An addendum adds questions and reopens the compliance matrix (AI gaps item 14) | [archive](DECISIONS-ARCHIVE.md) |  |
-| D-131 | 2026-09-25 | The tour in chapters, kept per person, with a welcome by role and page hints | here |  |
+| D-131 | 2026-09-25 | The tour in chapters, kept per person, with a welcome by role and page hints | here | Amended by D-198, D-206 |
 | D-132 | 2026-09-25 | A practice RFP to learn by doing | here | Amended by D-181 |
 | D-133 | 2026-09-25 | Getting started, onboarding on People, and an expert's first touch | here |  |
 | D-134 | 2026-09-25 | "How do I…" in ⌘K | here |  |
@@ -176,7 +176,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-170 | 2026-10-07 | One "Read the RFP again" and one line for what the AI is doing | here |  |
 | D-171 | 2026-10-07 | Library, People and Settings: each act where people look, and an off switch for CRM writing | here |  |
 | D-172 | 2026-10-07 | One stage from the lifecycle; each stage holds its own work | here |  |
-| D-173 | 2026-10-08 | How the app works, and a tour for every part of it | here |  |
+| D-173 | 2026-10-08 | How the app works, and a tour for every part of it | here | Amended by D-198, D-206 |
 | D-174 | 2026-10-08 | The RFP's own headings, a boilerplate kind that steps back, and one question kept whole | here |  |
 | D-175 | 2026-10-08 | An intake item routed to a person lands on their Today | here |  |
 | D-176 | 2026-10-08 | Route an intake item to anyone, with a link and a full note, and keep it on the router's Today | here |  |
@@ -196,18 +196,20 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-190 | 2026-10-10 | Sharing an Ask conversation: a link teammates open read only, if they could see everything it read (R8b) | here |  |
 | D-191 | 2026-10-10 | Ask's tables kept on Insights: the question, filled again for its person (gen-UI pin) | here |  |
 | D-192 | 2026-10-10 | An agent's table: Ask's fill for a person's agent, drawn in Claude as the app's table (MCP Apps) | here |  |
-| D-193 | 2026-10-12 | RFP Overview: a view left of the stages, and where an RFP lands | here |  |
+| D-193 | 2026-10-12 | RFP Overview: a view left of the stages, and where an RFP lands | here | Amended by D-206 |
 | D-194 | 2026-10-12 | Context the team brings: notes, what the drafts read, proposed facts, award details (sales feedback) | here |  |
 | D-195 | 2026-10-13 | Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2) | here | Amended by D-203 |
 | D-196 | 2026-10-13 | A person confirms each file's requirements list beside the RFP's pages, and Draft waits for it (parsing step 3) | here |  |
 | D-197 | 2026-10-14 | Scanned pages are read off their picture in the background, and a person checks the words before they are drafted from (parsing step 4) | here |  |
-| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here |  |
+| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here | Amended by D-206 |
 | D-199 | 2026-10-14 | Rules that lived only in comments | here |  |
 | D-200 | 2026-10-14 | "On track" means nothing is late, and a stage behind with its own act waiting isn't done (UI polish M1) | here |  |
 | D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
 | D-203 | 2026-10-14 | Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list | here |  |
+| D-206 | 2026-10-14 | Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
+- **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
 - **Why.** The tour was one nine-step walk through the flow, remembered by a browser flag. A writer, an admin and a viewer saw the same thing, someone who closed it halfway couldn't pick it back up, and a page seen for the first time had nothing to say about itself.
 - **Chapters.** `lib/tour/steps.ts`: The flow (everyone, 2 min), Practice (writers and admins, 5 min, D-132), The library (everyone) and Admin (super admins). The card reads "The flow · 3 of 9", dims the page around its anchor (`--tour-dim`), takes arrow keys and Esc inside the card only (D-100), and offers the next unfinished chapter at the end. `?tour=` also still accepts the old `3.<rfp>` form.
 - **Per person.** A new `onboarding` table holds when the person was welcomed, where they left the tour, the chapters they finished and the page hints they've seen. The old browser flag is read once and counts as welcomed. "Show the welcome again" in the person menu resets it.
@@ -524,6 +526,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - No migration, no event type, no policy change.
 
 ## D-173 · 2026-10-08 · How the app works, and a tour for every part of it
+- **Amended by D-198, D-206:** stage pages show no hint and offer "How this stage works" in the More menu (D-198); a place's guidance strip stays until hidden, 14 days at most (D-206).
 - **Why.** Connor (7 Oct): the tour predates #304 to #308, so it walked Triage on one page, named Assign at the top, and had nothing for Intake, Today, Insights, the CRM or Settings beyond the admin view. He wants onboarding anyone can follow, on the RFP team or not: the flow of the work, where it's done, what moves it on, how edits are made, how the CRM fits, and every place in the app.
 - **How the app works.** One dialog over any page (`?guide=1`), from the welcome, the name menu and ⌘K: the process as a track (Intake, then the six stages), each stage with what happens, who does it, the tabs where it's done and the act that moves it on, plus a Show me to its tour card; then the places around every RFP (Today, Library, People, CRM, Insights, Settings), each with its tour and whether the person has taken it. Content in `lib/tour/guide.ts`; no new page.
 - **Tours.** Ten chapters, every one offered to every role but practice (writers and super admins): The app in two minutes (new, first), One RFP start to finish (13 cards: header and The RFP, each Triage tab, Plan, Draft, Review, Final QA, Submit, Debrief), practice, Your Today page, Intake, The library, People and experts, Insights, How the CRM connects, Settings. A card can name **To move on:** the act that ends its stage, in the button's words. The welcome offers the first two, practice and the guide; the rest live in the guide and ⌘K. `/today?tour=start&chapter=x&step=n` opens one card.
@@ -764,6 +767,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/agent/{table-op,table-view,mcp-server,registry,ops}.ts`, `scripts/rfx.ts`, `src/lib/actions/{define,refusals}.ts`, `tests/e2e/mcp-app-table.spec.ts`.
 
 ## D-193 · 2026-10-12 · RFP Overview: a view left of the stages, and where an RFP lands
+- **Amended by D-206:** Overview runs in two columns with a "your move" card whose button opens the act (as the stage bar's link does), and a count may carry a sparkline beside the one run chart.
 - **Why.** Connor (12 Oct) wants leadership walking in cold to see, calmly: what the opportunity is, what the analysis says, how far along it is, with the system's scores and insights labeled as the system's and AI spend as a measure. He picked the Story layout. The design audit passed the note with conditions C1 to C10 (`/mnt/project-files/rfp-overview/overview-design-note.md`, section 8).
 - **The view.** `/rfps/[rfp_id]/overview`, a reading of the record like Activity, not a stage: first in the stage bar with no check, dot or count. Sections: the brief, measures, how far along, the analysis, what the system noticed, next up and done (`docs/ui/pages/overview.md`). Stored records only: no model call on load, no migration, nothing on the page acts.
 - **C1.** The one figure-size word is a person's: the decision, the outcome once closed, or "Not yet recorded". The system's recommendation sits beside it at body size with the System mark, dashed while undecided.
@@ -816,6 +820,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/ingest/passages/{scan-detect,scan-read,ocr,ocr-child.mjs,ocr-job,scan-fixtures,pdf,store,pdf-runs-worker.mjs}`, `src/lib/extract/{text-check,list-confirm,list-gate}.ts`, `src/lib/chain/queue.ts`, `src/lib/evals/scan-eval.ts`, `scripts/eval-scans.ts`, `Dockerfile`, `docs/DEPLOY.md` (the new packages).
 
 ## D-198 · 2026-10-14 · Screen rules after the UI polish audit: what the RFP frame stops repeating
+- **Amended by D-206:** guidance stays until hidden (14 days at most) instead of retiring after the first visit; three weights; 24 px page titles and 28 px figures; empty cards keep their frame; the stage bar is a numbered stepper; overdue-and-yours may be a filled blue chip.
 - **Why.** Connor (14 Oct): the app had grown crowded and noisy, and DESIGN.md may be rewritten where it makes the product worse. Two independent audits and an adversarial review against the running build agreed on 23 changes and 20 rules (`/mnt/project-files/ui-polish-audit/agreed-plan.md`, rules in section 3 of `adversarial-review.md`). DESIGN.md now opens with the twenty rules; `docs/ui/interaction.md` follows rules 9 and 11. The changes ship in four batches; this entry records what they reverse.
 - **Hints leave the RFP frame and retire on their own (reverses D-131 and D-173 for stage pages and Triage tabs).** A hint stayed until someone pressed × or Show me, sat inside the RFP header on 13 views and moved sibling tabs 44 px. Now a place's landing page shows its hint on the first visit and marks it seen a second after it shows; an RFP's views show none, and the RFP's More menu offers "How this stage works", the same tour card. D-173's guide teaches every stage with a Show me, and the RFP frame is where the space costs most.
 - **The RFP header holds no counts (reverses D-193 "Header line" and DESIGN's "the stage bar, the header and the drawer name the same act").** "N of M approved" was the line that wrapped on every view and read as the stage bar's drafted count, which it isn't; the drawer trigger's "N need you" repeated the stage bar's "Waiting on you". The header is two rows: the name row (name, tier, More, Export) and one facts line that never wraps (due, owner, decision, The RFP). Approvals live on Overview and in Review. The owner is a plain value; who's on it changes from Plan's Who's on it and the More menu, through the frame's one dialog (`?assign=1`). Edit RFP details moves from the pencil into More. "Waiting on you" hides on the page whose act it names.
@@ -860,3 +865,16 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Confirm words.** The check on a row read from a scan is the button "Confirm words", matching the row's marker and "Confirm kind" (amends D-201's "Words match the page").
 - **Disclosure and submission conditions are questions.** In an acknowledgement block (D-195), a condition that asks the bidder to disclose or submit something with the proposal ("must disclose with their proposal the name of any officer…", "must submit the names…") is a question, because the proposal has to carry it; the other conditions stay instructions. Both prompts carry it through `ACKNOWLEDGEMENT_RULE` (`src/lib/ai-gateway/tasks/requirement-classifier.ts`). FAU conditions 5 and 24 are labelled question in `evals/extraction/fau-itn-0008/labels.json`, and the extraction replays were re-recorded on the new prompts.
 - **Writers confirm a file's list.** Already so: `rfp_requirements_confirm` is a writer act on an open RFP. No change.
+
+## D-206 · 2026-10-14 · Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden
+- **Why.** Connor (14 Oct): DESIGN.md was too onerous, too plain, with too little colour, containers and use of space, so dense content was hard to read and to find your way around, especially for new people. The proposal (https://claude.ai/artifact/SoCAUmoMMuNNtdqdiBaaMe) traced the flatness to a handful of rules (blue's one job with everything else neutral, white on white with borders only, no cards, two weights, an 18 px ceiling, hints that retire after one visit, one time chart), and the premium Mobbin pass (Linear, Stripe, Attio, Notion, Shopify, Midday) named the same rules independently. Connor approved all of it on 14 Oct 17:08Z, with the three calls as recommended.
+- **Colour for names and kinds (Connor: yes).** Five identity hues (violet 290, teal 195, orchid 335, cyan 225, slate) mark a line of business or entity, a requirement's kind (on the table and on the file's highlights), a kind of work on Today, a place, and a person's avatar. Always with the word; never a state, schedule, confidence, count or verdict; clear of the governance angles. Green, amber, red and the blocked slab keep their exclusive meaning (rule 12).
+- **Overdue and yours is blue (Connor: blue).** A filled blue "Overdue" chip on something that is the person's, so red keeps meaning "the evidence disagrees" everywhere. Overdue work that isn't theirs stays a 600-weight word.
+- **Guidance stays until hidden (Connor: yes; amends D-198's first-visit hint).** A place's guidance strip and a card header's one-line purpose stay until the person hides them or turns guidance off, 14 days at most from when the strip first showed to that person (a per-person stamp). RFP views still show no guidance strip.
+- **Two planes and cards (reverses DESIGN's "Flat by default" and "Don't wrap every section in a card").** A tinted canvas holds the rail; the work sits on one inset white panel (the inset shell from the Mobbin plan); a unit of work is a card with a header band. No card inside a card. The buyer's file and the Document are paper on a canvas.
+- **Type ladder and weights (amends D-198 rules 8, 15, 18).** Page titles 24 (an RFP's name 22), figures 28 and 30, and 500 on a row's one title cell.
+- **Wayfinding.** Icon tiles in identity hues for places and kinds of work; the stage bar is a numbered stepper (done ink, current blue); status icons that fill as work moves, in ink; sparklines beside counts with a week of history (amends D-193's one time chart).
+- **Motion.** Progress fills, count ticks and a one-time row settle, all up to 400 ms (`dur-4`) and off under reduced motion; Ask's working verb stays the one pulse.
+- **What stays.** Blue means you and now; a dashed edge means a suggestion waiting on a person; the system's read is labelled and never preselected; "Records as" names the person; one fact one place; one primary per region; the reading face marks buyer words.
+- **Batch 1 also updates** `type-scale.test.ts` (the 500 allow-list), the tour and hint code (`tour/onboarding.ts`, `hints.ts`, the per-person guidance stamp), `docs/ui/check-contrast.py` (the D-206 pairs) and `tests/e2e/narrow.spec.ts` (the pane widths under the 8 px inset).
+- **How it ships.** This entry and DESIGN.md first. Then screens in two batches: shell, tokens in `globals.css` and Today and Overview; then Requirements and Library. Each batch shows Connor light, dark and 400 px screenshots before merge. A screen not yet moved is not a defect for keeping the older look.
