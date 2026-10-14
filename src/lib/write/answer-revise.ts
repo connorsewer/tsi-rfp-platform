@@ -116,7 +116,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
     });
   } catch (err) {
     // The panel shows this under the answer, so it names the allowance, never the provider or the dollars.
-    if (err instanceof SpendCeilingError) return refusalFor("drafter_stopped", { scope: err.scope });
+    if (err instanceof SpendCeilingError) return refusalFor("drafter_stopped", { scope: err.scope, period: err.period });
     return left(LEFT.failed);
   }
 

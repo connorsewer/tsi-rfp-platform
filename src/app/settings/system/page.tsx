@@ -422,7 +422,8 @@ export default async function SystemSettingsPage() {
                     {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling set on the server</span>}
                     {s.per_user && (
                       <span className="ml-1.5 text-meta text-muted-foreground">
-                        {usd(s.per_user.usd)} a person, {s.per_user.seats} {s.per_user.seats === 1 ? "person" : "people"}
+                        {usd(s.per_user.usd)} a writer, {s.per_user.seats} {s.per_user.seats === 1 ? "writer" : "writers"}
+                        {s.per_user.super_admin && `; ${usd(s.per_user.super_admin.usd)} a super admin, ${s.per_user.super_admin.seats}`}
                       </span>
                     )}
                   </TableRowHead>
@@ -520,10 +521,11 @@ export default async function SystemSettingsPage() {
                     {o.name}
                     {o.kind === "agent" && <span className="ml-1.5 text-meta text-muted-foreground">agent, capped by the day</span>}
                     {o.role === "viewer" && <span className="ml-1.5 text-meta text-muted-foreground">viewer, reads with Ask</span>}
+                    {o.period === "day" && o.kind === "person" && <span className="ml-1.5 text-meta text-muted-foreground">today, a day&rsquo;s allowance</span>}
                   </TableRowHead>
                   <TableCell>
                     {o.allowance_usd !== null && o.allowance_usd > 0 ? (
-                      <Meter value={o.usd} max={o.allowance_usd} label={`${o.name}'s spend this week against their allowance`} valueText={`${usd(o.usd)} of ${usd(o.allowance_usd)}`} />
+                      <Meter value={o.usd} max={o.allowance_usd} label={`${o.name}'s spend ${o.period === "day" ? "today" : "this week"} against their allowance`} valueText={`${usd(o.usd)} of ${usd(o.allowance_usd)}`} />
                     ) : (
                       <span className={o.usd > 0 ? undefined : "text-muted-foreground"}>{usd(o.usd)}</span>
                     )}

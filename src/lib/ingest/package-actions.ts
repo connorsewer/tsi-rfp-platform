@@ -6,6 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { continueChain, latestStepJob, startStep, STEP_PATH, STEP_WORKING } from "@/lib/chain/steps";
 import { latestPackage } from "@/lib/decide/context";
 import { decisionHistory } from "@/lib/decide/decision";
@@ -447,7 +448,7 @@ export const PACKAGE_ACTIONS = {
     lasting: "Reading the files runs a model, charged to you, and types each file a person hasn't corrected.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "inventory", { actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },

@@ -13,7 +13,7 @@ import { setPersonAway } from "@/app/today/directory-actions";
 import { teamZone } from "@/lib/time/zone";
 import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
+import { shownMe } from "@/lib/shell/me";
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { erasePersonAction } from "./account-actions";
 import { filesByPerson } from "@/lib/people/files";
@@ -70,7 +70,7 @@ export default async function PeoplePage() {
   // What a new owner of each area could take over in the Library.
   const entriesOf = areaEntries(db);
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
-  const signed = await me();
+  const signed = await shownMe();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
   // People and areas are a super admin's to change (with sign-in off, the admin password asks
   // on save). Anyone else reads the page; a writer can still mark someone away.

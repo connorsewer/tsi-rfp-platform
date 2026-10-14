@@ -71,7 +71,7 @@ import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
-import { me, myActs } from "@/lib/shell/me";
+import { shownMe, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
 import { TODAY_VIEWS, facetKey, todayQueue } from "@/lib/today/queue";
@@ -535,7 +535,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const facet = view === "done" ? null : (one(query.rfp) ?? null);
 
   const db = getDb();
-  const signed = await me();
+  const signed = await shownMe();
   const started = onboardingFor(db, signed.actorId);
   const sample = tourSampleRfp(db);
   // ⌘K "Take the tour" lands here: the named chapter, else wherever the person left off (D-131).

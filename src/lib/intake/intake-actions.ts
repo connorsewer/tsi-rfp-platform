@@ -14,6 +14,7 @@ import { intake_events, package_items, people, rfp_opportunities } from "@/lib/d
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { readRfxType } from "@/lib/rfp/rfx-type";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
@@ -208,7 +209,7 @@ export const INTAKE_ACTIONS = {
     },
     lasting: "The model's suggestion replaces the item's last one, and the read is charged to whoever presses.",
     run: async (i, ctx): Promise<IntakeResult | ActionRefusal> => {
-      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(ctx.db, ctx.principal.actor_id) });
       const { db } = ctx;
       if (!itemOf(db, i.intake_event_id)) return { ok: false, error: "That intake item is gone. Reload the page." };
       const result = await classifyIntake(db, gatewayOf(ctx), i.intake_event_id, `intake-${i.intake_event_id}`);
@@ -236,7 +237,7 @@ export const INTAKE_ACTIONS = {
     },
     lasting: "Each item's suggestion is saved as its read finishes, and the reads are charged to whoever presses.",
     run: async (_i, ctx): Promise<IntakeResult | ActionRefusal> => {
-      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(ctx.db, ctx.principal.actor_id) });
       const ids = waiting(ctx.db);
       readOnArrival(ctx.db, ctx, ids);
       return { ok: true, notice: ids.length ? `Reading ${ids.length} ${ids.length === 1 ? "item" : "items"}. Suggestions appear as each one finishes.` : "Nothing is waiting to be read." };
@@ -260,7 +261,7 @@ export const INTAKE_ACTIONS = {
     },
     lasting: "Each new email becomes an intake item for a person to decide, read on arrival and charged to whoever presses.",
     run: async (_i, ctx): Promise<MailboxActResult | ActionRefusal> => {
-      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(ctx.db, ctx.principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(ctx.db, ctx.principal.actor_id) });
       const source = configuredMailboxSource();
       const status = source.status();
       const result = await pullMailbox(ctx.db, source);

@@ -6,7 +6,7 @@ import type { AiProvider } from "@/lib/domain/enums";
 import { accounts, ai_runs, people } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { SpendCeilingError } from "./contracts";
-import { allowanceFor, ensureSpendAllowed, spendByOwner } from "./spend";
+import { allowanceFor, allowancePeriod, ensureSpendAllowed, personResetsAt, personWindowStart, spendByOwner } from "./spend";
 
 // D-182: a personal $20 a week, a viewer's $5, and a quarter of each pool kept for system work.
 
@@ -44,6 +44,27 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("a super admin's day (D-207)", () => {
+  it("counts only today on the team's clock, so yesterday's spend does not stop them", async () => {
+    // 15:00 UTC on 30 Sep is 10:00 on the Central clock; the day began at 05:00 UTC.
+    spent("nikki.parker", 45, "openai", { generated_at: "2026-09-30T04:00:00.000Z" });
+    await expect(as("nikki.parker", () => ensureSpendAllowed("openai", 10, ctx, db))).resolves.toBeUndefined();
+    spent("nikki.parker", 45, "openai", { generated_at: "2026-09-30T12:00:00.000Z" });
+    const err = await refusal(as("nikki.parker", () => ensureSpendAllowed("openai", 10, ctx, db)));
+    expect(err).toMatchObject({ scope: "person", spent_usd: 45, ceiling_usd: 50, period: "day" });
+    expect(db.select().from(ai_runs).all().find((r) => r.status === "refused_ceiling")?.error).toMatch(/^nikki\.parker's allowance today/);
+  });
+
+  it("starts again at midnight on the team's clock, and a writer's on Monday", () => {
+    const now = new Date("2026-09-30T15:00:00Z");
+    expect(personWindowStart(null, "day", now)).toBe("2026-09-30T05:00:00.000Z");
+    expect(personResetsAt("day", now)).toBe("2026-10-01T05:00:00.000Z");
+    // A later stored start (a data pack) still wins over the day's.
+    expect(personWindowStart("2026-09-30T13:00:00.000Z", "day", now)).toBe("2026-09-30T13:00:00.000Z");
+    expect(personResetsAt("week", now)).toBe("2026-10-05T04:00:00.000Z");
+  });
+});
+
 describe("a person's week (D-182)", () => {
   it("charges the person an act runs for, and refuses them past $20 with a row that says whose", async () => {
     spent("joanna.neal", 19.5);
@@ -63,8 +84,11 @@ describe("a person's week (D-182)", () => {
   it("gives a viewer $5, and a turned-off account nothing", () => {
     expect(allowanceFor(db, "vic.viewer")).toBe(5);
     expect(allowanceFor(db, "joanna.neal")).toBe(20);
-    // Sign-in off: someone with no account is the demo super admin.
-    expect(allowanceFor(db, "demo.person")).toBe(20);
+    // A super admin's is a day's $50 (D-207); sign-in off, someone with no account is the demo super admin.
+    expect(allowanceFor(db, "nikki.parker")).toBe(50);
+    expect(allowancePeriod(db, "nikki.parker")).toBe("day");
+    expect(allowancePeriod(db, "joanna.neal")).toBe("week");
+    expect(allowanceFor(db, "demo.person")).toBe(50);
     db.update(accounts).set({ turned_off_at: "2026-09-29T00:00:00.000Z" }).run();
     expect(allowanceFor(db, "joanna.neal")).toBe(0);
   });
@@ -92,7 +116,8 @@ describe("a person's week (D-182)", () => {
     perUser.value = { openai: 20, anthropic: 20 };
     try {
       expect(allowanceFor(db, "joanna.neal")).toBe(20);
-      expect(allowanceFor(db, "nikki.parker")).toBe(20);
+      // A super admin's own $50 is one amount too, whichever providers size the pool.
+      expect(allowanceFor(db, "nikki.parker")).toBe(50);
     } finally {
       perUser.value = proposed;
     }

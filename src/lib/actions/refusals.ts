@@ -231,15 +231,15 @@ export const REFUSALS = {
   /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
   list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 
-  drafter_stopped: (a: { scope: "person" | "pool" | "people" }) => ({
+  drafter_stopped: (a: { scope: "person" | "pool" | "people"; period?: "day" | "week" }) => ({
     code: "over_allowance",
     did: "The drafter didn't run",
-    why: a.scope === "person" ? NOTES.over_allowance.why : a.scope === "people" ? NOTES.spend_people.why : NOTES.spend_pool.why,
-    next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
+    why: a.scope === "person" ? ownAllowance(a.period).why : a.scope === "people" ? NOTES.spend_people.why : NOTES.spend_pool.why,
+    next: a.scope === "person" ? ownAllowance(a.period).next : NOTES.spend_pool.next,
   }),
 
   // A background run a person starts and pays for (D-182)
-  run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: NOTES.over_allowance.why, next: NOTES.over_allowance.next }),
+  run_over_allowance: (a?: { period?: "day" | "week" }) => ({ code: "over_allowance", did: "Nothing was started", why: ownAllowance(a?.period).why, next: ownAllowance(a?.period).next }),
 
   job_no_actor: () => ({ code: "not_allowed", did: "Nothing was done", why: "nobody is named on this job, so it can't act for anyone", next: "Start it again from the page." }),
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
@@ -298,6 +298,9 @@ export const REFUSALS = {
 export type RefusalKey = keyof typeof REFUSALS;
 type ArgsOf<K extends RefusalKey> = Parameters<(typeof REFUSALS)[K]>;
 
+/** Why a person's own allowance ran out and when it comes back: a super admin's is for a day, everyone else's for the week (D-207). */
+const ownAllowance = (period?: "day" | "week") => (period === "day" ? NOTES.over_allowance_day : NOTES.over_allowance);
+
 /** An entry as the one sentence a person reads. */
 export function sentence(entry: Entry): string {
   return "machine" in entry ? entry.machine : `${entry.did}: ${entry.why}. ${entry.next}`;
@@ -315,6 +318,8 @@ export const NOTES = {
   busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
   busy_continuing: { did: "Nothing was continued", why: "Ask is already carrying this on", next: "Wait for its answer." },
   over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
+  /** A super admin's allowance is for a day (D-207). */
+  over_allowance_day: { did: "Ask stopped", why: "your AI allowance for today is used up", next: "It starts again tomorrow." },
   spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   provider_key: { did: "Ask stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },

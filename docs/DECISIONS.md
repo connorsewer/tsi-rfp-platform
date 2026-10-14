@@ -185,7 +185,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-179 | 2026-10-09 | The go/no-go summary: one page for sales and executives, shared by link and noted in the CRM | here |  |
 | D-180 | 2026-10-08 | An RFP converted from Intake gets its CRM record from the app, after a person sees it | here |  |
 | D-181 | 2026-10-08 | Ask: one conversation that can do what a person can, with always-human acts on a card the person presses | here |  |
-| D-182 | 2026-10-08 | A personal $20 a week, with a quarter of the pool kept for system work | here |  |
+| D-182 | 2026-10-08 | A personal $20 a week, with a quarter of the pool kept for system work | here | Amended by D-207 |
 | D-183 | 2026-10-09 | The operator keeps the platform, named on the server | here |  |
 | D-184 | 2026-10-09 | Ask's stored replays are keyed without the manual's page list | here |  |
 | D-185 | 2026-10-09 | Old records are counted until their keep-time is approved; the record of work is never purged | here |  |
@@ -207,6 +207,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
 | D-203 | 2026-10-14 | Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list | here |  |
 | D-206 | 2026-10-14 | Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden | here |  |
+| D-207 | 2026-10-14 | A super admin's AI allowance is $50 a day, and a super admin can see the app as a writer (Nikki's 14 Oct call) | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -642,6 +643,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Practice RFPs.** Ask works on practice RFPs, where new people learn the app. This is an exception to D-132 for Ask alone. Other agents and cross-RFP numbers still leave them out.
 
 ## D-182 · 2026-10-08 · A personal $20 a week, with a quarter of the pool kept for system work
+- **Amended by D-207:** a super admin's allowance is $50 a day, not $20 a week; the pool counts them for the whole week.
 - **Why.** The Ask review found two problems with D-178's one weekly pool. One person's heavy week, or one runaway task, stops extraction, the portal watch and intake for everyone. And nothing records who asked, so "your $20" can't be shown. Connor chose this fix on 8 Oct. It replaces D-178's "one weekly pool … not a separate allowance per person".
 - **Spend owner.** Every `ai_runs` row records who it is charged to: a person, the system, or `agent.<name>`. Agent caps count by owner, not by an id prefix.
 - **Allowances.**
@@ -888,3 +890,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What stays.** Blue means you and now; a dashed edge means a suggestion waiting on a person; the system's read is labelled and never preselected; "Records as" names the person; one fact one place; one primary per region; the reading face marks buyer words.
 - **Batch 1 also updates** `type-scale.test.ts` (the 500 allow-list), the tour and hint code (`tour/onboarding.ts`, `hints.ts`, the per-person guidance stamp), `docs/ui/check-contrast.py` (the D-206 pairs) and `tests/e2e/narrow.spec.ts` (the pane widths under the 8 px inset).
 - **How it ships.** This entry and DESIGN.md first. Then screens in two batches: shell, tokens in `globals.css` and Today and Overview; then Requirements and Library. Each batch shows Connor light, dark and 400 px screenshots before merge. A screen not yet moved is not a defect for keeping the older look.
+
+## D-207 · 2026-10-14 · A super admin's AI allowance is $50 a day, and a super admin can see the app as a writer
+- **Why.** On Nikki's 14 Oct call the line under Ask worried her ("I just don't want to get cut off"), and she asked to see what Joanna and Neil see. Connor chose $50 a day on the call.
+- **The allowance.** A super admin has `policy.spend.super_admin_usd`, $50, for a day. The day runs from midnight on the team's clock (D-164) and the count starts again then. A writer's $20 and a viewer's $5 stay weekly (D-182). A person with no account (sign-in off) is the demo super admin and gets the day's $50. The window is chosen by role in `allowancePeriod`; a stored later start (a data pack) still wins over the day's start.
+- **The pool.** The weekly pool counts each working writer at $20 and each working super admin at seven days of the daily amount ($350), so the pool is never what stops a super admin before their own day does. That is the largest the people's spending can reach, not what is expected: a day of Ask is cents. With the usual team the OpenAI pool goes from $60 to $390. The pool, the 25% kept for system work and the env override work as in D-182.
+- **When it runs out.** Ask says "Ask is paused until tomorrow" for a day's allowance, and "Ask is paused until Monday" for a week's. The other refusals and the spend hover say "today" or "this week" to match. Settings › System shows a super admin's row against today's spend.
+- **See as writer.** A super admin can choose "See as writer" in the person menu. A line at the top says "Seeing the app as a writer · Back to your view". It is a view preference kept in a cookie and read only for a signed-in super admin: where an RFP opens, what reads as background, Today, the rail and which controls show follow the writer's. It never reaches an act's gate (`writer()`, `superAdmin()`, `acting()` read the real role), so it widens and narrows nothing a person may record, and a super admin's acts still name them.
