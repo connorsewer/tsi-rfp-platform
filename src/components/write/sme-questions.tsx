@@ -1,7 +1,7 @@
 "use client";
 
 import { StageActions } from "@/components/rfp/stage-actions";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { ClockAlert, Copy } from "lucide-react";
@@ -439,11 +439,12 @@ export function SmeQuestions({
                 <section aria-label="Question body" className="flex flex-col gap-2 border-t border-border pt-4">
                   <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
                   <div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
-                      <Copy aria-hidden />
-                      Copy subject and body
-                      <KbdHint className="ml-1">C</KbdHint>
-                    </Button>
+                    <Tip text="Copy subject and body · C">
+                      <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
+                        <Copy aria-hidden />
+                        Copy subject and body
+                      </Button>
+                    </Tip>
                   </div>
                 </section>
 

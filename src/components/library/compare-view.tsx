@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/tsi/form-error";
+import { focusMissing } from "@/components/tsi/submit-button";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
@@ -24,6 +26,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   const [pending, start] = useTransition();
   const [merging, setMerging] = useState(false);
   const [merged, setMerged] = useState(c.a.raw);
+  const [tried, setTried] = useState(false);
 
   // Which act is running, so its button alone shows the Spinner.
   const [running, setRunning] = useState<PairAct | null>(null);
@@ -83,7 +86,17 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
           </p>
           <RichTextEditor ariaLabelledBy="merge-h" autoFocus value={merged} onChange={setMerged} contentClassName="min-h-48" />
           <div className="flex items-center gap-2">
-            <Button size="sm" disabled={!merged.trim()} pending={pending} onClick={() => act("merge", { merged_text: merged, base_version: c.a.version })}>
+            {/* Rule 9: live while empty; a press says what's missing. */}
+            <Button
+              size="sm"
+              pending={pending}
+              onClick={(e) => {
+                if (merged.trim()) return act("merge", { merged_text: merged, base_version: c.a.version });
+                setTried(true);
+                const section = e.currentTarget.closest("section");
+                if (section) focusMissing(section);
+              }}
+            >
               Save merged answer
             </Button>
             <Button
@@ -97,6 +110,11 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
             >
               Cancel
             </Button>
+            {tried && !merged.trim() && (
+              <FormError inline className="text-meta">
+                Write the merged answer first.
+              </FormError>
+            )}
           </div>
         </section>
       )}

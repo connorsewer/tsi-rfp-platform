@@ -177,8 +177,11 @@ export function ActFooter({
   error,
   note,
   verb,
+  primary = true,
 }: {
   act: string;
+  /** Rule 11: false when another form on the screen is the one ⌘↵ presses; its button then shows no key. */
+  primary?: boolean;
   actorName: string;
   /** "Records as" unless the act is a proposal ("Proposed as", design audit C11). */
   verb?: string;
@@ -197,7 +200,7 @@ export function ActFooter({
       )}
       <div className="flex flex-col items-start gap-2.5">
         <RecordsAs actorName={actorName} note={note} verb={verb} />
-        <SubmitButton missing={missing} pending={pending}>
+        <SubmitButton missing={missing} pending={pending} primary={primary}>
           {act}
         </SubmitButton>
       </div>

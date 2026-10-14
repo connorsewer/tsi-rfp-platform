@@ -97,7 +97,7 @@ export function ListActs({
     if (!canWrite || clean === 0) return null;
     return (
       <>
-        <Button size="sm" className="self-start" disabled={pending} onClick={() => setConfirmClean(true)}>
+        <Button size="sm" className="self-start" onClick={() => setConfirmClean(true)}>
           Approve {count(clean, "clean answer")}
         </Button>
         {cleanDialog}
@@ -126,7 +126,7 @@ export function ListActs({
     <>
       {remaining > 0 && <DraftAll rfpId={rfpId} remaining={remaining} cost={cost} reads={reads} draftAll={draftAll} />}
       {clean > 0 && (
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>
+        <Button size="sm" variant="outline" onClick={() => setConfirmClean(true)}>
           Approve {clean} clean
         </Button>
       )}
@@ -146,12 +146,12 @@ export function ListActs({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-56">
             {lastTime && (
-              <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
+              <DropdownMenuItem onClick={() => !pending && call(() => startFromLastTime(rfpId, actorId))}>
                 Start {count(lastTime.ready, "question")} from the {lastTime.year} submission
               </DropdownMenuItem>
             )}
             {clean > 0 && running && (
-              <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
+              <DropdownMenuItem onClick={() => setConfirmClean(true)}>
                 Approve {count(clean, "clean answer")}
               </DropdownMenuItem>
             )}
@@ -199,7 +199,7 @@ export function DraftAll({
     });
   return (
     <>
-      <Button size="sm" variant={variant} disabled={pending} onClick={() => setAsking(true)}>
+      <Button size="sm" variant={variant} onClick={() => setAsking(true)}>
         Draft all {remaining}
       </Button>
       <AlertDialog open={asking} onOpenChange={setAsking}>

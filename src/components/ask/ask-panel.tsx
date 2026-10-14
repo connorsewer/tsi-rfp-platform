@@ -551,6 +551,7 @@ export function AskPanel({
                       moves={shell.askMoves}
                       viewer={viewer}
                       acts={ask.acts}
+                      firstTime={shell.railConversations.length === 0}
                       onPick={(text) => {
                         setPicked(text);
                         setDraft(text);
@@ -745,6 +746,7 @@ function Empty({
   moves: pageMoves,
   viewer,
   acts,
+  firstTime,
   onPick,
 }: {
   rfpName: string | null;
@@ -752,6 +754,8 @@ function Empty({
   moves?: string[] | null;
   viewer: boolean;
   acts: boolean;
+  /** No conversation yet: the note on what Ask does shows until the person's first turn (rule 17). */
+  firstTime: boolean;
   onPick: (text: string) => void;
 }) {
   // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
@@ -761,7 +765,8 @@ function Empty({
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
   return (
-    <div className="@container my-auto flex flex-col gap-3 py-6">
+    // Anchored just above the composer, not centred in the panel: DESIGN bans a centred hero.
+    <div className="@container mt-auto flex flex-col gap-3 pt-6">
       <p className="text-title font-semibold text-balance">
         {rfpName ? (
           <>
@@ -779,11 +784,13 @@ function Empty({
           <Suggestion key={m} suggestion={m} onPick={onPick} />
         ))}
       </Suggestions>
-      <p className="text-meta text-tertiary">
-        {acts
-          ? "Ask reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
-          : "Ask reads the app as you, answers with its sources, and changes nothing."}
-      </p>
+      {firstTime && (
+        <p className="text-meta text-tertiary">
+          {acts
+            ? "Ask reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
+            : "Ask reads the app as you, answers with its sources, and changes nothing."}
+        </p>
+      )}
     </div>
   );
 }

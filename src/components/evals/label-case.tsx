@@ -5,7 +5,6 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
 import { Button } from "@/components/ui/button";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 
 type Result = { ok: boolean; message: string };
@@ -102,18 +101,19 @@ export function LabelCase({
         <legend className="mb-1.5 text-table text-pretty">{item.question}</legend>
         <div className="flex flex-wrap gap-2">
           {CHOICES.map((c) => (
-            <Tip key={c.value} text={"help" in c ? c.help : undefined}><Button type="button" variant={c.value === "skip" ? "ghost" : "secondary"} pending={pending && chosen === c.value} onClick={() => pick(c.value)}>
+            <Tip key={c.value} text={`${"help" in c && c.help ? `${c.help} · ` : ""}${c.key.toUpperCase()}`}><Button type="button" variant={c.value === "skip" ? "ghost" : "secondary"} pending={pending && chosen === c.value} onClick={() => pick(c.value)}>
               {c.label}
-              <KbdHint>{c.key.toUpperCase()}</KbdHint>
             </Button></Tip>
           ))}
         </div>
       </fieldset>
       {canUndo && (
         <div>
-          <Button type="button" variant="link" size="xs" onClick={back} className="h-auto px-0 text-table font-normal">
-            Undo the last label <KbdHint>U</KbdHint>
-          </Button>
+          <Tip text="Undo · U">
+            <Button type="button" variant="link" size="xs" onClick={back} className="h-auto px-0 text-table font-normal">
+              Undo the last label
+            </Button>
+          </Tip>
         </div>
       )}
     </form>
