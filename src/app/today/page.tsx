@@ -3,14 +3,13 @@ import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
+import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
 import { currentStage, STAGES } from "@/components/rfp/stages";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
 import { WriterBriefCard } from "@/components/write/writer-brief";
@@ -29,19 +28,20 @@ import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
 import { content_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { SetupCard, type SetupStep } from "@/components/today/setup-card";
-import { PracticeOffer, TourResume, Welcome } from "@/components/today/welcome";
+import { PracticeOffer, TourOffer, TourResume, Welcome } from "@/components/today/welcome";
 import { activePractice } from "@/lib/tour/practice";
 import { gettingStarted, type ChecklistItem } from "@/lib/tour/checklist";
 import { GettingStartedCard } from "@/components/today/getting-started";
 import { tourSampleRfp } from "@/lib/tour/sample";
-import { onboardingFor } from "@/lib/tour/onboarding";
+import { onboardingFor, welcomeRetired } from "@/lib/tour/onboarding";
 import { chapter, chapterStart, chaptersFor, parseTour, stepStart, tourResume, walksSample, type ChapterKey } from "@/lib/tour/steps";
 import { lockedAccounts, type Me } from "@/lib/auth/accounts";
 import { count, eq } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
-import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
+import { Tip } from "@/components/tsi/tip";
+import { ActQueue, DoneQueue, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
@@ -126,13 +126,11 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
           </Button>
         )}
       </div>
-      <div className="mt-3 flex gap-2 text-table text-muted-foreground">
-        <Info aria-hidden className="mt-px size-4 shrink-0" />
-        <p className="min-w-0 text-pretty">
-          <span className="sr-only">Why this is here: </span>
-          {act.evidenceSummary}
-        </p>
-      </div>
+      {/* Why the act is here reads as the head's secondary line, not a banner. */}
+      <p className="mt-2 max-w-measure text-table text-pretty text-muted-foreground">
+        <span className="sr-only">Why this is here: </span>
+        {act.evidenceSummary}
+      </p>
     </>
   );
 }
@@ -397,10 +395,11 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
           </>
         }
       >
-        <Button data-primary-act render={<Link href={act.href} />} nativeButton={false}>
-          Open in {act.stage}
-          <KbdHint onDark>O</KbdHint>
-        </Button>
+        <Tip text={`Open in ${act.stage} · O`}>
+          <Button data-primary-act render={<Link href={act.href} />} nativeButton={false}>
+            Open in {act.stage}
+          </Button>
+        </Tip>
       </ActBar>
     </>
   );
@@ -489,9 +488,12 @@ function GettingStarted({
   practiceRfp,
   offerPractice,
   checklist,
+  retired,
 }: {
   me: Me;
   started: ReturnType<typeof onboardingFor>;
+  /** Rule 17: an act recorded or three days shown; the welcome gives way to one line. */
+  retired: boolean;
   sample: string | null;
   practiceRfp: string | null;
   offerPractice: "start" | "again" | null;
@@ -506,6 +508,7 @@ function GettingStarted({
       const href = chapterStart(c.key, sample);
       return href ? [{ key: c.key, title: c.title, minutes: c.minutes, href }] : [];
     });
+    if (retired) return chapters[0] ? <TourOffer {...chapters[0]} /> : null;
     const extra = who.role === "viewer" ? { label: "See how bids are going in Insights", href: "/insights" } : undefined;
     const practice = who.role === "viewer" ? undefined : { href: practiceRfp ? chapterStart("practice", practiceRfp) : null, minutes };
     return <Welcome name={firstName(who.name)} line={ROLE_LINE[who.role]} chapters={chapters} practice={practice} extra={extra} />;
@@ -609,7 +612,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}
           {/* The invitation is the queue's first row while it stands, not below the fold. */}
-          {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} practiceRfp={practiceRfp} offerPractice={offerPractice} checklist={setupLeft ? null : checklist} />}
+          {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} practiceRfp={practiceRfp} offerPractice={offerPractice} checklist={setupLeft ? null : checklist} retired={!started.welcomed && welcomeRetired(db, signed.actorId, started)} />}
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />
           ) : view === "done" ? (
@@ -619,7 +622,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           )}
           {view !== "done" && <OrderRule />}
         </div>
-        {list.length > 0 && <KeyHints />}
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
         {picked && (

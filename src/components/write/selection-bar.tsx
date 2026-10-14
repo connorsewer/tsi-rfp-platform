@@ -211,7 +211,6 @@ export function SelectionBar({
                   <Sep />
                   <BarButton title={keys("Ask about these words (⌘J)")} onClick={() => openAsk({ rfp_id: rfpId, view, selection: picked.passage })}>
                     Ask…
-                    <kbd className="ml-1.5 rounded-xs border border-current px-1 font-sans text-label-xs opacity-70">{keys("⌘J")}</kbd>
                   </BarButton>
                 </>
               )}

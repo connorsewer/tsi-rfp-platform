@@ -10,6 +10,7 @@ import { choiceClass, HELP, LEGEND, RADIO } from "@/components/tsi/human-act";
 import type { CrmPick } from "@/lib/crm/adapter";
 import type { CrmCreateInput, CrmCreatePreview, Result } from "@/lib/crm/create";
 import { FormError } from "@/components/tsi/form-error";
+import { focusMissing } from "@/components/tsi/submit-button";
 
 type Preview = (rfp_id: string) => Promise<Result<CrmCreatePreview>>;
 type Contacts = (account_id: string) => Promise<Result<CrmPick[]>>;
@@ -50,6 +51,7 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
   const id = useId();
   const [p, setP] = useState<CrmCreatePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
   const [loading, setLoading] = useState(true);
   const [account, setAccount] = useState<string>("");
   const [accountName, setAccountName] = useState("");
@@ -241,7 +243,12 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
         )}
 
         <DialogFooter className="items-center gap-2">
-          {missing && p && <span className={`${HELP} mr-auto`}>{missing}</span>}
+          {/* Rule 9: the button stays live; what's missing shows only once it's pressed early. */}
+          {missing && p && tried && (
+            <FormError inline className="mr-auto text-meta">
+              {missing}
+            </FormError>
+          )}
           <Button variant="ghost" disabled={pending} onClick={onClose}>
             Cancel
           </Button>
@@ -250,8 +257,16 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
               Try again
             </Button>
           ) : (
-            <Button disabled={pending || Boolean(missing)} onClick={submit}>
-              {pending ? "Creating…" : "Create in the CRM"}
+            <Button
+              pending={pending}
+              onClick={(e) => {
+                if (!missing) return submit();
+                setTried(true);
+                const dialog = e.currentTarget.closest<HTMLElement>("[role=dialog]");
+                if (dialog) focusMissing(dialog);
+              }}
+            >
+              Create in the CRM
             </Button>
           )}
         </DialogFooter>

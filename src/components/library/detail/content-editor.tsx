@@ -1,14 +1,16 @@
 "use client";
 
+import { Tip } from "@/components/tsi/tip";
 import { Optional } from "@/components/tsi/form-field";
-import { FileDown, Pencil, Send } from "lucide-react";
+import { Ellipsis, FileDown, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { KbdHint, PlatformKeys } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
@@ -146,19 +148,12 @@ export function ContentEditor({
         // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
           {editable && (
-            <Button variant="outline" size="sm" onClick={open}>
+            <Tip text="Edit · E"><Button variant="outline" size="sm" onClick={open}>
               <Pencil aria-hidden />
               Edit
-              <KbdHint>E</KbdHint>
-            </Button>
+            </Button></Tip>
           )}
           {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
-          {editable && wordHref && (
-            <a href={wordHref} download className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              <FileDown aria-hidden />
-              Word copy
-            </a>
-          )}
           <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2 pl-2 max-sm:ml-0 max-sm:pl-0">
             {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
             {history.length > 1 && (
@@ -178,6 +173,22 @@ export function ContentEditor({
               </span>
             )}
             {actions && <span className="flex items-center gap-2">{actions}</span>}
+            {/* The Word copy is a once-in-a-while act: it waits in More, not beside the entry's decision. */}
+            {editable && wordHref && (
+              <DropdownMenu>
+                <Tip text="More">
+                  <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
+                    <Ellipsis aria-hidden />
+                  </DropdownMenuTrigger>
+                </Tip>
+                <DropdownMenuContent align="end" className="w-auto min-w-44">
+                  <DropdownMenuItem render={<a href={wordHref} download />}>
+                    <FileDown aria-hidden />
+                    Download a Word copy to edit
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </span>
         </div>
       )}
@@ -231,10 +242,12 @@ export function ContentEditor({
             </Button>
             {approved && saveAndApprove ? (
               <>
-                <Button type="submit" variant="outline" disabled={pending && approving} pending={pending && !approving}>
-                  Save for review
-                  <KbdHint>⌘↵</KbdHint>
-                </Button>
+                {/* Rule 11: Save and approve is the primary here, so ⌘↵ (which saves for review) is named in the tooltip, not on a chip. */}
+                <Tip text={<PlatformKeys>Save for review · ⌘↵</PlatformKeys>}>
+                  <Button type="submit" variant="outline" disabled={pending && approving} pending={pending && !approving}>
+                    Save for review
+                  </Button>
+                </Tip>
                 <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => submit(true)}>
                   Save and approve
                 </Button>

@@ -278,7 +278,7 @@ const undoesOf = sql`json_extract(${workflow_events.metadata}, '$.undoes_turn')`
 /**
  * The events these turns wrote for this person, newest first. By the turn the charge put on each
  * event, not its correlation id: a plan edit keeps its own (`task-edit-…`) and a section its own
- * (`section-…`), so only `turn_id` names the turn on every event an act wrote (L1).
+ * (`section-…`), so only `turn_id` names the turn on every event an act wrote.
  */
 function turnEvents(db: Db, actor_id: string, turn_ids: readonly string[]): WorkflowEventRow[] {
   return db

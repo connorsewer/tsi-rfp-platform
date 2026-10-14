@@ -809,7 +809,7 @@ describe("undoTurn", () => {
       note: "Withdrawn when its turn was undone.",
     });
     expect(events(s.db).filter((e) => e.event_type === "proposed_change.rejected")).toMatchObject([
-      // Decided as any proposal is (L1): under the turn that proposed it, naming the turn undone.
+      // Decided as any proposal is: under the turn that proposed it, naming the turn undone.
       {
         correlation_id: turn_id,
         actor_type: "user",

@@ -187,7 +187,7 @@ export interface KeyRowView {
   expires: string;
   last_used: string;
   live: boolean;
-  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in (L2). */
+  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in. */
   note?: string;
 }
 

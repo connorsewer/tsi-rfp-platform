@@ -20,11 +20,11 @@ describe("AuthorizationForm (WO-UI-26)", () => {
     expect(html).toContain("suggested");
   });
 
-  it("puts the unmet items and the checksum on top, and keeps submit disabled with the reason", () => {
+  it("puts the unmet items and the checksum on top, with no resting missing line", () => {
     expect(html).toContain("1 blocking item is not met");
     expect(html).toContain("3f9c3f9c3f9c3f9c");
     expect(html).toMatch(disabledSubmit);
-    expect(html).toContain("Choose how it&#x27;s being submitted.");
+    expect(html).not.toContain("Choose how it&#x27;s being submitted.");
     expect(html).toContain("Records as");
   });
 });
@@ -35,7 +35,7 @@ describe("OutcomeForm (WO-UI-26)", () => {
   it("doesn't default the outcome to unknown", () => {
     expect(checked(html)).toHaveLength(0);
     expect(html).toMatch(disabledSubmit);
-    expect(html).toContain("Choose the final outcome.");
+    expect(html).not.toContain("Choose the final outcome.");
   });
 });
 

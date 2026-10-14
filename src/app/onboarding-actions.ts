@@ -12,7 +12,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { answerHow, type HowAnswer } from "@/lib/tour/help-answer";
 import { practiceProgress, startPractice, type PracticeTask } from "@/lib/tour/practice";
 import { chapterStart, tourValue } from "@/lib/tour/steps";
-import { forgetTourPlace, hideChecklist, markHintSeen, markTourAt, markTourEnded, markWelcomed, resetOnboarding } from "@/lib/tour/onboarding";
+import { forgetTourPlace, hideChecklist, markHintSeen, markTourAt, markTourEnded, markWelcomed, markWelcomeShown, resetOnboarding } from "@/lib/tour/onboarding";
 import { PAGE_HINTS } from "@/lib/tour/hints";
 
 /**
@@ -56,6 +56,11 @@ export async function hintsOffAction(): Promise<void> {
 export async function welcomedAction(): Promise<void> {
   const actor = await who();
   if (actor) markWelcomed(getDb(), actor);
+}
+
+export async function welcomeShownAction(): Promise<void> {
+  const actor = await who();
+  if (actor) markWelcomeShown(getDb(), actor);
 }
 
 export async function hideChecklistAction(): Promise<void> {

@@ -218,6 +218,15 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // D-091: a super admin revises the decision in force until the plan starts.
   const revisable = !!final && canRevise(rfp.lifecycle_state) && (await seesSuperAdminEdits());
 
+  const leadership = (
+    <RailBlock id="summary-h" label="For leadership">
+      <p className="text-table text-pretty">
+        <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
+      </p>
+      <Quiet>One page for sales and executives, to read, print or share.</Quiet>
+    </RailBlock>
+  );
+
   const rail = (
     <>
       <RailBlock id="rec-h" label="Suggested">
@@ -271,12 +280,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         )}
       </RailBlock>
 
-      <RailBlock id="summary-h" label="For leadership">
-        <p className="text-table text-pretty">
-          <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
-        </p>
-        <Quiet>One page for sales and executives, to read, print or share.</Quiet>
-      </RailBlock>
+      {/* While the decision is open, its form follows the Decision block and the leadership link waits at the end. */}
+      {!canDecide && leadership}
 
       {canDecide && (
         <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
@@ -313,6 +318,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               permitted={policy.decision.pre_decision_permitted_task_types.value}
               prohibited={policy.decision.pre_decision_prohibited_task_types.value}
               submit={submitPreDecisionAuthorization}
+              primary={!(canDecide && canWrite)}
             />
           </div>
         </details>
@@ -339,6 +345,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           )}
         </section>
       )}
+      {canDecide && leadership}
     </>
   );
 

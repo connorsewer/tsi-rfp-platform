@@ -18,7 +18,6 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
@@ -415,18 +414,14 @@ export function LibraryUsedView({
           <div className="ml-auto">
             {!allApproved &&
               (chosen.length ? (
-                <Button type="button" onClick={() => setSheet(true)}>
-                  Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
-                </Button>
+                <Tip text="Send for review · S">
+                  <Button type="button" onClick={() => setSheet(true)}>
+                    Send {chosen.length} for review
+                  </Button>
+                </Tip>
               ) : (
-                // The keys are on screen where there's a keyboard to press them, not behind a hover.
-                <span className="flex items-center gap-1.5 text-meta text-tertiary">
-                  Select entries to send
-                  <span className="flex items-center gap-1.5 max-md:hidden pointer-coarse:hidden">
-                    <span aria-hidden>·</span>
-                    <KbdHint announce>X</KbdHint> picks a row, <KbdHint announce>⇧X</KbdHint> every row that needs review
-                  </span>
-                </span>
+                // Rule 11: ⇧X is named in the header checkbox's tooltip, X in ?; no key sentence.
+                <span className="text-meta text-tertiary">Select entries to send</span>
               ))}
           </div>
         </div>
@@ -435,7 +430,9 @@ export function LibraryUsedView({
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[44px]">
-              <Checkbox aria-label="Select every entry that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
+              <Tip text="Select every entry that needs review · ⇧X">
+                <Checkbox aria-label="Select every entry that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
+              </Tip>
             </TableHead>
             <TableHead className="w-auto">Entry</TableHead>
             <TableHead className="w-[190px]">Trust</TableHead>

@@ -23,6 +23,7 @@ export function PreDecisionForm({
   permitted,
   prohibited,
   submit,
+  primary = true,
 }: {
   rfpId: string;
   actorId: string;
@@ -33,6 +34,8 @@ export function PreDecisionForm({
   permitted: readonly string[];
   prohibited: readonly string[];
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
+  /** Rule 11: false when the pursue decision form on the same rail is the one ⌘↵ presses. */
+  primary?: boolean;
 }) {
   const [hours, setHours] = useState(String(defaultCapHours));
   const [rationale, setRationale] = useState("");
@@ -85,7 +88,7 @@ export function PreDecisionForm({
         </label>
         <Textarea id={`${ids}-why`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-14" placeholder="Why the work can't wait for the decision" />
       </div>
-      <ActFooter act="Authorize pre-decision work" actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter act="Authorize pre-decision work" primary={primary} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

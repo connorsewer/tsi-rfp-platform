@@ -66,7 +66,14 @@ const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
 /** Rule 7: the column's norm (the most common proof, when it is one that supports) reads as a quiet word; only the rows that differ wear a chip. */
 function ProofCell({ row, norm }: { row: RegistryRow; norm: ProofKind | null }) {
   const { proof } = row;
-  if (proof.kind === norm) return <span className="text-tertiary">{proof.label}</span>;
+  // The quiet norm reads to a screen reader as the chip it replaces does (rule 7).
+  if (proof.kind === norm)
+    return (
+      <span className="text-tertiary">
+        <span className="sr-only">supports, </span>
+        {proof.label}
+      </span>
+    );
   if (proof.kind === "pending")
     return <PendingApproval approver={proof.approver} href={`?ev=fact:${row.fact_id}`} title="The overlay stands in for the registry row until this person signs off. Sign-off happens outside the app." />;
   const family = proof.kind === "verified" || proof.kind === "external_safe" ? "supports" : proof.kind === "needs_verification" ? "unverified" : "neutral";

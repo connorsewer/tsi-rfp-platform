@@ -4,7 +4,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -56,9 +56,11 @@ export function NewIntakeDialog() {
         if (!next) setBytes(0);
       }}
     >
-      <DialogTrigger id="new-intake" render={<Button />}>
-        New intake <KbdHint onDark>N</KbdHint>
-      </DialogTrigger>
+      <Tip text="New intake · N">
+        <DialogTrigger id="new-intake" render={<Button />}>
+          New intake
+        </DialogTrigger>
+      </Tip>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Record what arrived</DialogTitle>

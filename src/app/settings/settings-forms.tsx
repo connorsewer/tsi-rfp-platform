@@ -254,7 +254,6 @@ export function DisplayForm() {
         Row density
       </span>
       <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
-      <KbdHint>⌘⇧D</KbdHint>
     </div>
   );
 }

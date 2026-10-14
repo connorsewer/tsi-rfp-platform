@@ -8,7 +8,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TrustChip } from "@/components/library/trust-chip";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { citedPassageFor, passageLeaf, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
@@ -21,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { PlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { PageEvidenceView } from "@/components/extract/source-pane";
@@ -107,15 +107,16 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
         <PanelRight aria-hidden className="size-4 text-muted-foreground" />
         <h2 className="text-table font-semibold">{title}</h2>
-        <KbdHint className="ml-auto">⌘\</KbdHint>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close the evidence panel"
-          className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
-        >
-          <X aria-hidden className="size-4" />
-        </button>
+        <Tip text={<PlatformKeys>Close · ⌘\</PlatformKeys>}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close the evidence panel"
+            className="ml-auto inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        </Tip>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!ev && <NothingCited />}
@@ -418,7 +419,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
       </div>
       <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
         <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-table font-medium text-primary-foreground hover:bg-ink-hover focus-visible:focus-ring">
-          Open item <KbdHint onDark>↵</KbdHint>
+          Open item
         </Link>
         {i.length <= i.body.length && <CopyAnswerButton body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />}
       </div>

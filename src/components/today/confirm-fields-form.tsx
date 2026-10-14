@@ -176,11 +176,12 @@ export function ConfirmFieldsForm({
         note={
           <>
             Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
-            {filled.length === 0 ? ", once you type a value" : `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
+            {/* Rule 9: nothing at rest says what's missing; an early press says it. */}
+            {filled.length > 0 && `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
           </>
         }
       >
-        <SubmitButton hint={false} missing={filled.length === 0 ? "Type a value first." : null} pending={pending}>
+        <SubmitButton missing={filled.length === 0 ? "Type a value first." : null} pending={pending} hintBefore>
           Confirm fields
         </SubmitButton>
       </ActBar>

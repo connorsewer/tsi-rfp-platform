@@ -1,12 +1,12 @@
 "use client";
 
+import { Tip } from "@/components/tsi/tip";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { submitOnModEnter } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -128,10 +128,10 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   return (
     <>
       {dialog}
-      {/* The button says what the sheet holds. */}
-      <Button size="sm" onClick={() => (setByKey(false), setOpen(true))}>
-        Approve, retire or replace <KbdHint onDark>T</KbdHint>
-      </Button>
+      {/* The entry's primary act, named for what it records; the sheet holds approve, retire or replace. */}
+      <Tip text="Approve, retire or replace this entry · T"><Button size="sm" onClick={() => (setByKey(false), setOpen(true))}>
+        Record trust decision
+      </Button></Tip>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" instant={byKey} className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => submitOnModEnter(e)} className="flex h-full flex-col">

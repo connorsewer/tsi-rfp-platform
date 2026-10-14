@@ -1,6 +1,5 @@
 import { timeOfDay } from "@/lib/format/date";
 import Link from "next/link";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { StatePill } from "@/components/tsi/state-pill";
@@ -176,23 +175,5 @@ export function OrderRule() {
         Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone; library upkeep is a weekly batch in anytime and never outranks RFP work. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
       </p>
     </details>
-  );
-}
-
-export function KeyHints() {
-  // One line. The three keys used most, then ? for the rest (↵ form and O open live there).
-  return (
-    <div className="hidden shrink-0 flex-nowrap gap-3 overflow-hidden border-t border-border px-4 py-2 text-meta whitespace-nowrap text-muted-foreground @3xl/today:flex">
-      <span className="inline-flex items-center gap-1">
-        <KbdHint announce>J</KbdHint>
-        <KbdHint announce>K</KbdHint> move
-      </span>
-      <span className="inline-flex items-center gap-1">
-        <KbdHint announce>⌘↵</KbdHint> record
-      </span>
-      <span className="ml-auto inline-flex items-center gap-1">
-        <KbdHint announce>?</KbdHint> all keys
-      </span>
-    </div>
   );
 }

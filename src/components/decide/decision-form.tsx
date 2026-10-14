@@ -1,6 +1,5 @@
 "use client";
 
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
@@ -165,7 +164,7 @@ export function DecisionForm({
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
         <div className="grid gap-1.5 @md:grid-cols-2">
-          {decisions.map((d, i) => (
+          {decisions.map((d) => (
             <label key={d} className={choiceClass(decision === d)}>
               <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => choose(d)} className={RADIO} />
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -174,7 +173,6 @@ export function DecisionForm({
                   <SuggestedTag />
                 )}
               </span>
-              <KbdHint>{String(i + 1)}</KbdHint>
             </label>
           ))}
         </div>
@@ -199,11 +197,10 @@ export function DecisionForm({
       <fieldset>
         <legend className={LEGEND}>Who decided</legend>
         <div className="grid gap-1.5 @lg:grid-cols-3">
-          {LANES.map((l, i) => (
+          {LANES.map((l) => (
             <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
               <span className="flex-1 truncate">{l.label}</span>
-              <KbdHint>{`⇧${i + 1}`}</KbdHint>
             </label>
           ))}
         </div>
