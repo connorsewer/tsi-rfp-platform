@@ -5,6 +5,7 @@ import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
 import type { SmeRow } from "./sme-rows";
+import { expertQuestionText } from "@/lib/governance/expert-text";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 
 /**
@@ -48,6 +49,15 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((e) => e.id),
   );
+  // A person who moved the due date while the question waited keeps the day they chose.
+  const picked = new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.due_changed")))
+      .all()
+      .map((e) => e.id),
+  );
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -80,11 +90,12 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       const p = q.sme_person_id ? roster.get(q.sme_person_id) : undefined;
       return {
         id: q.sme_question_id,
-        subject: q.subject,
-        body: q.body,
+        subject: expertQuestionText(q.subject),
+        body: expertQuestionText(q.body),
         status: q.status,
         domain: q.domain,
-        due_at: q.due_at,
+        // The clock starts at approval, so a question waiting for it has no due date unless a person picked one.
+        due_at: q.status === "pending_dispatch_approval" && !picked.has(q.sme_question_id) ? null : q.due_at,
         created_at: q.created_at,
         requirement_id: q.requirement_id,
         requirement_label: q.requirement_id ? (reqs.get(q.requirement_id) ?? null) : null,

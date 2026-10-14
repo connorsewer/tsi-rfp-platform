@@ -48,6 +48,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
+  "app/rfps/[rfp_id]/review/actions.ts changeQuestionExpert": "passes an expert question to someone else, the approver's own call on Review; Ask names an expert with @ when it drafts, and Undo takes a draft back",
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE,
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE,

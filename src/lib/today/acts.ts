@@ -1,3 +1,4 @@
+import { expertQuestionText } from "@/lib/governance/expert-text";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
@@ -872,6 +873,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     const mailing = questions.length > 0 && emailOn(db);
     for (const q of questions) {
       const who = q.sme_person_id ? spokenName(roster.get(q.sme_person_id) ?? "the expert") : "the expert";
+      // Rows drafted before ids were stripped at draft time can still carry them.
+      const subject = expertQuestionText(q.subject);
       const req = q.requirement_id ? db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
       const reqPart = req?.source_label ? ` · ${req.source_label}` : "";
       if (q.status === "pending_dispatch_approval") {
@@ -880,10 +883,11 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           id: `approve_dispatch:${q.sme_question_id}`,
           kind: "approve_dispatch",
           title: `Approve expert question to ${who}`,
-          objectLabel: `${short}${reqPart} · ${q.subject}`,
-          dueAt: q.due_at,
+          objectLabel: `${short}${reqPart} · ${subject}`,
+          // The clock starts when it is approved, so a draft isn't late for a date it never had.
+          dueAt: null,
           dueLabel: null,
-          evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name.${mailing ? ` The app then emails ${who} the question and a link to answer.` : " Nothing is sent from this app."}`,
+          evidenceSummary: `The question to ${who} is drafted: "${subject}". Approving records the go-ahead with your name.${mailing ? ` The app then emails ${who} the question and a link to answer.` : " Nothing is sent from this app."}`,
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Review › Expert questions",
           formKind: "stage_form",
@@ -896,7 +900,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           ...base,
           id: `waiting_sme:${q.sme_question_id}`,
           kind: "waiting_sme",
-          title: `${who}: ${subjectTail(q.subject)}`,
+          title: `${who}: ${subjectTail(subject)}`,
           objectLabel: `${short}${reqPart} · ${approver} approved dispatch, ${emailed.has(q.sme_question_id) ? "emailed" : "nothing was sent"}`,
           dueAt: q.due_at,
           dueLabel: null,

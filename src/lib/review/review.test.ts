@@ -6,6 +6,7 @@ import {
   people,
   requirements,
   response_items,
+  review_requests,
   rfp_opportunities,
   source_references,
   sme_questions,
@@ -16,7 +17,8 @@ import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } fro
 import { policy } from "@/config/policy";
 import { approveResponse, editResponse, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
-import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner } from "./sme";
+import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert } from "./sme";
+import { createReviewRequest } from "./review-links";
 import { reviewerPacket } from "./packets";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
@@ -274,6 +276,60 @@ describe("Expert questions", () => {
     const days = (new Date(drafted.question.due_at!).getTime() - Date.now()) / 86_400_000;
     expect(days).toBeCloseTo(policy.sme.default_question_due_days.value, 1);
     expect(eventTypes(db)).toEqual(["sme_question.drafted"]);
+  });
+
+  it("starts the due clock at approval, and keeps a day a person picked while it waited", async () => {
+    const { db, items } = seed([{ text: "Draft." }, { text: "Another." }]);
+    addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const ask = async (i: number) => {
+      const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[i].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: `test-${i}` });
+      if (!d.ok) throw new Error(d.error);
+      return d.question;
+    };
+    const stale = await ask(0);
+    // Drafted four days ago: the date it carried is already past when someone approves.
+    db.update(sme_questions).set({ due_at: new Date(Date.now() - 86_400_000).toISOString() }).where(eq(sme_questions.sme_question_id, stale.sme_question_id)).run();
+    const approved = approveDispatch(db, { sme_question_id: stale.sme_question_id, approved_by: "nikki.parker" });
+    if (!approved.ok) throw new Error(approved.error);
+    expect((Date.parse(approved.question.due_at!) - Date.now()) / 86_400_000).toBeCloseTo(policy.sme.default_question_due_days.value, 1);
+
+    const chosen = await ask(1);
+    const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+    expect(setQuestionDue(db, { sme_question_id: chosen.sme_question_id, due: day, actor_id: "nikki.parker" }).ok).toBe(true);
+    const kept = approveDispatch(db, { sme_question_id: chosen.sme_question_id, approved_by: "nikki.parker" });
+    if (!kept.ok) throw new Error(kept.error);
+    // Nine days out, not the three the policy would have given at approval.
+    expect((Date.parse(kept.question.due_at!) - Date.now()) / 86_400_000).toBeGreaterThan(8);
+  });
+
+  it("passes a question to someone else, and stops the link made for the earlier expert", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    const dani = addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const teresa = addPerson(db, "Teresa Gill", "Compliance", "compliance", "primary");
+    const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: "test" });
+    if (!d.ok) throw new Error(d.error);
+    const id = d.question.sme_question_id;
+    expect(setQuestionExpert(db, { sme_question_id: id, sme_person_id: dani.person_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: false });
+    expect(setQuestionExpert(db, { sme_question_id: id, sme_person_id: "nobody", actor_id: "nikki.parker" }).ok).toBe(false);
+
+    approveDispatch(db, { sme_question_id: id, approved_by: "nikki.parker" });
+    const link = createReviewRequest(db, { target_type: "sme_question", target_id: id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", requested_action: d.question.subject, due_at: d.question.due_at });
+    expect(link.ok).toBe(true);
+
+    const moved = setQuestionExpert(db, { sme_question_id: id, sme_person_id: teresa.person_id, actor_id: "nikki.parker" });
+    expect(moved).toMatchObject({ ok: true, changed: true, links_stopped: 1 });
+    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()).toMatchObject({ sme_person_id: teresa.person_id, status: "awaiting_response" });
+    expect(db.select().from(review_requests).where(eq(review_requests.sme_question_id, id)).all().map((r) => r.status)).toEqual(["revoked"]);
+    expect(eventTypes(db)).toContain("sme_question.expert_changed");
+  });
+
+  it("drops evidence ids the drafter echoed from what an expert reads", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "information_security", open_question: "Does MFA cover everyone? [3f2b8c1e-4d5a-4e6f-8a7b-9c0d1e2f3a4b]", correlation_id: "test" });
+    expect(d.ok).toBe(true);
+    if (!d.ok) return;
+    expect(`${d.question.subject} ${d.question.body}`).not.toMatch(/\[[0-9a-f]{8}-/);
   });
 
   it("approves the dispatch without touching the network", async () => {
