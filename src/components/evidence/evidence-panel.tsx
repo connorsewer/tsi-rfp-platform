@@ -34,7 +34,7 @@ const subscribe = (fn: () => void) => (listeners.add(fn), () => void listeners.d
 function useEvidence(ev: string | null) {
   const gen = useSyncExternalStore(subscribe, () => generation, () => 0);
   const [state, setState] = useState<{ ev: string | null; gen: number; data: Evidence | null; error: string | null }>({ ev: null, gen: 0, data: null, error: null });
-  // IX-06: Retry bumps this so the same ref fetches again.
+  // Retry bumps this so the same ref fetches again.
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!ev || cache.has(ev)) return;
@@ -283,7 +283,7 @@ const noSubscribe = () => () => {};
 /** The page's role (set on <body> when sign-in is on); with sign-in off everyone is the super admin. */
 const bodyRole = () => document.body.dataset.role ?? "super_admin";
 
-/** G-27b. The prompt's hash, and for a super admin a link to the prompt as it was sent. */
+/** The prompt's hash, and for a super admin a link to the prompt as it was sent. */
 function PromptRef({ hash }: { hash: string }) {
   const role = useSyncExternalStore(noSubscribe, bodyRole, () => null);
   return (
@@ -298,7 +298,7 @@ function PromptRef({ hash }: { hash: string }) {
   );
 }
 
-/** AI plan phase 2. One run from Activity: what ran, on what, how it ended, and what people did with it after. */
+/** One run from Activity: what ran, on what, how it ended, and what people did with it after. */
 function RunCard({ data }: { data: RunEvidence }) {
   const zone = useZone();
   const { detail: d, run } = data;

@@ -10,7 +10,7 @@ import { ANSWER_SOURCES, FIELD_KEYS, proposalOpen, proposalSettings, saveProposa
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
 
 /**
- * Draft › Proposal's Save, defined once (WO-ask step 2, S2e-3, D-177). The template, cover,
+ * Draft › Proposal's Save, defined once (D-177). The template, cover,
  * lockup, which answers go in and the short factual fields (names, titles, the address, the date,
  * the contact) fill the document a buyer reads, so Ask puts a change to them on a card that shows
  * each one whole before anyone presses it. Undo this turn puts the details back as they were

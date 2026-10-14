@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { VIA, type Via } from "./enums";
 
 /**
- * D-182 and WO-ask step 0b. Who the work in progress is for: the person, agent or system its
+ * D-182 and WO-ask. Who the work in progress is for: the person, agent or system its
  * model calls are charged to (`ai_runs.spend_owner`), and how the act arrived (`via`).
  *
  * It travels with the work instead of through every call: `runAction` sets it for the person an
@@ -16,19 +16,19 @@ export interface Charge {
   via: Via | null;
   /** The Ask turn an act runs in, so every event it writes names the turn whatever its own correlation id (Undo this turn). */
   turn_id?: string;
-  /** The act ran in a conversation that read text from outside TSI (WO-ask step 2, D-181). */
+  /** The act ran in a conversation that read text from outside TSI (D-181). */
   marked?: true;
-  /** The Ask tool call the act runs for (its key, `<turn>:<call id>`, and the act), so a Retry can find what a lost step did from its events (S2d). */
+  /** The Ask tool call the act runs for (its key, `<turn>:<call id>`, and the act), so a Retry can find what a lost step did from its events. */
   call?: { id: string; act: string };
-  /** An outside agent's person: the actor id of whom its key acts for, named on every event its work writes (S2f, D-189). */
+  /** An outside agent's person: the actor id of whom its key acts for, named on every event its work writes (D-189). */
   for?: string;
-  /** WO-ask step 3: an always-human act pressed on Ask's card, and whether its reason was typed or picked from the act's list. Every event it writes says which. */
+  /** An always-human act pressed on Ask's card, and whether its reason was typed or picked from the act's list. Every event it writes says which. */
   rationale_from?: "typed" | "list";
-  /** WO-ask step 3 (2c): words that are the record, pressed on Ask's card: the card, the record its words came from, and the fields the person changed. */
+  /** Words that are the record, pressed on Ask's card: the card, the record its words came from, and the fields the person changed. */
   wording?: Wording;
 }
 
-/** Where an always-human card's wording came from (2c, review H2b): the card, its source (a record's id, or "message"), and what the person changed. */
+/** Where an always-human card's wording came from: the card, its source (a record's id, or "message"), and what the person changed. */
 export type Wording = { card: string; source: string | null; edited: readonly string[] };
 
 export const SYSTEM_OWNER = "system";
@@ -66,7 +66,7 @@ export const isPerson = (owner: string) => owner !== SYSTEM_OWNER && !owner.star
 /**
  * The person whose Ask turn the work running now belongs to, or null outside one. Work a person set
  * off from a turn (Draft all pressed on its card) is written as theirs, so Undo this turn and
- * Activity find it (WO-ask S2d-2).
+ * Activity find it.
  */
 export function turnPerson(): string | null {
   const c = currentCharge();
@@ -90,7 +90,7 @@ export function chargeFields(charge: Charge): ChargeFields {
  * D-182. The payload fields for a run a person starts and pays for (Draft all, Apply the drafting
  * notes, Make answers agree): the person, and how their act arrived, a page's button unless the
  * act in progress says otherwise. Started by their act in an Ask turn, the run carries the turn
- * and its mark, so what it writes is the turn's and Undo this turn finds it (WO-ask S2d-2).
+ * and its mark, so what it writes is the turn's and Undo this turn finds it.
  */
 export function chargedToStarter(actor_id: string): ChargeFields {
   const now = currentCharge();

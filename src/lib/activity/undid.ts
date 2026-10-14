@@ -3,9 +3,9 @@ import { eventLabel } from "./events";
 
 /**
  * An event's label as the record shows it. An event Undo this turn wrote to take another back says
- * so, "Undid: Plan task assigned" (WO-ask step 2): the record is append-only, so the pair stays in
+ * so, "Undid: Plan task assigned": the record is append-only, so the pair stays in
  * view and reads plainly rather than as the same act twice. An Ask card closed for a fresh one in
- * its place reads as replaced, never as rejected: nobody turned it down (audit B5).
+ * its place reads as replaced, never as rejected: nobody turned it down.
  */
 export function shownLabel(event: { event_type: string; metadata: unknown }): string {
   const undid = reversedType(event);

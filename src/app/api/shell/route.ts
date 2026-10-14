@@ -6,7 +6,7 @@ import { shellState } from "@/lib/shell/state";
 
 export const dynamic = "force-dynamic";
 
-/** Audit T-08. The shell's counts, crumb names and jobs for the path the browser moved to; R10: `turn` is the Ask turn it watched running, to say how it ended. */
+/** The shell's counts, crumb names and jobs for the path the browser moved to; R10: `turn` is the Ask turn it watched running, to say how it ended. */
 export async function GET(request: NextRequest) {
   // Workspace data: the site password, whatever path the request claims (D-046).
   if (!(await canRead(hasSiteAccess(request.headers.get("authorization"))))) return new NextResponse(null, { status: 401 });

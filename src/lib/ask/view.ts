@@ -6,7 +6,7 @@ import { people } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 
 /**
- * WO-ask step 0b item 6. A view is a page's loader, registered so that `readView(path)` returns
+ * A view is a page's loader, registered so that `readView(path)` returns
  * what the page shows, as compact data, for the person reading. It reads through the same loader
  * the page renders from, under the same role rules, so Ask never sees more than the page would
  * show that person; and every piece of free text from outside TSI comes back wrapped in
@@ -57,7 +57,7 @@ export interface View {
   /** The lists Ask may show as a table (`ask_show`, lib/ask/blocks.ts), by their key in what `read` returns. */
   lists?: Readonly<Record<string, ViewList>>;
   /**
-   * R8b (D-190): what it shows depends on the reader's role (a super admin sees more, a viewer
+   * What it shows depends on the reader's role (a super admin sees more, a viewer
    * less), so a shared conversation that read it opens only to readers at or above the role it
    * was read under (`sharedFor`). Every view whose `read` looks at the role says so (shared.test.ts).
    */

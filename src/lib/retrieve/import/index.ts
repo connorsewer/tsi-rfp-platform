@@ -46,7 +46,7 @@ export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 /**
  * Where the source files live. They default to Connor's Mac; `RFX_DATA_ROOT` and
  * `RFX_KNOWLEDGE_ROOT` point any other machine (the Railway volume, a teammate's laptop) at its
- * own copy of the same folders (audit DT-3). Single documents also go in through Library › Add
+ * own copy of the same folders. Single documents also go in through Library › Add
  * document (D-097).
  */
 const DEMO_DATA_ROOT =
@@ -212,8 +212,8 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
     JSON.stringify(row.metadata),
     row.usage_conditions ?? null,
   ];
-  // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
-  // Unchanged text keeps its version; the tags, usage and review dates still refresh (A8).
+  // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion.
+  // Unchanged text keeps its version; the tags, usage and review dates still refresh.
   if (current) {
     const changed = current.content_hash !== hash;
     st.update.run(...args.slice(0, 4), ...args.slice(5), changed ? 1 : 0, id);
@@ -245,7 +245,7 @@ type CurrentRow = {
 };
 
 /**
- * H6. A review recorded in the app sets the review and recheck dates; a re-import of an older
+ * A review recorded in the app sets the review and recheck dates; a re-import of an older
  * source row must not wind them back or blank them. The newer review wins, and its recheck
  * date with it; a side with no recheck date borrows the other's.
  */
@@ -351,7 +351,7 @@ export interface ImportCounts {
   not_in_export?: { archived: number; flagged: number; restored: number; refused: number | null };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
-  /** Audit R2: the library health check after the import (retrieve/health.ts). */
+  /** The library health check after the import (retrieve/health.ts). */
   health?: LibraryHealth;
 }
 
@@ -595,7 +595,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     if (counts.library_entries % every === 0) say(`library doc: ${counts.library_entries} entries`);
   }
 
-  // 2b. With the full export loaded, answers it no longer has were deleted or replaced in Responsive.
+  // With the full export loaded, answers it no longer has were deleted or replaced in Responsive.
   if (exportIds.size) {
     const gone = retireMissing(db, exportIds, new Date().toISOString());
     counts.not_in_export = { archived: gone.archived.length, flagged: gone.flagged.length, restored: gone.restored.length, refused: gone.refused };
@@ -670,7 +670,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     counts.by_trust_status[row.trust_status] = row.n;
   }
 
-  // Audit R2: the derived copies checked against the entries, recorded with the import.
+  // The derived copies checked against the entries, recorded with the import.
   counts.health = libraryHealth(db);
   recordEvent(db, {
     correlation_id,

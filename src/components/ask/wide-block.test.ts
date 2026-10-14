@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// R9: full size as a workspace, and a table opened wide. Guards over the source, as the panel's other rules are held.
+// Full size as a workspace, and a table opened wide. Guards over the source, as the panel's other rules are held.
 
 const src = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const panel = src("src/components/ask/ask-panel.tsx");

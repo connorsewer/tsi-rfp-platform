@@ -32,7 +32,7 @@ export type PolicyEditor =
   | null;
 
 const CHOICES: Record<string, string[]> = { "governance.number_check_mode": ["flag", "reject"] };
-/** Values that are words a document prints (G-28), changed here like a number. */
+/** Values that are words a document prints, changed here like a number. */
 const TEXTS: Record<string, number> = { "export.ai_unedited_line": 300 };
 
 /** How a value may be changed in the app. Lists change in code; null means approve only. */

@@ -6,7 +6,7 @@ import { fact_stewardship } from "@/lib/domain/schema";
 import { DEFAULT_REVIEW_DAYS } from "./terms";
 
 /**
- * WO-ask step 2 (S2e-3). The reverse of setting who keeps a fact, for Undo this turn
+ * The reverse of setting who keeps a fact, for Undo this turn
  * (`@/lib/actions/reverse`). The owner, the backup and how often it is checked go back to what the
  * event says they were, by the same kind of event, and only while the fact's row still holds all
  * three as the act left them. A row the act made goes again unless someone has confirmed the fact

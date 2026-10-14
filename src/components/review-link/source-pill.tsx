@@ -14,7 +14,7 @@ export interface PillSource {
 }
 
 /**
- * Audit E-03. A citation on the reviewer's phone: a thumb-sized target that opens the
+ * A citation on the reviewer's phone: a thumb-sized target that opens the
  * source in a sheet from the bottom, instead of an 18 px link into a closed list.
  */
 export function SourcePill({ source }: { source: PillSource }) {
@@ -22,7 +22,7 @@ export function SourcePill({ source }: { source: PillSource }) {
   const trust = encode("trust", source.trust_status);
   return (
     <>
-      {/* Design audit B17: the page's and Ask's one citation pill. On the expert's phone its hit area reaches 12 px above and below, a 44 px target. */}
+      {/* The page's and Ask's one citation pill. On the expert's phone its hit area reaches 12 px above and below, a 44 px target. */}
       <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)} className="after:-inset-y-3">
         {source.rank}
       </CitePill>

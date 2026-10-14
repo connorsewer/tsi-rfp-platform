@@ -8,7 +8,7 @@ import { scrollBehavior } from "@/lib/shell/motion";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * Audit E-01. The expert's answer, in their own words, recorded under their name. One field and
+ * The expert's answer, in their own words, recorded under their name. One field and
  * one button; ⌘↵ sends too. The draft stays in the field if sending fails.
  */
 export function ExpertAnswerForm({ firstName, record }: { firstName: string; record: (answer: string) => Promise<{ ok: boolean; message: string }> }) {

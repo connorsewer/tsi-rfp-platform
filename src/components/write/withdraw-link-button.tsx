@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-/** Withdrawing stops the link at once, so it asks first and names who loses it (design audit). */
+/** Withdrawing stops the link at once, so it asks first and names who loses it. */
 export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId: string; reviewer?: string; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();

@@ -257,7 +257,7 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
 
   const question = sameAsk();
   const unread = [...candidates].filter(([key]) => verdicts[key] === undefined);
-  // Jev audit: a read from the stand-in (no Jev key) links for this pass but isn't kept, so it
+  // A read from the stand-in (no Jev key) links for this pass but isn't kept, so it
   // can't outlive the key being added.
   const estimated: Record<string, number> = {};
   for (const [key, [a, b]] of unread) {
@@ -410,7 +410,7 @@ export function copySameAnswer(
       })
       .returning()
       .get();
-    // Copied by Draft all in an Ask turn, the copy is the person's, with what Undo this turn checks before withdrawing it (S2d-2).
+    // Copied by Draft all in an Ask turn, the copy is the person's, with what Undo this turn checks before withdrawing it.
     const by = turnPerson();
     recordEvent(db, {
       rfp_id: input.rfp_id,

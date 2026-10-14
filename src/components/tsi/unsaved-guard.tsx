@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * Audit IX-25, U4. While an edit is unsaved, leaving asks first: a link click, J/K (through
+ * While an edit is unsaved, leaving asks first: a link click, J/K (through
  * `confirmLeave`), a reload or closing the tab. `leaves` says which URLs count as leaving;
  * by default any other path does, so a link that only opens a side panel doesn't ask.
  * The question is the app's own dialog (`LeaveConfirmHost`, mounted once in the root layout);

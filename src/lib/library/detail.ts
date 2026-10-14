@@ -110,7 +110,7 @@ export function loadContentDetail(db: Db, content_item_id: string): ContentDetai
   const snapshots = db
     .select()
     .from(retrieval_snapshots)
-    // Audit L-20: a plain text test first, so only snapshots that mention the id are parsed.
+    // A plain text test first, so only snapshots that mention the id are parsed.
     // D-132: where an entry was used never names a practice RFP.
     .where(and(sql`instr(${retrieval_snapshots.source_set}, ${content_item_id}) > 0 AND EXISTS (SELECT 1 FROM json_each(${retrieval_snapshots.source_set}) WHERE json_extract(value, '$.content_item_id') = ${content_item_id})`, notPractice(retrieval_snapshots.rfp_id)))
     .orderBy(desc(retrieval_snapshots.created_at))

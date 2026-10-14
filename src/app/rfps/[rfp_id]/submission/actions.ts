@@ -3,7 +3,7 @@
 import { serverAction } from "@/lib/actions/server";
 
 /**
- * Submit's acts, defined once in `lib/export/submission-actions.ts` (WO-ask step 2, slice C). Final
+ * Submit's acts, defined once in `lib/export/submission-actions.ts`. Final
  * QA's sign-off, an instruction's place, "no forms required" and the outcome are a person's word;
  * starting final QA, reading the response again and suggesting places go on a card from Ask.
  */

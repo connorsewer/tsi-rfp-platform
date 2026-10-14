@@ -7,7 +7,7 @@ import { fieldLabel } from "@/lib/today/fields";
 import { clip } from "@/lib/text/clip";
 
 /**
- * D-117 (AI gaps item 8). Most kick-off questions started blank although the RFP answers them:
+ * D-117. Most kick-off questions started blank although the RFP answers them:
  * the problem, the pain points, what the buyer asks for and the buyer's own words. Extraction now
  * reads what the buyer says about the bid (CONTEXT_FIELD_NAMES), the plan call drafts those four
  * answers from it at no extra call, and the kick-off form offers them like its other suggestions.

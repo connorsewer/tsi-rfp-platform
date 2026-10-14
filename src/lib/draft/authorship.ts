@@ -4,7 +4,7 @@ import { proposed_changes, response_items } from "@/lib/domain/schema";
 import { sameWordsKey } from "@/lib/export/word-tags";
 
 /**
- * G-28. Whose words is an answer? Its current version is "the drafter's, untouched" when its
+ * Whose words is an answer? Its current version is "the drafter's, untouched" when its
  * words, as `sameWordsKey` reads them, are the words an AI run wrote for that question. It is
  * derived on read: nothing is stored, so nothing can drift, and old answers get it too.
  *

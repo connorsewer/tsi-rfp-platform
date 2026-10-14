@@ -25,7 +25,7 @@ const NOTES_KIND = "drafting-notes";
 /** The notes are direction, not an essay: twice a revision note. */
 export const NOTES_CHARS = NOTE_CHARS * 2;
 
-/** The notes' no-op, in the colon form every "nothing changed" refusal takes (WO-ask S2e). */
+/** The notes' no-op, in the colon form every "nothing changed" refusal takes. */
 export const NOTES_SAME = "Nothing changed: the drafting notes already read that way.";
 
 export type NotesResult = { ok: true; message: string } | { ok: false; message: string };

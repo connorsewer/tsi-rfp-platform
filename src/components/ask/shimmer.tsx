@@ -44,7 +44,7 @@ export function useStill(): boolean {
 const SPREAD = 2;
 
 /**
- * R4a, DESIGN.md Motion: a light band sweeps across live status words ("Reading Plan & assign")
+ * DESIGN.md Motion: a light band sweeps across live status words ("Reading Plan & assign")
  * while Ask works, and nothing else. It is the screen's one pulse, so it goes only on status text
  * that changes as work goes on, never on content that exists. Under reduced motion or forced
  * colours the words sit still in the line's own colour.

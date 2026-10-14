@@ -1,5 +1,5 @@
 /**
- * The words the Decide forms show, kept here so the always-human card that asks the same questions on Ask (WO-ask step 3)
+ * The words the Decide forms show, kept here so the always-human card that asks the same questions on Ask
  * reads them from the one place: the pursue decision's lanes, its revision's button, and what each support tier buys.
  * Nothing here reads the database, so the forms import it on the client.
  */
@@ -17,7 +17,7 @@ export const LANES = [
 /** D-091: the button of the form a super admin revises a recorded decision with. */
 export const REVISED_ACT = "Record revised decision";
 
-/** Backlog M19: what the picked tier buys, in one line (the full list is TIER_DELIVERABLES in lib/decide/tier.ts). */
+/** What the picked tier buys, in one line (the full list is TIER_DELIVERABLES in lib/decide/tier.ts). */
 export const TIER_SUMMARY: Record<string, string> = {
   white_glove: "A dedicated lead, a live kickoff, and custom strategy, research and design.",
   standard: "An assigned lead, a live kickoff, and standard strategy and templates.",

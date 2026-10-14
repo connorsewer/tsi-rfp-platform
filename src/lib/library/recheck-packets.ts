@@ -169,7 +169,7 @@ export function afterRecheckReview(db: Db, request: ReviewRequestRow, now: Date 
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
   if (!item || !["approved_trusted", "approved_with_conditions", "reference_only"].includes(item.trust_status)) return;
   const next = nextRecheckAfter(now.toISOString(), item.domain_tags, item.review_cadence);
-  // D-071 (audit L-06): a plain approval is the review, so it is the last review too. Conditions
+  // D-071: a plain approval is the review, so it is the last review too. Conditions
   // change what writers may do, so an approval with conditions waits for the owner's decision.
   db.update(content_items)
     .set({ next_review_due_at: next, ...(request.action === "approve_accurate" ? { last_reviewed_at: now.toISOString() } : {}) })

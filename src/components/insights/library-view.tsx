@@ -126,7 +126,7 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
               <>
                 {fmt(t.counts.approved)} of {fmt(live)}
                 <span className="@max-xl:hidden"> approved</span>
-                {/* Audit 2 IN-07: green and amber are close for color-blind readers, so in review is printed too. */}
+                {/* Green and amber are close for color-blind readers, so in review is printed too. */}
                 {t.counts.review > 0 && <span className="@max-xl:hidden"> · {fmt(t.counts.review)} in review</span>}
               </>
             }
@@ -138,7 +138,7 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
 }
 
 /**
- * Approved items by the month their review lapses. IN-12: a real list, each month's count said in
+ * Approved items by the month their review lapses. A real list, each month's count said in
  * words, and a lapsed month marked by an icon and the word "overdue", not by color alone.
  */
 function DueColumns({ months }: { months: MonthDue[] }) {

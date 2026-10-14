@@ -34,7 +34,7 @@ function dayWords(ymd: string): string {
 }
 
 /**
- * Design call B13: one send-for-review form, for one answer or entry and for a batch from the
+ * One send-for-review form, for one answer or entry and for a batch from the
  * Library. Who reviews (never preselected), what they should check, and when it's due.
  */
 export function ReviewRequestFields({
@@ -74,7 +74,7 @@ export function ReviewRequestFields({
       </div>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-table">Due</legend>
-        {/* Audit RF-24: a few named days instead of a month-first date field. */}
+        {/* A few named days instead of a month-first date field. */}
         <Segmented
           label="Due"
           value={DUE_CHOICES.find((c) => (c.days === null ? "" : dayFromNow(c.days)) === due)?.label ?? ""}
@@ -166,7 +166,7 @@ export function ReviewLinkForm({
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        // Audit RF-24: the primary stays pressable and says what's missing (SubmitButton), rather than going gray.
+        // The primary stays pressable and says what's missing (SubmitButton), rather than going gray.
         if (missing || pending) return;
         start(async () => setResult(await create({ reviewer_person_id: reviewer, requested_action: ask, due_at: due || undefined })));
       }}

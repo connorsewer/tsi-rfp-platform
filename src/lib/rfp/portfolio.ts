@@ -16,7 +16,7 @@ const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sm
 
 /**
  * rfps-portfolio.md. Every RFP in priority order with what the row needs, in a handful of reads.
- * Audit P-02: the next action is the RFP's top open act on Today when `acts` are passed, linked to
+ * The next action is the RFP's top open act on Today when `acts` are passed, linked to
  * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
  * it only shows when Today has nothing open for the RFP.
  */
@@ -34,7 +34,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
     if (j.rfp_id && !running.has(j.rfp_id)) running.set(j.rfp_id, j.progress_message ?? `${j.kind} running`);
   }
 
-  // The deadline as the package wrote it, so the list reads the same clock as the RFP header (audit 2 SH-01).
+  // The deadline as the package wrote it, so the list reads the same clock as the RFP header.
   const deadlineSource = new Map(
     db
       .all<{ rfp_id: string; v: string | null }>(sql`select rfp_id, coalesce(human_value, normalized_value, extracted_value) as v from extracted_fields where field_name = 'submission_deadline'`)

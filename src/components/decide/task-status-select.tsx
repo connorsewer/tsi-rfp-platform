@@ -10,7 +10,7 @@ import { PLAN_STATUS_WORDS as WORDS, TASK_STATUS_CHOICES } from "@/lib/decide/ta
 import { cn } from "@/lib/utils";
 
 /**
- * Audit M5 (backlog M2). Where a plan task stands. Not started reads as plain muted text, the
+ * Where a plan task stands. Not started reads as plain muted text, the
  * other states as a pill, so the column stays quiet until something moves.
  */
 export function TaskStatusSelect({

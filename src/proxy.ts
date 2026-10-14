@@ -18,7 +18,7 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const address = clientAddress(request.headers);
   const review = isReviewPath(pathname);
-  // G-32b: opening the database first puts the request counters in it, so even the first request after a restart sees them.
+  // Opening the database first puts the request counters in it, so even the first request after a restart sees them.
   const db = getDb();
 
   // Too many wrong passwords: this address waits, whatever it sends next. Review links need none.
@@ -66,7 +66,7 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
   // D-110: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
-  // Design audit B17: past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
+  // Past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
   // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
   const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname, actorId);
   const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
@@ -93,7 +93,7 @@ async function formCheck(request: NextRequest): Promise<Refusal | null> {
   }
 }
 
-/** Whether the request carries a session or a password; a write with either must name its page's origin (G-32b). */
+/** Whether the request carries a session or a password; a write with either must name its page's origin. */
 const signedIn = (request: NextRequest) => request.cookies.has(SESSION_COOKIE) || request.headers.has("authorization");
 
 function refuse(r: Refusal): NextResponse {

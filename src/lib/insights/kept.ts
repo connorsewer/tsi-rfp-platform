@@ -56,7 +56,7 @@ function rfpOfPage(from: string, views: readonly View[]): string | null {
   return viewAt(pathname, views)?.params.rfp_id ?? null;
 }
 
-/** Whether the turn is one of the person's own, through its conversation, as the store's `owned()` checks it (H3). */
+/** Whether the turn is one of the person's own, through its conversation, as the store's `owned()` checks it. */
 function myTurn(db: Db, p: Principal, turn_id: string): boolean {
   const row = db
     .select({ actor_id: ask_conversations.actor_id })
@@ -95,7 +95,7 @@ async function readFor(db: Db, p: Principal, from: string, views: readonly View[
   return readView(db, p, from, views, memo);
 }
 
-/** Ask's fill of a question, as the person, from the page as it is now (H4): no read-this-turn check, since no turn is reading. */
+/** Ask's fill of a question, as the person, from the page as it is now: no read-this-turn check, since no turn is reading. */
 async function fill(db: Db, p: Principal, ask: TableAsk, views: readonly View[], memo: Memo): Promise<Shown> {
   const opens = appHref(ask.from);
   if (!opens) return { ok: false, error: "A table shows a page in this app.", fix: "" };
@@ -106,9 +106,9 @@ async function fill(db: Db, p: Principal, ask: TableAsk, views: readonly View[],
 
 /**
  * Adds a table Ask drew to the person's Insights, named by its turn and its tool call: the question
- * is read from that saved part, never from the request (H3). Another person's turn reads as no
+ * is read from that saved part, never from the request. Another person's turn reads as no
  * conversation at all. The question is filled once now, as every fill will, so a table that can't
- * be shown isn't kept. The same question again returns the table already kept (H7).
+ * be shown isn't kept. The same question again returns the table already kept.
  */
 export async function addTable(db: Db, p: Principal, ref: { turn_id: string; call: string }, opts: Opts = {}): Promise<{ ok: true; table_id: string } | ActionRefusal> {
   if (!myTurn(db, p, ref.turn_id)) return refusal("conversation_missing");
@@ -141,7 +141,7 @@ export function removeTable(db: Db, p: Principal, table_id: string): { ok: true 
   return gone.changes ? { ok: true } : refusal("insight_missing");
 }
 
-/** Which of a turn's tables the person has on Insights, so Ask's table says Remove rather than a second Add (H7). */
+/** Which of a turn's tables the person has on Insights, so Ask's table says Remove rather than a second Add. */
 export function addedIn(db: Db, p: Principal, turn_id: string): AddedIn | ActionRefusal {
   if (!myTurn(db, p, turn_id)) return refusal("conversation_missing");
   const kept = mine(db, p).map((r) => ({ id: r.table_id, ask: stored(r) }));
@@ -154,7 +154,7 @@ export function addedIn(db: Db, p: Principal, turn_id: string): AddedIn | Action
 }
 
 /**
- * The person's tables, newest first, each filled now for them (H4, H8). The stored question is held
+ * The person's tables, newest first, each filled now for them. The stored question is held
  * to ask_show's rules again before it is filled; a table that can't be shown says why in the page's
  * own words, a list that emptied below a table's four rows included.
  */

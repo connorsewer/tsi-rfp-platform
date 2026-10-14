@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Entry } from "./keymap";
 import { liveGroups } from "./shortcuts-dialog";
 
-// D-100: the `?` sheet lists what the keymap holds now, Ask's keys included (WO-ask step 1 item 7).
+// D-100: the `?` sheet lists what the keymap holds now, Ask's keys included.
 
 let id = 0;
 const entry = (over: Partial<Entry> & Pick<Entry, "keys" | "group" | "layer">): Entry => ({ id: ++id, order: id, enabled: true, within: undefined, run: () => {}, ...over });
@@ -23,7 +23,7 @@ describe("the shortcuts sheet", () => {
     ]);
   });
 
-  // R8: Conversations opens by a chord in the panel, not ⌘⇧O (the browsers' bookmarks and library).
+  // Conversations opens by a chord in the panel, not ⌘⇧O (the browsers' bookmarks and library).
   it("lists the chord that opens your conversations while Ask is open", () => {
     const entries = [entry({ keys: "g c", label: "Your conversations", group: "Ask", layer: "ask", within: mounted })];
     expect(liveGroups(entries)).toEqual([{ title: "Ask", keys: [["G then C", "Your conversations"]] }]);
@@ -34,7 +34,7 @@ describe("the shortcuts sheet", () => {
     expect(liveGroups(entries)).toEqual([]);
   });
 
-  // Design audit B10: `]` pairs with the rail's `[` and reaches the dock in one press.
+  // `]` pairs with the rail's `[` and reaches the dock in one press.
   it("lists the key into the dock beside the rail's", () => {
     const entries = [
       entry({ keys: "[", label: "Collapse or expand the rail", group: "Everywhere", layer: "global" }),

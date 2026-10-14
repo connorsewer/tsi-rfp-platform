@@ -25,7 +25,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** R5: the message waiting as "Next" while a turn runs. */
+/** The message waiting as "Next" while a turn runs. */
 export const QueueList = ({ className, ...props }: ComponentProps<"ul">) => <ul className={cn("flex flex-col", className)} {...props} />;
 
 export const QueueItem = ({ className, ...props }: ComponentProps<"li">) => (

@@ -7,7 +7,7 @@ import { lobLabel } from "@/lib/library/labels";
 
 /**
  * WO-governance item 1. Every number in a draft is read against the canonical-facts
- * registry (plan §5b rule 4, adversarial review B1): green resolves, red contradicts,
+ * registry (plan §5b rule 4, adversarial): green resolves, red contradicts,
  * amber is not in the registry yet. Nothing is ever rejected — a person decides.
  *
  * Overlay rows supersede registry rows with the same label (D1: headcount 10,000+
@@ -108,7 +108,7 @@ export interface FactCandidate {
   superseded: FactRow | null;
 }
 
-/** Overlay rows win over registry rows with the same label (day-1 review R5). */
+/** Overlay rows win over registry rows with the same label. */
 export function effectiveFacts(rows: FactRow[]): FactCandidate[] {
   const byLabel = new Map<string, FactCandidate>();
   for (const row of rows) {
@@ -167,7 +167,7 @@ const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.005;
 
 /**
  * A floor accepts anything at or above it, up to twice the floor: "$60B+" is matched by 61e9
- * and by "$60B+", but "95,000 employees" doesn't pass on "10,000+" (adversarial M1).
+ * and by "$60B+", but "95,000 employees" doesn't pass on "10,000+".
  */
 const FLOOR_STRETCH = 2;
 
@@ -301,7 +301,7 @@ export async function numberCheck(
       continue;
     }
     const flag = flagFor(mention, chosen, answer.probabilities[answer.choice] ?? 0, calibrated);
-    // Jev audit step 7: a red rests on Jev picking the right fact. When TypeSafe isn't confident in
+    // A red rests on Jev picking the right fact. When TypeSafe isn't confident in
     // the pick, the number is left for a person rather than called wrong.
     if (flag.verdict === "red" && answer.confidence !== undefined && answer.confidence < policy.governance.number_pick_confidence_min.value) {
       result.flags.push({ ...flag, verdict: "amber", detail: `"${mention.text}" may be about ${chosen.fact.label} (registry says ${chosen.fact.value_text}), but Jev wasn't sure that is the fact it states. Someone has to verify it.` });

@@ -5,7 +5,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import { domain_owners, people } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2 (slice D): the reverse of each expert-directory act Ask runs, for Undo this turn.
+ * The reverse of each expert-directory act Ask runs, for Undo this turn.
  * Each puts back what its event changed only while the record still holds what the event left.
  */
 

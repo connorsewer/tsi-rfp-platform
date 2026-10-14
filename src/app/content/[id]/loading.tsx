@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Design audit B17: an entry waits in its own shape, the answer beside its facts, not the Library's table. */
+/** An entry waits in its own shape, the answer beside its facts, not the Library's table. */
 export default function EntryLoading() {
   return (
     <div className="flex w-full max-w-wide flex-col gap-6" aria-busy="true" aria-label="Loading this entry">

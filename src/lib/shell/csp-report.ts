@@ -3,7 +3,7 @@ import { log } from "@/lib/log/logger";
 import { sqliteStore } from "./request-guard";
 
 /**
- * G-32a. What the browser says the page script policy (D-110) blocked, or would have blocked in
+ * What the browser says the page script policy (D-110) blocked, or would have blocked in
  * report mode. Only the rule, what kind of thing was blocked (a keyword, or just the origin it came
  * from) and the page's path with any link token taken out are kept; the script sample and full URLs
  * never are. Each report is logged on one line and counted per rule for a week, for Settings › System.

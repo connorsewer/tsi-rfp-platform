@@ -8,7 +8,7 @@
  *   config/policy.ts is measured against the labels;
  * - Ask: every scenario under `evals/ask/scenarios/` on a fresh fixture, each model step replayed
  *   from `evals/ask/replays/` while the tools run for real (docs/evals/ask.md);
- * - drafting (G-26): AI-TASK-009 over the UI fixture's SGI questions, replayed from `evals/draft/replays/`;
+ * - drafting: AI-TASK-009 over the UI fixture's SGI questions, replayed from `evals/draft/replays/`;
  * - scanned pages (parsing step 4): pages of the FAU ITN made into a scan and read back, offline, about 35 seconds.
  * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
  * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.

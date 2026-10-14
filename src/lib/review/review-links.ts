@@ -249,7 +249,7 @@ export function recordReview(
   });
   // D-029: approving a recheck-packet entry is the recheck; its next date moves on.
   afterRecheckReview(db, done, now);
-  // H9: "we can't support this" keeps the entry out of drafts until its owner decides.
+  // "we can't support this" keeps the entry out of drafts until its owner decides.
   if (done.target_type === "content_item" && action === "mark_unsupported") {
     const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? reviewer;
     holdForVerdict(db, { content_item_id: done.target_id, review_id: done.review_id, reviewer: who, reason: reason || null, at: now.toISOString() });
@@ -267,7 +267,7 @@ export function recordReview(
 }
 
 /**
- * Audit E-01. The expert answers the drafted question through the link, in their own words. The
+ * The expert answers the drafted question through the link, in their own words. The
  * answer lands on the expert question under their name, exactly as a pasted reply would, and the
  * link is spent. Nothing is approved and no model runs on a public link.
  */

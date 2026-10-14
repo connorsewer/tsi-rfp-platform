@@ -21,7 +21,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 
 
-/** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
+/** The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
 const otherEntry = (to: URL) => to.pathname !== window.location.pathname || to.searchParams.get("id") !== new URLSearchParams(window.location.search).get("id");
 export interface VersionLine {
   version: number;
@@ -62,13 +62,13 @@ export function ContentEditor({
   editable: boolean;
   history: VersionLine[];
   save: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
-  /** L-17: on an approved entry, the new words approved in the same act by the person saving. */
+  /** On an approved entry, the new words approved in the same act by the person saving. */
   saveAndApprove?: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
-  /** L-12: what the Copy answer toast says the entry may be used for. */
+  /** What the Copy answer toast says the entry may be used for. */
   copy?: { trustStatus: string; conditions: string | null };
   /** A Word copy of this entry that can be edited and uploaded back to the Library. */
   wordHref?: string;
-  /** Beauty pass P4: the entry's own acts (Send for review, Record decision) end the same row. */
+  /** The entry's own acts (Send for review, Record decision) end the same row. */
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -78,7 +78,7 @@ export function ContentEditor({
   const [draftBody, setDraftBody] = useState(body);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  // IX-05: Save stays live; pressed with nothing changed, it says so until there's something to save.
+  // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [pending, start] = useTransition();
@@ -96,7 +96,7 @@ export function ContentEditor({
     setEditing(true);
   }, [title, body]);
 
-  // M11: an older version comes back as the next version, through the same save (and review) as any edit.
+  // An older version comes back as the next version, through the same save (and review) as any edit.
   const restore = useCallback((l: VersionLine) => {
     setDraftTitle(l.title || title);
     setDraftBody(l.body);
@@ -188,7 +188,7 @@ export function ContentEditor({
         <form
           ref={formRef}
           className="flex flex-col gap-3"
-          // Design audit RF-21: the rich-text editor claims Esc (it selects the parent node) before the keymap sees it, so Esc typed in it cancels here.
+          // The rich-text editor claims Esc (it selects the parent node) before the keymap sees it, so Esc typed in it cancels here.
           onKeyDown={(e) => {
             if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
           }}
@@ -305,7 +305,7 @@ export function SendEntryForReview({
   const [open, setOpen] = useState(false);
   return (
     <>
-      {/* LI-09: the same height as "Record decision" beside it. */}
+      {/* The same height as "Record decision" beside it. */}
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Send aria-hidden />
         Send for review

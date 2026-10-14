@@ -81,7 +81,7 @@ export function IntakeInlineForm({
     d.reset(next);
     setError(null);
   }
-  // Design audit B15: after a record (Ctrl+Enter included) the next item is the visible outcome, so focus lands on its row
+  // After a record (Ctrl+Enter included) the next item is the visible outcome, so focus lands on its row
   // rather than dropping to the page; the toast says what was recorded.
   const list = useRef<HTMLOListElement>(null);
   const refocus = useRef(false);
@@ -240,7 +240,7 @@ export function IntakeInlineForm({
             </dd>
             <dt className="text-meta text-muted-foreground">Files</dt>
             <dd className="min-w-0 break-words">
-              {/* Audit A5-16: each file opens, as it does on the Intake item. */}
+              {/* Each file opens, as it does on the Intake item. */}
               {item.files.length ? (
                 item.files.map((f, i) => (
                   <span key={f.checksum}>

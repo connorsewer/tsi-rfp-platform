@@ -44,7 +44,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     where r.rfp_id = ${rfpId} and r.kind = 'question'
       and exists (select 1 from response_items x where x.requirement_id = r.requirement_id)`);
   const facts: StageFacts = {
-    // Audit A5-11: the lifecycle state says which stage the RFP is in.
+    // The lifecycle state says which stage the RFP is in.
     state: rfp.lifecycle_state,
     // D-151: the Triage checks are on the record (gaps or not); that, not extraction, is what the attestation means now.
     attested: triageAttested(db, rfpId),
@@ -61,13 +61,13 @@ export function rfpFrame(db: Db, rfpId: string) {
     answers: questions,
     // write-sme.md: the sub-nav counts open questions, not every question ever asked.
     sme: n(sql`select count(*) as n from sme_questions where rfp_id = ${rfpId} and status not in ('answered', 'withdrawn', 'draft')`),
-    // Audit W-16: the facts this RFP's answers use; the tab opens on those.
+    // The facts this RFP's answers use; the tab opens on those.
     registry: factUsage(db, rfpId).size || (db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0),
-    // AE-2: a question a person removed stays in the table as a record; the count leaves it out.
+    // A question a person removed stays in the table as a record; the count leaves it out.
     requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(and(eq(requirements.rfp_id, rfpId), ne(requirements.status, REMOVED_STATUS))).get()?.n ?? 0,
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
-  // Design audit B8: a closed RFP's header reads when it closed. The outcome's confirmation is that day.
+  // A closed RFP's header reads when it closed. The outcome's confirmation is that day.
   const closedAt = rfp.lifecycle_state?.endsWith("_closed")
     ? (db.get<{ at: string | null }>(sql`select max(confirmed_at) as at from outcome_records where rfp_id = ${rfpId}`)?.at ?? null)
     : null;

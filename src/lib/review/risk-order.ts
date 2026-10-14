@@ -2,11 +2,11 @@ import { encodeFlag } from "@/lib/tsi/governance-map";
 import { unbackedSentences } from "@/lib/write/citations";
 
 /**
- * AI plan 3.6: the review queue by risk. One order for every list of answers waiting on a
+ * The review queue by risk. One order for every list of answers waiting on a
  * reviewer (Today's review act, where Write lands and what it opens next, the triage self-check):
  * 1. a blocked claim, then a claim a source contradicts;
  * 2. an answer that commits TSI (the binding read at or above the policy line, D-044);
- * 3. an answer with new text: a sentence no cited source backs (AI plan phase 1);
+ * 3. an answer with new text: a sentence no cited source backs;
  * 4. the rest, by governance's risk score, and an unchecked answer ahead of a checked clean one,
  *    since nobody knows yet what it says.
  * Pure: callers bring the flags, the binding read and whether the checks ran.

@@ -63,7 +63,7 @@ function replaceFile(item: typeof content_items.$inferSelect) {
 
 export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
-  // Audit L-20: the title only; the page itself loads the rest once.
+  // The title only; the page itself loads the rest once.
   const item = getDb().select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, id)).get();
   return { title: item ? `${item.title.slice(0, 60)} · Library · TSI RFX` : "Library · TSI RFX" };
 }
@@ -85,14 +85,14 @@ function shippedFact(e: ShippedEvidence): string {
   return [`Sent in ${e.bids} ${e.bids === 1 ? "bid" : "bids"}`, e.won ? `${e.won} won` : null, last ? `last ${last}` : null].filter(Boolean).join(", ");
 }
 
-/** P5: what the entry has none of yet, said once under the answer instead of three empty tabs. */
+/** What the entry has none of yet, said once under the answer instead of three empty tabs. */
 function emptyLine(sources: number, usage: number, reviews: number): string | null {
   const none = [!sources && "sources", !reviews && "trust decisions"].filter(Boolean) as string[];
   const parts = [none.length ? `No ${none.join(" or ")} recorded yet.` : null, !usage ? "No RFP in this tool has drawn on it yet." : null].filter(Boolean);
   return parts.length ? parts.join(" ") : null;
 }
 
-/** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page since audit 2 P5. */
+/** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
   await showViewerTimes();
   const signed = await me();
@@ -105,15 +105,15 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const history = versionLines(db, item, roster);
   // The trust sheet's checks and an expert's suggestion, read as Ask's card for the same decision reads them.
   const lead = trustLead(db, item.content_item_id, verdict);
-  // Design C1: a viewer reads the entry; editing, review and trust decisions are a writer's.
+  // A viewer reads the entry; editing, review and trust decisions are a writer's.
   const canWrite = signed.role !== "viewer";
   const editable = canWrite && isEditable(item);
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
-  // Audit IX-40 and the design plan: one line of facts, each only when it says something.
-  // Audit U3-33: type, topics, line of business, use and "also review" live in the side column, so the
+  // One line of facts, each only when it says something.
+  // Type, topics, line of business, use and "also review" live in the side column, so the
   // line keeps what the side column doesn't lead with: who keeps it, how it did and when it was checked.
   const facts = [
     item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",

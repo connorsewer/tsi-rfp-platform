@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * WO-ask S2e, fork 3: an event's `metadata.via` says how the act that wrote it arrived (a page's
+ * An event's `metadata.via` says how the act that wrote it arrived (a page's
  * button, Ask, an agent), and `recordEvent` overwrites it with the act's charge (`domain/events.ts`).
  * So nothing under src/lib writes its own `via:` into an event's metadata for anything else: how a
  * form was provided, or where a draft came from, goes under `source`. The few below write `via` for

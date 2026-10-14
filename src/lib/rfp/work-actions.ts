@@ -19,7 +19,7 @@ import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } f
 import { pastDeadline, settlePastDeadline } from "./past-deadline";
 
 /**
- * The RFP list and an RFP's header, defined once (WO-ask, conversion slice D). The page's buttons
+ * The RFP list and an RFP's header, defined once. The page's buttons
  * serve these through `serverAction` in `app/work/actions.ts`; Ask runs the same definitions.
  * Closing, reopening and settling a passed deadline are a person's word (confirm); a new RFP and a
  * CRM match go on a card; the owners and the details Ask sets itself, and Undo this turn reverses.
@@ -142,7 +142,7 @@ const newRfp = (i: z.output<typeof NewRfpInput>) => ({ ...i, entity: i.entity ??
 const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It won't count as a bid." };
 
 /**
- * WO-ask step 3 (2b): a hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
+ * A hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
  * the RFP it copies from those the header's Close form offers (the same buyer or number). With none to offer, the card doesn't
  * ask for one, as the form doesn't.
  */
@@ -253,7 +253,7 @@ export const WORK_ACTIONS = {
       note: z.string().describe("A line on why, for the record."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
-    // WO-ask step 3 (2b): why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
+    // Why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
     // Close form asks them. A line is needed for every reason but a duplicate: `closeRfp` says so when it's missing.
     person: [
       { name: "reason", label: "Why it's closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
@@ -302,7 +302,7 @@ export const WORK_ACTIONS = {
       choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Pick what happened." }).describe("sent, withdrawn or no_bid."),
       note: z.string().describe("A line for the record, or empty."),
     }),
-    // WO-ask step 3 (2b): what happened and the line for the record are the person's, as Today's form asks them.
+    // What happened and the line for the record are the person's, as Today's form asks them.
     person: [
       { name: "choice", label: "What happened", kind: "choice", required: true, options: (Object.keys(PAST_DEADLINE_CHOICES) as PastDeadlineChoice[]).map((c) => ({ value: c, label: PAST_DEADLINE_CHOICES[c], hint: PAST_DEADLINE_HINTS[c] })) },
       { name: "note", label: "Note", kind: "line" },

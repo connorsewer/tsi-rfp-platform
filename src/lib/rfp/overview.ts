@@ -46,11 +46,11 @@ import { peopleNames } from "@/lib/people/roster";
  * system noticed, what is next and what is done. It composes reads the app already keeps (the frame,
  * the decision package, the go/no-go summary, the plan, the answers, Activity) and writes nothing.
  * No model call: every system line is what an earlier run stored. Each part is null or empty when it
- * has nothing to say, so the page draws only what holds something (H6).
+ * has nothing to say, so the page draws only what holds something.
  */
 
 const DAY = 86_400_000;
-/** At most this many findings and open acts, so the page stays calm (H6). */
+/** At most this many findings and open acts, so the page stays calm. */
 const FINDINGS_SHOWN = 3;
 const NEXT_SHOWN = 5;
 const DONE_SHOWN = 6;
@@ -119,7 +119,7 @@ export interface OverviewBrief {
 
 export interface OverviewVerdict {
   /**
-   * C1: the one figure-size word is a person's: the recorded decision, the outcome once closed, or
+   * The one figure-size word is a person's: the recorded decision, the outcome once closed, or
    * "Not yet recorded". Never a system suggestion.
    */
   word: string;
@@ -139,7 +139,7 @@ export interface Measure {
   label: string;
   sub: string | null;
   href: string;
-  /** C6: the link's name, "18 of 62 answers approved". */
+  /** The link's name, "18 of 62 answers approved". */
   aria: string;
 }
 
@@ -166,7 +166,7 @@ export interface RunChart {
   approved: Array<[number, number]>;
   total: number;
   pace: { from: number; to: number } | null;
-  /** C2: the one sentence under the chart; it is also the chart's accessible text. */
+  /** The one sentence under the chart; it is also the chart's accessible text. */
   sentence: string;
   /** The first clause, set bold. */
   lead: string;
@@ -184,7 +184,7 @@ export interface Dimension {
 }
 
 export interface OverviewAnalysis {
-  /** When the package was made, and whether fields or gates moved since (H5). */
+  /** When the package was made, and whether fields or gates moved since. */
   made_at: string;
   stale: boolean;
   dimensions: Dimension[];
@@ -208,13 +208,13 @@ export interface NextItem {
   id: string;
   group: ActGroup;
   when: string;
-  /** Overdue or due today: neutral bold (C9). */
+  /** Overdue or due today: neutral bold. */
   now: boolean;
   title: string;
   detail: string | null;
   where: string;
   href: string;
-  /** The viewer's own act: the blue dot (C9). */
+  /** The viewer's own act: the blue dot. */
   yours: boolean;
 }
 
@@ -308,7 +308,7 @@ function brief(db: Db, frame: RfpFrame): OverviewBrief {
   const tcv = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).get()?.tcv ?? null;
   const annual = rfp.estimated_annual_value_usd;
   const total = rfp.estimated_total_value_usd ?? tcv;
-  // Won, the value is the one the header gives (C4b), named as what TSI won rather than an estimate.
+  // Won, the value is the one the header gives, named as what TSI won rather than an estimate.
   if (rfp.lifecycle_state === "won_closed" && total != null) facts.push({ label: "Won", value: usdCompact(total), sub: annual != null ? `${usdCompact(annual)} a year` : "over the term" });
   else if (annual != null) facts.push({ label: "Estimated value", value: `${usdCompact(annual)} a year`, sub: total != null ? `${usdCompact(total)} over the term` : null });
   else if (total != null) facts.push({ label: "Estimated value", value: usdCompact(total), sub: "over the term" });
@@ -820,7 +820,7 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
 // ------------------------------------------------------------------ next up and done
 
 /**
- * H4: the RFP's open acts across its people, not only the viewer's. Today's acts are read once for
+ * The RFP's open acts across its people, not only the viewer's. Today's acts are read once for
  * everyone on the RFP (owner, lead, writers, the questions' owners), so the person-only acts come in
  * too. "Assigned to you" is worded for a reader who isn't the assignee, with each person's count.
  */

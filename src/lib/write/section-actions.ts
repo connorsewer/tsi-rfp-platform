@@ -3,7 +3,7 @@ import { defineAction } from "@/lib/actions/define";
 import { markReadyPreview, markSectionReady, reopenPreview, reopenSection } from "./sections";
 
 /**
- * Writer view W1, the section hand-off, defined once (WO-ask step 0a). The Document's buttons
+ * Writer view W1, the section hand-off, defined once. The Document's buttons
  * serve these through `serverAction` in `app/rfps/[rfp_id]/drafting/document/actions.ts`. Each
  * reverses the other with an appended event; the button also holds "Mark ready" for Undo (D-100).
  */

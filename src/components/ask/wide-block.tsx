@@ -8,7 +8,7 @@ import type { TableBlock } from "@/lib/ask/block-shape";
 import { TableBlockView } from "./blocks/table-block";
 
 /**
- * R9: a drawn table opened wide. On full size's canvas it lies over the live page; where there is
+ * A drawn table opened wide. On full size's canvas it lies over the live page; where there is
  * no canvas (the middle width, the sheet) it lies over the conversation. It is the block the answer
  * drew, every column shown: the same rows and footer, the same Copy, nothing read again. Back (or
  * Esc) puts it away and gives focus back to the "Open wide" pressed. No live region of its own: a

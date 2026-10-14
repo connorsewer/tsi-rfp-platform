@@ -16,7 +16,7 @@ import type { ExtractedChunk } from "@/lib/ingest/text/types";
 import { parseCaseLabels, type ExtractedItem, type ExtractionCase } from "./extraction-eval";
 
 /**
- * AI plan phase 2.1, the running half. Each case runs in its own in-memory database: the case's
+ * The running half. Each case runs in its own in-memory database: the case's
  * files are read by the app's own readers, the package is attested, and `decomposeRequirements`
  * runs exactly as it does for an RFP. Model calls go through a replay gateway: a window's output is
  * stored under `<case>/replays/<prompt hash>.json` the first time it is paid for, and read back

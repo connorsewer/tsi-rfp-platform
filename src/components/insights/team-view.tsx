@@ -141,7 +141,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
   );
 }
 
-/** IN-06: the two series the bids bars stack, named in the card's legend. */
+/** The two series the bids bars stack, named in the card's legend. */
 const BID_SERIES = [
   { key: "live", label: "Live", color: "var(--data-1)" },
   { key: "submitted", label: "Submitted in 12 months", color: "var(--data-3)" },

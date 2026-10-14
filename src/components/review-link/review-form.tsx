@@ -48,19 +48,19 @@ export function ReviewLinkForm({
   sources?: ReadonlyArray<{ content_item_id: string; rank: number }>;
   domains: string[];
   unsupportedFirst: boolean;
-  /** A blocked or contradicted claim stands on the answer (P3): lead with "Something's wrong", not Approve. */
+  /** A blocked or contradicted claim stands on the answer: lead with "Something's wrong", not Approve. */
   flagged?: boolean;
   isLibraryItem: boolean;
-  /** G-28: the version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
+  /** The version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
   drafterWords?: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
-  // Audit E-04: "looks right" is one large button; the other outcomes wait under "Something's wrong".
+  // "looks right" is one large button; the other outcomes wait under "Something's wrong".
   const [wrong, setWrong] = useState(false);
   const [reason, setReason] = useState("");
   const [conditions, setConditions] = useState("");
-  // Audit T-02: the editor shows markers as [1], never ids, and restores them on save.
+  // The editor shows markers as [1], never ids, and restores them on save.
   const editable = useMemo(() => markersForEditing(answerText, sources), [answerText, sources]);
   const [edited, setEdited] = useState(editable.text);
   const [domain, setDomain] = useState("");
@@ -98,7 +98,7 @@ export function ReviewLinkForm({
           : await record({ action: chosen, reason, conditions, edited_text: chosen === "edit_and_approve" ? editable.restore(edited) : undefined, requested_domain: domain || undefined });
       if (!r.ok) setError(r.message);
       else {
-        // E-05: the thank-you and the next entry land at the top of the page.
+        // The thank-you and the next entry land at the top of the page.
         router.refresh();
         window.scrollTo({ top: 0 });
       }
@@ -138,7 +138,7 @@ export function ReviewLinkForm({
       }}
     >
       {!wrong && flagged ? (
-        // P3 (audit U3-43): with a flagged claim above, Something's wrong leads and Approve says the claim is right.
+        // With a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}

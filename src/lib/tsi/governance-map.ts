@@ -173,7 +173,7 @@ export function countVerdicts(flags: Array<{ kind: string; verdict: string }>): 
 }
 
 /**
- * Design audit RF-22: a check's detail in the reviewer's words. Stored details name
+ * A check's detail in the reviewer's words. Stored details name
  * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
  * reader needs who decides and whether the figure is signed off, not our ids.
  */

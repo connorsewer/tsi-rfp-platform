@@ -28,7 +28,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
       <div className="flex flex-col gap-0.5">
-        {/* The RFP header owns the page's h1 (audit IX-33); this is the stage's section title. */}
+        {/* The RFP header owns the page's h1; this is the stage's section title. */}
         <SectionHeading title={<>Changes from {view.import.file_name}</>} />
         <p className="text-table text-muted-foreground">
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged ·{" "}

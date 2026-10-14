@@ -5,7 +5,7 @@ import { serverAction } from "@/lib/actions/server";
 /**
  * D-022. The SME directory's three acts: mark someone away (or back), name an owner or backup
  * for a subject area that has none, and move a leaver's open questions to whoever covers their
- * area now. Each is defined once in `lib/people/directory-actions.ts` (WO-ask, conversion slice D).
+ * area now. Each is defined once in `lib/people/directory-actions.ts`.
  */
 
 export interface DirectoryActionResult {

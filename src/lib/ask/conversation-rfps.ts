@@ -4,7 +4,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { ITEMS_PART, pinsRead } from "./pins";
 
 /**
- * R8 (D-188). Which RFPs a conversation touched, from what was saved: the RFP a message was sent
+ * Which RFPs a conversation touched, from what was saved: the RFP a message was sent
  * from, an RFP page Ask read, an RFP an act worked on, and a pinned record that read. Written in the
  * saving transaction, each once. A practice RFP (its person's own, D-132) and an id with no RFP are
  * never linked, and a read of the RFPs list links none: only a page of one RFP does.

@@ -2,7 +2,7 @@ import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { clientKey } from "@/lib/write/last-time";
 
 /**
- * AI plan 6.1: which past bids are like this one, in rules a person can check. No model and
+ * Which past bids are like this one, in rules a person can check. No model and
  * no probability: a bid is similar when it went to the same buyer, sits in the same line of
  * business, or asked enough of the same questions. The same entity and the same RFP type only
  * move a similar bid up the list. Pure, so the tests read it directly. The one definition of

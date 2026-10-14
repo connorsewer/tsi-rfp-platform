@@ -25,14 +25,14 @@ export interface TrustDecisionSheetProps {
   /** The person whose name the decision records ("Records as Nikki Parker"). */
   actorName: string;
   historyCount: number;
-  /** Audit A-02: the checks on the current text, shown before the choices. */
+  /** The checks on the current text, shown before the choices. */
   checks?: BeforeApprove | null;
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
-  /** Audit L-17: retire this entry as replaced by a newer one, linked. */
+  /** Retire this entry as replaced by a newer one, linked. */
   replace?: (input: { replacement_id: string; note?: string }) => Promise<{ ok: boolean; message: string }>;
   /** Entries to pick the replacement from. */
   find?: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
-  /** D-071 (audit L-06): an expert's verdict through a review link, as the decision it suggests. */
+  /** D-071: an expert's verdict through a review link, as the decision it suggests. */
   suggested?: { choice: TrustChoice; note: string; conditions: string | null; from: string } | null;
 }
 
@@ -99,9 +99,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   );
 
   const spec = choice === "replace" ? REPLACE_SPEC : choice ? entryChoiceSpec(choice) : null;
-  // Audit A5-19: Retire sits with the other choices, so the Delete dialog's "retire it instead" has a way.
+  // Retire sits with the other choices, so the Delete dialog's "retire it instead" has a way.
   const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
-  // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
+  // Approving over a blocked claim or a contradicted figure needs a reason.
   const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
   const missing = choice === "replace" && !replacement ? "Pick the entry that replaces this one." : trustMissing(spec, { conditions, note, noteNeeded });
 
@@ -128,7 +128,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   return (
     <>
       {dialog}
-      {/* Audit A5-19: the button says what the sheet holds. */}
+      {/* The button says what the sheet holds. */}
       <Button size="sm" onClick={() => (setByKey(false), setOpen(true))}>
         Approve, retire or replace <KbdHint onDark>T</KbdHint>
       </Button>

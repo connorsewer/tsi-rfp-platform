@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ConversationHead } from "./ask-panel";
 import type { ConversationRow } from "./use-ask";
 
-// R11: the finish pass on Ask's panel.
+// The finish pass on Ask's panel.
 
 const read = (p: string) => readFileSync(p, "utf8");
 const panel = read("src/components/ask/ask-panel.tsx");

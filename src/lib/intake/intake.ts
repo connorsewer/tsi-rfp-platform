@@ -478,7 +478,7 @@ export interface ReviewIntakeInput {
   review_outcome: (typeof E.INTAKE_REVIEW_OUTCOME)[number];
   reviewed_by: string;
   reason?: string | null;
-  /** Set-aside M17: the person a routed item goes to. The page asks for one; the event keeps it. */
+  /** The person a routed item goes to. The page asks for one; the event keeps it. */
   routed_to?: string | null;
   correlation_id?: string;
 }
@@ -537,7 +537,7 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
 }
 
 /**
- * Set-aside M17: who each routed item went to, by intake id, read from its latest review.
+ * Who each routed item went to, by intake id, read from its latest review.
  * An item routed before the page asked for a person has no entry.
  */
 export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, { person_id: string; name: string }> {
@@ -564,7 +564,7 @@ export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, {
   return out;
 }
 
-/** Set-aside M15: the RFP type the latest read of an intake item settled on, if it settled on one. */
+/** The RFP type the latest read of an intake item settled on, if it settled on one. */
 export function intakeRfxType(db: Db, intake_event_id: string): E.RfxType | null {
   const ev = db
     .select({ metadata: workflow_events.metadata })
@@ -586,10 +586,10 @@ export interface ConvertToRfpInput {
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
   /** D-041. The CRM's Entity; derived from the line when not given. */
   entity?: (typeof E.ENTITY)[number];
-  /** Set-aside M15. The CRM's RFP Type; the intake read's when not given. */
+  /** The CRM's RFP Type; the intake read's when not given. */
   rfx_type?: E.RfxType | null;
   solicitation_number?: string | null;
-  /** AI plan 3.5: the due day the person kept from intake's read, "2026-10-14", stored as the end of that day on TSI's clock until extraction reads the exact time. */
+  /** The due day the person kept from intake's read, "2026-10-14", stored as the end of that day on TSI's clock until extraction reads the exact time. */
   submission_deadline?: string | null;
   correlation_id?: string;
 }
@@ -706,7 +706,7 @@ export function rfpSignalCounts(db: Db): Map<string, RfpSignalCounts> {
   };
 
   for (const r of db.all<{ rfp_id: string; n: number }>(
-    // Audit A5-02: after a pursue, an undecided gate is a condition on the Submit checklist, not an open gate.
+    // After a pursue, an undecided gate is a condition on the Submit checklist, not an open gate.
     sql`select g.rfp_id as rfp_id, count(*) as n from requirement_gates g where g.final_disposition = 'unresolved' and ${gateRfpNotPursued} group by g.rfp_id`,
   )) {
     at(r.rfp_id).open_gate_count = Number(r.n);

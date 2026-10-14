@@ -3,8 +3,7 @@ import { encode } from "@/lib/tsi/governance-map";
 
 /**
  * Pure and client-safe: a gate disposition's choices as the gate form (`components/extract/gate-form.tsx`) offers them, and
- * the props the Requirements page gives that form, so Ask's always-human card draws the same form from the same gate (WO-ask
- * step 3, 2b).
+ * the props the Requirements page gives that form, so Ask's always-human card draws the same form from the same gate.
  */
 
 /** The dispositions a suggestion points at. A different pick asks why it differs. */
@@ -15,7 +14,7 @@ export const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
   likely_fail_candidate: ["fail"],
 };
 
-/** Backlog M19: the two ways past an unmet gate, said under the choices once one is picked. */
+/** The two ways past an unmet gate, said under the choices once one is picked. */
 export const EXCEPTION_HELP: Record<string, string> = {
   exception_approved: "TSI doesn't meet it, and leadership accepts the gap.",
   equivalent_control_accepted: "TSI meets it another way, with an equivalent control.",

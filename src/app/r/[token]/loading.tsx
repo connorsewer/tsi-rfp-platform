@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Design audit B17: the expert's packet is phone-first and has no app frame, so it waits as its
+ * The expert's packet is phone-first and has no app frame, so it waits as its
  * own narrow column of cards, not the desktop table skeleton.
  */
 export default function PacketLoading() {

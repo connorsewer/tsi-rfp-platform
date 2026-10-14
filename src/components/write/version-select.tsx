@@ -25,7 +25,7 @@ export function VersionSelect({
       value={String(current)}
       onValueChange={async (value) => {
         const v = Number(value);
-        // Audit IX-25: switching versions drops an unsaved edit, so it asks first. The select is controlled, so Keep leaves it where it was.
+        // Switching versions drops an unsaved edit, so it asks first. The select is controlled, so Keep leaves it where it was.
         if (!(await confirmLeave())) return;
         router.push(`${basePath}?requirement=${requirementId}${v === latest ? "" : `&version=${v}`}`, { scroll: false });
       }}

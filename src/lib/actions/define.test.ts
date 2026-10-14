@@ -8,7 +8,7 @@ import { cardable } from "./cards";
 import { definitions } from "./registry";
 import { isActionRefusal } from "./refusal";
 
-// WO-ask step 0a: one way to run an action. Parse, then who, then the closed check, then the run.
+// One way to run an action. Parse, then who, then the closed check, then the run.
 
 const as = (role: Principal["role"]): Principal => ({ person_id: "p-1", actor_id: "joanna.neal", role, via: "button", correlation_id: "c-1" });
 
@@ -92,7 +92,7 @@ describe("a confirm act's result in Ask (S2e review)", () => {
     const confirm = defineAction({ ...noteDef, name: "test_share", class: "confirm", run: () => result });
     expect(await runAction(confirm, { ...as("writer"), via: "ask" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
     expect(await runAction(confirm, as("writer"), { rfp_id, text: "x" }, { db })).toEqual(result);
-    // Every caller but the person's button, an outside agent's key included (D-189, H9).
+    // Every caller but the person's button, an outside agent's key included (D-189).
     expect(await runAction(confirm, { ...as("writer"), via: "mcp" }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "Link made." });
     expect(TOKEN_KEYS).toEqual(["path", "links", "packets"]);
   });
@@ -119,7 +119,7 @@ describe("closedOk", () => {
   });
 });
 
-// WO-ask step 2 (S2b): an act that proposes words is a show act that changes nothing until a person accepts.
+// An act that proposes words is a show act that changes nothing until a person accepts.
 describe("proposes", () => {
   const proposing = defineAction({ ...noteDef, name: "test_propose", class: "show", proposes: true, run: () => ({ left: { label: "3.3", why: "It's approved, so it stays as it is." } }) });
 
@@ -148,7 +148,7 @@ describe("proposes", () => {
   });
 });
 
-// WO-ask step 2: Ask's door is open only while Ask may act (ASK_ACTS on top of ASK and CSP=enforce).
+// Ask's door is open only while Ask may act (ASK_ACTS on top of ASK and CSP=enforce).
 describe("Ask's door", () => {
   afterEach(() => vi.unstubAllEnvs());
   const viaAsk: Principal = { ...as("writer"), via: "ask" };
@@ -182,7 +182,7 @@ describe("Ask's door", () => {
   });
 });
 
-// WO-ask step 2: the words Ask's tool for an act carries are the definition's own, one plain sentence each.
+// The words Ask's tool for an act carries are the definition's own, one plain sentence each.
 describe("describe", () => {
   const PERSONA = /\b(I|I'm|I'll|me|my|we|our|us|you|your|AI|Ask|assistant|model|agent|bot)\b/;
 
@@ -208,7 +208,7 @@ describe("describe", () => {
   });
 });
 
-// WO-ask step 2: every act Ask may put on a card has one, and a card for an act Undo can't reverse names what stays.
+// Every act Ask may put on a card has one, and a card for an act Undo can't reverse names what stays.
 describe("a card's words", () => {
   it("are drawn for every do and show act that can go on a card", () => {
     const missing = definitions().filter((d) => cardable(d) && !d.preview);

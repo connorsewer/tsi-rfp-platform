@@ -18,7 +18,7 @@ import { policyPageView } from "./views/policy";
 import { rfpsView } from "./views/rfps";
 import { settingsView } from "./views/settings";
 
-// WO-ask step 0b item 6: the list pages' and Settings' views.
+// The list pages' and Settings' views.
 
 const VIEWS = [agentsView, crmView, insightsView, intakeView, policyPageView, rfpsView, settingsView];
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.nikki.parker.t1" };

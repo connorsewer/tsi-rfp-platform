@@ -18,7 +18,7 @@ const actWords = (key: string) => {
 };
 
 /**
- * Jev audit step 4. One sampled read at a time, from the line with the fewest labels. The page
+ * One sampled read at a time, from the line with the fewest labels. The page
  * never says what Jev answered, so each label is the person's own.
  */
 export default async function LabelCasesPage() {

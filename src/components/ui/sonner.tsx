@@ -2,7 +2,7 @@
 
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-/** Bottom center, 4 s (shell.md Global Toaster; audit 2 SH-07: bottom right covered act bars and the tour card). Flat, bordered, tokens only. */
+/** Bottom center, 4 s (shell.md Global Toaster: bottom right covered act bars and the tour card). Flat, bordered, tokens only. */
 export function Toaster(props: ToasterProps) {
   return (
     <Sonner

@@ -11,7 +11,7 @@ import { recordEvent } from "@/lib/domain/events";
  * Extraction and the CRM import fill these first; this is where someone fixes them. Once
  * edited, the RFP counts as the app's, so a CRM re-import only fills what is still blank.
  *
- * Audit AE-2 (gap 11): account type, estimated values, strategic value, complexity, service
+ * Account type, estimated values, strategic value, complexity, service
  * scope, proposal writers and submission method came only from the CRM; they are edited here the
  * same way. Each is optional in the input: left out, it stays as it is.
  */
@@ -27,7 +27,7 @@ export interface RfpDetailsInput {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
-  /** Set-aside M15: the CRM's RFP Type. Blank clears it; left out, it stays as it is. */
+  /** The CRM's RFP Type. Blank clears it; left out, it stays as it is. */
   rfx_type?: string;
   /** ACCOUNT_TYPE. Left out, it stays as it is; so does every field below. */
   account_type?: string;

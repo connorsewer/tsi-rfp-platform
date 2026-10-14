@@ -5,7 +5,7 @@ import type { RefusalCode } from "@/lib/shell/me";
 import { isActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
 
-// Audit B3: every refusal and every failed-turn note is an app sentence in one shape: what didn't
+// Every refusal and every failed-turn note is an app sentence in one shape: what didn't
 // happen, why, and who can or what to do next. Nothing in it names the
 // provider, a dollar figure or a path, and what fills it is the app's own.
 

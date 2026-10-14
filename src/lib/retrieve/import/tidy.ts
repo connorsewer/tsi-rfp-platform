@@ -142,7 +142,7 @@ export function blanksIn(text: string): string[] {
   return [...new Set(text.match(BLANKS) ?? [])];
 }
 
-/** Audit L-07: what must not reach a buyer: a blank, or a client merge field nobody filled. */
+/** What must not reach a buyer: a blank, or a client merge field nobody filled. */
 export function leftoversIn(text: string): string[] {
   return [...new Set([...(text.match(CLIENT_VARIANTS) ?? []), ...blanksIn(text)])];
 }

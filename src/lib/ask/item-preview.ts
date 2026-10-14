@@ -11,7 +11,7 @@ import { turnMemo } from "./view";
 import { readView, VIEWS } from "./views";
 
 /**
- * R2 touch (section 3b): what a tray chip previews on hover or focus. The record is read through
+ * What a tray chip previews on hover or focus. The record is read through
  * its page's own view, as the person, the way a sent message reads it (`readItem`), so roles,
  * practice RFPs and outside marking need no rule of their own; an item the person can't see, a
  * forged id and one on another RFP all read as `NOT_FOUND`. Select-only: no turn, event, spend or

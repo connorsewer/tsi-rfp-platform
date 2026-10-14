@@ -45,7 +45,7 @@ function actsStamp(db: Db): string {
 const memo = new WeakMap<Db, Map<string, { key: string; acts: Act[] }>>();
 
 /**
- * Audit N3. A viewer's Today acts for the rail, worked out once per viewer until something is
+ * A viewer's Today acts for the rail, worked out once per viewer until something is
  * written or the minute turns (acts go due and overdue with the clock), not on every page and every
  * shell poll, as `inboxCount` does. So the rail can trail the clock by up to a minute. The Today
  * page itself still reads its acts fresh. The Today count and the rail's own RFPs (rail-rfps.ts)
@@ -67,14 +67,14 @@ export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 /** The rail's Today count, from `railActs`. */
 export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now));
 
-/** `acts` is the request's own Today list when the caller already has it (audit T-07). */
+/** `acts` is the request's own Today list when the caller already has it. */
 export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {
     today: acts ? dueCount(acts) : todayCount(db, actorId, now),
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
-    // Audit 2 SH-08: the same rule as the Intake page's "waiting on a person": no outcome recorded yet.
+    // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.
     review: one(sql`select count(*) as n from content_items where trust_status in ('review_needed', 'stale')

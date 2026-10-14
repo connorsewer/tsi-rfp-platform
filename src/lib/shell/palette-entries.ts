@@ -18,7 +18,7 @@ export interface PaletteEntry {
 /** Rail pages, plus the current RFP's stages when the path is inside one. */
 export function goToEntries(pathname: string): PaletteEntry[] {
   const pages = [...NAV_PLACES, ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
-  // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "crm" and "agents" find a page (audit 2 SH-21).
+  // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "crm" and "agents" find a page.
   const settings = [
     { href: "/policy", label: "Policy" },
     { href: "/settings/agents", label: "Agents" },
@@ -32,7 +32,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         { id: "go:stage:rfp", label: "The RFP", detail: "This RFP · files, fields, requirements", href: `/rfps/${rfpId}/decision?rfp=1` },
         ...RFP_VIEWS.map((v) => ({ id: `go:rfp:${v.path}`, label: v.label, detail: `This RFP · ${locate(v.path.split("/")).stage?.label}`, href: `/rfps/${rfpId}/${v.path}` })),
         // Views besides the stages. Their ids say "view", never "stage": the Review stage is go:stage:review,
-        // and Expert questions sharing that id was a duplicate React key in the palette (design audit S1-03).
+        // and Expert questions sharing that id was a duplicate React key in the palette.
         { id: "go:view:overview", label: SEGMENT_LABELS.overview, detail: "This RFP · the brief, the analysis, how far along", href: `/rfps/${rfpId}/overview` },
         { id: "go:view:timeline", label: SEGMENT_LABELS.timeline, detail: "This RFP", href: `/rfps/${rfpId}/timeline` },
         { id: "go:view:experts", label: SEGMENT_LABELS.review, detail: "This RFP", href: `/rfps/${rfpId}/review` },
@@ -59,7 +59,7 @@ export function matchesQuery(query: string, ...fields: Array<string | null | und
 }
 
 /**
- * WO-ask step 1 item 7: with Ask on, the palette's one row for Ask in place of "How do I…" and
+ * With Ask on, the palette's one row for Ask in place of "How do I…" and
  * "Ask the app". It opens the Ask dock with the words typed as the prompt, waiting unsent; with
  * nothing typed it just opens Ask. A question to the app ("how do I…", "…?") puts it first.
  */
@@ -74,8 +74,8 @@ const STARTER_TOPICS = ["today", "how-it-works", "add-rfp", "draft", "approve"];
 /**
  * D-134's "How do I…" in ⌘K. The topics match the words typed, cost nothing and each has its "Show me"
  * tour step, so they show whether Ask is on or not. Only the model's answer, "Ask the app", gives way to
- * Ask when it is on (WO-ask step 1 item 7): offered on a question of three words or more, until it answers.
- * "How do I" alone, before a word that names anything, lists the first topics (design audit B15).
+ * Ask when it is on: offered on a question of three words or more, until it answers.
+ * "How do I" alone, before a word that names anything, lists the first topics.
  */
 export function helpOffer(query: string, ask: boolean, answered: boolean): { topics: HelpTopic[]; askApp: boolean } {
   const q = query.trim();

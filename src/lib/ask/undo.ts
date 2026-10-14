@@ -38,7 +38,7 @@ import { reverseSectionEvent } from "@/lib/write/sections";
 import { withdrawDraft, withdrawRestored } from "./draft-undo";
 
 /**
- * WO-ask step 2 (S2c): Undo this turn. Ask runs an act itself only when this can reverse it
+ * Undo this turn. Ask runs an act itself only when this can reverse it
  * (D-181's press rule), so every act a turn ran, and every act its maker pressed on one of its
  * cards, wrote events that name the turn (`turn_id`, from the charge). Undo finds them by that exact
  * id, never a prefix, and takes the turn's changes back as a stack: newest first, each one whole
@@ -50,7 +50,7 @@ import { withdrawDraft, withdrawRestored } from "./draft-undo";
  * never stop it. Draft all pressed on the turn's card is undone draft by draft: each untouched draft
  * is withdrawn, and one someone has touched stays without keeping the others (`./draft-undo`). Undo
  * waits while the run is still drafting. A card the turn left waiting is dismissed, so nothing from an undone turn can be
- * pressed later. New words the turn proposed for an answer (S2b) that still wait are withdrawn, as a
+ * pressed later. New words the turn proposed for an answer that still wait are withdrawn, as a
  * rejection; words someone accepted are the answer's version now, and stay with the others.
  *
  * The reverses are Undo's own, never a run through an act's door (`runAction`): they need Ask on and
@@ -76,7 +76,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   "response_item.drafted": withdrawDraft,
   "response_item.edited": withdrawRestored,
   "sme_question.drafted": withdrawDraftedQuestion,
-  // Conversion slice D: the RFP header and the expert directory.
+  // The RFP header and the expert directory.
   "rfp.owner_assigned": reverseOwners,
   ...DIRECTORY_REVERSERS,
   "subject_area.renamed": reverseRename,
@@ -278,7 +278,7 @@ const undoesOf = sql`json_extract(${workflow_events.metadata}, '$.undoes_turn')`
 /**
  * The events these turns wrote for this person, newest first. By the turn the charge put on each
  * event, not its correlation id: a plan edit keeps its own (`task-edit-…`) and a section its own
- * (`section-…`), so only `turn_id` names the turn on every event an act wrote (#385 L1).
+ * (`section-…`), so only `turn_id` names the turn on every event an act wrote (L1).
  */
 function turnEvents(db: Db, actor_id: string, turn_ids: readonly string[]): WorkflowEventRow[] {
   return db
@@ -341,7 +341,7 @@ export function undoViews(db: Db, principal: Pick<Principal, "actor_id">, turn_i
 }
 
 /**
- * What a failed turn left behind, for the sentence under it (WO-ask step 2, S2d): `nothing` when it
+ * What a failed turn left behind, for the sentence under it: `nothing` when it
  * wrote no event and made no card or proposal; `undo` when Undo this turn can still take something
  * back; `cards` when all it left is cards still waiting, so nothing of it has run (an act with no
  * reverse, or any act in a marked conversation under `ASK_ACTS_MARKED=cards`); `stays` otherwise.
@@ -376,7 +376,7 @@ const WITHDRAWN = "Withdrawn when its turn was undone.";
 /** Why nothing on a closed RFP comes back. */
 const CLOSED = "The RFP is closed now, so nothing on it changes.";
 
-/** The answer words these turns proposed for this person (S2b): text changes, batched by turn. */
+/** The answer words these turns proposed for this person: text changes, batched by turn. */
 function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
   return db
     .select()
@@ -427,7 +427,7 @@ class Stays extends Error {
  * Whether a background run this turn started is still writing: Draft all pressed on its card (queued,
  * running, or stopped but still finishing the draft in progress, since Stop ends the run between
  * drafts), or another run an act started for the turn, a read of the RFP again or of the library
- * (WO-ask S2e: such runs are charged to their starter and carry the turn). A row whose worker went
+ * (WO-ask: such runs are charged to their starter and carry the turn). A row whose worker went
  * quiet reads as stopped.
  */
 export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
@@ -436,7 +436,7 @@ export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null
   return live.length ? "run" : null;
 }
 
-/** Of these turns, the ones a background run they started is still writing for: `stillWriting` for a page of them at once (R10, Conversations' Delete). */
+/** Of these turns, the ones a background run they started is still writing for: `stillWriting` for a page of them at once (Conversations' Delete). */
 export function writingTurns(db: Db, turn_ids: readonly string[]): Set<string> {
   return new Set(liveJobs(db, turn_ids).map((job) => job.turn_id));
 }

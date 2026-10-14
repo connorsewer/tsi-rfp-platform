@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/eval-extraction.ts [--case regina-41] [--live --cap 0.50] [--stub] [--out data/evals]`
  *
- * AI plan phase 2.1. How much of each labeled RFP requirement extraction (the passages read, AI-TASK-036 and 037) finds:
+ * How much of each labeled RFP requirement extraction (the passages read, AI-TASK-036 and 037) finds:
  * recall (and recall of the mandatory requirements and the forms to submit), precision, and what
  * each RFP missed. Cases are the folders under `evals/extraction/` (see docs/evals/README.md for
  * adding one). Every case runs in its own in-memory database; nothing touches the app's data.

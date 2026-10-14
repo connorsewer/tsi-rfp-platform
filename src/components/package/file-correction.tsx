@@ -46,7 +46,7 @@ const REQUIRED_OPTIONS = [
 ];
 
 /**
- * AE-2. The inventory's type, version and Required, and whether requirements are read from it, for one file, corrected in a small
+ * The inventory's type, version and Required, and whether requirements are read from it, for one file, corrected in a small
  * dialog from the file's row. Running the inventory again keeps what a person set here.
  */
 export function FileCorrection({

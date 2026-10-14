@@ -17,7 +17,7 @@ function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventR
 }
 
 /**
- * What Submit › Export shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * What Submit › Export shows: the page renders it, and Ask reads it
  * through the export's view. Null when the RFP doesn't exist.
  */
 export function exportPage(db: Db, rfp_id: string) {

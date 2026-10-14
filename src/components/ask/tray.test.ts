@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Pin } from "./open-ask";
 import { droppedLine, pinInto, pinsToSend, TRAY_MAX } from "./tray";
 
-// R2: the tray's rules, and the row menus that fill it.
+// The tray's rules, and the row menus that fill it.
 
 const pin = (n: number, extra: Partial<Pin> = {}): Pin => ({ kind: "task", id: `t${n}`, rfp_id: "r1", label: `Task ${n}`, ...extra });
 const src = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
@@ -62,7 +62,7 @@ describe("Add to Ask on the row menus", () => {
     const s = src("src/components/ask/ask-panel.tsx");
     const fresh = s.slice(s.indexOf("const newConversation"), s.indexOf("const newConversation") + 300);
     expect(fresh).toMatch(/setPins\(\[\]\)/);
-    // R9: the popover and the full-size column pick through the same function.
+    // The popover and the full-size column pick through the same function.
     expect(s).toMatch(/const pickConversation = \(id: string\) => \{[^}]*if \(id !== askId\) \{\s*setPins\(\[\]\)/);
     expect(s.match(/onPick=\{pickConversation\}/g)).toHaveLength(2);
   });

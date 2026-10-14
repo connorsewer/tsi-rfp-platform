@@ -31,11 +31,11 @@ export const isSignInPath = (pathname: string) => pathname === "/sign-in" || pat
 /** D-107. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
 export const HEALTH_PATH = "/api/health";
 
-/** G-24. Where to report a security problem (RFC 9116); it names nothing about the workspace. */
+/** Where to report a security problem (RFC 9116); it names nothing about the workspace. */
 export const SECURITY_TXT_PATH = "/.well-known/security.txt";
 
 /**
- * G-32a. Browsers post what the page script policy blocked here, without a session or password.
+ * Browsers post what the page script policy blocked here, without a session or password.
  * The route keeps only the rule and where (redacted) and counts it; it reads and returns nothing.
  */
 export const CSP_REPORT_PATH = "/api/csp-report";

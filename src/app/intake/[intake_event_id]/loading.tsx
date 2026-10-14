@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Audit SH-31. Intake detail is list-detail: the queue on the left, one item on the right.
+ * Intake detail is list-detail: the queue on the left, one item on the right.
  * The placeholder keeps that shape so the page doesn't jump from a table to a split.
  */
 export default function IntakeDetailLoading() {

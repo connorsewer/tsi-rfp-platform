@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SHARED_LINE, shareLink } from "./conversations";
 import { NO_LONGER_SHARED } from "./use-ask";
 
-// R8b (D-190): a teammate's shared conversation, read only, and Share on the owner's row.
+// A teammate's shared conversation, read only, and Share on the owner's row.
 
 const read = (p: string) => readFileSync(p, "utf8");
 const panel = read("src/components/ask/ask-panel.tsx");

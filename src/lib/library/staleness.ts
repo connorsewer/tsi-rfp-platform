@@ -3,14 +3,14 @@ import { policy } from "@/config/policy";
 import { plainText } from "@/lib/text/rich";
 
 /**
- * Audit A-05 (D-063). One out-of-date question, asked with this month's date, for the library,
+ * One out-of-date question, asked with this month's date, for the library,
  * rechecks and drafting alike. It is the draft-time read D-034 checked live on 16 passages
  * (stale ones 0.99 to 1.00, current ones 0.01 to 0.78, "founded in 1970" 0.23); the tagging
  * pass's own question, which read the founding year at 0.81, is retired.
  *
  * Every reader asks about the same text, the entry's title and the start of its body, so a read
- * is asked once a month per text: the judge reuses a stored read of the same question and text
- * (A-07), and the entry keeps the latest read in `metadata.stale_read` against its content hash.
+ * is asked once a month per text: the judge reuses a stored read of the same question and text,
+ * and the entry keeps the latest read in `metadata.stale_read` against its content hash.
  * Pure: the Library list and the item page read it too.
  */
 

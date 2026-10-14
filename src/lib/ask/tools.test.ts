@@ -7,7 +7,7 @@ import { saveProposalSettings } from "@/lib/export/proposal/build";
 import { citable, citations } from "./cite";
 import { askTools, fit } from "./tools";
 
-// WO-ask step 1 item 4: reads only, errors that say how to fix the call, and results that fit.
+// Reads only, errors that say how to fix the call, and results that fit.
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "ask", correlation_id: "ask.wendy.one.t" };
 const run = (t: unknown, input: unknown) => (t as { execute: (i: unknown, o: unknown) => Promise<unknown> }).execute(input, { toolCallId: "c", messages: [], context: {} });

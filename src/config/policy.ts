@@ -49,9 +49,9 @@ export const policy = {
     gate_judge_accept: pending(0.8, "Nikki Parker", "Checked on 11 gates: clear reads 0.90 to 1.00; a bare SOC 2 requirement read 0.70 and was left to the assessor."),
     /** D-031. An extracted deadline, time zone, solicitation number or issuer is copied onto the RFP when Jev reads its source as supporting it at or above this. Was AUTO_COPY_MIN_CONFIDENCE in extract/metadata.ts. */
     field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a Jev read nothing is copied; a person confirms the field."),
-    /** Jev audit step 5. A file the inventory calls TSI's own earlier response or background reading is left out of extraction only when Jev agrees at or above this. */
+    /** A file the inventory calls TSI's own earlier response or background reading is left out of extraction only when Jev agrees at or above this. */
     reference_file_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Without a Jev read the file stays in extraction."),
-    /** Jev audit step 5. Jev's read of an approved contract answer (exception, accepted, or only described) replaces the keyword guess at or above this. */
+    /** Jev's read of an approved contract answer (exception, accepted, or only described) replaces the keyword guess at or above this. */
     contract_position_accept: pending(0.7, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Below it, or without a read, the keyword guess stands and legal still decides."),
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
@@ -74,7 +74,7 @@ export const policy = {
       "Nikki Parker / CRO",
       "Equal weights until leadership sets priorities.",
     ),
-    /** Jev audit step 9. Jev's read of the result pasted notes state (won, lost, cancelled, no decision) fills the outcome form at or above this; below it the written read's result stands. */
+    /** Jev's read of the result pasted notes state (won, lost, cancelled, no decision) fills the outcome form at or above this; below it the written read's result stands. */
     outcome_read_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 notices and notes: every stated result right at 0.92 to 1.00; call notes that state no result read no decision 0.82."),
   },
   tiers: {
@@ -105,15 +105,15 @@ export const policy = {
     addendum_change_accept: pending(0.7, "Nikki Parker", "Set by hand; no labelled reads yet. It only flags; nothing is blocked."),
     /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. Was a literal 0.2 in governance/promises.ts. */
     promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
-    /** AI plan phase 3. What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
+    /** What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
     autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
-    /** Jev audit step 9. A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
+    /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
     placement_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
-    /** Jev audit step 9. An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */
+    /** An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */
     addendum_answer_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 pairs: answers to TSI's question 0.74 to 0.97, answers to a nearby question 0.09 to 0.39."),
   },
   governance: {
-    /** Jev audit step 7. A number check that would go red holds at amber when TypeSafe's confidence in which registry fact the number states is below this. */
+    /** A number check that would go red holds at amber when TypeSafe's confidence in which registry fact the number states is below this. */
     number_pick_confidence_min: pending(0.6, "Connor Laughlin", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads: clear picks 0.9 to 1.0, a 0.86 pick 0.73."),
     /** flag: amber/green/red shown, nothing blocked. reject is off until the registry is populated. */
     number_check_mode: pending<"flag" | "reject">("flag", "Connor Laughlin", "Plan §5b rule 4; review B1."),
@@ -131,7 +131,7 @@ export const policy = {
     reply_contradicts_accept: pending(0.8, "Nikki Parker", "The expert panel shows one line asking for the answer to be revised. Nothing is blocked."),
     /** D-026. "Fill from domain owners": Jev's subject-area read routes a question the keyword table can't place at or above this. */
     subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
-    /** Jev audit step 9. A drafted answer names the subject area whose owner checks it when Jev reads that subject at or above this. */
+    /** A drafted answer names the subject area whose owner checks it when Jev reads that subject at or above this. */
     review_subject_accept: pending(0.55, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 12 answers: every pick right, the lowest 0.51 (an org chart as company information)."),
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
     /** D-018. A review link stops working this many days after it is made. */
@@ -187,16 +187,16 @@ export const policy = {
     viewer_ask_usd: pending(5, "Connor Laughlin", "Connor's number in D-182 (8 Oct). Viewers read with Ask and change nothing."),
     /** D-182. The share of each provider's pool kept for system work: people's own work stops at the rest. */
     system_reserve_share: pending(0.25, "Connor Laughlin", "Connor's number in D-182 (8 Oct). Extraction, the portal watch, intake and CRM sync run on when people's 75% is used."),
-    /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
+    /** Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
     jev_daily_calls: approved(20000, "Connor Laughlin", "2026-09-25T17:45:00Z", "About five 150-question RFPs of drafting and checks a day. Connor approved it on 25 Sep (audit H13, S4). Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
-    /** Jev audit. Share of the daily Jev reads kept for live RFP work: library cleanup and scripts stop when only this share is left. */
+    /** Share of the daily Jev reads kept for live RFP work: library cleanup and scripts stop when only this share is left. */
     jev_live_reserve: pending(0.25, "Connor Laughlin", "So a library run can never leave drafting and RFP checks unchecked for the day."),
-    /** Jev audit. The Jev version every read asks for. Pinned so a TypeSafe release can't move the lines above without anyone deciding to. Env TYPESAFE_MODEL overrides. */
+    /** The Jev version every read asks for. Pinned so a TypeSafe release can't move the lines above without anyone deciding to. Env TYPESAFE_MODEL overrides. */
     jev_model: pending("jev-1.13.0", "Connor Laughlin", "Every line was set on jev-1.13. Change it in code after re-running the labelled reads on the new version."),
   },
   retention: {
     /**
-     * G-11a. How long records are kept before the nightly purge (src/lib/retention/purge.ts)
+     * How long records are kept before the nightly purge (src/lib/retention/purge.ts)
      * removes them. Each one is only counted until it is approved here: nothing is removed under
      * a pending value. The event record, people and the library are never purged.
      */
@@ -213,7 +213,7 @@ export const policy = {
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
   },
   export: {
-    /** G-28. Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
+    /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
     ai_unedited_line: pending("AI drafted this answer from the sources cited. It was approved without changes to the words.", "Nikki Parker", "G-28. The sentence under each approved, AI-drafted answer the words of which no one changed, in the Word export."),
   },
 } as const;

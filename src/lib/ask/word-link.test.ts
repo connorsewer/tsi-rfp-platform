@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { wordCopyOf } from "./word-link";
 
-// S2d-2: the panel draws a Word copy's link only to the routes that serve one, whatever a stored turn says.
+// The panel draws a Word copy's link only to the routes that serve one, whatever a stored turn says.
 describe("a Word copy's link in the panel", () => {
   const copy = (href: string) => ({ ok: true, word_copy: { href, label: "Word copy of the draft", holds: "All 3 questions." } });
 

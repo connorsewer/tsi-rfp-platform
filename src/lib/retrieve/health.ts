@@ -5,7 +5,7 @@ import { ensureFts, rawClient } from "./fts";
 import { metadataOnContract } from "./metadata-contract";
 
 /**
- * Audit R2. The library health check: the derived copies retrieval reads (word index, meaning
+ * The library health check: the derived copies retrieval reads (word index, meaning
  * vectors, facts checks, fact links) against the entries they were made from. Nothing here fixes
  * anything; each count names what would. Runs after every import and on Settings. Model-free.
  */

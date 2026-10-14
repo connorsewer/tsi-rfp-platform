@@ -7,7 +7,7 @@ import { practiceIds } from "@/lib/tour/practice-scope";
 import { currentValue, JUDGED_LINES, lineKey, reportLines, type LabeledRead, type LineReport } from "./policy-lines";
 
 /**
- * Jev audit step 4. Every judged policy line measured on TSI's own cases. Live Jev reads are
+ * Every judged policy line measured on TSI's own cases. Live Jev reads are
  * sampled as they happen, one case per line a read would move; a person answers each case blind
  * (the question Jev was asked, without its probability), and the labelled cases give each line
  * the same report the citation line gets: wrong acts and missed acts today, and where the line

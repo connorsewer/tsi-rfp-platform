@@ -23,7 +23,7 @@ import { approvedAnswers } from "./response-read";
  * the record. It runs when final QA starts and on request, and is kept as a
  * `requirement.compliance_suggested` event. Instructions with no place found get no suggestion.
  *
- * Jev audit step 9. Jev reads each place the model names: does this part of the response do what the instruction
+ * Jev reads each place the model names: does this part of the response do what the instruction
  * requires? A place under the line is dropped, and a quote that isn't in the answer's words is
  * not shown as one. Checked live on 10 placements before building: right ones read 0.77 to 0.96,
  * wrong ones (an answer on the subject that doesn't do what was asked) 0.02 to 0.09.

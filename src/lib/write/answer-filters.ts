@@ -4,7 +4,7 @@
  */
 
 /**
- * Audit W-09. "mine" reads as Needs me: questions I own that aren't approved yet. "flagged" is an
+ * "mine" reads as Needs me: questions I own that aren't approved yet. "flagged" is an
  * answer with a blocked or contradicting claim. Every filter always shows, so the bar never shifts.
  */
 export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "flagged" | "approved";
@@ -25,7 +25,7 @@ export interface AnswerRow {
   mine: boolean;
   /** A blocked or contradicting claim on the latest version. */
   flagged: boolean;
-  /** AI plan 3.6: place in the review queue, riskiest first (`byRisk`); null when not waiting on review. */
+  /** Place in the review queue, riskiest first (`byRisk`); null when not waiting on review. */
   risk_rank: number | null;
 }
 

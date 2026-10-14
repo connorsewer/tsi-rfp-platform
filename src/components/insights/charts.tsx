@@ -47,7 +47,7 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
   return (
     <BarList label="Open RFPs by stage">
       {stages.map((s) => (
-        // Audit 2 IN-01: a stage with RFPs in it opens them; an empty one is a plain row with no hover.
+        // A stage with RFPs in it opens them; an empty one is a plain row with no hover.
         <BarRow
           key={s.key}
           label={s.label}
@@ -73,12 +73,12 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
 /** Won and lost per quarter, the win rate under each quarter's label. */
 export function QuarterChart({ quarters }: { quarters: QuarterResult[] }) {
   const still = usePrefersReducedMotion();
-  // IN-08: won and lost are printed under each quarter, not only in the tooltip.
+  // Won and lost are printed under each quarter, not only in the tooltip.
   const data = quarters.map((q) => ({ ...q, rate: q.won + q.lost ? `${q.won} won · ${q.lost} lost` : "No outcomes", share: q.won + q.lost ? `${Math.round((q.won / (q.won + q.lost)) * 100)}% won` : "" }));
   const max = Math.max(1, ...data.map((d) => d.won + d.lost));
   return (
     <div role="img" aria-label={`Won and lost by quarter: ${data.map((d) => `${d.label} ${d.won} won, ${d.lost} lost`).join("; ")}`}>
-      {/* Design audit B10: the wrapper is the chart's one named image; Recharts' keyboard layer would be a second, unnamed stop. */}
+      {/* The wrapper is the chart's one named image; Recharts' keyboard layer would be a second, unnamed stop. */}
       <ResponsiveContainer width="100%" height={228}>
         <BarChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="var(--data-grid)" />

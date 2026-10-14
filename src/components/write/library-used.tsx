@@ -88,7 +88,7 @@ function SendSheet({
   sendOwners: (rfp_id: string, input: { content_item_ids: string[]; fallback_person_id?: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
   onSent: () => void;
 }) {
-  // Audit W-15: by default each entry goes to its own owner, one link per owner, with a note from the citing questions.
+  // By default each entry goes to its own owner, one link per owner, with a note from the citing questions.
   const [reviewer, setReviewer] = useState(OWNERS);
   const linkDays = usePolicy("review_link_expiry_days").value;
   const [fallback, setFallback] = useState("");
@@ -318,7 +318,7 @@ export function LibraryUsedView({
   const lossesOnly = rows.filter((r) => r.losses_only).length;
   const pickable = shown.filter(needsReview);
   const chosen = rows.filter((r) => selected.has(r.id));
-  // Archived, replaced or rejected entries can't be sent for review, but they aren't approved either (audit W-02).
+  // Archived, replaced or rejected entries can't be sent for review, but they aren't approved either.
   const retired = rows.filter((r) => OUT_OF_CIRCULATION.includes(r.trust_status as never)).length;
   const allApproved = rows.length > 0 && retired === 0 && rows.every((r) => !needsReview(r) && !r.review);
   const trusts = [...new Set(rows.map((r) => r.trust_status))];
@@ -381,7 +381,7 @@ export function LibraryUsedView({
     );
   }
 
-  // Audit RF-40: a column that reads "None" or "Never" on every row says it once, above the table.
+  // A column that reads "None" or "Never" on every row says it once, above the table.
   const anyOwner = rows.some((r) => r.owner);
   const anyReviewed = rows.some((r) => r.last_reviewed_at);
   const cols = 4 + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
@@ -419,7 +419,7 @@ export function LibraryUsedView({
                   Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
                 </Button>
               ) : (
-                // B17: the keys are on screen where there's a keyboard to press them, not behind a hover.
+                // The keys are on screen where there's a keyboard to press them, not behind a hover.
                 <span className="flex items-center gap-1.5 text-meta text-tertiary">
                   Select entries to send
                   <span className="flex items-center gap-1.5 max-md:hidden pointer-coarse:hidden">
@@ -473,7 +473,7 @@ export function LibraryUsedView({
                   {canPick && <Checkbox aria-label={`Select ${r.title}`} checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} />}
                 </TableCell>
                 <TableCell top className="max-w-0">
-                  {/* Audit CS-13: the row opens on click; its title is the keyboard and screen reader way in. */}
+                  {/* The row opens on click; its title is the keyboard and screen reader way in. */}
                   <button
                     type="button"
                     onClick={() => openItem(r.id)}

@@ -9,7 +9,7 @@ export function PaletteTrigger() {
   const { setOpen } = usePalette();
   return (
     <>
-      {/* Audit T-11: a phone gets the search too. */}
+      {/* A phone gets the search too. */}
       <button
         type="button"
         data-tour="search"

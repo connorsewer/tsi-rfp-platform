@@ -103,8 +103,8 @@ export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan 
 
 /**
  * D-139. Only from the preview's Write button. Reads the CRM again, so it writes against what the CRM holds now.
- * Audit A5-23: starting write-back is a super admin's call, and nothing is written while it is switched off.
- * G-08: the operator's, once OPERATOR_EMAILS names one.
+ * Starting write-back is a super admin's call, and nothing is written while it is switched off.
+ * The operator's, once OPERATOR_EMAILS names one.
  */
 export async function runCrmWrite(): Promise<{ ok: boolean; message: string; admin?: true }> {
   const gate = await operator();
@@ -122,7 +122,7 @@ export async function runCrmWrite(): Promise<{ ok: boolean; message: string; adm
   }
 }
 
-/** Audit A5-23. A super admin (G-08: the operator) turns CRM write-back off, or back on, in the app. Reading the CRM goes on either way. */
+/** A super admin (the operator) turns CRM write-back off, or back on, in the app. Reading the CRM goes on either way. */
 export async function setCrmWriteAction(off: boolean): Promise<{ ok: boolean; message: string; admin?: true }> {
   const gate = await operator();
   if (!gate.ok) return gate;

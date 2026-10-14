@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const Query = z.object({ kind: z.enum(ITEM_KINDS), id: z.string().min(1).max(100), rfp_id: z.string().min(1).max(100).optional() });
 
 /**
- * R2 touch: a tray chip's preview, read on the server as the person through the record's own page
+ * A tray chip's preview, read on the server as the person through the record's own page
  * view (`previewItem`). Select-only, never cached; a record the person can't see reads the same
  * as one that isn't there.
  */

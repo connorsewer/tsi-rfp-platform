@@ -8,7 +8,7 @@ import { matchDecisions, openMatchSuggestions } from "@/lib/crm/match";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
-// WO-ask, conversion slice D: the RFP list's and header's acts, and Today's directory acts, as Ask and a button run them.
+// The RFP list's and header's acts, and Today's directory acts, as Ask and a button run them.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

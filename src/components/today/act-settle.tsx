@@ -5,7 +5,7 @@ import { recordedJustNow } from "@/components/tsi/human-act";
 import { cn } from "@/lib/utils";
 
 /**
- * Audit 2 P10 and IX-15. After a record, the next act settles into the pane and focus moves to
+ * After a record, the next act settles into the pane and focus moves to
  * its heading, so the move reads as the result of the record and a keyboard or screen-reader
  * user lands on what's next instead of the page body. Opening an act with J/K or a click paints
  * it still and leaves focus where it was.

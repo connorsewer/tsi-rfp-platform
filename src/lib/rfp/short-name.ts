@@ -1,6 +1,6 @@
 /** "SGI RFP 26-26" from the issuer and number; "Denver Health RFP 1190" when the number sits in the name. */
 export function rfpShortName(rfp: { rfp_name: string; issuer_name: string; solicitation_number: string | null }): string {
-  // Audit UI (Today rows): a number written into the name counts, so the row doesn't clip twice.
+  // A number written into the name counts, so the row doesn't clip twice.
   const number = rfp.solicitation_number ?? /\bRF[PQI]\s*(?:No\.?|#)?\s*([A-Z]*\d[\w-]*)/i.exec(rfp.rfp_name)?.[1] ?? null;
   if (number) {
     const words = rfp.issuer_name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w));

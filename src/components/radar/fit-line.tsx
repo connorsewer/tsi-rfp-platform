@@ -9,7 +9,7 @@ const FIT_SCOPE = `${COUNTED_OUTCOMES} Read from TSI's own records; no model.`;
  * Opportunity radar (docs/design/opportunity-radar.md): one quiet line where triage happens,
  * on Intake. Decide doesn't show it: its similar-bids list is the same read in full (D-109).
  * Neutral text only. A track record is not a governance verdict, so it takes no verdict color.
- * No tooltip on the line (design audit B17): what the counts include is on screen in Decide's track record.
+ * No tooltip on the line: what the counts include is on screen in Decide's track record.
  */
 export function FitLine({ fit, className }: { fit: FitText | null; className?: string }) {
   if (!fit) return null;

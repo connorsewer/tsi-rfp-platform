@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 
 /**
- * G-11b. Taking a person's name, email, phone and actor id out of stored text when they are
+ * Taking a person's name, email, phone and actor id out of stored text when they are
  * erased. A name matches as a whole word (case-insensitive when it has two or more words, exact
  * case when it is one, so "Will" doesn't take "will" out of every sentence); an email, phone or
  * actor id matches exactly, and never as part of a longer token. Ask turn ids and correlation ids

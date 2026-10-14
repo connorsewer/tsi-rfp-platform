@@ -5,12 +5,12 @@ import type { GateSet } from "./action-scan";
  * this file that review sees (foundation pass, review decision 3). `action-gates.test.ts` holds
  * the tree to it: an action the scan finds with other gates, or missing here, fails. An open
  * action (`[]`) needs its reason in `OPEN` below; `reader` is anyone with access, viewers included,
- * so a read that returns record text or spends on a model still asks who is reading (G-03). An
- * action that serves a definition (`serverAction("name", …)`, WO-ask step 0a) reaches the gate its definition's `who` names; its class
+ * so a read that returns record text or spends on a model still asks who is reading. An
+ * action that serves a definition (`serverAction("name", …)`, WO-ask) reaches the gate its definition's `who` names; its class
  * and undo kind are in the definition, and Ask's parity guard (`lib/actions/parity.test.ts`) reads them there.
  *
  * `acting` throws for a viewer; `writer`, `superAdmin`, `operator` and `reader` return a `Refusal` (`lib/shell/me`).
- * `operator` is a super admin on OPERATOR_EMAILS, or any super admin while it is unset (G-08).
+ * `operator` is a super admin on OPERATOR_EMAILS, or any super admin while it is unset.
  */
 export const ACTION_GATES: Record<string, GateSet> = {
   // app/admin-actions.ts
@@ -253,7 +253,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/settings/crm/actions.ts runCrmSync": ["writer"],
   "app/settings/crm/actions.ts runCrmWrite": ["operator"],
   "app/settings/crm/actions.ts setCrmWriteAction": ["operator"],
-  // app/settings/password-actions.ts: a person's own password, any role (G-07a).
+  // app/settings/password-actions.ts: a person's own password, any role.
   "app/settings/password-actions.ts changePasswordAction": ["reader"],
   // app/settings/people/account-actions.ts
   "app/settings/people/account-actions.ts inviteAction": ["operator", "superAdmin"],

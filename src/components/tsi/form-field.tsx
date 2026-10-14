@@ -5,7 +5,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { cn } from "@/lib/utils";
 
 /**
- * The one marker for a field a person may leave blank (audit IX-26). The convention: mark only
+ * The one marker for a field a person may leave blank. The convention: mark only
  * optional fields; a field with no marker is needed. Never "(required)", never a swapped label.
  */
 export function Optional({ className }: { className?: string }) {

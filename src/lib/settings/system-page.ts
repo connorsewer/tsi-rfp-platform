@@ -24,7 +24,7 @@ export const KEY_ENV_VAR: Record<string, string> = {
 };
 
 /**
- * What Settings › System shows (audit C-05, D-112; WO-ask step 0b item 6): the page renders it,
+ * What Settings › System shows (D-112): the page renders it,
  * and Ask reads it through System's view. The models and spend, search's index and health, the
  * accuracy labels and measurements, the portal watch, email and backups, and which providers have
  * a key, never the key. Read-only: the page starts the meaning index's refresh itself (D-083).
@@ -32,7 +32,7 @@ export const KEY_ENV_VAR: Record<string, string> = {
 export async function systemPage(db: Db) {
   const [tiers, view] = await Promise.all([getTiers(db), settingsView(db)]);
   const meaning = embeddingCoverage(db);
-  // Audit R2: the derived copies retrieval reads, checked against the entries.
+  // The derived copies retrieval reads, checked against the entries.
   const problems = healthProblems(libraryHealth(db));
   const swept = lastSweep(db);
   const facts = stewardCounts(db);
@@ -41,7 +41,7 @@ export async function systemPage(db: Db) {
   const measured = latestMeasurement(db);
   const measuring = isJobLive(latestMeasureJob(db));
   const greenLine = measured?.lines.find((l) => l.line.view === "green");
-  // Jev audit step 4: every other judged line, measured on sampled live reads a person labelled.
+  // Every other judged line, measured on sampled live reads a person labelled.
   const cases = caseProgress(db);
   const caseRows = caseLines(db, 0.02, measured?.reads ? readsFromJudgeEval(measured.reads) : []).filter((r) => r.reads > 0 || r.open > 0);
   // D-143: the portal watch, one row per portal.

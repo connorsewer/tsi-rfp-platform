@@ -4,7 +4,7 @@ import { JsonToSseTransformStream, type UIMessageChunk } from "ai";
 export const KEEPALIVE_MS = 30_000;
 
 /**
- * WO-ask step 1 item 1. A turn's stream as server-sent events, with a comment every 30 seconds
+ * A turn's stream as server-sent events, with a comment every 30 seconds
  * while it runs. It ends once the turn's end is saved, so the panel reads the turn back finished.
  * The beat stops when the stream ends, fails or is cancelled, and a beat that finds the stream
  * already closed stops itself, so a timer never writes to a stream that's gone.

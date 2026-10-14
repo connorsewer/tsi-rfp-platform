@@ -1,5 +1,5 @@
 /**
- * R5b: the "@" and "/" menus in Ask's composer, as plain text work. Pure, so the tests hold the
+ * The "@" and "/" menus in Ask's composer, as plain text work. Pure, so the tests hold the
  * containment rules: a mention exists only because the person picked a name into their own words,
  * and only names still in the words are sent (S2d-3's `mentions: [{ person_id }]`).
  */
@@ -44,7 +44,7 @@ export function insertName(text: string, typing: NonNullable<Typing>, caret: num
   return { text: `${text.slice(0, typing.from)}${put}${after}`, caret: typing.from + put.length };
 }
 
-/** A mention as `POST /api/ask` takes it (S2d-3): the id only; the server resolves the name. */
+/** A mention as `POST /api/ask` takes it: the id only; the server resolves the name. */
 export type Mention = { person_id: string };
 
 /** The mentions to send: each picked person whose "@Full Name" is still in the words, once each, at most ten. */

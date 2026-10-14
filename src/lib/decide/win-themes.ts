@@ -7,7 +7,7 @@ import { trackRecord } from "@/lib/outcomes/outcomes";
 import { clip } from "@/lib/text/clip";
 
 /**
- * AI plan 6.2. Win themes drafted into the plan: two to four lines the response should keep
+ * Win themes drafted into the plan: two to four lines the response should keep
  * coming back to, for this buyer. They ride on the plan's own call (AI-TASK-008), so they cost
  * no extra call, and they are drafted only from what TSI has on file: the notes of similar past
  * bids (outcome reason, debrief) and the scoring weights extraction read from this RFP. With

@@ -1,10 +1,10 @@
 /**
- * WO-ask step 1 item 5 (C1). Ask's text is markdown with no HTML and no images, and only the
+ * Ask's text is markdown with no HTML and no images, and only the
  * app's own pages render as links. This reads it into a few plain shapes the panel draws with
  * React, so nothing in it is ever set as HTML: a tag is text, an image is its alt text, a link to
  * another site is its words with the address beside them as plain text, and a bare address is
  * never made a link. Citations (`[[id]]`) become one piece per run of markers, holding only ids the
- * step's checked citations name, or, for the panel (audit B4), every id marked (`"all"`): a live
+ * step's checked citations name, or, for the panel, every id marked (`"all"`): a live
  * answer draws its pills before the check, and a pill whose id the check didn't keep says so.
  */
 
@@ -123,7 +123,7 @@ export function parseAnswer(markdown: string, cited: Cited = new Set()): Block[]
   return blocks;
 }
 
-/** Every cited id in an answer's blocks, in the order a reader meets them (audit B4: pills are numbered by first appearance). */
+/** Every cited id in an answer's blocks, in the order a reader meets them (pills are numbered by first appearance). */
 export function citesIn(blocks: readonly Block[]): string[] {
   const out: string[] = [];
   const walk = (pieces: readonly Inline[]) => {

@@ -8,7 +8,7 @@ import { SECTION_ACTIONS } from "./section-actions";
 import { documentOf } from "./document";
 import { markReadyPreview, markSectionReady, outlineSections, readySections, reopenPreview, reopenSection } from "./sections";
 
-// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+// Ask may act here (WO-ask: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -121,7 +121,7 @@ describe("section hand-off", () => {
   });
 });
 
-// WO-ask step 2: a section's card, drawn only in a conversation that read outside text while ASK_ACTS_MARKED=cards.
+// A section's card, drawn only in a conversation that read outside text while ASK_ACTS_MARKED=cards.
 describe("a section's card", () => {
   it("says what marking ready hands over, labels the section's words as the buyer's, and refuses a section with nothing drafted", () => {
     const { db, rfp_id, scope, a, draft } = setup();

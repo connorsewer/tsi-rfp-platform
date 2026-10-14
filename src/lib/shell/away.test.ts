@@ -8,7 +8,7 @@ import { endTurn, openConversation, startTurn, TURN_STALE_MS, type Part } from "
 import { askEnded, askRunning } from "./away";
 import { awayLine, dotted, TITLE_DOT, UNTITLED } from "./away-words";
 
-// R10, away and back: the working dot, the tab title's dot and one line when a turn ends while Ask isn't in front.
+// Away and back: the working dot, the tab title's dot and one line when a turn ends while Ask isn't in front.
 
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "c" };
 const joanna: Principal = { ...neil, person_id: "p-joanna", actor_id: "joanna.neal" };

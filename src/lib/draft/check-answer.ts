@@ -10,7 +10,6 @@ import { checkCitations, type CitationCheckResult } from "./citation-check";
 import { readContractPosition } from "@/lib/write/contract-positions";
 
 /**
- * AI plan phase 1.
  * Every check on one version, in order: each sentence against its sources (with coverage, freshness
  * and the commits-TSI read), then numbers, certifications and promises. Governance runs second so
  * its "checked" event means the whole set ran on these words.
@@ -23,7 +22,7 @@ export async function checkAnswer(
 ): Promise<{ citations: CitationCheckResult; governance: GovernanceRunResult }> {
   const citations = await checkCitations(db, gateway, response_item_id, correlation_id);
   const governance = await runGovernance(db, gateway, response_item_id, correlation_id);
-  // Jev audit step 5: an answer to a contract term gets Jev's read of its position, stored for the pages.
+  // An answer to a contract term gets Jev's read of its position, stored for the pages.
   await readContractPosition(db, gateway, response_item_id, correlation_id);
   return { citations, governance };
 }
@@ -47,13 +46,13 @@ export const isChecking = (db: Db, response_item_id: string) => checkingIds(db, 
 
 /**
  * Starts the checks on a version a person just wrote and returns at once: saving never waits on
- * the judge. AI plan 2.6: the run is a queued row, so a restart picks it back up (the judge's
+ * the judge. The run is a queued row, so a restart picks it back up (the judge's
  * reads are cached, so a second pass costs little) and a passing failure tries again. A failure
  * that stays leaves the version unchecked, which blocks approval, so nothing unchecked can slip
  * through; Run checks tries again. The Write page and Today re-read on their own while
- * `isChecking` is true (audit D-03).
+ * `isChecking` is true.
  *
- * D-182 (WO-ask S2e-2): the checks after a person's draft, restore, copy or Run checks are theirs,
+ * D-182: the checks after a person's draft, restore, copy or Run checks are theirs,
  * with `charge` from `chargedToStarter`, so the reads count against their week and Undo this turn
  * waits for them. Over their allowance, each read that can't run marks its sentence "Not checked",
  * so the version never reads as clean. Every other caller leaves the checks the system's.

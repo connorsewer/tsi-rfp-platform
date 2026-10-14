@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * Audit IX-05, D-100. A form's act button is never disabled for missing input. Beside it, the
+ * D-100. A form's act button is never disabled for missing input. Beside it, the
  * quiet line says what's still needed. Pressed early (a click or ⌘↵), the form isn't sent: the
  * line turns into an alert and focus moves to the field that needs filling.
  */

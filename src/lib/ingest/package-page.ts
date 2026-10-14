@@ -12,7 +12,7 @@ import { lastTriageEvent, latestChecklist, triageDefaults } from "@/lib/ingest/s
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * What Files and checks shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * What Files and checks shows: the page renders it, and Ask reads it
  * through the package's view. Null when the RFP doesn't exist.
  */
 export function packagePage(db: Db, rfp_id: string) {
@@ -38,10 +38,10 @@ export function packagePage(db: Db, rfp_id: string) {
   const addenda = addendaToCheck(db, rfp_id);
   const notInventoried = new Set(changes.since_inventory.map((f) => f.package_item_id));
   const roster = peopleNames(db);
-  // AE-2: what a person corrected on a file, which the inventory leaves alone when it runs again.
+  // What a person corrected on a file, which the inventory leaves alone when it runs again.
   const corrected = corrections(db, rfp_id);
   const years = rounds(db, rfp_id);
-  // A5-05: until requirements are read, or while files wait to be typed, the act is the first read.
+  // Until requirements are read, or while files wait to be typed, the act is the first read.
   const unread = !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
   const firstRead = unread || changes.since_inventory.length > 0;
   const reading = isJobLive(latestStepJob(db, rfp_id, "inventory"));
@@ -53,7 +53,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const markedSinceRead = unread ? [] : markedSinceLastRead(db, rfp_id);
 
   const state = rfp.state ?? "not_started";
-  // Audit D-04: one status line that agrees with the record. The stored state can say attested
+  // One status line that agrees with the record. The stored state can say attested
   // with no attestation on file (seeded or older data); the record wins, and the pill is left out.
   const pillAgrees = !!attestedBy || state !== "complete_attested";
   const filesSinceAttest = attestedBy ? changes.since_attestation.length : 0;
@@ -65,7 +65,7 @@ export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;
 
 /**
  * Who attested the package, and when. D-151: the Triage attestation, not a later stage's check, is who attested the package.
- * Audit RF-04: an older or seeded attestation with no checklist row still says who attested and when.
+ * An older or seeded attestation with no checklist row still says who attested and when.
  */
 export function attestedOf(db: Db, rfp_id: string, checklist = latestChecklist(db, rfp_id)): { by: string; at: string } | null {
   const triage = lastTriageEvent(db, rfp_id);

@@ -46,7 +46,7 @@ const PROOF_WORD: Record<ProofKind, string> = {
 
 /**
  * "registry" -> "Registry"; "D1 overlay, pending sign-off" -> "Decision record". A decision id ("D1") is
- * the team's shorthand, not a word a reader knows (design audit S2-07). The proof column says the rest.
+ * the team's shorthand, not a word a reader knows. The proof column says the rest.
  */
 const sourceWord = (s: string) => {
   const head = s.split(",")[0].trim();
@@ -54,7 +54,7 @@ const sourceWord = (s: string) => {
   return head[0].toUpperCase() + head.slice(1);
 };
 
-/** RF-38: what the number check found in an answer that states the fact, said beside its link. A match says nothing. */
+/** What the number check found in an answer that states the fact, said beside its link. A match says nothing. */
 const USE_WORD: Record<FactUse["verdict"], string> = { green: "", amber: "unconfirmed", red: "differs", blocked: "blocked" };
 const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
   green: (l) => `Answer ${l} states this fact and matches it`,
@@ -85,7 +85,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   const findRef = useRef<HTMLInputElement>(null);
 
   const q = (p.q ?? "").toLowerCase().trim();
-  // Audit W-16: inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
+  // Inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
   // D-101: a check filter asks about the whole registry, not only this RFP's facts.
   const usedHere = !!rfpId && p.used !== "all" && !p.check && rows.some((r) => r.used.length > 0);
   const shown = rows.filter(
@@ -211,7 +211,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               <TableHead hide="4xl" className="w-auto">
                 Source
               </TableHead>
-              {/* Design audit B14: the verdict is the last thing a narrow pane drops. */}
+              {/* The verdict is the last thing a narrow pane drops. */}
               <TableHead className="w-[180px] @max-2xl:w-32">
                 Proof
               </TableHead>
@@ -250,7 +250,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>
-                    {/* Design audit B14: below 2xl the Value column steps aside, so the number moves under the name. */}
+                    {/* Below 2xl the Value column steps aside, so the number moves under the name. */}
                     <span className={cn("hidden truncate tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
                     </span>
@@ -333,7 +333,7 @@ function OwnerCell({ steward }: { steward: Stewardship }) {
 }
 
 /**
- * "2 disagree" opens the answers it counted, each a link to its entry (design audit S1-07: the old
+ * "2 disagree" opens the answers it counted, each a link to its entry (the old
  * link went to a Library filter built from a different read, which could hold none of them).
  */
 function Disagreeing({ count, answers, label }: { count: number; answers: Array<{ id: string; title: string }>; label: string }) {

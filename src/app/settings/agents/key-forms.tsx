@@ -37,7 +37,7 @@ const LANE_CHOICES = [
   { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
 ] as const;
 
-/** Makes a key and shows it once. Read is always on; a super admin ticks the rest here (G-04). */
+/** Makes a key and shows it once. Read is always on; a super admin ticks the rest here. */
 export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +134,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
   );
 }
 
-/** DESIGN "Buttons": a destructive act is a secondary button that opens a confirmation naming the consequence (audit DS-16). */
+/** DESIGN "Buttons": a destructive act is a secondary button that opens a confirmation naming the consequence. */
 function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
   const [open, setOpen] = useState(false);
   return <RevokeDialog keyId={keyId} name={name} open={open} setOpen={setOpen} trigger />;
@@ -187,16 +187,16 @@ export interface KeyRowView {
   expires: string;
   last_used: string;
   live: boolean;
-  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in (#395 L2, L3). */
+  /** A super admin's note under the name: who granted its lanes, or that its person can't sign in (L2). */
   note?: string;
 }
 
 const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
 
 /**
- * D-113 (AE-4). A key's row. A super admin changes a live key's name, lanes, daily cap and
+ * D-113. A key's row. A super admin changes a live key's name, lanes, daily cap and
  * expiry in place: the row menu opens the row as a form, Save keeps it, Esc puts it back. The secret
- * never comes back to the page. A super admin revokes from the same menu; anyone else sees Revoke on their own keys only (G-04).
+ * never comes back to the page. A super admin revokes from the same menu; anyone else sees Revoke on their own keys only.
  */
 export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: boolean; canRevoke: boolean }) {
   const [editing, setEditing] = useState(false);

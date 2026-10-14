@@ -2,7 +2,7 @@ import { blanksIn, CLIENT_FIELD } from "@/lib/retrieve/import/tidy";
 import { plainText } from "@/lib/text/rich";
 
 /**
- * Audit L-12. Copying an entry's answer for use elsewhere: the words without formatting marks,
+ * Copying an entry's answer for use elsewhere: the words without formatting marks,
  * and a note that says whether it may be used, on what conditions, and what still has to be
  * filled in. Pure and client-safe.
  */

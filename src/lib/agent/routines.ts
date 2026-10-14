@@ -139,7 +139,7 @@ export function setHook(
     key_id: key.key_id,
     url: new URL(input.url.trim()).href,
     format: input.format,
-    // G-32c: sealed under SECRETS_KEY when it is set; a secret already sealed stays as it is.
+    // Sealed under SECRETS_KEY when it is set; a secret already sealed stays as it is.
     secret: sealSecret(secret ?? keptSecret ?? SECRET_PREFIX + randomBytes(24).toString("base64url"), sealedFor(key.key_id, "secret"), env),
     token: input.format === "claude_routine" && token ? sealSecret(token, sealedFor(key.key_id, "token"), env) : null,
     created_by: input.actor_id,
@@ -178,7 +178,7 @@ export function hookFor(db: Db, key_id: string): HookRow | null {
 const sealedFor = (key_id: string, column: "secret" | "token") => `agent_hooks.${column}:${key_id}`;
 
 /**
- * G-32c. A hook's signing secret and routine token as they are, for signing a post or a hint.
+ * A hook's signing secret and routine token as they are, for signing a post or a hint.
  * Stored before SECRETS_KEY was set, or sealed by the first version (enc:v1), they are sealed now,
  * on this first read. Throws SecretUnavailable (a sentence) when they were sealed and the key is
  * gone or changed.

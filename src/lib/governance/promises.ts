@@ -20,7 +20,7 @@ export interface PromiseSource {
 const PROMISE_QUESTION = "Does the cited source text support this commitment as stated, without extending it?";
 
 /**
- * Jev audit step 8. What yes and no mean, written out. Measured on 12 commitments against one
+ * What yes and no mean, written out. Measured on 12 commitments against one
  * source (live Jev): without them, "TSI will answer calls in 42 seconds on average"
  * read 0.87 against a source saying it did so in 2024, a past result turned into a promise; with
  * them it reads 0.56. Commitments the source does state read 0.78 to 0.95; ones that go further
@@ -88,7 +88,7 @@ export async function promiseCheck(
     if (sources.length === 0) {
       return { kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: "No source was frozen for this draft, so nothing supports this commitment." };
     }
-    // Jev audit: one read that fails, or comes back empty, marks that sentence "not checked" (amber,
+    // One read that fails, or comes back empty, marks that sentence "not checked" (amber,
     // so it still goes to review) instead of failing the whole run or reading as unsupported.
     let judged: Awaited<ReturnType<typeof gateway.judge>>;
     try {

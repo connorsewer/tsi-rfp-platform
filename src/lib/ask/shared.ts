@@ -11,7 +11,7 @@ import { ASKED_AS, interruptStale, turnsOf, type Conversation, type LoadedTurn, 
 import { viewAt } from "./views";
 
 /**
- * R8b (D-190). A conversation its owner shared, as a teammate reads it: read only, and only when
+ * A conversation its owner shared, as a teammate reads it: read only, and only when
  * they could see everything it read. Two things live here and nowhere else:
  *
  * - `sharedFor`, the one rule for who may read it, worked out at every read: it is shared; every

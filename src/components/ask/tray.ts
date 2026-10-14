@@ -1,7 +1,7 @@
 import type { Pin } from "./open-ask";
 
 /**
- * R2: the records added to Ask ("pinned" is a kept conversation, D-188), as the panel keeps them for this conversation. Pure, so the tests
+ * The records added to Ask ("pinned" is a kept conversation, D-188), as the panel keeps them for this conversation. Pure, so the tests
  * hold the rules: each record once, at most `TRAY_MAX`, the oldest giving way to a ninth, and only
  * kind and id (with the RFP) leave the panel; the name is the chip's.
  */

@@ -14,7 +14,7 @@ import { FormError } from "@/components/tsi/form-error";
 export type EraseAct = (fd: FormData) => Promise<{ ok: boolean; message: string; blockers?: Array<{ text: string; href: string | null }> }>;
 
 /**
- * G-11b. A super admin erases someone who asked to be forgotten. Their name is typed before the
+ * A super admin erases someone who asked to be forgotten. Their name is typed before the
  * button works; open work they still own stops it, listed with where to hand each piece over.
  */
 export function ErasePerson({ personId, name, act, open, onOpenChange, onErased }: { personId: string; name: string; act: EraseAct; open: boolean; onOpenChange: (open: boolean) => void; onErased: () => void }) {

@@ -12,7 +12,7 @@ import { endOfDayOrNull } from "@/lib/time/zone";
 import { createReviewRequest, revokeReviewRequest } from "./review-links";
 
 /**
- * Review links, defined once (WO-ask step 2, S2e-3): one answer's link from the Draft page, the
+ * Review links, defined once: one answer's link from the Draft page, the
  * library entries an RFP cites sent to a reviewer or to their owners from Draft › Library used, and
  * withdrawing a link from Review. Each makes or ends a link a person opens with no account, and may
  * email it, so each is a confirm act: Ask never takes one, and Who does it names the page.
@@ -39,7 +39,7 @@ export interface SendResult {
   /** One link per item that got a request, shown once: tokens are never stored in clear. */
   links?: Array<{ content_item_id: string; path: string }>;
   failed?: Array<{ content_item_id: string; message: string }>;
-  /** Audit W-15: one packet link per owner, each shown once. */
+  /** One packet link per owner, each shown once. */
   packets?: Array<{ reviewer: string; path: string; count: number; emailed?: boolean }>;
 }
 
@@ -91,7 +91,7 @@ function byOwner(rows: { id: string; owner_id: string | null }[], fallback: stri
   return { groups, skipped };
 }
 
-/** The entries a card lists, each for the person to uncheck (WO-ask step 3). */
+/** The entries a card lists, each for the person to uncheck. */
 const listed = (rows: { id: string; title: string }[]) => rows.map((r) => ({ id: r.id, label: r.title }));
 
 /** What the reviewer should check is the person's to write (`person`), so the card is drawn without it; the run refuses it empty. */
@@ -194,7 +194,7 @@ export const LINK_ACTIONS = {
   }),
 
   /**
-   * Audit W-15. Each entry goes to its own owner, one packet link per owner (D-048), the note on
+   * Each entry goes to its own owner, one packet link per owner (D-048), the note on
    * every entry. An entry with no owner goes to `fallback_person_id` when one is given, and is left
    * out otherwise. Never changes trust.
    */

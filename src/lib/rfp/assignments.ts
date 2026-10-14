@@ -14,7 +14,7 @@ export interface PersonLoad {
 }
 
 /**
- * Flow review Phase 2 (FX-03): who owns what on one RFP, in one read. Question owners
+ * Who owns what on one RFP, in one read. Question owners
  * (requirements.proposed_domain_owner_id) and the experts with open expert questions, one row a person.
  */
 export function rfpAssignments(db: Db, rfp_id: string): { people: PersonLoad[]; unowned: number; questions: number } {

@@ -3,7 +3,7 @@ import { blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex 
 import * as E from "./enums";
 
 /**
- * Persistence schema. Mirrors vault-v1.0.0/04_Data/schemas/* with these
+ * Persistence schema. Mirrors the vault's schema files with these
  * demo additions (docs/DECISIONS.md): ai_runs (provenance + cost), retrieval_snapshots,
  * jobs, settings, people, sme_questions, verification_ledger, workflow_events.sequence.
  *
@@ -51,7 +51,7 @@ export const accounts = sqliteTable("accounts", {
   created_at: now().notNull(),
   turned_off_at: text(),
   last_sign_in_at: text(),
-  /** G-07a. Wrong passwords in the window that opened at `failed_since`; ten lock the account until `locked_until`. */
+  /** Wrong passwords in the window that opened at `failed_since`; ten lock the account until `locked_until`. */
   failed_count: integer().notNull().default(0),
   failed_since: text(),
   locked_until: text(),
@@ -176,7 +176,7 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
   /** D-041. The CRM's Entity. Null on rows the backfill couldn't place. */
   entity: text({ enum: E.ENTITY }),
-  /** Set-aside M15. The CRM's RFP Type; from the intake read, the CRM import or a person. Null when nobody said. */
+  /** The CRM's RFP Type; from the intake read, the CRM import or a person. Null when nobody said. */
   rfx_type: text({ enum: E.RFX_TYPE }),
   service_scope: json<string[]>().notNull().default([]),
   opportunity_owner_id: text(),
@@ -390,7 +390,7 @@ export const ai_runs = sqliteTable(
      * before it was recorded read as the system's.
      */
     spend_owner: text().notNull().default("system"),
-    /** How the act that made the call arrived (WO-ask step 0b). Null for system work. */
+    /** How the act that made the call arrived. Null for system work. */
     via: text({ enum: E.VIA }),
     generated_at: now().notNull(),
   },
@@ -409,11 +409,11 @@ export const ai_runs = sqliteTable(
 );
 
 /**
- * G-27b. The prompt behind a run, so any run can be read back as it was sent. Keyed by the run's
+ * The prompt behind a run, so any run can be read back as it was sent. Keyed by the run's
  * own prompt_hash (sha256 of system + user). The system text (the task's instructions) is shared
  * by many runs and kept once in prompt_texts; the user text (the RFP's words, retrieved passages)
- * is kept as plain text, so a person's erasure (G-11b) replaces their details in it as it does in
- * the run's output. Cleared with the AI output after retention.ai_output_days (G-11a).
+ * is kept as plain text, so a person's erasure replaces their details in it as it does in
+ * the run's output. Cleared with the AI output after retention.ai_output_days.
  */
 export const prompts = sqliteTable(
   "prompts",
@@ -428,7 +428,7 @@ export const prompts = sqliteTable(
   (t) => [index("prompts_created_idx").on(t.created_at)],
 );
 
-/** G-27b. A task's system prompt, once per distinct text. */
+/** A task's system prompt, once per distinct text. */
 export const prompt_texts = sqliteTable("prompt_texts", {
   text_hash: text().primaryKey(),
   text: text().notNull(),
@@ -1006,7 +1006,7 @@ export const response_items = sqliteTable(
   (t) => [
     index("response_items_rfp_idx").on(t.rfp_id),
     index("response_items_req_idx").on(t.requirement_id),
-    // Adversarial H8: one row per version of an answer. Two saves racing for the same number can't both land.
+    // One row per version of an answer. Two saves racing for the same number can't both land.
     uniqueIndex("response_items_req_version_idx").on(t.requirement_id, t.version),
   ],
 );
@@ -1036,7 +1036,7 @@ export const sme_questions = sqliteTable(
 );
 
 /**
- * D-116 (AI gaps item 4). Sentence-check pairs a person labels in Settings › System: a sentence
+ * D-116. Sentence-check pairs a person labels in Settings › System: a sentence
  * of a drafted answer and the passage the check reads it against. Sampled from the app's own
  * drafts; `shown` is what the check read then, kept only to spread the sample and never shown to
  * the labeler. `label` is supports, says_nothing, contradicts or skip; null until labeled.
@@ -1055,7 +1055,7 @@ export const judge_labels = sqliteTable("judge_labels", {
 });
 
 /**
- * Jev audit step 4. Reads sampled from live Jev calls, one per policy line they would move, for a
+ * Reads sampled from live Jev calls, one per policy line they would move, for a
  * person to answer blind (Settings › System › Label reads). Each label says whether the app should
  * have acted, so every judged line can be measured on TSI's own cases, not only the citation line.
  */
@@ -1211,7 +1211,7 @@ export interface ProposalProvenance {
   sources: Array<{ source_object_type: "content_item" | "sme_question"; source_object_id: string; locator_value: string; checksum: string | null }>;
   claims: Array<{ claim_text: string; source_ids: string[]; support_class: string }>;
   unsupported_inferences: string[];
-  /** WO-ask step 2: proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
+  /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
   marked?: true;
 }
 
@@ -1221,7 +1221,7 @@ export interface ProposalProvenance {
  * from `edited_text` when the person changed the proposal, else `proposed_text`. Supersedes
  * document_import_changes, whose rows 0029 copies here.
  *
- * WO-ask step 0b (H1): a row can instead hold an act, a typed change, minted as a card by
+ * A row can instead hold an act, a typed change, minted as a card by
  * `lib/actions/cards.ts`. Its target_type is `action`, its target_id the act's name, its
  * proposed_text what pressing does, and `action` names the definition a press runs.
  */
@@ -1435,7 +1435,7 @@ export const shipped_answers = sqliteTable(
 
 // ---------------------------------------------------------------- events
 
-/** Append-only (plan §5b rule 6; review M6). Never update or delete a row. */
+/** Append-only (plan §5b rule 6). Never update or delete a row. */
 export const workflow_events = sqliteTable(
   "workflow_events",
   {
@@ -1454,7 +1454,7 @@ export const workflow_events = sqliteTable(
     related_object_type: text(),
     related_object_id: text(),
     metadata: json<Record<string, unknown>>().notNull().default({}),
-    // G-10a. Tamper evidence: each row's sha256 over the one before it and its own fields
+    // Tamper evidence: each row's sha256 over the one before it and its own fields
     // (src/lib/domain/event-chain.ts). Null only on rows from before the chain, until the open fills them.
     prev_hash: text(),
     hash: text(),
@@ -1470,9 +1470,9 @@ export const workflow_events = sqliteTable(
 );
 
 /**
- * G-10a. The app.declared_change flag. Triggers refuse UPDATE and DELETE on workflow_events
+ * The app.declared_change flag. Triggers refuse UPDATE and DELETE on workflow_events
  * (drizzle/0040) unless a row is here. The paths that may change the record, the D-145 RFP delete,
- * a person's erasure (G-11b) and the demo reset, hold a row inside their own transaction, so no
+ * a person's erasure and the demo reset, hold a row inside their own transaction, so no
  * other writer ever sees it, and each lists what it changed on its own event
  * (src/lib/domain/event-chain.ts declaredChange).
  */
@@ -1499,7 +1499,7 @@ export const jobs = sqliteTable(
     created_at: now().notNull(),
     started_at: text(),
     finished_at: text(),
-    // AI plan 2.6: the durable queue. How many times a worker has started it, the earliest it may
+    // The durable queue. How many times a worker has started it, the earliest it may
     // start again (a retry's backoff), and the last time a live worker vouched for it.
     attempts: integer().notNull().default(0),
     run_after: text(),
@@ -1509,7 +1509,7 @@ export const jobs = sqliteTable(
 );
 
 /**
- * WO-ask step 0b (H2). A tool call's result, by its idempotency key (the turn and the call
+ * A tool call's result, by its idempotency key (the turn and the call
  * number), so a Retry or an agent's resend gets the first result back instead of writing twice.
  */
 export const action_calls = sqliteTable("action_calls", {
@@ -1568,7 +1568,7 @@ export const agent_requests = sqliteTable(
     summary: text().notNull(),
     /** Why the agent thinks the person should say yes. Agent-written: shown as the agent's words. */
     rationale: text(),
-    /** D-189 (S2f-2): the confirm act a person is asked to do on its page, and the input the agent named for it, checked when filed and again when read. */
+    /** D-189: the confirm act a person is asked to do on its page, and the input the agent named for it, checked when filed and again when read. */
     act: text(),
     act_input: json<Record<string, unknown>>(),
     status: text({ enum: E.AGENT_REQUEST_STATUS }).notNull().default("open"),
@@ -1652,9 +1652,9 @@ export const agent_deliveries = sqliteTable(
 // ------------------------------------------------------------------- ask
 
 /**
- * WO-ask step 0b (H4, H7). The turns between one person and Ask, filed under an RFP, Across RFPs
+ * The turns between one person and Ask, filed under an RFP, Across RFPs
  * or the Library. Only its owner (`actor_id`) reads it. `marked_at` is set the first time it reads
- * text from outside TSI and is never cleared (C2). A pinned or shared conversation keeps its turns
+ * text from outside TSI and is never cleared. A pinned or shared conversation keeps its turns
  * past the 90 days the rest are kept.
  */
 export const ask_conversations = sqliteTable(
@@ -1677,7 +1677,7 @@ export const ask_conversations = sqliteTable(
 );
 
 /**
- * WO-ask step 0b (H4). One message from a person and everything Ask did until it answered. Its id,
+ * One message from a person and everything Ask did until it answered. Its id,
  * `ask.<person>.<id>`, is the correlation id of every event and run in it. `steps` counts the steps
  * saved; a running turn whose heartbeat goes quiet comes back as `interrupted` with what finished.
  * An edited question is a new turn that `replaces_turn_id` the old one, which is kept.
@@ -1697,7 +1697,7 @@ export const ask_turns = sqliteTable(
     context: json<Record<string, unknown>>().notNull().default({}),
     steps: integer().notNull().default(0),
     replaces_turn_id: text(),
-    /** How many times its maker pressed Retry on it after it failed (WO-ask step 2, S2d): it resumes, at most three times. */
+    /** How many times its maker pressed Retry on it after it failed: it resumes, at most three times. */
     retries: integer().notNull().default(0),
     /** The sentence shown with a turn that didn't end done ("Interrupted by an update"). */
     note: text(),
@@ -1718,7 +1718,7 @@ export const ask_turns = sqliteTable(
 );
 
 /**
- * WO-ask step 0b (H4, H7). A turn's words and tool calls, as AI SDK message parts, saved whole at
+ * A turn's words and tool calls, as AI SDK message parts, saved whole at
  * each step boundary: step 0 is the person's message, step n the nth step of Ask's answer. Review
  * link tokens and keys are taken out before a part is saved.
  */
@@ -1739,7 +1739,7 @@ export const ask_parts = sqliteTable(
 );
 
 /**
- * R8 (D-188). Every RFP a conversation's turns read or changed, so Conversations can list "This
+ * Every RFP a conversation's turns read or changed, so Conversations can list "This
  * RFP". Written from saved parts only, in the same transaction, once per RFP; never a practice RFP.
  * Deleting the conversation or the RFP takes its rows.
  */
@@ -1783,10 +1783,10 @@ export const insight_tables = sqliteTable(
 );
 
 /**
- * G-32b. The request limits' counts (D-052), kept in the database so a restart doesn't hand a
+ * The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.
- * Also counts the browser's CSP reports per directive for Settings › System (G-32a).
+ * Also counts the browser's CSP reports per directive for Settings › System.
  */
 export const request_counters = sqliteTable(
   "request_counters",

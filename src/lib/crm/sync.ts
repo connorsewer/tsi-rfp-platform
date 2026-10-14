@@ -82,7 +82,7 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
       lastRun = { at, ok: true, message: summary(result) };
     }
     // D-139. The rows just read are what the CRM holds now; the app writes only what differs.
-    // Audit A5-23: a super admin's off switch on Settings › CRM stops it too.
+    // A super admin's off switch on Settings › CRM stops it too.
     if ((opts.write ?? process.env.CRM_WRITE !== "off") && !crmWriteSwitchedOff(db) && crmWriteStarted(db)) {
       const writePlan = planCrmWriteBack(db, rows);
       if (writePlan.counts.fields > 0) {

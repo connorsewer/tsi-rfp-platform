@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// WO-ask step 1 item 1: one endpoint, for anyone signed in, that streams a turn and reads it back.
+// One endpoint, for anyone signed in, that streams a turn and reads it back.
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),
   headers: async () => ({ get: () => null }),
@@ -102,7 +102,7 @@ describe("/api/ask", () => {
     const events = await res.text();
     expect(events).toContain('"delta":"It\'s in drafting."');
     expect(events).toContain(`"messageMetadata":{"turn_id":"${turn}"}`);
-    // R4b: the page was read before the model ran, and its step went out before the answer's first word.
+    // The page was read before the model ran, and its step went out before the answer's first word.
     expect(events.indexOf('"type":"tool-input-available","toolCallId"')).toBeGreaterThan(events.indexOf('"messageMetadata"'));
     expect(events.indexOf('"toolName":"page_read"')).toBeLessThan(events.indexOf('"delta":"It\'s in drafting."'));
 
@@ -112,7 +112,7 @@ describe("/api/ask", () => {
     // The stream ends only once the turn's end is saved.
     const read = await (await GET(new NextRequest(`${url}?conversation=${conversation}`))).json();
     expect(read.turns).toMatchObject([{ turn_id: turn, status: "done", steps: 2, spent_usd: expect.any(Number) }]);
-    // R11: the header names the RFP it's filed under and carries the row's marks.
+    // The header names the RFP it's filed under and carries the row's marks.
     expect(read.conversation).toMatchObject({ rfp_id, rfp_name: "Harbor", pinned_at: null, shared_at: null });
     expect(read.turns[0].parts.map((p: { part: { type: string } }) => p.part.type)).toEqual(["text", "data-context", "step-start", "tool-page_read", "step-start", "text"]);
   });
@@ -124,7 +124,7 @@ describe("/api/ask", () => {
     await res.text();
     const read = await (await GET(new NextRequest(`${url}?conversation=${res.headers.get("x-ask-conversation")}`))).json();
     expect(read.conversation).toMatchObject({ scope: "across", rfp_id: null });
-    // Audit B4: `on` names the page a press opens, for the pill's accessible name.
+    // `on` names the page a press opens, for the pill's accessible name.
     expect(read.sources).toEqual({ [rfp_id]: { kind: "rfp", label: "Lakeside", detail: "Lakeside Utility", href: `/rfps/${rfp_id}`, on: "The RFP" } });
   });
 
@@ -201,7 +201,7 @@ describe("/api/ask", () => {
       source: null,
       decision: "pending",
       held: null,
-      // Audit B5: where it lands, by the RFP's and the page's names, and who a press records as.
+      // Where it lands, by the RFP's and the page's names, and who a press records as.
       lands_on: { href: `/rfps/${rfp_id}/plan`, page: "Plan & assign", rfp: "Quarry" },
       records_as: "Nikki Parker",
       decided: null,
@@ -209,11 +209,11 @@ describe("/api/ask", () => {
       fresh: false,
       dismiss: true,
       replaced_by: null,
-      // An act card has no fields of the person's, no page form and no list to uncheck: those are the always-human card's (WO-ask step 3).
+      // An act card has no fields of the person's, no page form and no list to uncheck: those are the always-human card's.
       person: null,
       form: null,
       items: null,
-      // Nor Ask's wording beside the words it came from: those are an always-human card's whose words are the record (2c).
+      // Nor Ask's wording beside the words it came from: those are an always-human card's whose words are the record.
       wording: null,
       quotes: null,
     });
@@ -227,7 +227,7 @@ describe("/api/ask", () => {
     vi.stubEnv("ASK_ACTS", "");
   });
 
-  // R8b (D-190): a teammate's shared conversation reads read only, and nothing in it is the reader's to write.
+  // A teammate's shared conversation reads read only, and nothing in it is the reader's to write.
   it("reads a teammate's shared conversation read only, and refuses every write into it", async () => {
     const db = getDb();
     db.insert(S.people).values({ person_id: "p-wyn", name: "Wyn Okafor" }).run();
@@ -268,7 +268,7 @@ describe("/api/ask", () => {
     expect(await res.json()).toEqual({ ok: true, stopped: false });
   });
 
-  // WO-ask step 2 (S2d): Retry resumes the failed turn itself, by its id and nothing else.
+  // Retry resumes the failed turn itself, by its id and nothing else.
   it("retries a failed turn of the person's own as the same turn, and says what it left behind", async () => {
     const retry = (body: unknown, type = "application/json") => RETRY(new NextRequest(`${url}/retry`, { method: "POST", headers: { "content-type": type }, body: JSON.stringify(body) }));
     script.push(() => {
@@ -302,9 +302,9 @@ describe("/api/ask", () => {
     expect((await retry({ turn_id })).status).toBe(404);
   });
 
-  // WO-ask step 2 (S2d-4): Keep going on a paused turn is the same request as Retry, and carries the turn on.
+  // Keep going on a paused turn is the same request as Retry, and carries the turn on.
   it("carries a paused turn on as the same turn, with no Retry spent on it", async () => {
-    // The first of the 12 steps is the page, read before the model ran (R4b).
+    // The first of the 12 steps is the page, read before the model ran.
     for (let i = 1; i < 12; i++)
       script.push(() => [
         { type: "stream-start", warnings: [] },

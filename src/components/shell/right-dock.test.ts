@@ -36,7 +36,7 @@ describe("right dock", () => {
     expect(evidenceKey({ ev: null, open: true, shown: "ask", last: null })).toEqual({ act: "front" });
   });
 
-  // Design audit B10: Esc from Evidence goes back to the citation that opened it.
+  // Esc from Evidence goes back to the citation that opened it.
   it("gives focus back to the opener when Evidence closes from inside the dock, and leaves it where it is otherwise", () => {
     expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: true, askOpen: true })).toBe("opener");
     expect(evidenceCloseFocus({ fromDock: true, lost: true, opener: false, askOpen: true })).toBe("composer");

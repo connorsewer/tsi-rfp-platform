@@ -5,7 +5,7 @@ import { intake_events } from "@/lib/domain/schema";
 import { classifyIntake, findDuplicateCandidates } from "./intake";
 
 /**
- * Audit I-01. Mail is read as it arrives: each new intake item is classified in the
+ * Mail is read as it arrives: each new intake item is classified in the
  * background (fast tier, one call) so the person opens a suggestion to confirm rather than a
  * button to press. The outcome still waits for a person (AGENTS.md rule 12). A refused provider
  * is recorded on the item as usual and routing carries on by hand.

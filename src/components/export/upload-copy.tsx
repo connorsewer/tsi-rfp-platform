@@ -29,7 +29,7 @@ export function UploadCopy({
   size?: "sm";
   /** For a header that folds to icons when narrow: the label goes screen-reader-only there. */
   labelClassName?: string;
-  /** Given, a menu opens the file picker through this ref (P2) and the button is left out. */
+  /** Given, a menu opens the file picker through this ref and the button is left out. */
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
   const ownInput = useRef<HTMLInputElement>(null);

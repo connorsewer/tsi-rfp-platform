@@ -111,7 +111,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 }
 
 /**
- * Design call B13, DESIGN.md "One decision has one form": the trust decision on the entry's sheet,
+ * DESIGN.md "One decision has one form": the trust decision on the entry's sheet,
  * the review queue and the Library's bulk bar. A vertical list, each choice with the line that says
  * what it does; never preselected; conditions when the choice takes them; why, required when the
  * choice or the checks need it (promoting to trusted always does); then "Records as" above the one

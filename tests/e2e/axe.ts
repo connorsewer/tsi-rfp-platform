@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
 /**
- * G-31. Every visited page is read by axe (WCAG 2.0 A and AA, 2.1 AA, 2.2 AA; no best practices, nothing
+ * Every visited page is read by axe (WCAG 2.0 A and AA, 2.1 AA, 2.2 AA; no best practices, nothing
  * experimental) and compared with tests/e2e/axe-baseline.json: today's violations, keyed by route
  * pattern and rule with how many elements break it. A pair the baseline lacks, or a count above it,
  * fails. The baseline only ever shrinks, by hand, in the PR that fixes a row; an @axe-core bump

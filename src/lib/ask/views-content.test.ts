@@ -16,7 +16,7 @@ import { libraryOwnersView } from "./views/library-owners";
 import { libraryReviewView } from "./views/library-review";
 import { librarySearchView } from "./views/library-search";
 
-// WO-ask step 0b item 6: the Library's pages.
+// The Library's pages.
 
 const VIEWS = [libraryView, libraryCompareView, libraryChangesView, libraryFactsView, libraryInboxView, libraryOwnersView, libraryReviewView, librarySearchView];
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.nikki.parker.t1" };

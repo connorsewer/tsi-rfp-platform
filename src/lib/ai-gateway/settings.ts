@@ -42,7 +42,7 @@ const KEYS = {
  *   Haiku 4.5 is the cheapest current model; Sonnet 5 and Opus 5.5 sit between; Fable 5.1 is the strongest.
  *   Cache reads and 5-minute cache writes carry their own prices (Opus 5.5 reads at 0.05x, Fable 5.1 at 0.025x).
  *   Sonnet 5.5 (fetched 2026-10-05) costs what Sonnet 5 does; Sonnet 5 is now a legacy model. Its cache reads
- *   are 0.05x ($0.10), fetched 2026-10-12. Haiku 4.5 is legacy and retires no sooner than 2026-10-15.
+ *   are 0.05x ($0.10), fetched 2026-10-12.
  *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
  *   times that above it.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
@@ -73,7 +73,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
   ],
-  // WO-ask step 0b: cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026.
+  // Cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026.
   openai: [
     { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5, cache_read_per_million_usd: 0.01, cache_write_per_million_usd: 0.125 },
     { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
@@ -126,7 +126,7 @@ export async function setTiers(tiers: Tiers, db: Db = getDb()): Promise<void> {
 }
 
 /**
- * G-05. Puts a change of model on the record: which tiers moved, from what to what, and who moved
+ * Puts a change of model on the record: which tiers moved, from what to what, and who moved
  * them, so "who changed the model on Tuesday" has an answer. Nothing is written when nothing moved.
  */
 export function recordTierChange(db: Db, from: Tiers, to: Tiers, actor_id: string): void {

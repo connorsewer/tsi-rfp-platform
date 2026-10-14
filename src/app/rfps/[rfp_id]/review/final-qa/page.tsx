@@ -26,7 +26,7 @@ export const metadata = { title: "Final QA · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * Audit A5-13. Review › Final QA: a person reads the whole response once every question is
+ * Review › Final QA: a person reads the whole response once every question is
  * approved, then signs it off. It moved here from the Submit checklist, which now links to it,
  * so the stage that lights is the stage where the work happens.
  */

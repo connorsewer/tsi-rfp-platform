@@ -3,7 +3,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { stageLabel, stageOfState } from "./stages";
 import { Tip } from "@/components/tsi/tip";
 
-/** Design audit B8: how a closed RFP ended, in one word ("Lost", not "Lost closed"). */
+/** How a closed RFP ended, in one word ("Lost", not "Lost closed"). */
 const ENDED: Record<string, string> = {
   won_closed: "Won",
   lost_closed: "Lost",
@@ -14,7 +14,7 @@ const ENDED: Record<string, string> = {
 export const endedWord = (state: string): string => ENDED[state] ?? label(state);
 
 /**
- * Flow review FX-01: an RFP's state reads as the stage it is in, in the stage bar's words. A
+ * An RFP's state reads as the stage it is in, in the stage bar's words. A
  * closed RFP reads as how it ended. The detailed lifecycle state is the tooltip.
  */
 export function LifecyclePill({ state, className }: { state: string | null | undefined; className?: string }) {

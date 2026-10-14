@@ -16,8 +16,8 @@ import type { Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
 /**
- * WO-ask step 1 items 1 and 8. One conversation in the Ask tab: its turns as the server saved
- * them, plus the turn streaming now. The history lives on the server (H7): the panel sends only
+ * WO-ask items 1 and 8. One conversation in the Ask tab: its turns as the server saved
+ * them, plus the turn streaming now. The history lives on the server: the panel sends only
  * the new message, reads the answer as it streams, then reads the saved turn back, with its
  * citations checked and what they stand for. A stream that drops comes back by the turn's id: the
  * panel reads the saved steps until the turn ends.
@@ -40,19 +40,19 @@ export interface ShownTurn {
   finished_at: string | null;
   spent_usd: number;
   replaces_turn_id: string | null;
-  /** Times Retry resumed it after it failed (S2d). */
+  /** Times Retry resumed it after it failed. */
   retries: number;
-  /** What a failed turn left behind, so the sentence under it says what is true (S2d). */
+  /** What a failed turn left behind, so the sentence under it says what is true. */
   wrote: FailedWrote | null;
   question: string;
   context: TurnContext | null;
-  /** R2: the records pinned on this message, as they read when it was sent; null until the server's copy is read. */
+  /** The records pinned on this message, as they read when it was sent; null until the server's copy is read. */
   pinned?: Pinned[] | null;
   /** Ask's parts, step by step. */
   parts: Part[];
   /** Streaming now: its citations aren't checked yet, so none are drawn. */
   live: boolean;
-  /** R8b: in a conversation a teammate shared, a card of theirs from this turn waits on them: their name. */
+  /** In a conversation a teammate shared, a card of theirs from this turn waits on them: their name. */
   waiting?: string;
 }
 
@@ -69,7 +69,7 @@ export interface ConversationRow {
   rfp_id: string | null;
   marked_at: string | null;
   updated_at: string;
-  /** R11: the header's marks and, when it's filed under an RFP, that RFP's name. A teammate's shared copy carries none of them. */
+  /** The header's marks and, when it's filed under an RFP, that RFP's name. A teammate's shared copy carries none of them. */
   pinned_at?: string | null;
   shared_at?: string | null;
   rfp_name?: string | null;
@@ -84,7 +84,7 @@ interface SavedTurn {
   replaces_turn_id: string | null;
   retries?: number;
   wrote?: FailedWrote;
-  /** None in a teammate's shared conversation (R8b): what it spent is the owner's. */
+  /** None in a teammate's shared conversation: what it spent is the owner's. */
   spent_usd?: number;
   parts: Array<{ role: "user" | "assistant"; part: Part }>;
   waiting?: string;
@@ -95,7 +95,7 @@ export interface AskSnapshot {
   turns: ShownTurn[];
   sources: Record<string, Source>;
   role: string | null;
-  /** Whether Ask may make changes for this person (WO-ask step 2). */
+  /** Whether Ask may make changes for this person. */
   acts: boolean;
   spend: MySpend | null;
   conversations: ConversationRow[];
@@ -103,31 +103,31 @@ export interface AskSnapshot {
   link: "idle" | "streaming" | "reconnecting";
   /** Where a turn pauses, as the last meter said: the header's line fills toward it. */
   pause_usd: number | null;
-  /** Whether the conversation has turns before the first one loaded (H7: a long conversation loads its latest turns, and earlier ones on asking). */
+  /** Whether the conversation has turns before the first one loaded (a long conversation loads its latest turns, and earlier ones on asking). */
   earlier: boolean;
-  /** The act cards the loaded turns made, by id (WO-ask step 2). */
+  /** The act cards the loaded turns made, by id. */
   cards: Record<string, CardView>;
-  /** The answer words each loaded turn proposed, as the review draws them, by turn (S2b). */
+  /** The answer words each loaded turn proposed, as the review draws them, by turn. */
   changes: Record<string, ChangeRow[]>;
   /** What text from outside TSI the conversation read, for its cards to say; null when it read none. */
   read_from: string | null;
   /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
   undo: Record<string, TurnUndo>;
-  /** Audit B1: why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
+  /** Why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
   missing: string | null;
-  /** R8b (D-190): a conversation a teammate shared, read only: who shared it. Null for the person's own. */
+  /** A conversation a teammate shared, read only: who shared it. Null for the person's own. */
   shared: { by: string } | null;
 }
 
-/** R8b: what a teammate's shared conversation says when its owner stops sharing it while it's open. */
+/** What a teammate's shared conversation says when its owner stops sharing it while it's open. */
 export const NO_LONGER_SHARED = "This conversation is no longer shared.";
 
 /** How a sent message went: the turn's status once its stream ended ("running" when it dropped and the turn runs on), or why it didn't start. */
 export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: string };
 
-/** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now (audit B5). */
+/** How a press on a card went, in the app's words, with the refusal's code when it refused, so the card can tell a form error from a card that can't be pressed now. */
 /**
- * How a press went. `link` is a link the act made, for the card's maker alone (WO-ask step 3, review H1): shown once, in the
+ * How a press went. `link` is a link the act made, for the card's maker alone: shown once, in the
  * card, and never kept anywhere else.
  */
 export type Pressed = { ok: boolean; message: string; code?: string; link?: PressedLink; links?: PressedLinks };
@@ -135,7 +135,7 @@ export type PressedLink = { path: string; expires_at: string | null; emailed_to:
 /** The links an act made one per record or one per owner, each named by it. */
 export type PressedLinks = Array<{ path: string; label: string | null }>;
 
-/** Audit B5: refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
+/** Refusals a different press could pass (an input the act can't take, words TSI can't say), shown as a form error with the button kept. Any other refusal is how things stand. */
 export const FORM_CODES: ReadonlySet<string> = new Set(["invalid_input", "blocked_claim"] satisfies ActionRefusalCode[]);
 
 /** How a decision on proposed words went, and what the accepted words touched in the library and the facts registry (Writer view W2). */
@@ -371,7 +371,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   // A turn running with no stream here (the page reloaded, or the stream dropped): read that turn's saved steps by its id until it ends.
   const awaited = snap.link === "reconnecting" ? (snap.turns.findLast((t) => t.status === "running" && !t.live)?.turn_id ?? null) : null;
   useEffect(() => {
-    // A teammate's shared conversation is never followed: its running turns are its owner's (R8b).
+    // A teammate's shared conversation is never followed: its running turns are its owner's.
     if (snap.link !== "reconnecting" || snap.shared) return;
     poll.current = setTimeout(() => void (awaited ? loadTurn(awaited) : load(idRef.current)), POLL_MS);
     return () => {
@@ -474,10 +474,10 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   /**
-   * Retry on a failed turn (S2d): the same turn resumes from the last step it saved, through its own
+   * Retry on a failed turn: the same turn resumes from the last step it saved, through its own
    * endpoint, which takes the turn's id and nothing else. What it streams follows what the turn
    * already shows. A Retry that can't start leaves the turn as it was and says why. Keep going on a
-   * paused turn is the same call (S2d-4), and carries the same turn on to its next line.
+   * paused turn is the same call, and carries the same turn on to its next line.
    */
   const retry = useCallback(
     async (turn: ShownTurn): Promise<Sent> => {
@@ -506,7 +506,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   }, [snap.turns, load]);
 
   /**
-   * Presses a card, leaves it, or makes a fresh one in its place (WO-ask step 2, audit B5): through
+   * Presses a card, leaves it, or makes a fresh one in its place: through
    * the one press endpoint, which checks the card and the person again and draws its preview again
    * before anything runs. The conversation is read again after any press that went through, so the
    * card shows its decided line as a reload would, or the fresh card in its place; and after any
@@ -514,7 +514,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
    */
   const press = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>): Promise<Pressed> => {
-      // An always-human card's own fields come with its press, as the person filled them (WO-ask step 3).
+      // An always-human card's own fields come with its press, as the person filled them.
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision, ...(edits ? { edits } : {}) }) }).catch(() => null);
       if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and press again." };
       const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; result?: { emailed_to?: unknown } }>(res);
@@ -537,7 +537,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   /**
-   * Accepts or rejects words a turn proposed (S2b), through the one press endpoint, which decides
+   * Accepts or rejects words a turn proposed, through the one press endpoint, which decides
    * them as Draft › Changes does, against the version the person read them against. The person's
    * edit comes along as the text. The conversation is read again after, so the review shows the decision.
    */
@@ -563,7 +563,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   /**
-   * Undo this turn (WO-ask step 2): through its one endpoint, which takes the turn's changes back
+   * Undo this turn: through its one endpoint, which takes the turn's changes back
    * newest first and says what came back and what stays. The conversation is read again after, so
    * the cards the turn left waiting show as dismissed.
    */

@@ -1,7 +1,7 @@
 import type { TeamNoteWords } from "@/lib/go-no-go/words";
 
 /**
- * D-194 "From the team" (design audit C1 and the fold): the team's notes in the person's own words,
+ * D-194 "From the team": the team's notes in the person's own words,
  * each with who wrote it, where and when. One shape on Decision, the go/no-go summary, its link and
  * on paper. Solid, never suggested: these are people's words. Server-safe: no hooks, no state.
  */

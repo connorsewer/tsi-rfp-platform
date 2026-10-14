@@ -10,7 +10,7 @@ import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
 
-/** One list per database, kept while its fingerprint holds (G-30). A new fingerprint replaces it. */
+/** One list per database, kept while its fingerprint holds. A new fingerprint replaces it. */
 const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
 
 /**
@@ -112,7 +112,7 @@ export interface LibraryHealth {
 }
 
 /**
- * Audit P-04. Health counts the entries in circulation, the ones the list shows by default (D-049):
+ * Health counts the entries in circulation, the ones the list shows by default (D-049):
  * not archived, superseded or rejected, and not a copy folded into another entry.
  */
 const IN_CIRCULATION = sql`${content_items.trust_status} NOT IN (${sql.join(

@@ -17,7 +17,7 @@ type Field = "topic" | "lob" | "type";
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
 /**
- * Audit L-13. An entry's topics, line of business and type, corrected in place. Each change is
+ * An entry's topics, line of business and type, corrected in place. Each change is
  * recorded as an event and leaves the entry where it is in review: an approval covers the words.
  */
 export function EntryTags({
@@ -40,7 +40,7 @@ export function EntryTags({
   setType: (content_type: string) => Promise<Result>;
   accept: () => Promise<Result>;
 }) {
-  // Design C1: a viewer reads the tags; Change and the suggestion's Add are a writer's.
+  // A viewer reads the tags; Change and the suggestion's Add are a writer's.
   const canWrite = useCanWrite();
   const [editing, setEditing] = useState<Field | null>(null);
   const [pending, start] = useTransition();

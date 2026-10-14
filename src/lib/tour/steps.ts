@@ -1,5 +1,5 @@
 /**
- * Flow review Phase 3 (FX-05), deepened in D-131. The tour is a few short chapters, one card per
+ * Deepened in D-131. The tour is a few short chapters, one card per
  * page. The param `tour=<chapter>.<step>[.<rfpId>]` carries it from page to page; chapters that
  * walk an RFP carry its id. `/today?tour=start` picks where the person left off, or the first
  * chapter they haven't finished.

@@ -119,7 +119,7 @@ describe("enrichLibrary", () => {
     const deps = fakeDeps(db);
     const r = await enrichLibrary(db, deps, { concurrency: 1 });
     expect(r.done).toBe(2);
-    // A-05: the tagging read and the library's one out-of-date read, per item.
+    // The tagging read and the library's one out-of-date read, per item.
     expect(deps.calls).toEqual({ judge: 4, summarize: 2 });
     expect(r.out_of_date).toBe(2);
 

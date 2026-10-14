@@ -1,5 +1,5 @@
 /**
- * WO-UI-04, reworked by the flow review (FX-01): the stage bar names Nikki's own stages.
+ * WO-UI-04, reworked by the flow review: the stage bar names Nikki's own stages.
  * Routes are unchanged; each stage groups the existing tab routes as its sub-views.
  * Sourcing lives on Intake, before an RFP exists, so the bar starts at Triage.
  */
@@ -27,7 +27,7 @@ export const STAGES: Stage[] = [
     key: "triage",
     label: "Triage",
     about: "Read the files, check the requirements and gates, and decide whether to pursue",
-    // Audit A5-01: Triage's own work, in the order Nikki does it. The routes are unchanged.
+    // Triage's own work, in the order Nikki does it. The routes are unchanged.
     sub: [
       { path: "package", label: "Files and checks" },
       { path: "requirements", label: "Requirements" },
@@ -55,14 +55,14 @@ export const STAGES: Stage[] = [
     label: "Review",
     about: "Approve answers, get experts' confirmations, check the buyer's Q&A and addenda, and sign off final QA",
     sub: [
-      // Audit A5-12: its own view of the answers waiting for approval, so a filter change keeps Review lit.
+      // Its own view of the answers waiting for approval, so a filter change keeps Review lit.
       { path: "review/approve", label: "To approve" },
-      // P1 (audit U3-20): one row for Review.
+      // One row for Review.
       { path: "review", label: "Expert questions" },
       { path: "review?view=packets", label: "Reviewer packets" },
-      // D-102: what TSI asked the buyer and what came back, beside the addenda, checked at Review (audit A5-01).
+      // D-102: what TSI asked the buyer and what came back, beside the addenda, checked at Review.
       { path: "qa", label: "Q&A" },
-      // Audit A5-13: final QA is the last read of the whole response, so it closes Review.
+      // Final QA is the last read of the whole response, so it closes Review.
       { path: "review/final-qa", label: "Final QA" },
     ],
   },
@@ -85,8 +85,8 @@ export const ACTIVITY_PATH = "timeline";
 export const OVERVIEW_PATH = "overview";
 
 /**
- * Phase 3 (FX-06): the header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
- * the buyer's Q&A. Audit A5-01: their full views are stage views now (Triage, and Q&A under Review).
+ * The header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
+ * the buyer's Q&A. Their full views are stage views now (Triage, and Q&A under Review).
  */
 export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "qa"].map((path) => STAGES.flatMap((s) => s.sub).find((v) => v.path === path)!);
 
@@ -113,7 +113,7 @@ export function locate(rest: string[], search = ""): { stage: Stage | null; sub:
 }
 
 /**
- * Audit A5-11: the one idea of "the stage an RFP is in". The lifecycle state decides it everywhere: the RFPs
+ * The one idea of "the stage an RFP is in". The lifecycle state decides it everywhere: the RFPs
  * list pill, Today, the landing and the stage bar's dot. A recorded pursue moves the RFP to Plan & assign, where
  * the tier and plan are confirmed. A no-pursue ends at Triage; any other closed RFP sits at Debrief.
  */
@@ -182,7 +182,7 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
     case "draft":
       return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
     case "review":
-      // The count is what To approve shows: drafts still waiting on approval (audit 2).
+      // The count is what To approve shows: drafts still waiting on approval.
       return { done, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null };
     default:
       return { done, text: null };
@@ -190,7 +190,7 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
 }
 
 /**
- * Where `/rfps/[id]` lands (audit A5-02): the first useful view of the stage the RFP is in, never an earlier
+ * Where `/rfps/[id]` lands: the first useful view of the stage the RFP is in, never an earlier
  * stage's leftover. The landing page may follow an act instead, when that act belongs to this same stage.
  */
 export function nextStagePath(f: StageFacts): string {

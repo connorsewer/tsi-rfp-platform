@@ -4,11 +4,11 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * Audit B4, D-199: Ask never moves the page without a press. In the panel's own
+ * D-199: Ask never moves the page without a press. In the panel's own
  * files, `router.push` and `router.replace` are called only inside a press handler: a function
  * passed to a JSX `onClick` or `onPress`, or a local function referenced only there, or the function
  * a hook returns (`useOpenSource`) when every caller of it, in every panel file, calls it from a press.
- * Never in an effect, a render, or a callback the stream calls. The app shell's `replaceState` (#436) is the
+ * Never in an effect, a render, or a callback the stream calls. The app shell's `replaceState` is the
  * shell's, not the panel's, and isn't read here.
  */
 

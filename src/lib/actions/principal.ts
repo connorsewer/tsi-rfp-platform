@@ -9,7 +9,7 @@ import type { ActionRefusal } from "./refusal";
 import { refusal } from "./refusals";
 
 /**
- * Who an action runs for (WO-ask step 0a). Every action runs for an explicit principal and never
+ * Who an action runs for. Every action runs for an explicit principal and never
  * reads the request itself, so a button, Ask and a background job all go through the same gate.
  * `person_id` is the People row; `actor_id` (`first.last`) is what events record.
  */
@@ -20,15 +20,15 @@ export interface Principal {
   via: Via;
   correlation_id: string;
   turn_id?: string;
-  /** Ask is acting in a conversation that read text from outside TSI: its events say so (WO-ask step 2). */
+  /** Ask is acting in a conversation that read text from outside TSI: its events say so. */
   marked?: true;
-  /** The Ask tool call this act runs for, and the act: every event it writes names them, so Retry can find a call whose step was lost (S2d). */
+  /** The Ask tool call this act runs for, and the act: every event it writes names them, so Retry can find a call whose step was lost. */
   call?: ToolCall;
-  /** For an outside agent (`via: "mcp"`), the actor id of the person its key acts for: every event the act writes names them (S2f, D-189). */
+  /** For an outside agent (`via: "mcp"`), the actor id of the person its key acts for: every event the act writes names them (D-189). */
   on_behalf_of?: string;
-  /** WO-ask step 3, D-181 rule 12: an always-human act pressed on Ask's card, and whether the person typed their reason or picked it from the act's list. */
+  /** D-181 rule 12: an always-human act pressed on Ask's card, and whether the person typed their reason or picked it from the act's list. */
   rationale_from?: RationaleFrom;
-  /** WO-ask step 3 (2c): words that are the record, pressed on Ask's card: every event the act writes names the card, its source and what the person changed. */
+  /** Words that are the record, pressed on Ask's card: every event the act writes names the card, its source and what the person changed. */
   wording?: Wording;
 }
 

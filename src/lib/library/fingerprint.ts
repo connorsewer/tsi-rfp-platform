@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
- * Audit L-20. What the library looks like, cheaply: its entries, their versions and the trust
+ * What the library looks like, cheaply: its entries, their versions and the trust
  * ledger, and the last library event (tags, folds, imports). Drafting and RFP events don't move it.
  * The Inbox keys its closest-entry memo on this (inbox.ts).
  */
@@ -19,7 +19,7 @@ export function libraryStamp(db: Db): string {
 }
 
 /**
- * G-30. The fingerprint the Library list is cached under: the library's shape (entries, versions,
+ * The fingerprint the Library list is cached under: the library's shape (entries, versions,
  * ledger) plus the connection's write counters. Counts alone miss writes that change what a list row
  * shows without a new entry or version: a draft's use count, the facts check's flags, a stale read, a
  * family's probability, an expert's verdict. So any write since the last read (this connection's

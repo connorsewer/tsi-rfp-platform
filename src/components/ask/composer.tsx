@@ -30,7 +30,7 @@ export interface Attached {
 }
 
 /**
- * R5. Ask's composer: what the next message is about (the page, a selection, the questions picked,
+ * Ask's composer: what the next message is about (the page, a selection, the questions picked,
  * the question being edited), the message waiting as "Next", the field, Send or Stop, and the
  * spend line. The panel keeps every piece of state; this draws it and reports presses.
  */
@@ -75,7 +75,7 @@ export function Composer({
   viewer: boolean;
   running: boolean;
   error: string | null;
-  /** The error is the server's busy sentence (B3): news, not a failure. */
+  /** The error is the server's busy sentence: news, not a failure. */
   busy: boolean;
   spend: MySpend | null;
   last: ShownTurn | null;
@@ -85,7 +85,7 @@ export function Composer({
   onUnqueue: () => void;
   attached: Attached;
   onDetach: (what: keyof Attached) => void;
-  /** R2: the records added with "Add to Ask", each a chip with its own remove. */
+  /** The records added with "Add to Ask", each a chip with its own remove. */
   pins: readonly Pin[];
   /** Said once in the chip row when a ninth pin made the oldest come off; plain text, no live region. */
   pinNote: string | null;
@@ -99,14 +99,14 @@ export function Composer({
   onStop: () => void;
   /** The conversation's questions so far, oldest first, for ↑ and ↓ (recall.ts). */
   questions: readonly string[];
-  /** R5b: the ghost next move, the app's own sentence; shown in an empty box, taken by Tab or a press, never sent by Enter. */
+  /** The ghost next move, the app's own sentence; shown in an empty box, taken by Tab or a press, never sent by Enter. */
   ghost: string | null;
   onGhost: (text: string) => void;
-  /** R5b: everyone on People, for "@"; null until read. */
+  /** Everyone on People, for "@"; null until read. */
   people: readonly Person[] | null;
   /** A person picked from "@" into the words: only the person's own pick makes a mention. */
   onMention: (person: Person) => void;
-  /** R5b-2: the workflows "/" offers on this page; null until read. */
+  /** The workflows "/" offers on this page; null until read. */
   workflows: readonly WorkflowRow[] | null;
   /** A workflow taken from "/": its words are sent as they are, by a press or Enter, never by Tab. */
   onWorkflow: (workflow: WorkflowRow) => void;
@@ -115,7 +115,7 @@ export function Composer({
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
   const ghostId = useId();
-  // R5b: the "@" and "/" menus, read from the words before the caret. Esc closes one until the words change.
+  // The "@" and "/" menus, read from the words before the caret. Esc closes one until the words change.
   const menuId = useId();
   const [caret, setCaret] = useState(0);
   const [active, setActive] = useState(0);
@@ -314,7 +314,7 @@ export function Composer({
         </Button>
       </div>
       {error && (
-        // G-34: a turn still answering is news, not a failure; anything else on this line is an alert.
+        // A turn still answering is news, not a failure; anything else on this line is an alert.
         <p role={busy ? "status" : "alert"} className="text-meta text-muted-foreground">
           {error}
         </p>

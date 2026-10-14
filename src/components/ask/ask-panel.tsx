@@ -38,18 +38,18 @@ import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ConversationRow, type ShownTurn } from "./use-ask";
 import { WideBlock, type Wide } from "./wide-block";
 
-/** The one sentence for a message sent while Ask still answers, the server's own (audit B3). */
+/** The one sentence for a message sent while Ask still answers, the server's own. */
 const BUSY = note("busy_answering");
 
 /**
- * WO-ask step 1. The Ask tab in the right dock, dark behind `ASK`. A conversation in `?ask=`
+ * The Ask tab in the right dock, dark behind `ASK`. A conversation in `?ask=`
  * ("new" until its first turn names it): the turns, a composer that says what the message is
  * about (the page, a selection, the questions picked), and the spend it counts against. Esc stops
  * a running turn. A message typed while Ask works waits as "Next" and runs only after the turn
  * ends done; after a pause, a stop, an interruption or a failure it goes back into the composer.
  *
  * At full size (⌘⇧J) the same panel fills the content area with the conversation in a 620 px
- * column; Esc or ⌘⇧J goes back. With room (R9, lib/shell/workspace.ts) full size is a workspace:
+ * column; Esc or ⌘⇧J goes back. With room (lib/shell/workspace.ts) full size is a workspace:
  * your conversations on the left, the column, and, widest, the live page beside them as the canvas,
  * where a table opened wide lies over the page until Back. Its keys live in the keymap's "ask" layer (resolve.ts): while
  * focus is in the panel, the page's keys stand down. One polite live region says each finished
@@ -65,7 +65,7 @@ function where(): string {
 }
 
 const rfpIn = (path: string) => /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
-// R10: without the tab title's working dot, so it never reaches a turn's context.
+// Without the tab title's working dot, so it never reaches a turn's context.
 const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*TSI RFX$/, "").trim() || null;
 
 /** The page's own name from its title ("Plan & assign · TSI RFX"), kept in step as the person moves; none on the server. */
@@ -107,13 +107,13 @@ export function AskPanel({
   full: boolean;
   onSize: (size: "dock" | "full", via?: "key" | "click") => void;
   onClose: () => void;
-  /** R1: the conversation the shell holds, which stays put while a move to another page puts `?ask=` back; the URL's when not given. */
+  /** The conversation the shell holds, which stays put while a move to another page puts `?ask=` back; the URL's when not given. */
   conversation?: string | null;
-  /** R9: how full size lays out at this width; "one" is the sheet. */
+  /** How full size lays out at this width; "one" is the sheet. */
   workspace?: Workspace;
-  /** R9: the shell's canvas over the page panel, in "three"; a table opened wide is drawn there. */
+  /** The shell's canvas over the page panel, in "three"; a table opened wide is drawn there. */
   canvas?: HTMLElement | null;
-  /** R9: whether a table lies over the page on the canvas, so the shell holds the page inert under it. */
+  /** Whether a table lies over the page on the canvas, so the shell holds the page inert under it. */
   onCanvas?: (covered: boolean) => void;
 }) {
   const [urlAsk, setAskId] = useQueryState("ask");
@@ -129,12 +129,12 @@ export function AskPanel({
 
   const [draft, setDraft] = useState("");
   const [attached, setAttached] = useState<Attached>({});
-  // R2: the records pinned with "Add to Ask", for this conversation: each message carries them until they're removed.
+  // The records pinned with "Add to Ask", for this conversation: each message carries them until they're removed.
   const [pins, setPins] = useState<Pin[]>([]);
   const [pinNote, setPinNote] = useState<string | null>(null);
-  // R8: Conversations, open from History or by "g c" in the panel.
+  // Conversations, open from History or by "g c" in the panel.
   const [listOpen, setListOpen] = useState(false);
-  // R9: the table opened wide. Panel state only, never the address: it goes with its conversation and with full size.
+  // The table opened wide. Panel state only, never the address: it goes with its conversation and with full size.
   const [wide, setWide] = useState<(Wide & { conversation: string | null; awaitingFull: boolean }) | null>(null);
   if (wide?.awaitingFull && full) setWide({ ...wide, awaitingFull: false });
   else if (wide && ((!full && !wide.awaitingFull) || wide.conversation !== askId)) setWide(null);
@@ -204,7 +204,7 @@ export function AskPanel({
       },
       // Listed for the ? sheet; the composer's own key handler does the stepping, only from an untouched draft (recall.ts).
       { keys: "arrowup", label: "Your earlier questions", enabled: ask.turns.length > 0, run: () => false },
-      // R9: with the column there, the keys put focus in its search instead.
+      // With the column there, the keys put focus in its search instead.
       { keys: "g c", label: "Your conversations", run: () => (columnShown ? conversationsNav.current?.querySelector<HTMLElement>("[data-conversations-search]")?.focus() : setListOpen(true)) },
     ],
     { layer: "ask", within: panel, group: "Ask" },
@@ -251,7 +251,7 @@ export function AskPanel({
     // A turn no longer shown (the pending stand-in, another conversation) is let go.
     for (const id of said.current.keys()) if (!ask.turns.some((t) => t.turn_id === id)) said.current.delete(id);
   }, [ask.turns, ask.spend, zone]);
-  // R7: a line a press asked for ("Copied."), said once in the same region.
+  // A line a press asked for ("Copied."), said once in the same region.
   const say = useCallback((line: string) => {
     const p = document.createElement("p");
     p.textContent = line;
@@ -265,7 +265,7 @@ export function AskPanel({
     return { path, title: pageTitle(), rfp_id: rfpIn(path), selection: attached.selection ?? null, question_ids: attached.question_ids?.length ? attached.question_ids : undefined, items: pinsToSend(pins) };
   };
 
-  // MessageScroller (R6) pins each new question near the top, follows only from the bottom and keeps the place when earlier turns load above.
+  // MessageScroller pins each new question near the top, follows only from the bottom and keeps the place when earlier turns load above.
   const scroller = useRef<HTMLDivElement>(null);
   const { loadEarlier } = ask;
   const showEarlier = useCallback(async () => {
@@ -276,7 +276,7 @@ export function AskPanel({
     });
   }, [loadEarlier]);
 
-  // Retry (S2d) resumes the failed turn in place; a refusal says why, as a message that couldn't start does.
+  // Retry resumes the failed turn in place; a refusal says why, as a message that couldn't start does.
   const { retry: resume } = ask;
   const tryAgain = useCallback(
     async (turn: ShownTurn) => {
@@ -308,7 +308,7 @@ export function AskPanel({
   /** Sends a message now, or queues it behind the running turn; false when it can't go yet and stays in the field. */
   const dispatch = (message: string, context: TurnContext, mentions: Mention[]): boolean => {
     if (running) {
-      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal; D-199).
+      // One message waits at a time: the field keeps the next words while "Queued" shows the first (a state, never a refusal; D-199).
       if (queued) {
         composer.current?.focus();
         return false;
@@ -325,20 +325,20 @@ export function AskPanel({
 
   const submit = () => {
     const message = draft.trim();
-    // IX-05, D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
+    // D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
     if (!message) return composer.current?.focus();
-    // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
+    // Only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
     if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;
     setDraft("");
     // A pick rides on the message it was made in; a later message that only types the name mentions no one.
     setMentioned([]);
     setAttached({});
     setEditing(null);
-    // R2: the line about a pin that came off is about the last press; the pins themselves stay.
+    // The line about a pin that came off is about the last press; the pins themselves stay.
     setPinNote(null);
   };
 
-  // R5b-2: a workflow from "/" sends its words exactly, naming itself so the server checks it's offered here (S2d-4).
+  // A workflow from "/" sends its words exactly, naming itself so the server checks it's offered here.
   const runWorkflow = (w: WorkflowRow) => {
     if (!dispatch(w.says, { ...contextNow(), workflow: w.slash }, [])) return;
     setDraft("");
@@ -352,9 +352,9 @@ export function AskPanel({
   const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => {
-      // An always-human card's press carries the person's own fields and the records they kept (WO-ask step 3).
+      // An always-human card's press carries the person's own fields and the records they kept.
       const pressed = await press(card_id, decision, edits);
-      // A fresh card changes nothing on the page (audit B5).
+      // A fresh card changes nothing on the page.
       if (pressed.ok && decision !== "fresh") router.refresh();
       return pressed;
     },
@@ -409,7 +409,7 @@ export function AskPanel({
     void setAskId(id);
   };
 
-  // R8b: Start your own leaves a teammate's shared conversation for a new one of the person's own; the composer it brings back takes focus.
+  // Start your own leaves a teammate's shared conversation for a new one of the person's own; the composer it brings back takes focus.
   const ownNext = useRef(false);
   useEffect(() => {
     if (!ask.shared && ownNext.current) {
@@ -432,7 +432,7 @@ export function AskPanel({
     composer.current?.focus();
   };
 
-  // R9: the shell holds the page inert only while a table lies over it, never while the live page is the canvas.
+  // The shell holds the page inert only while a table lies over it, never while the live page is the canvas.
   const covering = !!wide && !wide.awaitingFull && onCanvasNow;
   // Where there is no canvas ("two", the sheet), the table lies over the conversation instead.
   const overConversation = !!wide && !wide.awaitingFull && !onCanvasNow;
@@ -441,7 +441,7 @@ export function AskPanel({
   }, [covering, onCanvas]);
   useEffect(() => () => onCanvas?.(false), [onCanvas]);
   // D-193 C5: pressing Full size where it has a canvas, on a conversation of the person's filed under an RFP and over a page on no
-  // RFP (Today, Insights), puts that RFP's Overview on the canvas. Only the press moves the page (audit B4); a key keeps it.
+  // RFP (Today, Insights), puts that RFP's Overview on the canvas. Only the press moves the page; a key keeps it.
   const growFromPress = () => {
     const c = ask.conversation;
     if (!full && workspace === "three" && c?.rfp_id && c.rfp_name && !rfpIn(window.location.pathname)) {
@@ -497,7 +497,7 @@ export function AskPanel({
       )}
       <div className="relative flex min-w-0 flex-1 flex-col">
         <div ref={live} aria-live="polite" className="sr-only" />
-        {/* M1: under a table opened wide, the conversation leaves the tab order and the reading order; the live region stays out, so a wide Copy still says "Copied." */}
+        {/* Under a table opened wide, the conversation leaves the tab order and the reading order; the live region stays out, so a wide Copy still says "Copied." */}
         <div inert={overConversation || undefined} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
             <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -668,7 +668,7 @@ function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode 
   );
 }
 
-/** R6, DESIGN.md Ask "Markers": thin centred rules above a turn for a new day and a page the person moved to. */
+/** DESIGN.md Ask "Markers": thin centred rules above a turn for a new day and a page the person moved to. */
 function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: ShownTurn; zone: string }) {
   const says = markersBefore(before, turn, zone, new Date());
   if (!says.length) return null;
@@ -684,7 +684,7 @@ function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: Shown
 }
 
 /**
- * R8b (D-190): in a teammate's shared conversation the composer's place says whose it is and that
+ * In a teammate's shared conversation the composer's place says whose it is and that
  * it reads only, with one way on: a new conversation of the reader's own on this page, carrying
  * nothing from this one.
  */
@@ -699,7 +699,7 @@ function SharedFooter({ by, column, full, onStart }: { by: string; column: strin
   );
 }
 
-/** Audit B1: the conversation in the address isn't this person's, or its link is wrong. It says so in the server's one sentence (B3), never the empty state, and asking goes on in a new one. */
+/** The conversation in the address isn't this person's, or its link is wrong. It says so in the server's one sentence, never the empty state, and asking goes on in a new one. */
 function Missing({ message }: { message: string }) {
   return (
     <div className="my-auto flex flex-col gap-2 py-6">
@@ -709,7 +709,7 @@ function Missing({ message }: { message: string }) {
 }
 
 /**
- * R11: the panel's header names the conversation, with the row's own marks (Pinned, Shared, as the
+ * The panel's header names the conversation, with the row's own marks (Pinned, Shared, as the
  * conversations list shows them) and, when it's filed under an RFP other than the page's, that
  * RFP's name as plain words. It carries no control: rename, pin and share live on the row.
  */

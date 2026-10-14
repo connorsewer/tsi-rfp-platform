@@ -16,7 +16,7 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
   useEffect(() => {
     const row = document.querySelector<HTMLElement>('[data-queue] [aria-current="true"]');
     row?.scrollIntoView({ block: "nearest" });
-    // Audit SH-11: when the queue has focus, focus follows the selection (one tab stop, arrows move).
+    // When the queue has focus, focus follows the selection (one tab stop, arrows move).
     if (row && document.activeElement?.closest("[data-queue]")) row.focus({ preventScroll: true });
   }, [selectedIndex]);
 

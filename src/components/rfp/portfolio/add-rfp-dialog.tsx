@@ -37,7 +37,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     }
     setOpen(false);
     toast("RFP added.");
-    // Audit A5-31: the next step is on the new RFP, so it opens.
+    // The next step is on the new RFP, so it opens.
     if (result.rfp_id) router.push(`/rfps/${result.rfp_id}`);
     else router.refresh();
   }

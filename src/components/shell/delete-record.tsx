@@ -46,7 +46,7 @@ export function DeleteRecord({
   after: string;
   blocked?: string | null;
   className?: string;
-  /** Opened from elsewhere, such as a More menu (audit A5-15): no button of its own. */
+  /** Opened from elsewhere, such as a More menu: no button of its own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -125,7 +125,7 @@ export function DeleteRecord({
             <FormField label='Type "delete" to confirm'>
               <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} />
             </FormField>
-            {/* G-34: a refusal is an alert; what blocks the delete is a quiet status. */}
+            {/* A refusal is an alert; what blocks the delete is a quiet status. */}
             {error ? (
               <FormError>{error}</FormError>
             ) : (

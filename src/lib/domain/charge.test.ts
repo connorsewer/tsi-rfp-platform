@@ -10,7 +10,7 @@ import { openDb } from "./db";
 import { recordEvent } from "./events";
 import * as S from "./schema";
 
-// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+// Ask may act here (WO-ask: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-// WO-ask step 0b: who the work in progress is for, and how its act arrived.
+// Who the work in progress is for, and how its act arrived.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "turn-7" };
 

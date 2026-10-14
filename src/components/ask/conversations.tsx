@@ -14,26 +14,26 @@ import { cn } from "@/lib/utils";
 import type { ConversationItem, ConversationView } from "@/lib/ask/conversations";
 
 /**
- * R8 (D-188): Conversations, where the History button opens. A search over the person's own
+ * Conversations, where the History button opens. A search over the person's own
  * conversations (titles and the questions in them), three views (This RFP on an RFP's pages,
- * Pinned, Recent) and, on each row, Rename, Pin, Share (R8b, D-190) and Delete. It adds no live region (the panel keeps
+ * Pinned, Recent) and, on each row, Rename, Pin, Share (D-190) and Delete. It adds no live region (the panel keeps
  * its one), no tablist (the views are a Segmented control) and no disabled control: a delete that
- * must wait says why in the menu instead. At full size with room (R9) the same list stands as the
+ * must wait says why in the menu instead. At full size with room the same list stands as the
  * workspace's left column, `ConversationsColumn`, and the History button isn't drawn.
  */
 
 type Item = ConversationItem;
 
-/** The sentence a held delete shows in the row's menu, in place of Delete (IX-05). */
+/** The sentence a held delete shows in the row's menu, in place of Delete. */
 export const HELD_LINE: Record<NonNullable<Item["held"]>, string> = {
   running: "Ask is still working in it: delete it once that finishes.",
   card: "Its card on Needs you is still waiting: decide it first.",
 };
-/** R8b: what Share says once the link is on the clipboard. */
+/** What Share says once the link is on the clipboard. */
 export const SHARED_LINE = "Link copied. Teammates who open it see this conversation as you saw it, read only.";
 
 /**
- * R8b: the link Share copies: Ask open on the conversation over Today, the page everyone signed in
+ * The link Share copies: Ask open on the conversation over Today, the page everyone signed in
  * has, and one that never moves on arrival (an RFP's own address lands on its stage and keeps only
  * its act's query). Never the page the sharer happened to be on, which could be one only their role
  * sees. The link is no key: every read is checked as its reader.
@@ -77,7 +77,7 @@ export function Conversations(props: ListProps & { open: boolean; onOpenChange: 
   );
 }
 
-/** R9: the list as full size's left column, always there; "g c" puts focus in its search. */
+/** The list as full size's left column, always there; "g c" puts focus in its search. */
 export function ConversationsColumn({ version, ...list }: ListProps & { version: string }) {
   return (
     <nav aria-label="Your conversations" className="flex w-[264px] shrink-0 flex-col border-r border-border">

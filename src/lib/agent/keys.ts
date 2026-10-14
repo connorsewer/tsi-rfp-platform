@@ -15,7 +15,7 @@ import { DAY_MS } from "@/lib/time/day";
  * shown once when made. Each acts for one person, within its lanes and daily cap, until it
  * expires or is revoked. The site password does not work on /api/mcp, and a key opens no page.
  *
- * G-04. A key is a credential, so a super admin grants every lane above read; anyone who may
+ * A key is a credential, so a super admin grants every lane above read; anyone who may
  * change things can make a read-only key for themselves. Each person revokes their own keys, a
  * super admin anyone's. A key never outlives its person: turning them off or making them a viewer
  * revokes their keys, and a key whose person can't sign in any more is refused at the door.
@@ -74,7 +74,7 @@ export interface NewKeyInput {
 
 export const LANES_NEED_SUPER_ADMIN = "Only a super admin can give a key more than read. Make a read-only key, or ask a super admin.";
 
-/** G-04. Why these lanes can't be granted by this person, or null: lanes above read are a super admin's to grant. */
+/** Why these lanes can't be granted by this person, or null: lanes above read are a super admin's to grant. */
 export const lanesProblem = (lanes: readonly string[], by_super_admin: boolean): string | null =>
   by_super_admin || cleanLanes(lanes).every((l) => l === "read") ? null : LANES_NEED_SUPER_ADMIN;
 
@@ -117,12 +117,12 @@ export function revokeAgentKey(db: Db | Tx, key_id: string, actor_id: string, no
   return true;
 }
 
-/** G-04. Whose key a person may revoke: their own (made by them or acting for them), or anyone's for a super admin. */
+/** Whose key a person may revoke: their own (made by them or acting for them), or anyone's for a super admin. */
 export const mayRevoke = (row: Pick<AgentKeyRow, "on_behalf_of" | "created_by">, who: { actor_id: string; super_admin: boolean }) =>
   who.super_admin || row.on_behalf_of === who.actor_id || row.created_by === who.actor_id;
 
 /**
- * G-04. Revokes every live key acting for a person, when they are turned off or made a viewer.
+ * Revokes every live key acting for a person, when they are turned off or made a viewer.
  * Each revoke is its own `agent_key.revoked` event with the reason. Returns how many it revoked.
  */
 export function revokeKeysFor(db: Db | Tx, on_behalf_of: string, actor_id: string, reason: string, now = new Date()): number {
@@ -131,7 +131,7 @@ export function revokeKeysFor(db: Db | Tx, on_behalf_of: string, actor_id: strin
 }
 
 /**
- * G-04. Whether the person a key acts for may still have one: when they have an account, it is
+ * Whether the person a key acts for may still have one: when they have an account, it is
  * on and its role may change things. A key made before sign-in, for someone with no account, stands.
  */
 function personStillActs(db: Db, on_behalf_of: string): boolean {
@@ -161,7 +161,7 @@ export interface KeyChanges {
 export type KeyChangeResult = { ok: true; row: AgentKeyRow; changes: KeyChanges } | { ok: false; error: string };
 
 /**
- * D-113 (audit AE-4). A super admin changes a live key's name, lanes, daily cap or expiry in
+ * D-113. A super admin changes a live key's name, lanes, daily cap or expiry in
  * place. The secret is untouched and never shown again. One `agent_key.changed` event carries
  * both sides of every field that moved. A new name takes the key's open requests with it, and
  * the day's spend under the old name still counts against the cap (spend.ts keyNames).
@@ -219,7 +219,7 @@ export function updateAgentKey(db: Db, input: KeyChangeInput, now = new Date()):
 }
 
 /**
- * #395 L2, L3. What a super admin should know about a live key that its row doesn't say:
+ * What a super admin should know about a live key that its row doesn't say:
  * - `granted_by`: lanes above read that its person couldn't grant today (they aren't a super admin
  *   now). A key keeps the lanes it was given, so the row names who gave them: whoever last changed
  *   its lanes, else whoever made it.

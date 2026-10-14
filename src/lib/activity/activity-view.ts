@@ -39,7 +39,7 @@ export interface ActivityRow {
   run: ActivityRun | null;
 }
 
-/** AI plan phase 2: one line per kind of AI work on this RFP, in plain words. */
+/** One line per kind of AI work on this RFP, in plain words. */
 export interface AiWorkRow {
   key: string;
   name: string;
@@ -50,7 +50,7 @@ export interface AiWorkRow {
   stand_in: number;
   avg_seconds: number;
   cost_usd: number;
-  /** AI plan phase 2: the newest runs of this kind, each one opens in the evidence panel. */
+  /** The newest runs of this kind, each one opens in the evidence panel. */
   runs: AiRunRow[];
 }
 

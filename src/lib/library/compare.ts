@@ -10,7 +10,7 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * D-072 (audit L-04). Two library entries side by side, the words that differ marked, and the
+ * D-072. Two library entries side by side, the words that differ marked, and the
  * four ways a person settles the pair: keep one (the other is retired as replaced by it, D-068),
  * keep both (they stay apart from now on, and the refine pass stops pairing them), or merge
  * (the kept entry gets the merged words as a new version, which goes back to review, and the

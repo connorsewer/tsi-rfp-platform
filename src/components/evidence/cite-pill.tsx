@@ -18,7 +18,7 @@ export interface CiteTip {
 const quoted = (q: string) => `“${q}”`;
 
 /**
- * Audit B4: one citation pill for the page and for Ask. The visible pill is the source's number
+ * One citation pill for the page and for Ask. The visible pill is the source's number
  * only; its accessible name says which source and where pressing opens it, and the tip says what it
  * is. It draws and presses; what a press does is the caller's. An `inert` pill holds its place and
  * its number while its source isn't checked yet, and presses nothing.
@@ -52,7 +52,7 @@ export function CitePill({
   /** Pointing at the pill, or focusing it, and leaving it. */
   onPoint?: (on: boolean) => void;
   /**
-   * B4 touch (Ask): a card in place of the tooltip, opened by pointing or focus. It is only what the
+   * A card in place of the tooltip, opened by pointing or focus. It is only what the
    * eye sees: the tip stays the pill's spoken description, so a screen reader hears the same words.
    */
   card?: ReactNode;
@@ -65,7 +65,7 @@ export function CitePill({
     "border-border-strong bg-surface text-muted-foreground",
     muted && "text-tertiary italic",
   );
-  // Design audit IX-05: a pill that presses nothing is no control, so it is a span that holds its place and number, never a
+  // A pill that presses nothing is no control, so it is a span that holds its place and number, never a
   // dimmed button. Its words are read, not its number.
   if (inert)
     return (
@@ -108,7 +108,7 @@ export function CitePill({
       </PreviewCard>
     );
   if (!words.length) return pill;
-  // Audit CS3-23: the shared tooltip closes on Esc or any key, and sits at popover elevation.
+  // The shared tooltip closes on Esc or any key, and sits at popover elevation.
   return (
     <Tooltip>
       <TooltipTrigger render={pill} />

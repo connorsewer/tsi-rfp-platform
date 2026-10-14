@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/eval-policy-lines.ts [--judge data/evals/judge-eval-<time>.json] [--reads data/evals/policy-reads.jsonl] [--target 0.02] [--out docs/evals/policy-lines.md]`
  *
- * AI plan phase 2.4. For each judged line in src/config/policy.ts, how often the app acts wrongly
+ * For each judged line in src/config/policy.ts, how often the app acts wrongly
  * and how often it misses at today's value, and the value that would keep wrong acts at or under
  * the target. Prints the table and writes it as markdown. Changes no policy value: those wait for
  * approval, and this is the evidence to bring to it.

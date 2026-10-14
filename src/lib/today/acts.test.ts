@@ -185,7 +185,7 @@ describe("openActs", () => {
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
     const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending" }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1), review_outcome: "converted_to_rfp_opportunity", reviewed_by: NIKKI, converted_rfp_id: conv.rfp_id }).run();
-    // sign_in_locked needs an account ten wrong passwords locked (G-07a).
+    // sign_in_locked needs an account ten wrong passwords locked.
     const locked = db.insert(S.people).values({ name: "Mo Lee" }).returning().get();
     db.insert(S.accounts).values({ person_id: locked.person_id, actor_id: "mo.lee", role: "writer", locked_until: at(1) }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
@@ -279,7 +279,7 @@ describe("openActs", () => {
     expect(by("waiting_sme").title).toBe("Dani Smathers: MFA coverage");
     expect(by("waiting_sme").objectLabel).toContain("you approved dispatch, nothing was sent");
     expect(by("approve_dispatch").title).toBe("Approve expert question to Dani Smathers");
-    // A read item still waits on a person (audit I-01), so the classified one counts too.
+    // A read item still waits on a person, so the classified one counts too.
     expect(by("classify_intake").title).toBe("Decide 3 intake items");
     expect(by("library_review").title).toBe("Continue the top-100 review");
     expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
@@ -439,7 +439,7 @@ describe("owners and final QA", () => {
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
     const { db } = seed();
     const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
-    // Audit A5-14: with no files the act asks for them first.
+    // With no files the act asks for them first.
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;

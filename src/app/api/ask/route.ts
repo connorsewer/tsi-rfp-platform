@@ -27,7 +27,7 @@ import { clipAtWord } from "@/lib/text/clip";
 export const dynamic = "force-dynamic";
 
 /**
- * WO-ask step 1 item 1. Ask's one endpoint. Anyone signed in may ask, viewers included (read-only
+ * Ask's one endpoint. Anyone signed in may ask, viewers included (read-only
  * Ask on their $5, D-182); every turn runs as them, `via: "ask"`.
  *
  * - POST starts a turn. The panel sends only the new message and where the person is; the server
@@ -35,10 +35,10 @@ export const dynamic = "force-dynamic";
  *   keeps an idle stream open. The response names the conversation and the turn.
  * - GET reads the person's conversations and their AI spend this week; or one conversation with its
  *   turns, parts, what each turn spent, what its citations stand for now, the cards its turns made,
- *   the answer words they proposed, and what Undo this turn can still take back (step 2), all of them or (H7) the last `limit` before
+ *   the answer words they proposed, and what Undo this turn can still take back (step 2), all of them or the last `limit` before
  *   the turn `before`; or one turn by its id (`turn`), which is how the panel comes back to a running
  *   turn after a reload or a dropped stream, from what was saved at each step. A conversation a
- *   teammate shared reads read only (R8b, `sharedRead`); `turn` stays the owner's.
+ *   teammate shared reads read only (`sharedRead`); `turn` stays the owner's.
  * - DELETE stops a running turn (Esc).
  *
  * Everything is off unless Ask is on (`askOn`).
@@ -50,9 +50,9 @@ const Context = z.object({
   rfp_id: z.string().max(100).nullish(),
   selection: z.string().max(8_000).nullish(),
   question_ids: z.array(z.string().max(100)).max(200).optional(),
-  // S2d-4: the workflow run from the "/" menu, by its slash; the turn checks it's offered here and the message is its words.
+  // The workflow run from the "/" menu, by its slash; the turn checks it's offered here and the message is its words.
   workflow: z.string().max(40).nullish(),
-  // R2: records pinned with "Add to Ask", by kind and id; the turn reads each through its page's view as the person.
+  // Records pinned with "Add to Ask", by kind and id; the turn reads each through its page's view as the person.
   items: z.array(z.object({ kind: z.enum(ITEM_KINDS), id: z.string().min(1).max(100), rfp_id: z.string().max(100).nullish() })).max(MAX_ITEMS).optional(),
 });
 
@@ -61,7 +61,7 @@ const Ask = z.object({
   message: z.string().trim().min(1).max(8_000),
   context: Context,
   replaces_turn_id: z.string().max(200).nullish(),
-  // S2d-3: the people picked from the "@" menu, by id; each resolves on People, and anything else is dropped.
+  // The people picked from the "@" menu, by id; each resolves on People, and anything else is dropped.
   mentions: z.array(z.object({ person_id: z.string().max(100) })).max(MAX_MENTIONS).optional(),
 });
 
@@ -74,13 +74,13 @@ async function asker(): Promise<Principal | null> {
   return me ? { person_id: me.personId, actor_id: me.actorId, role: me.role, via: "ask", correlation_id: `ask.${me.actorId}` } : null;
 }
 
-/** A page by its view's title, for the page a card lands on (audit B5). */
+/** A page by its view's title, for the page a card lands on. */
 const pageTitle = (path: string) => viewAt(path)?.view.title ?? null;
 
 /**
- * What these turns did (WO-ask step 2): the act cards they made, the answer words they proposed
- * (S2b), where each turn's changes stand for Undo this turn, and, when the conversation read text
- * from outside TSI, what it read: a marked conversation's cards say so (R-05).
+ * What these turns did: the act cards they made, the answer words they proposed,
+ * where each turn's changes stand for Undo this turn, and, when the conversation read text
+ * from outside TSI, what it read: a marked conversation's cards say so.
  */
 async function actsOf(
   db: Db,
@@ -93,7 +93,7 @@ async function actsOf(
   return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
 }
 
-/** What each failed turn left behind (S2d), so the sentence under it says what is true. */
+/** What each failed turn left behind, so the sentence under it says what is true. */
 function wroteOf(db: Db, principal: Principal, turns: ReadonlyArray<{ turn_id: string; status: string }>): Record<string, { wrote: ReturnType<typeof failedWrote>[string] }> {
   const failed = turns.filter((t) => t.status === "failed").map((t) => t.turn_id);
   return Object.fromEntries(Object.entries(failedWrote(db, principal, failed)).map(([turn, wrote]) => [turn, { wrote }]));
@@ -148,16 +148,16 @@ export async function GET(request: NextRequest) {
       ...(await actsOf(db, principal, turn.conversation_id, [turn.turn_id])),
     });
   }
-  // Whether Ask may make changes for this person (WO-ask step 2), so the panel says what it can do.
+  // Whether Ask may make changes for this person, so the panel says what it can do.
   const acts = mayAct(principal);
   if (!id) return NextResponse.json({ ok: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) });
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
   if (!limit.success) return NextResponse.json(refusal("request_shape", { says: `A limit is a number of turns from 1 to ${MAX_TURNS}.` }), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
-  // R8b (D-190): a teammate's conversation they shared reads read only, if this person could see everything it read.
+  // A teammate's conversation they shared reads read only, if this person could see everything it read.
   const shared = loaded ? null : sharedFor(db, principal, id);
   if (shared) return NextResponse.json({ ok: true, role: principal.role, acts: false, spend, ...sharedRead(db, principal, shared, { before: query.get("before"), limit: limit.data }) });
-  // Audit B1: a conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).
+  // A conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).
   if (!loaded) return NextResponse.json({ ...refusal("conversation_missing"), missing: true, role: principal.role, acts, spend, conversations: conversationsFor(db, principal) }, { status: 404 });
   const spent = turnSpend(
     db,

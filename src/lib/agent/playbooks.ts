@@ -30,12 +30,12 @@ export interface PlaybookSpec {
    * playbooks that named one of those carry it.
    */
   acts?: string;
-  /** WO-ask step 2 (S2d-4): how a person runs it from Ask's "/" menu, on the playbooks Ask's own tools can carry out. */
+  /** How a person runs it from Ask's "/" menu, on the playbooks Ask's own tools can carry out. */
   ask?: AskWorkflow;
 }
 
 /**
- * A playbook as a person runs it in Ask (S2d-4). Its words are sent as the person's message, word
+ * A playbook as a person runs it in Ask. Its words are sent as the person's message, word
  * for word, so the model reads nothing a person couldn't have typed; the playbook's `instructions`
  * stay for agents, which have tools Ask doesn't.
  */

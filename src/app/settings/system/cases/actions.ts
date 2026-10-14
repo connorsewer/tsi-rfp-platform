@@ -7,7 +7,7 @@ import { clearCaseLabel, lastLabeledCase, recordCaseLabel } from "@/lib/evals/je
 
 type Result = { ok: boolean; message: string };
 
-/** Jev audit step 4: a person's answer to one sampled read. */
+/** A person's answer to one sampled read. */
 export async function labelCaseAction(fd: FormData): Promise<Result> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };

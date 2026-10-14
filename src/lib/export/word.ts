@@ -13,7 +13,7 @@ import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
- * from `_system/scripts/tsi_docx.js` in the TSI Marketing workspace: set one dimension on a
+ * from the TSI Marketing workspace's docx helper: set one dimension on a
  * brand asset and let the other compute, or the logo ships stretched.
  */
 export const DARK = "001E41", BRIGHT = "4396F6", GREY = "5A6472", INK = "1B2430", RULE = "D6DCE5";
@@ -197,7 +197,7 @@ export async function answersWorkingCopy(
     body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), comment));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
-    // G-28: the page's own sentence, approved or not; it never says "approved".
+    // The page's own sentence, approved or not; it never says "approved".
     if (answer && untouched.has(answer.response_item_id)) body.push(para(AI_UNTOUCHED_LINE, { size: 17, color: GREY, italics: true, after: 80 }));
     body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));
   }

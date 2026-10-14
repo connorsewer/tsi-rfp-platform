@@ -20,7 +20,7 @@ export { MINE, type TodayView };
 
 const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
 
-/** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own (audit T-06). */
+/** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own. */
 export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {
   const q = new URLSearchParams();
   if (view !== "needs") q.set("view", view);
@@ -50,7 +50,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
         nav={<SubNav label="Show" items={(Object.keys(VIEW_LABEL) as TodayView[]).map((v) => ({ href: todayHref(v), label: VIEW_LABEL[v], count: counts[v], active: view === v }))} />}
       />
       {view !== "done" && (facets.length > 1 || !!mine) && (
-        // Audit SH-05: the chips wrap, so no RFP hides past the edge.
+        // The chips wrap, so no RFP hides past the edge.
         <nav aria-label={mine ? "Filter: mine or by RFP" : "Filter by RFP"} className="mt-2 flex flex-wrap gap-1">
           {chips.map((f) => {
             const on = (facet ?? "") === f.key;
@@ -111,7 +111,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               {act.dueText}
             </span></Tip>
           )}
-          {/* Verdicts only where something is wrong; a count of work is already in the title (design audit UI-02). */}
+          {/* Verdicts only where something is wrong; a count of work is already in the title. */}
           {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
           {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
         </span>
@@ -180,7 +180,7 @@ export function OrderRule() {
 }
 
 export function KeyHints() {
-  // Audit 6 P11: one line. The three keys used most, then ? for the rest (↵ form and O open live there).
+  // One line. The three keys used most, then ? for the rest (↵ form and O open live there).
   return (
     <div className="hidden shrink-0 flex-nowrap gap-3 overflow-hidden border-t border-border px-4 py-2 text-meta whitespace-nowrap text-muted-foreground @3xl/today:flex">
       <span className="inline-flex items-center gap-1">

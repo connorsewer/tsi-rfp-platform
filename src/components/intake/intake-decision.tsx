@@ -26,15 +26,15 @@ export interface IntakeDecisionActions {
   review: (formData: FormData) => Promise<ActionResult>;
   convert: (formData: FormData) => Promise<ActionResult>;
   addToRfp: (formData: FormData) => Promise<ActionResult>;
-  /** Someone not listed goes on People first (a super admin's, G-08), then the item routes to them. */
+  /** Someone not listed goes on People first (a super admin's), then the item routes to them. */
   addRoutePerson: (name: string, email: string) => Promise<{ ok: boolean; error?: string; person_id?: string }>;
 }
 
 /**
- * Audit I-02: one intake decision, the same on Today and on the Intake page. Six outcomes in one
+ * One intake decision, the same on Today and on the Intake page. Six outcomes in one
  * list; Convert asks for the record's fields, Add to an RFP asks which one (the RFP an addendum
  * names is preselected there, and the outcome carries the dashed "suggested" mark). Nothing
- * else is preselected: the person picks. AI plan 3.5: Convert opens as the RFP intake drafted,
+ * else is preselected: the person picks. Convert opens as the RFP intake drafted,
  * each field it read carrying the same mark, for the person to keep or edit before Create.
  */
 export function useIntakeDecision(item: IntakeDecisionItem | null) {

@@ -10,7 +10,7 @@ import * as S from "@/lib/domain/schema";
 import { READ_EVENT } from "./addendum-answers";
 import { SUGGEST_KIND } from "./buyer-suggestions";
 
-// Conversion slice A: the RFP › Q&A, defined once for its buttons and for Ask. Ask acts here.
+// The RFP › Q&A, defined once for its buttons and for Ask. Ask acts here.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

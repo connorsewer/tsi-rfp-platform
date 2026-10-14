@@ -18,7 +18,7 @@ import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
- * and the one trust decision form's fields (B13): the same choices and note rules, posted to the
+ * and the one trust decision form's fields: the same choices and note rules, posted to the
  * same `recordTrustDecision` action. Recording one loads the next; nothing is preselected.
  */
 export function LibraryReviewForm({
@@ -60,7 +60,7 @@ export function LibraryReviewForm({
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
   const spec = choice ? TRUST_CHOICE_SPEC[choice] : null;
-  // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
+  // Approving over a blocked claim or a contradicted figure needs a reason.
   const noteNeeded = spec?.needs === "note" || (!!item?.checks.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
   const missing = trustMissing(spec, { conditions, note, noteNeeded });
 

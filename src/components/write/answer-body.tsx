@@ -26,7 +26,7 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       else delete row.dataset.lit;
     }
   };
-  // Audit B4: the pill's look is shared with Ask's citations (CitePill).
+  // The pill's look is shared with Ask's citations (CitePill).
   return (
     <CitePill
       label={`${name}. Open in the evidence panel`}
@@ -34,7 +34,7 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       pressed={ev === ref}
       muted={target.rank === null}
       onPress={() => {
-        // Gaps review small fix: the panel marks the passage this pill stands for.
+        // The panel marks the passage this pill stands for.
         citePassage(target.content_item_id, passage);
         void setEv(ref);
       }}
@@ -77,7 +77,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
   useEffect(() => {
     if (quiet || opened.current === responseItemId) return;
     opened.current = responseItemId;
-    // Below 1280 px the panel overlays the page, so it waits for a citation click (design audit UI-03).
+    // Below 1280 px the panel overlays the page, so it waits for a citation click.
     if (!window.matchMedia("(min-width: 1280px)").matches) return;
     const first = order.find((t) => t.rank !== null) ?? order[0] ?? (citedIds(text)[0] ? { content_item_id: citedIds(text)[0] } : null);
     if (!ev || (ev.startsWith("item:") && !ev.endsWith(`:${responseItemId}`))) {
@@ -137,7 +137,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
         <span className="whitespace-nowrap">
           {byRank(s.targets).map((t, n) => (
             <span key={t.content_item_id}>
-              {/* Design audit RF-23: "Source 1, Source 3" to a screen reader, not "13". */}
+              {/* "Source 1, Source 3" to a screen reader, not "13". */}
               {n > 0 && <span className="sr-only">, </span>}
               <CitationRef target={t} responseItemId={responseItemId} passage={passages?.[t.content_item_id]} />
             </span>
@@ -161,14 +161,14 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
 }
 
 /**
- * A flagged phrase and what the check found. Design audit CS-18: the detail was a
+ * A flagged phrase and what the check found. The detail was a
  * `title`, out of reach of keyboard, touch and screen readers. The mark takes focus
  * (a tap focuses it too), shows the detail beside it, and describes itself with it.
  */
 function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string; children: React.ReactNode }) {
   const id = useId();
   if (!detail) return <mark className={cn("bg-transparent text-inherit", MARK_CLASS[tone])}>{children}</mark>;
-  // Audit CS3-23: the shared tooltip, with the detail kept as the mark's description for screen readers.
+  // The shared tooltip, with the detail kept as the mark's description for screen readers.
   return (
     <Tooltip>
       <TooltipTrigger

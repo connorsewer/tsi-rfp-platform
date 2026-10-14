@@ -97,7 +97,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   );
   const accept = policy.decision.gate_judge_accept.value;
   // A shrug is not a gate, unless Jev reads the facts as settling it: then a person sees it.
-  // Jev audit step 5: before, the assessor's own low confidence dropped it before Jev read it.
+  // Before, the assessor's own low confidence dropped it before Jev read it.
   const toWrite = assessed.filter((gate) => {
     if (!(gate.confidence < 0.5 && gate.system_classification === "unresolved")) return true;
     const read = reads.get(gate.requirement_id);

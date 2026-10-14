@@ -19,7 +19,7 @@ import type { InboxCandidate } from "@/lib/library/inbox";
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
 /**
- * The toast after a From RFPs decision. Audit A5-21: when an approved entry went back to review,
+ * The toast after a From RFPs decision. When an approved entry went back to review,
  * it says so and opens that entry in To review, the next step; otherwise it opens the entry.
  */
 export function decidedToast(r: { message: string; id?: string; demoted?: boolean }, push: (href: string) => void) {
@@ -27,7 +27,7 @@ export function decidedToast(r: { message: string; id?: string; demoted?: boolea
   toast(r.message, r.id ? { action: { label: "Open", onClick: () => push(`/content/${r.id}`) } } : undefined);
 }
 
-/** Audit L-19: why an answer stays out, in one click. The reason is kept with the dismissal. */
+/** Why an answer stays out, in one click. The reason is kept with the dismissal. */
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
 
@@ -135,7 +135,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
 
       {c.flags.length > 0 && (
         <div className="flex flex-col gap-1.5 text-table">
-          {/* LI-15: plain words, and one style for every claim that holds the answer back. */}
+          {/* Plain words, and one style for every claim that holds the answer back. */}
           <p>
             {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
@@ -160,7 +160,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {/* L-08: the library refuses a flagged claim, so while one holds the first act is the edit. */}
+        {/* The library refuses a flagged claim, so while one holds the first act is the edit. */}
         {held ? (
           <Button size="sm" variant="outline" disabled={pending} onClick={() => setEditing(true)}>
             Edit to add
@@ -203,7 +203,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   );
 }
 
-/** Audit L-19: why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
+/** Why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
 export function DismissWhy({
   reasons,
   pending,
@@ -259,7 +259,7 @@ export function DismissWhy({
 }
 
 /**
- * Answers offered to the library, each decided on its own (D-028). Audit L-19: grouped by RFP,
+ * Answers offered to the library, each decided on its own (D-028). Grouped by RFP,
  * newest RFP first, and within each the updates to existing entries before the new answers.
  */
 export function InboxReview({ candidates, decide }: { candidates: InboxCandidate[]; decide: Decide }) {
@@ -321,7 +321,7 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
   );
 }
 
-/** Audit L-19. Close matches only word overlap has read, with the one act that reads them (Jev only, capped). */
+/** Close matches only word overlap has read, with the one act that reads them (Jev only, capped). */
 export function InboxRead({ unread, estimate, read }: { unread: number; estimate: { calls: number; usd: number } | null; read: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -331,7 +331,7 @@ export function InboxRead({ unread, estimate, read }: { unread: number; estimate
       <span>
         {unread === 1 ? "One close match is" : `${unread} close matches are`} marked as an update on shared words alone.
       </span>
-      {/* Design audit B15: an AI-spending press says what it reads and costs first. */}
+      {/* An AI-spending press says what it reads and costs first. */}
       {estimate && estimate.calls > 0 && (
         <span className="text-tertiary">
           The fact checker reads {estimate.calls === unread ? (estimate.calls === 1 ? "it" : `all ${estimate.calls}`) : `the next ${estimate.calls}`}, {estimate.usd < 0.01 ? "under $0.01" : `about ${usdFine(estimate.usd)}`}.

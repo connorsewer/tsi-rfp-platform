@@ -158,7 +158,7 @@ describe("commits-TSI read (D-044)", () => {
     const checked = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req(1).requirement_id, response_text: "Founded in 1981.", status: "drafted", governance_flags: [], required_domain_reviews: [], source_reference_ids: [] }).returning().get();
     recordEvent(db, { correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: checked.response_item_id });
     const order = answersInReview(db, rfp.rfp_id);
-    // AI plan 3.6: nobody knows yet what an unchecked answer says, so it sits ahead of a checked clean one.
+    // Nobody knows yet what an unchecked answer says, so it sits ahead of a checked clean one.
     expect(order.map((a) => [a.id, a.checked])).toEqual([
       [edited.response_item_id, false],
       [checked.response_item_id, true],

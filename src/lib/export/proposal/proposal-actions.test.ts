@@ -8,7 +8,7 @@ import * as S from "@/lib/domain/schema";
 import { proposalSettings } from "./build";
 import { PROPOSAL_ACTIONS, PROSE_FIELDS } from "./proposal-actions";
 
-// WO-ask step 2 (S2e-3, H2): Draft › Proposal's Save, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
+// Draft › Proposal's Save, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

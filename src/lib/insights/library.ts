@@ -67,7 +67,7 @@ const emptyCounts = (): Record<TrustGroupKey, number> => ({ approved: 0, review:
 const RETIRED = new Set<string>(RETIRED_TRUST);
 
 export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
-  // Audit P-04: the same entries the library list and its health count, so retired entries and
+  // The same entries the library list and its health count, so retired entries and
   // copies folded into another entry don't swell the totals.
   const items = db
     .select({
@@ -84,7 +84,7 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
     .from(content_items)
     .all()
     .filter((i) => !RETIRED.has(i.trust) && !i.folded)
-    // Adversarial M6: the same due date Today's recheck acts use, so the two never disagree.
+    // The same due date Today's recheck acts use, so the two never disagree.
     .map((i) => ({ ...i, due: recheckDue({ next_review_due_at: i.next_due, last_reviewed_at: i.last_reviewed, domain_tags: i.topics, review_cadence: i.cadence }) }));
 
   // Trust by topic. An item tagged with two topics counts under both; the folded tail sums the rest.

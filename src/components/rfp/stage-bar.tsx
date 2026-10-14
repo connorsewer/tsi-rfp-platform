@@ -31,7 +31,7 @@ const TAB =
   "flex h-10 shrink-0 snap-start items-center gap-1.5 border-b-2 px-2.5 text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
- * Flow review Phase 2 (FX-01). Nikki's stages in order: a check on the stages that are done, a
+ * Nikki's stages in order: a check on the stages that are done, a
  * dot on the one the RFP is in, the stage on screen underlined, and the stage's views on the
  * right. The Overview sits apart at the start and Activity at the end (D-193): each is a reading of
  * the record, not a step, so neither carries a check, a dot or a count. Writer view W1: a stage the
@@ -48,11 +48,11 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { stage: active, sub: activeSub } = locate(rest, search);
   const progress = STAGES.map((s) => stageProgress(s.key, facts));
-  // Audit A5-11: the dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
+  // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = STAGES.findIndex((s) => s.key === currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
   const onOverview = rest[0] === OVERVIEW_PATH;
-  // Audit RF-28: on a phone the tabs scroll sideways; the stage on screen is scrolled into view.
+  // On a phone the tabs scroll sideways; the stage on screen is scrolled into view.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = navRef.current;
@@ -61,7 +61,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
     nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
   }, [pathname]);
   const [squeeze, setSqueeze] = useState(false);
-  // Audit 2 P10: one underline that slides to the stage on screen. Until it is measured, the tab
+  // One underline that slides to the stage on screen. Until it is measured, the tab
   // draws its own, so the first paint never lacks one; the slide starts from the second move.
   const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
   useLayoutEffect(() => {
@@ -135,7 +135,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                     aria-label={folded ? `${s.label}${p.done ? ", done" : ""}` : undefined}
                     className={cn(TAB, folded && "px-1.5", on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
-                    {/* Audit 6 P6: every stage has a marker in the same slot, so the row reads as a track:
+                    {/* Every stage has a marker in the same slot, so the row reads as a track:
                         a check for done, a filled dot where the RFP is, a faint ring for what's ahead. */}
                     <span className="grid size-3.5 shrink-0 place-items-center">
                       {p.done ? (
@@ -180,7 +180,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
         {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
         {status && <div className="ml-auto flex min-w-64 flex-1 justify-end @max-xl:ml-0 @max-xl:min-w-0 @max-xl:basis-full @max-xl:justify-start @max-xl:py-1.5">{status}</div>}
       </div>
-      {/* Audit 2 RF-12: a stage's views always sit in one place, on their own row under the stages. */}
+      {/* A stage's views always sit in one place, on their own row under the stages. */}
       {views && (
         <div className="flex min-w-0 items-center border-b border-border px-4 @xl:px-rfp">
           <SubNav

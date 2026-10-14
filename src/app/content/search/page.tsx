@@ -20,10 +20,10 @@ export const metadata = { title: "Draft an answer · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * Audit A-01 (D-065), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
+ * docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
- * Audit 2 P4: not a Library tab. A search of the entries opens it with "Draft an answer
+ * Not a Library tab. A search of the entries opens it with "Draft an answer
  * from these", and with no question it says what it does and offers questions to start from.
  */
 export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {
@@ -63,7 +63,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
   );
 }
 
-/** Starting points for an empty page (LI-12): common RFP questions, none naming a certification TSI doesn't hold. */
+/** Starting points for an empty page: common RFP questions, none naming a certification TSI doesn't hold. */
 const EXAMPLES = [
   "How do you protect consumer data at rest and in transit?",
   "Describe your disaster recovery plan and how often you test it.",

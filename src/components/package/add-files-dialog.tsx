@@ -242,7 +242,7 @@ export function AddFilesDialog({
             )}
             <DialogFooter className="items-center">
               <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
-              {/* IX-05: live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
+              {/* Live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
               <SubmitButton missing={tooBig ? "The files are over the limit." : needsYear && !yearOk ? "Add the year of the earlier round." : null} hint={false} keys={null} primary={false} pending={pending}>
                 Add to package
               </SubmitButton>

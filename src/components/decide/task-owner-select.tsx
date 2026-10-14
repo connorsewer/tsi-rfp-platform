@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ROLE = "__role";
 
 /**
- * D-066 (audit D-07). Who does a plan task. The empty choice is the task's role, so a task
+ * D-066. Who does a plan task. The empty choice is the task's role, so a task
  * reads as a role until a person is named; changing it records `task.owner_assigned`.
  */
 export function TaskOwnerSelect({

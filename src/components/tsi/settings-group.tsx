@@ -7,8 +7,8 @@ import { OpenOnHash } from "./open-on-hash";
  * left, the controls on the right; stacked when the frame is narrow. `data-section` lets
  * J and K move between groups (SectionKeys).
  *
- * Beauty pass P6: with a `summary`, the group reads as one line (its name and its state) and
- * opens in place. A link to the group's id opens it. Audit A5-24: `open` starts it open, for a
+ * With a `summary`, the group reads as one line (its name and its state) and
+ * opens in place. A link to the group's id opens it. `open` starts it open, for a
  * group that needs someone to act.
  */
 export function SettingsGroup({
@@ -51,7 +51,7 @@ export function SettingsGroup({
         <div className="grid gap-x-10 gap-y-3 pt-1 pb-6 @2xl:grid-cols-[13rem_minmax(0,1fr)]">
           <div className="flex flex-col gap-1 pl-5">
             {description && <p className="text-meta text-pretty text-muted-foreground">{description}</p>}
-            {/* Design audit B10: the aside may be a link, so it never sits inside the summary (a control in a control). */}
+            {/* The aside may be a link, so it never sits inside the summary (a control in a control). */}
             {aside && <div className="mt-1">{aside}</div>}
           </div>
           <div className="flex min-w-0 flex-col gap-4">{children}</div>

@@ -6,7 +6,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { rfp_opportunities } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2: the one reverse of `rfp.details_edited`, for Undo this turn (`@/lib/actions/reverse`).
+ * The one reverse of `rfp.details_edited`, for Undo this turn (`@/lib/actions/reverse`).
  * Every column the event's `before` names goes back, by the same kind of event with the sides
  * swapped, while each still holds what `after` says the act left. Slices share it (waves, fork 2):
  * `takes` names the columns it puts back, and an act that saves another column widens `COLUMNS`,

@@ -4,7 +4,7 @@ import { loadLibraryRows } from "./load";
 import { shippedEvidence, type ShippedEvidence } from "./shipped";
 
 /**
- * D-049 (audit L-01, L-02). The library's review queue: entries sent back to review or marked
+ * D-049. The library's review queue: entries sent back to review or marked
  * stale come first, then the first review of every usable answer nobody has reviewed yet,
  * each group in review order (the used-three-times list, then use, then recent use).
  *
@@ -15,7 +15,7 @@ import { shippedEvidence, type ShippedEvidence } from "./shipped";
 
 export const REVIEW_VIEWS = ["all", "returned", "first", "sent"] as const;
 export type ReviewView = (typeof REVIEW_VIEWS)[number];
-/** LI-05: "returned" counts stale entries too, so it isn't called "In review" (the Library's In review is sent back only). */
+/** "returned" counts stale entries too, so it isn't called "In review" (the Library's In review is sent back only). */
 export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "Sent back or stale", first: "Unreviewed", sent: "Sent in bids" };
 
 const returned = (r: LibraryRow) => r.trust === "review_needed" || r.trust === "stale";

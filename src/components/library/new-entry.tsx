@@ -18,7 +18,7 @@ export function NewEntry({
   onOpenChange,
 }: {
   create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
-  /** Given, a menu opens the sheet (P2) and the button is left out. */
+  /** Given, a menu opens the sheet and the button is left out. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {

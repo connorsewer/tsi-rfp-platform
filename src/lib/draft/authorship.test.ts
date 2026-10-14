@@ -132,7 +132,7 @@ describe("untouchedAi (G-28)", () => {
       .run();
     const v1 = drafted(db, rfp_id, requirement_id, AI_WORDS, 1, "run-gone");
     recordEvent(db, { correlation_id: "c", rfp_id, event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "response_item", related_object_id: v1.response_item_id });
-    // The events gone behind the app's back: the append-only trigger (G-10a) has to be dropped for that.
+    // The events gone behind the app's back: the append-only trigger has to be dropped for that.
     db.run(sql`drop trigger workflow_events_no_delete`);
     db.delete(workflow_events).run();
     db.delete(ai_runs).run();

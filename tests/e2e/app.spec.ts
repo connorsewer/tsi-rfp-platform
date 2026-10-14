@@ -4,7 +4,7 @@ import { E2E } from "../../playwright.config";
 import { checkA11y } from "./axe";
 
 /**
- * G-31. The pages people use every day, signed in as the first super admin, each read by axe once its
+ * The pages people use every day, signed in as the first super admin, each read by axe once its
  * heading shows. Nothing here presses anything that calls a model (teardown.ts holds the run to that),
  * and nothing asserts on counts that move as the fixture grows.
  */

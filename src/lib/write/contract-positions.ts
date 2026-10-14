@@ -66,7 +66,7 @@ function keywordPosition(text: string): Position {
 }
 
 /**
- * Jev audit step 5. The keyword guess reads "maintains" as accepting and any "amend" as an
+ * The keyword guess reads "maintains" as accepting and any "amend" as an
  * exception, so a sentence like "TSI maintains cyber cover and would amend limits on request"
  * lands wherever the first word matched. Jev reads the answer once, when its checks run (a
  * version is always checked before it can be approved), and the stored read replaces the guess

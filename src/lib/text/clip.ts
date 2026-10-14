@@ -1,5 +1,5 @@
 /**
- * Design audit RF-23: a long excerpt ends on a whole word. Cuts at the last space
+ * A long excerpt ends on a whole word. Cuts at the last space
  * before `max` (unless that throws away more than a fifth of it), with no ellipsis:
  * callers add their own.
  */

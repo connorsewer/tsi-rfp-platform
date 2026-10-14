@@ -20,7 +20,7 @@ type Wording = NonNullable<CardView["wording"]>[number];
 export const WHOSE: Partial<Record<UntrustedSource, string>> = { buyer_file: "the buyer's", intake_email: "the email's", portal_listing: "the portal's" };
 
 /**
- * WO-ask step 3 (2c, review H2a): an always-human card whose words are the record. "From" shows the words Ask's wording came
+ * An always-human card whose words are the record. "From" shows the words Ask's wording came
  * from, read from the record when the card was made, with where they are; words from outside TSI carry the outside mark Ask's
  * answers use. Under them, each field Ask worded, labelled "Ask's wording", for the person to change before pressing. Ask's
  * words never stand alone: a card with no source words is never made.

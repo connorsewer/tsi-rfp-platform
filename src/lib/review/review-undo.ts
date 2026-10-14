@@ -4,7 +4,7 @@ import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/r
 import { review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2 (conversion slice A). The reverse of moving an expert question's due date, for Undo
+ * The reverse of moving an expert question's due date, for Undo
  * this turn (`@/lib/actions/reverse`): the earlier date comes back on the question and on the open
  * links that took the new one, and so does the status when the move took the question off overdue.
  * It runs only while the question still holds the date the move left and nobody has worked on it

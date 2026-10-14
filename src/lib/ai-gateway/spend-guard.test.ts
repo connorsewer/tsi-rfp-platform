@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * WO-ask step 0b (D-182): no provider call skips the spend check. A language model only comes from
+ * No provider call skips the spend check. A language model only comes from
  * `checkedModel`, which puts the check in front of every step; an embedding batch calls it itself.
  * Each rule names the files allowed to break it, so a new way to reach a provider fails here first.
  */

@@ -36,7 +36,7 @@ export function hoursUntil(iso: string | null, now: Date = new Date()): number |
  * level 8 is the resting state. Level 7 is never reached in the demo — nothing
  * writes to the CRM or to an external content system, so there is no integration
  * exception to raise. It stays in the list so the order stays the spec's order.
- * `short` is the word that fits the portfolio's priority cell (audit P-02).
+ * `short` is the word that fits the portfolio's priority cell.
  */
 export const PRIORITY_LEVELS = [
   { level: 1, label: "Deadline risk", short: "Deadline", explain: "Submission deadline inside 72 hours, or already past." },

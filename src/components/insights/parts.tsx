@@ -34,7 +34,7 @@ export function Tile({
 }) {
   const body = (
     <>
-      {/* IN-09: a tile that opens a list says so with a chevron, so it doesn't read like the rest. */}
+      {/* A tile that opens a list says so with a chevron, so it doesn't read like the rest. */}
       <span className="flex items-center gap-0.5 text-meta text-muted-foreground">
         {label}
         {href && <ChevronRight aria-hidden className="size-3 text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none" />}
@@ -45,7 +45,7 @@ export function Tile({
           <span className="sr-only">None yet</span>
         </span>
       ) : (
-        // IN-10: proportional digits; a lone "1" in tabular figures reads as spaced out.
+        // Proportional digits; a lone "1" in tabular figures reads as spaced out.
         <span className="flex items-baseline gap-1 text-figure-lg font-semibold">
           <Figure value={value} format={format} />
           {unit && <span className="text-body text-muted-foreground">{unit}</span>}
@@ -92,9 +92,9 @@ export const Key = ({ color, children }: { color: string; children: React.ReactN
 export type BarSegment = { value: number; className?: string; color?: string };
 
 /**
- * Audit 2 IN-05: the one bar row every Insights list uses. Label, an 8 px bar, then the printed
+ * The one bar row every Insights list uses. Label, an 8 px bar, then the printed
  * value, on one grid, so rows line up across cards. Segments sit 2 px apart and only the last one
- * ends round. With `href` the whole row is the link (IN-01); without, it is a plain row with no hover.
+ * ends round. With `href` the whole row is the link; without, it is a plain row with no hover.
  */
 export function BarRow({
   label,

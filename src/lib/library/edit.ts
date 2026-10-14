@@ -107,7 +107,7 @@ export function editContentItem(
       .run();
 
     const demoted = (APPROVED_TRUST as readonly string[]).includes(item.trust_status);
-    // Audit L-15: the refine pass's marks (folded as a duplicate, conflicts, no real answer) were
+    // The refine pass's marks (folded as a duplicate, conflicts, no real answer) were
     // read from the old words. They're kept for the record but no longer apply, so drafting can
     // use the new words, and the next refine run reads the entry again.
     // Answers folded into this one (`variants`) stay folded into it.

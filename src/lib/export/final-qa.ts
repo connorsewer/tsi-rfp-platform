@@ -109,7 +109,7 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
 /**
  * Why final QA can't be signed off now, in the sign-off's own words, or null when it can: the RFP is in final QA and not
  * signed off, every question is still approved, the Review checks are confirmed and no mandatory row is open on the compliance
- * matrix. The sign-off asks it, and so does its always-human card on Ask (WO-ask step 3), so the card offers only what the page does.
+ * matrix. The sign-off asks it, and so does its always-human card on Ask, so the card offers only what the page does.
  */
 export function signOffRefusal(db: Db, rfp_id: string): string | null {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();

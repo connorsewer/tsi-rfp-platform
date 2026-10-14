@@ -2,7 +2,7 @@ import { ACTION_GATES } from "./action-gates";
 import type { GateKind } from "./action-scan";
 
 /**
- * Design audit B6 review: the "Only … can …" line a viewer reads in place of a hidden control
+ * The "Only … can …" line a viewer reads in place of a hidden control
  * (`WhoCan`) is read from the act's gate in ACTION_GATES, never typed by hand, so a gate change
  * changes the words. Pure, so client parts can use it; `who-can-words.test.ts` holds every
  * `WhoCan` in the tree to a real action.
@@ -20,7 +20,7 @@ const WHO: Record<Exclude<GateKind, "reader">, string> = {
   acting: "writers and super admins",
   writer: "writers and super admins",
   superAdmin: "a super admin",
-  // G-08: the operator is any super admin while OPERATOR_EMAILS is unset, as it is live. A server
+  // The operator is any super admin while OPERATOR_EMAILS is unset, as it is live. A server
   // page that knows the list names the people with `operatorWhoCan()` instead.
   operator: "a super admin",
 };

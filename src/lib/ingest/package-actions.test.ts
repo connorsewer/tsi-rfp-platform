@@ -9,7 +9,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 
-// WO-ask step 2, slice C: Files and checks, the bid decision and the status line's stopped step, defined once.
+// Files and checks, the bid decision and the status line's stopped step, defined once.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -46,7 +46,7 @@ describe("how slice C's acts reach Ask", () => {
     const way = (n: Name) => actWay(def(n));
     for (const n of ["package_set_method", "package_missing_handle", "package_missing_reopen", "package_file_correct"] as const) expect(way(n), n).toBe("runs");
     for (const n of ["package_inventory", "addendum_check", "decision_package_run", "tier_recommend", "chain_step_retry", "chain_step_dismiss"] as const) expect(way(n), n).toBe("card");
-    // WO-ask step 3 (2b): each goes on Ask's always-human card, every word of it the person's.
+    // Each goes on Ask's always-human card, every word of it the person's.
     for (const n of ["package_attest", "stage_checks_confirm", "bid_decision_record", "bid_decision_revise", "pre_decision_authorize"] as const) expect(way(n), n).toBe("confirm");
   });
 });

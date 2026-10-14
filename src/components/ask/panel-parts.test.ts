@@ -8,7 +8,7 @@ import { mergeLatest, perFrame, withActs, withTurn } from "./use-ask";
 import { clockFrom, elapsed, liveVerb, seconds, untilNextSecond, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
 
-// WO-ask step 1: the pieces of the panel that decide what a person sees.
+// The pieces of the panel that decide what a person sees.
 
 const turn = (turn_id: string, extra: Partial<ShownTurn> = {}): ShownTurn => ({
   turn_id,
@@ -87,7 +87,7 @@ describe("the panel", () => {
     expect(verb(tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" }) as unknown as ToolPart, true)).toBe("Read Plan & assign");
   });
 
-  // R4b: the page read before the model ran names the line until the model's first step shows anything.
+  // The page read before the model ran names the line until the model's first step shows anything.
   it("names the page read before the model ran, until the model shows its first step", () => {
     const read = tool("page_read", "output-available", { path: "/rfps/r1/plan" }, { ok: true, page: "Plan & assign" });
     const first = { ...read, toolMetadata: { by: "app" } } as Part;
@@ -99,7 +99,7 @@ describe("the panel", () => {
     expect(liveVerb([{ type: "step-start" }, read])).toBe("Thinking it through");
   });
 
-  // WO-ask step 2: an act is named as a change, never as looking something up.
+  // An act is named as a change, never as looking something up.
   it("says what an act did: ran, put on a card, or refused", () => {
     const act = (output?: Record<string, unknown>) => tool("plan_add_task", output ? "output-available" : "input-available", { title: "Book the courier" }, output) as unknown as ToolPart;
     expect(verb(act(), false)).toBe("Making a change");
@@ -110,7 +110,7 @@ describe("the panel", () => {
     expect(verb(act({ ok: false, code: "not_allowed", error: "No." }), true)).toBe("Tried to make a change");
   });
 
-  // S2b: an act that proposes words is named by what it proposed, or by the answer it left alone.
+  // An act that proposes words is named by what it proposed, or by the answer it left alone.
   it("says what an act that proposes words did", () => {
     const revise = (output?: Record<string, unknown>) => tool("answer_revise", output ? "output-available" : "input-available", { requirement_id: "q1", note: "Shorter." }, output) as unknown as ToolPart;
     expect(verb(revise(), false)).toBe("Drafting new words");
@@ -157,7 +157,7 @@ describe("the panel", () => {
     expect(withActs({ ...shown, read_from: "an RFP's own files" }, { read_from: null }).read_from).toBe("an RFP's own files");
   });
 
-  // H7: a long conversation loads its latest turns, and earlier ones when the person asks.
+  // A long conversation loads its latest turns, and earlier ones when the person asks.
   it("keeps the earlier turns a person loaded when the latest are read again, and the turn it is streaming as it streams", () => {
     const shown = [turn("t1"), turn("t2"), turn("t3"), turn("t4", { status: "running", live: true, parts: [{ type: "text", text: "Two are" } as Part] })];
     const saved = [turn("t3"), turn("t4", { status: "running" })];

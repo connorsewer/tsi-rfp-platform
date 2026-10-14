@@ -143,7 +143,7 @@ export const STOPWORDS = new Set(
 
 export interface FtsQueryOptions {
   /**
-   * Audit L-10. The Library and the palette search as you type: the last word matches as a
+   * The Library and the palette search as you type: the last word matches as a
    * prefix, so "custo" finds "customer". Input that ends in a space or punctuation doesn't.
    */
   prefixLast?: boolean;
@@ -179,7 +179,7 @@ export function toFtsQuery(text: string, opts: FtsQueryOptions = {}): string {
   return ftsTerms(text, opts).join(" OR ");
 }
 
-/** Audit L-10. Every term, for ranking the entries that hold all of them first. Null for one term or none. */
+/** Every term, for ranking the entries that hold all of them first. Null for one term or none. */
 export function allTermsQuery(text: string, opts: FtsQueryOptions = {}): string | null {
   const terms = ftsTerms(text, opts);
   return terms.length > 1 ? terms.join(" AND ") : null;

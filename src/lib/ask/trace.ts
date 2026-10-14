@@ -8,7 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { turnSpend } from "./spend";
 
 /**
- * WO-ask step 1 item 6: a super admin's trace of Ask on Settings › System. Each turn this week:
+ * A super admin's trace of Ask on Settings › System. Each turn this week:
  * whose it was, the RFP and page it was asked on, the tools it called and how many failed, its
  * steps, what it cost and how it ended. Never words: no question, no answer, no tool's input or
  * output, no selection, no search. The one exception is a conversation its owner shared with the

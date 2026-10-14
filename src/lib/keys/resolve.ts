@@ -5,7 +5,7 @@ import { matches, parseKeys, worksWhileTyping, type Chord, type KeyLike } from "
  *   1. the focused control (Enter on a button, arrows in a radio group, typing in a field),
  *      because it handles the key on the element before the keymap sees it;
  *   2. the open overlay: a dialog, sheet or menu takes every key, and only bindings inside it run;
- *   3. Ask, while focus is in its panel (WO-ask step 1 item 7): its keys first, and the page's and
+ *   3. Ask, while focus is in its panel: its keys first, and the page's and
  *      its regions' stand down, so Esc in Ask stops the turn and never closes something on the page;
  *   4. the region that holds focus (a form, a list), innermost first;
  *   5. the page;

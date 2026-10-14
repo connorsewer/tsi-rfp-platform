@@ -8,7 +8,7 @@ import type { Principal } from "./principal";
 import { REFUSALS, sentence } from "./refusals";
 
 // D-132: an act on someone else's practice RFP is refused exactly as an act on an RFP no row has,
-// before it reads anything, whoever asks and however (an ASK_ACTS precondition, #524's review).
+// before it reads anything, whoever asks and however (an ASK_ACTS precondition's review).
 
 const who = (actor_id: string, role: Principal["role"], via: Principal["via"]): Principal => ({ person_id: `p-${actor_id}`, actor_id, role, via, correlation_id: "c" });
 const noteDef = defineAction({

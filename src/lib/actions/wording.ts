@@ -7,7 +7,7 @@ import { hiddenRfp } from "@/lib/shell/missing";
 import { clipAtWord } from "@/lib/text/clip";
 
 /**
- * WO-ask step 3 (2c, review H2a): the words an always-human card's wording was drawn from, read from the record when the card
+ * The words an always-human card's wording was drawn from, read from the record when the card
  * is made and again when it is pressed, never from Ask's text. Ask names the record it read them in (`source`), or "message"
  * for the person's own message on the card's turn; an act whose record already holds its words (an addendum's quote, a
  * field's reading) gives them in its preview.

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// R2 touch: a tray chip's preview, for anyone signed in while Ask is on, never cached.
+// A tray chip's preview, for anyone signed in while Ask is on, never cached.
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),
   headers: async () => ({ get: () => null }),

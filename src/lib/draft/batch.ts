@@ -29,12 +29,12 @@ export interface DraftAllOptions {
   limit?: number;
   /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
   job_id?: string;
-  /** AI plan phase 3: draft only these questions (the ones the library covers). */
+  /** Draft only these questions (the ones the library covers). */
   only?: ReadonlySet<string>;
   /** Carried on the job's payload, so the page can tell an autopilot run from a person's. */
   payload?: Record<string, unknown>;
   /**
-   * AI plan 3.1: runs after each question, drafted or declined, inside the run (so Stop and the
+   * Runs after each question, drafted or declined, inside the run (so Stop and the
    * ceiling end it too). Autopilot asks an expert here where the library covers a question only in part.
    * Returns the expert question it drafted, if any, and what that cost.
    */
@@ -42,7 +42,7 @@ export interface DraftAllOptions {
 }
 
 /**
- * Audit W-04. One click drafts the whole queue as one background run, with its cost said before
+ * One click drafts the whole queue as one background run, with its cost said before
  * the click and a Stop the run checks between drafts. The ceiling still stops it cleanly.
  */
 
@@ -52,7 +52,7 @@ export interface DraftAllResult {
   skipped: Array<{ requirement_id: string; reason: string }>;
   /** Question requirements still without a draft when the run ended. */
   remaining: number;
-  /** AI plan 3.1: expert questions `afterEach` drafted, each waiting for a person to approve it. */
+  /** Expert questions `afterEach` drafted, each waiting for a person to approve it. */
   asked: string[];
   stopped_reason: string | null;
   cost_usd: number;
@@ -60,7 +60,7 @@ export interface DraftAllResult {
 
 /**
  * Question requirements with no response item yet, in the package's own order. A question the
- * drafter already declined is left out (W-04): retrying it pays for retrieval again to learn the
+ * drafter already declined is left out: retrying it pays for retrieval again to learn the
  * same thing. "Draft this answer" on the question itself still tries it.
  */
 export function requirementsNeedingDraft(db: Db, rfp_id: string) {
@@ -126,7 +126,7 @@ export async function draftAll(
       .run();
 
     for (const [i, requirement] of batch.entries()) {
-      // W-04: Stop marks the job cancelled; the run ends between drafts, never mid-draft.
+      // Stop marks the job cancelled; the run ends between drafts, never mid-draft.
       if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job_id)).get()?.status === "cancelled") {
         cancelled = true;
         break;
@@ -142,8 +142,8 @@ export async function draftAll(
         cost_usd += result.cost_usd;
         if (result.status === "ok" && result.response_item) {
           drafted += 1;
-          // Same as "Draft this answer": every claim is read back before anyone sees it (day review E9).
-          // Audit H3: the draft is saved either way. A failed check leaves it unchecked (Approve waits
+          // Same as "Draft this answer": every claim is read back before anyone sees it.
+          // The draft is saved either way. A failed check leaves it unchecked (Approve waits
           // for Run checks) rather than counting it as not drafted and stopping the run.
           try {
             const checked = await checkAnswer(db, gateway, result.response_item.response_item_id, correlation_id);
@@ -193,19 +193,19 @@ function progressLine(drafted: number, declined: number, asked: number, of?: num
   return [d, declined ? `${declined} the library couldn't answer` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
 }
 
-/** AI plan 3.1, said plainly: nothing goes to an expert until a person approves it (rule 8). */
+/** Said plainly: nothing goes to an expert until a person approves it (rule 8). */
 export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
 
 /** What a drafting row carries: its cap and, for first drafts, the questions it may draft. */
 export interface DraftingPayload extends Record<string, unknown> {
   limit?: number;
   only?: string[];
-  /** AI plan 3.1: thin questions whose draft then asks an expert. */
+  /** Thin questions whose draft then asks an expert. */
   ask?: string[];
 }
 
 /**
- * AI plan 2.6: a drafting run goes in the queue. Draft all, first drafts and a run picked up after
+ * A drafting run goes in the queue. Draft all, first drafts and a run picked up after
  * a restart all start here, and the row alone is enough to run it.
  */
 export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow {
@@ -265,7 +265,7 @@ export interface Stopped {
 function stopRun(db: Db, rfp_id: string): Stopped | null {
   const job = latestDraftingJob(db, rfp_id);
   if (!job || (job.status !== "running" && job.status !== "queued")) return null;
-  // A run still waiting its turn (AI plan 2.6) never starts; a running one ends after its current draft.
+  // A run still waiting its turn never starts; a running one ends after its current draft.
   const waiting = job.status === "queued";
   const p = job.payload as DraftingPayload & { queued?: number };
   // Drafting has begun once the run has set out its batch; before that it stops ahead of the first draft (`draftAll`).
@@ -297,7 +297,7 @@ export function stoppedLine(s: Pick<Stopped, "started" | "drafted" | "left">): s
 }
 
 /**
- * WO-ask S2e-2. A person stops the run, on the Draft page or Ask's card: the stop is theirs on the
+ * A person stops the run, on the Draft page or Ask's card: the stop is theirs on the
  * record, under the run's own correlation id so Activity reads it with the run, saying how far it got.
  */
 export function stopDraftingAs(db: Db, rfp_id: string, by: { actor_type: "user" | "integration"; actor_id: string; via?: Via }): Stopped | null {
@@ -348,10 +348,10 @@ export async function estimatedDraftCostUsd(db: Db = getDb(), rfp_id?: string): 
 
 /**
  * The same estimate for any reasoning-tier task: its observed average, or the tier's price against
- * an assumed shape. AI plan 3.1 prices an expert question (AI-TASK-011) with it.
+ * an assumed shape. It prices an expert question (AI-TASK-011) with it.
  */
 export async function estimatedTaskCostUsd(db: Db, task_id: string, assumed: { input: number; output: number }, rfp_id?: string): Promise<number | null> {
-  // Audit W-14: the average in SQL, not every run loaded to take it. avg() skips null costs.
+  // The average in SQL, not every run loaded to take it. avg() skips null costs.
   const observed = db
     .select({ avg: sql<number | null>`avg(${ai_runs.cost_usd})` })
     .from(ai_runs)

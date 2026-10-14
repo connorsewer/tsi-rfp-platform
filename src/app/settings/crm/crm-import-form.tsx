@@ -95,7 +95,7 @@ export function CrmImportForm() {
           <PlanView preview={preview} />
 
           <span className="inline-flex flex-wrap items-center gap-3">
-            {/* IX-05: with nothing to write there is no act, only the line. */}
+            {/* With nothing to write there is no act, only the line. */}
             {writes === 0 ? (
               <span className="text-table text-muted-foreground">Nothing to import.</span>
             ) : (

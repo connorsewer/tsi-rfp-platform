@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/fix-response-versions.ts [--apply] [--actor connor.laughlin]`
  *
- * Adversarial H8. Two saves of one answer could once both write the same version number.
+ * Two saves of one answer could once both write the same version number.
  * The versions migration (response_versions_unique) adds a unique index on response_items (requirement_id, version); before it
  * does, it moves every second row of a pair to the next free version for that question, so the
  * index can't fail on live data. This script is the readable side of that fix:

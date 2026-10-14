@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * D-193 section 6. Next up: the RFP's open acts across its people, in Today's order, each a link to
- * the page that owns it; the viewer's own carry the rail's blue dot and say "yours" (C9). Overdue and
+ * the page that owns it; the viewer's own carry the rail's blue dot and say "yours". Overdue and
  * today are neutral bold. Done: the milestones on the record, newest first, one dot shape.
  */
 export function NextAndDone({ next, done, rfpId }: { next: RfpOverview["next"]; done: DoneItem[]; rfpId: string }) {

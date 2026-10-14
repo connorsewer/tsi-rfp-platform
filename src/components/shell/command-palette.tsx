@@ -43,12 +43,12 @@ function remember(entry: PaletteEntry) {
 }
 
 /**
- * WO-UI-20, audit T-11. ⌘K anywhere (IA.md Command palette). Groups: Recent (empty query),
+ * WO-UI-20. ⌘K anywhere (IA.md Command palette). Groups: Recent (empty query),
  * Today (your open acts), Acts the page registered, Go to, RFPs, Requirements (this RFP's, or
  * any RFP's: "sgi 4.01"), Answers by their text, Library by full text, and Search and ask.
  * cmdk inside a Base UI dialog; server groups come from one read-only action as you type.
  *
- * With Ask on (WO-ask step 1 item 7), "Ask the app" becomes one "Ask…" row: it opens Ask in the
+ * With Ask on, "Ask the app" becomes one "Ask…" row: it opens Ask in the
  * dock with what was typed waiting in the composer, unsent, as ⌘J does here. A question to the app
  * puts it first. The "How do I" topics stay, each with its Show me (D-134), and "Ask the library"
  * stays: it is the library's own search and answer.
@@ -59,7 +59,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PaletteResults>(EMPTY);
-  // The query the results on screen answer. Until it catches up, a search is in flight (IX-31).
+  // The query the results on screen answer. Until it catches up, a search is in flight.
   const [answered, setAnswered] = useState<string | null>(null);
   const [selected, setSelected] = useState("");
   const seq = useRef(0);
@@ -146,7 +146,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
     window.requestAnimationFrame(() => openAsk(opening));
   };
 
-  // P8 (audit U3-10): a question to the app ("how do I…") holds back library, answer and requirement rows
+  // A question to the app ("how do I…") holds back library, answer and requirement rows
   // until it has three real words, so the help isn't buried under entries that only match "how" and "do".
   const toApp = /^(how (do|can|should) i|where (do|can) i|can i)\b/i.test(query.trim());
   const question = toApp && helpWords(query).length < 3;
@@ -157,8 +157,8 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const places = question ? [] : goTo;
   const library = question ? [] : results.library;
   const requirements = question ? [] : results.requirements;
-  // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
-  // P8: a question to the app gets "Ask the app", not a second Ask row for the library.
+  // A question of three words or more can go to Search and ask, where Jev reads the matches.
+  // A question to the app gets "Ask the app", not a second Ask row for the library.
   const askLibrary: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
   const askValues = [...(toAsk ? ["ask:dock"] : []), ...(askLibrary ? ["ask"] : [])];
   const askFirst = !!toAsk?.first;
@@ -181,9 +181,9 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
 
   const searching = !!query && answered !== query;
   const nothing = !askLibrary && !howNow && values.length === 0;
-  // Design audit B15: said even when the Ask row is there, so a search that found nothing reads as finished.
+  // Said even when the Ask row is there, so a search that found nothing reads as finished.
   const noMatch = !!query.trim() && !searching && !howNow && values.every((v) => askValues.includes(v)) && !nothing;
-  // The palette's one polite line (design audit B15). It also carries the help answer: a live region inside a listbox
+  // The palette's one polite line. It also carries the help answer: a live region inside a listbox
   // option is presentational to a screen reader, so the answer row and its spinner don't carry their own.
   const said = nothing
     ? searching
@@ -200,7 +200,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
             ? howNow.result.error
             : howNow.result.answer
           : "";
-  // Design audit B15: one Ask row. The conversation leads; searching the library for the same words is its second line.
+  // One Ask row. The conversation leads; searching the library for the same words is its second line.
   const askItem = (toAsk || askLibrary) && (
     <Command.Group heading="Ask">
       {toAsk && (
@@ -240,7 +240,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
               <KbdHint>Esc</KbdHint>
             </div>
             <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-label-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-tertiary">
-              {/* One live region, always there, so a screen reader hears the line change (design audit B15). */}
+              {/* One live region, always there, so a screen reader hears the line change. */}
               <p
                 role="status"
                 className={cn(
@@ -382,7 +382,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
 const ITEM =
   "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-sm px-2 text-table data-[selected=true]:bg-surface-hover data-[selected=true]:text-foreground aria-disabled:opacity-50";
 
-/** Audit SH-20: an act shows its kind's icon, as on Today ("todo:<kind>:<rfp>"). */
+/** An act shows its kind's icon, as on Today ("todo:<kind>:<rfp>"). */
 function actIcon(id: string): typeof Search {
   return ACT_ICON[id.split(":")[1] as ActKind] ?? CircleDot;
 }

@@ -11,7 +11,7 @@ import { touchedPractice } from "./shared";
 import { writingTurns } from "./undo";
 
 /**
- * R8 (D-188). The person's own conversations, for Conversations: a view of them (this RFP's,
+ * The person's own conversations, for Conversations: a view of them (this RFP's,
  * pinned, recent), a search over their titles and the questions asked in them, and the three things
  * a person does to one of their own (rename, pin, delete). Nobody reads or changes anyone else's: a
  * conversation that isn't theirs reads as `conversation_missing`, exactly as opening it does.
@@ -33,7 +33,7 @@ export interface ConversationItem {
   rfp_id: string | null;
   marked_at: string | null;
   pinned_at: string | null;
-  /** When its owner shared it (R8b, D-190): teammates who open its link read it, read only. */
+  /** When its owner shared it (D-190): teammates who open its link read it, read only. */
   shared_at: string | null;
   updated_at: string;
   /** The RFPs its turns read or changed, by name, practice and deleted ones left out. */
@@ -111,7 +111,7 @@ function rfpNames(db: Db, rows: readonly Row[]): Map<string, string[]> {
   return out;
 }
 
-/** R11: the name of the RFP a conversation is filed under, for its own header; null when there's none or it was deleted. */
+/** The name of the RFP a conversation is filed under, for its own header; null when there's none or it was deleted. */
 export function rfpNameOf(db: Db, rfp_id: string | null): string | null {
   if (!rfp_id) return null;
   return db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.name ?? null;
@@ -229,7 +229,7 @@ export function pinConversation(db: Db, p: Principal, conversation_id: string, p
 }
 
 /**
- * Shares one of the person's conversations, or stops sharing it (R8b, D-190). Shared, a teammate
+ * Shares one of the person's conversations, or stops sharing it (D-190). Shared, a teammate
  * who opens its link reads it, read only, if they could see everything it read (`sharedFor`, at
  * every read). One that touched a practice RFP is never shared: that RFP is only ever its worker's.
  * Each change is one event, the sharer's, naming only the conversation. Sharing what's already

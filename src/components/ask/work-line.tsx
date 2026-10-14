@@ -13,19 +13,19 @@ import { Shimmer } from "./shimmer";
 import type { Part, ShownTurn } from "./use-ask";
 
 /**
- * WO-ask step 1 item 5 (the folded work line). One line says what Ask is doing, in words: no
+ * One line says what Ask is doing, in words: no
  * spinner and no "Thinking…". While the turn runs the line carries what it has cost so far, from
  * the stream's meter (lib/ask/meter.ts), and changes without rolling. When the turn ends it folds
  * to "Worked for 4s" with what it read and what it cost, one click from every step. The panel's
  * one live region speaks for it, so the line itself stays quiet to a screen reader.
  *
- * R4a: something true is on screen within half a second of Enter. The running line counts the
+ * Something true is on screen within half a second of Enter. The running line counts the
  * seconds from the first frame ("Reading your question · 0s"), and its words carry the screen's
- * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion. R4b: the
+ * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion. The
  * page the person is on is read before the model runs and arrives first, so the line names it
  * ("Read Plan & assign · 0s") until the model's first step shows.
  *
- * R7 §3: unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
+ * Unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
  * thin connector, each named in a few words by its view title and how it went, never the refusal
  * sentence (that is the answer's to show, once). A page it read ends with
  * "Go to it", a link to press. The list appears at once and its rows fade; nothing in it pulses.
@@ -47,7 +47,7 @@ const quoted = (v: unknown) => (typeof v === "string" && v ? `“${v}”` : "");
 
 /**
  * What a tool call does, as a verb: "Reading" while it runs, "Read" once done. A page is named by
- * its title, as the app names it, never by its path (audit B3); the title comes with the result.
+ * its title, as the app names it, never by its path; the title comes with the result.
  */
 export function verb(p: ToolPart, done: boolean): string {
   const input = p.input ?? {};
@@ -56,7 +56,7 @@ export function verb(p: ToolPart, done: boolean): string {
     case "page_read":
       return done ? (page ? `Read ${page}` : "Tried to read a page") : "Reading a page";
     case "page_open":
-      // C3: Ask never moves the page. It hands the person a link to press.
+      // Ask never moves the page. It hands the person a link to press.
       return done ? (page ? `Gave you a link to ${page}` : "Tried to find a page") : "Finding the page";
     case "app_search":
       return `${done ? "Searched" : "Searching"} the app for ${quoted(input.query)}`.trim();
@@ -75,7 +75,7 @@ export function verb(p: ToolPart, done: boolean): string {
       return done ? (p.output?.ok && typeof title === "string" ? `Showed ${quoted(title)} as a table` : "Tried to show a table") : "Drawing a table";
     }
     default: {
-      // Every other tool is an act (WO-ask step 2): it ran, it put a change on a card, it proposed words (S2b), or it was refused.
+      // Every other tool is an act: it ran, it put a change on a card, it proposed words, or it was refused.
       const o = p.output ?? {};
       const proposes = toolName(p) === "answer_revise";
       if (!done) return proposes ? "Drafting new words" : "Making a change";
@@ -95,7 +95,7 @@ const ended = (p: ToolPart) => p.state === "output-available" || p.state === "ou
 export function liveVerb(parts: Part[]): string {
   const last = parts.at(-1);
   if (!last) return "Reading your question";
-  // R4b: until the model's first step shows anything, the line names the page read before it ran.
+  // Until the model's first step shows anything, the line names the page read before it ran.
   const shown = parts.filter((p) => p.type !== "step-start");
   if (shown.length === 1 && isTool(shown[0]) && isAppRead(shown[0]) && ended(shown[0])) return verb(shown[0], true);
   if (last.type === "text") return "Writing the answer";
@@ -163,7 +163,7 @@ function useClock(turn: ShownTurn): number | null {
   return running ? shown : null;
 }
 
-/** A tool that changes something, or tries to, as opposed to one that reads (WO-ask step 2). */
+/** A tool that changes something, or tries to, as opposed to one that reads. */
 export const isAct = (t: ToolPart) => !READS.has(toolName(t));
 const READS = new Set(["page_read", "page_open", "app_search", "library_search", "file_read", "spend_mine", "ask_clarify", "word_copy", "ask_show"]);
 
@@ -195,7 +195,7 @@ function tally(tools: ToolPart[]): string {
 /** A step that didn't go through: an error, or an act the app refused. */
 const failedStep = (t: ToolPart) => t.state === "output-error" || t.output?.ok === false;
 
-/** The icon for a step's kind (R7 §3): a page or file read, a search, a change, a card that waits, a step that failed. */
+/** The icon for a step's kind: a page or file read, a search, a change, a card that waits, a step that failed. */
 export function stepIcon(t: ToolPart): LucideIcon {
   if (failedStep(t)) return CircleX;
   const name = toolName(t);
