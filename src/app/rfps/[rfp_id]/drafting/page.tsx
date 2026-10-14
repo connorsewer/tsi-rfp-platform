@@ -427,6 +427,7 @@ export default async function WriteAnswersPage({
                               : actorName(r.owner_id, rosterNames)
                             : null
                         }
+                        ownerId={r.owner_id}
                         people={owners}
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
