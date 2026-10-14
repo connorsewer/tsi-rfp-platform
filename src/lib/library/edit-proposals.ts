@@ -1,5 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
-import { diffWords } from "diff";
+import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
@@ -9,10 +8,15 @@ import { countGrouped } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { RETIRED_TRUST } from "./cleanup";
 import { editContentItem } from "./edit";
-import { decidedIds, issuerNamedIn } from "./inbox";
+import { decidedIds } from "./inbox";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { applyChange, changeParts } from "./edit-diff";
+import { CANDIDATE_PREFIX, groupEdits, type EditGroup, type EditedAnswer } from "./edit-groups";
+
+export { applyChange, changeParts, editChanges, type EditChange } from "./edit-diff";
+export { groupEdits, type EditGroup, type EditedAnswer, type EntryText } from "./edit-groups";
 
 /**
  * Learn from edits, as proposals only. When people keep making the same change to
@@ -29,218 +33,7 @@ import { peopleNames } from "@/lib/people/roster";
  * made. No table and no new event type: the proposals are the last sweep's, less the decided.
  */
 
-/** A change counts once it was made in at least this many answers, across at least this many RFPs. */
-const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
-/** Days a proposal stays open after the edit was last made. */
-const EDIT_PROPOSAL_OPEN_DAYS = 60;
-/** A change longer than this is a rewrite, not an edit that recurs. */
-const MAX_CHANGE_CHARS = 400;
-/** Words of context an added phrase is anchored to, so it can be placed in the entry. */
-const ANCHOR_WORDS = 3;
-/** Unchanged words between two changed runs that still make them one change. */
-const BRIDGE_WORDS = 2;
-/** Words of the entry shown on either side of a change. */
-const CONTEXT_WORDS = 12;
-
 export const EDIT_SWEEP_KIND = "library_edit_sweep";
-const CANDIDATE_PREFIX = "edit_group:";
-
-export interface EditChange {
-  /** The drafted words, as they read in the library entry. */
-  from: string;
-  /** What people changed them to. Empty when they took the words out. */
-  to: string;
-}
-
-const squash = (s: string) => s.replace(/\s+/g, " ").trim();
-const wordsOf = (s: string) => squash(s).split(" ").filter(Boolean);
-/** Two phrases that differ only in case, spacing or punctuation are the same phrase. */
-const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** Takes off the words both ends share, so "24/7 from" to "from 8 to 8 from" reads "24/7" to "from 8 to 8". */
-function trimShared(from: string, to: string): [string, string] {
-  const a = wordsOf(from);
-  const b = wordsOf(to);
-  let start = 0;
-  let end = 0;
-  while (a.length - start - end > 1 && b.length - start - end > 1 && a[start] === b[start]) start++;
-  while (a.length - start - end > 1 && b.length - start - end > 1 && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
-  return [a.slice(start, a.length - end).join(" "), b.slice(start, b.length - end).join(" ")];
-}
-
-/** Two runs of words with a space between, unless the second opens on punctuation (", reviewed"). */
-const joinWords = (a: string, b: string) => squash(/^[,.;:!?)]/.test(b) ? `${a}${b}` : `${a} ${b}`);
-
-/** The phrase as whole words, with any run of spaces or line breaks between them. */
-function phrasePattern(phrase: string, lead = ""): RegExp {
-  return new RegExp(`${lead}(?<![\\p{L}\\p{N}])${wordsOf(phrase).map(escape).join("\\s+")}(?![\\p{L}\\p{N}])`, "gu");
-}
-
-/**
- * The changes between a drafted answer and the words a person left, one per changed run. An
- * added phrase with nothing taken out is anchored to the words before it (or after it, at the
- * start), so every change reads as "these words became those".
- */
-export function editChanges(drafted: string, edited: string): EditChange[] {
-  const out: EditChange[] = [];
-  let del = "";
-  let add = "";
-  let before = "";
-  let open = false;
-  const flush = (after: string) => {
-    if (!open) return;
-    let from = squash(del);
-    let to = squash(add);
-    del = add = "";
-    open = false;
-    [from, to] = trimShared(from, to);
-    if (!from) {
-      const pre = wordsOf(before).slice(-ANCHOR_WORDS).join(" ");
-      const post = wordsOf(after).slice(0, ANCHOR_WORDS).join(" ");
-      if (pre) [from, to] = [pre, joinWords(pre, to)];
-      else if (post) [from, to] = [post, joinWords(to, post)];
-      else return;
-    }
-    if (bare(from) === bare(to) || from.length > MAX_CHANGE_CHARS || to.length > MAX_CHANGE_CHARS) return;
-    out.push({ from, to });
-  };
-  const parts = diffWords(drafted, edited);
-  parts.forEach((p, i) => {
-    const next = parts[i + 1];
-    if (p.added) {
-      add += p.value;
-      open = true;
-    } else if (p.removed) {
-      del += p.value;
-      open = true;
-    } else if (open && next && (next.added || next.removed) && wordsOf(p.value).length <= BRIDGE_WORDS) {
-      // A word or two left alone between two changed runs: one change, as a person reads it.
-      del += p.value;
-      add += p.value;
-    } else {
-      flush(p.value);
-      before = p.value;
-    }
-  });
-  flush("");
-  return out;
-}
-
-/**
- * The entry's words with the change made everywhere the drafted phrase appears; the same words
- * when it doesn't. A lone plain word ("will", "the") that the entry uses more than once can't
- * say which one people meant, so it is left alone too.
- */
-export function applyChange(body: string, change: EditChange): string {
-  const pattern = phrasePattern(change.from);
-  const hits = body.match(pattern)?.length ?? 0;
-  if (!hits || (hits > 1 && wordsOf(change.from).length === 1 && !/\d/.test(change.from))) return body;
-  // Taking words out takes one space with them, so no gap is left behind.
-  if (!change.to) return body.replace(phrasePattern(change.from, "[ \\t]?"), "");
-  return body.replace(pattern, () => change.to);
-}
-
-/** The entry's words against the changed words, trimmed to a few words either side of each change. */
-export function changeParts(before: string, after: string): DiffPart[] {
-  const parts: DiffPart[] = diffWords(before, after).map((d, i, all) => {
-    const kind = d.added ? "add" : d.removed ? "del" : "same";
-    // Struck words would run straight into the new ones ("We deliverat least").
-    const gap = kind === "del" && all[i + 1]?.added && !/\s$/.test(d.value) ? " " : "";
-    return { kind, text: d.value + gap };
-  });
-  return parts.map((p, i) => {
-    if (p.kind !== "same") return p;
-    const w = p.text.split(/(\s+)/);
-    const words = w.filter((x) => x.trim()).length;
-    const first = i === 0;
-    const last = i === parts.length - 1;
-    if (first && words > CONTEXT_WORDS) return { ...p, text: `…${tail(p.text, CONTEXT_WORDS)}` };
-    if (last && words > CONTEXT_WORDS) return { ...p, text: `${head(p.text, CONTEXT_WORDS)}…` };
-    if (!first && !last && words > CONTEXT_WORDS * 2) return { ...p, text: `${head(p.text, CONTEXT_WORDS)} … ${tail(p.text, CONTEXT_WORDS)}` };
-    return p;
-  });
-}
-
-const head = (text: string, n: number) => text.match(new RegExp(`^\\s*(?:\\S+\\s+){0,${n - 1}}\\S+`))?.[0] ?? text;
-const tail = (text: string, n: number) => text.match(new RegExp(`\\S+(?:\\s+\\S+){0,${n - 1}}\\s*$`))?.[0] ?? text;
-
-/** One answer a person edited after it was drafted: the drafted words and the words they left. */
-export interface EditedAnswer {
-  requirement_id: string;
-  rfp_id: string;
-  rfp_name: string;
-  issuer: string;
-  label: string;
-  drafted: string;
-  edited: string;
-  editor: string;
-  edited_at: string;
-  sources: string[];
-}
-
-export interface EntryText {
-  content_item_id: string;
-  body: string;
-}
-
-export interface EditGroup {
-  /** `edit_group:<hash>`: the Inbox's candidate id, so a decision is recorded like any other. */
-  id: string;
-  content_item_id: string;
-  from: string;
-  to: string;
-  answers: number;
-  rfps: number;
-  /** Actor ids of the people who left the edit. */
-  people: string[];
-  /** Where it was made, newest first, at most six. */
-  examples: Array<{ rfp_id: string; rfp_name: string; requirement_id: string; label: string }>;
-  last_edit_at: string;
-  expires_at: string;
-}
-
-const groupId = (entry: string, c: EditChange) => `${CANDIDATE_PREFIX}${createHash("sha1").update(`${entry}\u0000${bare(c.from)}\u0000${squash(c.to).toLowerCase()}`).digest("hex").slice(0, 20)}`;
-
-const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString();
-
-/**
- * Each change people made to words a draft took from a library entry, grouped by entry and
- * change; only the ones made in `EDIT_GROUP_MIN` answers across as many RFPs are kept. A change
- * that names the RFP's client is left out: it was written for that client.
- */
-export function groupEdits(answers: EditedAnswer[], entries: EntryText[]): EditGroup[] {
-  const bodies = new Map(entries.map((e) => [e.content_item_id, e.body] as const));
-  const groups = new Map<string, EditGroup & { requirementIds: Set<string>; rfpIds: Set<string>; who: Set<string> }>();
-  const newestFirst = [...answers].sort((a, b) => b.edited_at.localeCompare(a.edited_at));
-  for (const a of newestFirst) {
-    const seen = new Set<string>();
-    for (const change of editChanges(a.drafted, a.edited)) {
-      if (issuerNamedIn(a.issuer, change.to) && !issuerNamedIn(a.issuer, change.from)) continue;
-      for (const entry of new Set(a.sources)) {
-        const body = bodies.get(entry);
-        if (!body || applyChange(body, change) === body) continue;
-        const id = groupId(entry, change);
-        // One answer counts once per group, however many times it made the change.
-        if (seen.has(id)) continue;
-        seen.add(id);
-        let g = groups.get(id);
-        if (!g) {
-          g = { id, content_item_id: entry, ...change, answers: 0, rfps: 0, people: [], examples: [], last_edit_at: a.edited_at, expires_at: "", requirementIds: new Set(), rfpIds: new Set(), who: new Set() };
-          groups.set(id, g);
-        }
-        g.requirementIds.add(a.requirement_id);
-        g.rfpIds.add(a.rfp_id);
-        g.who.add(a.editor);
-        if (g.examples.length < 6) g.examples.push({ rfp_id: a.rfp_id, rfp_name: a.rfp_name, requirement_id: a.requirement_id, label: a.label });
-      }
-    }
-  }
-  return [...groups.values()]
-    .map(({ requirementIds, rfpIds, who, ...g }) => ({ ...g, answers: requirementIds.size, rfps: rfpIds.size, people: [...who], expires_at: addDays(g.last_edit_at, EDIT_PROPOSAL_OPEN_DAYS) }))
-    .filter((g) => g.answers >= EDIT_GROUP_MIN.answers && g.rfps >= EDIT_GROUP_MIN.rfps)
-    .sort((a, b) => b.answers - a.answers || b.rfps - a.rfps || b.last_edit_at.localeCompare(a.last_edit_at));
-}
 
 /**
  * For every question, its machine draft (the first version a run wrote, before anyone edited it)

@@ -53,7 +53,10 @@ export interface Window {
   resetAt: number;
 }
 
-/** Where counters keep their windows when not in memory: the database, once it is open. */
+/**
+ * Where a counter keeps its windows: the database's `request_counters` table, shared by the proxy
+ * and the server actions, or the counter's own memory in this process.
+ */
 export interface CounterStore {
   hit(scope: string, key: string, windowMs: number, now: number): Window;
   /** The key's open window, if it has one. */
@@ -100,24 +103,56 @@ export function sqliteStore(sqlite: Database.Database): CounterStore {
   };
 }
 
+/**
+ * One counter's windows in a map, keyed without the scope. Old windows are dropped as they are
+ * passed, and the map is cleared outright if it ever grows past `maxKeys`, so it needs no sweep.
+ */
+export function memoryStore(hits: Map<string, Window>, maxKeys: number): CounterStore {
+  const current = (key: string, now: number) => {
+    const entry = hits.get(key);
+    if (entry && entry.resetAt <= now) {
+      hits.delete(key);
+      return undefined;
+    }
+    return entry;
+  };
+  return {
+    hit(_scope, key, windowMs, now) {
+      const entry = current(key, now) ?? { count: 0, resetAt: now + windowMs };
+      entry.count += 1;
+      if (!hits.has(key) && hits.size >= maxKeys) hits.clear();
+      hits.set(key, entry);
+      return entry;
+    },
+    peek(_scope, key, _windowMs, now) {
+      return current(key, now);
+    },
+    reset(_scope, key) {
+      hits.delete(key);
+    },
+    prune() {},
+  };
+}
+
 /** Hits between sweeps of a scope's passed windows, so a spray of made-up addresses can't grow the table. */
 const PRUNE_EVERY = 256;
 
 /**
  * Fixed-window counter per key. With a scope, it counts into the database once `keepCountersIn` has
- * run; without one, or until then, or if the database refuses a write, it counts in memory. Old
- * windows are dropped as they are passed, and the memory map is cleared outright if it ever grows
- * past `maxKeys`.
+ * run; without one, or until then, or if the database refuses a write, it counts in its own memory.
  */
 export class WindowCounter {
   private hits = new Map<string, Window>();
+  private memory: CounterStore;
   private sinceSweep = 0;
   constructor(
     private readonly max: number,
     private readonly windowMs: number,
-    private readonly maxKeys = 10_000,
+    maxKeys = 10_000,
     private readonly scope?: string,
-  ) {}
+  ) {
+    this.memory = memoryStore(this.hits, maxKeys);
+  }
 
   /** Counts one hit. False once the key is over its limit for this window. */
   hit(key: string, now = Date.now()): boolean {
@@ -125,19 +160,13 @@ export class WindowCounter {
   }
 
   count(key: string, now = Date.now()): Window {
-    const db = this.db((s) => {
-      if (++this.sinceSweep >= PRUNE_EVERY) {
+    return this.inStore((s, shared) => {
+      if (shared && ++this.sinceSweep >= PRUNE_EVERY) {
         this.sinceSweep = 0;
-        s.prune(this.scope!, this.windowMs, now);
+        s.prune(this.scope ?? "", this.windowMs, now);
       }
-      return s.hit(this.scope!, key, this.windowMs, now);
+      return s.hit(this.scope ?? "", key, this.windowMs, now);
     });
-    if (db) return db;
-    const entry = this.current(key, now) ?? { count: 0, resetAt: now + this.windowMs };
-    entry.count += 1;
-    if (!this.hits.has(key) && this.hits.size >= this.maxKeys) this.hits.clear();
-    this.hits.set(key, entry);
-    return entry;
   }
 
   /** Whether the key is over its limit, without counting. */
@@ -151,36 +180,32 @@ export class WindowCounter {
     return entry ? Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) : 0;
   }
 
+  /** Forgets the key in memory as well as in the database, so a window counted during a fallback goes too. */
   reset(key: string): void {
-    this.hits.delete(key);
-    this.db((s) => (s.reset(this.scope!, key), true));
+    this.memory.reset(this.scope ?? "", key);
+    this.inStore((s) => s.reset(this.scope ?? "", key));
   }
 
   private window(key: string, now: number): Window | undefined {
-    const db = this.db((s) => s.peek(this.scope!, key, this.windowMs, now) ?? null);
-    return db === null ? undefined : (db ?? this.current(key, now));
+    return this.inStore((s) => s.peek(this.scope ?? "", key, this.windowMs, now));
   }
 
-  /** Runs against the database store when this counter has a scope and the store is set; undefined otherwise or on failure. */
-  private db<T>(run: (s: CounterStore) => T): T | undefined {
-    if (!this.scope || !store) return undefined;
-    try {
-      return run(store);
-    } catch (error) {
-      // A busy or full disk must not stop requests; the memory window stands in until it recovers.
-      if (!storeFailed) log.warn("request-guard", "request counters fell back to memory", { err: errorText(error) });
-      storeFailed = true;
-      return undefined;
+  /**
+   * Runs against the database store when this counter has a scope and the store is set, and against
+   * this counter's memory otherwise or when the database throws.
+   */
+  private inStore<T>(run: (s: CounterStore, shared: boolean) => T): T {
+    const shared = this.scope ? store : null;
+    if (shared) {
+      try {
+        return run(shared, true);
+      } catch (error) {
+        // A busy or full disk must not stop requests; the memory window stands in until it recovers.
+        if (!storeFailed) log.warn("request-guard", "request counters fell back to memory", { err: errorText(error) });
+        storeFailed = true;
+      }
     }
-  }
-
-  private current(key: string, now: number) {
-    const entry = this.hits.get(key);
-    if (entry && entry.resetAt <= now) {
-      this.hits.delete(key);
-      return undefined;
-    }
-    return entry;
+    return run(this.memory, false);
   }
 }
 

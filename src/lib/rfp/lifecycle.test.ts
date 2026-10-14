@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
-import { AWAITING_STATES, CLOSED_STATES, DONE_STATES, isDone, isLive, WENT_OUT_STATES } from "./lifecycle";
+import { AWAITING_STATES, CLOSED_STATES, DONE_STATES, isClosed, isDone, isLive, WENT_OUT_STATES, wentOut } from "./lifecycle";
 
 const SRC = join(__dirname, "../..");
 /** The rule's home and the enum itself. */
@@ -23,6 +23,13 @@ describe("lifecycle states", () => {
     expect([...WENT_OUT_STATES].every((s) => DONE_STATES.has(s))).toBe(true);
     expect(isLive("drafting")).toBe(true);
     expect(isDone("awaiting_outcome") && isDone("lost_closed")).toBe(true);
+  });
+
+  it("counts a bid live until it is sent or closed", () => {
+    const notLive = RFP_LIFECYCLE_STATE.filter((s) => !isLive(s));
+    expect(notLive).toEqual(["no_pursue_closed", "submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+    // Library gaps skip only a bid that closed without going out, a narrower set than not live.
+    expect(RFP_LIFECYCLE_STATE.filter((s) => isClosed(s) && !wentOut(s))).toEqual(["no_pursue_closed", "cancelled_closed", "withdrawn_closed"]);
   });
 
   // A second copy is how a finished RFP lingered on Today and in the rail (D-087): they drift.
