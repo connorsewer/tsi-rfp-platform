@@ -28,7 +28,7 @@ export type RequirementClassificationOutputT = z.infer<typeof RequirementClassif
 /**
  * A block of numbered conditions followed by one Yes/No row
  * that acknowledges them. The conditions are instructions; the Yes/No row is the one question.
- * A condition that asks for a disclosure or a submission in the proposal is a question (Nikki's call, D-203).
+ * A condition that asks for a disclosure or a submission in the proposal is a question (D-203).
  */
 export const ACKNOWLEDGEMENT_RULE =
   'Acknowledgement blocks: when numbered conditions, terms or rules are followed by one row that asks the bidder to acknowledge or accept them (often with Yes / No, "[Required]", "[Single Choice]"; e.g. "1.1.1 Vendor Acknowledges ITN Conditions"), each condition is kind instruction and the acknowledgement row is the one kind question, with the conditions\' heading as its parent. The same holds for contract terms, the evaluation process and payment types. One exception: a condition that asks the bidder to disclose or submit something with its proposal ("must disclose with their proposal the name of any officer…", "must submit the names…") is kind question, because the proposal has to carry it.';
