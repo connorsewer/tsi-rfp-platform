@@ -220,6 +220,7 @@ function Composer({
           />
         </div>
       )}
+      <p className="text-tertiary">Experts can see open comments on their review link.</p>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={() => closeCommentForm()}>
           Cancel

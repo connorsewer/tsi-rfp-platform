@@ -163,10 +163,10 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
         <section aria-labelledby={threads.length ? "notes-h" : undefined} aria-label={threads.length ? undefined : "Notes from our checks"} className="flex flex-col gap-3">
           {threads.length > 0 && (
             <h2 id="notes-h" className="text-title-sm font-semibold">
-              {flaggedNow ? "Comments and notes from the team" : "Comments from the team"}
+              Comments from the team
             </h2>
           )}
-          {threads.length > 0 && <LinkComments threads={threads} reply={canReply ? replyOnLinkAction.bind(null, token) : undefined} />}
+          {threads.length > 0 && <LinkComments threads={threads} replyingAs={packet.reviewer?.name ?? null} reply={canReply ? replyOnLinkAction.bind(null, token) : undefined} />}
           {flaggedNow && (
             <div className="flex flex-col gap-2">
               <p className="flex items-center gap-2 text-table font-semibold">
@@ -356,7 +356,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           <h2 id="c-h" className="text-title-sm font-semibold">
             Comments from the team
           </h2>
-          <LinkComments threads={threads} reply={done ? undefined : replyOnLinkAction.bind(null, token)} />
+          <LinkComments threads={threads} replyingAs={p.reviewer?.name ?? null} reply={done ? undefined : replyOnLinkAction.bind(null, token)} />
         </section>
       )}
 

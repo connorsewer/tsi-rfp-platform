@@ -17,19 +17,28 @@ import { cn } from "@/lib/utils";
  * isn't signed in. They read every thread and may reply to one while the link is open; the reply is
  * recorded under their name from People. They can't resolve, reopen or start a thread here.
  */
-export function LinkComments({ threads, reply }: { threads: LinkThread[]; reply?: (thread_id: string, body: string) => Promise<{ ok: boolean; message: string }> }) {
+export function LinkComments({
+  threads,
+  replyingAs,
+  reply,
+}: {
+  threads: LinkThread[];
+  /** The reviewer named on the link: a reply is recorded under their name. */
+  replyingAs: string | null;
+  reply?: (thread_id: string, body: string) => Promise<{ ok: boolean; message: string }>;
+}) {
   return (
     <ul className="flex flex-col gap-3">
       {threads.map((t) => (
         <li key={t.thread_id}>
-          <Thread t={t} reply={reply} />
+          <Thread t={t} replyingAs={replyingAs} reply={reply} />
         </li>
       ))}
     </ul>
   );
 }
 
-function Thread({ t, reply }: { t: LinkThread; reply?: (thread_id: string, body: string) => Promise<{ ok: boolean; message: string }> }) {
+function Thread({ t, replyingAs, reply }: { t: LinkThread; replyingAs: string | null; reply?: (thread_id: string, body: string) => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -90,8 +99,8 @@ function Thread({ t, reply }: { t: LinkThread; reply?: (thread_id: string, body:
               send();
             }}
           >
-            <label htmlFor={id} className="sr-only">
-              Your reply
+            <label htmlFor={id} className="text-table text-muted-foreground">
+              {replyingAs ? `Replying as ${replyingAs}` : "Your reply"}
             </label>
             <Textarea
               id={id}

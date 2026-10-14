@@ -69,7 +69,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
         threads={threads}
         me={signed.name}
-        people={canWrite ? commentPeople(db) : []}
+        people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />

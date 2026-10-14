@@ -442,11 +442,12 @@ export function threadsForYou(db: Db, ids: readonly string[], opts: { rfp_ids?: 
     }));
 }
 
-/** Who "For" offers on a comment: everyone on People, signed in or not, by name. */
-export function commentPeople(db: Db): Array<{ id: string; name: string }> {
+/** Who "For" offers on a comment: everyone on People, signed in or not, by name, but the writer (`me`: their ids). */
+export function commentPeople(db: Db, me: readonly string[] = []): Array<{ id: string; name: string }> {
   return db
     .select({ id: people.person_id, name: people.name })
     .from(people)
     .orderBy(asc(people.name))
-    .all();
+    .all()
+    .filter((p) => !me.includes(p.id));
 }

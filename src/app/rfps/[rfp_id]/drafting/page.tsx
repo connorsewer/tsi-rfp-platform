@@ -462,7 +462,7 @@ export default async function WriteAnswersPage({
                           <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />
                         </span>
                       )}
-                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} people={canWrite ? commentPeople(db) : []} />
+                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []} />
                     </div>
                   )}
                 </header>
