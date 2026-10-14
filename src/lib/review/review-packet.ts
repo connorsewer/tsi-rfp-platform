@@ -7,6 +7,7 @@ import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
 import { plainText } from "@/lib/text/rich";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { leadInOf } from "@/lib/write/lead-in";
 import { isUntouchedAi } from "@/lib/draft/authorship";
 
 /**
@@ -43,7 +44,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
-    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text },
+    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     // The version under review is the latest and still the drafter's words.
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags, untouched_ai: isUntouchedAi(db, answer.response_item_id) } : null,
     sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
@@ -67,7 +68,7 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     question: question && { subject: expertQuestionText(question.subject), body: expertQuestionText(question.body), answer_text: question.answer_text, answered_at: question.answered_at },
-    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text },
+    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,
   };
 }

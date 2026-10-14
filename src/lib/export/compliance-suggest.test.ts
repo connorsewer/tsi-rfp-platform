@@ -74,6 +74,28 @@ describe("where each instruction is met, suggested (D-121)", () => {
     expect(state.open).toBe(2);
   });
 
+  it("reads drafts nobody has approved too, marks a place in one, and names the open instructions it found no place for (D-208)", async () => {
+    const { db, rfp, keep, insure, font } = seed();
+    const q = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 4, source_label: "3.05", kind: "question", mandatory_level: "mandatory", category: "operations", requirement_text: "Describe your fonts.", normalized_requirement: "Describe your fonts." }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Every response is set in 11-point Arial.", status: "drafted" }).run();
+    const seen: { input?: { answers: Array<{ source_object_id: string }> } } = {};
+    const p = await suggestPlacements(db, gateway([{ about: "1.10", where: "Answer 3.04", passage: null }, { about: "1.12", where: "Answer 3.05", passage: "11-point Arial" }], seen), rfp.rfp_id, "nikki.parker", "c");
+    expect(seen.input!.answers.map((a) => a.source_object_id)).toEqual(["Answer 3.04", "Answer 3.05"]);
+    expect(p.map((x) => [x.requirement_id, x.draft ?? false])).toEqual([[keep.requirement_id, false], [font.requirement_id, true]]);
+    const state = placementState(db, rfp.rfp_id);
+    expect(state.suggested[font.requirement_id].draft).toBe(true);
+    expect(state.none).toEqual([insure.requirement_id]);
+  });
+
+  it("lists every open instruction a run placed nowhere, drops one once confirmed, and lists none before any run", async () => {
+    const { db, rfp, keep, insure, font } = seed();
+    await suggestPlacements(db, gateway([]), rfp.rfp_id, "nikki.parker", "c");
+    expect(placementState(db, rfp.rfp_id).none).toEqual([keep.requirement_id, insure.requirement_id, font.requirement_id]);
+    confirmInstruction(db, { rfp_id: rfp.rfp_id, requirement_id: insure.requirement_id, how: "Certificate of insurance", actor_id: "nikki.parker" });
+    expect(placementState(db, rfp.rfp_id).none).toEqual([keep.requirement_id, font.requirement_id]);
+    expect(placementState(openDb(":memory:"), rfp.rfp_id).none).toEqual([]);
+  });
+
   it("keeps a place only when Jev reads it as meeting the instruction, and a quote only when the answer says it", async () => {
     const { db, rfp, keep, insure } = seed();
     const seen: { judged?: Array<Record<string, unknown>> } = {};
