@@ -8,7 +8,6 @@
 export const BACKGROUND_KINDS = ["earlier_round", "buyer_report", "past_bid", "contract", "background"] as const;
 export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 
-/** What a file that is part of the RFP can be typed as. */
 export const RFP_FILE_TYPES = ["solicitation", "questionnaire", "pricing_form", "submission_form", "addendum", "terms", "attachment", "unknown"] as const;
 
 export const KIND_WORDS: Record<BackgroundKind, string> = {

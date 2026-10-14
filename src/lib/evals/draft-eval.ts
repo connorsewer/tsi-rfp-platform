@@ -94,7 +94,6 @@ function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGate
   };
 }
 
-/** One question as the eval drafted it. */
 export interface DraftCaseResult {
   requirement_id: string;
   /**
@@ -116,7 +115,6 @@ export interface DraftCaseResult {
 
 type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string };
 
-/** Drafts every question in the case, then runs the governance checks on each version written. */
 export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
   const { db, rfp_id } = draftEvalDb(c);
   const seen = new Map<string, unknown>();

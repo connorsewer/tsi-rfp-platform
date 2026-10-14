@@ -50,7 +50,7 @@ describe("commits-TSI read (D-044)", () => {
     expect(await bindingCheck({ judge: async () => Promise.reject(new Error("down")) }, FEE, "x", { rfp_id: null, correlation_id: "c" })).toBeNull();
   });
 
-  it("finds the stored read of these words only, never the version an edit came from (backlog M3)", () => {
+  it("finds the stored read of these words only, never the version an edit came from", () => {
     const db = openDb(":memory:");
     logRead(db, FEE, "14.5% of amounts collected.", 0.93);
     const reads = storedBinding(db, [
@@ -63,7 +63,7 @@ describe("commits-TSI read (D-044)", () => {
     expect(reads.has("unread")).toBe(false);
   });
 
-  it("an edited answer is unread on Today until its own read lands, and the check after an edit reads the new words (backlog M3)", async () => {
+  it("an edited answer is unread on Today until its own read lands, and the check after an edit reads the new words", async () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review" }).returning().get();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: FEE, normalized_requirement: FEE.toLowerCase(), category: "pricing", source_label: "Q1" }).returning().get();
@@ -84,7 +84,7 @@ describe("commits-TSI read (D-044)", () => {
     expect(states).toContainEqual({ requirement: FEE, draft: "12% of amounts collected, fixed for the term." });
   });
 
-  it("leaves an edited answer out of bulk approve until its own words are read (backlog M3)", () => {
+  it("leaves an edited answer out of bulk approve until its own words are read", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review" }).returning().get();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: HISTORY, normalized_requirement: HISTORY.toLowerCase(), category: "general", source_label: "Q1" }).returning().get();
@@ -166,7 +166,7 @@ describe("commits-TSI read (D-044)", () => {
   });
 });
 
-describe("coverage and commits-TSI in one request (Jev audit step 6)", () => {
+describe("coverage and commits-TSI in one request", () => {
   it("asks both questions at once and counts the request once", async () => {
     const asked: string[][] = [];
     const gateway: Pick<AiGateway, "judge"> = {

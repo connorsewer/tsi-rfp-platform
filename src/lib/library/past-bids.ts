@@ -14,7 +14,6 @@ import { clientKey } from "@/lib/write/last-time";
 export interface PastBidFilters {
   /** Words that must all appear in the buyer's question or TSI's answer (case-insensitive). */
   words?: string;
-  /** Part of the buyer's name. */
   buyer?: string;
   entity?: Entity;
   line_of_business?: LineOfBusiness;
@@ -33,9 +32,7 @@ export interface PastBid {
   shipped_on: string;
   /** The CRM's outcome when the bid is matched to its record, else null. */
   outcome: string | null;
-  /** Pieces in the bid that match the filters. */
   matching_pieces: number;
-  /** The matching questions, first few. */
   questions: string[];
 }
 

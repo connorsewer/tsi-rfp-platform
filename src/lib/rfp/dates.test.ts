@@ -18,7 +18,7 @@ describe("formatDeadlineTime", () => {
 });
 
 describe("tsiDeadlineTime", () => {
-  it("gives the team's clock when the buyer's reads a different hour (audit U3-08)", () => {
+  it("gives the team's clock when the buyer's reads a different hour", () => {
     expect(tsiDeadlineTime("2026-10-22T20:00:00.000Z", null, "2026-10-22T14:00:00-06:00")).toBe("3:00 PM CDT");
   });
   it("stays quiet when the deadline is already on the team's clock", () => {

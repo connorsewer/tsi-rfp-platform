@@ -37,7 +37,6 @@ export interface BuyerQaActs {
   dropFromAddendum: Act;
 }
 
-/** One question as the buyer will read it: its RFP number, then the words. */
 function QuestionText({ q }: { q: Pick<BuyerQuestionRow, "label" | "question_text"> }) {
   return (
     <p className="font-reading text-reading text-pretty whitespace-pre-line">
@@ -371,7 +370,6 @@ export function BuyerQaView({
   suggestions: SuggestionsState;
   /** Answers the addenda give that nobody has recorded or dropped. */
   fromAddenda: OpenAddendumAnswer[];
-  /** The RFP's questions, for "About". */
   about: Array<{ value: string; label: string }>;
   acts: BuyerQaActs;
   /** The questions deadline in words, and whether it has passed. */

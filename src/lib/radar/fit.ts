@@ -155,7 +155,6 @@ const counts = (t: FitTally) => `${t.won} won, ${t.lost} lost`;
 export interface FitText {
   /** For a table cell: the peer (or client) count. */
   short: string;
-  /** One sentence for the triage form. */
   full: string;
 }
 

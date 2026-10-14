@@ -32,7 +32,6 @@ export const CONTENT_DOMAIN_KEYWORDS: Record<string, string[]> = {
 /** One line per domain for a judge option: its name, then the first few keywords. */
 export const domainDescription = (domain: string) => `${domain.replace(/_/g, " ")}: ${(CONTENT_DOMAIN_KEYWORDS[domain] ?? []).slice(0, 6).join(", ")}`;
 
-/** Collections that also name a content domain outright. */
 const COLLECTION_TO_DOMAIN: Record<string, string> = {
   "information security": "information_security",
   compliance: "compliance",

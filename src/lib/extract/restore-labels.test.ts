@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { restoreLabels } from "./requirements-view";
 
-describe("restoreLabels (design audit: 1.1 between 1.09 and 1.11)", () => {
+describe("restoreLabels (1.1 between 1.09 and 1.11)", () => {
   it("gives a one-digit label its zero back where the section numbers with two digits", () => {
     const m = restoreLabels(["1.09", "1.1", "1.11", "4.2", "4.21", "3.19.1"]);
     expect(m.get("1.1")).toBe("1.10");

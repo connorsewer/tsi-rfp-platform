@@ -151,7 +151,7 @@ describe("Settings › Team list (D-166)", () => {
   });
 });
 
-describe("sign-ins on the record (G-05)", () => {
+describe("sign-ins on the record", () => {
   const of = (db: ReturnType<typeof seed>["db"], type: "account.signed_in" | "account.sign_in_failed") =>
     db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type)).orderBy(S.workflow_events.sequence).all();
 
@@ -184,7 +184,7 @@ describe("sign-ins on the record (G-05)", () => {
   }, 60_000);
 });
 
-describe("password accounts (G-07a)", () => {
+describe("password accounts", () => {
   afterEach(() => keepCountersIn(null));
   const at = (ms: number) => new Date(NOW.getTime() + ms);
 
@@ -219,7 +219,7 @@ describe("password accounts (G-07a)", () => {
     expect(lockedAccounts(db, at(tenth + ACCOUNT_LOCK.lock_ms))).toEqual([]);
   });
 
-  it("counts wrong passwords that come in while locked, without moving the lock (G-07a L2)", () => {
+  it("counts wrong passwords that come in while locked, without moving the lock", () => {
     const { db, nikki } = seed();
     const email = "nikki.parker@tsico.com";
     for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email, password: "wrong wrong wrong" }, at(i * 1000));

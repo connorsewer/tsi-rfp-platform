@@ -37,7 +37,6 @@ export function restrictedWords(r: Pick<Restricted, "reasons">): string {
   return words.length === 1 ? words[0] : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
-/** The marker on an entry's metadata, or null. */
 export function restrictedOf(metadata: unknown): Restricted | null {
   const r = (metadata as { restricted?: unknown } | null)?.restricted;
   if (!r || typeof r !== "object") return null;

@@ -199,7 +199,6 @@ function rememberJev(db: Db, model: string): string {
   return model;
 }
 
-// ------------------------------------------------------------ typesafe adapter
 
 interface TypesafeNoulAnswer {
   noul: number;
@@ -344,7 +343,6 @@ async function judgeTypesafe(
   };
 }
 
-// ------------------------------------------------------------ llm-fallback adapter
 
 // Object root: OpenAI structured outputs reject a top-level array.
 const JudgeAnswersSchema = z.object({ answers: z.array(JudgeAnswerSchema) });

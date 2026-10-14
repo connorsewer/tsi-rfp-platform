@@ -53,7 +53,7 @@ function reader(answers: unknown[], answersLogged?: number): AiGateway & { input
 const volume = { question: "How many accounts are placed each month?", answer: "About 4,000 accounts are placed each month.", locator: "2", quote: "About 4,000 accounts are placed each month.", answers_logged: "Q1", about: null };
 const onsite = { question: "Is on-site staff required?", answer: "No, all work may be performed remotely.", locator: "2", quote: "all work may be performed  remotely", answers_logged: null, about: "4.03" };
 
-describe("answers in a Q&A addendum (AG-14)", () => {
+describe("answers in a Q&A addendum", () => {
   it("reads an addendum once, matches TSI's question, and keeps only answers the file prints", async () => {
     const { db, rfp_id, asked, staffing, addendum, dates } = seed();
     const invented = { ...onsite, question: "Is there a pricing form?", answer: "Yes.", quote: "Use Form P-2.", about: null };
@@ -75,7 +75,7 @@ describe("answers in a Q&A addendum (AG-14)", () => {
     expect(await readAddendumAnswers(db, gateway, rfp_id, [addendum.package_item_id], "c")).toBe(0);
   });
 
-  it("keeps the link to TSI's question only when Jev reads the answer as answering it (Jev audit step 9)", async () => {
+  it("keeps the link to TSI's question only when Jev reads the answer as answering it", async () => {
     const { db, rfp_id, addendum } = seed();
     await readAddendumAnswers(db, reader([volume], 0.2), rfp_id, [addendum.package_item_id], "c");
     expect(openAddendumAnswers(db, rfp_id).map((a) => a.buyer_question_id)).toEqual([null]);

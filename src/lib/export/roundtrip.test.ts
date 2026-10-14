@@ -161,7 +161,7 @@ describe("Word round trip", () => {
     expect(items[2].text).toBe("");
   });
 
-  it("reads an answer typed beside an empty box Word collapsed into its paragraph (DT-5)", async () => {
+  it("reads an answer typed beside an empty box Word collapsed into its paragraph", async () => {
     const { db, rfp_id, q3 } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
     const zip = await JSZip.loadAsync(buffer);

@@ -43,7 +43,7 @@ interface EntryRow {
   version: number;
 }
 
-/** The entries an answer's change reaches, each with its words after the change. Pure. */
+/** The entries an answer's change reaches, each with its words after the change. */
 export function changedEntries(base: string, words: string, entries: EntryRow[]): Array<EntryRow & { next: string }> {
   const changes = editChanges(stripMarkers(base), stripMarkers(words));
   if (!changes.length) return [];

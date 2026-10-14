@@ -104,7 +104,6 @@ export interface CrmWriteChange {
   from: string | null;
   /** What the app would write, as a person reads it. */
   to: string;
-  /** The value sent to the CRM. */
   value: string;
 }
 

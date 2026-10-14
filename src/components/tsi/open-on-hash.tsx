@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-/** Opens the folded group whose id the URL's hash names, on arrival and when the hash changes. */
 export function OpenOnHash({ id }: { id: string }) {
   useEffect(() => {
     const open = () => {

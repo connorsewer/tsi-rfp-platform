@@ -106,7 +106,7 @@ const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbac
 
 /**
  * The margin notes for an answer's latest version: blocked claims, then contradicted numbers,
- * then the sentences no source backs. Green and unverified checks say nothing about the words. Pure.
+ * then the sentences no source backs. Green and unverified checks say nothing about the words.
  */
 export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; claim_text: string; detail: string }>): DocumentNote[] {
   const marked: DocumentNote[] = flags

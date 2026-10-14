@@ -32,7 +32,7 @@ function inEveryZone<T>(read: () => T): T[] {
   });
 }
 
-describe("TSI's day, whatever the server's zone (N4)", () => {
+describe("TSI's day, whatever the server's zone", () => {
   it("really changes the server's zone between runs", () => {
     const offsets = inEveryZone(() => new Date(LATE).getTimezoneOffset());
     expect(offsets).toEqual([0, -540, 240]);

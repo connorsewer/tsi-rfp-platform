@@ -58,7 +58,7 @@ describe("poolCandidates (D-080)", () => {
     expect(pooled[0].found_by.meaning).toBe(1);
   });
 
-  it("drops a one-client entry down the meaning list, as the word search does (audit R4)", () => {
+  it("drops a one-client entry down the meaning list, as the word search does", () => {
     const { db, ids } = seed();
     const tag = (id: string, text: string) => {
       const row = db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!;

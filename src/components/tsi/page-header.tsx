@@ -35,7 +35,6 @@ export function PageHeader({
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
   actions?: React.ReactNode;
-  /** A `SubNav` or `Segmented` for the page's views. */
   nav?: React.ReactNode;
   className?: string;
 }) {

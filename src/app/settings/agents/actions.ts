@@ -93,7 +93,7 @@ export async function decideRequestAction(input: { request_id: string; decision:
   return { ok: true, message: `Approved ${result.approved} ${result.approved === 1 ? "answer" : "answers"}.${skipped}` };
 }
 
-// ---------------------------------------------------------------- routines (D-103)
+// routines (D-103)
 // A wake address is credential-like and posts off the site, so it is the operator's; routines,
 // which only pick a playbook for an address already set, stay a super admin's.
 

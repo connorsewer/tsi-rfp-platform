@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TextLink } from "./text-link";
 
-describe("TextLink (design audit B10, axe link-in-text-block)", () => {
+describe("TextLink (axe link-in-text-block)", () => {
   it("underlines on hover standing alone and at rest inside a sentence", () => {
     const alone = renderToStaticMarkup(createElement(TextLink, { href: "/rfps" }, "RFPs"));
     expect(alone).toContain("hover:underline");

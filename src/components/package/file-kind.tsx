@@ -52,7 +52,6 @@ export function KindDisclosure({ open, onToggle, chosen }: { open: boolean; onTo
   );
 }
 
-/** The line under the list once a file is background: what that means. */
 export function kindHelp(count: number): string | null {
   if (count === 0) return null;
   return `${count === 1 ? "A background file is" : "Background files are"} not read for requirements. Ask can read and cite ${count === 1 ? "it" : "them"}.`;

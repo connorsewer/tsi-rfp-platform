@@ -176,7 +176,7 @@ describe("exportApprovedDocx", () => {
   });
 });
 
-describe("AI-drafted, unchanged answers in the Word export (G-28)", () => {
+describe("AI-drafted, unchanged answers in the Word export", () => {
   /** Answer i was drafted by a model and nobody has touched its words. */
   const drafted = (db: Db, ...indexes: number[]) => {
     const rows = db.select().from(response_items).all().sort((a, b) => a.response_text.localeCompare(b.response_text));
@@ -242,7 +242,7 @@ describe("AI-drafted, unchanged answers in the Word export (G-28)", () => {
   });
 });
 
-describe("repeat downloads (S-04)", () => {
+describe("repeat downloads", () => {
   it("serve the last file and record nothing while the answers are unchanged", async () => {
     const { db, rfp } = seed([{ text: "Approved answer." }]);
     const count = (type: string) => db.select().from(workflow_events).all().filter((e) => e.event_type === type).length;
@@ -362,7 +362,7 @@ describe("submission", () => {
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
   });
 
-  it("lists a gate left undecided after a pursue as a blocking condition (audit A5-02)", () => {
+  it("lists a gate left undecided after a pursue as a blocking condition", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const req = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).get()!;
     db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, gate_category: "implementation", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 }).run();
@@ -386,7 +386,7 @@ describe("submission", () => {
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["Artifacts noted."] }).ok).toBe(true);
   });
 
-  it("names answers that still carry a blank or an unfilled client name (audit L-07)", () => {
+  it("names answers that still carry a blank or an unfilled client name", () => {
     const { db, rfp } = seed([{ text: "We serve [ClientName] with XXX agents." }, { text: "Clean." }]);
     const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "no_blanks")!;
     expect(item).toMatchObject({ ok: false, blocking: false });
@@ -458,13 +458,13 @@ describe("submission", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
   });
 
-  it("reads \"Not awarded\" as lost, not won (Jev audit step 9)", () => {
+  it("reads \"Not awarded\" as lost, not won", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const r = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Lost", rfp_disposition: "Not awarded", confirmed_by: "nikki.parker" });
     expect(r.ok === true && r.value).toMatchObject({ reconciliation_status: "aligned", final_outcome: "lost" });
   });
 
-  it("reads the CRM's Pass as TSI withdrawing, so the RFP closes (adversarial M7)", () => {
+  it("reads the CRM's Pass as TSI withdrawing, so the RFP closes", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const pass = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Pass", final_outcome: "withdrawn", confirmed_by: "nikki.parker" });
     expect(pass.ok === true && pass.value).toMatchObject({ reconciliation_status: "aligned", final_outcome: "withdrawn" });

@@ -137,7 +137,7 @@ describe("who gets the key", () => {
     expect(first(key("t"), specs)).toBeUndefined();
   });
 
-  it("gives Ask its keys while focus is in the panel, and stands the page down there (WO-ask step 1 item 7)", () => {
+  it("gives Ask its keys while focus is in the panel, and stands the page down there", () => {
     const composer = node("composer");
     const panel = node("ask", [composer]);
     const form = node("page-form");

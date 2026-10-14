@@ -195,7 +195,7 @@ describe("openActs", () => {
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 
-  it("tells the keeper once when backups aren't running on the live site (G-01b)", () => {
+  it("tells the keeper once when backups aren't running on the live site", () => {
     const { db } = seed();
     const ids = (keeper: boolean) => openActs(db, { ids: [NIKKI], keeper }, NOW).map((a) => a.id).filter((id) => id.startsWith("background_stalled"));
     expect(ids(true)).toEqual([]);
@@ -243,7 +243,7 @@ describe("openActs", () => {
     }
   });
 
-  it("shows each role only the acts it can complete (A5-26)", () => {
+  it("shows each role only the acts it can complete", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     const kinds = (role: "super_admin" | "writer" | "viewer") => new Set(openActs(db, { ids: [NIKKI], keeper: role === "super_admin", role }, NOW).map((a) => a.kind));
@@ -255,7 +255,7 @@ describe("openActs", () => {
     expect([...kinds("viewer")].every((k) => k === "waiting_sme" || k === "waiting_buyer")).toBe(true);
   });
 
-  it("drops undecided gates from Today once the RFP is pursued (audit A5-02)", () => {
+  it("drops undecided gates from Today once the RFP is pursued", () => {
     const { db } = seed();
     const gate = openActs(db, NIKKI, NOW).find((a) => a.kind === "decide_gates")!;
     db.insert(S.bid_decisions).values({ rfp_id: gate.rfpId!, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
@@ -287,7 +287,7 @@ describe("openActs", () => {
     expect(by("recheck_override").href).toMatch(/\/drafting\?requirement=/);
   });
 
-  it("counts only entries still in use toward the top-100 review (adversarial M9)", () => {
+  it("counts only entries still in use toward the top-100 review", () => {
     const { db } = seed();
     db.insert(S.content_items).values([
       { title: "Retired", content_type: "atomic_answer", content_text_or_reference: "x", content_hash: "x1", origin: "responsive_export", trust_status: "archived", usage_count: 999 },
@@ -332,7 +332,7 @@ describe("openActs", () => {
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
   });
 
-  it("never ranks the weekly library batch above an RFP act (audit T-05)", () => {
+  it("never ranks the weekly library batch above an RFP act", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
     const lib = acts.findIndex((a) => a.kind === "library_review");

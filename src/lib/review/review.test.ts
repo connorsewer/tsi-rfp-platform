@@ -141,7 +141,7 @@ describe("response states", () => {
     expect(again.ok && again.response_item.change_history).toHaveLength(2);
   });
 
-  it("refuses a second edit or an approval of a version someone already replaced (adversarial H8)", () => {
+  it("refuses a second edit or an approval of a version someone already replaced", () => {
     const { db, items } = seed([{ text: "First draft." }]);
     const open = items[0].item;
     const first = editResponse(db, { response_item_id: open.response_item_id, response_text: "Dana's edit.", actor_id: "dana" });
@@ -164,7 +164,7 @@ describe("response states", () => {
     expect(eventTypes(db)).toEqual(["response_item.approved"]);
   });
 
-  it("refuses to approve while a blocked claim is in the text, even with a reason (design audit RF-18)", () => {
+  it("refuses to approve while a blocked claim is in the text, even with a reason", () => {
     const { db, items } = seed([{ text: "Claims HITRUST certified.", flags: [flag("green"), flag("blocked", "TSI is HITRUST certified.")] }]);
     const id = items[0].item.response_item_id;
 
@@ -301,7 +301,7 @@ describe("Expert questions", () => {
     expect(eventTypes(db)).toEqual(["sme_question.drafted", "sme_question.dispatch_approved"]);
   });
 
-  it("asks the approver to name someone when nobody owns the subject area (audit E-06)", async () => {
+  it("asks the approver to name someone when nobody owns the subject area", async () => {
     const { db, items } = seed([{ text: "Draft." }]);
     const drafted = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "nobody_owns_this", open_question: "q", correlation_id: "test" });
     if (!drafted.ok) throw new Error(drafted.error);

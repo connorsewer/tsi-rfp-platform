@@ -80,7 +80,6 @@ export interface ProposalInput {
   template: TemplateId;
   cover: Cover;
   lockup: Lockup;
-  /** The lockup's PNG, when `lockup` isn't "tsi". */
   lockupPng?: Buffer;
   fields: ProposalFields;
   body: BodyItem[];
@@ -157,8 +156,6 @@ function fillParagraph(xml: string, f: ProposalFields): string {
   return xml;
 }
 
-// ------------------------------------------------------------------ answers
-
 function runsOf(text: string): Run[] {
   return text.split("\n").flatMap((line, i) => {
     const spans = parseInline(line);
@@ -210,7 +207,7 @@ const LEVEL_TWO: Record<string, string> = { TSIBulletList1: "TSIBulletList2", "T
 /**
  * Reads the template's samples: "1. [Section name]", "[Paste the RFP question here…]", "[Answer in
  * plain…]", the "[Supporting point…]" bullets (the last one's style is the list's final line when it
- * differs) and "Appendix A: [Name]". A sample a template lacks falls back to the TSI style. Pure.
+ * differs) and "Appendix A: [Name]". A sample a template lacks falls back to the TSI style.
  */
 function protosOf(blocks: Block[], styles: string): Protos {
   const paras = blocks.filter((b) => b.kind === "p");
@@ -298,8 +295,6 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block
   return blocks;
 }
 
-// ------------------------------------------------------------------ parts
-
 const isHeading1 = (b: Block, text: string) => b.kind === "p" && styleOf(b.xml) === "Heading1" && textOf(b.xml).trim().toLowerCase() === text;
 const isInstruction = (b: Block) => b.kind === "p" && styleOf(b.xml) === STYLE.instruction;
 
@@ -372,7 +367,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   let blocks = parts.blocks;
   const protos = protosOf(blocks, styles);
 
-  // 1. Cover: the first section is the light editorial cover, the second the full-bleed one.
+  // Cover: the first section is the light editorial cover, the second the full-bleed one.
   const breaks = blocks.map((b, i) => (hasSectionBreak(b) && b.kind === "p" ? i : -1)).filter((i) => i >= 0);
   if (breaks.length < 4) throw new Error("This template's sections aren't the TSI layout (two covers, letter, body, closing page).");
   const [endCover1, endCover2] = breaks;
@@ -382,7 +377,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     blocks = blocks.slice(endCover1 + 1);
   }
 
-  // 2. Logo: a sub-brand lockup on the TSI template's light cover.
+  // Logo: a sub-brand lockup on the TSI template's light cover.
   if (input.cover === "editorial" && tpl.lockups && input.lockup !== "tsi" && input.lockupPng) {
     const relsFile = "word/_rels/document.xml.rels";
     let rels = (await zip.file(relsFile)?.async("string")) ?? "";
@@ -396,7 +391,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     if (at >= 0) blocks[at] = { ...blocks[at], xml: swapLogo(blocks[at].xml, rId, input.lockupPng) };
   }
 
-  // 3. Executive summary, response and appendices, found by their Heading 1s.
+  // Executive summary, response and appendices, found by their Heading 1s.
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
   const summary = f.summary.trim();
   if (summary) {
@@ -428,7 +423,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     blocks.splice(appStart, appEnd - appStart);
   }
 
-  // 4. Every other paragraph: placeholders, the signer, instructions, the contents field.
+  // Every other paragraph: placeholders, the signer, instructions, the contents field.
   const hasToc1 = styles.includes('w:styleId="TOC1"');
   // The template prints its own signer; a different name or title swaps both lines.
   const swapSigner = !!f.signer_name.trim() && (f.signer_name.trim() !== tpl.written.name || f.signer_title.trim() !== tpl.written.title);
@@ -469,7 +464,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const documentXml = joinBody({ ...parts, blocks: out });
   zip.file("word/document.xml", documentXml);
 
-  // 5. Headers and footers carry the client, RFP number and title on every page.
+  // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = leftovers(documentXml);
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f));
@@ -477,7 +472,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     unfilled.push(...leftovers(xml));
   }
 
-  // 6. A document, not a template, that rebuilds its contents when it opens.
+  // A document, not a template, that rebuilds its contents when it opens.
   const types = (await zip.file("[Content_Types].xml")?.async("string")) ?? "";
   zip.file("[Content_Types].xml", types.replace("wordprocessingml.template.main+xml", "wordprocessingml.document.main+xml"));
   const settings = await zip.file("word/settings.xml")?.async("string");

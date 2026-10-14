@@ -318,7 +318,7 @@ function loadChunk(db: Db, package_item_id: string, locator: string, evidence_te
 
 const squashed = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
 
-/** The chunk that says the quote (its first 80 characters), or -1. Pure. */
+/** The chunk that says the quote (its first 80 characters), or -1. */
 export function quoteAt(chunks: Array<{ text: string }>, quote: string | null): number {
   const q = quote ? squashed(quote).slice(0, 80) : "";
   if (q.length < 12) return -1;

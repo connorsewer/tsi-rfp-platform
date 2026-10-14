@@ -18,7 +18,7 @@ import { GET } from "./route";
 
 const get = (q: string) => GET(new Request(`http://localhost/settings/system/activity/export${q}`));
 
-describe("/settings/system/activity/export (G-10b)", () => {
+describe("/settings/system/activity/export", () => {
   beforeEach(() => {
     gate.ok = true;
   });

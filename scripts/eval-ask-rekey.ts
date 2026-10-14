@@ -39,7 +39,6 @@ const answerHash = (s: Stored) => sha256Hex(JSON.stringify(s.chunks ?? s.answere
 async function main() {
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), "ask-rekey-"));
   const refusals: string[] = [];
-  /** New key → the old key it came from and its answer's hash. */
   const moved = new Map<string, { from: string; answer: string }>();
 
   const rekeyed = (scope: StepScope): LanguageModelV4 => {

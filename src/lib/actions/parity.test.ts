@@ -74,7 +74,7 @@ describe("Ask parity (WO-ask step 0a)", () => {
     expect(parityProblems({ actions: { "app/x/actions.ts a": "plan_add_task" }, defined, excluded: { "app/x/actions.ts a": "a reason", "app/x/actions.ts gone": "a reason" } })).toHaveLength(2);
   });
 
-  it("sees `export const x = serverAction(…)`, which the old pattern couldn't (H3)", () => {
+  it("sees `export const x = serverAction(…)`, which the old pattern couldn't", () => {
     const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport async function b() { return 1; }\n`;
     expect([...servedDefinitions(code)]).toEqual([["a", "plan_add_task"]]);
   });

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 // line (and nothing under CI). It is listed here, read, and reviewed, not ignored.
 const BUILDS_ON_INSTALL = new Set(["better-sqlite3", "esbuild", "fsevents", "unrs-resolver", "tesseract.js"]);
 
-describe("install scripts in the lockfile (G-06)", () => {
+describe("install scripts in the lockfile", () => {
   it("only the allowed packages run a script on install", () => {
     const lock = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package-lock.json"), "utf8")) as { packages: Record<string, { hasInstallScript?: boolean }> };
     const unexpected = Object.entries(lock.packages)

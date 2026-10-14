@@ -17,7 +17,7 @@ function seed() {
   return { db, a, b, add };
 }
 
-describe("libraryHealth (audit R2)", () => {
+describe("libraryHealth", () => {
   it("reads a freshly indexed library as in step", () => {
     const { db } = seed();
     const h = libraryHealth(db);

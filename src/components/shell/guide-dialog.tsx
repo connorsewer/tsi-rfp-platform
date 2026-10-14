@@ -128,7 +128,6 @@ function Process() {
   );
 }
 
-/** The places around the stages, each with its tour and whether this person has taken it. */
 function Places() {
   const { onboarding } = useShellState();
   return (

@@ -20,7 +20,6 @@ import { bracketMarkers } from "@/lib/draft/sentences";
 
 /** Entries Jev reads; the same pool drafting's retrieval reads (D-080). */
 const READ = POOL_SIZE;
-/** Entries shown. */
 const ASK_SHOWN = 5;
 
 export interface AskHit {
@@ -63,7 +62,6 @@ export interface ComposedAnswer {
   text: string;
   /** The entries it could cite, with their place in the list; the text cites them by id in brackets. */
   sources: Array<{ content_item_id: string; rank: number }>;
-  /** What the sources didn't answer. */
   open_questions: string[];
   cost_usd: number;
   ai_run_id: string;

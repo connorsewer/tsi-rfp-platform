@@ -140,7 +140,7 @@ describe("libraryInbox", () => {
     expect(decideCandidate(db, { candidate_id: ids[0], decision: { as: "dismiss" }, actor_id: "nikki.parker" }).ok).toBe(false);
   });
 
-  it("L-19: Jev's read settles the close matches word overlap can't, once, and a dismissal keeps its reason", async () => {
+  it("Jev's read settles the close matches word overlap can't, once, and a dismissal keeps its reason", async () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const id = `response_item:${s.newer.response_item_id}`;
@@ -163,14 +163,14 @@ describe("libraryInbox", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.candidate_dismissed")).get()?.reason).toBe(why);
   });
 
-  it("L-19: the same answer stays an update", async () => {
+  it("the same answer stays an update", async () => {
     const db = openDb(":memory:");
     const s = seed(db);
     await readInboxMatches(db, storingJudge(db, 0.95, { n: 0 }), "c");
     expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.newer.response_item_id}`)).toMatchObject({ kind: "revise", match: { same: 0.95 } });
   });
 
-  it("L-08: shows the claims an answer was approved over and keeps them out of the library", () => {
+  it("shows the claims an answer was approved over and keeps them out of the library", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const text = "TSI has 10,000 employees and is HITRUST certified across every site we operate in the United States.";

@@ -34,15 +34,12 @@ export interface RfpDetailsInput {
   /** Dollars as typed ("1,200,000", "$950000"). Blank clears it. */
   estimated_annual_value?: string;
   estimated_total_value?: string;
-  /** STRATEGIC_VALUE. */
   strategic_value?: string;
   /** COMPLEXITY, stored as `complexity_candidate`. */
   complexity?: string;
   /** What TSI would do, in the team's words ("Early out", "Bad debt"). */
   service_scope?: string[];
-  /** People on the roster. */
   proposal_writer_ids?: string[];
-  /** SUBMISSION_METHOD values. */
   submission_method?: string[];
   actor_id: string;
 }

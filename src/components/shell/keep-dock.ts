@@ -59,7 +59,6 @@ export function placeOf(pathname: string, search: URLSearchParams): string {
   return q ? `${pathname}?${q}` : pathname;
 }
 
-/** What the shell last saw of the dock. */
 export interface DockSeen {
   place: string;
   /** The conversation the dock shows: the URL's, or the one held while a move's replace lands. */

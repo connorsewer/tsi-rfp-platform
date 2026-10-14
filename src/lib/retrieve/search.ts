@@ -79,7 +79,6 @@ export interface SearchOptions {
   limit?: number;
   /** False skips building snippets (the Library asks for them only for the rows it shows). */
   snippets?: boolean;
-  /** For tests: "now" for the recent-use lift. */
   now?: Date;
   /**
    * `library` (the Library and the palette): the last word matches as a prefix while
@@ -155,7 +154,6 @@ export function filterClauses(opts: SearchFilters): { where: string[]; params: u
   return { where, params };
 }
 
-/** Ids of the entries that pass the filters. */
 export function allowedIds(db: Db, opts: SearchFilters): Set<string> {
   const { where, params } = filterClauses(opts);
   const rows = rawClient(db)

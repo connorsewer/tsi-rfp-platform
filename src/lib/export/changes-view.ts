@@ -101,7 +101,6 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
   });
 }
 
-/** An upload and its changes. */
 export function changesView(db: Db, document_import_id: string) {
   const found = documentImport(db, document_import_id);
   if (!found) return null;

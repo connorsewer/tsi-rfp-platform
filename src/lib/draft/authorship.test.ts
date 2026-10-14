@@ -28,7 +28,7 @@ const edit = (db: Db, response_item_id: string, response_text: string) => {
   return r.response_item;
 };
 
-describe("untouchedAi (G-28)", () => {
+describe("untouchedAi", () => {
   it("marks a fresh draft", () => {
     const { db, rfp_id, requirement_id } = seed();
     const v1 = drafted(db, rfp_id, requirement_id);

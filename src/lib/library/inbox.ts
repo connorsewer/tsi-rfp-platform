@@ -70,7 +70,6 @@ export interface InboxCandidate {
   label: string | null;
   question: string;
   text: string;
-  /** Who approved or answered, and when. */
   by: string | null;
   at: string | null;
   /** `revise` when an entry is close enough that this reads as its next version. */
@@ -330,10 +329,8 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-/** A raw candidate's shown fields. */
 const pick = ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob });
 
-/** Everything waiting for a decision, newest first. */
 export function libraryInbox(db: Db): Inbox {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);

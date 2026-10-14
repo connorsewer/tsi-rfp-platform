@@ -10,7 +10,7 @@ const submit = async () => ({ ok: true, message: "" });
 const checked = (html: string) => html.match(/<input[^>]*type="radio"[^>]*checked[^>]*>/g) ?? [];
 const disabledSubmit = /<button[^>]*type="submit"[^>]*disabled/;
 
-describe("AuthorizationForm (WO-UI-26)", () => {
+describe("AuthorizationForm", () => {
   const html = renderToStaticMarkup(
     createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, suggestedMethod: "portal", unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], checksum: "3f9c".repeat(16), files: [], submit }),
   );
@@ -29,7 +29,7 @@ describe("AuthorizationForm (WO-UI-26)", () => {
   });
 });
 
-describe("OutcomeForm (WO-UI-26)", () => {
+describe("OutcomeForm", () => {
   const html = renderToStaticMarkup(createElement(OutcomeForm, { rfpId: "r", outcomes: FINAL_OUTCOME, submit }));
 
   it("doesn't default the outcome to unknown", () => {

@@ -26,7 +26,6 @@ export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
 export const ENTITY = ["TSI", "TSI_CANADA", "DEBTNEXT", "UAS", "VETVANTAGE"] as const;
 export type Entity = (typeof ENTITY)[number];
 
-// SourceReference
 export const SOURCE_OBJECT_TYPE = [
   "package_item",
   "portal_capture",
@@ -57,7 +56,6 @@ export const PASSAGE_SHAPE = ["heading", "list_item", "paragraph", "table_row", 
 /** How a file's passage read ended: cut, failed (the reader stopped; the file's page text is unaffected), or a type no passage reader takes. */
 export const PASSAGE_READ_STATUS = ["read", "failed", "unsupported"] as const;
 
-// IntakeEvent
 export const INTAKE_SOURCE_CHANNEL = [
   "shared_mailbox",
   "direct_employee_email",
@@ -109,7 +107,6 @@ export const INTAKE_STATE = [
   "added_to_rfp",
 ] as const;
 
-// RfpOpportunity
 export const ACCOUNT_TYPE = ["unknown", "new_logo", "existing_client", "renewal", "expansion", "mixed"] as const;
 export const PACKAGE_COMPLETENESS_STATE = [
   "not_started",
@@ -170,7 +167,6 @@ export const SUBMISSION_STATE = [
   "failed_or_rejected",
 ] as const;
 
-// PackageItem
 export const PACKAGE_SOURCE_TYPE = [
   "email_attachment",
   "portal_download",
@@ -182,7 +178,6 @@ export const PACKAGE_SOURCE_TYPE = [
 export const VERSION_STATUS = ["current", "superseded", "addendum", "reference", "unknown"] as const;
 export const CAPTURE_COMPLETENESS = ["full", "partial", "screenshot_only", "inaccessible"] as const;
 
-// ExtractedField
 export const EXTRACTED_FIELD_STATUS = [
   "found",
   "ambiguous",
@@ -192,7 +187,6 @@ export const EXTRACTED_FIELD_STATUS = [
   "human_confirmed",
 ] as const;
 
-// Requirement
 export const MANDATORY_LEVEL = ["mandatory", "scored", "requested", "informational", "unknown"] as const;
 export const RESPONSE_TYPE = [
   "narrative",
@@ -215,7 +209,6 @@ export const REQUIREMENT_STATUS = [
   "not_applicable",
 ] as const;
 
-// RequirementGate
 export const GATE_SYSTEM_CLASSIFICATION = [
   "pass_candidate",
   "conditional_candidate",
@@ -231,7 +224,6 @@ export const GATE_FINAL_DISPOSITION = [
   "not_a_gate",
 ] as const;
 
-// Decision
 export const PURSUIT_DECISION = [
   "pursue",
   "no_pursue",
@@ -255,7 +247,6 @@ export const FEASIBILITY_LEVEL = [
   "unknown",
 ] as const;
 
-// Plan
 export const MILESTONE_STATUS = [
   "not_started",
   "at_risk",
@@ -268,7 +259,6 @@ export const MILESTONE_STATUS = [
 export const TASK_STATUS = ["not_started", "in_progress", "blocked", "at_risk", "complete", "cancelled"] as const;
 export const ESCALATION_STATUS = ["none", "warning", "escalated", "resolved"] as const;
 
-// Events and people
 export const ACTOR_TYPE = ["user", "system", "integration"] as const;
 /**
  * How an act arrived: a page's button, Ask, an Ask task or routine, or an outside
@@ -287,7 +277,6 @@ export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interru
 export const ASK_ROLE = ["user", "assistant"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
-// Content
 export const CONTENT_TYPE = [
   "atomic_answer",
   "fact",
@@ -319,7 +308,6 @@ export const REVIEW_CADENCE = [
   "none",
 ] as const;
 
-// Response
 export const RESPONSE_ITEM_STATUS = [
   "not_started",
   "drafted",
@@ -384,7 +372,6 @@ export const SME_QUESTION_STATUS = [
 /** D-102. A question to the buyer: written here, sent by a person outside the app, answered in an addendum or by email. */
 export const BUYER_QUESTION_STATUS = ["draft", "sent", "answered", "withdrawn"] as const;
 
-// Submission and outcome
 export const SUBMISSION_METHOD = ["email", "portal", "hard_copy", "usb", "mixed"] as const;
 export const SUBMISSION_AUTH_STATUS = ["authorized", "revoked", "used", "expired"] as const;
 export const CONFIRMATION_TYPE = [
@@ -410,7 +397,6 @@ export const REQUIRED_FORM_KIND = ["form", "document", "requirement"] as const;
 /** D-150. When it is due: in the bid, on award, or only if a condition holds. */
 export const REQUIRED_FORM_TIMING = ["with_bid", "on_award", "only_if"] as const;
 
-// AI gateway
 export const AI_PROVIDER = ["anthropic", "openai", "azure", "google"] as const;
 export type AiProvider = (typeof AI_PROVIDER)[number];
 export const MODEL_TIER = ["fast", "reasoning"] as const;

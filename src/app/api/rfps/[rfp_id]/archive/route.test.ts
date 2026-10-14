@@ -27,7 +27,7 @@ const rfp = () => getDb().insert(S.rfp_opportunities).values({ rfp_name: "Harbor
 const get = (rfp_id: string) => GET(new Request(`http://localhost/api/rfps/${rfp_id}/archive`), { params: Promise.resolve({ rfp_id }) } as Parameters<typeof GET>[1]);
 const downloads = (rfp_id: string) => getDb().select().from(S.workflow_events).where(eq(S.workflow_events.rfp_id, rfp_id)).all().filter((e) => e.event_type === "rfp.exported");
 
-describe("/api/rfps/[rfp_id]/archive (G-11c)", () => {
+describe("/api/rfps/[rfp_id]/archive", () => {
   beforeEach(() => {
     jar.cookies = { rfx_session: "super_admin" };
     vi.unstubAllEnvs();

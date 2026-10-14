@@ -33,7 +33,6 @@ export interface DocumentUploadInput {
   /** ISO date. */
   valid_through?: string | null;
   person?: string | null;
-  /** The library document this file replaces. */
   replaces?: string | null;
   storeDir?: string;
 }

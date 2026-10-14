@@ -19,7 +19,7 @@ const SHAPE_WORD: Record<string, string> = { heading: "heading", list_item: "lis
 /** A passage's words, as long as a reader needs to say what it is. The row still copies the whole passage. */
 const READ_UP_TO = 1_500;
 
-/** One line per passage: `[P12; page 4; list item; no. 1; bold title "EXECUTION OF PROPOSAL:"] 1. EXECUTION OF…`. Pure. */
+/** One line per passage: `[P12; page 4; list item; no. 1; bold title "EXECUTION OF PROPOSAL:"] 1. EXECUTION OF…`. */
 export function renderPassage(p: PassageRow): string {
   const s = p.style ?? {};
   const where = p.page ? (p.page_end && p.page_end !== p.page ? `pages ${p.page}–${p.page_end}` : `page ${p.page}`) : p.locator;
@@ -45,12 +45,12 @@ export interface InForce {
   text: string;
 }
 
-/** The headings still open after `heading` at its level: deeper ones close. Pure. */
+/** The headings still open after `heading` at its level: deeper ones close. */
 export function openHeading(stack: InForce[], heading: InForce): InForce[] {
   return [...stack.filter((h) => h.level < heading.level), heading];
 }
 
-/** What a part of the file looks like to the model: the headings in force above it, then its passages. Pure. */
+/** What a part of the file looks like to the model: the headings in force above it, then its passages. */
 export function renderPart(passages: PassageRow[], inForce: InForce[]): string {
   const above = inForce.length
     ? ["Headings already in force above this part (a passage here may name one as its parent):", ...inForce.map((h) => `[${h.id}; heading level ${h.level}] ${h.text}`), "", "This part:"]
@@ -60,7 +60,7 @@ export function renderPart(passages: PassageRow[], inForce: InForce[]): string {
 
 /**
  * Cuts a file's passages into parts read in one call: at most `maxPassages` passages and about
- * `maxChars` characters each, never splitting a passage. Pure.
+ * `maxChars` characters each, never splitting a passage.
  */
 export function parts(passages: PassageRow[], opts: { maxPassages?: number; maxChars?: number } = {}): PassageRow[][] {
   const maxPassages = opts.maxPassages ?? 120;
@@ -94,7 +94,7 @@ export interface Checked<T> {
  * second answer for one, is refused; a parent outside the part and the headings above it is cleared
  * and counted. So is a `continues` that would merge what the RFP keeps apart: one that doesn't point
  * back at an earlier passage of the part, from a passage carrying its own buyer number, onto a
- * heading, or onto a passage under a different parent. `labels` is each id's buyer number. Pure.
+ * heading, or onto a passage under a different parent. `labels` is each id's buyer number.
  */
 export function checkClasses(ids: string[], above: ReadonlySet<string>, answers: PassageClass[], labels: ReadonlyMap<string, string | null> = new Map()): Checked<PassageClass> {
   const order = new Map(ids.map((id, i) => [id, i] as const));
@@ -126,7 +126,7 @@ export function checkClasses(ids: string[], above: ReadonlySet<string>, answers:
   return { accepted, refused };
 }
 
-/** The second read's answers, checked the same way. Pure. */
+/** The second read's answers, checked the same way. */
 export function checkKinds<T extends { id: string }>(ids: string[], answers: T[]): Checked<T> {
   const allowed = new Set(ids);
   const accepted = new Map<string, T>();
@@ -140,7 +140,7 @@ export function checkKinds<T extends { id: string }>(ids: string[], answers: T[]
 
 /**
  * Follows `continues` back to the passage that starts the requirement: the passages of one row. A
- * passage continuing one that isn't a row (page furniture, unaccounted) starts its own. Pure.
+ * passage continuing one that isn't a row (page furniture, unaccounted) starts its own.
  */
 export function rowStarts(order: string[], classes: ReadonlyMap<string, Pick<PassageClass, "kind" | "continues">>): Map<string, string> {
   const start = new Map<string, string>();
@@ -154,7 +154,7 @@ export function rowStarts(order: string[], classes: ReadonlyMap<string, Pick<Pas
   return start;
 }
 
-/** Whether the two reads disagree on the one thing that decides if a row reaches Draft. Pure. */
+/** Whether the two reads disagree on the one thing that decides if a row reaches Draft. */
 export function disagree(first: string, second: string | undefined): boolean {
   return second !== undefined && (first === "question") !== (second === "question");
 }

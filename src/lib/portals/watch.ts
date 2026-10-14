@@ -48,7 +48,6 @@ export const reference = (n: Pick<PortalNotice, "source" | "notice_id">) => `por
 export interface SourceRead {
   id: PortalSourceId;
   name: string;
-  /** Notices read from the portal in the window. */
   read: number;
   /** Of those, how many matched a saved search. */
   matched: number;
@@ -79,7 +78,6 @@ export interface LastWatch {
   sources: SourceRead[];
 }
 
-/** The last run, from its event. */
 export function lastPortalWatch(db: Db): LastWatch | null {
   const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "portal_watch.ran")).orderBy(desc(workflow_events.sequence)).limit(1).get();
   if (!e) return null;

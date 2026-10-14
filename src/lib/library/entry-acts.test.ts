@@ -22,7 +22,7 @@ function seed(over: Partial<typeof S.content_items.$inferInsert> = {}) {
 const itemOf = (db: Db, id: string) => db.select().from(S.content_items).where(eq(S.content_items.content_item_id, id)).get()!;
 const eventsOf = (db: Db, type: string) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type as never)).all();
 
-describe("an entry's own acts (audit L-13, L-17)", () => {
+describe("an entry's own acts", () => {
   it("sets topics, line of business and type as events, leaving an approval in place", () => {
     const { db, id } = seed({ trust_status: "approved_trusted", domain_tags: ["pricing"] });
     expect(setEntryTags(db, { content_item_id: id, field: "topic", values: ["information_security"], actor_id: "nikki.parker" })).toMatchObject({ ok: true });
@@ -86,7 +86,7 @@ describe("an entry's own acts (audit L-13, L-17)", () => {
   });
 });
 
-describe("editing drops marks read from the old words (audit L-15)", () => {
+describe("editing drops marks read from the old words", () => {
   it("keeps the folded variants and sets the rest aside with the version they were read at", () => {
     const { db, id } = seed({ metadata: { refine: { content_hash: "old", duplicate_of: "x", quality: ["placeholder"], variants: ["v1"] } } });
     expect(editContentItem(db, { content_item_id: id, body: "We use MFA everywhere.", actor_id: "nikki.parker" }).ok).toBe(true);
@@ -96,7 +96,7 @@ describe("editing drops marks read from the old words (audit L-15)", () => {
   });
 });
 
-describe("an entry's recheck date and cadence (audit AE-3)", () => {
+describe("an entry's recheck date and cadence", () => {
   it("sets the next recheck date and the entry's own cadence, each as an event with both sides", () => {
     const { db, id } = seed({ trust_status: "approved_trusted", domain_tags: ["legal"], next_review_due_at: "2027-01-10T12:00:00.000Z" });
     const r = setEntryRecheck(db, { content_item_id: id, date: "2026-11-02", cadence: "quarterly", actor_id: "nikki.parker" });

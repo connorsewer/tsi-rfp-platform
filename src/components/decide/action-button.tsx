@@ -34,7 +34,6 @@ export function ActionButton({
   variant?: "default" | "outline";
   /** A quiet line beside the button while nothing is running. */
   hint?: string;
-  /** The job this button starts is running now. */
   running?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);

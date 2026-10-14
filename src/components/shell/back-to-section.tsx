@@ -19,7 +19,6 @@ export function sectionOf(path: string): { href: string; name: string } {
   return hit ? { href: hit[1], name: hit[2] } : { href: "/today", name: "Today" };
 }
 
-/** A dead link offers the way back to where it was meant to lead. */
 export function BackToSection() {
   const { href, name } = sectionOf(usePathname() ?? "/");
   return (

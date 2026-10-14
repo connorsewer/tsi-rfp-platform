@@ -31,7 +31,7 @@ describe("recheck cadence", () => {
     expect(recheckDue({ next_review_due_at: null, last_reviewed_at: null, domain_tags: [] })).toBeNull();
   });
 
-  it("lets an entry's own cadence win over its subject areas' (audit AE-3)", () => {
+  it("lets an entry's own cadence win over its subject areas'", () => {
     expect(cadenceMonths(["pricing"], "monthly")).toBe(1);
     expect(cadenceMonths(["legal"], "quarterly")).toBe(3);
     // Stored values that aren't a period keep the policy's.

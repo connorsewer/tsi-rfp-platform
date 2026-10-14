@@ -156,7 +156,6 @@ function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_busi
   });
 }
 
-/** The person's choice for one fact the change touched. */
 export function placeFact(db: Db, input: { change_id: string; fact_id: string; home: FactHome; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
   const found = acceptedChange(db, input.change_id);
   if (!found) return { ok: false, message: "That change isn't accepted on an answer, so it has no figure to place." };

@@ -53,7 +53,7 @@ describe("writing an answer by hand", () => {
   });
 });
 
-describe("restoring an older version (backlog M7)", () => {
+describe("restoring an older version", () => {
   it("writes the old words as the next version, by the person who restored them, and keeps every version", () => {
     const { db, rfp_id, requirement_id } = seed();
     const first = writeResponse(db, { rfp_id, requirement_id, response_text: "First words.", actor_id: "nikki.parker" });

@@ -39,7 +39,6 @@ export const saveRfpDetails = serverAction("rfp_save_details", (formData: FormDa
 /** Close an RFP by hand: withdrew, cancelled, duplicate. */
 export const closeRfpAction = serverAction("rfp_close", (formData: FormData) => ({ rfp_id: f(formData, "rfp_id"), reason: f(formData, "reason"), note: f(formData, "note"), keep_rfp_id: f(formData, "keep_rfp_id") || null }));
 
-/** Reopen an RFP that was closed by hand. */
 export const reopenRfpAction = serverAction("rfp_reopen", (formData: FormData) => ({ rfp_id: f(formData, "rfp_id") }));
 
 /** D-088: the deadline passed; a person says whether it went out, was withdrawn or never bid. */

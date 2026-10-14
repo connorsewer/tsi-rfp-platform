@@ -17,7 +17,6 @@ export function DetailPage({
   sections: DetailSection[];
   /** What has nothing recorded yet, in words: "No sources or trust decisions recorded yet." */
   empty?: string | null;
-  /** The governance column, beside the whole page. */
   side?: React.ReactNode;
 }) {
   return (

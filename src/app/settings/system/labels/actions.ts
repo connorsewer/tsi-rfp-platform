@@ -25,7 +25,6 @@ export async function labelPairAction(fd: FormData): Promise<Result> {
   return r.ok ? { ok: true, message: "" } : { ok: false, message: r.error };
 }
 
-/** Puts the last labeled pair back on screen. */
 export async function undoLabelAction(): Promise<Result> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };

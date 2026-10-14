@@ -7,8 +7,7 @@ import { Tip } from "@/components/tsi/tip";
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
- * content-home.md HealthStrip, as one quiet line: four tiles and their
- * meters pushed the table below the fold. Live counts over the whole library. The gaps
+ * content-home.md HealthStrip, as one quiet line. Live counts over the whole library. The gaps
  * are framed as Insights frames them ("with no owner", not "with an owner 0 of 78"). A figure
  * the data can't support is left out rather than shown as a fake zero.
  */

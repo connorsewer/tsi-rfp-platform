@@ -46,7 +46,6 @@ export const ZONE_CHOICES: ReadonlyArray<{ zone: string; label: string }> = [
 /** "Central" for a zone in the list, else the zone's own name. */
 export const zoneLabel = (zone: string): string => ZONE_CHOICES.find((c) => c.zone === zone)?.label ?? zone.replace(/_/g, " ");
 
-/** A zone a person may pick: one from the list. */
 export const pickableZone = (zone: string | null | undefined): string | null => (zone && ZONE_CHOICES.some((c) => c.zone === zone) ? zone : null);
 
 /** Words buyers write for a zone, mapped to the IANA zone that keeps daylight time right. */

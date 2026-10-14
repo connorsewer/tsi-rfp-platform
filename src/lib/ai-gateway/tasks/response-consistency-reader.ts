@@ -11,7 +11,6 @@ import { systemPrompt, userPrompt } from "./shared";
  * reads the list and fixes what matters.
  */
 export interface ResponseConsistencyReaderInput {
-  /** The buyer this response goes to. */
   buyer: string;
   /** The TSI company bidding, when the RFP records one. */
   bidder: string | null;

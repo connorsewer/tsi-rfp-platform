@@ -219,7 +219,6 @@ async function packAndUpload(db: Db, cfg: BucketConfig | null, now: Date, dataDi
   }
 }
 
-/** The newest backup in the bucket, or null. */
 export async function latestKey(cfg: BucketConfig): Promise<string | null> {
   const keys = (await list(cfg, PREFIX)).map((o) => o.key).filter((k) => k.endsWith(".tar.gz")).sort();
   return keys.at(-1) ?? null;

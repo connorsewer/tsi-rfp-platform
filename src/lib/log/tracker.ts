@@ -9,7 +9,6 @@
  */
 
 export interface Dsn {
-  /** The envelope endpoint. */
   url: string;
   /** The DSN's public key, which goes in the auth header. */
   key: string;

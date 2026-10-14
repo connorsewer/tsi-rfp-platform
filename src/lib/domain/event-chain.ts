@@ -32,7 +32,6 @@ import type { Tx } from "./tx";
  * the platform's logs and the error tracker) where rewriting the whole file can't reach it.
  */
 
-/** The hash a chain starts from. */
 export const GENESIS = "0".repeat(64);
 
 type EventRow = typeof workflow_events.$inferSelect;

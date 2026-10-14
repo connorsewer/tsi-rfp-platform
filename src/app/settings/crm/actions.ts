@@ -11,7 +11,6 @@ import { previewCrmSync as planSync } from "@/lib/crm/sync";
 import { serverAction } from "@/lib/actions/server";
 import { applyCrmWriteBack, planCrmWriteBack, writeSummary, type CrmWritePlan } from "@/lib/crm/write-back";
 
-/** What the preview shows: the plan without each record's full row. */
 export type CrmImportPreview = Omit<CrmImportPlan, "rows"> & {
   rows: Array<Omit<CrmImportPlan["rows"][number], "record"> & { record?: undefined }>;
 };

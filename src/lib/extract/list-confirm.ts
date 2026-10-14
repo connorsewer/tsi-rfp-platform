@@ -19,7 +19,6 @@ import { textOpenByFile } from "./text-check";
 export interface FileListState {
   package_item_id: string;
   name: string;
-  /** The file's latest requirements read. */
   requirement_read_id: string;
   read_at: string;
   /** Every passage accounted for and every row checked by the second read. */
@@ -79,7 +78,6 @@ export function fileOfRows(db: Db, rfp_id: string, rows = inDocumentOrder(db, rf
   );
 }
 
-/** Each file with a requirements read, in name order: its read, its rows and who confirmed its list. */
 export function listStates(db: Db, rfp_id: string): FileListState[] {
   const latest = new Map<string, typeof requirement_reads.$inferSelect>();
   for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at), sql`rowid desc`).all())

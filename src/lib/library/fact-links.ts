@@ -30,7 +30,6 @@ export interface FactLink {
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"];
 
-/** facts-check.ts's hash of an answer's text. */
 const textHashOf = textHash32;
 
 /** The words a number flag is about: its detail opens with them in quotes. */
@@ -144,7 +143,6 @@ export function maybeRefreshFactLinks(db: Db): void {
 }
 
 export interface FactLinkCount {
-  /** Answers that state the fact. */
   answers: number;
   /** Of those, answers with a statement of it the registry disagrees with, or a certification claim that may not be made. */
   disagree: number;
@@ -205,7 +203,6 @@ export interface FanOutReport {
   label: string;
   from: string;
   to: string;
-  /** Answers read again. */
   answers: number;
   now_disagree: number;
   now_agree: number;

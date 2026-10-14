@@ -32,7 +32,6 @@ export interface KickoffRecord {
   answers: string[];
   /** Answered questions no longer on the list, in the words they were asked. */
   retired: KickoffItem[];
-  /** Everything the save holds. */
   items: KickoffItem[];
   recorded_by: string;
   recorded_at: string;

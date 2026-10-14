@@ -78,7 +78,6 @@ export function sourcePages(db: Db, rfp_id: string, package_item_id: string): So
   };
 }
 
-/** A row's first few words, enough to name it aloud. */
 export const firstWords = (text: string, n = 8): string => {
   const words = text.trim().split(/\s+/);
   return words.length > n ? `${words.slice(0, n).join(" ")}…` : words.join(" ");

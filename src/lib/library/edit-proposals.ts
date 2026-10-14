@@ -45,8 +45,6 @@ const CONTEXT_WORDS = 12;
 export const EDIT_SWEEP_KIND = "library_edit_sweep";
 const CANDIDATE_PREFIX = "edit_group:";
 
-// ------------------------------------------------------------ pure text work
-
 export interface EditChange {
   /** The drafted words, as they read in the library entry. */
   from: string;
@@ -167,8 +165,6 @@ export function changeParts(before: string, after: string): DiffPart[] {
 const head = (text: string, n: number) => text.match(new RegExp(`^\\s*(?:\\S+\\s+){0,${n - 1}}\\S+`))?.[0] ?? text;
 const tail = (text: string, n: number) => text.match(new RegExp(`\\S+(?:\\s+\\S+){0,${n - 1}}\\s*$`))?.[0] ?? text;
 
-// ------------------------------------------------------------ grouping
-
 /** One answer a person edited after it was drafted: the drafted words and the words they left. */
 export interface EditedAnswer {
   requirement_id: string;
@@ -180,7 +176,6 @@ export interface EditedAnswer {
   edited: string;
   editor: string;
   edited_at: string;
-  /** Library entries the draft was written from. */
   sources: string[];
 }
 
@@ -210,7 +205,7 @@ const groupId = (entry: string, c: EditChange) => `${CANDIDATE_PREFIX}${createHa
 const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString();
 
 /**
- * Pure. Each change people made to words a draft took from a library entry, grouped by entry and
+ * Each change people made to words a draft took from a library entry, grouped by entry and
  * change; only the ones made in `EDIT_GROUP_MIN` answers across as many RFPs are kept. A change
  * that names the RFP's client is left out: it was written for that client.
  */
@@ -246,8 +241,6 @@ export function groupEdits(answers: EditedAnswer[], entries: EntryText[]): EditG
     .filter((g) => g.answers >= EDIT_GROUP_MIN.answers && g.rfps >= EDIT_GROUP_MIN.rfps)
     .sort((a, b) => b.answers - a.answers || b.rfps - a.rfps || b.last_edit_at.localeCompare(a.last_edit_at));
 }
-
-// ------------------------------------------------------------ reading the RFPs
 
 /**
  * For every question, its machine draft (the first version a run wrote, before anyone edited it)
@@ -297,8 +290,6 @@ function usableEntries(db: Db, ids: string[]): Array<typeof content_items.$infer
     .filter((e) => e.content_type !== "attachment" && !(RETIRED_TRUST as readonly string[]).includes(e.trust_status));
 }
 
-// ------------------------------------------------------------ the sweep
-
 export interface EditSweepResult {
   at: string;
   /** Drafted answers a person edited afterwards. */
@@ -340,15 +331,11 @@ export function lastEditSweep(db: Db): { job_id: string; at: string; message: st
   return { job_id: j.job_id, at: j.finished_at ?? j.created_at, message: r.message ?? "", groups: r.groups ?? [] };
 }
 
-// ------------------------------------------------------------ reading and deciding
-
 export interface EditProposal extends EditGroup {
   title: string;
   version: number;
   trust_status: string;
-  /** Names of the people who made the edit. */
   by: string[];
-  /** The entry's words around the change, with the change marked. */
   parts: DiffPart[];
 }
 

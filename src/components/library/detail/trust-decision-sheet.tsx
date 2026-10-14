@@ -22,15 +22,11 @@ export interface TrustDecisionSheetProps {
   contentItemId: string;
   title: string;
   trustStatus: string;
-  /** The person whose name the decision records ("Records as Nikki Parker"). */
   actorName: string;
   historyCount: number;
-  /** The checks on the current text, shown before the choices. */
   checks?: BeforeApprove | null;
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
-  /** Retire this entry as replaced by a newer one, linked. */
   replace?: (input: { replacement_id: string; note?: string }) => Promise<{ ok: boolean; message: string }>;
-  /** Entries to pick the replacement from. */
   find?: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
   /** D-071: an expert's verdict through a review link, as the decision it suggests. */
   suggested?: { choice: TrustChoice; note: string; conditions: string | null; from: string } | null;

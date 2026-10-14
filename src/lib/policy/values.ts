@@ -124,7 +124,6 @@ function log(db: Db, event_type: WorkflowEventType, actor_id: string, path: stri
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const cleanNote = (note: string | null | undefined) => note?.trim().slice(0, 500) || null;
 
-/** Approves the value as it stands now. */
 export function approvePolicy(db: Db, input: { path: string; actor_id: string; note?: string | null }, now: Date = new Date()): PolicyResult {
   const entry = entryAt(input.path);
   if (!entry || !PROPOSED.has(input.path)) return { ok: false, message: "That policy value doesn't exist." };

@@ -163,7 +163,6 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
   const cut = unlinked(db, rfp_id);
   const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
 
-  // Groups: questions joined by any chain of links.
   const root = new Map<string, string>();
   const find = (x: string): string => {
     const r = root.get(x) ?? x;
@@ -313,8 +312,6 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     })
     .finally(() => running.delete(rfp_id));
 }
-
-// ------------------------------------------------------------------ on the Write page
 
 export interface SameQuestionNote {
   /** The linked questions, earliest first, this one left out. */

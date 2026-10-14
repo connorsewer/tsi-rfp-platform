@@ -64,7 +64,6 @@ export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   return acts;
 }
 
-/** The rail's Today count, from `railActs`. */
 export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now));
 
 /** `acts` is the request's own Today list when the caller already has it. */

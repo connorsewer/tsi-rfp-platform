@@ -10,7 +10,7 @@ const tiers: Tiers = { fast: { provider: "openai", model_id: "gpt-6-luna" }, rea
 const events = (db: ReturnType<typeof openDb>, type: "settings.models_changed" | "settings.team_zone_changed") =>
   db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).all();
 
-describe("settings changes on the record (G-05)", () => {
+describe("settings changes on the record", () => {
   it("records which tiers moved, from what to what, and who moved them", () => {
     const db = openDb(":memory:");
     const next: Tiers = { ...tiers, reasoning: { provider: "anthropic", model_id: "claude-opus-5-5" } };

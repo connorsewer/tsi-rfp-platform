@@ -80,7 +80,7 @@ describe("how Submit's acts reach Ask", () => {
 });
 
 describe("Final QA", () => {
-  it("names the state move and both reads on its card, and carries the RFP's version (H3)", async () => {
+  it("names the state move and both reads on its card, and carries the RFP's version", async () => {
     const { db, rfp_id } = seed();
     const p = await preview(db, "final_qa_start", { rfp_id, note: "" });
     expect(p).toMatchObject({
@@ -171,8 +171,6 @@ describe("Fields", () => {
     expect(await run(db, "extracted_field_confirm", { rfp_id: other.rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: true });
   });
 });
-
-// ------------------------------------------------------------------ WO-ask: the always-human cards
 
 /** A card Ask makes for an act, from the context alone; the test fails on a refusal. */
 async function card(db: Db, name: Name, input: Record<string, unknown>, who: Principal = ASK): Promise<string> {

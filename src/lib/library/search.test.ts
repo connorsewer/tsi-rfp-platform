@@ -21,7 +21,7 @@ function seed(n: number) {
   return db;
 }
 
-describe("searchLibrary (audit L-09)", () => {
+describe("searchLibrary", () => {
   it("returns every match, past the old 200 cap, with snippets for the first rows only", () => {
     const db = seed(260);
     const hits = searchLibrary(db, "encrypts", { snippets: 5 });
@@ -44,7 +44,7 @@ describe("searchLibrary (audit L-09)", () => {
   });
 });
 
-describe("Library search quality (audit L-10)", () => {
+describe("Library search quality", () => {
   function library() {
     const db = openDb(":memory:");
     const add = (title: string, body: string, usage = 0) =>

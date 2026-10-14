@@ -28,7 +28,7 @@ describe("crossSiteRefusal (D-157)", () => {
     expect(crossSiteRefusal("POST", h({ host: site, origin: "https://claude.ai" }), true)).toBeNull();
   });
 
-  it("refuses a signed-in write that names no origin, unless its path is exempt (G-32b)", () => {
+  it("refuses a signed-in write that names no origin, unless its path is exempt", () => {
     expect(crossSiteRefusal("POST", h({ host: site }), false, true)?.status).toBe(403);
     expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), false, true)).toBeNull();
     expect(crossSiteRefusal("GET", h({ host: site }), false, true)).toBeNull();
@@ -106,7 +106,7 @@ describe("WindowCounter", () => {
   });
 });
 
-describe("counters in the database (G-32b)", () => {
+describe("counters in the database", () => {
   afterEach(() => keepCountersIn(null));
 
   it("keeps a window across a restart: a new connection to the same file sees it", () => {
@@ -147,7 +147,7 @@ describe("counters in the database (G-32b)", () => {
 });
 
 describe("rateRefusal", () => {
-  it("counts script policy reports on their own limit, never on the posts changes use (G-32a)", () => {
+  it("counts script policy reports on their own limit, never on the posts changes use", () => {
     const address = "203.0.113.77";
     const now = 1_000_000;
     counters.posts.reset(address);

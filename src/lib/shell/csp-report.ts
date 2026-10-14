@@ -79,7 +79,6 @@ export function parseCspReports(body: string): CspViolation[] {
   }));
 }
 
-/** Logs and counts each violation. */
 export function recordCspReports(db: Db, violations: CspViolation[], now = Date.now()): void {
   if (!violations.length) return;
   const store = sqliteStore(db.$client);

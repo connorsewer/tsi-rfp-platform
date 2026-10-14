@@ -74,7 +74,6 @@ const latestJob = (db: Db, rfp_id: string) =>
 export interface SuggestionsState {
   open: BuyerSuggestion[];
   running: boolean;
-  /** When suggestions last ran, or null if never. */
   last_at: string | null;
   failed: string | null;
   /** False once the questions deadline has passed: nothing more is suggested. */

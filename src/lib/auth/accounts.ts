@@ -133,7 +133,6 @@ export interface AccountRow {
   lastSignIn: string | null;
 }
 
-/** Every account by person, for People. */
 export function accountsByPerson(db: Db, now: Date = new Date()): Map<string, AccountRow> {
   const rows = db.select().from(accounts).all();
   return new Map(
@@ -215,7 +214,6 @@ export function inviteFor(db: Db, t: string, now: Date = new Date()): { personId
   return row ?? null;
 }
 
-/** Sets the password from an invite link and signs them in. */
 export function acceptInvite(db: Db, input: { token: string; password: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const who = inviteFor(db, input.token, now);
   if (!who) return { ok: false, message: "This link has expired or was already used. Ask a super admin for a new one." };

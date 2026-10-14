@@ -18,14 +18,14 @@ const MODEL = {
 const READ: TriageRead = { fit: null, line_of_business: null, canada: null, rfx_type: null, urgency: null, calibrated: true };
 
 describe("applyTriage", () => {
-  it("routes a notice that carried a line for AI readers to an owner, even when both reads call it a fit (audit H12)", () => {
+  it("routes a notice that carried a line for AI readers to an owner, even when both reads call it a fit", () => {
     const out = applyTriage({ ...MODEL, classification: "potential_fit" }, { ...READ, fit: { label: "potential_fit", probability: 0.97 }, planted: true }, 0.8);
     expect(out.classification).toBe("needs_owner_review");
     expect(out.recommended_action).toBe("route");
     expect(out.note).toBe("The notice carries a line addressed to AI readers, so an owner looks before it goes anywhere.");
   });
 
-  it("shows the stored label's likelihood on the meter, not whichever label Jev picked (adversarial M4)", () => {
+  it("shows the stored label's likelihood on the meter, not whichever label Jev picked", () => {
     // Jev leans unclear (0.55) but the fit label stands: the meter reads potential_fit's 0.4, not 0.55.
     const fit = applyTriage(MODEL, { ...READ, fit: { label: "unclear", probability: 0.55, probabilities: { potential_fit: 0.4, unclear: 0.55, obvious_non_fit: 0.05 } } }, 0.8);
     expect(fit).toMatchObject({ classification: "potential_fit", recommendation_confidence: 0.4 });
@@ -70,7 +70,7 @@ describe("applyTriage", () => {
   });
 });
 
-describe("urgency from the notice's own due date (Jev audit step 8)", () => {
+describe("urgency from the notice's own due date", () => {
   const today = new Date("2026-09-27T15:00:00Z");
 
   it("counts the days in code", () => {

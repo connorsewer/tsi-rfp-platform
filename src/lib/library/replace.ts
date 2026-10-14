@@ -60,7 +60,6 @@ export interface ReplaceMatch {
 
 export interface ReplacePreview {
   matches: ReplaceMatch[];
-  /** Entries with a match, including any past PREVIEW_MAX. */
   entries: number;
   occurrences: number;
   /** Matching SharePoint files: their text is read from the file, so it changes there. */

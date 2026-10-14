@@ -71,7 +71,7 @@ export const TEMPLATES: Record<TemplateId, ProposalTemplate> = {
 export const templatePath = (id: TemplateId) => path.join(process.cwd(), "assets", "proposal-templates", TEMPLATES[id].file);
 export const lockupPath = (l: Exclude<Lockup, "tsi">) => path.join(process.cwd(), "assets", "proposal-templates", "lockups", `${l}.png`);
 
-/** The template an RFP starts on: its entity first (the CRM's), then its line of business. Pure. */
+/** The template an RFP starts on: its entity first (the CRM's), then its line of business. */
 export function defaultTemplate(rfp: { entity: Entity | null; line_of_business: LineOfBusiness }): TemplateId {
   const { entity, line_of_business: lob } = rfp;
   if (entity === "DEBTNEXT" || lob === "DEBTNEXT") return "debtnext";
@@ -81,7 +81,7 @@ export function defaultTemplate(rfp: { entity: Entity | null; line_of_business: 
   return "tsi";
 }
 
-/** The TSI template's cover logo for a line of business. Pure. */
+/** The TSI template's cover logo for a line of business. */
 export function defaultLockup(lob: LineOfBusiness): Lockup {
   return lob === "ARM" ? "arm" : lob === "HCRCM" ? "hcrcm" : lob === "CXBPO" ? "cxbpo" : "tsi";
 }

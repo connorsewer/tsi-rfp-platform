@@ -20,7 +20,6 @@ export interface FormLine {
   provided: boolean;
   /** "only if bidding an alternate brand", for the Only if group. */
   condition: string | null;
-  /** Where it came from: the file and page. */
   citations: CitationRef[];
 }
 
@@ -48,7 +47,6 @@ export interface RequiredFormsView {
   unsortedForms: FormLine[];
   /** Read as requirements, not forms: shown apart, never counted. */
   requirements: FormLine[];
-  /** Forms that count, across every group. */
   count: number;
   unsorted: number;
   /** Sorted before D-167: the next "Sort" reads their form-or-exhibit call again. */

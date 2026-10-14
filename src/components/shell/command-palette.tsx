@@ -382,7 +382,6 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
 const ITEM =
   "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-sm px-2 text-table data-[selected=true]:bg-surface-hover data-[selected=true]:text-foreground aria-disabled:opacity-50";
 
-/** An act shows its kind's icon, as on Today ("todo:<kind>:<rfp>"). */
 function actIcon(id: string): typeof Search {
   return ACT_ICON[id.split(":")[1] as ActKind] ?? CircleDot;
 }
@@ -392,7 +391,6 @@ const FULL_KEY = parseChord("mod+shift+j");
 
 const RAIL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
-/** A rail page shows its rail icon; anything deeper keeps the plain arrow. */
 function placeIcon(href: string): typeof Search {
   return RAIL_ITEMS.find((i) => i.href === href)?.icon ?? ArrowRight;
 }

@@ -48,7 +48,6 @@ export function unit(v: Float32Array): Float32Array {
 }
 
 export interface EmbeddingCoverage {
-  /** Entries with a body. */
   entries: number;
   /** Of those, with a vector made from their current text by the current model. */
   current: number;
@@ -128,7 +127,6 @@ interface VectorIndex {
   at: number;
   /** One per vector: an entry with passages appears once per passage too. */
   ids: string[];
-  /** Distinct entries. */
   entries: number;
   matrix: Float32Array;
   dims: number;

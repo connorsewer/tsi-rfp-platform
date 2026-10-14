@@ -1,15 +1,14 @@
 /**
- * Request limits the proxy applies before any page or server action runs (D-052). The app has
- * no per-field limits of its own, and every server action accepts a 50 MB body, so without this
- * one oversized paste, a flood of posts or endless password guesses reach the database and the
- * checks. Real data sits far below every number here: the longest library answer is about 51,000
- * characters, the longest title about 2,200.
+ * Request limits the proxy applies before any page or server action runs (D-052). Every server
+ * action accepts a 50 MB body and nothing else bounds a field, so without these an oversized
+ * paste, a flood of posts or endless password guesses reach the database and the checks. Real
+ * data sits far below every number here: the longest library answer is about 51,000 characters,
+ * the longest title about 2,200.
  *
- * The counters live in the database's `request_counters` table once it is open, so a
- * restart doesn't hand a password guesser or a flood a fresh window, and the proxy and the server
- * actions count into the same rows. Before the database opens (tests, a site that never opens it)
- * and if a write to it fails, a counter keeps its window in memory, as before. One instance on one
- * SQLite volume shares the table; a second instance would share it only with the database (D-125).
+ * The counters live in the database's `request_counters` table once it is open, so a restart
+ * doesn't hand a password guesser or a flood a fresh window, and the proxy and the server actions
+ * count into the same rows. One instance on one SQLite volume shares the table; a second
+ * instance would share it only with the database (D-125).
  */
 
 import { errorText, log } from "@/lib/log/logger";
@@ -24,7 +23,6 @@ export const REQUEST_LIMITS = {
   uploadBytes: 50 * 1024 * 1024,
   /** One typed field inside a form post. */
   fieldChars: 250_000,
-  /** Files in one post. */
   files: 200,
 } as const;
 
@@ -50,7 +48,6 @@ export const RATE_LIMITS = {
   agentCalls: { max: 120, windowMs: 60_000 },
 } as const;
 
-/** One key's current window. */
 export interface Window {
   count: number;
   resetAt: number;
@@ -58,12 +55,10 @@ export interface Window {
 
 /** Where counters keep their windows when not in memory: the database, once it is open. */
 export interface CounterStore {
-  /** Counts one hit and returns the window it landed in. */
   hit(scope: string, key: string, windowMs: number, now: number): Window;
   /** The key's open window, if it has one. */
   peek(scope: string, key: string, windowMs: number, now: number): Window | undefined;
   reset(scope: string, key: string): void;
-  /** Drops the scope's passed windows. */
   prune(scope: string, windowMs: number, now: number): void;
 }
 
@@ -129,7 +124,6 @@ export class WindowCounter {
     return this.count(key, now).count <= this.max;
   }
 
-  /** Counts one hit and returns the key's window. */
   count(key: string, now = Date.now()): Window {
     const db = this.db((s) => {
       if (++this.sinceSweep >= PRUNE_EVERY) {
@@ -216,7 +210,6 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
   return { status: 413, message: tooLarge(isReview || !multipart ? "That is more text than one form takes." : `Files in one upload can total ${mb(REQUEST_LIMITS.uploadBytes)} MB.`) };
 }
 
-/** Field and file checks on a form post, after the size check passed. */
 /**
  * D-157. A write from another site's page. A browser sends the site password (and a lax cookie on
  * a top-level form post) with it, so a page elsewhere could post to a route here. Server actions

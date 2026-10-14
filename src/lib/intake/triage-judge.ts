@@ -162,7 +162,7 @@ export interface TriagedLabels {
 
 const FITTING = new Set<string>(["potential_fit", "needs_registration", "needs_package_download"]);
 
-/** The labels to store: Jev's where it clears `accept`, the written read's elsewhere. Pure. */
+/** The labels to store: Jev's where it clears `accept`, the written read's elsewhere. */
 export function applyTriage(model: ModelLabels, read: TriageRead | null, accept: number): TriagedLabels {
   const base: TriagedLabels = {
     classification: model.classification,

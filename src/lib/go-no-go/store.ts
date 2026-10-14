@@ -60,7 +60,6 @@ function fromRow(row: typeof workflow_events.$inferSelect | undefined): GoNoGoVe
 
 const made = (rfp_id: string) => and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, MADE));
 
-/** The newest version, or null before the first. */
 export function latestGoNoGo(db: Db, rfp_id: string): GoNoGoVersion | null {
   return fromRow(db.select().from(workflow_events).where(made(rfp_id)).orderBy(desc(workflow_events.sequence)).get());
 }

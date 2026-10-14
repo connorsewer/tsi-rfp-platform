@@ -13,7 +13,6 @@ Cite supplied source_reference_ids wherever the input carries them. The JSON tas
 Return status cannot_complete_safely only when the input is empty, when the task cannot be done without inventing a TSI fact, or when the sources contradict each other beyond repair. Missing citations, unapproved policy values, or unknown capacity are reasons to flag and qualify inside the result, not to decline.
 Output valid JSON only, conforming to the declared schema or task wrapper.`;
 
-/** Builds the `system` half of a task's prompt from its vault spec sections. */
 export function systemPrompt(opts: { purpose: string; required: string[]; prohibited: string[] }): string {
   return [
     opts.purpose,
@@ -28,7 +27,6 @@ export function systemPrompt(opts: { purpose: string; required: string[]; prohib
   ].join("\n");
 }
 
-/** Builds the `user` half: structured (trusted) context plus fenced untrusted segments. */
 export function userPrompt(structured: Record<string, unknown>, untrusted: UntrustedText[] = []): string {
   const parts = [`Task input (JSON):\n${JSON.stringify(structured, null, 2)}`];
   if (untrusted.length > 0) parts.push(wrapUntrusted(untrusted));

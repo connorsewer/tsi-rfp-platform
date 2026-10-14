@@ -249,7 +249,6 @@ export interface ApprovePlanResult {
   kickoff_waived: boolean;
 }
 
-/** The waiver's reason when the person gave none. */
 export const NO_WAIVER_REASON = "Approved without a kick-off. No reason given.";
 
 /**

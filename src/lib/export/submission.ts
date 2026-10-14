@@ -604,7 +604,7 @@ export function mismatchResolution(db: Db, outcome_record_id: string) {
     .find((e) => (e.metadata as Record<string, unknown>).resolution === "mismatch_resolved");
 }
 
-/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. Pure. */
+/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. */
 export function refList(refs: string[], shown = 5): string {
   const counts = new Map<string, number>();
   for (const r of refs) counts.set(r, (counts.get(r) ?? 0) + 1);

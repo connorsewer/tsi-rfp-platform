@@ -10,7 +10,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("a short SECRETS_KEY refuses the start (G-32c)", () => {
+describe("a short SECRETS_KEY refuses the start", () => {
   it("names the problem without the value", () => {
     expect(secretsKeyProblem({})).toBeNull();
     expect(secretsKeyProblem({ SECRETS_KEY: "k".repeat(44) })).toBeNull();

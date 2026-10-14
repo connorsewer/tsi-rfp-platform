@@ -24,7 +24,6 @@ export type MailboxActionResult = MailboxActResult;
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
-/** Manual upload path. No mailbox, no portal poller, a person adds what arrived. */
 export const createIntake = serverAction("intake_create", (formData: FormData) => ({
   source_channel: field(formData, "source_channel"),
   subject: field(formData, "subject"),
@@ -88,7 +87,6 @@ export const convert = serverAction("intake_convert", (formData: FormData) => ({
   reason: field(formData, "reason"),
 }));
 
-// ------------------------------------------------------------ mailbox feed
 
 /**
  * Import emails: .eml files a person saved from Outlook. Each lands as an intake row and is

@@ -48,7 +48,7 @@ describe("the pictures flag (M13)", () => {
   });
 });
 
-describe("no recorded use (audit L-22)", () => {
+describe("no recorded use", () => {
   it("names imported answers with no Responsive use, never ones written here, and holds nothing back", () => {
     const db = openDb(":memory:");
     db.insert(S.content_items)

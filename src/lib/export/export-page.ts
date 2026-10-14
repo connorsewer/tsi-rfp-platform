@@ -6,7 +6,6 @@ import { crmPreview } from "@/lib/export/crm";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 
-/** The last fill of one questionnaire. */
 function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
   return db
     .select()

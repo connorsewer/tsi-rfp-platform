@@ -43,7 +43,6 @@ function stageDir(): string {
 export interface StagedFile {
   original_filename: string;
   source_type: (typeof E.PACKAGE_SOURCE_TYPE)[number];
-  /** Path under data/intake/<intake_event_id>/. */
   path: string;
   checksum: string;
   size_bytes: number;
@@ -179,8 +178,6 @@ export function portalDocuments(portal: PortalPackage | null): Array<{ url: stri
     return [{ url: url.toString(), label: /\.[a-z0-9]{2,5}$/i.test(name) ? name : `Document ${i + 1}` }];
   });
 }
-
-// ------------------------------------------------------------- classify
 
 export type ClassifyIntakeResult =
   | { status: "ok"; row: IntakeEventRow; ai_run_id: string }
@@ -379,8 +376,6 @@ export function classificationFailures(db: Db): Map<string, string> {
   return out;
 }
 
-// ------------------------------------------------------------ duplicates
-
 export type DuplicateReason = "same_subject" | "same_issuer_within_30_days" | "same_file_checksum";
 
 export interface DuplicateCandidate {
@@ -390,7 +385,6 @@ export interface DuplicateCandidate {
   reason: DuplicateReason;
 }
 
-/** Lowercase, collapse whitespace, drop reply/forward prefixes and trailing punctuation. */
 export function normalizeSubject(subject: string | null | undefined): string {
   return (subject ?? "")
     .toLowerCase()
@@ -457,8 +451,6 @@ export function duplicateCandidates(db: Db, intake_event_id: string): DuplicateC
   }
   return found;
 }
-
-// ---------------------------------------------------------------- review
 
 const STATE_FOR_OUTCOME: Record<(typeof E.INTAKE_REVIEW_OUTCOME)[number], (typeof E.INTAKE_STATE)[number]> = {
   deleted_untracked: "closed_pre_zoho",
@@ -576,8 +568,6 @@ export function intakeRfxType(db: Db, intake_event_id: string): E.RfxType | null
   return t && (E.RFX_TYPE as readonly string[]).includes(t) ? (t as E.RfxType) : null;
 }
 
-// --------------------------------------------------------------- convert
-
 export interface ConvertToRfpInput {
   intake_event_id: string;
   converted_by: string;
@@ -685,8 +675,6 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
 
   return { rfp_id: rfp.rfp_id, package_item_ids: items.map((i) => i.package_item_id) };
 }
-
-// ------------------------------------------------------- command centre
 
 export interface RfpSignalCounts {
   open_gate_count: number;

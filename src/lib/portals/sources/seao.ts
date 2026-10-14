@@ -43,13 +43,13 @@ function rfxType(method: string): RfxType | null {
   return null;
 }
 
-/** "hebdo_20260914_20260920.json" -> "2026-09-20", the last day the file covers. Pure. */
+/** "hebdo_20260914_20260920.json" -> "2026-09-20", the last day the file covers. */
 function weekEnd(name: string): string | null {
   const m = /^hebdo_\d{8}_(\d{4})(\d{2})(\d{2})\.json$/.exec(name);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
 }
 
-/** The weekly files to read: those ending in the last READ_WEEKS weeks, oldest first. Pure. */
+/** The weekly files to read: those ending in the last READ_WEEKS weeks, oldest first. */
 export function weeklyFiles(resources: CkanResource[], now: Date): Array<{ end: string; url: string }> {
   const from = new Date(now.getTime() - READ_WEEKS * 7 * 86_400_000).toISOString().slice(0, 10);
   return resources
@@ -58,7 +58,6 @@ export function weeklyFiles(resources: CkanResource[], now: Date): Array<{ end: 
     .sort((a, b) => a.end.localeCompare(b.end));
 }
 
-/** One tender release as a notice. Pure. */
 function seaoNotice(r: SeaoRelease): PortalNotice {
   const t = r.tender ?? {};
   const classes = (t.items ?? []).map((i) => i.classification).filter((c): c is { id?: string; description?: string } => !!c);
@@ -85,7 +84,7 @@ function seaoNotice(r: SeaoRelease): PortalNotice {
   };
 }
 
-/** Tenders still open at `now` in one weekly file, the latest release of each. Pure. */
+/** Tenders still open at `now` in one weekly file, the latest release of each. */
 export function openTenders(releases: SeaoRelease[], now: Date): PortalNotice[] {
   const latest = new Map<string, SeaoRelease>();
   for (const r of releases) {

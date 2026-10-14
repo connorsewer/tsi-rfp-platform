@@ -28,7 +28,6 @@ export const RADIO = `size-3.5 ${CHOICE_INPUT}`;
 export const CHECKBOX = `size-4 ${CHOICE_INPUT}`;
 export const HELP = "text-meta text-pretty text-muted-foreground";
 
-/** A radio as a bordered row, the gate sheet's pattern. */
 export function choiceClass(on: boolean): string {
   return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-table ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
 }
@@ -186,7 +185,6 @@ export function ActFooter({
   /** "Records as" unless the act is a proposal ("Proposed as"). */
   verb?: string;
   pending: boolean;
-  /** What the act still needs, in words. */
   missing: string | null;
   error: string | null;
   note?: React.ReactNode;

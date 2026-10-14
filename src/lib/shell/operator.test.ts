@@ -42,7 +42,7 @@ describe("the operator list", () => {
 });
 
 describe("who operates", () => {
-  it("is every super admin while the list is unset, as before G-08", () => {
+  it("is every super admin while the list is unset", () => {
     const { db } = seed();
     expect(isOperator(db, { role: "super_admin", email: null }, { list: null, signedIn: true })).toBe(true);
     expect(isOperator(db, { role: "super_admin", email: null }, { list: null, signedIn: false })).toBe(true);

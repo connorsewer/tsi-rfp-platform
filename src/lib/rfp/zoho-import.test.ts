@@ -189,7 +189,7 @@ describe("Zoho import", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ rfp_name: "Coastal Water: billing and collections" });
   });
 
-  it("keeps deal fields someone set on the header, and fills only the ones still blank (audit AE-2)", async () => {
+  it("keeps deal fields someone set on the header, and fills only the ones still blank", async () => {
     const { db, file } = await imported();
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     const coastal = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;

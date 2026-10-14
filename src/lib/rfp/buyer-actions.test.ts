@@ -56,7 +56,7 @@ function suggested(s: Setup, key = "s1") {
 
 const jobs = (s: Setup) => s.db.select().from(S.jobs).where(eq(S.jobs.kind, SUGGEST_KIND)).all();
 
-describe("suggesting questions for the buyer (H5)", () => {
+describe("suggesting questions for the buyer", () => {
   it("is charged to whoever starts it, from the page's button or from Ask, and the card says so", async () => {
     const s = setup();
     const suggest = act("buyer_questions_suggest");
@@ -162,7 +162,7 @@ describe("Q&A's acts", () => {
   });
 });
 
-describe("slice A's definitions (H7)", () => {
+describe("slice A's definitions", () => {
   it("each name the RFP they act on", () => {
     const names = [
       "answer_restore", "answer_send_back", "answer_approve", "answer_edit", "answer_write",

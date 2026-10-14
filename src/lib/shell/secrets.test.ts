@@ -13,7 +13,7 @@ function sealedV1(plain: string, env: Record<string, string>) {
   return "enc:v1:" + [iv, cipher.getAuthTag(), body].map((b) => b.toString("base64url")).join(":");
 }
 
-describe("secrets at rest (G-32c)", () => {
+describe("secrets at rest", () => {
   it("stores as it is while SECRETS_KEY is unset or too short", () => {
     expect(secretsKeyState({})).toBe("unset");
     expect(secretsKeyState({ SECRETS_KEY: "short" })).toBe("short");

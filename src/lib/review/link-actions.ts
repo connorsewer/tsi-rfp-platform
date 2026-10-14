@@ -132,7 +132,6 @@ function createPreview(db: Db, i: { rfp_id: string; response_item_id: string; re
   };
 }
 
-/** An open link on this RFP, with whose it is. */
 function openLink(db: Db, rfp: string, review_id: string) {
   const row = db.select().from(review_requests).where(and(eq(review_requests.review_id, review_id), eq(review_requests.rfp_id, rfp))).get();
   return row?.status === "open" ? row : undefined;

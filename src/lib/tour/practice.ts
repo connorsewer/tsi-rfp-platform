@@ -35,7 +35,6 @@ const SEEDS: Seed[] = [
   { text: "Proposals must be submitted through the city's supplier portal by the deadline.", category: "Submission", mandatory: "mandatory", kind: "instruction", gate: "pass_candidate" },
 ];
 
-/** The practice RFP this person is working, if any. */
 export function activePractice(db: Db, actorId: string): string | null {
   return (
     db
@@ -182,7 +181,6 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
 
 export type PracticeTask = "decide" | "lead" | "approve" | "ask";
 
-/** Which of the tour's acts the person has done on their practice RFP. */
 export function practiceProgress(db: Db, rfp_id: string): Record<PracticeTask, boolean> {
   const has = (q: ReturnType<typeof sql>) => !!db.get(q);
   return {

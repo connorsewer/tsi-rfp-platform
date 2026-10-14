@@ -122,12 +122,10 @@ export function coverFor(db: Db, domain: string, opts: { lob?: string | null; no
   return { domain, subject: null, owner: null, backup: null, ask: null, why: "none" };
 }
 
-/** The RFP's line of business, for `coverFor`. */
 export function rfpLob(db: Db, rfp_id: string): string | null {
   return db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob ?? null;
 }
 
-// ------------------------------------------------------------------ gaps
 
 export interface DirectoryGap {
   domain: string;
@@ -238,7 +236,6 @@ export function peopleWhoLeft(db: Db): Map<string, string> {
   return new Map([...peopleById(db, ids).values()].map((p) => [p.name.toLowerCase(), p.person_id] as const));
 }
 
-// ------------------------------------------------------------------ acts
 
 export type DirectoryActResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -271,7 +268,6 @@ export function setAway(db: Db, input: { person_id: string; until: string | null
   return { ok: true, message: until ? `${p.name} is away through ${until}. Their questions go to the backup.` : `${p.name} is back.` };
 }
 
-/** A person names the owner or backup for a subject area that has none. */
 export function nameSubjectPerson(
   db: Db,
   input: { domain: string; subject: string | null; line_of_business: string | null; role: "primary" | "backup"; person_id: string; actor_id: string },
@@ -300,7 +296,6 @@ export function nameSubjectPerson(
   return { ok: true, message: `${p.name} is now the ${input.role === "primary" ? "owner" : "backup"} for ${what}.` };
 }
 
-// ------------------------------------------------------------------ admin acts (People page)
 
 export interface PersonInput {
   name: string;
@@ -465,7 +460,6 @@ export function setAreaPerson(
   return { ok: true, message: p ? `${p.name} is now the ${role} for ${areaName(input)}.` : `${areaName(input)} has no backup now.` };
 }
 
-/** A new subject area under a library topic, with its owner and, optionally, a backup. */
 export function addSubjectArea(db: Db, input: AreaKey & { owner_id: string; backup_id: string | null; actor_id: string }): DirectoryActResult {
   const subject = input.subject?.trim().replace(/\s+/g, " ") || null;
   if (!subject) return { ok: false, message: "Name the subject area." };
@@ -481,7 +475,6 @@ export function addSubjectArea(db: Db, input: AreaKey & { owner_id: string; back
   return b.ok ? { ok: true, message: `Added ${subject}.` } : b;
 }
 
-/** Rename a subject area. Routing and owner suggestions read the name live, so they follow. */
 export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const to = input.to.trim().replace(/\s+/g, " ");
@@ -496,7 +489,6 @@ export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_i
   return { ok: true, message: `Renamed to ${to}.` };
 }
 
-/** Retire a subject area: its rows go (the event keeps who held them); questions route by topic instead. */
 export function removeSubjectArea(db: Db, input: AreaKey & { actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rows = currentRows(db, input.domain).filter((r) => sameArea(r, input));
@@ -506,7 +498,6 @@ export function removeSubjectArea(db: Db, input: AreaKey & { actor_id: string })
   return { ok: true, message: `Removed ${areaName(input)}.` };
 }
 
-// ------------------------------------------------------------------ the page
 
 export interface DirectoryArea {
   domain: string;

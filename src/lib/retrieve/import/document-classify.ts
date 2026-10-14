@@ -86,7 +86,6 @@ export const SHELF_FOR_TYPE: Record<DocType, Shelf> = {
   document: "documents",
 };
 
-/** Content-taxonomy topics (retrieve/domains.ts) each document type answers for. */
 const TOPICS_FOR_TYPE: Record<DocType, string[]> = {
   sme_list: ["company_information"],
   w9: ["attachments_and_certifications", "finance"],

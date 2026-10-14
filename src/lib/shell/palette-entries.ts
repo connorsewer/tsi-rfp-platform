@@ -4,7 +4,7 @@ import { HELP_TOPICS, asksHow, helpWords, matchHelp, type HelpTopic } from "@/li
 import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 
-/** The client-side half of ⌘K (WO-UI-20): pure, so the palette can import it without the db. */
+/** The client-side half of ⌘K: pure, so the palette can import it without the db. */
 
 export interface PaletteEntry {
   id: string;

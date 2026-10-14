@@ -29,11 +29,9 @@ export interface LinkEmail {
   rfp_id?: string | null;
   due_at?: string | null;
   expires_at?: string | null;
-  /** How many entries a packet carries. */
   count?: number;
   /** The question's subject or the entry's name. */
   topic?: string | null;
-  /** An expert question's approved body. */
   body?: string | null;
 }
 

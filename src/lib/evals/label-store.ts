@@ -81,7 +81,6 @@ export function recordLabel(db: Db, input: { pair_id: string; label: string; not
   return { ok: true };
 }
 
-/** Puts a pair back in the queue. */
 export function clearLabel(db: Db, pair_id: string): LabelResult {
   const row = db.select().from(judge_labels).where(eq(judge_labels.pair_id, pair_id)).get();
   if (!row?.label) return { ok: false, error: "That pair has no label to undo." };

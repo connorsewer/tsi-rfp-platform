@@ -26,7 +26,7 @@ const down: CleanupDeps = {
   enrich: { judge: async () => Promise.reject(new Error("down")), summarize: async () => Promise.reject(new Error("down")) },
 };
 
-describe("library cleanup from the Library page (audit A-08)", () => {
+describe("library cleanup from the Library page", () => {
   it("counts what the tagging pass read at the current words and what changed since", async () => {
     const s = await cleanupStatus(seed());
     expect(s).toMatchObject({ in_use: 4, tagged: 1, changed: 2, untagged: 1, last_tagged_at: "2026-09-20T00:00:00Z", job: null });
