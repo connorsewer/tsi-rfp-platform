@@ -53,7 +53,7 @@ export const rfpView = defineView({
         state: rfp.lifecycle_state,
         closed,
         due: rfp.submission_deadline,
-        time_zone: rfp.submission_timezone,
+        submission_time_zone: rfp.submission_timezone,
         questions_due: rfp.questions_deadline,
       },
       owner: name(rfp.opportunity_owner_id),
