@@ -33,6 +33,10 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { DatePicker } from "@/components/tsi/date-picker";
+import { Optional } from "@/components/tsi/form-field";
+import { Input } from "@/components/ui/input";
+import { NEW_PERSON } from "@/lib/intake/outcomes";
+import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
@@ -231,6 +235,122 @@ function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; no
   );
 }
 
+/** Passing a question to someone else: the picker lists People, and a super admin can add someone not listed right here. */
+export interface ExpertChange {
+  set: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  people: PersonChoice[];
+  /** Left out for anyone but a super admin: adding someone new is theirs. */
+  addPerson?: (name: string, email: string) => Promise<{ ok: boolean; error?: string; person_id?: string }>;
+}
+
+/**
+ * Who is asked, changed beside the due date. A link already made was for the earlier expert, so
+ * the message says it stopped. "Someone not listed" adds them to People first, with a name and an email.
+ */
+function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; change: ExpertChange }) {
+  const [editing, setEditing] = useState(false);
+  const [who, setWho] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [adding, startAdd] = useTransition();
+  const id = useId();
+  const { pending, run } = useActSubmit(rfpId, change.set, () => setEditing(false));
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys([{ keys: "escape", label: "Cancel changing the expert", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setWho(row.person?.id ?? "");
+          setError(null);
+          setEditing(true);
+        }}
+        className={cn(LINK_ALONE, "text-meta")}
+      >
+        Change expert
+      </button>
+    );
+  }
+  const missing = !who ? "Choose who to ask." : who === NEW_PERSON && !name.trim() ? "Give their name." : null;
+  return (
+    <form
+      ref={formRef}
+      className="flex basis-full flex-col gap-2 text-meta"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pending || adding || missing) return;
+        const send = (person_id: string) => {
+          const fd = new FormData();
+          fd.set("sme_question_id", row.id);
+          fd.set("sme_person_id", person_id);
+          run(fd, setError);
+        };
+        if (who !== NEW_PERSON || !change.addPerson) return send(who);
+        const add = change.addPerson;
+        startAdd(async () => {
+          const added = await add(name.trim(), email.trim());
+          if (!added.ok || !added.person_id) return setError(added.error ?? "They weren't added.");
+          send(added.person_id);
+        });
+      }}
+    >
+      <label htmlFor={id} className={FIELD_LABEL}>
+        Who should answer
+      </label>
+      <ChoiceSelect
+        id={id}
+        value={who}
+        onValueChange={setWho}
+        placeholder="Choose a person"
+        className="max-w-sm"
+        options={[
+          ...change.people.map((p) => ({
+            value: p.person_id,
+            label: (
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="truncate">{p.name}</span>
+                {p.hint && <span className="truncate text-meta text-muted-foreground">{p.hint}</span>}
+              </span>
+            ),
+          })),
+          ...(change.addPerson ? [{ value: NEW_PERSON, label: <span className="text-muted-foreground">Someone not listed</span> }] : []),
+        ]}
+      />
+      {who === NEW_PERSON && (
+        <div className="grid max-w-xl gap-3 @md:grid-cols-2">
+          <label className="flex flex-col gap-1.5">
+            <span className={FIELD_LABEL}>Name</span>
+            <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={`${FIELD_LABEL} flex items-center gap-1`}>
+              Email <Optional />
+            </span>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+          </label>
+        </div>
+      )}
+      <p className={HELP}>
+        {row.status === "pending_dispatch_approval"
+          ? "The question stays as written and waits for your approval."
+          : "The link already made was for the earlier expert and stops working. Make a new one for them."}
+      </p>
+      <div className="flex items-center gap-2">
+        <SubmitButton missing={missing} pending={pending || adding} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
+          Save
+        </SubmitButton>
+        <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
+      </div>
+      {error && <FormError inline>{error}</FormError>}
+    </form>
+  );
+}
+
 /**
  * write-sme.md Questions view (WO-UI-25): every expert question on the RFP in one list,
  * the open one in the detail with its routing, the answer it hangs off, the body to
@@ -248,6 +368,7 @@ export function SmeQuestions({
   approve,
   record,
   setDue,
+  expert,
   toolbar,
 }: {
   rfpId: string;
@@ -259,6 +380,8 @@ export function SmeQuestions({
   record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   /** Moves a question's due date. Left out, the date reads only. */
   setDue?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** Changes who is asked. Left out, the name reads only. */
+  expert?: ExpertChange;
   toolbar: React.ReactNode;
 }) {
   const zone = useZone();
@@ -402,6 +525,7 @@ export function SmeQuestions({
                       <span>No due date yet. The clock starts at dispatch approval.</span>
                     )}
                     {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={open.id} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
+                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={open.id} rfpId={rfpId} row={open} change={expert} />}
                   </div>
                   <p className="text-table">
                     {open.person ? (

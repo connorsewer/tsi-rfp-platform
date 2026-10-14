@@ -212,6 +212,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/review/actions.ts approveAnswer": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts changeQuestionDue": ["writer"],
+  "app/rfps/[rfp_id]/review/actions.ts changeQuestionExpert": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts draftQuestion": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer": ["writer"],
   "app/rfps/[rfp_id]/review/actions.ts restoreAnswer": ["writer"],

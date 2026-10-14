@@ -881,7 +881,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           kind: "approve_dispatch",
           title: `Approve expert question to ${who}`,
           objectLabel: `${short}${reqPart} · ${q.subject}`,
-          dueAt: q.due_at,
+          // The clock starts when it is approved, so a draft isn't late for a date it never had.
+          dueAt: null,
           dueLabel: null,
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name.${mailing ? ` The app then emails ${who} the question and a link to answer.` : " Nothing is sent from this app."}`,
           href: `${root}/review?q=${q.sme_question_id}`,
