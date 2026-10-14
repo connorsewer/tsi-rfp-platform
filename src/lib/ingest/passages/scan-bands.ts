@@ -24,8 +24,16 @@ export const doubtTip = (word: string, conf: number): string => `Read as “${wo
 export const isNumberToken = (token: string): boolean => /[\d$%]/.test(token);
 
 /** What a file's scanned pages come to, in one line: "5 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan\u2019s own text". */
-export function scanSummary(scan: { pictures: number; layers: number; pending: number; not_read: unknown[]; pages: number | null; confidence: number | null; doubtful_pages: unknown[] }): string {
+export function scanSummary(
+  scan: { pictures: number; layers: number; pending: number; not_read: unknown[]; pages: number | null; confidence: number | null; doubtful_pages: unknown[] },
+  form: "long" | "short" = "long",
+): string {
   const scanned = scan.pictures + scan.layers + scan.pending + scan.not_read.length;
+  // The short form fits a narrow cell: the count, and the band when any page was read from the picture.
+  if (form === "short") {
+    const n = `${scanned} ${scanned === 1 ? "scan" : "scans"}${scan.pages ? ` of ${scan.pages} pages` : ""}`;
+    return scan.pictures && scan.confidence != null ? `${n}, ${bandLine(scan.confidence)}` : n;
+  }
   const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
   const how = [
     scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",

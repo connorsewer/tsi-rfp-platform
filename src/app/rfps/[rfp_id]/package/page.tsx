@@ -325,7 +325,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-0 font-semibold @2xl:max-w-[320px]">
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
-                        {scan && <div className="truncate text-meta font-normal text-muted-foreground">{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan)}</div>}
+                        {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
                         {kind ? "Background" : notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type === "reference" ? "background" : item.document_type)}

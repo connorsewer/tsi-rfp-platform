@@ -103,6 +103,11 @@ describe("the one line a file's scanned pages come to", () => {
   it("names the scans, the band and the doubtful pages, and the pages that kept their own text", () => {
     expect(scanSummary({ ...base, pictures: 5, layers: 1, confidence: 78, doubtful_pages: [1] })).toBe("6 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan\u2019s own text");
   });
+  it("has a short form for a narrow cell: the count, and the band when any page was read from the picture", () => {
+    expect(scanSummary({ ...base, pictures: 5, layers: 1, confidence: 78, doubtful_pages: [1] }, "short")).toBe("6 scans of 40 pages, some doubt (78%)");
+    expect(scanSummary({ ...base, layers: 2 }, "short")).toBe("2 scans of 40 pages");
+    expect(scanSummary({ ...base, pages: null, pictures: 1, confidence: 94 }, "short")).toBe("1 scan, read clearly (94%)");
+  });
   it("says a lone page is a scan when the file's page count isn't known", () => {
     expect(scanSummary({ ...base, pages: null, pictures: 1, confidence: 94 })).toBe("1 page is a scan, read from the picture, read clearly (94%)");
   });
