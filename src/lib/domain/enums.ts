@@ -265,6 +265,10 @@ export const ACTOR_TYPE = ["user", "system", "integration"] as const;
  * agent. Stored in an event's metadata and on `ai_runs`, never read from an id's prefix.
  */
 export const VIA = ["button", "ask", "task", "routine", "mcp"] as const;
+/** D-204: where a comment was written: in the app, in a Word copy that came back, on an expert's review link, or by Ask on a person's card. */
+export const COMMENT_VIA = ["app", "word", "review_link", "ask"] as const;
+/** D-204: a thread is open until a person resolves it; only its root carries the state. */
+export const COMMENT_STATE = ["open", "resolved"] as const;
 export type Via = (typeof VIA)[number];
 /** Where an Ask conversation is filed: under one RFP, Across RFPs, or the Library. */
 export const ASK_SCOPE = ["rfp", "across", "library"] as const;
@@ -418,6 +422,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined", "response_item.renumbered", "response_item.draft_withdrawn",
   "section.marked_ready", "section.reopened",
+  "comment.added", "comment.replied", "comment.edited", "comment.resolved", "comment.reopened", "comment.withdrawn",
   "final_qa.started", "final_qa.signed_off", "final_qa.read",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue", "sme_question.due_changed", "sme_question.withdrawn",
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",

@@ -20,6 +20,9 @@ import {
 import { AnswerBody } from "@/components/write/answer-body";
 import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
+import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
+import { openCounts, threadsByQuestion } from "@/lib/comments/comments";
+import { count } from "@/lib/format/count";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
 import { DrafterReads } from "@/components/write/drafter-reads";
@@ -132,7 +135,10 @@ export default async function WriteAnswersPage({
 
   // The list's filter can fold into a select, so the exception a person must see stays on the count line.
   const flagged = rows.filter((row) => matchesFilter(row, "flagged")).length;
-  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
+  // D-204: open comment threads by question, for the list's Comments filter and the count line.
+  const openComments = openCounts(db, rfp_id);
+  const openTotal = [...openComments.values()].reduce((n, c) => n + c, 0);
+  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
@@ -143,6 +149,7 @@ export default async function WriteAnswersPage({
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
   const r = detail.requirement;
+  const threads = threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId], { requirement_ids: [r.requirement_id] }).get(r.requirement_id) ?? [];
   const today = now.toISOString().slice(0, 10);
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
   const declinedLine = decline ? declineWords(decline) : null;
@@ -319,6 +326,7 @@ export default async function WriteAnswersPage({
         list={
           <AnswerList
           rows={rows}
+          comments={Object.fromEntries(openComments)}
           selectedId={selectedId}
           basePath={basePath}
           header={
@@ -441,6 +449,17 @@ export default async function WriteAnswersPage({
                       </summary>
                       <div className="flex flex-col">{notes.map((n) => n.node)}</div>
                     </details>
+                  )}
+                  {/* D-204: the threads on this answer, as the Document's margin shows them. */}
+                  {(threads.length > 0 || canWrite) && (
+                    <div className="mt-1 flex max-w-measure flex-col gap-2 text-table">
+                      {canWrite && (
+                        <span className="text-meta">
+                          <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />
+                        </span>
+                      )}
+                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} />
+                    </div>
                   )}
                 </header>
 

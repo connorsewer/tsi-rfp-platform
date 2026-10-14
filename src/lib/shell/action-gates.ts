@@ -121,6 +121,14 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unshareGoNoGoAct: ["writer"],
     noteGoNoGoAct: ["writer"],
   },
+  "app/rfps/[rfp_id]/drafting/comment-actions.ts": {
+    addCommentAction: ["writer"],
+    replyCommentAction: ["writer"],
+    editCommentAction: ["writer"],
+    resolveCommentAction: ["writer"],
+    reopenCommentAction: ["writer"],
+    withdrawCommentAction: ["writer"],
+  },
   "app/rfps/[rfp_id]/drafting/document/actions.ts": {
     markSectionReadyAction: ["writer"],
     reopenSectionAction: ["writer"],

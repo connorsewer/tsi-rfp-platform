@@ -78,17 +78,18 @@ export function citationOrder(segments: BodySegment[]): CitationTarget[] {
 }
 
 /** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer. */
-export type MarkTone = "contradicts" | "blocked" | "unbacked";
-export type TextPiece = { text: string; mark?: MarkTone; detail?: string };
+/** A check's mark on the words, or a comment's (D-204), which carries its thread. */
+export type MarkTone = "contradicts" | "blocked" | "unbacked" | "comment";
+export type TextPiece = { text: string; mark?: MarkTone; detail?: string; thread?: string };
 
 /**
  * Marks each flagged phrase where it appears verbatim, case-insensitive. A flag
  * whose claim is a paraphrase has no honest span, so it stays in Checks only.
  * Overlaps resolve to the earlier phrase; blocked wins a tie.
  */
-export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>): TextPiece[] {
+export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string; thread?: string }>): TextPiece[] {
   const lower = text.toLowerCase();
-  const hits: Array<{ start: number; end: number; tone: MarkTone; detail?: string }> = [];
+  const hits: Array<{ start: number; end: number; tone: MarkTone; detail?: string; thread?: string }> = [];
   for (const p of phrases) {
     const needle = p.phrase.trim().toLowerCase();
     if (needle.length < 3) continue;
@@ -96,7 +97,7 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
     for (;;) {
       const at = lower.indexOf(needle, from);
       if (at < 0) break;
-      hits.push({ start: at, end: at + needle.length, tone: p.tone, detail: p.detail });
+      hits.push({ start: at, end: at + needle.length, tone: p.tone, detail: p.detail, ...(p.thread ? { thread: p.thread } : {}) });
       from = at + needle.length;
     }
   }
@@ -106,7 +107,7 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
   for (const h of hits) {
     if (h.start < cursor) continue;
     if (h.start > cursor) out.push({ text: text.slice(cursor, h.start) });
-    out.push({ text: text.slice(h.start, h.end), mark: h.tone, detail: h.detail });
+    out.push({ text: text.slice(h.start, h.end), mark: h.tone, detail: h.detail, ...(h.thread ? { thread: h.thread } : {}) });
     cursor = h.end;
   }
   if (cursor < text.length || out.length === 0) out.push({ text: text.slice(cursor) });

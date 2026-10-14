@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
@@ -20,6 +20,10 @@ import { WriterBriefCard } from "@/components/write/writer-brief";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
+import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
+import { useCommentDraft } from "@/components/write/comment-store";
+import type { ThreadView } from "@/lib/comments/comments";
+import { count as counted } from "@/lib/format/count";
 
 type Mode = "writing" | "print";
 
@@ -63,6 +67,8 @@ export function DocumentView({
   out = {},
   save,
   draftAll,
+  threads = {},
+  me = "You",
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -81,6 +87,10 @@ export function DocumentView({
   save?: (formData: FormData) => Promise<ReviewActionResult>;
   /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
   draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
+  /** D-204: each answer's comment threads, by question. */
+  threads?: Record<string, ThreadView[]>;
+  /** The reader's name, on a comment they just wrote. */
+  me?: string;
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -104,6 +114,7 @@ export function DocumentView({
     history.replaceState(null, "", target ? `#${target.id}` : window.location.pathname + window.location.search);
     target?.scrollIntoView({ block: "start" });
   }, [sections, mineFirst]);
+  const openIn = (s: DocumentSection) => s.blocks.reduce((n, b) => n + (b.kind === "answer" ? (threads[b.requirement_id] ?? []).filter((t) => !t.resolved).length : 0), 0);
   const answersHref = (requirementId: string) => `/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(requirementId)}`;
 
   if (total === 0) {
@@ -151,6 +162,7 @@ export function DocumentView({
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate">{s.title ?? "Opening questions"}</span>
                         {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
+                        {openIn(s) > 0 && <span className="truncate text-meta text-tertiary">{counted(openIn(s), "open comment")}</span>}
                       </span>
                       <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
                     </a>
@@ -203,7 +215,10 @@ export function DocumentView({
                   ) : (
                     <Answer
                       key={b.requirement_id}
+                      rfpId={rfpId}
                       a={b}
+                      threads={threads[b.requirement_id] ?? []}
+                      me={me}
                       print={print}
                       folded={folded}
                       edit={answersHref(b.requirement_id)}
@@ -238,7 +253,10 @@ export function DocumentView({
 }
 
 function Answer({
+  rfpId,
   a,
+  threads,
+  me,
   print,
   folded,
   edit,
@@ -248,7 +266,10 @@ function Answer({
   editor,
   onEdit,
 }: {
+  rfpId: string;
   a: DocumentAnswer;
+  threads: ThreadView[];
+  me: string;
   print: boolean;
   folded: boolean;
   edit: string;
@@ -265,6 +286,10 @@ function Answer({
   const titles = [...notes.map((n) => `${n.label}: ${n.phrase}`), ...a.about.map((n) => capital(n.kind))].join("\n");
   const dotTone = notes[0] ? TONE_DOT[notes[0].tone] : a.about.some((n) => n.urgent) ? "bg-foreground" : "bg-tertiary";
   const dotLabel = `${count} ${count === 1 ? "note" : "notes"} on ${a.label}`;
+  const drafting = useCommentDraft()?.requirementId === a.requirement_id;
+  // The margin holds the notes when there is room for them, and the comments always, out of As it prints.
+  const showThreads = !print && (threads.length > 0 || drafting);
+  const marked = useMemo(() => threads.flatMap((t) => (!t.resolved && t.words ? [{ phrase: t.words, thread: t.thread_id }] : [])), [threads]);
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
@@ -293,6 +318,7 @@ function Answer({
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link></Tip>
                 ))}
+              {canWrite && !editor && a.item && <CommentOnAnswer requirementId={a.requirement_id} responseItemId={a.item.response_item_id} />}
               {a.item && onEdit && !editor ? (
                 <button type="button" onClick={onEdit} className={LINK_ALONE}>
                   Edit
@@ -320,13 +346,19 @@ function Answer({
               sourceSet={print ? null : a.item.sourceSet}
               passages={a.item.passages}
               flagged={print ? [] : notes}
+              comments={print ? undefined : marked}
             />
           </div>
         ) : (
           (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
         ))}
       </div>
-      {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
+      {(showMargin || showThreads) && (
+        <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
+          {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
+          {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -337,7 +369,7 @@ const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 function Margin({ label, notes, about }: { label: string; notes: DocumentNote[]; about: AboutNote[] }) {
   return (
     // A group inside the question, not a page landmark repeated once per question.
-    <div role="group" aria-label={`Notes on ${label}`} className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta @5xl:mt-6">
+    <div role="group" aria-label={`Notes on ${label}`} className="flex max-w-[68ch] flex-col gap-2 border-l border-border pl-3 text-meta">
       {notes.map((n, i) => (
         <div key={i} className="flex flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-secondary-text">

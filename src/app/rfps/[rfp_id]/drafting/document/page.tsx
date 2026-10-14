@@ -25,6 +25,7 @@ import { sectionName } from "@/lib/write/section-name";
 import { monthDayTime } from "@/lib/format/date";
 import { approveQuestionDispatch, draftQuestion, saveEdit } from "../../review/actions";
 import { seesRfpEdits } from "@/lib/shell/who-can";
+import { threadsByQuestion } from "@/lib/comments/comments";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
@@ -51,6 +52,8 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
+  // D-204: the threads on each answer, for the margin.
+  const threads = Object.fromEntries(threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId]));
   const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
   return (
     <div className={poppins.variable}>
@@ -63,6 +66,8 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         mineFirst={signed.role === "writer"}
         brief={writerBrief(db, rfp_id)}
         save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
+        threads={threads}
+        me={signed.name}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />
