@@ -1,20 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { draftOneAnswer } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 /**
  * Writer view W2: an empty answer on the Document offers its start in place, with the cost on
  * the button. Drafting from the library runs here; writing it yourself or asking an expert opens
- * the question on Answers, where those sheets live.
+ * the question on Answers, where those sheets live. Change 11: at rest it is one quiet "Start this
+ * answer" link, so 82 empty answers don't print 82 prices; the press opens the start, cost and all.
  */
 export function AnswerStart({ rfpId, requirementId, cost, declined, held, answersHref }: { rfpId: string; requirementId: string; cost: string | null; declined: string | null; held?: string | null; answersHref: string }) {
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
   const router = useRouter();
   const draft = () =>
     start(async () => {
@@ -32,6 +34,15 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, answer
           <TextLink href={answersHref}>Write it, or ask an expert</TextLink>
         </div>
       </div>
+    );
+  if (!declined && !open)
+    return (
+      <p className="text-table text-tertiary">
+        <i>Not drafted yet</i> ·{" "}
+        <button type="button" onClick={() => setOpen(true)} className={LINK_ALONE}>
+          Start this answer
+        </button>
+      </p>
     );
   return (
     <div className="flex flex-col gap-2">

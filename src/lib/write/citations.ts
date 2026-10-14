@@ -30,7 +30,9 @@ export function mapCitationMarkers(text: string, sourceSet: ReadonlyArray<{ cont
       .split(/[;,]/)
       .map((id) => id.trim())
       .filter(Boolean)
-      .map((content_item_id) => ({ content_item_id, rank: rankById.get(content_item_id) ?? null }));
+      .map((content_item_id) => ({ content_item_id, rank: rankById.get(content_item_id) ?? null }))
+      // Change 15: a marker's numbers read in order (1 2 3, not 3 1 2); an id outside the set goes last.
+      .sort((a, b) => (a.rank === null ? 1 : 0) - (b.rank === null ? 1 : 0) || (a.rank ?? 0) - (b.rank ?? 0));
     out.push({ kind: "cite", targets });
     last = index + match[0].length;
   }
@@ -72,7 +74,7 @@ export function citedIds(text: string): string[] {
 export function citationOrder(segments: BodySegment[]): CitationTarget[] {
   const out: CitationTarget[] = [];
   for (const s of segments) if (s.kind === "cite") for (const t of s.targets) if (!out.some((o) => o.content_item_id === t.content_item_id)) out.push(t);
-  return out.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+  return out.sort((a, b) => (a.rank === null ? 1 : 0) - (b.rank === null ? 1 : 0) || (a.rank ?? 0) - (b.rank ?? 0));
 }
 
 /** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer (AI plan phase 1). */
@@ -190,7 +192,7 @@ export function unbackedSentences(flags: ReadonlyArray<{ kind: string; verdict: 
 
 /** Pills read in rank order ("1 2 3 6"); a source outside the frozen set goes last. */
 export function byRank<T extends { rank: number | null }>(targets: T[]): T[] {
-  return [...targets].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+  return [...targets].sort((a, b) => (a.rank === null ? 1 : 0) - (b.rank === null ? 1 : 0) || (a.rank ?? 0) - (b.rank ?? 0));
 }
 
 /** A run of words and the sentence that ends it ("…since 1970." before a citation). The split keeps every character. */

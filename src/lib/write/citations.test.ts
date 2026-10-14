@@ -10,11 +10,11 @@ const set = [
 ];
 
 describe("mapCitationMarkers", () => {
-  it("turns markers into ranks and never keeps the raw id in text", () => {
+  it("turns markers into ranks, in ascending order, and never keeps the raw id in text", () => {
     const segs = mapCitationMarkers(`RBAC is enforced. [${A}; ${B}] Done.`, set);
     expect(segs).toEqual([
       { kind: "text", text: "RBAC is enforced. " },
-      { kind: "cite", targets: [{ content_item_id: A, rank: 3 }, { content_item_id: B, rank: 1 }] },
+      { kind: "cite", targets: [{ content_item_id: B, rank: 1 }, { content_item_id: A, rank: 3 }] },
       { kind: "text", text: " Done." },
     ]);
     expect(segs.filter((s) => s.kind === "text").map((s) => (s as { text: string }).text).join("")).not.toContain(A);

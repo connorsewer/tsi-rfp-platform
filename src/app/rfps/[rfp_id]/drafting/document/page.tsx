@@ -9,13 +9,14 @@ import { me as signedIn } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { documentOf } from "@/lib/write/document";
 import { writerBrief } from "@/lib/write/brief";
-import { estimatedDraftCostUsd } from "@/lib/draft/batch";
+import { estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft } from "@/lib/draft/batch";
+import { isJobLive } from "@/lib/extract/jobs";
 import { usd } from "@/lib/format/money";
 import { SelectionBar, type AnswerExperts } from "@/components/write/selection-bar";
 import { askOn } from "@/lib/ask/flag";
 import { rfpLob } from "@/lib/people/directory";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { reviseAnswer, undoRevision } from "../actions";
+import { draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
 import { uploadEditedCopy } from "../../export/actions";
 import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
 import type { SectionOut } from "@/components/write/document-view";
@@ -50,6 +51,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
+  const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
   return (
     <div className={poppins.variable}>
       <DocumentView
@@ -61,6 +63,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         mineFirst={signed.role === "writer"}
         brief={writerBrief(db, rfp_id)}
         save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
+        draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}

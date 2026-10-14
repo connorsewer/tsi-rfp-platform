@@ -63,8 +63,10 @@ const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
   blocked: (l) => `Answer ${l} states a figure the registry blocks. Open it to fix the answer`,
 };
 
-function ProofCell({ row }: { row: RegistryRow }) {
+/** Rule 7: the column's norm (the most common proof, when it is one that supports) reads as a quiet word; only the rows that differ wear a chip. */
+function ProofCell({ row, norm }: { row: RegistryRow; norm: ProofKind | null }) {
   const { proof } = row;
+  if (proof.kind === norm) return <span className="text-tertiary">{proof.label}</span>;
   if (proof.kind === "pending")
     return <PendingApproval approver={proof.approver} href={`?ev=fact:${row.fact_id}`} title="The overlay stands in for the registry row until this person signs off. Sign-off happens outside the app." />;
   const family = proof.kind === "verified" || proof.kind === "external_safe" ? "supports" : proof.kind === "needs_verification" ? "unverified" : "neutral";
@@ -94,6 +96,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
   const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
+  const most = [...proofs].sort((a, b) => count(b) - count(a))[0];
+  const norm = most === "verified" || most === "external_safe" ? most : null;
+  // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
+  const owners = rows.some((r) => !r.superseded_by && r.steward.owner);
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -146,8 +152,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
         <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />
-          <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />
+          {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
+          {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
           <label className="relative">
             <span className="sr-only">Find a fact</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -208,9 +215,11 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               <TableHead className="w-[180px] @max-2xl:w-32">
                 Proof
               </TableHead>
-              <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
-                Owner
-              </TableHead></Tip>
+              {owners && (
+                <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
+                  Owner
+                </TableHead></Tip>
+              )}
               {rfpId && (
                 <Tip describes text={"Answers on this RFP that state this fact"}><TableHead hide="3xl" className="w-[160px]">
                   Used in
@@ -220,7 +229,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
         </TableHeader>
         <TableBody>
             {shown.length === 0 && (
-              <TableEmpty colSpan={rfpId ? 6 : 5}>
+              <TableEmpty colSpan={4 + (owners ? 1 : 0) + (rfpId ? 1 : 0)}>
                   {usedHere && !p.proof && !q ? (
                     "No answer on this RFP cites a registry number yet."
                   ) : (
@@ -280,9 +289,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                     )}
                   </TableCell>
                   <TableCell top>
-                    <ProofCell row={r} />
+                    <ProofCell row={r} norm={norm} />
                   </TableCell>
-                  <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>
+                  {owners && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>}
                   {rfpId && (
                   <TableCell top hide="3xl" className="max-w-0">
                     <span className="flex flex-wrap gap-x-2 tabular-nums">

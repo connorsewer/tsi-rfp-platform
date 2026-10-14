@@ -74,14 +74,6 @@ import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 
-const EMPTY_FILTER: Record<AnswerFilter, string> = {
-  all: "No questions yet",
-  mine: "Nothing waiting on you",
-  todraft: "Every question has a draft",
-  review: "Nothing waiting for approval",
-  flagged: "No flagged answers",
-  approved: "No approved answers yet",
-};
 
 export const metadata = { title: "Answers · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -131,7 +123,7 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, toDraft, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
+  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
@@ -336,7 +328,7 @@ export default async function WriteAnswersPage({
             // Keyed: the list renders this beside its own controls, and an unkeyed element from the server warns there.
             <div key="header" className="flex flex-col gap-1.5">
             {/* D-196: questions read from a file wait on a person's confirm of its list before they are drafted. */}
-            {held.count > 0 && (
+            {held.count > 0 && !approveView && (
               <p className="max-w-measure text-table text-pretty">
                 <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count === 1 ? "1 question" : `${held.count} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP.{" "}
                 <TextLink inline href={`/rfps/${rfp_id}/requirements`}>
@@ -359,8 +351,9 @@ export default async function WriteAnswersPage({
               startFromLastTime={startFromLastTimeAction}
               clean={clean}
               approveClean={approveCleanAnswersAction}
+              review={approveView}
             />
-            {canWrite && (
+            {canWrite && !approveView && (
             <DraftingNotes
               rfpId={rfp_id}
               view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
@@ -377,17 +370,8 @@ export default async function WriteAnswersPage({
         }
       >
         {emptyFilter ? (
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-            <p className="text-title-sm font-semibold">{EMPTY_FILTER[filter]}</p>
-            {toDraft > 0 && filter !== "todraft" ? (
-              <p className="mt-1 text-table text-muted-foreground">
-                {toDraft === 1 ? "1 question still needs" : `${toDraft} questions still need`} a draft.{" "}
-                <TextLink inline href={`${basePath}?filter=todraft`}>
-                  Show them
-                </TextLink>
-              </p>
-            ) : null}
-          </div>
+          // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
+          <div className="min-h-0 min-w-0 flex-1" />
         ) : (
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">

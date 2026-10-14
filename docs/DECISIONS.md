@@ -26,6 +26,7 @@ This Code-tab session has no todo tool. The graph in `docs/STATUS.md` is the tas
 
 ## D-008 · 2026-09-21 · UI skills from ui-skills.com
 Saved to `.claude/skills/`: `interface-design` (dashboards, admin, SaaS craft; has `/interface-design:design-review` and `design-deslop`), `baseline-ui` (fast deslop pass; no gradients, one accent per view), `web-design-guidelines` (Vercel UX and accessibility review), `fixing-accessibility` (forms, dialogs, keyboard, focus). Not taken: duplicates of installed skills (impeccable, ui-ux-pro-max, react-best-practices), landing-page and 3D skills. App shell and every screen use `impeccable` + `tsi-design-system` for brand and `interface-design` for product-UI craft; `baseline-ui` and `web-design-guidelines` run at each day's review.
+Added 14 Oct 2026 (UI polish, Connor): `quieter`, `distill`, `subtractive-design`, `design-for-repetition` and `polish`, for cutting noise and finishing a change; DESIGN.md's screen rules (D-198) win where they differ.
 
 ## D-009 · 2026-09-21 · Facts-registry demo overlay lives in the repo
 The KB registry has 19 rows. The D1 (10,000+ headcount) and D3 (drop HITRUST; ISO 27001 "aligned"; NIST correction) corrections are loaded as `facts_registry` rows with `source = demo_overlay`, labeled "pending Budish sign-off". The KB is not edited.

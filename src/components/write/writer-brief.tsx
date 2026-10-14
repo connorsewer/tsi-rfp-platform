@@ -31,8 +31,8 @@ export function WriterBriefCard({
         </h2>
         {yours && (
           <span className="text-pretty text-secondary-text">
-            Your {yours.count === 1 ? "1 question" : `${yours.count} questions`}
-            {yours.undrafted ? `, ${yours.undrafted} not drafted` : ", all drafted"}
+            Assigned to you: {yours.count}
+            {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
           </span>
         )}
         {facts.map((f) => (
@@ -41,6 +41,20 @@ export function WriterBriefCard({
           </span>
         ))}
       </div>
+      {!brief.notes && !brief.themes.length ? (
+        // Change 11: with neither set, one line says so and links to both.
+        <p className="text-pretty text-tertiary">
+          No notes for every answer and no win themes yet.{" "}
+          <TextLink inline href={brief.notes_href}>
+            Add notes
+          </TextLink>
+          {" · "}
+          <TextLink inline href={brief.themes_href}>
+            Set themes in the plan
+          </TextLink>
+        </p>
+      ) : (
+      <>
       <div className="flex flex-col gap-1">
         <h3 className={HEAD}>Notes for every answer</h3>
         {brief.notes ? <p className="line-clamp-6 text-pretty whitespace-pre-line text-secondary-text">{brief.notes}</p> : <p className="text-tertiary">None yet.</p>}
@@ -68,6 +82,8 @@ export function WriterBriefCard({
           {brief.themes_from === "kickoff" ? "Edit in the plan" : "Set them in the plan"}
         </TextLink>
       </div>
+      </>
+      )}
     </section>
   );
 }
