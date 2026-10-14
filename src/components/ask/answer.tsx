@@ -123,7 +123,9 @@ export interface Claim {
   ids?: string[];
 }
 
-const ENDS_SENTENCE = /(?:[.?!:]\s+|\n)$/;
+/** Where a claim may break: after a stop, a question or exclamation mark and its space, and after a line break. Not after a colon, which leads into the words it introduces. */
+const CLAIM_BREAK = /(?<=[.?!]\s+|\n)(?=\S)/;
+const ENDS_CLAIM = /(?:[.?!]\s+|\n)$/;
 const blank = (pieces: readonly Inline[]) => pieces.every((p) => p.t === "text" && !p.v.trim());
 
 /**
@@ -150,11 +152,11 @@ export function claimsOf(pieces: readonly Inline[]): Claim[] {
       } else out.push({ pieces: [...run, p], ids: p.ids });
       run = [];
     } else if (p.t === "text") {
-      sentences(p.v).forEach((s, i) => {
+      p.v.split(CLAIM_BREAK).filter(Boolean).forEach((s, i) => {
         if (i > 0) close();
         run.push({ t: "text", v: s });
       });
-      if (ENDS_SENTENCE.test(p.v)) close();
+      if (ENDS_CLAIM.test(p.v)) close();
     } else run.push(p);
   }
   close();

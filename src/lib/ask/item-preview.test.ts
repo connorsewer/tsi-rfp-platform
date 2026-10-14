@@ -53,7 +53,7 @@ describe("a tray chip's preview (R2 touch)", () => {
 
   it("marks a question's words as the buyer's, and takes out a review link (O1)", async () => {
     const got = await previewItem(db, W1, { kind: "question", id: question.requirement_id, rfp_id: harbor.rfp_id });
-    expect(got).toMatchObject({ found: true, page: "Harbor · Answers", words: { outside: "buyer_file" } });
+    expect(got).toMatchObject({ found: true, label: "Question 1.1", page: "Harbor · Answers", words: { outside: "buyer_file" } });
     const words = (got as { words: { text: string } }).words.text;
     expect(words).toContain("Describe your call recording.");
     expect(words).toContain("/r/[link removed]");

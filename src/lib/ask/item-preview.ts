@@ -94,5 +94,7 @@ export async function previewItem(db: Db, person: Principal, item: AskItem): Pro
   if (!page || !found?.label) return { found: false, says: NOT_FOUND };
   const { fields, words } = shape(item, (found.row ?? {}) as Row);
   const where = page.rfp && item.kind !== "rfp" ? `${page.rfp.name} · ${page.title}` : page.title;
-  return scrub({ found: true, label: found.label, page: where, fields, ...(words ? { words } : {}) });
+  // A question's row names it by its number alone; the card names it as its chip and its pill do.
+  const label = item.kind === "question" ? `Question ${found.label}` : found.label;
+  return scrub({ found: true, label, page: where, fields, ...(words ? { words } : {}) });
 }

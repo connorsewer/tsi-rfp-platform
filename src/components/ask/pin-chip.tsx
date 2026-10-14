@@ -87,7 +87,7 @@ function PinPreview({ pin }: { pin: Pin }) {
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 flex-col">
         <p className="font-semibold text-pretty break-words">{preview.label}</p>
-        <p className="truncate text-meta text-tertiary">{preview.page}</p>
+        <p className="line-clamp-2 text-meta text-pretty break-words text-tertiary">{preview.page}</p>
       </div>
       {preview.words &&
         (preview.words.outside ? (

@@ -44,6 +44,11 @@ describe("a citation's card", () => {
     expect(src).not.toMatch(/fetch\(|% sources\.length|from "embla/);
   });
 
+  it("keeps focus in the card when the step pressed hides at an end", () => {
+    const src = readFileSync("src/components/ask/inline-citation.tsx", "utf8");
+    expect(src).toMatch(/if \(to === 0\) next\.current\?\.focus\(\);\s+else if \(to === sources\.length - 1\) prev\.current\?\.focus\(\);/);
+  });
+
   it("keeps the pill's spoken words where the card replaces the tooltip, and says where a pill is in its claim (C1)", () => {
     // The tip is still the pill's description when a card is given; the card is only what the eye sees.
     expect(pill).toMatch(/aria-describedby=\{words\.length \? id : undefined\}/);
@@ -87,6 +92,13 @@ describe("the claims an answer's pills light", () => {
 
   it("joins a pill with only space before it to the claim before", () => {
     expect(said([t("Kept 90 days "), cite("a"), t(" "), cite("b")])).toEqual([["Kept 90 days [a] [b]", "a,b"]]);
+  });
+
+  it("runs on past a colon into the words it introduces", () => {
+    expect(said([t("Done. It covers all three: calls are kept "), cite("a")])).toEqual([
+      ["Done. ", null],
+      ["It covers all three: calls are kept [a]", "a"],
+    ]);
   });
 
   it("ends a claim at a sentence end even when bold words follow", () => {

@@ -26,7 +26,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
 import { KIND_ICON } from "./source-icons";
@@ -39,6 +39,14 @@ type Shown = Exclude<Source, { kind: "missing" }>;
  */
 export function CitationCard({ sources, start }: { sources: readonly Shown[]; start: number }) {
   const [at, setAt] = useState(Math.min(Math.max(start, 0), sources.length - 1));
+  const prev = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  const go = (to: number) => {
+    setAt(to);
+    // The step just pressed hides at an end, so focus moves to the other one rather than out of the card.
+    if (to === 0) next.current?.focus();
+    else if (to === sources.length - 1) prev.current?.focus();
+  };
   const source = sources[at];
   if (!source) return null;
   const Icon = KIND_ICON[source.kind];
@@ -51,10 +59,10 @@ export function CitationCard({ sources, start }: { sources: readonly Shown[]; st
             {at + 1} of {sources.length}
           </span>
           <span className="flex items-center gap-0.5">
-            <Step label="Previous source" hidden={at === 0} onPress={() => setAt(at - 1)}>
+            <Step ref={prev} label="Previous source" hidden={at === 0} onPress={() => go(at - 1)}>
               <ChevronLeft aria-hidden className="size-3.5" />
             </Step>
-            <Step label="Next source" hidden={at === sources.length - 1} onPress={() => setAt(at + 1)}>
+            <Step ref={next} label="Next source" hidden={at === sources.length - 1} onPress={() => go(at + 1)}>
               <ChevronRight aria-hidden className="size-3.5" />
             </Step>
           </span>
@@ -73,9 +81,10 @@ export function CitationCard({ sources, start }: { sources: readonly Shown[]; st
 }
 
 /** A step through the claim's sources. Past an end it keeps its place but is gone: hidden, out of the tab order. */
-function Step({ label, hidden, onPress, children }: { label: string; hidden: boolean; onPress: () => void; children: React.ReactNode }) {
+function Step({ ref, label, hidden, onPress, children }: { ref: Ref<HTMLButtonElement>; label: string; hidden: boolean; onPress: () => void; children: ReactNode }) {
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={label}
       onClick={onPress}
