@@ -84,8 +84,9 @@ export function SubmitButton({
 /**
  * Focus rule 6 (docs/ui/interaction.md): the first thing the form still needs. A radio group
  * with nothing picked, then an empty required or visible text field, then a select or date picker with no value.
+ * `form` may be any region that acts as one (a dialog whose act isn't a form submit).
  */
-export function focusMissing(form: HTMLFormElement): boolean {
+export function focusMissing(form: HTMLElement): boolean {
   const visible = (el: HTMLElement) => el.getClientRects().length > 0 && !el.closest("[hidden]");
   const invalid = form.querySelector<HTMLElement>("[aria-invalid=true]");
   if (invalid && visible(invalid)) return focus(invalid);

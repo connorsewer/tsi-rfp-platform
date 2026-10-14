@@ -10,6 +10,7 @@ import { choiceClass, HELP, LEGEND, RADIO } from "@/components/tsi/human-act";
 import type { CrmPick } from "@/lib/crm/adapter";
 import type { CrmCreateInput, CrmCreatePreview, Result } from "@/lib/crm/create";
 import { FormError } from "@/components/tsi/form-error";
+import { focusMissing } from "@/components/tsi/submit-button";
 
 type Preview = (rfp_id: string) => Promise<Result<CrmCreatePreview>>;
 type Contacts = (account_id: string) => Promise<Result<CrmPick[]>>;
@@ -257,7 +258,15 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
               Try again
             </Button>
           ) : (
-            <Button pending={pending} onClick={() => (missing ? setTried(true) : submit())}>
+            <Button
+              pending={pending}
+              onClick={(e) => {
+                if (!missing) return submit();
+                setTried(true);
+                const dialog = e.currentTarget.closest<HTMLElement>("[role=dialog]");
+                if (dialog) focusMissing(dialog);
+              }}
+            >
               Create in the CRM
             </Button>
           )}

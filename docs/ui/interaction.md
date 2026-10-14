@@ -25,7 +25,7 @@ Inside one layer, the binding mounted last wins. A binding returns `false` to pa
 
 ### What each key means
 
-A key means one thing across the app. Page-specific letters exist only where the page has an act of its own, and each is named in its control's tooltip ("Draft this answer · D") and listed in `?`. A `kbd` hint is drawn only on the top bar's Search and Ask, the screen's one primary submit (`⌘↵`) and the `?` sheet; one control per screen shows `⌘↵` (DESIGN.md rule 11, D-198).
+A key means one thing across the app. Page-specific letters exist only where the page has an act of its own, and each is named in its control's tooltip ("Draft this answer · D") and listed in `?`. A `kbd` hint is drawn only on the top bar's Search and Ask, the screen's one primary submit (`⌘↵`), the `?` sheet and Tab on Ask's suggested text; one control per screen shows `⌘↵` (DESIGN.md rule 11, D-198).
 
 | Key | Means | Where |
 |---|---|---|

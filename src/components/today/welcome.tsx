@@ -153,7 +153,7 @@ export function TourResume({ href, where }: { href: string; where: string }) {
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href}>
-          Pick up the tour
+          Continue the tour
         </TextLink>{" "}
         · {where}
       </span>

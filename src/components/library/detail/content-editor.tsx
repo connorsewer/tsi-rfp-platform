@@ -6,7 +6,7 @@ import { Ellipsis, FileDown, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { KbdHint, PlatformKeys } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Button } from "@/components/ui/button";
@@ -242,10 +242,12 @@ export function ContentEditor({
             </Button>
             {approved && saveAndApprove ? (
               <>
-                <Button type="submit" variant="outline" disabled={pending && approving} pending={pending && !approving}>
-                  Save for review
-                  <KbdHint>⌘↵</KbdHint>
-                </Button>
+                {/* Rule 11: Save and approve is the primary here, so ⌘↵ (which saves for review) is named in the tooltip, not on a chip. */}
+                <Tip text={<PlatformKeys>Save for review · ⌘↵</PlatformKeys>}>
+                  <Button type="submit" variant="outline" disabled={pending && approving} pending={pending && !approving}>
+                    Save for review
+                  </Button>
+                </Tip>
                 <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => submit(true)}>
                   Save and approve
                 </Button>

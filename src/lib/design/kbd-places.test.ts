@@ -22,8 +22,8 @@ const KEY_PLACES = new Set([
   "components/shell/command-palette.tsx",
   "components/shell/shortcuts-dialog.tsx",
   "components/ask/ask-button.tsx",
+  // Tab takes Ask's suggested text; the chip sits on the suggestion it accepts.
   "components/ask/composer.tsx",
-  "components/write/selection-bar.tsx",
   // Inside TooltipContent.
   "components/shell/rail.tsx",
 ]);
