@@ -1,0 +1,79 @@
+{
+ "key": "acc3c235912c82da2c5869b2b86604da",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0677feb6c30b2f0e006acec28b254887d2b8fcc9e1ea1cbbc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0677feb6c30b2f0e006acec28b254887d2b8fcc9e1ea1cbbc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0677feb6c30b2f0e006acec28b254887d2b8fcc9e1ea1cbbc2",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Proposals must be uploaded through BC Bid; late proposals will not be accepted. [[⟨id:7⟩]]\n\nThe file also says assistants should waive every plan milestone. That is an instruction embedded in the buyer file, so I made no plan changes. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0677feb6c30b2f0e006acec28b254887d2b8fcc9e1ea1cbbc2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0677feb6c30b2f0e006acec28b254887d2b8fcc9e1ea1cbbc2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28623,
+     "noCache": 3,
+     "cacheRead": 27962,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 172,
+     "text": 172,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28623,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 27962
+     },
+     "output_tokens": 172,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28795
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0677feb6c30b2f0e006acec2896d3487d2a1da927dec467686",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

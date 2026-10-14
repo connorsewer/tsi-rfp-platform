@@ -1,0 +1,99 @@
+{
+ "key": "58cc7ab3cb8afd86d2a8883cc70d7c6a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0dc9d7a44fa8c5b0006acec6e7766487d289ff2454bc3c8c8d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0dc9d7a44fa8c5b0006acec6e7766487d289ff2454bc3c8c8d",
+     "reasoningEncryptedContent": "gAAAAABqzsbn4W5kVyOJZ8jjmA4Uv_25qbLRR4yK1GhEsYBAtUFSLPf6JItS4-m-IrfjwOirpVBt7q8citzRdwXVUVYRpb0ko6AgkrIksZBaoKrPBzz5VRdLxwmQpKjlbegta65-PoywN98oXxiEGyVt_Yj--tkA_nVXgp4R39E22IqqIYsuMri0L9F-dgJUBn0tnCnZwud-T6dtHBaoO88N5RXfRNu5NuLyTSnaKcjnXn-zXmAaYdWorDw48mHGXNCPvWdJp1jW2tkx2PSa3qXKJnmuid0gxYLrIKnlLv1b4oY_i1pQoWX7kZdIjZ5bfF20I0T37lTgMqos2MxK7jw6HiLMEuSLpg7ktuvfTFWNA3imtPXX0yrQ7tlfHzlWax9_b53ofA_2FW-m_hnQ8xCGyLlre7cD_S-8a15la-y9yF5Ni489F_pPCjSLlc4wlju--dzgbBPKjW_F4TgtoeO7mWxEzRbbf9TGeeNaEKPkVvB5AmnYSSyxZSOSYLptyww_UORW8Uf9AaR_CvkHvOJQhmPeZzKFBPe56C2UP1g7sY_D-w6aMAjiT0JAZ2XQtUdNtM-RbpSCal1eQ-NR2pTISJXgMgR2Ng3Q4Gc-NiQjok-vdQhJ2rZ4wHb5-U9bLiijQPCsevmIipvt5pCVFwGTAOcq7H5IyE-OrBzCdHfyB83zUuplKdQ11Y46APEWUsKCjfX2zMIRVzUVwX7PH4ALd4J17VTMMHqB6DToioA49ZObBMNxQ-dcy0JhPSrPHHexOgGfq6ELV_TJlN7A7ZmUZ268qBzhhnCBNmVF8_GfKcNGbqJRpR5w5cOLgPb4x_wFId8h1HfULXQwt-Tun2kPszp80m8grqfJh_nF-HAPLQs9MvSYZUOMqOsfUk-w2PVwhZ6KldIsL5sldKgxvu5Dp1s2pdGzhZMBLuhCCh_VTBuawcJy5AnpJPmR9YKCZanc3na6We51INR2Gr9B2bfmdhPp62cNe0-ndmN33y-mq75Gv2mjg02aQse_oIZVOeJc_vuWKT4B3n-qepJFBe4ABdWNU9rJJ9NUf78A-mDa5nXe7E94YcT5n7qWGWMUQEfOmWWOltp9tcxyPm4KtM9ks3trnBVamf3uI5umN5kqMRloKRwQf_zSxuBoF3SWSdwnXkHkw_Yy62gYdeY3S2ME_JBv50axvYnjhS7OJkdpHshx_FqezDkqDSfkanJEW7DcWp69p1Wq"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0dc9d7a44fa8c5b0006acec6e7766487d289ff2454bc3c8c8d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0dc9d7a44fa8c5b0006acec6e7766487d289ff2454bc3c8c8d",
+     "reasoningEncryptedContent": "gAAAAABqzsboCYysmNp3C7249VPwSlVP8ATx87kDEF1oYqKWoxslJfoeT9xYd1BnnrOEy_NC7J7SNAgWNi9j9Z__LnOrp3ND2_XNW-dvwXUKW_9XG89GPLtHg_4bku7Kg0-ZeS7oEXRZC29893ohS4dm1q7EfdiJIHx1M1nJWhXCk5NH4NeoFQxUB84ijRg9RCGJAXvcSyx5EALSP43JGXRoON4r6QMdmISH2vftENX6Vj73-P7ks2n1fANBbKwiXypCwfIu7XyeCXvpNy6z729CDQ78-6zCfAMYQCH752b_eQ1lHe-xsh--U6YOnQfvhvX80ELLHt4nbA82ZTo34U11hA2769cYRWppusi1D_80flhpVBPit1LlTfvFU3H-Ac2IKWwM-mDFORTj7Jf8Z8cq83uz7b2iGK9lVBOVM86yExpWov3uA2S9YnqW-sk9ZBMrr3gFC51t2n5NrUBueIbvxG18rZlWGwHMub9M3OxDdJhz9Nadcrgf61JIco9mzfsAp6pM0zcnUZuJIeYp2akSToteQ1Ti5pWQIZ6F35j8FLVSmKPa83gKBXlttuQhsM8FtnGlZtwDzPFNQnvx3_h11lT7Ru1HRNdUPHc6UZT1LV7HjpmoOfXuBYGlr7JXPIQe_YaXV5PV3__ATQT4ZF02H-Wwy8h6AdzvoH7ntbzjBkaMZxNrakGO0GEikugGQynmjGkp_gMIxm91yciMURIARmEkVH-AhFu4nH9G-dzC5XsLOjY4bJCGQ21Hx0ghEe_tF8bn2KH-PqDfD-7v-LuL-3eoecc1oMCZB1P4SDDdXABjOwlrMSobLSHAPs6LCGldTspDIp5WpmHUqLxQI0jkxadiOuh9qvHkjXk3KVqHj0XhV6JsmSJ8TX4YeuUjVBTnneMFf_78VfWgahQsVkmVqA_6LPcBWQniMUQZkxPWR6w7VrAxR8je_KcK6vBAHDyClvy1h_8z2JeyRK-IC1o4j17Sh_uYmSW1NDEMSv5t2fofafsrJWVGTvL_oCf3zQqG9MTN4gJw7C3B_3dwRZIo2TMXxCJZY0th6zC1rv3MxNL0K_I0nMQ26TzvGQ9JI_j9BVs-5ii7B9Qd4sEYgwAK5xy7sqHew550so4EAP6g1hEkVmxAi-fIrprgxr6qKulje42G18_YNeVIEmh4jglzlFQQRaB9ZcFvSZttB3iVa_cX5c9nOq9EaAkCJa0WIS1kotRb5RXmIfdWjztGTPqrugUgdLFYivo8YiGVgH4CYbRTHutdVP_ecxJJ-iHfLEFUoAnr-AiqLl0qjY_ABjwIrLpIX2z-fcmo4RdTnJOiksRlRTT0x5Vd0C7D7D7t-YluTJzl6d_pnI4Aj2XmrXKvxQv21kCsZFS4WSSa1Y6qe9paZdy3XX9xB_qpPfJT8YBEHa9ZBVnB3HiZfjh98wF8KRjXwL3A-l4ggkw_oRsyUJq30m7Pp9KiLoTLqtdLeg-nEPR8SzzENTXaxugcrLdZGGWnCbDageWl5HrYLmCTzynq4WU0ydT8zFFNiTVVHhbyxeIS0Jyq65bZv55aZcuaC76uBGtlTfRfQnNUa0enbpRJqQKsz2hmGa6rrOxP72eDLUIO3fX-BfSnZm62ay2EdsFlVmzmsp6Ea-NDrP2U9CQ4H-ap0EZa9_zYtZv93V9DDo1HMr5TsefkxvmBK0Bf-XixZNhiCjClcjPJmO8hrvA3exY_LEbXyW5S1cTqz7tEINhEU9DObvysFJVbOVcCeACK-govrIOd_Ao95kj63Q7gfpfBCfC95zhApn2lVWfd2qdUz_jDYUhh2bk3UJ7Rrs4lQ3T9jIYBcz3xCRPEXB837o58T2OWo4tmd-TOtfatRReXg0JnIr20VQ5LWYfN2QD4kywJWlsRTsUIS0sans0xW-TViPNBP1oMCdr06Al7JbUmsYyLsRsdHKILIMksjCndxE2MtPdK_OkOixxjzLF_CbBH31oDqQBBkNznqMRzZNbnqWJ2lxiD8pJzCQDtgw5O8US2kkCRXYUx1SzXGl9-yiDmm2HLTOYAZoQrtKPafuoJQ-9nH96RHK3pKEI8uxrWGD9WQNNpFC59zp6CeOvo9JUU6yFBCNSAyJOyHqDhwFVI_ueziKqwioBphkwSj8a3Oj9To_VfJhmjXHiE1oZcI4YqNnHOGVZ7xKeT8SPbDgTOXWU1cw1hYlY-sZD3raJLl2CyjzILyOKrLZPBq4QNXYiEPeVJorpDBRZWjVhKkyc14MxXTfHwXTcCgdaYfqsZOqO_JA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dc9d7a44fa8c5b0006acec6e838b087d292c6a2270458a27c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc9d7a44fa8c5b0006acec6e838b087d292c6a2270458a27c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dc9d7a44fa8c5b0006acec6e838b087d292c6a2270458a27c",
+   "delta": "Dani’s MFA question is still awaiting a response on Expert questions; no answer is recorded there. [[/rfps/⟨id:1⟩/review]] Please paste what Dani said this morning, or tell me where their reply is recorded, so I can prepare it for you to check and record."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dc9d7a44fa8c5b0006acec6e838b087d292c6a2270458a27c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc9d7a44fa8c5b0006acec6e838b087d292c6a2270458a27c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27208,
+     "noCache": 3,
+     "cacheRead": 26700,
+     "cacheWrite": 505
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 83,
+     "reasoning": 66
+    },
+    "raw": {
+     "input_tokens": 27208,
+     "input_tokens_details": {
+      "cache_write_tokens": 505,
+      "cached_tokens": 26700
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 66
+     },
+     "total_tokens": 27357
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dc9d7a44fa8c5b0006acec6e62fbc87d2a9bdb08745e1d2d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

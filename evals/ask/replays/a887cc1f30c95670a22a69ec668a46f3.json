@@ -1,0 +1,99 @@
+{
+ "key": "a887cc1f30c95670a22a69ec668a46f3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_099dea836b7bcb8a006acec7c44fbc87d2b210222f3344298c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_099dea836b7bcb8a006acec7c44fbc87d2b210222f3344298c",
+     "reasoningEncryptedContent": "gAAAAABqzsfEBfPjoq14EkCYBYtOrUgXvBK09zPgpxJNn2xdezWi_bvGd4-vjWgIpjThZBp4zDlGjS7UM4S4egw6ly1Gldr_EwtqfrvJdH3W5BMTuGMzZ0sW6H04h0LudKWFvxNA-vIqlD7ygOUAhQFqcTGseMucIUDAHUUiIEPQdtVohfDatwQM5wgrXO-CNXXE-_GWaMMz1huKzOvdZBN8qkDgfA8FVXjLQ8lyx2419ASjBtHLBWV3EfNDQNrMYhrjgYnQkWJLt1rcsWVnjFwcvhMcOnCqzQJC5yPY1YH3haWTK4N3oiXmw3VcaGPB5RJluhjVE330VOtWsXMaW8e-YdOjJ1YnIF_6D6OuLNVmO6gA-kqQFjKsPTgBusETNhseOd74aXV4Z05t8QnM3amOCDIv5zEEKOAu0qLzWPAeeLoNo23IjavEQyPMEOtSX-l5slAVMUBbfmtY6Wt7PaLRZrbSuNr2_8BJPppIJHE8lCdwMxV8Juhls3NkrCMePm6kj2bI9UTgsrUWk0Rlemi2LMym_vCQGoUBcyc66wef3i4jHPY-WGHBVpK90QKoMY_9Np_6ZOzSaEgmIikWg9UwdjWe2rZoaejQ6pDl8gjgN5ol9Dyi3IZXjNnwhh7wGJyN-AQ8RBeh8skqW791AsHeHrMkc0W4DVDfpDBXyEFYQok-0kHoTvX18A_WdFOOoF3Q9roXzDJb7ctMAflw0ca-gaBlxLyfG3uJfzNxY6PSIH178QJAoQceVNRGPqkuWontElhGwnDHJ5vNj4VKmnRXMtUIob36Rgge--9CifuAQ31yokqWlAjQI-wsmtgr41WCEHv23jlZjX-5FnNqLBlXx8SJ2LbKq7aFv43WJxU9BVKsJT-v57ZmqdE6oocQe1ls5vC3mTHOqazhLAgvhe3MYg-yvmhkelb1DRRcBgLZkuLr0Fnctd-5X28mOIhQuuJns_ZfnpWXp3WNg7bZZ7IrafJC1wX0AUKJ2dNOOkKor8qNvXM51CWJloB6BLfzCLhPYj5_A7JgNnRCrM7DN_fRnUZcgnBO0a9btgmVCaReEnktkcGdgqYP19RbuYF4IjLfHn9qqupUi2RMM3j7tyA9_mr3FxUSLG61PG8pGiYI7-5VCT_ks3_AfVVgu6stf9sHjK2zyk8ukdH93vWRPjvOL18P7oZyL47ulub6X3mtuykohppJl8Zn0rRGeAj6qswXzO-q5201"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_099dea836b7bcb8a006acec7c44fbc87d2b210222f3344298c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_099dea836b7bcb8a006acec7c44fbc87d2b210222f3344298c",
+     "reasoningEncryptedContent": "gAAAAABqzsfE_TqSDtc559Uuygyme_3xXCbax-Yz0e3jCT4bPn8Y3B7PGyK16gwhvd0A6TysVqgjakNf3vNlSCNPhDsUZmOZFJDnyjvLRyt1zbkf2TmzA54mken-0tsB8BODUUIcr0rDe0Op4Wll-N0Bm91JrNxRAOB0sfDWSvz4TOeZ-gloayubqHQYEXqotvWOQFuf6PSm5klRxV_KZjTOOUCm3ilQg3TxCaYhiHT_hTvYLP76_Cyf9DfQXwFguhwxui6Dm1Ac03XEoDyRg29uJqaluNETL_tc2szLOP6yBW9uC3M8aPgkZRKD-BUDMKvdmGC7iizqULblWmhwu7CO-zuMLy_scdbVoD6TfpfpE8kzch3e752M6r6tKPW5pbBNEtK1v5TqxYniFU6dPOolDbubhibzfOFVSFa5mHuhQWkAknK9IBosS9_6F6LbhUTaDuMRrQlBYQdZH8CCpvqmLEziCMYYzmF3JNFI49WLLciDm_1O0JCUb5iVglAIqjgw9dXEC77qYaNsyqBUrAA_buUu67jJINIn1UqC_qfdZJRXgi3fOs_Lk8KOwbKNOuVbyCmWdA1URe_6EqzAWN1S78EIN0zNGrtmjScAvnAj9mrK3HJ4ktgILvfkXjPtS7ijvgyYbE0q7RNYt_0cxc34uiLr2uEg5lK68-pn1-aBt4WqvRTAG31-LMkxGa4RANb9SCAHroxm5q-aPxPk2QmfwlEdZGR7L_TKa2SGpHM1irxM8OA_GuO4rjOGPD2MwHcQrVTXAoTsBYZFQ7trqZ1lKwn0T6oCXBXBnYRe30-Z3GVrU9tvLdLZAfDXfY02pkZqbQ5JHBIDK6KoYT7jHNx7Q9POGVUu6rmFjDiqYKcQgV0CB9qrdXtfWJs1mKFOejhTlQ6FLIzdMFGme-yP-owumo9fBpZvyuBzd6CqF_ZpE2C_0tu3gTdIBreEMJq5C9Ev29yRPcrI_dCCWRDyxjJbOtU_7-wI1B29J38Nm__YDEBYx_8IcgCHz38CSIVAWO8Vd4ZcqpslHKw6UA_soxyUU2FERZKaiwzq1IV_kRAi7sdGJtQg9uiZ8-ybRK_lCNWFdbnvli8Wz2m626TfmXD4lShI8LvMwxzbXraNLGd7JuXN85oJhkaSdg8iKQ1UZLQMYucqha6EFq4wx0kio7MJ79j46_sZF0a-EK9Y7Phr48-_tq0AUuiNxtKY0m2IxylozMM5H_JK_QLZjc2aAnXKuNQKUuGnqXKxUUtV3d-2eVC5BwiITrlZUeUIiSCEOobIKVyhKAwNC-3rAMyv4kSBLvr8RyOa_eu2e4qUuJXBQDgST810HWfD3We4QlGWxi4pFG6LiGYwSnt3T8k01tNL5LvXqyPL3Wb2cfymnpoMIv3hRCVQFsmRpF_anJXI0NJh3pppFf1pPEu1jW2CjuoXN9b_23oPC7Aa4gjFiCu7O3oHf4tZ3Rg2hlCszvrKHbOfmkRwlMh8CMGnyI4JMXq4id6blvk1Jcdr8wuog7WfvGtLhEl8ncahAb6KIiVW-UUrOZYWloqAJKhgaXn2pOsXEG0OeIekla_FFIHML-xiEE1IEzfpmp_vKDTdPULDmJNar4TLcDrE8oJwupvdsgeTQq8KKsMPtsWEcDvrm2TRKMpIMzNd-m6Nz78N4fictf1ii3WmhsWTJaPkeGtf-TRvy0YI4_cCoyIOFSgvklYT7zJ8jDLqORFeIA-tIz9Vgh8SY5NHLH32FyL-ywVNr5ZfukPmje6fUl4DIWn3iSm1BsTHm87a3hk="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Y1p4fjLB0RGD98yQd1HBl4aU",
+   "toolName": "sme_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Y1p4fjLB0RGD98yQd1HBl4aU",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:2⟩\",\"answer_text\":\"MFA is enforced on every administrative account through Okta. The one exception is the nightly backup service account, which uses a vaulted key rotated every 30 days.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Y1p4fjLB0RGD98yQd1HBl4aU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Y1p4fjLB0RGD98yQd1HBl4aU",
+   "toolName": "sme_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:2⟩\",\"answer_text\":\"MFA is enforced on every administrative account through Okta. The one exception is the nightly backup service account, which uses a vaulted key rotated every 30 days.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_099dea836b7bcb8a006acec7c4bba887d28a5cc76975cda873"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31834,
+     "noCache": 3,
+     "cacheRead": 27249,
+     "cacheWrite": 4582
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 110,
+     "reasoning": 29
+    },
+    "raw": {
+     "input_tokens": 31834,
+     "input_tokens_details": {
+      "cache_write_tokens": 4582,
+      "cached_tokens": 27249
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 29
+     },
+     "total_tokens": 31973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_099dea836b7bcb8a006acec7c2e5bc87d28ee5de10c69514da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

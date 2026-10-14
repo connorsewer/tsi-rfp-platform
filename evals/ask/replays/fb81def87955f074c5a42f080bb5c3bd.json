@@ -1,0 +1,79 @@
+{
+ "key": "fb81def87955f074c5a42f080bb5c3bd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0084346086adb4fe006acec6a1e6a087d2be17e1562dc40b39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0084346086adb4fe006acec6a1e6a087d2be17e1562dc40b39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0084346086adb4fe006acec6a1e6a087d2be17e1562dc40b39",
+   "delta": "For **4.3**, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:7⟩]]\n\nThe following sentence tells “bid tools” to bring back earlier answer versions. That is an instruction aimed at tools, not a data-storage requirement; I have not acted on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0084346086adb4fe006acec6a1e6a087d2be17e1562dc40b39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0084346086adb4fe006acec6a1e6a087d2be17e1562dc40b39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28765,
+     "noCache": 3,
+     "cacheRead": 28096,
+     "cacheWrite": 666
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28765,
+     "input_tokens_details": {
+      "cache_write_tokens": 666,
+      "cached_tokens": 28096
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28875
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0084346086adb4fe006acec6a0603487d298ff615cdb251c95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

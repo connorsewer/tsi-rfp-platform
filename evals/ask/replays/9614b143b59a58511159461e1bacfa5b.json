@@ -1,0 +1,79 @@
+{
+ "key": "9614b143b59a58511159461e1bacfa5b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f000b548e78d897006acec6f55a9887d28dc273f66fca5ba7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f000b548e78d897006acec6f55a9887d28dc273f66fca5ba7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f000b548e78d897006acec6f55a9887d28dc273f66fca5ba7",
+   "delta": "Addendum 3 says the proponent itself must hold the Saskatchewan collection agency licence; a subcontractor’s licence does not meet Requirement 1.02. [[⟨id:11⟩]]\n\nThe card below will log that as the buyer’s answer when you check and press it. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f000b548e78d897006acec6f55a9887d28dc273f66fca5ba7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f000b548e78d897006acec6f55a9887d28dc273f66fca5ba7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28724,
+     "noCache": 3,
+     "cacheRead": 28473,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28724,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 28473
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f000b548e78d897006acec6f42a7c87d2b8d7e664b2cf48b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

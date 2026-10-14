@@ -129,8 +129,8 @@ export function FilePicker({
           {files.map((f, i) => {
             const key = pickedKey(f);
             return (
-              <li key={key} className="flex min-w-0 items-center gap-3 py-1 pr-1 pl-3">
-                <span className="min-w-0 flex-1 truncate text-table" title={f.name}>
+              <li key={key} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1 pr-1 pl-3">
+                <span className="min-w-32 flex-1 truncate text-table" title={f.name}>
                   {f.name}
                 </span>
                 <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatBytes(f.size)}</span>

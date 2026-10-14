@@ -1,0 +1,79 @@
+{
+ "key": "08dffee114c4b082ef433da9fbbf8fb4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052289190f703fae006acebea95ebc87d2b1c076665999ef1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052289190f703fae006acebea95ebc87d2b1c076665999ef1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052289190f703fae006acebea95ebc87d2b1c076665999ef1b",
+   "delta": "There’s no recorded rewording for this entry. It’s still on version 1, with no proposed changes or review history shown. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052289190f703fae006acebea95ebc87d2b1c076665999ef1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052289190f703fae006acebea95ebc87d2b1c076665999ef1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27018,
+     "noCache": 3,
+     "cacheRead": 26694,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27018,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 26694
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27076
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052289190f703fae006acebea7f23c87d2955a53c36a77383e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

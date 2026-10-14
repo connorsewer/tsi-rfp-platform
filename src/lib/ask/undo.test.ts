@@ -16,7 +16,7 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { READ_EVENT } from "@/lib/rfp/addendum-answers";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { readySections, sectionStates } from "@/lib/write/sections";
-import { corrections } from "@/lib/ingest/corrections";
+import { corrections, roundOf } from "@/lib/ingest/corrections";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
@@ -1133,6 +1133,23 @@ describe("Undo this turn on Files and checks (slice C)", () => {
     await run(s.db, "package_file_correct", again.asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum" });
     await run(s.db, "package_file_correct", NEIL, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "terms", version_status: "current", required_for_response: false, requirements_source: null });
     expect(undoTurn(s.db, atButton(), again.turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ why: "“RFP.pdf” has changed since, so it stays as it is now." }] });
+  });
+
+  it("puts a file's kind and year back, and leaves a year someone changed since", async () => {
+    const s = setup();
+    packageFiles(s);
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "earlier_round", round: 2022 });
+    expect(roundOf(s.db, s.rfp_id, "pi-rfp")).toBe(2022);
+    expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
+    expect(roundOf(s.db, s.rfp_id, "pi-rfp")).toBeNull();
+    expect(s.db.select().from(S.package_items).where(eq(S.package_items.package_item_id, "pi-rfp")).get()).toMatchObject({ document_type: "solicitation", version_status: "current" });
+
+    const again = turnOf(s.db, s.rfp_id);
+    await run(s.db, "package_file_correct", again.asAsk, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "earlier_round", round: 2022 });
+    await run(s.db, "package_file_correct", NEIL, { rfp_id: s.rfp_id, package_item_id: "pi-rfp", round: 2021 });
+    expect(undoTurn(s.db, atButton(), again.turn_id)).toMatchObject({ ok: false, code: "moved_on" });
+    expect(roundOf(s.db, s.rfp_id, "pi-rfp")).toBe(2021);
   });
 
   it("leaves the submission method someone set since", async () => {
