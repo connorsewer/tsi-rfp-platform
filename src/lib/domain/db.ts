@@ -25,7 +25,8 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // A fresh clone has no data/ folder, and SQLite will not create one.
   if (file !== ":memory:") fs.mkdirSync(path.dirname(file), { recursive: true });
   if (rootOnLiveDb(file, process.getuid?.())) log.warn("db", ROOT_ON_LIVE_DB, { file });
-  const sqlite = new Database(file);
+  const snapshot = file === ":memory:" ? migratedMemory : undefined;
+  const sqlite = snapshot ? new Database(snapshot) : new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
   // A background job and a person writing at once wait for each other instead of failing with "database is locked".
@@ -33,7 +34,7 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // The WAL default: a commit is safe if the app crashes; only a power cut can lose the last one.
   sqlite.pragma("synchronous = NORMAL");
   const db = drizzle(sqlite, { schema });
-  migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  if (!snapshot) migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
   sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);
@@ -42,8 +43,16 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   if (leftover.length) log.warn("event_chain", "cleared a declared-change flag left set", { reasons: leftover });
   // Events written before the chain get their hashes once, oldest first (new columns only).
   fillChain(db as unknown as Parameters<typeof fillChain>[0]);
+  if (file === ":memory:" && !snapshot) migratedMemory = sqlite.serialize();
   return db;
 }
+
+/**
+ * The first ":memory:" database a process opens, serialized right after migrations. Every later one
+ * is built from these bytes, since running all migrations again is most of what a test spends on opening a db.
+ * File databases always take the migrate path.
+ */
+let migratedMemory: Buffer | undefined;
 
 const RFP_DATE_COLUMNS = ["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"] as const;
 
