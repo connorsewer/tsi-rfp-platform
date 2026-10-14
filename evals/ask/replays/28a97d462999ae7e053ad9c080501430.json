@@ -1,0 +1,79 @@
+{
+ "key": "28a97d462999ae7e053ad9c080501430",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05b85af4ea2c328b006acfdd511a7887d29086d866d4304322",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b85af4ea2c328b006acfdd511a7887d29086d866d4304322",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05b85af4ea2c328b006acfdd511a7887d29086d866d4304322",
+   "delta": "None of the 41 library entries tagged **information security** has an assigned owner. [[/content]] Xena Patel is the **suggested** owner for all 41, not their recorded owner. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05b85af4ea2c328b006acfdd511a7887d29086d866d4304322",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b85af4ea2c328b006acfdd511a7887d29086d866d4304322",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33095,
+     "noCache": 3,
+     "cacheRead": 32919,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33095,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 32919
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33146
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05b85af4ea2c328b006acfdd4ca32087d2b8ed60f67aeaa664",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

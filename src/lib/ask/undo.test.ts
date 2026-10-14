@@ -227,6 +227,8 @@ const CASES: Record<
   // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
+  // Two rows to one person, and both back.
+  owner_assign_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], owner_id: "p-neil", reason: null }), changes: 2 },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
   // Draft › Proposal and the registry. The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },

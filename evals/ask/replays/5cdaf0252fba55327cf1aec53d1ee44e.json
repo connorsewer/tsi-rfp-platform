@@ -1,0 +1,79 @@
+{
+ "key": "5cdaf0252fba55327cf1aec53d1ee44e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cfa01f828af65dd006acfdeb849a487d2a4106fe94446fda6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfa01f828af65dd006acfdeb849a487d2a4106fe94446fda6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cfa01f828af65dd006acfdeb849a487d2a4106fe94446fda6",
+   "delta": "Press the card to send **SOC 2 Type II report** to Xena Patel for review. It will create a review link; nothing has been sent yet. [[/content/⟨id:1⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cfa01f828af65dd006acfdeb849a487d2a4106fe94446fda6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfa01f828af65dd006acfdeb849a487d2a4106fe94446fda6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27767,
+     "noCache": 3,
+     "cacheRead": 27551,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27767,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 27551
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27853
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfa01f828af65dd006acfdeb7004487d2af49f5cd0ac3a8e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

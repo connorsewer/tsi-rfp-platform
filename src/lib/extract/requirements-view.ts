@@ -6,6 +6,7 @@ import { document_passages, package_items, required_artifacts, requirement_gates
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
+import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
@@ -65,6 +66,12 @@ export interface RequirementView {
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
+  /**
+   * D-205: who owns the row, a person id and their name; null on a row with nobody named, and always
+   * on a heading or boilerplate, which take no owner. A question's owner writes it; an instruction's
+   * owner confirms TSI can comply.
+   */
+  owner: { id: string; name: string } | null;
   /**
    * Parsing step 2: what the second, independent read called this row when the two reads differ
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
@@ -268,6 +275,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
+      owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
       scan: scanOf.get(r.requirement_id) ?? null,
