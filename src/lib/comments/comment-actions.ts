@@ -29,6 +29,7 @@ export const COMMENT_ACTIONS = {
       response_item_id: z.string().nullish().describe("The answer version the words were selected in; null for a comment on the whole answer."),
       quote: z.string().max(QUOTE_MAX * 2).nullish().describe("The selected words; null for the whole answer."),
       body,
+      for_person_id: z.string().nullish().describe("Who the comment asks something of, a person on People; null for no one."),
     }),
     rfp: onRfp,
     refresh: pages,

@@ -42,9 +42,16 @@ type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow 
 
 export const matches = matchesFilter;
 
-/** D-204: Comments shows the answers with an open thread, matched by the words typed as any filter is. */
-const listMatches = (row: AnswerRow, filter: ListFilter, q: string, comments: Record<string, number>) =>
-  filter === "comments" ? (comments[row.requirement_id] ?? 0) > 0 && matchesFilter(row, "all", q) : matchesFilter(row, filter, q);
+/**
+ * D-204: Comments shows the answers with an open thread, matched by the words typed as any filter is;
+ * Needs me also holds an answer whose comment waits on the person.
+ */
+const listMatches = (row: AnswerRow, filter: ListFilter, q: string, comments: Record<string, number>, forYou: ReadonlySet<string>) =>
+  filter === "comments"
+    ? (comments[row.requirement_id] ?? 0) > 0 && matchesFilter(row, "all", q)
+    : filter === "mine" && forYou.has(row.requirement_id)
+      ? matchesFilter(row, "all", q)
+      : matchesFilter(row, filter, q);
 
 /** The list of questions in the order the RFP asks them, with each answer's state. `comments`: open threads by question. */
 export function AnswerList({
@@ -53,13 +60,17 @@ export function AnswerList({
   basePath,
   header,
   comments = {},
+  forYou: forYouIds = [],
 }: {
   rows: AnswerRow[];
   selectedId: string | null;
   basePath: string;
   header: React.ReactNode;
   comments?: Record<string, number>;
+  /** Questions with an open comment waiting on the person. */
+  forYou?: string[];
 }) {
+  const forYou = useMemo(() => new Set(forYouIds), [forYouIds]);
   // D-100: an approval held for Undo shows as approved here straight away.
   const held = useHeldKeys();
   const rows = useMemo(
@@ -89,13 +100,13 @@ export function AnswerList({
     const c: Record<ListFilter, number> = { all: rows.length, mine: 0, todraft: 0, review: 0, flagged: 0, approved: 0, comments: 0 };
     for (const r of rows) {
       const state = filterOf(r);
-      if (r.mine && state !== "approved") c.mine += 1;
+      if ((r.mine && state !== "approved") || forYou.has(r.requirement_id)) c.mine += 1;
       if (r.flagged) c.flagged += 1;
       if ((comments[r.requirement_id] ?? 0) > 0) c.comments += 1;
       c[state] += 1;
     }
     return c;
-  }, [rows, comments]);
+  }, [rows, comments, forYou]);
 
   const shown = LIST_FILTERS.filter((f) => f === "all" || f === filter || counts[f] > 0);
 
@@ -103,7 +114,7 @@ export function AnswerList({
     const out: Entry[] = [];
     let section = "";
     for (const row of rows) {
-      if (!listMatches(row, filter, q, comments)) continue;
+      if (!listMatches(row, filter, q, comments, forYou)) continue;
       if (row.section !== section) {
         section = row.section;
         out.push({ kind: "section", title: section });
@@ -111,7 +122,7 @@ export function AnswerList({
       out.push({ kind: "row", row });
     }
     return out;
-  }, [rows, filter, q, comments]);
+  }, [rows, filter, q, comments, forYou]);
 
   const href = (id: string) => {
     const p = new URLSearchParams({ requirement: id });
