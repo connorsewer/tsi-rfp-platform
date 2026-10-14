@@ -35,7 +35,7 @@ async function notThere(hash = HASH) {
   expect(await res.text()).not.toMatch(/Question 1/);
 }
 
-describe("/api/prompts/[hash] (G-27b)", () => {
+describe("/api/prompts/[hash]", () => {
   beforeEach(() => {
     jar.cookies = { rfx_session: "super_admin" };
     vi.unstubAllEnvs();

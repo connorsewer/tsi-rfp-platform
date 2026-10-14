@@ -24,7 +24,6 @@ import { GoNoGoLinkView } from "./go-no-go-view";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-/** A link that matched a request. */
 export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
 
 /** Where an entry sits in its packet, when it was opened from the packet's own link (D-125). */
@@ -97,7 +96,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   const library = request.target_type === "content_item";
 
   const entries = nav?.entries ?? [];
-  // E-05: after recording, the next open entry in the packet is one tap away.
+  // After recording, the next open entry in the packet is one tap away.
   const next = nav ? (entries.find((e) => e.index > nav.index && e.link.state === "open" && !e.link.superseded) ?? entries.find((e) => e.link.state === "open" && !e.link.superseded && e.index !== nav.index)) : undefined;
 
   return (
@@ -276,7 +275,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
 }
 
 /**
- * Audit E-01. An expert's question link: the ask first, then the buyer's question and the answer
+ * An expert's question link: the ask first, then the buyer's question and the answer
  * so far for context, then one field for their answer. Recording spends the link.
  */
 function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; request: ReviewRequestRow; done: boolean }) {

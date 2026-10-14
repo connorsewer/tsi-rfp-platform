@@ -141,7 +141,7 @@ function stubPlan(input: KickoffAndProjectPlanInput) {
         { title: "Portal entry and submission", task_type: "submission", owner_role: "rfp_lead", start_at: back(1), due_at: new Date(deadline.getTime() + 86_400_000).toISOString(), milestone_type: "submission", effort_hours_low: 2, effort_hours_high: 4 },
       ],
       assumptions: ["Stub gateway: standard business days, no holidays, no capacity constraints."],
-      // AI plan 6.2: the stub drafts one theme per past bid it was given, so a test can see what the call read.
+      // The stub drafts one theme per past bid it was given, so a test can see what the call read.
       win_themes: (input.past_bids ?? []).slice(0, 4).map((b, i) => ({ theme: `Stub theme ${i + 1}`, drawn_from: b.split(" (")[0] })),
       // D-117: the stub quotes the first few words of the buyer's text it was given.
       kickoff_drafts: stubKickoffDrafts(input.buyer_context ?? []),

@@ -1,4 +1,4 @@
-/** G-11a. What the purge reports, in words, without loading the purge itself (Today reads this). */
+/** What the purge reports, in words, without loading the purge itself (Today reads this). */
 
 export const CATEGORIES = ["sessions", "review_links", "jobs", "ai_output", "export_files", "closed_rfp_text", "intake_files"] as const;
 export type Category = (typeof CATEGORIES)[number];

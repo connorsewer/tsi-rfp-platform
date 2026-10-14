@@ -49,7 +49,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     () => loaded.map((r) => (held.includes(`approve:${r.requirement_id}`) ? { ...r, status: "approved" } : r)),
     [loaded, held],
   );
-  // Audit IX-01: J, K or a click selects the row at once; the answer follows when the server has it.
+  // J, K or a click selects the row at once; the answer follows when the server has it.
   const [moving, startMove] = useTransition();
   const [target, setTarget] = useState<string | null>(null);
   const selectedId = moving && target ? target : shownId;
@@ -60,7 +60,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     setTarget(id);
     startMove(() => router.push(href(id), { scroll: false }));
   };
-  // Audit A5-12: Review › To approve opens on the answers waiting for approval.
+  // Review › To approve opens on the answers waiting for approval.
   const defaultFilter: AnswerFilter = basePath.endsWith("/review/approve") ? "review" : "all";
   const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(ANSWER_FILTERS).withDefault(defaultFilter));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
@@ -102,7 +102,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     return `${basePath}?${p}`;
   };
 
-  // Audit W-14, IX-01: the answers either side are loaded ahead, whole, so J and K land at once
+  // The answers either side are loaded ahead, whole, so J and K land at once
   // instead of waiting on a server render. A record or a finished job refreshes the page, which
   // drops these, so nothing stale shows.
   const ids = useMemo(() => entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : [])), [entries]);
@@ -132,7 +132,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     { group: "Draft › Answers" },
   );
 
-  // Audit RF-19: the list is one tab stop. Arrows, Home and End walk the rows; Enter opens one.
+  // The list is one tab stop. Arrows, Home and End walk the rows; Enter opens one.
   function rowKeys(e: React.KeyboardEvent<HTMLDivElement>) {
     const moves: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity };
     if (!(e.key in moves) || !(e.target as HTMLElement).dataset.rid) return;
@@ -208,7 +208,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
         </label>
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. In words they wrap: four as two rows of two, five or six as two rows of three.
-            Design audit B14: the shared segmented control, in words (no icon-only filter). */}
+            The shared segmented control, in words (no icon-only filter). */}
         <Segmented
           label="Show"
           value={filter}
@@ -218,7 +218,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
           options={shown.map((f) => ({
             value: f,
             name: FILTER_LABEL[f],
-            // Audit 2 P10: a count ticks when an approve or send-back moves a question.
+            // A count ticks when an approve or send-back moves a question.
             label: (
               <>
                 {FILTER_SHORT[f] ? (
@@ -272,8 +272,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
 }
 
 /**
- * One question: its label and a one-line title. Marks only where a row differs (design audit
- * UI-02): approved, sent back or flagged. A question with no draft yet reads quieter.
+ * One question: its label and a one-line title. Marks only where a row differs: approved, sent back or flagged. A question with no draft yet reads quieter.
  */
 function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href: string; selected: boolean; tabStop: boolean; onGo: (id: string) => void }) {
   const counts = countVerdicts(row.flags);
@@ -281,7 +280,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
   const drafted = !!row.status && row.status !== "not_started";
   const state = filterOf(row);
   const mark = flagged ? "flagged" : row.status === "needs_source" ? "sentback" : state === "approved" ? "approved" : null;
-  // Audit 2 P10: a row whose mark changed here (approved, sent back) settles with a brief fill.
+  // A row whose mark changed here (approved, sent back) settles with a brief fill.
   const moved = useChanged(mark);
   return (
     <Link

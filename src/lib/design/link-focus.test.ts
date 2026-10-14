@@ -11,7 +11,7 @@ function sources(dir: string): string[] {
 }
 
 /**
- * Audit 3 CS3-22: a link or button styled as a link carries the shared focus ring, so a keyboard
+ * A link or button styled as a link carries the shared focus ring, so a keyboard
  * user can see where they are. TextLink has it built in; a hand-styled one names it. "Styled as
  * a link" means text-link or an underline (hover:underline included).
  */

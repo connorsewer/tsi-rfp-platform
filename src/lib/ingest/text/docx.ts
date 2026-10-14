@@ -18,8 +18,7 @@ export interface DocxExtractionResult {
 
 /**
  * `mammoth` to HTML, split into paragraph and table chunks. Falls back to
- * parsing `word/document.xml` straight out of the zip (WO-ingest step 3;
- * see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
+ * parsing `word/document.xml` straight out of the zip (* see docs/recon/library-structure-2026-09-22.md "Method" note: mammoth OOM'd
  * in-process on a 524k-word docx on this machine).
  */
 export async function extractDocxText(filePath: string): Promise<DocxExtractionResult> {
@@ -40,8 +39,6 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
     return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
   }
 }
-
-// ------------------------------------------------------------ mammoth path
 
 async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
   // Strip active content (05_AI/04 control 5): never fetch external files, never
@@ -157,8 +154,6 @@ function* matchAll(s: string, re: RegExp) {
   yield* s.matchAll(re);
 }
 
-// ------------------------------------------------------- raw XML fallback
-
 /**
  * `word/document.xml` uses the same nesting hazard as HTML (a `w:tbl` can sit
  * inside a table cell), so it gets the same depth-tracked walker.
@@ -198,7 +193,6 @@ export function wordRunsToText(xml: string): string {
   return parts.join("").trim();
 }
 
-// ------------------------------------------------- minimal zip reader
 // No new dependency. DOCX is a plain (non-zip64, non-encrypted) zip archive;
 // this reads just the one entry we need via the central directory.
 // ponytail: no zip64 support — fine for the office documents this module handles.

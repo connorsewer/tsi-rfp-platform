@@ -7,7 +7,7 @@ import { VERDICT_WORDS, type VerdictAction } from "./expert-verdict-words";
 import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
- * D-071 (audit L-06). What experts said through review links (D-018), read back. A link never
+ * D-071. What experts said through review links (D-018), read back. A link never
  * changes trust: the entry's owner records the decision. So each verdict shows on the entry and
  * its Reviews tab until a trust decision follows it, and Today carries one act for the verdicts
  * waiting on a person. The trust sheet opens with the verdict as its suggestion.
@@ -23,7 +23,6 @@ export interface ExpertVerdict {
   reason: string | null;
   conditions: string | null;
   requested_domain: string | null;
-  /** The version the expert reviewed. */
   version: number | null;
   at: string;
   /** A trust decision was recorded on the entry after the verdict, or the verdict was the recheck itself. */
@@ -98,7 +97,6 @@ function toVerdict(db: Db, r: typeof review_requests.$inferSelect, reviewer: str
   return { ...v, settled: !!later || recheck, suggestion: suggestionFor(v) };
 }
 
-/** Every expert verdict on one entry, newest first. */
 export function verdictsFor(db: Db, content_item_id: string): ExpertVerdict[] {
   return load(db, and(eq(review_requests.target_type, "content_item"), eq(review_requests.target_id, content_item_id), eq(review_requests.status, "completed")))
     .map(({ r, reviewer }) => toVerdict(db, r, reviewer))
@@ -135,7 +133,7 @@ export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
 
 
 /**
- * Adversarial H9 / backlog M1. An expert said TSI can't support what the entry says. Until its
+ * An expert said TSI can't support what the entry says. Until its
  * owner records a trust decision (promoteContentItem clears it), drafting leaves the entry out:
  * the verdict is a strong enough signal not to paste the words into another bid, while the owner
  * still makes the call (D-071). The mark rides on the entry so retrieval reads it with the row.

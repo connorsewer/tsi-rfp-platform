@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-032 addendum_answer_reader (D-130 follow-on, AI gaps AG-14). Fast tier. A Q&A
+ * AI-TASK-032 addendum_answer_reader (D-130 follow-on). Fast tier. A Q&A
  * addendum prints the buyer's answers to the questions bidders sent, TSI's among them. Until
  * now a person copied each answer into The RFP › Q&A by hand. This reads the addendum once
  * for its question and answer pairs and says which logged question each one answers. Every

@@ -16,7 +16,7 @@ import { recordEvent } from "@/lib/domain/events";
 /**
  * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
  * per field with its citations. Nothing here sets `human_confirmed` — that is
- * `confirmField`'s job only (day-review H4: the human gate lives on the row).
+ * `confirmField`'s job only (the human gate lives on the row).
  */
 
 export const CAPTURED_BY = "extract.metadata";
@@ -110,7 +110,7 @@ export async function extractMetadata(
   const toCheck = run.output.result.fields.filter((f) => !confirmed.has(f.field_name) && f.status === "found" && (f.extracted_value ?? f.normalized_value));
   const reads = await checkFields(db, gateway, rfp_id, toCheck, correlation_id);
   const accept = policy.drafting.citation_check_accept.value;
-  // Jev audit: only a value Jev itself read back (calibrated, against a stored passage) copies onto
+  // Only a value Jev itself read back (calibrated, against a stored passage) copies onto
   // the RFP. Without that read (no key, a failed read, no citation) the extractor's own
   // self-graded confidence never writes the record; a person confirms the field.
   const jevRead = (name: string) => {
@@ -232,7 +232,7 @@ function autoCopyPatch(
 
 /**
  * A deadline as an ISO instant, or null when the text is not a whole, real date and time.
- * A wall clock with no offset is read in `zone` (D-052; day review C1 kept the zone beside
+ * A wall clock with no offset is read in `zone` (D-052; kept the zone beside
  * it in `submission_timezone`, but every reader then read it in the server's zone).
  */
 export function isoOrNull(value: string, zone?: string | null): string | null {

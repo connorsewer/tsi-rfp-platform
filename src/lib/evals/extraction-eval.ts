@@ -2,7 +2,7 @@ import { z } from "zod";
 import { contentWords } from "@/lib/draft/sentences";
 
 /**
- * AI plan phase 2.1. How much of an RFP requirement extraction (the passages read, AI-TASK-036 and 037) finds. A case is a
+ * How much of an RFP requirement extraction (the passages read, AI-TASK-036 and 037) finds. A case is a
  * folder under `evals/extraction/` with the RFP's files and a `labels.json` a person wrote: every
  * requirement, question and form a proposal team would need to act on, in the RFP's own words.
  *
@@ -88,7 +88,7 @@ export function coverage(label: string, text: string): number {
 
 /** At or above this share of a label's words, a row counts as that requirement. */
 const MATCH_AT = 0.6;
-/** A row carrying the label's own id (4.1, M-3) needs only this share. */
+/** A row carrying the label's own id (4.1) needs only this share. */
 const MATCH_WITH_ID = 0.3;
 
 /**

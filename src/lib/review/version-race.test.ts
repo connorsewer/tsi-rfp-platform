@@ -6,7 +6,7 @@ import { editResponse, writeResponse } from "./states";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * Adversarial H8: two saves of one answer in the same instant both pass the stale-version
+ * Two saves of one answer in the same instant both pass the stale-version
  * check, because each reads the answer before the other writes. The unique index on
  * (requirement_id, version) stops the second. Here the check is made to read the old state,
  * as the losing save would have, so the index is what refuses it.
@@ -30,7 +30,7 @@ beforeEach(() => {
   currentResponse.mockClear();
 });
 
-describe("two saves racing for one version number (adversarial H8)", () => {
+describe("two saves racing for one version number", () => {
   it("the database refuses a second row with the same requirement and version", () => {
     const { db, rfp_id, requirement_id } = seed();
     db.insert(response_items).values({ rfp_id, requirement_id, version: 1, response_text: "One." }).run();

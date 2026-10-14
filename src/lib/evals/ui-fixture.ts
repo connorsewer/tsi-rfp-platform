@@ -69,7 +69,6 @@ export function seedUiFixture(db: Db): UiFixture {
   const SGI = D.rfp.rfp_id as string;
   const hash = (s: string) => Buffer.from(s).toString("base64url").slice(0, 16);
 
-  // ------------------------------------------------------------------ people
   const dani = crypto.randomUUID();
   db.insert(S.people)
     .values([
@@ -79,7 +78,6 @@ export function seedUiFixture(db: Db): UiFixture {
     ])
     .run();
 
-  // ------------------------------------------------------------------ library
   type Item = { id: string; title: string; content_type: string; trust_status: string; usage_count: number | null; last_used_at: string | null; lob: string[]; topic: string[]; origin: string; body: string; last_reviewed_at: string | null };
   const items = new Map<string, Item>();
   for (const i of D.library.top as Item[]) items.set(i.id, i);
@@ -95,7 +93,7 @@ export function seedUiFixture(db: Db): UiFixture {
   // A few items in the other trust states so every chip family renders.
   const extraStates = ["review_needed", "review_needed", "review_needed", "reference_only", "approved_trusted", "stale"];
   [...items.values()].slice(20, 20 + extraStates.length).forEach((i, n) => (i.trust_status = extraStates[n]));
-  // LI-02: the prototype snapshot cut bodies at 420 characters, mid-word. The full text isn't in the
+  // The prototype snapshot cut bodies at 420 characters, mid-word. The full text isn't in the
   // snapshot, so end each cut body at its last whole sentence (or word) rather than mid-word.
   function wholeBody(body: string): string {
     if (body.length < 400 || /[.!?)"”:]\s*$/.test(body)) return body;
@@ -123,7 +121,6 @@ export function seedUiFixture(db: Db): UiFixture {
   const registryTable = recon.slice(recon.indexOf("**Full table, verbatim**"), recon.indexOf("## 5."));
   db.insert(S.facts_registry).values(fixtureRegistryRows(registryTable)).run();
 
-  // ------------------------------------------------------------------ intake and rfps
   const intakeIds = [0, 1, 2, 3].map(() => crypto.randomUUID());
   db.insert(S.intake_events)
     .values(intakeIds.map((id, n) => ({
@@ -154,13 +151,11 @@ export function seedUiFixture(db: Db): UiFixture {
       .run();
   }
 
-  // ------------------------------------------------------------------ package text
   const pkgItem = crypto.randomUUID();
   db.insert(S.package_items)
     .values({ package_item_id: pkgItem, rfp_id: SGI, source_type: "portal_download", original_filename: "Appendix E - Questionnaire.xlsx", normalized_display_name: "Appendix E (questionnaire)", captured_by: NIKKI, storage_reference: "fixture", document_type: "questionnaire", text_extracted_at: new Date().toISOString() })
     .run();
 
-  // ------------------------------------------------------------------ requirements, gates, fields
   const reqIds: string[] = [];
   (D.reqs as Array<Json>).forEach((r, n) => {
     const row = n + 2;
@@ -190,7 +185,6 @@ export function seedUiFixture(db: Db): UiFixture {
     })))
     .run();
 
-  // ------------------------------------------------------------------ decision, tier, plan
   const pkgRun = crypto.randomUUID();
   db.insert(S.ai_runs)
     .values({ ai_run_id: pkgRun, rfp_id: SGI, correlation_id: "fixture", task_id: "AI-TASK-006", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", tier: "reasoning", prompt_hash: "fixture", schema_version: "1", input_tokens: 21000, output_tokens: 3000, cost_usd: 0.31, latency_ms: 42000, status: "ok" } as never)
@@ -252,7 +246,6 @@ export function seedUiFixture(db: Db): UiFixture {
     ].map(([task_type, title, owner_role, start, due, lo, hi]) => ({ rfp_id: SGI, task_type: task_type as string, title: title as string, owner_role: owner_role as string, start_at: `${start}T15:00:00.000Z`, due_at: `${due}T21:00:00.000Z`, effort_hours_low: lo as number, effort_hours_high: hi as number })) as never)
     .run();
 
-  // ------------------------------------------------------------------ answer 4.01, versions 1 and 2
   const A = D.answer;
   const req401 = A.requirement.id as string;
   const snapId = hash("snapshot-" + req401) + hash(req401);
@@ -292,7 +285,6 @@ export function seedUiFixture(db: Db): UiFixture {
     .values({ response_item_id: v2, rfp_id: SGI, requirement_id: req401, version: 2, response_text: A.text, status: "approved", source_content_item_ids: cited, claims: A.claims, confidence_profile: A.confidence, governance_flags: A.flags, risk_score: A.risk, retrieval_snapshot_id: snapId, ai_run_id: draftRun, edited_by: NIKKI, edited_at: "2026-09-22T04:53:00.000Z", owner_approved_by: A.approved_by, owner_approved_at: A.approved_at, created_at: "2026-09-22T04:53:00.000Z" })
     .run();
 
-  // ------------------------------------------------------------------ SME and events
   db.insert(S.sme_questions)
     .values({ rfp_id: SGI, requirement_id: req401, response_item_id: v2, domain: "information_security", sme_person_id: dani, subject: D.sme[0].subject, body: "Please confirm MFA coverage for all administrative access and list any service-account exceptions.", status: "awaiting_response", dispatch_approved_by: NIKKI, dispatch_approved_at: "2026-09-22T04:54:40.000Z", due_at: D.sme[0].due_at })
     .run();

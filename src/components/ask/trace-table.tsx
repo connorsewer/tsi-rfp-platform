@@ -8,7 +8,7 @@ import { VIEWS } from "@/lib/ask/views";
 import { rfpShortName } from "@/lib/rfp/short-name";
 
 /**
- * WO-ask step 1 item 6: a super admin's trace of Ask on Settings › System. A row per turn: whose,
+ * A super admin's trace of Ask on Settings › System. A row per turn: whose,
  * when and where, then the tools it called (failures called out) under it; steps, cost and how it
  * ended beside it. Never what was asked or answered; a shared conversation's question is the one
  * exception.

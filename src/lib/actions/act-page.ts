@@ -21,7 +21,7 @@ export const ACT_PAGE: Record<string, string> = {
   answer_revise_version: "/rfps/[rfp_id]/drafting",
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
-  // S2e-3: review links, and the registry's super-admin acts (listed for a writer too).
+  // Review links, and the registry's super-admin acts (listed for a writer too).
   review_link_create: "/rfps/[rfp_id]/drafting",
   review_link_send_entries: "/rfps/[rfp_id]/drafting/library",
   review_link_send_to_owners: "/rfps/[rfp_id]/drafting/library",
@@ -31,7 +31,7 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
-  // Conversion slice A: an answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
+  // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
   answer_write: "/rfps/[rfp_id]/drafting",
@@ -40,7 +40,7 @@ export const ACT_PAGE: Record<string, string> = {
   buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
   buyer_answer_record: "/rfps/[rfp_id]/qa",
   addendum_answer_record: "/rfps/[rfp_id]/qa",
-  // Conversion slice D: an RFP's header and Today.
+  // An RFP's header and Today.
   rfp_save_details: "/rfps/[rfp_id]",
   rfp_close: "/rfps/[rfp_id]",
   rfp_reopen: "/rfps/[rfp_id]",
@@ -69,7 +69,7 @@ export const ACT_PAGE: Record<string, string> = {
   extracted_field_confirm: "/rfps/[rfp_id]/extraction",
   // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
   library_entry_decide_trust: "/content/review",
-  // Only the entry's own page offers saving and approving in one step (WO-ask step 3, 2c).
+  // Only the entry's own page offers saving and approving in one step.
   library_entry_edit_approve: "/content/[id]",
   library_review_record: "/content/review",
   library_bulk_decide_trust: "/content",

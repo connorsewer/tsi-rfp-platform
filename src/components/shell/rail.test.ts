@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Rail } from "./rail";
 
-// Sidebar v2: "Your RFPs" and "Conversations" under the places (docs/ui/pages/shell.md, Rail rows).
+// "Your RFPs" and "Conversations" under the places (docs/ui/pages/shell.md, Rail rows).
 
 const nav = vi.hoisted(() => ({ pathname: "/today", search: "" }));
 vi.mock("next/navigation", () => ({

@@ -1,5 +1,5 @@
 /**
- * AI plan 3.5: intake drafts the RFP. What a notice says plainly about itself, read without a
+ * Intake drafts the RFP. What a notice says plainly about itself, read without a
  * model: its solicitation number and its due date. Each is a suggestion on the convert form,
  * shown with the words it came from, and nothing is created until a person presses Create.
  * Extraction later reads the package and replaces the day with the deadline's exact time.

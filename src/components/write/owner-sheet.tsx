@@ -51,7 +51,7 @@ export function OwnerSheet({
   /** Puts a group assign back; the toast offers it as Undo. */
   undoGroup: (rfp_id: string, batch: string) => Promise<ActResult>;
   fill: (rfp_id: string) => Promise<ActResult>;
-  /** Audit W-12: opened from the list's menu, the sheet has no row of its own. */
+  /** Opened from the list's menu, the sheet has no row of its own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {

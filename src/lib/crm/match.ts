@@ -157,7 +157,6 @@ export interface MatchSuggestion {
   crm_number: string | null;
   /** The RFP an earlier sync already added for the record, when there is one. */
   copy_rfp_id: string | null;
-  /** When the sync first asked. */
   suggested_at: string;
 }
 

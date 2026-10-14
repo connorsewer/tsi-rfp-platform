@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { typingAt } from "./mentions";
 import { workflowsMatching, type WorkflowRow } from "./workflows";
 
-// R5b-2: the composer's "/" menu offers the server's workflows and sends one's words only on a press or Enter.
+// The composer's "/" menu offers the server's workflows and sends one's words only on a press or Enter.
 
 const rows: WorkflowRow[] = [
   {

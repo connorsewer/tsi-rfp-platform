@@ -3,7 +3,7 @@ import { PageHint } from "@/components/shell/page-hint";
 import { cn } from "@/lib/utils";
 
 /**
- * One page frame (audit UI-F1). Three widths: `pane` for forms and settings, `split` for
+ * One page frame. Three widths: `pane` for forms and settings, `split` for
  * read-and-act pages, `wide` for tables and dashboards. `full` leaves the width to the page.
  */
 const WIDTH = {
@@ -35,7 +35,6 @@ export function PageHeader({
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
   actions?: React.ReactNode;
-  /** A `SubNav` or `Segmented` for the page's views. */
   nav?: React.ReactNode;
   className?: string;
 }) {

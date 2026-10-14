@@ -13,9 +13,9 @@ import { importedIds, resultLines, type MailboxActResult } from "@/lib/intake/ma
 import { classifyInBackground } from "@/lib/intake/auto-classify";
 
 /**
- * Intake's acts, each defined once in `lib/intake/intake-actions.ts` (WO-ask, conversion slice D)
+ * Intake's acts, each defined once in `lib/intake/intake-actions.ts`
  * and served here to the page's buttons. Importing .eml files and adding someone new to route to
- * stay page-only: one reads files a person picked, the other can touch the operator's list (G-08).
+ * stay page-only: one reads files a person picked, the other can touch the operator's list.
  */
 
 export type ActionResult = IntakeResult;
@@ -24,7 +24,6 @@ export type MailboxActionResult = MailboxActResult;
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
-/** Manual upload path. No mailbox, no portal poller, a person adds what arrived. */
 export const createIntake = serverAction("intake_create", (formData: FormData) => ({
   source_channel: field(formData, "source_channel"),
   subject: field(formData, "subject"),
@@ -88,7 +87,6 @@ export const convert = serverAction("intake_convert", (formData: FormData) => ({
   reason: field(formData, "reason"),
 }));
 
-// ------------------------------------------------------------ mailbox feed
 
 /**
  * Import emails: .eml files a person saved from Outlook. Each lands as an intake row and is

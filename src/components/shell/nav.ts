@@ -17,7 +17,6 @@ const ICONS: Record<NavPlace["icon"], LucideIcon> = {
   settings: Settings,
 };
 
-/** The rail's places (`lib/shell/nav`) with their icons. */
 export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   { label: null, items: NAV_PLACES.map((place) => ({ ...place, icon: ICONS[place.icon] })) },
 ];

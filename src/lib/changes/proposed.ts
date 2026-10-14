@@ -20,14 +20,13 @@ import { recordEvent } from "@/lib/domain/events";
  * Nothing changes until a person accepts it, and they can edit the proposal first. Accepting
  * writes the next version on top of whatever is latest then, so nothing written meanwhile is lost.
  *
- * A row can also hold an act (a typed change, WO-ask step 0b): Ask's cards, made and pressed in
+ * A row can also hold an act (a typed change): Ask's cards, made and pressed in
  * `lib/actions/cards.ts`. Everything here reads and decides text changes only, so a card never
  * shows up as an answer's redline and is never accepted as words.
  */
 
 export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
 export type ProposedChange = typeof proposed_changes.$inferSelect;
-/** A change to an answer's or an entry's words. */
 export type TextChange = ProposedChange & { target_type: "response_item" | "content_item"; action: null };
 
 const textOnly = isNull(proposed_changes.action);
@@ -181,7 +180,6 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
-/** A person's decision on one change, as a page sends it. */
 export type DecisionInput = { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number };
 
 /**
@@ -201,7 +199,6 @@ export function pageDecision(input: unknown): DecisionInput | null {
   };
 }
 
-/** The refusal for words that add blocked claims, naming them. */
 const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 
@@ -228,7 +225,7 @@ export function decideProposed(
     seen_version?: number;
     /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
     who?: Decider;
-    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed (WO-ask step 2). */
+    /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed. */
     undoes_turn?: string;
   },
 ): DecideResult {

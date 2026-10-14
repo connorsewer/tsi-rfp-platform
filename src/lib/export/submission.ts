@@ -75,14 +75,14 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const files = packageFiles(db, rfp_id);
   const auth = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
-  // Audit L-07: a blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
+  // A blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
   const fix = labelFixer(db, rfp_id);
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
   const leftovers = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
     const r = reqs.get(id);
     return leftoversIn(a.response_text).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
   });
-  // AI plan phase 1: the words that ship are the words the checks read. An answer approved before
+  // The words that ship are the words the checks read. An answer approved before
   // checks were required, or whose checks never came back, is named here until someone runs them.
   const approvedNow = [...latestResponses(db, rfp_id, { approvedOnly: true })];
   const checked = checkedVersions(db, approvedNow.map(([, a]) => a.response_item_id));
@@ -198,7 +198,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
-      // Audit A5-02: a pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
+      // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
       key: "open_gates",
       label: "Every gate is decided",
       ok: openGates.length === 0,
@@ -293,7 +293,7 @@ export function latestOutcome(db: Db, rfp_id: string) {
 }
 
 /**
- * The files an authorization covers (E8): the latest Word export and the latest fill of each
+ * The files an authorization covers: the latest Word export and the latest fill of each
  * questionnaire, as their export events recorded them. Earlier exports and the CRM CSV are not
  * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
  */
@@ -324,7 +324,7 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
  * The state machine authorizes from final_qa, which startFinalQa (./final-qa.ts) moves an RFP into.
  * Earlier states from drafting on are still accepted, because "Final QA is signed off" is a blocking
  * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
- * allows a re-authorization (E7).
+ * allows a re-authorization.
  */
 const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
 
@@ -419,7 +419,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
 
   const identifier = input.confirmation_identifier?.trim() || null;
   // What went out: each question's latest approved answer, the set the Word export ships. The
-  // next bid to this client starts from these, not from whatever was approved after (M12).
+  // next bid to this client starts from these, not from whatever was approved after.
   const shipped = [...latestResponses(db, input.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_item_id);
   const row = db
     .insert(submission_receipts)
@@ -481,10 +481,10 @@ const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.R
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
   if (!value) return null;
   const v = value.toLowerCase();
-  // Jev audit step 9: "not awarded" holds "awarded", so the losing words are read first.
+  // "not awarded" holds "awarded", so the losing words are read first.
   if (/\blost\b|\bloss\b|not (been )?award|unsuccessful/.test(v)) return "lost";
   if (/\bwon\b|\bwin\b|awarded/.test(v)) return "won";
-  // The CRM's "Pass" is TSI stepping back from the bid (adversarial M7).
+  // The CRM's "Pass" is TSI stepping back from the bid.
   if (/withdraw|\bpass(ed)?\b/.test(v)) return "withdrawn";
   if (/cancel/.test(v)) return "cancelled";
   if (/no decision|no award|pending|awaiting/.test(v)) return "no_decision";
@@ -604,7 +604,7 @@ export function mismatchResolution(db: Db, outcome_record_id: string) {
     .find((e) => (e.metadata as Record<string, unknown>).resolution === "mismatch_resolved");
 }
 
-/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. Pure. */
+/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. */
 export function refList(refs: string[], shown = 5): string {
   const counts = new Map<string, number>();
   for (const r of refs) counts.set(r, (counts.get(r) ?? 0) + 1);

@@ -22,7 +22,7 @@ describe("submission definitions", () => {
     expect([SUBMISSION_ACTIONS.submission_authorize.class, SUBMISSION_ACTIONS.submission_record_receipt.class]).toEqual(["line", "line"]);
   });
 
-  it("refuse a closed RFP (C3)", async () => {
+  it("refuse a closed RFP", async () => {
     const { db, rfp_id } = rfp("withdrawn_closed");
     expect(await runAction(SUBMISSION_ACTIONS.submission_authorize, NIKKI, authorize(rfp_id), { db })).toMatchObject({ ok: false, code: "rfp_closed" });
     expect(await runAction(SUBMISSION_ACTIONS.submission_record_receipt, NIKKI, receipt(rfp_id), { db })).toMatchObject({ ok: false, code: "rfp_closed" });

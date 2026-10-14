@@ -185,7 +185,7 @@ describe("openActs", () => {
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
     const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending" }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1), review_outcome: "converted_to_rfp_opportunity", reviewed_by: NIKKI, converted_rfp_id: conv.rfp_id }).run();
-    // sign_in_locked needs an account ten wrong passwords locked (G-07a).
+    // sign_in_locked needs an account ten wrong passwords locked.
     const locked = db.insert(S.people).values({ name: "Mo Lee" }).returning().get();
     db.insert(S.accounts).values({ person_id: locked.person_id, actor_id: "mo.lee", role: "writer", locked_until: at(1) }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
@@ -195,7 +195,7 @@ describe("openActs", () => {
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 
-  it("tells the keeper once when backups aren't running on the live site (G-01b)", () => {
+  it("tells the keeper once when backups aren't running on the live site", () => {
     const { db } = seed();
     const ids = (keeper: boolean) => openActs(db, { ids: [NIKKI], keeper }, NOW).map((a) => a.id).filter((id) => id.startsWith("background_stalled"));
     expect(ids(true)).toEqual([]);
@@ -243,7 +243,7 @@ describe("openActs", () => {
     }
   });
 
-  it("shows each role only the acts it can complete (A5-26)", () => {
+  it("shows each role only the acts it can complete", () => {
     const { db, sgi } = seed();
     db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     const kinds = (role: "super_admin" | "writer" | "viewer") => new Set(openActs(db, { ids: [NIKKI], keeper: role === "super_admin", role }, NOW).map((a) => a.kind));
@@ -255,7 +255,7 @@ describe("openActs", () => {
     expect([...kinds("viewer")].every((k) => k === "waiting_sme" || k === "waiting_buyer")).toBe(true);
   });
 
-  it("drops undecided gates from Today once the RFP is pursued (audit A5-02)", () => {
+  it("drops undecided gates from Today once the RFP is pursued", () => {
     const { db } = seed();
     const gate = openActs(db, NIKKI, NOW).find((a) => a.kind === "decide_gates")!;
     db.insert(S.bid_decisions).values({ rfp_id: gate.rfpId!, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
@@ -279,7 +279,7 @@ describe("openActs", () => {
     expect(by("waiting_sme").title).toBe("Dani Smathers: MFA coverage");
     expect(by("waiting_sme").objectLabel).toContain("you approved dispatch, nothing was sent");
     expect(by("approve_dispatch").title).toBe("Approve expert question to Dani Smathers");
-    // A read item still waits on a person (audit I-01), so the classified one counts too.
+    // A read item still waits on a person, so the classified one counts too.
     expect(by("classify_intake").title).toBe("Decide 3 intake items");
     expect(by("library_review").title).toBe("Continue the top-100 review");
     expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
@@ -287,7 +287,7 @@ describe("openActs", () => {
     expect(by("recheck_override").href).toMatch(/\/drafting\?requirement=/);
   });
 
-  it("counts only entries still in use toward the top-100 review (adversarial M9)", () => {
+  it("counts only entries still in use toward the top-100 review", () => {
     const { db } = seed();
     db.insert(S.content_items).values([
       { title: "Retired", content_type: "atomic_answer", content_text_or_reference: "x", content_hash: "x1", origin: "responsive_export", trust_status: "archived", usage_count: 999 },
@@ -332,7 +332,7 @@ describe("openActs", () => {
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
   });
 
-  it("never ranks the weekly library batch above an RFP act (audit T-05)", () => {
+  it("never ranks the weekly library batch above an RFP act", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
     const lib = acts.findIndex((a) => a.kind === "library_review");
@@ -439,7 +439,7 @@ describe("owners and final QA", () => {
   it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
     const { db } = seed();
     const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
-    // Audit A5-14: with no files the act asks for them first.
+    // With no files the act asks for them first.
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;

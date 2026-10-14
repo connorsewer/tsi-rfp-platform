@@ -163,7 +163,6 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
   const cut = unlinked(db, rfp_id);
   const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
 
-  // Groups: questions joined by any chain of links.
   const root = new Map<string, string>();
   const find = (x: string): string => {
     const r = root.get(x) ?? x;
@@ -257,7 +256,7 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
 
   const question = sameAsk();
   const unread = [...candidates].filter(([key]) => verdicts[key] === undefined);
-  // Jev audit: a read from the stand-in (no Jev key) links for this pass but isn't kept, so it
+  // A read from the stand-in (no Jev key) links for this pass but isn't kept, so it
   // can't outlive the key being added.
   const estimated: Record<string, number> = {};
   for (const [key, [a, b]] of unread) {
@@ -313,8 +312,6 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     })
     .finally(() => running.delete(rfp_id));
 }
-
-// ------------------------------------------------------------------ on the Write page
 
 export interface SameQuestionNote {
   /** The linked questions, earliest first, this one left out. */
@@ -410,7 +407,7 @@ export function copySameAnswer(
       })
       .returning()
       .get();
-    // Copied by Draft all in an Ask turn, the copy is the person's, with what Undo this turn checks before withdrawing it (S2d-2).
+    // Copied by Draft all in an Ask turn, the copy is the person's, with what Undo this turn checks before withdrawing it.
     const by = turnPerson();
     recordEvent(db, {
       rfp_id: input.rfp_id,

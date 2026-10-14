@@ -12,7 +12,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
- * D-101 (AI plan 4.4). The weekly library sweep. Model-free: it puts back in step what drifts
+ * D-101. The weekly library sweep. Model-free: it puts back in step what drifts
  * without a person (the word index, leftover vectors, fact links for gone entries or facts) and
  * counts what needs one: facts due for a check or with no owner, facts the library proposes, and
  * facts checks on changed text (those need Jev, so the Library's cleanup runs them). It also

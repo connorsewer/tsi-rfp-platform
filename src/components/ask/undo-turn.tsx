@@ -7,11 +7,11 @@ import type { TurnUndo } from "@/lib/ask/undo";
 import type { Undid } from "./use-ask";
 
 /**
- * WO-ask step 2 (S2c): Undo this turn, under a turn that changed something Undo can take back. One
+ * Undo this turn, under a turn that changed something Undo can take back. One
  * quiet button. Once it has run, what came back and what stays, newest first, with focus moved
  * there so it is read out. Undo stops at a change someone has changed since and says to look at it
  * on the page, so the button goes rather than invite a press that changes nothing. A turn whose
- * changes are all back says so. The button waits while a turn runs. R7 §4: it reads as a checkpoint,
+ * changes are all back says so. The button waits while a turn runs. It reads as a checkpoint,
  * a thin rule across the conversation with the words at its centre (the look of AI Elements'
  * Checkpoint, none of its code: Undo stays ours).
  */

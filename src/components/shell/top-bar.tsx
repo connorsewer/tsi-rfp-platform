@@ -9,7 +9,7 @@ import { useShellState } from "./shell-state";
 import { Spinner } from "@/components/ui/spinner";
 import { Tip } from "@/components/tsi/tip";
 
-/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Ask (while it is on), job tray and the staging marker. Live across client navigation (audit T-08). */
+/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Ask (while it is on), job tray and the staging marker. Live across client navigation. */
 export function TopBar({ staging = false }: { staging?: boolean }) {
   const { jobs } = useShellState();
   return (
@@ -18,7 +18,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         <Breadcrumb />
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        {/* Design audit B10: the live region is always there, so the first job is heard; idle, it is visually hidden and out of the row's gap. */}
+        {/* The live region is always there, so the first job is heard; idle, it is visually hidden and out of the row's gap. */}
         <span role="status" className={jobs.length > 0 ? "flex items-center gap-1.5 text-meta text-activity" : "sr-only"}>
           {jobs.length > 0 && (
             <>
@@ -29,11 +29,11 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
             </>
           )}
         </span>
-        {/* Before the search, so ⌘K sits in the same place on every page (audit U3-09). */}
+        {/* Before the search, so ⌘K sits in the same place on every page. */}
         <PaletteTrigger />
         <AskButton />
         {/* The staging copy is marked on every page: work done there never reaches the live site (D-104). Demo data is a workspace
-            fact, said once in Settings › System (design audit B17), not marked here. */}
+            fact, said once in Settings › System, not marked here. */}
         {staging && (
           <Tag className="bg-surface-selected text-link">
             <Tip plain text={"Staging copy. Changes here don't reach the live site."}><span>Staging</span></Tip>

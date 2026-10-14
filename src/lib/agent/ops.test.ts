@@ -88,7 +88,7 @@ describe("agent ops", () => {
   });
 });
 
-/** The 37 ops of D-079, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189, H8). */
+/** The 37 ops of D-079, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189). */
 const D079 = [
   "whats_on_my_plate", "list_rfps", "get_rfp", "list_questions", "get_answer", "search_library", "get_library_entry", "count_past_bids", "what_we_told_buyer",
   "activity_since", "list_jobs", "list_sme_questions", "list_open_fields", "spend_status", "my_routines", "list_intake", "get_intake", "get_buyer_qa", "get_addenda",

@@ -48,10 +48,8 @@ export interface ProposalMention {
 export interface FactProposal {
   /** What the figures count, e.g. "employees" or "% uptime". Stable, so a dismissal holds. */
   key: string;
-  /** A name for the fact: "Employees", "Uptime (%)". */
   label: string;
   unit: string | null;
-  /** Distinct answers that state a figure of this kind. */
   answers: number;
   /** The values stated, most-stated first, each with how many answers state it. */
   values: Array<{ text: string; value: number; answers: number }>;

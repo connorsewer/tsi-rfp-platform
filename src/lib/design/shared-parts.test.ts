@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * DESIGN.md "there are no hand-built tables" (design audit B14, E component drift): a table is
+ * DESIGN.md "there are no hand-built tables" (E component drift): a table is
  * ui/table, tabs are Base UI Tabs (ui/tabs, or the guide's stage stepper), a filter track is
  * Segmented. Nothing hand-builds a tablist or radiogroup.
  */

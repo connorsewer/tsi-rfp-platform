@@ -102,14 +102,14 @@ export interface SectionReview {
 /** A sentence no source backs is an amber citation check: Answers names it so. */
 const UNBACKED = encodeFlag({ kind: "citation_check", verdict: "amber" }).label;
 
-/** Design audit B16: the band is the note's word; a model's score ("(0.18)") means nothing to a writer. */
+/** The band is the note's word; a model's score ("(0.18)") means nothing to a writer. */
 const withoutScore = (detail: string) => detail.replace(/\s*\(\d*\.\d+\)/g, "");
 
 const TONE_ORDER: Record<NoteTone, number> = { blocked: 0, contradicts: 1, unbacked: 2 };
 
 /**
  * The margin notes for an answer's latest version: blocked claims, then contradicted numbers,
- * then the sentences no source backs. Green and unverified checks say nothing about the words. Pure.
+ * then the sentences no source backs. Green and unverified checks say nothing about the words.
  */
 export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; claim_text: string; detail: string }>): DocumentNote[] {
   const marked: DocumentNote[] = flags

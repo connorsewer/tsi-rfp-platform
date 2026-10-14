@@ -11,7 +11,7 @@ import { EVALUATION, latestWinThemes, winThemesAnswer } from "./win-themes";
 import { latestKickoffDrafts, verbiageAnswer } from "./kickoff-drafts";
 
 /**
- * D-066 (audit D-07, D-08). The kick-off call's answers, captured on the plan page. They are
+ * D-066. The kick-off call's answers, captured on the plan page. They are
  * one `kickoff.answers_recorded` event per save; the latest save is what the page reads.
  * Suggestions come from what the RFP already knows (extraction, the requirements, the last bid
  * to the same client) and are never recorded until a person saves them.
@@ -32,7 +32,6 @@ export interface KickoffRecord {
   answers: string[];
   /** Answered questions no longer on the list, in the words they were asked. */
   retired: KickoffItem[];
-  /** Everything the save holds. */
   items: KickoffItem[];
   recorded_by: string;
   recorded_at: string;
@@ -173,7 +172,7 @@ export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly Kicko
     if (last.awarded_to) found.set("competitors", { text: `${last.awarded_to} won the ${last.year} bid.`, from: `From the ${last.year} debrief` });
   }
 
-  // AI plan 6.2: the win themes the plan drafted. With nothing to draft from, the note says so and there is no text.
+  // The win themes the plan drafted. With nothing to draft from, the note says so and there is no text.
   const themes = latestWinThemes(db, rfp_id);
   if (themes) {
     const basis = [themes.bids && count(themes.bids, "past bid"), themes.scoring && "the scoring weights"].filter(Boolean).join(" and ");
@@ -291,7 +290,7 @@ export function assignTaskOwner(db: Db, input: { rfp_id: string; task_id: string
 
 
 /**
- * Audit M5 (backlog M2). A person moves a plan task along: started, at risk, blocked, done or
+ * A person moves a plan task along: started, at risk, blocked, done or
  * dropped. Done stamps `completed_at`; moving it back clears it. One `task.status_changed` event.
  */
 export function setTaskStatus(db: Db, input: { rfp_id: string; task_id: string; status: string; actor_id: string }): { ok: true; changed: boolean } | { ok: false; error: string } {

@@ -34,7 +34,7 @@ import { SectionTabs } from "./section-tabs";
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
 const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
 
-// R1: the latest Back or Forward and the place it went to, noted as the press happens. A capture
+// The latest Back or Forward and the place it went to, noted as the press happens. A capture
 // listener on window runs ahead of the router's own, so the render that brings that URL can tell a
 // press of Back from a link (the router renders the new URL before any state set here would).
 let traversal: Traversal = { n: 0, place: "" };
@@ -56,7 +56,7 @@ function useMediaQuery(query: string, initial: boolean) {
 
 export interface AppShellProps {
   rail: Omit<RailProps, "counts" | "rfps" | "rfpsAll" | "conversations" | "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
-  /** Counts, crumb names and jobs for the first paint; kept live after that (audit T-08). */
+  /** Counts, crumb names and jobs for the first paint; kept live after that. */
   initialState: ShellState;
   initialCollapsed: boolean;
   initialDensity: Density;
@@ -73,7 +73,7 @@ export interface AppShellProps {
  * Back closes it and a link to evidence can be pasted into a message. Registers ⌘K, `[`, `]`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md), and ⌘J and ⌘⇧J for Ask.
  * Ask at full size (`?askv=full`) is the same dock over the whole content area, with the page kept
  * mounted and inert behind it, so nothing on either side is lost going back. With room enough
- * (R9, lib/shell/workspace.ts) the dock takes the left 948 px instead and the page beside it stays
+ * (lib/shell/workspace.ts) the dock takes the left 948 px instead and the page beside it stays
  * live as the canvas, inert only while a table opened wide lies over it.
  */
 /** A dock tab opened by a click fades in from 8 px over dur-2 (DESIGN.md, motion); under reduced motion it only fades. */
@@ -97,7 +97,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
 function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
-  // Audit B1: while something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
+  // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
   const waiting = shellState.askWaiting;
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
@@ -108,10 +108,10 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [ev, setEv] = useQueryState("ev");
   const lastEv = useRef<string | null>(ev);
-  // WO-ask step 1: the conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
+  // The conversation open in the Ask tab ("new" until its first turn), and what it was opened with.
   const [, setAskId] = useQueryState("ask");
   const [, setAskv] = useQueryState("askv");
-  // R1: Ask follows the person. A move to another page lands without `ask`; the shell holds the
+  // Ask follows the person. A move to another page lands without `ask`; the shell holds the
   // conversation and puts the keys back by a replace (keep-dock.ts), so the panel stays as it was.
   const pathname = usePathname();
   const search = useSearchParams();
@@ -141,9 +141,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
   const wide = useMediaQuery("(min-width: 1024px)", true);
-  // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
+  // Below 1280 px the evidence panel overlays the page instead of squeezing it.
   const roomy = useMediaQuery("(min-width: 1280px)", true);
-  // R9: the content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
+  // The content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
   const [contentPx, setContentPx] = useState<number | null>(null);
   useEffect(() => {
     const area = content.current;
@@ -201,7 +201,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   // DESIGN.md Ask › Keys: ⌘\ opens Evidence even before anything is cited, with its empty line.
   const [evEmpty, setEvEmpty] = useState(false);
   const evShown = !!ev || evEmpty;
-  // Design audit B10: what had focus when Evidence opened (a citation, a source link, the field before ⌘\), and whether
+  // What had focus when Evidence opened (a citation, a source link, the field before ⌘\), and whether
   // it closed from inside the dock, so the effect below can give focus back.
   const evOpener = useRef<HTMLElement | null>(null);
   const evFromDock = useRef(false);
@@ -244,7 +244,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     [setEv],
   );
 
-  // Design audit B10: `]` moves into the tab in front (Ask's composer, else Evidence's first control) and back to where it came from.
+  // `]` moves into the tab in front (Ask's composer, else Evidence's first control) and back to where it came from.
   const keys = usePlatformKeys();
   const dockReturn = useRef<HTMLElement | null>(null);
   const intoDock = () => {
@@ -319,7 +319,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} /> }] : []),
   ];
   const docked = tabs.length > 0;
-  // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages;
+  // The rail keeps the person's choice on every page, so the header never jumps between stages;
   // rule 5 folds it while the dock would squeeze the page under 640 px, and lets it out when the dock closes.
   const autoFold = roomy && windowPx !== null && railFolds({ windowPx, dockPx: width, docked, full });
   if (!docked && railHeld !== null) setRailHeld(null);
@@ -333,11 +333,11 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     </DockProvider>
   );
 
-  // R10: a conversation whose turn runs while Ask is away comes back with ⌘J.
+  // A conversation whose turn runs while Ask is away comes back with ⌘J.
   const askRunningIn = shellState.askRunning?.conversation_id ?? null;
   /**
    * Opens Ask, or brings it forward, with focus in its composer. Opened from closed, it remembers what had focus, to give it back on close.
-   * With `to` (R10: Open on a turn that ended while Ask was away, or the blue dot for one), on that conversation, at the size Ask is.
+   * With `to` (Open on a turn that ended while Ask was away, or the blue dot for one), on that conversation, at the size Ask is.
    */
   const showAsk = useCallback(
     (with_?: AskOpening, to?: string) => {
@@ -379,14 +379,14 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   // The blue dot: a turn that ended while Ask was away, until its conversation is in front; else what waits on the person, while Ask is closed.
   const blue = (!!away.finished && !inFront) || (!!waiting && !askOpen);
   const launch = useMemo(() => (ask ? { open: askOpen, toggle: clickAsk, working: away.working, waiting: blue } : null), [ask, askOpen, clickAsk, away.working, blue]);
-  // R2: the page reads whether Ask is on too, so a row menu's "Add to Ask" shows only then.
+  // The page reads whether Ask is on too, so a row menu's "Add to Ask" shows only then.
   const page = (
     <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-(--page-gutter) pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
       <AskLaunchProvider value={launch}>{children}</AskLaunchProvider>
     </main>
   );
   // Ask UI, Needs you: once Ask closes, the shell reads again whether anything in it still waits, for the button's dot.
-  // R10: and once it goes behind Evidence, whether a turn of the person's runs, for the working dot.
+  // And once it goes behind Evidence, whether a turn of the person's runs, for the working dot.
   const reloadShell = useShellReload();
   const wasFront = useRef(inFront);
   useEffect(() => {
@@ -395,7 +395,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [inFront, reloadShell]);
   useEffect(() => {
     if (!ask) return;
-    // WO-ask step 1 item 7: openAsk() from anywhere on the page, such as Writer's selection toolbar, at the size it asks for.
+    // openAsk() from anywhere on the page, such as Writer's selection toolbar, at the size it asks for.
     const open = (e: Event) => {
       const opening = (e as CustomEvent<AskOpening>).detail;
       fadeIn.current = !askId;
@@ -425,7 +425,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     fadeIn.current = false;
     fadeDockTab("ask");
   }, [askOpen]);
-  // Design audit B11: Evidence opened by a click (a citation, a source link) fades in the same way; by ⌘\ it is just there.
+  // Evidence opened by a click (a citation, a source link) fades in the same way; by ⌘\ it is just there.
   const evWas = useRef(evShown);
   // The last thing focused outside Evidence, read as Evidence opens: the citation or link pressed, or the field ⌘\ came from.
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -446,7 +446,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [evShown]);
 
   // Closing Ask gives focus back to whatever opened it (the tab, the button, the field before ⌘J), else to the dock or the page.
-  // Design audit B10: Evidence closed from inside the dock gives focus back to what opened it, else to Ask's composer when Ask is behind, else
+  // Evidence closed from inside the dock gives focus back to what opened it, else to Ask's composer when Ask is behind, else
   // to the page; closed from elsewhere, focus stays where the person put it (evidenceCloseFocus has the rule).
   const had = useRef({ ask: askOpen, ev: evShown });
   useEffect(() => {
@@ -501,7 +501,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         <SectionTabs />
         <div ref={content} className="relative min-h-0 flex-1">
           {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. At Ask's full size the dock lies over it, and the page waits, inert, its own layers kept under the dock.
-              R9, widest: the dock lies over the left 948 px only (conversations and the column; set by its insets, as the panel's own inline width is auto) and the page, moved over by a margin so no panel size changes, stays live beside it as the canvas. */}
+              Widest: the dock lies over the left 948 px only (conversations and the column; set by its insets, as the panel's own inline width is auto) and the page, moved over by a margin so no panel size changes, stays live beside it as the canvas. */}
           <Group
             orientation="horizontal"
             className={cn(
@@ -539,7 +539,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
               </>
             )}
           </Group>
-          {/* R9: a table opened wide lies here, over the page, until Back; empty, it isn't there at all. */}
+          {/* A table opened wide lies here, over the page, until Back; empty, it isn't there at all. */}
           {three && roomy && <div ref={setCanvas} id="ask-canvas" className="absolute inset-y-0 right-0 left-[948px] z-20 empty:hidden" />}
         </div>
       </div>
@@ -569,7 +569,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           <SheetContent
             side={wide ? "right" : "bottom"}
             showCloseButton={false}
-            // R11: opened as a sheet, Ask takes focus on itself (no ring, no keyboard popping up), not on its first header control.
+            // Opened as a sheet, Ask takes focus on itself (no ring, no keyboard popping up), not on its first header control.
             initialFocus={() => (shown === "ask" ? (document.querySelector<HTMLElement>('aside[aria-label="Ask"]') ?? true) : true)}
             className={cn("p-0", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "data-[side=bottom]:h-dvh" : "data-[side=bottom]:h-[70dvh]")}
           >

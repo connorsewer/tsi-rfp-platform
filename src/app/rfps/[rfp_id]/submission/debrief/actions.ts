@@ -3,7 +3,7 @@
 import { serverAction } from "@/lib/actions/server";
 
 /**
- * The debrief's acts, defined once in `lib/outcomes/debrief-actions.ts` (WO-ask step 2, slice C).
+ * The debrief's acts, defined once in `lib/outcomes/debrief-actions.ts`.
  * They work on a closed RFP, and from Ask each goes on a card the person presses.
  */
 export interface DebriefActionResult {
@@ -18,7 +18,6 @@ const award = (fd: FormData) => {
   return { award_value: text(fd, "award_value"), award_price: text(fd, "award_price"), award_bidders: b ? Number(b) : null };
 };
 
-/** Post-mortem notes on the latest outcome. */
 export const submitDebrief = serverAction("debrief_record", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   what_worked: text(formData, "what_worked"),
@@ -35,7 +34,7 @@ export const submitAnswerMark = serverAction("debrief_mark_answer", (rfp_id: str
   note: text(formData, "note"),
 }));
 
-/** Audit AE-2: an earlier debrief's words corrected in place. Who recorded it stays on it. */
+/** An earlier debrief's words corrected in place. Who recorded it stays on it. */
 export const editDebriefAction = serverAction("debrief_edit", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   debrief_id: text(formData, "debrief_id"),

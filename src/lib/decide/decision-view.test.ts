@@ -37,7 +37,7 @@ describe("factorLines", () => {
   });
 });
 
-describe("readableLocator (audit D-05)", () => {
+describe("readableLocator", () => {
   it("reads a sheet cell as a row and leaves page locators alone", () => {
     expect(readableLocator("Questions!B2")).toBe("Questions, row 2");
     expect(readableLocator("'Price Sheet'!$C$14")).toBe("Price Sheet, row 14");

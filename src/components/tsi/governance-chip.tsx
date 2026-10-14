@@ -51,19 +51,17 @@ export interface GovernanceChipProps {
   icon?: GovIcon;
   /** A system suggestion, not a person's decision: dashed edge, white fill, the word "suggested". */
   suggested?: boolean;
-  /** The person who decided, rendered after the label. */
   by?: string | null;
   className?: string;
   title?: string;
 }
 
 /**
- * The quiet words after the label ("suggested", who decided). Design audit B17: secondary, not tertiary, which fell under
+ * The quiet words after the label ("suggested", who decided). Secondary, not tertiary, which fell under
  * 4.5:1 on the neutral wash; on the blocked fill they keep the chip's own colour.
  */
 const QUIET = { other: "font-normal text-muted-foreground", blocked: "font-normal" } as const;
 
-/** DESIGN.md "Governance chip (one component, every page)". */
 export function GovernanceChip({ family, label, icon, suggested, by, className, title }: GovernanceChipProps) {
   return (
     <Tip plain text={title}><span

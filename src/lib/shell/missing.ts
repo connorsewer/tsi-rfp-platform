@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, intake_events, practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 
 /**
- * Design audit B17. A page for a record that was never there answers 404, not the not-found page
+ * A page for a record that was never there answers 404, not the not-found page
  * at 200: the shell streams before the page can call `notFound()`, so the proxy asks first. It
  * asks only one thing, whether the key has a row, the same test the pages make (rfpFrame,
  * intakeDetailPage, loadContentDetail): a closed RFP, a converted intake item or a retired entry

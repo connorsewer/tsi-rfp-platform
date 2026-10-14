@@ -56,7 +56,7 @@ describe("recordDebrief", () => {
   });
 });
 
-describe("editDebrief (audit AE-2)", () => {
+describe("editDebrief", () => {
   it("corrects an earlier debrief in place, keeps who recorded it, and records both sides", () => {
     const db = openDb(":memory:");
     const { rfp } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }]);

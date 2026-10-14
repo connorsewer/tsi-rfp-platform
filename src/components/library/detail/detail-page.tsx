@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/tsi/page-header";
 export type DetailSection = { id: string; title: string; count?: number; body: React.ReactNode };
 
 /**
- * Audit 2 P5 (LI-08): the entry reads as one page. The answer comes first, then only the
+ * The entry reads as one page. The answer comes first, then only the
  * sections that have something in them; the empty ones share one quiet line at the foot
  * instead of each being a tab that opens onto "No … yet".
  */
@@ -17,7 +17,6 @@ export function DetailPage({
   sections: DetailSection[];
   /** What has nothing recorded yet, in words: "No sources or trust decisions recorded yet." */
   empty?: string | null;
-  /** The governance column, beside the whole page. */
   side?: React.ReactNode;
 }) {
   return (

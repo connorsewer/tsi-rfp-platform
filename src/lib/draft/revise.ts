@@ -9,7 +9,7 @@ import type { ResponseItemRow } from "./draft";
 import { clip as clipTo } from "@/lib/text/clip";
 
 /**
- * AI gaps item 2 (D-115). Revise with a note. A send-back reason, an expert's reply, the
+ * D-115. Revise with a note. A send-back reason, an expert's reply, the
  * buyer's answer to a question about it, or the character limit is applied by a revision, not by
  * hand and not by a Redraft from scratch that loses the person's edits. A revision
  * writes the next version of the answer as it stands, changing what the notes ask: same

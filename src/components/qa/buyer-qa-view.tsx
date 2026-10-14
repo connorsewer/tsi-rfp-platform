@@ -37,7 +37,6 @@ export interface BuyerQaActs {
   dropFromAddendum: Act;
 }
 
-/** One question as the buyer will read it: its RFP number, then the words. */
 function QuestionText({ q }: { q: Pick<BuyerQuestionRow, "label" | "question_text"> }) {
   return (
     <p className="font-reading text-reading text-pretty whitespace-pre-line">
@@ -247,7 +246,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
 const where = (locator: string | null) => (!locator ? "" : /^\d+$/.test(locator) ? `, page ${locator}` : `, ${locator}`);
 
 /**
- * AG-14. An answer an addendum gives: record it as printed, edit it first, or drop it. One to a
+ * An answer an addendum gives: record it as printed, edit it first, or drop it. One to a
  * question TSI asked is recorded against that question; one to another bidder's joins the log.
  */
 function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumAnswer; acts: BuyerQaActs }) {
@@ -369,9 +368,8 @@ export function BuyerQaView({
   qa: BuyerQa;
   /** D-120: suggested questions and the suggestion run. */
   suggestions: SuggestionsState;
-  /** AG-14: answers the addenda give that nobody has recorded or dropped. */
+  /** Answers the addenda give that nobody has recorded or dropped. */
   fromAddenda: OpenAddendumAnswer[];
-  /** The RFP's questions, for "About". */
   about: Array<{ value: string; label: string }>;
   acts: BuyerQaActs;
   /** The questions deadline in words, and whether it has passed. */
@@ -383,7 +381,7 @@ export function BuyerQaView({
 }) {
   const [error, setError] = useState<string | null>(null);
   const sent = useActSubmit(rfpId, acts.markSent);
-  // Design C1: a viewer reads what was asked and answered; asking, recording and dropping are a writer's.
+  // A viewer reads what was asked and answered; asking, recording and dropping are a writer's.
   const canWrite = useCanWrite();
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");

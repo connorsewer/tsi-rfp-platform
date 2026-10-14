@@ -17,11 +17,11 @@ import type { Pin } from "./open-ask";
 import { KIND_WORD } from "./tray";
 
 /**
- * R2 touch (section 3b): a tray chip's name is a link to its record, and pointing at it or focusing
+ * A tray chip's name is a link to its record, and pointing at it or focusing
  * it previews the record, read on the server as the person through the record's own view
- * (`GET /api/ask/item`). The link keeps the chip's ink and underlines on hover and focus (C4); Ask
+ * (`GET /api/ask/item`). The link keeps the chip's ink and underlines on hover and focus; Ask
  * stays open across the move and the record's row lands when its page has one. The card has no
- * controls and no motion but its entrance; while it reads it says so in one still line (C5).
+ * controls and no motion but its entrance; while it reads it says so in one still line.
  */
 export function PinLink({ pin }: { pin: Pin }) {
   const [ask] = useQueryState("ask");
@@ -91,7 +91,7 @@ function PinPreview({ pin }: { pin: Pin }) {
       </div>
       {preview.words &&
         (preview.words.outside ? (
-          // C2: buyer's words carry the outside mark, set in the reading face inside it.
+          // buyer's words carry the outside mark, set in the reading face inside it.
           <OutsideWords from={WHOSE[preview.words.outside] ?? "outside TSI's"}>
             <span className="font-reading break-words">{preview.words.text}</span>
           </OutsideWords>

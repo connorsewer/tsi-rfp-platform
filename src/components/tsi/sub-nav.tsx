@@ -6,9 +6,9 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { cn } from "@/lib/utils";
 
 /**
- * One segmented control for the whole app (audit DS-05). A `track` with a raised segment for
+ * One segmented control for the whole app. A `track` with a raised segment for
  * the selected item; the radii are concentric (container `rounded-sm` with `p-0.5`, segments
- * `rounded-xs`). Audit 6 P2: the track is for filters, a choice that narrows what's on screen.
+ * `rounded-xs`). The track is for filters, a choice that narrows what's on screen.
  */
 const TRACK = "inline-flex h-(--control-h) w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
 const SEGMENT =
@@ -17,7 +17,7 @@ const ON = "bg-surface text-foreground shadow-raised";
 const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 
 /**
- * Audit 6 P2: views that are pages read as tabs, an underline on a hairline, so they never look
+ * Views that are pages read as tabs, an underline on a hairline, so they never look
  * like the filter track under them. The hairline is an inset shadow, so a row that already draws
  * its own bottom border (the stage bar's views row) passes `rule={false}`.
  */
@@ -30,7 +30,6 @@ const TAB_ON = "border-foreground text-foreground";
 export interface SubNavItem {
   href: string;
   label: React.ReactNode;
-  /** A count shown after the label, e.g. open items. */
   count?: number | null;
   active?: boolean;
 }

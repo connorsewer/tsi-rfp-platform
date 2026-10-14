@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readRfxType, rfxTypeLabel, RFX_TYPE_OPTIONS } from "./rfx-type";
 
-describe("RFP type (set-aside M15)", () => {
+describe("RFP type", () => {
   it("reads Zoho's picklist words and the app's values", () => {
     expect(readRfxType("Sources Sought")).toBe("sources_sought");
     expect(readRfxType(" RFQ ")).toBe("rfq");

@@ -5,7 +5,7 @@ import { policy_values } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * D-113 (audit AE-5, gap 13). The kick-off questions every plan asks. The template's thirteen
+ * D-113 (gap 13). The kick-off questions every plan asks. The template's thirteen
  * are the default; a super admin changes the list on the Plan page, and the list is kept as one
  * `policy_values` row (no migration). Each question has an id that never changes, so a rename
  * keeps its answers, and answers are recorded by id with the question's words beside them
@@ -92,7 +92,7 @@ export function setKickoffQuestions(db: Db, input: { questions: { id: string | n
   return { ok: true, changed: true, questions: next, summary: said };
 }
 
-/** The list a save would leave, checked, and what it adds, renames, removes and reorders. Saves nothing: a card reads it too (WO-ask step 2). */
+/** The list a save would leave, checked, and what it adds, renames, removes and reorders. Saves nothing: a card reads it too. */
 export function planQuestions(db: Db, questions: readonly { id: string | null; text: string }[]): QuestionsPlan {
   const before = kickoffQuestions(db);
   const known = new Map(before.map((q) => [q.id, q] as const));

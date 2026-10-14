@@ -15,13 +15,13 @@ import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from
 import * as P from "./plan-previews";
 
 /**
- * Plan & assign, defined once (WO-ask step 0a, the tracer bullet). The page's buttons serve these
+ * Plan & assign, defined once (the tracer bullet). The page's buttons serve these
  * through `serverAction` in `app/rfps/[rfp_id]/plan/actions.ts`; Ask and outside agents will run the
  * same definitions. Each act that touches an RFP refuses a closed one before it runs.
  */
 type Said = { ok: boolean; message: string };
 
-// What each field is, and where its id is found: the words Ask's tools carry (WO-ask step 2).
+// What each field is, and where its id is found: the words Ask's tools carry.
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const task_id = z.string().min(1).describe("The task's id, from the RFP's Plan & assign page.");
 const milestone_id = z.string().min(1).describe("The milestone's id, from the RFP's Plan & assign page.");
@@ -81,11 +81,11 @@ export const PLAN_ACTIONS = {
   }),
 
   /**
-   * AI plan 3.5: "Confirm tier and plan", one act. The tier is recorded (an override with its
+   * "Confirm tier and plan", one act. The tier is recorded (an override with its
    * reason) and the plan approved together; a tier the plan wasn't drafted for is recorded and
    * the plan redrawn for it, to be confirmed when it's back. A tier override is on the always-human
    * list (AGENTS.md rule 12), so this is a confirm act: on Ask's card the tier and the reasons are the
-   * person's, asked as the page's form asks them (WO-ask step 3).
+   * person's, asked as the page's form asks them.
    */
   plan_confirm: defineAction({
     name: "plan_confirm",
@@ -120,9 +120,9 @@ export const PLAN_ACTIONS = {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
           return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it's back." : redraw.message}` };
         }
-        // The owner fill acts for the person who approved the plan (WO-ask step 0a).
+        // The owner fill acts for the person who approved the plan.
         const next = continueChain(db, gateway, i.rfp_id, "plan_approved", { actor_id: principal.actor_id }) ? " Question owners are being filled from the expert map." : "";
-        // AI plan phase 3: first drafts of what the library covers start now, checked as they land.
+        // First drafts of what the library covers start now, checked as they land.
         const auto = await startAutopilot(db, gateway, i.rfp_id).catch(() => null);
         const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
@@ -153,7 +153,7 @@ export const PLAN_ACTIONS = {
   }),
 
   /**
-   * D-113 (AE-5). A super admin changes the kick-off questions every plan asks. Answers already
+   * D-113. A super admin changes the kick-off questions every plan asks. Answers already
    * recorded keep their question (kickoff.ts), so nothing moves between questions.
    */
   plan_set_kickoff_questions: defineAction({
@@ -192,7 +192,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** Audit M5: a person moves a plan task along. */
   plan_set_task_status: defineAction({
     name: "plan_set_task_status",
     title: "Set a task's status",
@@ -210,7 +209,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** AE-2: a person adds a task the model didn't plan. */
+  /** A person adds a task the model didn't plan. */
   plan_add_task: defineAction({
     name: "plan_add_task",
     title: "Add a task",
@@ -228,7 +227,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** AE-2: a new name, a new due date, or both, saved in place on the row. */
+  /** A new name, a new due date, or both, saved in place on the row. */
   plan_edit_task: defineAction({
     name: "plan_edit_task",
     title: "Edit a task",
@@ -246,7 +245,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** AE-2: only a task added by hand, or one nobody started, comes off the plan. */
+  /** Only a task added by hand, or one nobody started, comes off the plan. */
   plan_remove_task: defineAction({
     name: "plan_remove_task",
     title: "Remove a task",
@@ -264,7 +263,7 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** AE-2: a milestone renamed or re-dated in place on the timeline. */
+  /** A milestone renamed or re-dated in place on the timeline. */
   plan_edit_milestone: defineAction({
     name: "plan_edit_milestone",
     title: "Edit a milestone",
@@ -282,7 +281,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** AE-2: a person moves a milestone along. */
   plan_set_milestone_status: defineAction({
     name: "plan_set_milestone_status",
     title: "Set a milestone's status",

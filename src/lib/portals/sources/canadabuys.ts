@@ -19,7 +19,6 @@ const RFX: Array<[RegExp, RfxType]> = [
 
 const cells = (s: string | undefined) => (s ?? "").split(/\r?\n|,\s*(?=https?:)/).map((x) => x.trim()).filter(Boolean);
 
-/** One open-data row as a notice. Pure. */
 export function canadaBuysNotice(r: Record<string, string>): PortalNotice {
   const type = r["noticeType-avisType-eng"]?.trim() || null;
   const ref = r["referenceNumber-numeroReference"]!.trim();

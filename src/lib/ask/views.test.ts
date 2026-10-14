@@ -12,7 +12,7 @@ import { sourcesIn } from "./untrusted";
 import { defineView, matchRoute } from "./view";
 import { readView, VIEWS } from "./views";
 
-// WO-ask step 0b item 6: every page has a view.
+// Every page has a view.
 
 /** Pages Ask never reads, and why. Eight, and held there below: a ninth is a choice made here, with its reason. */
 const NO_VIEW: Record<string, string> = {

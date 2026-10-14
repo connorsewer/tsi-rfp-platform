@@ -34,7 +34,7 @@ export function ringFill(used: number, allowance: number): number {
   return Math.min(1, used / allowance);
 }
 
-/** R5, DESIGN.md Ask "Spend ring": beside the spend line only, filling toward the person's allowance. */
+/** DESIGN.md Ask "Spend ring": beside the spend line only, filling toward the person's allowance. */
 export function SpendRing({ used, allowance }: { used: number; allowance: number }) {
   const circumference = 2 * Math.PI * RADIUS;
   const fill = ringFill(used, allowance);

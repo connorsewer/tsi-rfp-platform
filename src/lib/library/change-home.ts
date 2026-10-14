@@ -21,7 +21,7 @@ import { peopleNames } from "@/lib/people/roster";
  * family (D-051) as needs review. Updating the entry writes its next version when the person
  * owns it or is a super admin; anyone else sends it to the owner as a proposed change.
  *
- * The entry's new words are the answer's change made in the entry (AI plan 4.3's word diff), so
+ * The entry's new words are the answer's change made in the entry ('s word diff), so
  * an entry is touched only when the changed words appear in it. Nothing here asks a model.
  */
 
@@ -43,7 +43,7 @@ interface EntryRow {
   version: number;
 }
 
-/** The entries an answer's change reaches, each with its words after the change. Pure. */
+/** The entries an answer's change reaches, each with its words after the change. */
 export function changedEntries(base: string, words: string, entries: EntryRow[]): Array<EntryRow & { next: string }> {
   const changes = editChanges(stripMarkers(base), stripMarkers(words));
   if (!changes.length) return [];
@@ -162,7 +162,7 @@ export function mayDecide(db: Db, change_id: string, who: Decider): boolean {
 }
 
 /**
- * WO-ask step 2: what placing an answer's change in the library would do, for its card. Reads what
+ * What placing an answer's change in the library would do, for its card. Reads what
  * `placeChange` reads and writes nothing. An unreviewed import's title is a document's words, so
  * the card's sentence comes back to Ask labelled.
  */
@@ -189,7 +189,7 @@ export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: s
 
 const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
-/** Defined once (WO-ask step 0a): the choice under an accepted change, from its card or from Ask. */
+/** Defined once: the choice under an accepted change, from its card or from Ask. */
 export const CHANGE_HOME_ACTIONS = {
   library_place_change: defineAction({
     name: "library_place_change",

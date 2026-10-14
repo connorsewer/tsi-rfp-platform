@@ -101,7 +101,7 @@ describe("where an answer's new figure holds", () => {
   });
 });
 
-// WO-ask step 2: each act's card says what pressing does, and refuses what the act would refuse for this person.
+// Each act's card says what pressing does, and refuses what the act would refuse for this person.
 describe("a card for a fact's new home", () => {
   const says = (p: ReturnType<typeof placeFactPreview>) => ("says" in p ? p.says : `refused: ${p.message}`);
 

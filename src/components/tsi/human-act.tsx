@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export interface ActResult {
   ok: boolean;
   message: string;
-  /** A review link the act made, shown once (audit E-01). */
+  /** A review link the act made, shown once. */
   path?: string;
   expires_at?: string;
   /** D-142: who a link went to by email, when it did. */
@@ -22,13 +22,12 @@ export interface ActResult {
 
 export const LEGEND = "mb-1.5 text-table";
 export const FIELD_LABEL = "text-table";
-/** Every native checkbox and radio: one accent (the text ink) and one focus ring (design audit CS-16). */
+/** Every native checkbox and radio: one accent (the text ink) and one focus ring. */
 export const CHOICE_INPUT = "shrink-0 accent-foreground focus-visible:focus-ring";
 export const RADIO = `size-3.5 ${CHOICE_INPUT}`;
 export const CHECKBOX = `size-4 ${CHOICE_INPUT}`;
 export const HELP = "text-meta text-pretty text-muted-foreground";
 
-/** A radio as a bordered row, the gate sheet's pattern. */
 export function choiceClass(on: boolean): string {
   return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-table ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
 }
@@ -53,7 +52,7 @@ interface After {
 const told = (after: After, what?: string) => [what ?? after.what ?? "Recorded", after.object].filter(Boolean).join(" · ");
 const AfterActContext = createContext<After | null>(null);
 
-/** When an act inside AfterAct last recorded, so the next act can settle in (audit 2 P10). */
+/** When an act inside AfterAct last recorded, so the next act can settle in. */
 let recordedAt = 0;
 export const recordedJustNow = (): boolean => Date.now() - recordedAt < 3_000;
 /** Call just before moving on to the next act after a record. */
@@ -156,7 +155,7 @@ export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
 }
 
 /**
- * DESIGN.md always-human act (design call B13): who an act records as, said in one place, on the line
+ * DESIGN.md always-human act: who an act records as, said in one place, on the line
  * above its button, in every form that records a person's act.
  */
 export function RecordsAs({ actorName, note, className, verb = "Records as" }: { actorName: string; note?: React.ReactNode; className?: string; verb?: string }) {
@@ -168,7 +167,7 @@ export function RecordsAs({ actorName, note, className, verb = "Records as" }: {
   );
 }
 
-/** HumanActForm footer: the error, who it records as, then one act-named button with ⌘↵ that says what's missing when pressed early (IX-05). */
+/** HumanActForm footer: the error, who it records as, then one act-named button with ⌘↵ that says what's missing when pressed early. */
 export function ActFooter({
   act,
   actorName,
@@ -183,10 +182,9 @@ export function ActFooter({
   /** Rule 11: false when another form on the screen is the one ⌘↵ presses; its button then shows no key. */
   primary?: boolean;
   actorName: string;
-  /** "Records as" unless the act is a proposal ("Proposed as", design audit C11). */
+  /** "Records as" unless the act is a proposal ("Proposed as"). */
   verb?: string;
   pending: boolean;
-  /** What the act still needs, in words. */
   missing: string | null;
   error: string | null;
   note?: React.ReactNode;

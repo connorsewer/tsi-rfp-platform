@@ -4,8 +4,8 @@ import type { Tx } from "@/lib/domain/tx";
 import { accounts, people } from "@/lib/domain/schema";
 
 /**
- * G-08. The operator keeps the platform: AI models and provider keys, backups, the page script
- * policy (G-32), CRM write-back, agent keys' lanes and wake addresses. Who it is lives in the server's
+ * The operator keeps the platform: AI models and provider keys, backups, the page script
+ * policy, CRM write-back, agent keys' lanes and wake addresses. Who it is lives in the server's
  * OPERATOR_EMAILS, so nobody can grant it from inside the app, an agent least of all (D-183).
  *
  * Unset, every super admin is an operator, as before G-08. Set, only a signed-in super admin whose
@@ -84,7 +84,6 @@ export function personOnList(db: Db | Tx, input: { person_id?: string | null; em
   return listedEmail(personEmail(db, input.person_id), list);
 }
 
-/** A People row's email, or null. */
 export function personEmail(db: Db | Tx, person_id: string): string | null {
   return db.select({ email: people.email }).from(people).where(sql`${people.person_id} = ${person_id}`).get()?.email ?? null;
 }

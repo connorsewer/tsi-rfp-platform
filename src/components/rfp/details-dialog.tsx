@@ -58,9 +58,9 @@ export interface RfpDetailsValues {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
-  /** The CRM's RFP Type (set-aside M15); blank when nobody said. */
+  /** The CRM's RFP Type; blank when nobody said. */
   rfx_type: string;
-  /** AE-2: the fields the CRM supplies. Choice fields hold the enum value. */
+  /** The fields the CRM supplies. Choice fields hold the enum value. */
   account_type: string;
   /** Dollars as a plain number ("1200000"), blank when unknown. */
   estimated_annual_value: string;
@@ -194,7 +194,7 @@ export function RfpDetailsDialog({
                 <ChoiceSelect value={v.rfx_type} onValueChange={set("rfx_type")} placeholder="Not set" options={RFX_TYPE_OPTIONS} />
               </FormField>
             </div>
-            {/* AE-2: the deal fields the CRM used to be the only source of. */}
+            {/* The deal fields the CRM used to be the only source of. */}
             <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
               <FormField label="Account type">
                 <ChoiceSelect value={v.account_type} onValueChange={set("account_type")} options={choices(ACCOUNT_TYPE)} />

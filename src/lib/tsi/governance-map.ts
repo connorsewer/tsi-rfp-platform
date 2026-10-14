@@ -162,7 +162,6 @@ export function rollupEntries(counts: VerdictCounts): Array<{ family: GovFamily;
   return ROLLUP_ORDER.filter((k) => (counts[k] ?? 0) > 0).map((k) => ({ family: k, count: counts[k] ?? 0 }));
 }
 
-/** Counts a flag list into roll-up families. */
 export function countVerdicts(flags: Array<{ kind: string; verdict: string }>): VerdictCounts {
   const out: Required<VerdictCounts> = { blocked: 0, contradicts: 0, unverified: 0, supports: 0 };
   for (const f of flags) {
@@ -173,7 +172,7 @@ export function countVerdicts(flags: Array<{ kind: string; verdict: string }>): 
 }
 
 /**
- * Design audit RF-22: a check's detail in the reviewer's words. Stored details name
+ * A check's detail in the reviewer's words. Stored details name
  * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
  * reader needs who decides and whether the figure is signed off, not our ids.
  */

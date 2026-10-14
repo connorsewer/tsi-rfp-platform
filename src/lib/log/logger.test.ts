@@ -5,7 +5,7 @@ import { line, log, redact, scrub } from "./logger";
 
 const NOW = new Date("2026-10-09T12:00:00.000Z");
 
-describe("redact (G-14a)", () => {
+describe("redact", () => {
   it("never lets a key, a secret, a cookie or an email address through", () => {
     const text = [
       "key rfx_live_9f8e7d6c5b4a3210 used",

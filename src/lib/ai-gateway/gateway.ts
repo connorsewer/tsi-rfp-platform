@@ -36,7 +36,6 @@ export class GenerateError extends Error {
   }
 }
 
-/** How long one judge-fallback call may take before it is abandoned. */
 const MODEL_CALL_TIMEOUT_MS = 120_000;
 /**
  * Per tier for task calls. Requirement decomposition on gpt-6-luna measured 396 s for one call
@@ -94,7 +93,7 @@ export async function generate<TInput, TOutput>(
   const { system, user } = task.buildPrompt(input);
   const promptHash = sha256(`${system}\n\n${user}`);
   const injectionHints = detectInjectionHints(user);
-  // G-27b: the prompt itself, once per hash, so this run can be read back exactly as sent.
+  // The prompt itself, once per hash, so this run can be read back exactly as sent.
   keepPrompt(db, { prompt_hash: promptHash, task_id: task.id, task_version: task.version, system, user });
 
   const price = priceFor(await getPrices(db), modelId);
@@ -127,7 +126,7 @@ export async function generate<TInput, TOutput>(
   // A retry the spend check refused: its refused row is written; the billed first attempt still is.
   let refusedRetry: SpendCeilingError | undefined;
 
-  // A failed schema attempt was still billed; its tokens count toward cost and the ceiling (audit A16).
+  // A failed schema attempt was still billed; its tokens count toward cost and the ceiling.
   const addUsage = (u: { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number; cacheWriteTokens?: number } } | undefined) => {
     usage = {
       input: usage.input + (u?.inputTokens ?? 0),

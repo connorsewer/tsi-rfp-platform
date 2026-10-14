@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { PersonLoad } from "@/lib/rfp/assignments";
 
 /**
- * Flow review Phase 2 (FX-03). Nikki's assignment stage in one place: the owner, lead and writer, then
+ * Nikki's assignment stage in one place: the owner, lead and writer, then
  * everyone writing or answering on this RFP with where they stand. Task owners stay on the
  * plan's task table below.
  */
@@ -26,9 +26,9 @@ export function WhoIsOnIt({
   writerIds: string[];
   names: Map<string, string>;
   load: { people: PersonLoad[]; unowned: number; questions: number };
-  /** Audit A5-09: the bulk "Assign questions" act, here where assigning happens. */
+  /** The bulk "Assign questions" act, here where assigning happens. */
   assign?: React.ReactNode;
-  /** Design C1 and audit B8: a viewer, or anyone on a closed RFP, reads who is on it. */
+  /** A viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
@@ -40,7 +40,7 @@ export function WhoIsOnIt({
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
         actions={
           <>
-            {/* Audit 6 P5: one way to set the three roles, the RFP frame's Assign dialog (`?assign=1`); the cells only say who. */}
+            {/* One way to set the three roles, the RFP frame's Assign dialog (`?assign=1`); the cells only say who. */}
             {canChange && (
             <TextLink href="?assign=1" scroll={false} className="text-table">
               {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}

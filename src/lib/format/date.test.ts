@@ -34,7 +34,7 @@ describe("team-clock date formats", () => {
   });
 });
 
-describe("plannedDay (audit CS-10)", () => {
+describe("plannedDay", () => {
   it("keeps a bare planned day on its own date and reads instants on the team's clock", () => {
     expect(plannedDay("2026-11-10")).toBe("Nov 10");
     expect(plannedDay("2026-11-10T00:00:00.000Z")).toBe("Nov 10");
@@ -42,7 +42,7 @@ describe("plannedDay (audit CS-10)", () => {
   });
 });
 
-describe("plannedDate (AE-2)", () => {
+describe("plannedDate", () => {
   it("opens a date picker on the day plannedDay shows", () => {
     expect(plannedDate("2026-11-10")).toBe("2026-11-10");
     expect(plannedDate("2026-11-10T00:00:00.000Z")).toBe("2026-11-10");

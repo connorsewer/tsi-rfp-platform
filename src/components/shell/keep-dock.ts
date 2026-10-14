@@ -1,5 +1,5 @@
 /**
- * R1, DESIGN.md Ask "Ask follows the person". While Ask is open, a move to another page of the app
+ * DESIGN.md Ask "Ask follows the person". While Ask is open, a move to another page of the app
  * keeps it open. The URL stays the source of truth: the page the person lands on gets `ask` and
  * `askv` back by a replace (never a push), so Back goes to the page before, and a pasted link
  * opens the same conversation. Back and Forward follow history as they always have, so Back to a
@@ -59,7 +59,6 @@ export function placeOf(pathname: string, search: URLSearchParams): string {
   return q ? `${pathname}?${q}` : pathname;
 }
 
-/** What the shell last saw of the dock. */
 export interface DockSeen {
   place: string;
   /** The conversation the dock shows: the URL's, or the one held while a move's replace lands. */

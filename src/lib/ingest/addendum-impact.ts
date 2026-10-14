@@ -100,7 +100,6 @@ const DUE_RE = new RegExp(
 );
 const QUESTIONS_RE = new RegExp(String.raw`questions?[^.]{0,60}?(?:deadline|due|no\s+later\s+than|by)[^.]{0,40}?(${MONTH_DATE})`, "gi");
 
-/** Text of one file, in reading order. */
 function fileText(db: Db, package_item_id: string): string {
   return db
     .select({ text: document_chunks.text })
@@ -113,7 +112,7 @@ function fileText(db: Db, package_item_id: string): string {
 }
 
 /**
- * AI plan phase 3. An addendum often changes a question without naming its number ("the
+ * An addendum often changes a question without naming its number ("the
  * insurance minimum is now $5M"). For each question it doesn't name, the passage that shares
  * the most of the question's words is a candidate when it shares at least half of them, and Jev
  * reads whether it changes what the question asks. Reads happen once, in the background when
@@ -175,7 +174,7 @@ export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judg
     const todo = addendumCandidates(text, reqs, namedIn(text, reqs)).filter((c) => !storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]));
     await mapLimit(todo, 4, async (c) => {
       try {
-        // Jev audit: only Jev reads are ever shown (impactOf reads stored Jev reads), so the paid
+        // Only Jev reads are ever shown (impactOf reads stored Jev reads), so the paid
         // stand-in is never asked; without a Jev key the read fails here and nothing is spent.
         await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true, adapter: "typesafe", feature: "addendum_impact" });
         read++;

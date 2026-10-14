@@ -4,7 +4,7 @@ import { keptFlags } from "./facts-flags";
 import { outOfDateRead } from "./staleness";
 
 /**
- * D-049 (audit L-03). What the refine and tagging passes found on an entry, as flags a person
+ * D-049. What the refine and tagging passes found on an entry, as flags a person
  * can filter on. Pure: the Library list, the bulk hold-back and the review queue all read it.
  */
 
@@ -25,7 +25,7 @@ export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
 };
 
 /**
- * Audit L-22: about half the imported answers show no use in Responsive's history. The list names
+ * About half the imported answers show no use in Responsive's history. The list names
  * them so a reviewer can retire the ones nobody needs (bulk Retire); it never holds one back.
  * Only imported answers count: an entry written here has no Responsive history to read.
  */
@@ -40,7 +40,7 @@ export { RETIRED_TRUST };
 export interface CleanupSource {
   metadata: Record<string, unknown> | null;
   last_reviewed_at: string | null;
-  /** Machine reads of an older text don't count (audit L-15). */
+  /** Machine reads of an older text don't count. */
   content_hash?: string | null;
 }
 
@@ -52,9 +52,9 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   if (refine?.duplicate_of) out.push("folded");
   if (refine?.conflicts_with?.length) out.push("conflict");
   if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) out.push("no_answer");
-  // A-05: the one out-of-date read, of the current text; a review after it settles it.
+  // The one out-of-date read, of the current text; a review after it settles it.
   if (outOfDateRead(item)) out.push("out_of_date");
-  // L-15: a read of older words doesn't count.
+  // A read of older words doesn't count.
   if (enrichment?.client_specific && (!item.content_hash || !enrichment.content_hash || enrichment.content_hash === item.content_hash)) out.push("one_client");
   // D-051: the facts check (a review after it settles it) and answer families.
   const facts = m.facts_check as { flags?: GovernanceFlag[]; at?: string } | undefined;

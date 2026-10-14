@@ -56,7 +56,7 @@ describe("fact links (D-085)", () => {
     expect(meta(ids[2]).facts_check?.flags.some((f) => f.verdict === "blocked")).toBe(true);
     expect(meta(ids[3]).fact_change).toBeUndefined();
     expect(factLinkCounts(db).get("reg-headcount")).toEqual({ answers: 1, disagree: 1 });
-    // "1 disagree" opens the one answer it counted, by id (design audit S1-07).
+    // "1 disagree" opens the one answer it counted, by id.
     expect(disagreeingAnswers(db).get("reg-headcount")?.map((a) => a.id)).toEqual([ids[0]]);
     expect(disagreeingAnswers(db).get("reg-certs")?.map((a) => a.id)).toEqual([ids[2]]);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "library.facts_changed")).all()).toHaveLength(2);

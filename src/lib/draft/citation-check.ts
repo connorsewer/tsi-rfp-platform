@@ -76,7 +76,7 @@ export interface CitationCheckResult {
   flags: GovernanceFlag[];
   /** Share of claims with a green read. 1 when `no_claims`: nothing was checked, so read `no_claims`, not this. */
   source_support: number;
-  /** The draft cited nothing. Not the same as every claim failing; routing says which (day review L9). */
+  /** The draft cited nothing. Not the same as every claim failing; routing says which. */
   no_claims: boolean;
   /** The judge's read of whether the draft answers every part of the requirement. Null when it did not run. */
   requirement_coverage: number | null;
@@ -96,7 +96,7 @@ export async function checkCitations(
   const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!item) throw new Error(`checkCitations: no response item ${response_item_id}`);
   const accept = policy.drafting.citation_check_accept.value;
-  // The judge reads the frozen slice the drafter read, never the live row (audit A13).
+  // The judge reads the frozen slice the drafter read, never the live row.
   const frozen = item.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
   const sliceById = new Map((frozen?.sources ?? []).map((s) => [s.source_object_id, s.text] as const));
   const titleById = new Map((frozen?.used ?? []).map((s) => [s.content_item_id, s.title] as const));
@@ -114,7 +114,7 @@ export async function checkCitations(
     output_tokens += usage.output_tokens;
   };
 
-  // AI plan phase 1: every sentence of these words is read, not only the claims the drafter chose to
+  // Every sentence of these words is read, not only the claims the drafter chose to
   // list, and each against the passage of a source that best matches it rather than a whole item.
   // Reads are cached by (sentence, passage), so an edit pays only for the sentences it changed.
   const sentences = answerSentences(item.response_text);
@@ -123,7 +123,6 @@ export async function checkCitations(
   const opts = { rfp_id: item.rfp_id, correlation_id };
 
   type Read = { sentence: string; source_id: string; verdict: GovernanceFlag["verdict"]; flag: GovernanceFlag };
-  // The pairs and the coverage read are independent judge calls, so they run side by side.
   const [reads, { coverage, binding, review }, stale] = await Promise.all([
     mapLimit(pairs, JUDGE_CONCURRENCY, async ({ sentence, source_id, text, overlap }): Promise<Read> => {
       const where = titleById.get(source_id) ?? source_id;
@@ -134,7 +133,7 @@ export async function checkCitations(
       try {
         result = await gateway.judge({ claim: sentence, source_passage: text }, [CITATION_JUDGE_QUESTION], { ...opts, cache: true, feature: "citation" });
       } catch {
-        // Audit A-04: one failed read marks that sentence, never the whole draft (which is already saved).
+        // One failed read marks that sentence, never the whole draft (which is already saved).
         return { sentence, source_id, verdict: "amber", flag: { ...base, verdict: "amber", detail: NOT_CHECKED } };
       }
       add(result.usage);
@@ -155,7 +154,7 @@ export async function checkCitations(
         },
       };
     }),
-    // D-044 and Jev audit step 6: coverage and commits-TSI in one request, so the review queue can order by it.
+    // D-044: coverage and commits-TSI in one request, so the review queue can order by it.
     requirement ? draftCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve({ coverage: null, binding: null, review: null }),
     staleCheck(db, gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
   ]);
@@ -234,7 +233,7 @@ export async function checkCitations(
       }
     : // An edited or hand-written version has no drafter profile: build one from the reads alone.
       // Promise risk waits for the governance checks, which run right after this one.
-      // Jev audit: without a coverage read there is nothing to build it from, so none is built and
+      // Without a coverage read there is nothing to build it from, so none is built and
       // the answer isn't sent back to drafting on a read that never came.
       requirement_coverage === null
       ? null
@@ -249,7 +248,7 @@ export async function checkCitations(
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";
   const routing = profile && reroutable ? routingFor(profile, policy, { claims: claims.length }) : null;
-  // Jev audit step 9: the subject area Jev picks joins the named reviews, so the area's expert
+  // The subject area Jev picks joins the named reviews, so the area's expert
   // finds the answer in their packet. A review that already names the area isn't repeated.
   const named = routing ? [...item.required_domain_reviews.filter((r) => !PROFILE_REVIEWS.has(r)), ...routing.required_reviews] : item.required_domain_reviews;
   const subject = review && review.probability >= policy.sme.review_subject_accept.value && !named.some((r) => reviewMentionsDomain(r, review.domain)) ? [review.domain] : [];

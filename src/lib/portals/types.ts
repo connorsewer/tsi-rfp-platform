@@ -43,7 +43,6 @@ export interface PortalNotice {
 export interface PortalSource {
   id: PortalSourceId;
   name: string;
-  /** Where a person reads it. */
   home: string;
   /** Null when it can read now; otherwise what it's missing, in a sentence. */
   missing(): string | null;

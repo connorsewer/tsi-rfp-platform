@@ -4,7 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * Design audit B17: the browser's `title` tooltip never shows on keyboard focus or touch and can't
+ * The browser's `title` tooltip never shows on keyboard focus or touch and can't
  * be styled, so the words a control or a state carries go in the shared tooltip (`Tip`). A `title`
  * stays only where it carries a truncated element's own words (DESIGN.md: nothing truncates
  * without them).
@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
  */
 const PASS_THROUGH = new Set(["Button", "Link", "TableCell", "TableHead", "DropdownMenuTrigger", "DropdownMenuItem", "Checkbox"]);
 const TRUNCATES = /\b(truncate|line-clamp-\d|text-ellipsis)\b/;
-// The Ask window's own; the Ask thread moves them (design audit B17 note).
+// The Ask window's own; the Ask thread moves them.
 const ALLOWED = new Set(["components/ask/ask-panel.tsx", "components/ask/trace-table.tsx"]);
 
 function sources(dir: string): string[] {

@@ -30,7 +30,7 @@ describe("background task health (D-162)", () => {
     expect(stalledTasks(db)).toEqual([expect.objectContaining({ task: "portal_watch", reason: "SEAO: the page changed" })]);
   });
 
-  it("hears of a failing queue, routines, refresh or reworded check that used to only log (G-14c)", () => {
+  it("hears of a failing queue, routines, refresh or reworded check that used to only log", () => {
     const db = openDb(":memory:");
     const at = (s: number) => new Date(Date.UTC(2026, 9, 1, 14, 0, s * 15));
     for (let i = 0; i < 4; i++) recordBackgroundRun(db, "job_queue", false, new Error("database is locked"), at(i));

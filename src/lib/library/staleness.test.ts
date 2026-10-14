@@ -10,7 +10,7 @@ import { outOfDateRead, stalenessOf, staleQuestion, staleText } from "./stalenes
 
 const SEPT = new Date("2026-09-24T12:00:00Z");
 
-describe("the one out-of-date question (audit A-05)", () => {
+describe("the one out-of-date question", () => {
   it("carries this month's date, and the line moves with the year", () => {
     const q = staleQuestion(SEPT);
     expect(q.question).toBe("As of September 2026, is this library text current or likely stale?");
@@ -21,7 +21,7 @@ describe("the one out-of-date question (audit A-05)", () => {
   it("reads the entry's current text only, with the tagging pass's read as the fallback", () => {
     const mark = { content_hash: "h1", at: "2026-09-20T00:00:00Z", month: "September 2026", probability: 0.97, calibrated: true, ai_run_id: "r" };
     expect(stalenessOf({ metadata: { stale_read: mark }, content_hash: "h1" })?.stale).toBe(true);
-    // Edited since the read: the read is an older text's (L-15).
+    // Edited since the read: the read is an older text's.
     expect(stalenessOf({ metadata: { stale_read: mark }, content_hash: "h2" })).toBeNull();
     // Before D-063 only the tagging pass read it.
     const legacy = { enrichment: { content_hash: "h1", at: "2026-09-01T00:00:00Z", out_of_date: true, out_of_date_probability: 0.81 } };
@@ -79,7 +79,7 @@ describe("readStaleness", () => {
   });
 });
 
-describe("judge cache (audit A-07)", () => {
+describe("judge cache", () => {
   it("answers from a stored TypeSafe read of the same state and questions, without a call", async () => {
     const db = openDb(":memory:");
     const state = { text: "Headcount\nTSI employs 4,900 people." };

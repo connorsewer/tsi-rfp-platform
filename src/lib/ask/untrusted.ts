@@ -1,7 +1,7 @@
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 
 /**
- * WO-ask step 0b item 7 (C2, D-122). Text nobody at TSI wrote, by where it came from (`says`; `short`
+ * D-122. Text nobody at TSI wrote, by where it came from (`says`; `short`
  * after a table's column name, "Question, buyer's words"). Anything a
  * tool or a view returns from one of these goes through `outside()`, which labels it and takes out
  * planted lines; saving a step that carries one marks the conversation for good (`store.ts`), and
@@ -45,7 +45,7 @@ export function outside(source: UntrustedSource, text: string | null | undefined
 export const typed = (text: string | null | undefined): Outside | null => outside("buyer_file", text);
 
 /**
- * Audit B4 (marking, option b). TSI's own section titles and question
+ * TSI's own section titles and question
  * lines: a model read them out of the buyer's file and a person took them into the RFP. A line a
  * person has reviewed (`views/lines.ts` says when) comes back as plain text, and doesn't mark the
  * conversation, but only when taking out planted lines removed nothing. Any other line

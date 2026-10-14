@@ -29,7 +29,7 @@ import { attestPackage } from "./portal-checklist";
 import { confirmStageChecks, latestChecklist, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, stageStatus, triageDefaults, type CheckStage } from "./stage-checks";
 
 /**
- * Files and checks, defined once (WO-ask step 2, slice C). The page's buttons serve these through
+ * Files and checks, defined once. The page's buttons serve these through
  * `serverAction` in `app/rfps/[rfp_id]/package/actions.ts`; Ask and outside agents run the same
  * definitions. The Triage attestation and a stage's checks are a person's word (confirm). Handling a
  * suspected-missing item, reopening one, correcting a file and saying how the RFP is submitted run,
@@ -60,8 +60,6 @@ function afterTriage(db: Db, id: string): { href?: string; next: string } {
   }
   return { next: "" };
 }
-
-// ------------------------------------------------------------------ suspected missing
 
 /**
  * The item a caller names, from the list it is on. The page sends the reader's own words; Ask reads
@@ -105,8 +103,6 @@ function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boo
 }
 
 const missingSays = (item: string) => plainMissing(item)?.line ?? quoted(item);
-
-// ------------------------------------------------------------------ a file's details
 
 const fileRow = (db: Db, i: { rfp_id: string; package_item_id: string }) => {
   const row = db.select().from(package_items).where(eq(package_items.package_item_id, i.package_item_id)).get();
@@ -152,8 +148,6 @@ function correctPreview(db: Db, i: Correction): Preview {
   };
 }
 
-// ------------------------------------------------------------------ reading the files, an addendum
-
 function inventoryPreview(db: Db, i: { rfp_id: string }): Preview {
   const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
   if (!files.length) return nope("This RFP has no files to read yet. Add them on Files and checks.");
@@ -195,10 +189,8 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
   };
 }
 
-// ------------------------------------------------------------------ the Triage attestation
-
 /**
- * WO-ask step 3 (2b): the Triage attestation on Ask's always-human card, offered as Files and checks offers it, once the RFP
+ * The Triage attestation on Ask's always-human card, offered as Files and checks offers it, once the RFP
  * has files, first or again (a new row beside the earlier ones). Every field is the person's and the card fills none in. The
  * page states the RFP's submission method and the person may change it: the card marks it suggested. Like the page, the card
  * asks for the portal only while the method is one; the page also prefills the portal and the last record's answers, which
@@ -208,7 +200,7 @@ function attestPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return refusal("act_rfp_missing");
   const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
-  // A5-14: nothing to check until the files are in.
+  // Nothing to check until the files are in.
   if (!files.length) return nope("Add the RFP's files first, then confirm the Triage checks on Files and checks.");
   const defaults = triageDefaults(db, i.rfp_id);
   const checklist = latestChecklist(db, i.rfp_id);
@@ -228,11 +220,10 @@ function attestPreview(db: Db, i: { rfp_id: string }): Preview {
   };
 }
 
-/** Each check a stage has, for the schema's words. */
 const checkKeys = (["draft", "review", "submit"] as const).flatMap((s) => STAGE_CHECKS[s].map((c) => c.key));
 
 /**
- * D-151: one of a stage's checks, named by its label, offered as the stage's card offers its Done (WO-ask step 3): a check of that
+ * D-151: one of a stage's checks, named by its label, offered as the stage's card offers its Done: a check of that
  * stage, not yet on the record, and one that applies. A Triage check is recorded with the attestation, never here.
  */
 function stageCheckPreview(db: Db, i: { rfp_id: string; stage: Exclude<CheckStage, "triage">; key: string }): Preview {
@@ -274,7 +265,7 @@ export const PACKAGE_ACTIONS = {
       // Left out (a card's method left unpicked) or null keeps the method the RFP has.
       submission_method: z.enum(SUBMISSION_METHOD).nullish(),
     }),
-    // WO-ask step 3 (2b): everything the attestation says is the person's, in the order and words of the page's form.
+    // Everything the attestation says is the person's, in the order and words of the page's form.
     person: [
       { name: "submission_method", label: "How it is submitted", kind: "choice", options: SUBMISSION_METHOD.map((m) => ({ value: m, label: label(m) })) },
       { name: "portal_name", label: "Portal name", kind: "line" },
@@ -329,7 +320,7 @@ export const PACKAGE_ACTIONS = {
       key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),
-    // WO-ask step 3: what they found is the person's own line beside the check's Done, and may stay empty.
+    // What they found is the person's own line beside the check's Done, and may stay empty.
     person: [{ name: "note", label: "What you found", kind: "line" }],
     preview: (i, { db }) => stageCheckPreview(db, i),
     rfp: onRfp,
@@ -414,7 +405,7 @@ export const PACKAGE_ACTIONS = {
     },
   }),
 
-  /** AE-2: a person corrects the inventory's type, version, Required or Read on one file. The inventory leaves a corrected field alone. */
+  /** A person corrects the inventory's type, version, Required or Read on one file. The inventory leaves a corrected field alone. */
   package_file_correct: defineAction({
     name: "package_file_correct",
     title: "Correct a file's details",
@@ -443,7 +434,7 @@ export const PACKAGE_ACTIONS = {
     },
   }),
 
-  /** AI-TASK-002 over the files already stored, as a background job (D-067). Charged to whoever starts it (S2e fork 5). */
+  /** AI-TASK-002 over the files already stored, as a background job (D-067). Charged to whoever starts it. */
   package_inventory: defineAction({
     name: "package_inventory",
     title: "Read the files",

@@ -18,7 +18,7 @@ export interface SourceNote {
 }
 
 /**
- * Audit L-05 / M12. A trust decision holds in drafting only if the drafter hears it: the conditions
+ * A trust decision holds in drafting only if the drafter hears it: the conditions
  * an entry was approved under (or its usage conditions), and the tagging pass's one-client mark on
  * its current text. Read live, so a condition added after the snapshot froze still binds.
  */

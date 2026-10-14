@@ -14,7 +14,6 @@ export interface Prioritizable {
   submission_deadline: string | null;
   blocker: string | null;
   lifecycle_state: string;
-  /** Signals the shell could not compute before the extract/decide/plan modules landed. */
   open_gate_count?: number;
   at_risk_milestone_count?: number;
   awaiting_sme_count?: number;
@@ -40,7 +39,7 @@ export function hoursUntil(iso: string | null, now: Date = new Date()): number |
  * level 8 is the resting state. Level 7 is never reached in the demo — nothing
  * writes to the CRM or to an external content system, so there is no integration
  * exception to raise. It stays in the list so the order stays the spec's order.
- * `short` is the word that fits the portfolio's priority cell (audit P-02).
+ * `short` is the word that fits the portfolio's priority cell.
  */
 export const PRIORITY_LEVELS = [
   { level: 1, label: "Deadline risk", short: "Deadline", explain: "Submission deadline inside 72 hours, or already past." },
@@ -94,7 +93,6 @@ export function prioritize<T extends Prioritizable>(rows: readonly T[], now: Dat
   return [...rows].sort((a, b) => comparePriority(a, b, now));
 }
 
-// ------------------------------------------------------------- risk level
 
 export type RiskLevel = "red" | "amber" | "green";
 
@@ -104,8 +102,8 @@ export type RiskLevel = "red" | "amber" | "green";
  * risk or missed, a gate is open or a blocker is recorded. Green: a deadline is set and none of
  * those holds. Null: nothing to say, because the bid is sent or closed, or because there is no
  * deadline to be on track for and nothing is late. A derived value, never a model score. After a
- * pursue, an undecided gate is a condition on the Submit checklist with no due date of its own
- * (audit A5-02), so it isn't late and doesn't count here.
+ * pursue, an undecided gate is a condition on the Submit checklist with no due date of its own,
+ * so it isn't late and doesn't count here.
  */
 export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel | null {
   if (PAST_DEADLINE_RISK.has(row.lifecycle_state)) return null;
@@ -123,7 +121,6 @@ export const RISK_EXPLAIN: Record<RiskLevel, string> = {
   green: "Nothing is overdue, at risk, unresolved or blocked before the deadline.",
 };
 
-// ----------------------------------------------------------- handoff card
 
 export interface HandoffSubject extends Prioritizable {
   rfp_name: string;

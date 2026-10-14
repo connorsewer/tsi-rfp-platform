@@ -82,7 +82,6 @@ export interface CrmPlacement {
   decision_state: "not_started" | "pursue" | "no_pursue";
   submission_state: "not_started" | "preparing" | "confirmed";
   final_outcome: "won" | "lost" | "cancelled" | null;
-  /** The stage in Nikki's words, for the preview. */
   stage: string;
 }
 
@@ -99,7 +98,6 @@ export interface CrmImportPlanRow {
   /** Why a row is skipped, or what an update leaves alone. */
   note: string | null;
   placement: CrmPlacement | null;
-  /** The app RFP this record updates. */
   rfp_id: string | null;
   /** True when the app RFP has its own work, so Zoho only fills blanks. */
   app_owned: boolean;

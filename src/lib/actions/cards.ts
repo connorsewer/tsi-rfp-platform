@@ -26,7 +26,7 @@ import { REGISTRY } from "./registry";
 import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
 
 /**
- * WO-ask step 0b (H1, H2). A card is an act waiting for a person's press: a typed change, kept in
+ * A card is an act waiting for a person's press: a typed change, kept in
  * `proposed_changes` beside the text changes, with the input it will run, the preview it showed,
  * the versions that preview read, and a seal. The server makes every card (`mintCard`); the model
  * only asks for one, so it never draws a button. Every press goes through `press`, which draws the
@@ -37,15 +37,15 @@ import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
  * A `show` act gets a card, and so does a `do` act with no reverse (step 2): D-181's do runs with
  * Undo, so one Undo this turn couldn't reverse waits for a person's press instead, and the card says
  * it can't be undone. A `confirm` card is the always-human form (AGENTS.md rule 12, DESIGN.md:326,
- * WO-ask step 3): Ask makes it with the act's person fields empty (`confirmable`), and only the
+ * WO-ask): Ask makes it with the act's person fields empty (`confirmable`), and only the
  * person's press fills them, in their own words or picked from the act's list.
  */
 
 export type Card = typeof proposed_changes.$inferSelect & { action: string };
 export type Minted = { ok: true; card_id: string; says: string; from?: ActionPreview["from"] };
 /**
- * `card_id` names the fresh card a "fresh" press made in the old one's place (audit B5). `link` is a link the act made, for the
- * card's maker alone, shown once as its button shows it (WO-ask step 3, review H1); `result` never holds one.
+ * `card_id` names the fresh card a "fresh" press made in the old one's place. `link` is a link the act made, for the
+ * card's maker alone, shown once as its button shows it; `result` never holds one.
  */
 export type Pressed = {
   ok: true;
@@ -63,7 +63,7 @@ export type Pressed = {
 export type PressedLink = { path: string; expires_at: string | null; label: string | null };
 /**
  * `seen_version` is the version of an answer or entry the person read a text change against; an act card has none.
- * "fresh" makes a stale act card again as things are now, in its place (audit B5).
+ * "fresh" makes a stale act card again as things are now, in its place.
  */
 export type PressInput = { card_id: string; decision: "accepted" | "rejected" | "fresh"; edits?: Record<string, unknown>; seen_version?: number };
 
@@ -87,7 +87,7 @@ export const cardable = (def: Pick<ActionDef, "class" | "proposes">) => !def.pro
 export const NO_CONFIRM_CARD: readonly string[] = ["library_bulk_decide_trust", "rfp_requirements_confirm", "requirement_words_confirm"];
 
 /**
- * WO-ask step 3: a confirm act that goes on Ask's always-human card. It names its person fields (`person`, an empty list when
+ * A confirm act that goes on Ask's always-human card. It names its person fields (`person`, an empty list when
  * the press alone is the person's word) and draws a preview. Only Ask makes one, in a person's own conversation: `cardable`
  * is the outside agent's door (`lib/agent/acts.ts`) and stays show and do, so an agent never makes one (D-189).
  */
@@ -121,7 +121,7 @@ export function rationaleFrom(person: readonly PersonField[], values: Record<str
 const optionsOf = (f: PersonField, offers: ActionPreview["offers"]): readonly PersonOption[] | null => offers?.[f.name]?.options ?? f.options ?? null;
 
 /**
- * Whether the card asks for this field now (WO-ask step 3, 2b): the preview didn't leave it off, and any other choice it waits
+ * Whether the card asks for this field now: the preview didn't leave it off, and any other choice it waits
  * on holds one of its values, or differs from the app's suggestion. A field not asked is never sent, and never required.
  */
 export function askedNow(f: PersonField, values: Record<string, unknown>, offers: ActionPreview["offers"]): boolean {
@@ -158,7 +158,7 @@ const onCard = (def: ActionDef) => cardable(def) || confirmable(def);
 const sameVersions = (a: Record<string, number | string> | null, b: Record<string, number | string>) => canonical(a ?? {}) === canonical(b);
 
 /**
- * WO-ask step 3 (2c, review H2a): the words an always-human card's wording came from, read from the record: the act's own
+ * The words an always-human card's wording came from, read from the record: the act's own
  * (its preview's `quotes`), then the record Ask named (`source`, or "message" for the person's message on the card's turn).
  * Null when Ask named one that holds no words, or one of a practice RFP the card's maker can't see. Read the same way, as the
  * maker, when the card is made, drawn and pressed, so the words beside Ask's wording can't drift between them.
@@ -214,7 +214,7 @@ export async function mintCard<S extends z.ZodType>(
     const input = checked.input as Record<string, unknown>;
     const drawn = await preview(checked.input, { db, principal });
     if (isActionRefusal(drawn)) return drawn;
-    // 2c: words that are the record go on the card only beside the words they came from, read from the record.
+    // Words that are the record go on the card only beside the words they came from, read from the record.
     const source = def.wording ? (opts.source ?? null) : null;
     const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
@@ -261,17 +261,16 @@ function nameOf(db: Db, actor_id: string, otherwise: string): string {
   return named ?? (/^[a-z]+\.[a-z]+$/.test(actor_id) ? actorName(actor_id) : otherwise);
 }
 
-/** The card's maker, by name. */
 const makerOf = (db: Db, actor_id: string) => nameOf(db, actor_id, "the person who asked for it");
 
-/** Who decided a card, by name: the same word live and after a reload (design audit on B5). */
+/** Who decided a card, by name: the same word live and after a reload. */
 const deciderOf = (db: Db, actor_id: string | null | undefined) => (actor_id ? nameOf(db, actor_id, "someone") : "someone");
 
 /** A sentence ends once: an act's own message usually does already. */
 const ended = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 
 /**
- * Audit B5: a decided card's one line, the same live and after a reload. `said` is the act's own
+ * A decided card's one line, the same live and after a reload. `said` is the act's own
  * sentence, frozen as it was spoken on the press (`metadata.said` on the card's accepted event), so
  * no later wording rewrites what an old card says happened.
  */
@@ -294,7 +293,7 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 const byAgent = (card: Pick<Card, "created_by">) => card.created_by.startsWith("agent.");
 
 /**
- * D-189 (H1). Who an outside agent's card was filed for, and the request that holds it, as the
+ * D-189. Who an outside agent's card was filed for, and the request that holds it, as the
  * request stored them when the card was made: never read from the key, which may have moved since.
  */
 function filedFor(db: Db, card_id: string): { actor_id: string; request_id: string } | null {
@@ -307,8 +306,8 @@ function filedFor(db: Db, card_id: string): { actor_id: string; request_id: stri
 }
 
 /**
- * Whether the card's conversation has read text from outside TSI (WO-ask step 2, D-181). A press
- * runs the act as Ask ran it, so what it writes says so, as an act Ask runs itself does (S2d-2).
+ * Whether the card's conversation has read text from outside TSI (D-181). A press
+ * runs the act as Ask ran it, so what it writes says so, as an act Ask runs itself does.
  */
 function markedCard(db: Db, card: Pick<Card, "batch_id">): boolean {
   return !!db.select({ at: ask_conversations.marked_at }).from(ask_turns).innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id)).where(eq(ask_turns.turn_id, card.batch_id)).get()?.at;
@@ -369,7 +368,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   }
 
   const card = row as Card;
-  // D-189 (H1): an outside agent's card is pressed only by the person it was filed for, as its request holds them, at a page's
+  // D-189: an outside agent's card is pressed only by the person it was filed for, as its request holds them, at a page's
   // button in Today, and on the request's correlation, so the request and the act it ran read as one. The agent makes any fresh one.
   const agent = byAgent(card) ? filedFor(db, card.proposed_change_id) : null;
   if (byAgent(card)) {
@@ -378,11 +377,11 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   }
   const mine = !agent && card.created_by === principal.actor_id;
   if (!agent && !mine) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
-  // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one (audit B5).
+  // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one.
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
   // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does,
   // and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask made is Ask's
-  // whatever surface presses it, so its press always runs via Ask (WO-ask step 3, review H1); an outside agent's keeps D-189's record.
+  // whatever surface presses it, so its press always runs via Ask; an outside agent's keeps D-189's record.
   const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : { ...principal, via: "ask", correlation_id: card.batch_id, turn_id: card.batch_id };
   const on: Principal = markedCard(db, card) ? { ...turned, marked: true } : turned;
   if (card.seal !== sealOf(card)) return refusal("card_sealed");
@@ -477,7 +476,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
           : refusal("card_person_missing", { field: missing.label });
   }
   const from = confirm ? rationaleFrom(def.person ?? [], edited) : null;
-  // D-189 (H2): an agent's card reached the person's button, but its input came from the agent, so it is held to what only a
+  // D-189: an agent's card reached the person's button, but its input came from the agent, so it is held to what only a
   // button sends, and to D-132's practice RFPs, as it was when the agent made it.
   if (agent) {
     const theirs = def.buttonOnly?.(edited as z.output<z.ZodType>);
@@ -486,12 +485,12 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   }
 
   if (!decide("accepted")) return lost();
-  // What the act writes from here, so a reader can tell later whether Undo this turn took it back (audit B5).
+  // What the act writes from here, so a reader can tell later whether Undo this turn took it back.
   const before = db.select({ at: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.at ?? 0;
   let result: unknown;
   try {
     // A link the act makes comes back for the card's maker, a person, as at its button, and for nobody else.
-    // 2c: words that are the record name the card they were pressed on, its source, and what the person changed.
+    // Words that are the record name the card they were pressed on, its source, and what the person changed.
     const wording = confirm && def.wording ? { card: card.proposed_change_id, source: storedWording(card.preview).source, edited: changed.filter((k) => def.wording!.some((f) => f.name === k)) } : null;
     const as: Principal = { ...on, ...(from ? { rationale_from: from } : {}), ...(wording ? { wording } : {}) };
     result = await runAction(def, as, edited, { db, ...(gateway ? { gateway } : {}), ...(mine ? { forPerson: true as const } : {}) });
@@ -521,13 +520,13 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}) };
 }
 
-/** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can (audit B5). */
+/** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can. */
 function movedOnFor(db: Db, card: Card, mine: boolean, what: string): ActionRefusal {
   return mine ? refusal("card_moved_on", { what }) : refusal("card_moved_on_theirs", { what, owner: makerOf(db, card.created_by) });
 }
 
 /**
- * Audit B5: "Make a fresh card". The card's own input is checked and its preview drawn again as
+ * "Make a fresh card". The card's own input is checked and its preview drawn again as
  * things are now, with no model call, and the fresh card is stored on the same turn (its batch), so
  * Undo this turn and the conversation find it. The old card closes as dismissed with `replaced_by`,
  * in the same transaction, and nothing reads it as a dismissal: the panel draws the fresh card in
@@ -579,7 +578,7 @@ async function fresh(db: Db, on: Principal, principal: Principal, card: Card, de
 }
 
 /**
- * Dismisses every act card a turn left waiting (Undo this turn, WO-ask step 2), so nothing from an
+ * Dismisses every act card a turn left waiting (Undo this turn), so nothing from an
  * undone turn can be pressed later. Each is left as a press of Dismiss leaves it, with its own event,
  * which names the turn undone. Returns how many it dismissed.
  */
@@ -620,7 +619,7 @@ function reopen(db: Db, card_id: string) {
 }
 
 /**
- * Audit B5 (DESIGN, Acts say where they land): the page a card's act changes, for its "Go to it".
+ * The page a card's act changes, for its "Go to it".
  * An act's refresh paths name what it touches rather than where a person sees it (most plan acts
  * refresh the whole RFP), so each act Ask puts on a card names its page here, and `acts.test.ts`
  * holds every one to a page with a view. Any other act lands on its first refresh path.
@@ -653,7 +652,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
-  // Conversion slice D.
   rfp_create: () => "/rfps",
   crm_match_decide: () => "/today",
   people_move_leaver_work: () => "/today",
@@ -722,7 +720,7 @@ export function landsOnPath(def: ActionDef, input: Record<string, unknown> | nul
 export const LANDS_ON_ACTS: readonly string[] = Object.keys(LANDS_ON);
 
 /**
- * An act card as the Ask panel draws it (WO-ask step 2, audit B5): where it lands, its sentence, who
+ * An act card as the Ask panel draws it: where it lands, its sentence, who
  * a press records as, its one button, and how it stands now: waiting, stale, decided or replaced.
  */
 export interface CardView {
@@ -749,17 +747,16 @@ export interface CardView {
   stale: string | null;
   /** Whether this person can make a fresh card in its place: its maker, when the act can be drawn now. */
   fresh: boolean;
-  /** Whether this person can dismiss it. */
   dismiss: boolean;
   /** The fresh card made in its place, which the panel draws here instead. */
   replaced_by: string | null;
   /**
-   * WO-ask step 3: an always-human card's own fields, empty, in the order the act asks for them, for the person to fill before
+   * An always-human card's own fields, empty, in the order the act asks for them, for the person to fill before
    * pressing (D-181 rule 12); null for an act card. An empty list when the press alone is the person's word.
    */
   person: CardPersonField[] | null;
   /**
-   * WO-ask step 3 (2b): the page's own form the card draws for the person's fields, with the props its page gives it, drawn as
+   * The page's own form the card draws for the person's fields, with the props its page gives it, drawn as
    * things stand: the pursue decision's, a trust decision's or a gate's. Null for the generic fields.
    */
   form: { kind: PersonForm; props: Readonly<Record<string, unknown>>; rfp_id: string | null; actor_id: string } | null;
@@ -769,11 +766,11 @@ export interface CardView {
    */
   items: { name: string; leave_out: boolean; label: string | null; list: Array<{ id: string; label: string }> } | null;
   /**
-   * WO-ask step 3 (2c): the fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
+   * The fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
    * change before pressing; null when the card has none. A press sends a field the person changed.
    */
   wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string }> | null;
-  /** WO-ask step 3 (2c): the words the wording came from, read from the record when the card was made; null when it has none. */
+  /** The words the wording came from, read from the record when the card was made; null when it has none. */
   quotes: SourceQuote[] | null;
 }
 

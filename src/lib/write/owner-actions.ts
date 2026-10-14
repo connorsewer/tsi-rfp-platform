@@ -17,7 +17,7 @@ import { assignQuestionOwners, questionsInScope, undoOwnerBatch, type OwnerScope
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * Question owners, defined once (WO-ask step 2, S2e-2): the Draft page's owner picker, Plan's bulk
+ * Question owners, defined once: the Draft page's owner picker, Plan's bulk
  * assign, its Undo and Fill from areas serve these through `serverAction` in
  * `app/rfps/[rfp_id]/drafting/owner-actions.ts`; Ask runs the same definitions. A person's own
  * assign, one question or a group, comes back with Undo this turn (`lib/draft/drafting-undo.ts`);
@@ -88,7 +88,6 @@ function assign(db: Db, principal: Principal, i: { rfp_id: string; owner_id?: st
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 export const OWNER_ACTIONS = {
-  /** The owner picker on the selected answer. */
   owner_assign: defineAction({
     name: "owner_assign",
     title: "Assign a question's owner",
@@ -174,7 +173,7 @@ export const OWNER_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      // The fill acts for whoever started it (WO-ask step 0a).
+      // The fill acts for whoever started it.
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "owner_fill", { actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },

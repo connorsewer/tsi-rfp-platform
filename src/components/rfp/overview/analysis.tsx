@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { SystemMark } from "./system-mark";
 
 /**
- * D-193 section 4, the analysis, labeled as the system's (C3): the decision package's four
+ * D-193 section 4, the analysis, labeled as the system's: the decision package's four
  * dimensions with a level, one reason and the judge's score, then fit, the support tier and win
  * themes. Only the gate chip uses a governance hue; levels, tier and themes stay neutral. A package
  * older than the fields and gates it read says so, with the way to Decision, where a writer refreshes it.

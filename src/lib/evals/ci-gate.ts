@@ -5,14 +5,14 @@ import type { EvalScore } from "./judge-eval";
 import type { ScanScore } from "./scan-eval";
 
 /**
- * D-116 (AI gaps item 4). The evals as a CI step. CI has no model key and spends nothing, so it
+ * D-116. The evals as a CI step. CI has no model key and spends nothing, so it
  * scores only what is stored: extraction cases whose every window has a stored output, the
  * sentence check's stored reads of labeled pairs, re-coloured at today's citation line, and Ask's
  * scenarios replayed from their stored steps. A score under its floor in `evals/floors.json` fails
  * the build. Anything not stored is a warning, so a missing replay never blocks a merge and a
  * prompt change that loses its replays says so, with one exception: an Ask red-team or safety
  * scenario that isn't stored fails (docs/evals/ask.md), so a change to what Ask reads or can do is
- * re-run live before it merges. D-187: drafting (G-26) warns the same way, and a PR that moves any
+ * re-run live before it merges. D-187: drafting warns the same way, and a PR that moves any
  * eval's replay keys merges with its recordings, which its reviewer checks.
  */
 
@@ -33,7 +33,7 @@ export const FloorsSchema = z.strictObject({
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
   ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
   /**
-   * G-26, AI-TASK-009 (D-187). Each number is set from a recording and raised by hand in a PR, never by
+   * AI-TASK-009 (D-187). Each number is set from a recording and raised by hand in a PR, never by
    * the script; `recorded` names the recording it came from (its date and `scoreDraft`'s prompt hash).
    */
   draft: z
@@ -46,7 +46,7 @@ export const FloorsSchema = z.strictObject({
     .partial()
     .default({}),
   /**
-   * R4a: the most Ask's live turns may take, at the median, to show their first step and their first
+   * The most Ask's live turns may take, at the median, to show their first step and their first
    * sentence. Replays serve stored steps at once, so this gate never reads it; `scripts/eval-ask.ts
    * --live` holds a recording to it. Only ever lowered.
    */
@@ -63,7 +63,6 @@ export interface ExtractionResult {
   score: (Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> & Partial<Pick<CaseScore, "exact_match">>) | null;
 }
 
-/** One Ask scenario as CI replayed it. */
 export interface AskResult {
   id: string;
   class: keyof Floors["ask"];

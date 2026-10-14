@@ -74,7 +74,7 @@ describe("the eval step in CI (D-116)", () => {
     expect(unstored.warnings).toContain("Ask S1-10 isn't stored, so it isn't scored. Run npx tsx scripts/eval-ask.ts --live --cap 1 --only S1-10, then commit evals/ask/replays.");
   });
 
-  describe("drafting (G-26, D-187)", () => {
+  describe("drafting (D-187)", () => {
     const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question isn't stored", () => {

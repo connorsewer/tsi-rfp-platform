@@ -114,7 +114,6 @@ export async function putFile(cfg: BucketConfig, key: string, file: string): Pro
   return size;
 }
 
-/** Streams an object down to a file. */
 export async function getFile(cfg: BucketConfig, key: string, file: string): Promise<number> {
   const res = await send(cfg, "GET", key);
   if (!res.ok || !res.body) await refuse(`the download of ${key}`, res);

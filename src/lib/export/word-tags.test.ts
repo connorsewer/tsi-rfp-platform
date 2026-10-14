@@ -4,7 +4,7 @@ import { normalizeText, restoreMarkers, sameWordsKey, textForMode } from "./word
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
 
-describe("sameWordsKey (G-28)", () => {
+describe("sameWordsKey", () => {
   it("takes the citation markers out, long and short", () => {
     expect(sameWordsKey(`We use RBAC. [${A}; ${B}] Access is reviewed. [${B}]`)).toBe("We use RBAC. Access is reviewed.");
     expect(sameWordsKey("We use RBAC. [S1; S2] Access is reviewed. [S2]")).toBe("We use RBAC. Access is reviewed.");

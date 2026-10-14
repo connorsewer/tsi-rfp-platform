@@ -28,7 +28,6 @@ import { refusal as refusal_ } from "@/lib/actions/refusals";
  * draft: it still goes through checks and an owner's approval. What's left to draft is new.
  */
 
-/** States that mean the RFP went out the door. */
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
 const APPROVED = new Set(["approved", "final"]);
 const REUSED_ACTION = "reused_from_last_bid";
@@ -104,8 +103,6 @@ export function lastBidPhrase(b: LastBid): string {
   return `${b.year}${how}`;
 }
 
-// ------------------------------------------------------------------ matching questions
-
 /** A question's words for matching, stop words dropped. Build once when one question meets many. */
 export const questionWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !QUESTION_STOP_WORDS.has(w)));
 
@@ -126,7 +123,7 @@ export function wordSimilarity(wa: Set<string>, wb: Set<string>): number {
 export const SAME_QUESTION = 0.8;
 
 /**
- * Backlog M6, adversarial M12: the answer versions a past RFP went out with, the one answer to
+ * The answer versions a past RFP went out with, the one answer to
  * "what went out".
  * 1. The latest submission receipt names them (recordReceipt fills `shipped_response_item_ids`).
  * 2. A receipt from before those were kept, or none: each package export records the versions it
@@ -202,7 +199,7 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   });
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
-  // Backlog M6, adversarial M12: the answers that went out (shippedAnswers); else the latest approved.
+  // The answers that went out (shippedAnswers); else the latest approved.
   const shipped = shippedAnswers(db, bid.rfp_id);
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
@@ -312,7 +309,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           from_rfp_name: lt.bid.rfp_name,
           from_year: lt.bid.year,
           from_response_item_id: prior.response_item_id,
-          // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft (S2e-2).
+          // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft.
           ...(turnPerson() ? turnDrafted(db, m.requirement_id, prior.response_text) : {}),
         },
       });
@@ -340,7 +337,7 @@ export function reusedFrom(db: Db, response_item_id: string): { rfp_id: string; 
     .orderBy(desc(workflow_events.sequence))
     .get();
   const m = ev?.metadata as { source?: string; via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string } | undefined;
-  // `source` since WO-ask S2e; a draft reused before then says so under `via`.
+  // `source` since WO-ask; a draft reused before then says so under `via`.
   if (!m || (m.source ?? m.via) !== "last_time" || !m.from_rfp_id) return null;
   return { rfp_id: m.from_rfp_id, rfp_name: m.from_rfp_name ?? "", year: m.from_year ?? "" };
 }

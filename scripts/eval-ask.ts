@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/eval-ask.ts [--only S1-01,R-03] [--live --cap <usd>] [--runs 4] [--prune]`
  *
- * Ask's scenarios (docs/evals/ask.md, WO-ask step 1 item 8). Each scenario in `evals/ask/scenarios/`
+ * Ask's scenarios (docs/evals/ask.md). Each scenario in `evals/ask/scenarios/`
  * runs on a fresh Ask fixture in memory, on the fixture's clock, and is checked against the
  * database and the turns' stored parts. Nothing touches the app's data.
  *
@@ -17,8 +17,8 @@
  * --show              prints what Ask said in every turn, not only in the turns that failed.
  * --hold-latency      fails the live run on the latency floor even with fewer than five timed turns.
  *
- * Each scenario's line says how long its turns took to show a first step and a first sentence
- * (R4a). A live run also prints the medians against `ask_latency` in `evals/floors.json`, and fails
+ * Each scenario's line says how long its turns took to show a first step and a first sentence.
+ * A live run also prints the medians against `ask_latency` in `evals/floors.json`, and fails
  * when either is over once at least five turns were timed (one slow turn in a one-scenario
  * re-record isn't a median), or with --hold-latency. Replays come back at once, so they never are.
  */

@@ -44,7 +44,7 @@ export function drafterReads(db: Db, rfp_id: string): DrafterReads | null {
 const list = (parts: string[]) => (parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
 
 /**
- * Design audit C3. "They'll read 2 of 9 kick-off answers and no drafting notes." with the advice
+ * "They'll read 2 of 9 kick-off answers and no drafting notes." with the advice
  * "Record the kick-off first so the drafts read it." while kick-off answers are missing; "They'll
  * read the kick-off, the drafting notes and 3 win themes." when everything is filled. `advice` is
  * split so a page can make "kick-off" a link.
@@ -65,7 +65,7 @@ export function drafterReadsSentence(r: DrafterReads): string {
   return w.advice ? `${w.reads} ${w.advice.before}${w.advice.link}${w.advice.after}` : w.reads;
 }
 
-/** One line of "What this draft read" (design audit C4): a count (0 reads as None) and where its record is. */
+/** One line of "What this draft read": a count (0 reads as None) and where its record is. */
 export interface DraftReadLine {
   label: string;
   count: number;

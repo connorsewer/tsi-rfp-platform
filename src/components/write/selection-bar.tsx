@@ -71,7 +71,6 @@ export function SelectionBar({
   link,
 }: {
   rfpId: string;
-  /** `askOn()`, read on the server. */
   ask: boolean;
   /** What one revision costs, "about $0.04". */
   cost: string | null;
@@ -189,7 +188,7 @@ export function SelectionBar({
                   {PASSAGE_ACTS[act].label}
                 </BarButton>
               ))}
-              {/* Design audit B17: the spend shows before the press, not only in a tooltip (B15). */}
+              {/* The spend shows before the press, not only in a tooltip. */}
               {cost && <span className="px-1.5 tabular-nums opacity-70">{cost}</span>}
               {ask && (
                 <BarButton title="Ask finds a source that backs these words." onClick={() => openAsk({ rfp_id: rfpId, view, selection: picked.passage, prompt: citePrompt })}>

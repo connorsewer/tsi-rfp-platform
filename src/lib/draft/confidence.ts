@@ -17,7 +17,7 @@ export function bandFor(value: number): Band {
 }
 
 /**
- * AI plan phase 1. The one number shown for an answer is its weakest checked dimension, never the
+ * The one number shown for an answer is its weakest checked dimension, never the
  * drafter's own `overall`: a model grading its own draft read as "Confidence: high" to reviewers.
  * Source support is left out when the draft cites nothing (routing says so in words instead).
  */

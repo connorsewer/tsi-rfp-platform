@@ -9,7 +9,7 @@ import { lastSuggested } from "./buyer-suggestions";
 import { READ_EVENT } from "./addendum-answers";
 
 /**
- * WO-ask step 2 (conversion slice A). The reverses of Q&A's acts, for Undo this turn
+ * The reverses of Q&A's acts, for Undo this turn
  * (`@/lib/actions/reverse`). Each runs only while the record still holds what the act left and
  * nobody has worked on it since; otherwise the change stays, and Undo says why.
  *

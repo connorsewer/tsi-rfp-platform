@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/sample-judge-pairs.ts [--db data/rfp.sqlite] [--n 200] [--out data/evals/judge-labels.csv]`
  *
- * AI plan phase 2.3. Samples real (sentence, passage) pairs for Connor to label once, so the
+ * Samples real (sentence, passage) pairs for Connor to label once, so the
  * sentence check is measured against a person rather than against pairs built by rule. The pairs
  * are the ones the check itself reads: each drafted answer's sentences against the best-matching
  * passage of the sources frozen for it (draft/citation-check.ts `citationPairs`). The sample is

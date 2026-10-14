@@ -12,7 +12,7 @@ async function read(stream: ReadableStream<Uint8Array>): Promise<JSZip> {
   return JSZip.loadAsync(Buffer.from(await new Response(stream).arrayBuffer()));
 }
 
-describe("an RFP's archive (G-11c)", () => {
+describe("an RFP's archive", () => {
   it("holds its files, every row that names it, and what its AI runs wrote, but no prompts", async () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County Collections", issuer_name: "Harbor County" }).returning().get();

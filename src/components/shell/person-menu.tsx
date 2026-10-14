@@ -14,7 +14,7 @@ import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-089. Rail footer: who the person is, their role, and Sign out when each person signs in.
- * A5-32: help, the tour, the welcome and (for a super admin) a fresh practice RFP live here too,
+ * Help, the tour, the welcome and (for a super admin) a fresh practice RFP live here too,
  * so they aren't found only through ⌘K. With sign-in off it shows the same, without a role or Sign out.
  */
 export function PersonMenu({
@@ -25,7 +25,6 @@ export function PersonMenu({
   superAdmin = false,
 }: {
   name: string;
-  /** The role in words; null with sign-in off. */
   role: string | null;
   narrow: boolean;
   signOut: (() => Promise<void>) | null;

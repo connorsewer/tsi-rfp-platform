@@ -42,7 +42,7 @@ export interface RfpRemoval {
 export type RfpDetailsEdit = Pick<React.ComponentProps<typeof RfpDetailsDialog>, "values" | "lines" | "entities" | "roster" | "save">;
 
 /**
- * Audit A5-15. Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
+ * Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
  * three levels down in the details dialog. Shown only to people whose act will work.
  *
  * D-198 (DESIGN.md rules 1 and 2): the header's name row holds the name, the tier, this menu and Export, so the acts
@@ -62,7 +62,6 @@ export function RfpMoreMenu({
 }: {
   rfpId: string;
   rfpName: string;
-  /** Null when the viewer can't edit the RFP's details. */
   details?: RfpDetailsEdit | null;
   /** Offer "Change owner, lead or writer": a writer on an open RFP. */
   assign?: boolean;
@@ -104,7 +103,7 @@ export function RfpMoreMenu({
 
   const canClose = !!close && closeState === "open";
   const canReopen = !!close && closeState === "by_hand";
-  // Design audit B8: an RFP closed by its outcome reopens where the outcome is changed, Debrief (rfp/close.ts says the same).
+  // An RFP closed by its outcome reopens where the outcome is changed, Debrief (rfp/close.ts says the same).
   const changeOutcome = !!close && closeState === "outcome";
   const stage = guide ? stageGuideFor(pathname) : null;
   const stageHref = stage && tourHref({ chapter: stage.chapter, step: stage.step, rfpId });
@@ -149,7 +148,7 @@ export function RfpMoreMenu({
             </DropdownMenuItem>
           )}
           {changeOutcome && <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/submission/debrief`} />}>Reopen from Debrief</DropdownMenuItem>}
-          {/* G-11c: everything it holds, as a zip, for a super admin to keep before deleting it. */}
+          {/* Everything it holds, as a zip, for a super admin to keep before deleting it. */}
           {remove && <DropdownMenuItem render={<a href={`/api/rfps/${rfpId}/archive`} download />}>Download archive</DropdownMenuItem>}
           {remove && (
             <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>

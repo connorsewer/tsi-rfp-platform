@@ -70,7 +70,7 @@ describe("contract terms", () => {
   });
 });
 
-describe("Jev's read of a contract position (Jev audit step 5)", () => {
+describe("Jev's read of a contract position", () => {
   const MIXED = "TSI maintains cyber cover and would amend the limits on request.";
   function readBy(p: number, choice = "accepted") {
     const reads: Array<{ state: Record<string, unknown> }> = [];

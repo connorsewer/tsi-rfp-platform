@@ -5,7 +5,7 @@ import { NOTE_CHARS } from "@/lib/draft/revise";
 import { reviseAnswer } from "./answer-revise";
 
 /**
- * WO-ask step 2 (S2b): the acts that propose new words for an answer, defined once. Ask calls them;
+ * The acts that propose new words for an answer, defined once. Ask calls them;
  * the page's Revise with a note writes a version instead (D-115), so no button serves these yet. The
  * proposal is decided where every proposal is: in the conversation, or on Draft › Changes.
  */

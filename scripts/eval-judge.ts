@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/eval-judge.ts [--pairs data/evals/judge-labels.csv] [--n 20] [--out dir]`
  *
- * AI plan phase 2. Measures the sentence check: reads pairs of (sentence, source passage) with
+ * Measures the sentence check: reads pairs of (sentence, source passage) with
  * the same Jev question the check asks, and reports how often Jev agrees with the right answer,
  * how many contradicted sentences it flags red, how many sound ones it wrongly flags, and how many
  * unsupported ones it wrongly shows green.

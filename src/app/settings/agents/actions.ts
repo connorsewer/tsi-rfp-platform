@@ -17,7 +17,7 @@ export type KeyActionResult = { ok: true; key: string; name: string } | { ok: fa
 
 /**
  * D-079. Makes an agent key for the person making it. The key is returned once and never stored.
- * G-04: lanes above read are a super admin's to grant (G-08: the operator's); a writer makes a read-only key.
+ * Lanes above read are a super admin's to grant (the operator's); a writer makes a read-only key.
  */
 export async function createKeyAction(formData: FormData): Promise<KeyActionResult> {
   const gate = await writer();
@@ -37,7 +37,7 @@ export async function createKeyAction(formData: FormData): Promise<KeyActionResu
   return result.ok ? { ok: true, key: result.key, name: result.row.name } : { ok: false, error: result.error };
 }
 
-/** G-04. A person revokes their own keys; a super admin revokes anyone's. */
+/** A person revokes their own keys; a super admin revokes anyone's. */
 export async function revokeKeyAction(key_id: string): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return gate;
@@ -54,8 +54,8 @@ const CHANGE_WORD: Record<keyof KeyChanges, string> = { name: "name", lanes: "la
 const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
 /**
- * D-113 (AE-4). A super admin changes a live key's name, lanes, daily cap or expiry. A key is a
- * credential, so this is a super admin's alone (G-08: the operator's). The secret is never sent back.
+ * D-113. A super admin changes a live key's name, lanes, daily cap or expiry. A key is a
+ * credential, so this is a super admin's alone (the operator's). The secret is never sent back.
  */
 export async function updateKeyAction(input: { key_id: string; name?: string; lanes?: string[]; daily_cap_usd?: number; days?: number }): Promise<{ ok: boolean; message: string; admin?: true }> {
   const gate = await operator();
@@ -93,8 +93,8 @@ export async function decideRequestAction(input: { request_id: string; decision:
   return { ok: true, message: `Approved ${result.approved} ${result.approved === 1 ? "answer" : "answers"}.${skipped}` };
 }
 
-// ---------------------------------------------------------------- routines (D-103)
-// A wake address is credential-like and posts off the site, so it is the operator's (G-08); routines,
+// routines (D-103)
+// A wake address is credential-like and posts off the site, so it is the operator's; routines,
 // which only pick a playbook for an address already set, stay a super admin's.
 
 type Result = { ok: boolean; message: string; secret?: string | null };

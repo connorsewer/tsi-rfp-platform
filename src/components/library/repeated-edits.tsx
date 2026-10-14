@@ -85,7 +85,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
 }
 
 /**
- * AI plan 4.3. The same edit, made to a library entry's words in answers on more than one RFP,
+ * The same edit, made to a library entry's words in answers on more than one RFP,
  * offered back to that entry. A person updates the entry or dismisses it; nothing changes alone.
  */
 export function RepeatedEdits({ proposals, decide }: { proposals: EditProposal[]; decide: Decide }) {

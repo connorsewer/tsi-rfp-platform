@@ -4,7 +4,7 @@ import { proposed_changes, response_items } from "@/lib/domain/schema";
 import { sameWordsKey } from "@/lib/export/word-tags";
 
 /**
- * G-28. Whose words is an answer? Its current version is "the drafter's, untouched" when its
+ * Whose words is an answer? Its current version is "the drafter's, untouched" when its
  * words, as `sameWordsKey` reads them, are the words an AI run wrote for that question. It is
  * derived on read: nothing is stored, so nothing can drift, and old answers get it too.
  *
@@ -41,7 +41,7 @@ const ROW = {
 };
 const PROPOSAL = { target_id: proposed_changes.target_id, proposed_text: proposed_changes.proposed_text, edited_text: proposed_changes.edited_text };
 
-/** The current versions, of the rows given, whose words are the drafter's. Pure. */
+/** The current versions, of the rows given, whose words are the drafter's. */
 function untouched(rows: readonly Row[], proposals: readonly Proposal[]): Set<string> {
   const ai = new Map<string, Set<string>>();
   const add = (requirement_id: string, text: string) => {

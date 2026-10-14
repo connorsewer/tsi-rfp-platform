@@ -32,7 +32,7 @@ const view = (row: FactRow): RegistryViewRow => ({
   unit: row.unit,
   source: row.source === APP_SOURCE ? "added in the app" : sourceLabel(row),
   governance: row.governance,
-  // Audit W-16: rows loaded before the wording changed still say "for the demo".
+  // Rows loaded before the wording changed still say "for the demo".
   note: row.note?.replace(/\s*for the demo/gi, "") ?? null,
   pending_sign_off: /pending/i.test(row.governance),
   supersedes: null,
@@ -51,7 +51,6 @@ export function registryOverlayView(db: Db): RegistryViewRow[] {
   return [...byId.values()].sort((a, b) => Number(b.pending_sign_off) - Number(a.pending_sign_off) || a.label.localeCompare(b.label));
 }
 
-// ------------------------------------------------------ Write › Facts registry (WO-UI-25)
 
 export type ProofKind = "verified" | "external_safe" | "needs_verification" | "pending" | "other";
 

@@ -1,5 +1,5 @@
 /**
- * WO-ask step 2 (S2d-2): what the panel needs to draw a Word copy's link, kept apart from the reads
+ * What the panel needs to draw a Word copy's link, kept apart from the reads
  * that make it so the panel loads none of them. Pure.
  */
 

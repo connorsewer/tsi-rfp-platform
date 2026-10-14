@@ -2,7 +2,7 @@ import { policy } from "@/config/policy";
 import type { EvalRead } from "./judge-eval";
 
 /**
- * AI plan phase 2.4. Where each judged policy line sits against measured reads. Every one of these
+ * Where each judged policy line sits against measured reads. Every one of these
  * lines works the same way: the app acts on a Jev read when its probability is at or above the line
  * (or, for a `_min` line, below it). A labeled read says whether acting would have been right. At a
  * given line, then:
@@ -148,7 +148,6 @@ export function readsFromJudgeEval(reads: EvalRead[]): LabeledRead[] {
 
 const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
-/** The report as markdown: one row per line, then what is not yet measured. */
 export function linesMarkdown(reports: LineReport[], opts: { target: number; sources: string[]; generated_at: string }): string {
   const measured = reports.filter((r) => r.reads > 0);
   const waiting = reports.filter((r) => r.reads === 0);

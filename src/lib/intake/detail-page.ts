@@ -9,7 +9,7 @@ import { routeStatus } from "@/lib/intake/route-link";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * What an intake item's page shows (WO-ask step 0b item 6): the page renders it, and Ask reads it
+ * What an intake item's page shows: the page renders it, and Ask reads it
  * through the intake item's view. Null when the item doesn't exist. The queue beside it and the
  * outcome form's choices stay with the page.
  */
@@ -28,7 +28,7 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const item = decisionItem(db, row, Boolean(failure));
   const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
   const route = row.review_outcome === "routed" ? routeStatus(db, intake_event_id) : null;
-  // Audit A5-17: an outcome moves on to the next item still waiting, oldest first after this one, or back to the list.
+  // An outcome moves on to the next item still waiting, oldest first after this one, or back to the list.
   const waiting = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all().map((w) => w.id);
   const at = waiting.indexOf(intake_event_id);
   const nextId = [...waiting.slice(at + 1), ...waiting.slice(0, Math.max(at, 0))].find((id) => id !== intake_event_id);
@@ -37,7 +37,7 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const fileCount = detail.files.length + documents.length;
   const portalName = detail.portal?.source_name ?? row.portal_name ?? "the portal";
   const noticeUrl = detail.portal?.url ?? row.portal_url;
-  // G-11c. Retention cleared this notice's staged files (the nightly purge lists the notices it cleared),
+  // Retention cleared this notice's staged files (the nightly purge lists the notices it cleared),
   // so they read as cleared rather than missing from this copy of the site.
   const filesCleared = Boolean(
     db

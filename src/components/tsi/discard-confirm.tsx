@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * Audit 2 CS-15. The "discard what you wrote?" question in the app's own dialog instead of the
+ * The "discard what you wrote?" question in the app's own dialog instead of the
  * browser's. `ask(title)` resolves true when the person chooses Discard, false on Keep editing or Esc.
  * Render `dialog` once in the component that asks.
  */

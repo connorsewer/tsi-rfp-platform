@@ -7,7 +7,7 @@ import type { Source } from "@/lib/ask/sources";
 import { claimsOf } from "./answer";
 import { CitationCard } from "./inline-citation";
 
-// B4 touch (section 3b): a pill's card, the claims a pill lights, and the review's conditions on both.
+// A pill's card, the claims a pill lights, and the review's conditions on both.
 
 type Shown = Exclude<Source, { kind: "missing" }>;
 const q: Shown = { kind: "question", label: "Question 4.2", detail: "SGI RFP 26-26", quote: "Describe your call recording.", href: "/rfps/r1/drafting?requirement=q1" };

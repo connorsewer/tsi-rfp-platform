@@ -178,8 +178,8 @@ export function enforceFrozenCitations(
 }
 
 /**
- * Audit W-04. A question the drafter declined, kept as an event: the batch run leaves it out of
- * its queue until a person drafts it by hand or writes it, and Write can say why (W-05).
+ * A question the drafter declined, kept as an event: the batch run leaves it out of
+ * its queue until a person drafts it by hand or writes it, and Write can say why.
  */
 function recordDecline(db: Db, input: DraftInput, d: { reason_code: string; reason: string; retrieval_snapshot_id: string; ai_run_id: string | null }): void {
   const by = turnPerson();
@@ -238,8 +238,6 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const basis = summaryBasis(db, input.rfp_id, requirement);
   const kind = summaryKind(requirement);
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
-
-  // Phase 1.
   const snapshot =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
@@ -267,7 +265,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     };
   }
 
-  // Phase 2: the frozen set and nothing else.
+  // The frozen set and nothing else.
   const parent = requirement.parent_requirement_id
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
     : undefined;
@@ -300,7 +298,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const usage = { cost_usd: run.usage.cost_usd ?? 0, input_tokens: run.usage.input_tokens, output_tokens: run.usage.output_tokens };
   if (run.output.status !== "ok" || !run.output.result) {
     const failure = run.output.failure;
-    // W-04: the decline is kept, so a batch run skips this question instead of paying for it again.
+    // The decline is kept, so a batch run skips this question instead of paying for it again.
     const reason = failure?.summary?.trim() || "The model returned no draft.";
     if (!revising) recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
     return {
@@ -340,7 +338,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     if (vetoed) return { status: "skipped", reason: vetoed, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
     propose(db, {
       rfp_id: input.rfp_id,
-      // The drafting notes' pass by default; Ask's revisions say they came from chat (WO-ask step 2).
+      // The drafting notes' pass by default; Ask's revisions say they came from chat.
       source: proposing.source ?? "notes",
       actor_id: proposing.actor_id,
       batch_id: proposing.batch_id,
@@ -362,7 +360,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   }
 
   const captured_at = new Date().toISOString();
-  // The next number is always one past the highest, so a redraft never reuses one (Adversarial H8).
+  // The next number is always one past the highest, so a redraft never reuses one.
   const previous = db
     .select()
     .from(response_items)
@@ -432,7 +430,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 }
 
 /**
- * WO-ask S2d-2. What a draft written in an Ask turn records for its withdrawal: the text it left, and
+ * What a draft written in an Ask turn records for its withdrawal: the text it left, and
  * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
  */
 export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {

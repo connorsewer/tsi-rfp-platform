@@ -9,7 +9,7 @@ export interface WorkflowRow {
   says: string;
 }
 
-/** R5b-2: the workflows whose slash or name starts with what was typed after "/", in the server's order. */
+/** The workflows whose slash or name starts with what was typed after "/", in the server's order. */
 export function workflowsMatching(
   rows: readonly WorkflowRow[],
   query: string,
@@ -26,7 +26,7 @@ export function workflowsMatching(
 }
 
 /**
- * R5b-2: what "/" offers this person on this page, read again when the page changes; null until read
+ * What "/" offers this person on this page, read again when the page changes; null until read
  * or when it can't be. The server decides by who they are and where they stand, and checks the same
  * list again when a workflow is sent, so this list only draws the menu.
  */

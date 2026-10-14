@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { RAIL_CONVERSATIONS, shellState } from "./state";
 
-// Sidebar v2: the rail's rows ride ShellState, so /api/shell's refresh after a move updates them.
+// The rail's rows ride ShellState, so /api/shell's refresh after a move updates them.
 
 const NIKKI = { actorId: "nikki.parker", role: "writer" as const };
 
@@ -28,7 +28,7 @@ describe("the rail's rows in ShellState", () => {
     expect(shellState(db, "/today", NIKKI.actorId, undefined, NIKKI).railRfps.map((r) => r.name)).toEqual(["Denver Health"]);
   });
 
-  it("reads no conversations while Ask is off (H5)", () => {
+  it("reads no conversations while Ask is off", () => {
     vi.stubEnv("ASK", "");
     const { db, convo } = setup();
     convo("Pricing language", "2026-10-12T10:00:00.000Z");

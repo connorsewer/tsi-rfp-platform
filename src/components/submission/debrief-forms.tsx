@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
 
-/** An earlier debrief, opened for editing in place (audit AE-2). */
 export interface DebriefDraft {
   debrief_id: string;
   what_worked: string | null;
@@ -23,7 +22,7 @@ export interface DebriefDraft {
   award_bidders: number | null;
 }
 
-/** Where the award details came from: the pasted read, opened in the evidence panel. Never an input (C12). */
+/** Where the award details came from: the pasted read, opened in the evidence panel. Never an input. */
 export interface AwardFrom {
   label: string;
   href: string;
@@ -127,7 +126,7 @@ export function DebriefForm({
           <Input id={`${ids}-awarded`} value={awarded} onChange={(e) => setAwarded(e.target.value)} autoComplete="off" placeholder="Who won, if the client said" />
         </div>
       )}
-      {/* D-194 3c: folded under who won, and open when it has something in it. Text with the unit in words (C13). */}
+      {/* D-194 3c: folded under who won, and open when it has something in it. Text with the unit in words. */}
       <details open={filled} className="group/award">
         <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none text-table select-none [&::-webkit-details-marker]:hidden")}>
           Award details <Optional />
@@ -158,7 +157,7 @@ export function DebriefForm({
           </p>
           {from &&
             (suggested && filled ? (
-              // C14: filled values say so once, naming the read they came from (C12).
+              // Filled values say so once, naming the read they came from.
               <p className={HELP}>
                 Filled from the{" "}
                 <TextLink inline href={from.href} scroll={false}>
@@ -188,7 +187,6 @@ export function DebriefForm({
   );
 }
 
-/** One answer's mark: reuse as is, or rework first (with what to rework). */
 export function MarkAnswerForm({
   rfpId,
   requirementId,

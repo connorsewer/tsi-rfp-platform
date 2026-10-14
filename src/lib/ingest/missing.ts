@@ -61,7 +61,6 @@ export interface MissingState {
   handled: HandledMissing[];
 }
 
-/** The latest inventory's suspected-missing items, split into still open and handled. */
 export function missingState(db: Db, rfp_id: string): MissingState {
   const inventory = db
     .select({ metadata: workflow_events.metadata })

@@ -30,7 +30,6 @@ export interface FactLink {
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"];
 
-/** facts-check.ts's hash of an answer's text. */
 const textHashOf = textHash32;
 
 /** The words a number flag is about: its detail opens with them in quotes. */
@@ -144,7 +143,6 @@ export function maybeRefreshFactLinks(db: Db): void {
 }
 
 export interface FactLinkCount {
-  /** Answers that state the fact. */
   answers: number;
   /** Of those, answers with a statement of it the registry disagrees with, or a certification claim that may not be made. */
   disagree: number;
@@ -176,7 +174,7 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
 
 /**
  * Per fact id, the answers counted as disagreeing in `factLinkCounts`, by id and title, so "2 disagree"
- * opens those two entries rather than a filter that may hold none of them (design audit S1-07).
+ * opens those two entries rather than a filter that may hold none of them.
  */
 export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
@@ -205,7 +203,6 @@ export interface FanOutReport {
   label: string;
   from: string;
   to: string;
-  /** Answers read again. */
   answers: number;
   now_disagree: number;
   now_agree: number;

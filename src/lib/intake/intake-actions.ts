@@ -25,7 +25,7 @@ import { CLOSING_HELP, INTAKE_OUTCOMES, NEW_PERSON, ROUTED_OUTCOME } from "./out
 import { shareRoute, type RouteShare } from "./route-share";
 
 /**
- * Intake, defined once (WO-ask, conversion slice D). The page's buttons serve these through
+ * Intake, defined once. The page's buttons serve these through
  * `serverAction` in `app/intake/actions.ts`; Ask runs the same definitions. Adding a notice, reading
  * items, checking the mailbox, adding an item to an RFP and converting one go on a card a person
  * presses; recording an outcome and a fresh route link are a person's word (confirm). Adding someone
@@ -53,7 +53,7 @@ export interface IntakeResult {
 type Preview = ActionPreview | ActionRefusal;
 
 /**
- * A routed item's link for the person who made an Ask card and pressed it (WO-ask step 3, review H1), as its button shows it
+ * A routed item's link for the person who made an Ask card and pressed it, as its button shows it
  * once; nobody else's result holds it. `path` is a token key, so `runAction` takes it out for anyone else too.
  */
 const linkFor = (ctx: ActionContext, share: RouteShare): { path?: string; expires_at?: string } => (seesLink(ctx) ? { path: share.path, expires_at: share.expires_at } : {});
@@ -132,7 +132,7 @@ const CLOSES = ["deleted_untracked", "passed_before_zoho"] as const;
 const personName = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
 
 /**
- * WO-ask step 3 (2b): an intake item's outcome on Ask's always-human card, drawn from the item alone. Its outcomes are those
+ * An intake item's outcome on Ask's always-human card, drawn from the item alone. Its outcomes are those
  * the item's outcome form records without moving files (converting and adding to an RFP are their own acts), in the form's
  * order and words, with the classifier's read marked suggested as the form marks it; who it goes to is one of the people the
  * form routes to. An item already on an RFP or closed takes no decision from Ask.
@@ -355,7 +355,7 @@ export const INTAKE_ACTIONS = {
           line_of_business: i.line_of_business as LineOfBusiness,
           entity: isEntity(i.entity ?? "") ? (i.entity as Parameters<typeof convertToRfp>[1]["entity"]) : entityForLine(i.line_of_business),
           solicitation_number: cleanLine(i.solicitation_number) || null,
-          // AI plan 3.5: what the person kept of intake's draft. A blank type is nobody's read.
+          // What the person kept of intake's draft. A blank type is nobody's read.
           rfx_type: readRfxType(i.rfx_type ?? ""),
           submission_deadline: i.due?.trim() || null,
         });
@@ -384,7 +384,7 @@ export const INTAKE_ACTIONS = {
       reason: optional("Why; closing or passing needs one"),
       routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it isn't routed."),
     }),
-    // WO-ask step 3 (2b): the outcome, who it goes to and the reason are the person's, as the item's outcome form asks them.
+    // The outcome, who it goes to and the reason are the person's, as the item's outcome form asks them.
     // Closing needs a reason, which the run asks for (`reviewProblem`): only the outcome is needed every time.
     person: [
       { name: "review_outcome", label: "Outcome", kind: "choice", required: true },

@@ -96,7 +96,7 @@ describe("riskLevel", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(4), lifecycle_state: "final_qa" }), NOW)).toBe("green");
   });
 
-  it("is red once the deadline has passed and the bid isn't in, whatever the stage (M1)", () => {
+  it("is red once the deadline has passed and the bid isn't in, whatever the stage", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-2), lifecycle_state: "drafting" }), NOW)).toBe("red");
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-30), lifecycle_state: "final_qa" }), NOW)).toBe("red");
   });
@@ -106,7 +106,7 @@ describe("riskLevel", () => {
     expect(riskLevel(row("x", { blocker: "No Q&A response" }), NOW)).toBe("amber");
   });
 
-  it("is amber when the next act is overdue or a milestone is at risk, deadline or not (M1)", () => {
+  it("is amber when the next act is overdue or a milestone is at risk, deadline or not", () => {
     // Denver on the fixture: no deadline, and the pursue decision overdue by 18 days.
     const denver = row("denver", { lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: hoursFromNow(-18 * 24) });
     expect(riskLevel(denver, NOW)).toBe("amber");
@@ -132,7 +132,7 @@ describe("riskLevel", () => {
     expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), awaiting_sme_count: 1 }), NOW)).toBe("green");
   });
 
-  it("says nothing with no deadline and nothing late, never On track (M1)", () => {
+  it("says nothing with no deadline and nothing late, never On track", () => {
     expect(riskLevel(row("x", { lifecycle_state: "package_acquisition" }), NOW)).toBeNull();
     expect(riskLevel(row("x", { lifecycle_state: "decision_pending", next_action: "Record the pursue decision", next_action_due_at: hoursFromNow(48) }), NOW)).toBeNull();
   });

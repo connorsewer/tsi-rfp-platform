@@ -37,7 +37,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
 
   if (!page.packets) {
     const { rows, reqs, domains, askTo, roster } = page;
-    // AE-2: a viewer reads the due date; the act would refuse them anyway.
+    // A viewer reads the due date; the act would refuse them anyway.
     const canEdit = await seesRfpEdits(db, rfp_id);
     return (
       <SmeQuestions
@@ -49,7 +49,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
-          // P5 (beauty pass): the act sits at the end of the stage's sub-nav row.
+          // The act sits at the end of the stage's sub-nav row.
           canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
         }
       />

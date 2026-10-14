@@ -5,7 +5,7 @@ import { CANVAS_MIN_PX, COLUMN_PX, CONVERSATIONS_PX, THREE_FROM_PX, WORKSPACE_DO
 
 const src = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 
-describe("workspaceAt (R9)", () => {
+describe("workspaceAt", () => {
   it("is the sheet below the roomy viewport, whatever the content width", () => {
     expect(workspaceAt(false, null)).toBe("one");
     expect(workspaceAt(false, 2000)).toBe("one");

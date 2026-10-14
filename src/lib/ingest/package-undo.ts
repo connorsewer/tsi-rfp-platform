@@ -9,7 +9,7 @@ import { rounds } from "./corrections";
 import { missingKey } from "./missing";
 
 /**
- * WO-ask step 2, slice C. The reverse of each Files and checks act Undo this turn takes back
+ * The reverse of each Files and checks act Undo this turn takes back
  * (`@/lib/actions/reverse`). A suspected-missing item goes back by the opposite event, while that
  * event is still the item's newest; a corrected file's fields go back by the same kind of event,
  * sides swapped, while the file still holds what the correction left. The record keeps both.
@@ -80,7 +80,6 @@ const reverseCorrected: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** The Files and checks events Undo this turn can reverse. */
 export const PACKAGE_REVERSERS = {
   "package.missing_handled": reverseMissing,
   "package.missing_reopened": reverseMissing,

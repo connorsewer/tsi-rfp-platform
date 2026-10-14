@@ -56,7 +56,7 @@ export function OwnerPicker({
     });
   };
 
-  // Design C1: a viewer reads who owns it; changing it is a writer's act.
+  // A viewer reads who owns it; changing it is a writer's act.
   if (!canWrite) return <span>{ownerName ?? "No owner yet"}</span>;
 
   if (!open) {

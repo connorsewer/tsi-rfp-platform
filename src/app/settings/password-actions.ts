@@ -8,7 +8,6 @@ import { signInOn } from "@/lib/shell/actor";
 import { reader } from "@/lib/shell/me";
 import { clientAddress, counters } from "@/lib/shell/request-guard";
 
-/** G-07a. What the password form shows after a try. */
 export interface PasswordState {
   ok: boolean;
   message: string | null;
@@ -17,7 +16,7 @@ export interface PasswordState {
 const text = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
 /**
- * G-07a. A signed-in person changes their own password, whatever their role. A wrong current
+ * A signed-in person changes their own password, whatever their role. A wrong current
  * password counts toward the address lockout, as a wrong sign-in does (D-052).
  */
 export async function changePasswordAction(_: PasswordState, fd: FormData): Promise<PasswordState> {

@@ -23,7 +23,7 @@ import { likeOf, swapJson, swapText, usable, type Swap } from "@/lib/people/word
  * then on. One `rfp.deleted` event, with no rfp_id, is what's left to say who deleted what and when
  * (rule 7's one exception, like reset-demo's).
  *
- * G-11c. The copies too: the prompts kept for reading its runs back (G-27b) that no other run
+ * The copies too: the prompts kept for reading its runs back that no other run
  * shares, and its name and id in Ask conversations about other things (across RFPs, Library,
  * Today), which say "a deleted RFP" instead. Its own Ask conversations go with it.
  */
@@ -42,7 +42,7 @@ export interface RfpDeletePreview {
   blocked: string | null;
 }
 
-/** Tables whose rows name the RFP, children before parents so foreign keys hold at every step. The archive (G-11c) reads the same list. */
+/** Tables whose rows name the RFP, children before parents so foreign keys hold at every step. The archive reads the same list. */
 export function rfpTables(db: Db): string[] {
   const client = rawClient(db);
   const tables = (
@@ -68,7 +68,7 @@ export function rfpTables(db: Db): string[] {
 export const DELETED_RFP = "a deleted RFP";
 
 /**
- * Its name and id, as words to take out of Ask (G-11c). A one-word name stays: "Benefits" or
+ * Its name and id, as words to take out of Ask. A one-word name stays: "Benefits" or
  * "Harbor" would rewrite every conversation that uses the word. The id always goes.
  */
 function rfpSwaps(rfp: { rfp_id: string; rfp_name: string }): Swap[] {
@@ -102,7 +102,7 @@ function askMentions(db: Db, rfp_id: string, swaps: Swap[]): number {
 /** A turn waiting on its person that the swap ended says why in these words, not erasure's. */
 const ENDED_BY_DELETE = "Ended when an RFP it named was deleted";
 
-/** Prompts kept for its runs (G-27b) that no run outside it shares. */
+/** Prompts kept for its runs that no run outside it shares. */
 function promptsOnlyFor(db: Db, rfp_id: string) {
   return and(
     inArray(prompts.prompt_hash, db.select({ h: ai_runs.prompt_hash }).from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id))),
@@ -196,7 +196,7 @@ export function deleteRfp(
         crm_record_ids,
         practice: preview.practice,
         removed: Object.fromEntries(preview.goes.map((g) => [g.label, g.count])),
-        // G-10a: what this takes out of the event chain, so the chain still verifies across the gap.
+        // What this takes out of the event chain, so the chain still verifies across the gap.
         removed_events: removedEvents(t, id),
       },
     });
@@ -212,12 +212,12 @@ export function deleteRfp(
       for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
       // Writer view W2: a fact's value kept for this RFP is keyed by scope, not rfp_id.
       t.run(sql`delete from fact_values where scope = 'rfp' and scope_id = ${id}`);
-      // G-11c. The notice changed now: its files' keep-time (retention) runs from the deletion, not the conversion.
+      // The notice changed now: its files' keep-time (retention) runs from the deletion, not the conversion.
       tx.update(intake_events).set({ converted_rfp_id: null, updated_at: new Date().toISOString() }).where(eq(intake_events.converted_rfp_id, id)).run();
       t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
       tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
     });
-    // G-11c. The spend ledger keeps what each run cost, not what it wrote; its prompts go unless another run shares them.
+    // The spend ledger keeps what each run cost, not what it wrote; its prompts go unless another run shares them.
     tx.delete(prompts).where(promptsOnlyFor(t, id)).run();
     tx.update(ai_runs).set({ output: null }).where(and(eq(ai_runs.rfp_id, id), isNotNull(ai_runs.output))).run();
     // Its own conversations went with its rows; the rest stop naming it.

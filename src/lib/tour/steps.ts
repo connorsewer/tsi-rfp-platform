@@ -1,5 +1,5 @@
 /**
- * Flow review Phase 3 (FX-05), deepened in D-131. The tour is a few short chapters, one card per
+ * Deepened in D-131. The tour is a few short chapters, one card per
  * page. The param `tour=<chapter>.<step>[.<rfpId>]` carries it from page to page; chapters that
  * walk an RFP carry its id. `/today?tour=start` picks where the person left off, or the first
  * chapter they haven't finished.
@@ -506,7 +506,6 @@ export function stepStart(key: ChapterKey, step: number, rfpId: string | null): 
 /** Practice walks the person's own practice RFP, which they start on purpose; every other chapter can be walked straight away. */
 export const walksSample = (c: TourChapter) => c.key !== "practice";
 
-/** The chapters offered to a role, in order. */
 export function chaptersFor(role: Role): TourChapter[] {
   return TOUR_CHAPTERS.filter((c) => c.roles.includes(role));
 }

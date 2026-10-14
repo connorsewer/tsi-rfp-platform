@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Audit R3. The keys of `content_items.metadata` that retrieval reads, written down once. Search,
+ * The keys of `content_items.metadata` that retrieval reads, written down once. Search,
  * drafting and the library counts read them straight from the JSON in SQL (`'$.refine.duplicate_of'`),
  * so a misspelt path or a value of the wrong shape doesn't fail: it quietly turns a filter off.
  * The schema checks the shapes (the library health check counts entries that break it); the paths
@@ -20,7 +20,6 @@ const RetrievalMetadata = z
       })
       .loose()
       .optional(),
-    /** Tagging pass (enrich.ts Enrichment). */
     enrichment: z
       .object({
         content_hash: z.string().optional(),
@@ -32,7 +31,6 @@ const RetrievalMetadata = z
       .optional(),
     /** Heavy use in the "used 3+ since" export: any value counts. */
     heavy_use: z.unknown().optional(),
-    /** Facts check (facts-check.ts FactsCheckMark). */
     facts_check: z
       .object({ text_hash: z.string(), at: z.string(), flags: z.array(z.object({ kind: z.string(), verdict: z.string() }).loose()) })
       .loose()

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
-// WO-ask step 0b (H2): every press comes through one endpoint, for the person at the card.
+// Every press comes through one endpoint, for the person at the card.
 const jar = vi.hoisted(() => ({ refreshed: [] as string[], checked: [] as string[], cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (jar.cookies[name] ? { value: jar.cookies[name] } : undefined) }),

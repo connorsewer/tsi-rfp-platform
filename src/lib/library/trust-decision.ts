@@ -14,9 +14,7 @@ export type TrustChoice = (typeof TRUST_CHOICES)[number];
 
 export interface TrustChoiceSpec {
   to: TrustStatus;
-  /** The radio label (content-detail.md copy). */
   label: string;
-  /** The submit button: a verb and an object. */
   act: string;
   /** Past tense for the toast: "<past> as Nikki Parker". */
   past: string;
@@ -27,7 +25,7 @@ export interface TrustChoiceSpec {
 }
 
 export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
-  // DESIGN.md always-human act: promoting an entry to trusted takes a reason (design call B13).
+  // DESIGN.md always-human act: promoting an entry to trusted takes a reason.
   approve_trusted: { to: "approved_trusted", label: "Approve as trusted", act: "Approve as trusted", past: "Approved as trusted", needs: "note", hint: "Writers can use it as is. Say why it can be trusted." },
   approve_conditions: { to: "approved_with_conditions", label: "Approve with conditions", act: "Approve with conditions", past: "Approved with conditions", needs: "conditions", hint: "Say when it can be used, and when it can't." },
   return_review: { to: "review_needed", label: "Return to review", act: "Return to review", past: "Returned to review", needs: "note", hint: "Say what needs checking." },
@@ -35,7 +33,7 @@ export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
   reject: { to: "rejected", label: "Reject", act: "Reject entry", past: "Rejected", needs: "note", hint: "Say why it can't be used." },
 };
 
-/** Retiring keeps an entry on the record and out of search and drafting. Bulk and the entry's own page offer it (audit A5-19). */
+/** Retiring keeps an entry on the record and out of search and drafting. Bulk and the entry's own page offer it. */
 export const RETIRE_SPEC: TrustChoiceSpec = { to: "archived", label: "Retire", act: "Retire entry", past: "Retired", needs: "note", hint: "Kept on the record, never searched or drafted from." };
 
 /** The entry page's choices: the five above, with Retire before Reject. */
@@ -46,8 +44,8 @@ export const isEntryChoice = (value: string): value is EntryChoice => (ENTRY_CHO
 
 export const APPROVALS = new Set<string>(["approve_trusted", "approve_conditions"]);
 /**
- * Whether the decision needs a note: its choice asks for one, or it approves over a blocked claim or a contradicted figure
- * (audit A-02). The entry's sheet, the review queue and Ask's always-human card ask it alike.
+ * Whether the decision needs a note: its choice asks for one, or it approves over a blocked claim or a contradicted figure.
+ * The entry's sheet, the review queue and Ask's always-human card ask it alike.
  */
 export const trustNoteNeeded = (spec: { needs: string } | null, choice: string | null, blocking: boolean): boolean => spec?.needs === "note" || (blocking && !!choice && APPROVALS.has(choice));
 /** The refusal when an approval over flags has no note; the forms show the same words. */

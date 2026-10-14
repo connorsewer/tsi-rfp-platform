@@ -1,5 +1,5 @@
 /**
- * Counts in copy (audit CS-10): one home for "3 answers", so every screen pluralizes the same way.
+ * Counts in copy: one home for "3 answers", so every screen pluralizes the same way.
  * Pure string work, safe in client components.
  */
 

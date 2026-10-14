@@ -10,7 +10,7 @@ import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
 
 /**
- * WO-ask, conversion slice B. The reverses of a library entry's field changes, for Undo this turn
+ * The reverses of a library entry's field changes, for Undo this turn
  * (`@/lib/actions/reverse`): its owner, topics, line of business, type, next recheck date, cadence,
  * restricted mark, and the words a person saved on its page. Each puts back exactly what the event
  * says was there, the mark a person's change leaves on a field an import also writes included, and
@@ -266,7 +266,6 @@ const reverseSave: Reverser = (db, e, by) => {
 };
 reverseSave.takes = (e) => !!(e.metadata as Saved | null)?.entry_save;
 
-/** Each library event Undo this turn can reverse, by type. */
 export const LIBRARY_REVERSERS = {
   "content.owner_assigned": reverseOwner,
   "content.retagged": reverseRetag,

@@ -36,7 +36,7 @@ interface RawFactor {
 }
 
 /**
- * Audit D-05. A locator as a person reads it: "Questions!B2" is "Questions, row 2". Page and
+ * A locator as a person reads it: "Questions!B2" is "Questions, row 2". Page and
  * paragraph locators already read, so they pass through.
  */
 export function readableLocator(locator: string): string {
@@ -129,21 +129,21 @@ export function decisionRoster(db: Db): Array<{ id: string; name: string; title:
 
 /** The props the Decision page gives its pursue form (`DecisionForm`), all but the person and the submit. */
 export interface PursueForm {
-  /** The package's suggestion, the form's dashed mark; null with no package (A5-07). */
+  /** The package's suggestion, the form's dashed mark; null with no package. */
   systemRecommendation: PursuitDecision | null;
   decisionPackageId: string | null;
   executives: Array<{ id: string; name: string; title: string | null }>;
   /** The package's sections, offered as "Evidence considered"; none with no package. */
   evidence: Array<{ value: string; label: string }>;
   nextActions: Record<PursuitDecision, string>;
-  /** The decisions offered: only no-pursue before a package exists (A5-07). */
+  /** The decisions offered: only no-pursue before a package exists. */
   decisions: readonly PursuitDecision[];
 }
 
 /**
  * What the Decision page's pursue form is drawn from: the latest package's suggestion and id, who can make an executive
  * override, the package's sections as evidence, the next step each decision leads to, and the decisions offered. The page and
- * the always-human card on Ask (WO-ask step 3) both draw the form from this, so the card asks what the page asks.
+ * the always-human card on Ask both draw the form from this, so the card asks what the page asks.
  */
 export function pursueForm(v: { pkg: DecisionPackageRow | null; roster: ReturnType<typeof decisionRoster> }): PursueForm {
   const { pkg } = v;

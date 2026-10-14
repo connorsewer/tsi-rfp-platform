@@ -21,7 +21,7 @@ import { LANES, runOp, servedOps } from "./registry";
 import { decideRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT, openRequestViews } from "./requests";
 
 /**
- * D-189 (WO-ask step 2, S2f). An outside agent's key served the action definitions: which door each
+ * D-189. An outside agent's key served the action definitions: which door each
  * act has for a key, the tools each key is served, a run, a card on the key's person's Today and
  * its press, and the holds of the review (H1–H10). No model is called: the drafter and the checks
  * after a draft are spies, and the gateway fails the test if anything reaches it.
@@ -145,7 +145,7 @@ describe("the tools a key is served (D-189, H3)", () => {
     for (const def of definitions().filter((d) => d.class === "confirm" || d.class === "line" || d.who === "super_admin")) expect(lane.has(def.name), def.name).toBe(false);
   });
 
-  // Conversion slice A: a person's own words are theirs, and an expert's reply is recorded by a person on Expert questions.
+  // A person's own words are theirs, and an expert's reply is recorded by a person on Expert questions.
   it("tells an agent calling a retired op what it is now, and how to ask for one only a person does", async () => {
     const { db } = seed();
     const agent = key(db, [...LANES]);
@@ -498,9 +498,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
       buyer_answer_record: { ...any, buyer_question_id: "bq-1", answer: "Yes.", package_item_id: null, send_back: false },
       addendum_answer_record: { ...any, key: "a1", answer: "Yes.", send_back: false },
-      // Conversion slice D: a recheck link is a person's to make on Today.
+      // A recheck link is a person's to make on Today.
       recheck_packet_make: { owner_id: "p-1" },
-      // Conversion slice D, part 2: an intake item's outcome and a fresh route link are a person's, on the item's page.
+      // An intake item's outcome and a fresh route link are a person's, on the item's page.
       intake_review: { intake_event_id: "i-1", review_outcome: "parked", reason: "Waiting on the buyer.", routed_to: null },
       intake_route_link_again: { intake_event_id: "i-1" },
       // Slice C: the Triage attestation, a stage's check, the pursue decision and pre-decision work.

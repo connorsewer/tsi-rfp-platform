@@ -11,7 +11,7 @@ import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 
 /**
  * WO-review item 2. What a reviewer reads first, and why. The order is the whole
- * point: the answer most likely to cost TSI something sits at the top. AI plan 3.6: the
+ * point: the answer most likely to cost TSI something sits at the top. The
  * order itself is `byRisk` (risk-order.ts), shared with Today and Write.
  */
 
@@ -35,8 +35,8 @@ export interface TriageRow {
 }
 
 /**
- * AI plan 3.6. The answers among `latest` that commit TSI, from the binding reads already
- * logged (no call). Backlog M3: only the read of each version's own words counts, so an edit
+ * The answers among `latest` that commit TSI, from the binding reads already
+ * logged (no call). Only the read of each version's own words counts, so an edit
  * that wasn't read again isn't taken as committing TSI or not until its check lands.
  */
 export function committingTsi(
@@ -70,7 +70,7 @@ export function riskFromFlags(flags: GovernanceFlag[]): number {
   return 1;
 }
 
-/** Riskiest first (AI plan 3.6), then the shakiest confidence, then package order. */
+/** Riskiest first, then the shakiest confidence, then package order. */
 export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
   const items = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all();
   const reqs = new Map(
@@ -119,7 +119,7 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
 }
 
 /**
- * AI plan 3.6: each answer waiting on review's place in the risk order, by response item.
+ * Each answer waiting on review's place in the risk order, by response item.
  * Write lands on the first and opens them in this order, as Today does.
  */
 export function reviewRanks(db: Db, rfp_id: string): Map<string, number> {

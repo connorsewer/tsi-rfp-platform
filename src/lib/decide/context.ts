@@ -40,7 +40,7 @@ const step = (state: string) => label(state).toLowerCase();
 /** Reads the state machine out loud when it refuses. The message reaches the UI. */
 export function requireState(rfp: RfpRow, allowed: readonly E.RfpLifecycleState[], what: string): void {
   if (allowed.includes(rfp.lifecycle_state)) return;
-  // Design fixes B2: the stage bar's words, never the lifecycle value ("runs from Plan & assign. This RFP is closed (lost).").
+  // The stage bar's words, never the lifecycle value ("runs from Plan & assign. This RFP is closed (lost).").
   // Within the stage it runs in, the stage can't tell the steps apart, so the steps are named by their labels.
   const stages = [...new Set(allowed.map((s) => stageLabel(stageOfState(s))))];
   const within = stages.length === 1 && rfpIs(rfp.lifecycle_state) === `in ${stages[0]}`;
@@ -95,7 +95,7 @@ export interface TransitionInput {
 /**
  * One lifecycle move: the row, then its `rfp.state_changed` event. The update
  * only lands if the RFP is still in `from`, so a second tab that read the same
- * state loses cleanly instead of writing a duplicate move (audit A19).
+ * state loses cleanly instead of writing a duplicate move.
  */
 export function transition(db: Db, input: TransitionInput): void {
   const { changes } = db
@@ -122,8 +122,6 @@ export function transition(db: Db, input: TransitionInput): void {
     metadata: input.metadata ?? {},
   });
 }
-
-// ------------------------------------------------- what the decision rests on
 
 export interface RequirementCounts {
   total: number;
@@ -239,13 +237,11 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
   };
 }
 
-// ------------------------------------------------------- prompt input strings
-
 /**
  * These summaries are the trusted half of the prompt: names, counts, states,
  * ids. Anything that came out of the RFP document (field values, requirement
  * text, the model's gate rationale) goes through `clientTextSegments`, which the
- * task fences as untrusted (audit A9).
+ * task fences as untrusted.
  */
 export function fieldsSummary(inputs: DecisionInputs): string {
   if (inputs.fields.length === 0) return "No fields were extracted.";
@@ -309,8 +305,6 @@ export function capacitySnapshot(inputs: DecisionInputs): string {
   const open = inputs.gates.filter((g) => g.final_disposition === "unresolved").length;
   return `No capacity system is connected, so treat team capacity as unknown. ${open} of ${inputs.gates.length} gates are still unresolved.`;
 }
-
-// ------------------------------------------------------------ package lookup
 
 /** Latest package version for the RFP, or null when none has been generated. */
 export function latestPackage(db: Db, rfp_id: string): DecisionPackageRow | null {

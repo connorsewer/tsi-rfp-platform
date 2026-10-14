@@ -18,7 +18,7 @@ import { shortDate } from "./labels";
 type Resolve = (input: { act: PairAct; merged_text?: string; base_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
 /**
- * D-072 (audit L-04). Two entries side by side with the words only one of them has marked,
+ * D-072. Two entries side by side with the words only one of them has marked,
  * and the four ways to settle them. The entry the page was opened from is "this entry".
  */
 export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve }) {
@@ -44,10 +44,10 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
     });
   };
 
-  // Design C1: a viewer compares; keeping or merging is a writer's.
+  // A viewer compares; keeping or merging is a writer's.
   const canWrite = useCanWrite();
   const open = !c.retired && canWrite;
-  // LI-16: when most words differ, marking the differences marks nearly everything and says
+  // When most words differ, marking the differences marks nearly everything and says
   // nothing. Then mark the words the two share instead, and say which it is.
   const shared = mostlyDifferent(c.a) || mostlyDifferent(c.b);
   return (
@@ -122,7 +122,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   );
 }
 
-/** A neutral mark: approval green read as "these words are approved" (LI-16). */
+/** A neutral mark: approval green read as "these words are approved". */
 const MARK = "bg-transparent text-inherit underline decoration-tertiary decoration-1 underline-offset-4";
 
 function mostlyDifferent(s: CompareSide): boolean {

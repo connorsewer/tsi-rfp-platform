@@ -39,7 +39,6 @@ export interface ActivityRow {
   run: ActivityRun | null;
 }
 
-/** AI plan phase 2: one line per kind of AI work on this RFP, in plain words. */
 export interface AiWorkRow {
   key: string;
   name: string;
@@ -50,7 +49,7 @@ export interface AiWorkRow {
   stand_in: number;
   avg_seconds: number;
   cost_usd: number;
-  /** AI plan phase 2: the newest runs of this kind, each one opens in the evidence panel. */
+  /** The newest runs of this kind, each one opens in the evidence panel. */
   runs: AiRunRow[];
 }
 
@@ -61,7 +60,6 @@ export interface ActivityView {
   work: AiWorkRow[];
 }
 
-/** Groups this RFP's AI calls by what they were for: how many, how many failed, how long, what they cost. */
 export function aiWork(runList: Array<typeof ai_runs.$inferSelect>, runs: Map<string, { rows: AiRunRow[] }> = new Map()): AiWorkRow[] {
   const by = new Map<string, AiWorkRow & { ms: number }>();
   for (const r of runList) {
@@ -79,7 +77,6 @@ export function aiWork(runList: Array<typeof ai_runs.$inferSelect>, runs: Map<st
     .sort((a, b) => b.cost_usd - a.cost_usd || b.calls - a.calls);
 }
 
-/** activity.md (WO-UI-27). The RFP's append-only trail in sequence order, each row with its run and its home stage. */
 export function activityView(db: Db, rfp_id: string): ActivityView {
   const events = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(asc(workflow_events.sequence)).all();
   const runList = db.select().from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();

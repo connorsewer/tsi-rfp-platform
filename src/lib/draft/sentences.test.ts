@@ -35,7 +35,7 @@ describe("bestPassage", () => {
   });
 });
 
-describe("bracketMarkers (DT-5)", () => {
+describe("bracketMarkers", () => {
   const a = "9d4bc1b3-dbb6-4856-bb5b-b9a5b42df36d";
   const b = "a80f7864-60c7-4ab9-b25d-77436a55adf0";
   it("turns ids cited in parentheses into bracket markers", () => {

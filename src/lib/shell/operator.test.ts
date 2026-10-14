@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
-// G-08 (D-183): the operator keeps the platform; OPERATOR_EMAILS names them, nothing in the app does.
+// D-183: the operator keeps the platform; OPERATOR_EMAILS names them, nothing in the app does.
 const state = vi.hoisted(() => ({ db: null as unknown as Db, me: null as null | { personId: string; actorId: string; name: string; email: string | null; role: string } }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "t" }) }), headers: async () => ({ get: () => null }) }));
 vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(fn: T) => fn }));
@@ -42,7 +42,7 @@ describe("the operator list", () => {
 });
 
 describe("who operates", () => {
-  it("is every super admin while the list is unset, as before G-08", () => {
+  it("is every super admin while the list is unset", () => {
     const { db } = seed();
     expect(isOperator(db, { role: "super_admin", email: null }, { list: null, signedIn: true })).toBe(true);
     expect(isOperator(db, { role: "super_admin", email: null }, { list: null, signedIn: false })).toBe(true);

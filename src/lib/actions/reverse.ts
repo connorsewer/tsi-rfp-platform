@@ -3,7 +3,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "./principal";
 
 /**
- * WO-ask step 2 (S2c). What a reverse is, for Undo this turn. An act Undo can reverse
+ * What a reverse is, for Undo this turn. An act Undo can reverse
  * (`undo: "reversed"`) writes events a reverser takes back one at a time, newest first: it puts the
  * record back to exactly what the event says it was and appends one event naming the event it
  * reverses (`reverses`) and the turn it undoes (`undoes_turn`). The record keeps both; nothing in it
@@ -47,7 +47,7 @@ export function reversedType(event: { metadata: unknown }): string | null {
 
 /**
  * The events a reader of the record counts, from a list it read in order: a reversing event and the
- * event it reverses cancel out, so a change Undo this turn took back reads as never made (WO-ask S2e).
+ * event it reverses cancel out, so a change Undo this turn took back reads as never made.
  * The list must hold both kinds of event: the reverse of an add is a remove, and of an edit an edit.
  */
 export function withoutReversed<E extends { event_id: string; metadata: unknown }>(events: readonly E[]): E[] {

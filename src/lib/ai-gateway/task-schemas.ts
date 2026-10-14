@@ -19,12 +19,9 @@ import {
 import { CitedClaimSchema, SourceLocatorSchema } from "@/lib/domain/source-reference";
 
 /**
- * Task-output schemas: what a model may produce, and nothing else.
- * No ids, no timestamps, no actor fields (plan §5b rule 2; review B4).
- * The app maps these onto the Drizzle rows and adds the provenance envelope.
- *
- * Every task can also return the vault's structured failure instead of a result.
- * Vault sources: 05_AI/prompts/P001–P009, 04_Data/schemas/*.
+ * Task-output schemas: what a model may produce, and nothing else. No ids, no timestamps, no
+ * actor fields: the app maps these onto the Drizzle rows and adds the provenance envelope.
+ * Every task can also return a structured failure instead of a result.
  */
 
 export const TASK_SCHEMA_VERSION = "1.0.0";
@@ -57,7 +54,7 @@ export function taskOutput<T extends z.ZodTypeAny>(result: T) {
   });
 }
 
-// ------------------------------------------------ AI-TASK-001 intake_classifier
+// AI-TASK-001 intake_classifier
 const IntakeClassificationSchema = z.object({
   classification: z.enum(INTAKE_CLASSIFICATION),
   recommended_action: z.enum(INTAKE_RECOMMENDED_ACTION).nullable(),
@@ -76,7 +73,7 @@ const IntakeClassificationSchema = z.object({
 });
 export const IntakeClassificationOutput = taskOutput(IntakeClassificationSchema);
 
-// ------------------------------------------ AI-TASK-002 package_inventory_analyzer
+// AI-TASK-002 package_inventory_analyzer
 const PackageInventoryItemSchema = z.object({
   /** Verbatim. The app checks it matches an uploaded file. */
   original_filename: z.string(),
@@ -95,9 +92,9 @@ const PackageInventorySchema = z.object({
 });
 export const PackageInventoryOutput = taskOutput(PackageInventorySchema);
 
-// ------------------------------------------------ AI-TASK-003 metadata_extractor
+// AI-TASK-003 metadata_extractor
 /**
- * D-117 (AI gaps item 8). What the buyer says about the bid, read by the same call: the current
+ * D-117. What the buyer says about the bid, read by the same call: the current
  * provider, their goals, what prompts the RFP, the volumes and how they score. They feed the
  * kick-off suggestions and the plan, never a date or a gate, so one the package doesn't state is
  * simply not kept (no "missing" row, nothing for a person to confirm).
@@ -146,7 +143,7 @@ const MetadataExtractionSchema = z.object({
 });
 export const MetadataExtractionOutput = taskOutput(MetadataExtractionSchema);
 
-// --------------------------------------------- AI-TASK-004 requirement_decomposer
+// AI-TASK-004 requirement_decomposer
 export const DecomposedRequirementSchema = z.object({
   /** Stable within one output, e.g. "R-014". The app mints uuids and remaps parents. */
   temp_id: z.string(),
@@ -175,7 +172,7 @@ const RequirementDecompositionSchema = z.object({
 });
 export const RequirementDecompositionOutput = taskOutput(RequirementDecompositionSchema);
 
-// ------------------------------------------- AI-TASK-036 requirement_classifier
+// AI-TASK-036 requirement_classifier
 /**
  * Parsing step 2. The app cuts the file into passages; the model only says what each one is, by the
  * passage id it was given ("P12"). It never writes a requirement's words: the app copies them from
@@ -206,16 +203,15 @@ const RequirementClassificationSchema = z.object({
 });
 export const RequirementClassificationOutput = taskOutput(RequirementClassificationSchema);
 
-// ---------------------------------------------------- AI-TASK-037 question_checker
+// AI-TASK-037 question_checker
 /** Parsing step 2. The independent second read: is each passage something the response must answer? */
 const QuestionCheckSchema = z.object({
   passages: z.array(z.object({ id: z.string(), kind: z.enum(["question", "instruction", "boilerplate"]) })),
 });
 export const QuestionCheckOutput = taskOutput(QuestionCheckSchema);
 
-// ----------------------------------------------------- AI-TASK-005 gate_assessor
+// AI-TASK-005 gate_assessor
 const GateAssessmentSchema = z.object({
-  /** requirement_id from the input list. */
   requirement_id: z.string(),
   /** e.g. insurance, certification, geography, licensing, staffing, submission_condition, contractual. */
   gate_category: z.string(),
@@ -229,7 +225,7 @@ const GateAssessmentsSchema = z.object({
 });
 export const GateAssessmentsOutput = taskOutput(GateAssessmentsSchema);
 
-// ----------------------------------- AI-TASK-006 triage_decision_package_generator
+// AI-TASK-006 triage_decision_package_generator
 const factor = z.object({ text: z.string(), citations });
 const TriageDecisionPackageSchema = z.object({
   package_completeness_summary: z.string(),
@@ -267,7 +263,7 @@ const TriageDecisionPackageSchema = z.object({
 });
 export const TriageDecisionPackageOutput = taskOutput(TriageDecisionPackageSchema);
 
-// ------------------------------------------- AI-TASK-007 support_tier_recommender
+// AI-TASK-007 support_tier_recommender
 export const SupportTierRecommendationSchema = z.object({
   recommended_tier: z.enum(SUPPORT_TIER),
   rationale: z.string(),
@@ -285,7 +281,7 @@ export const SupportTierRecommendationSchema = z.object({
 });
 export const SupportTierRecommendationOutput = taskOutput(SupportTierRecommendationSchema);
 
-// ------------------------------------ AI-TASK-008 kickoff_and_project_plan_generator
+// AI-TASK-008 kickoff_and_project_plan_generator
 export const ProjectPlanSchema = z.object({
   /** Back-planned from the submission deadline. planned_at is ISO datetime. */
   milestones: z.array(
@@ -307,7 +303,6 @@ export const ProjectPlanSchema = z.object({
       start_at: z.string(),
       due_at: z.string(),
       milestone_type: z.string().nullable(),
-      /** Effort estimate with its uncertainty (plan §2b.10). */
       effort_hours_low: z.number().min(0).nullable(),
       effort_hours_high: z.number().min(0).nullable(),
     }),
@@ -316,12 +311,12 @@ export const ProjectPlanSchema = z.object({
 });
 const ProjectPlanOutput = taskOutput(ProjectPlanSchema);
 
-// -------------------------------- AI-TASK-009 content_retrieval_and_response_draft
+// AI-TASK-009 content_retrieval_and_response_draft
 const ConfidenceProfileSchema = z.object({
   source_support: confidence,
   requirement_coverage: confidence,
   freshness: confidence,
-  /** 1.0 = low risk, well controlled (vault 05_AI/02). */
+  /** 1.0 = low risk, well controlled. */
   promise_risk: confidence,
   overall: confidence,
 });
@@ -340,7 +335,7 @@ const ResponseDraftSchema = z.object({
 });
 export const ResponseDraftOutput = taskOutput(ResponseDraftSchema);
 
-// ------------------------------------------ AI-TASK-011 sme_question_drafter (demo)
+// AI-TASK-011 sme_question_drafter (demo)
 const SmeQuestionDraftSchema = z.object({
   /** Domain from the content taxonomy; the app routes to the SME list. */
   domain: z.string(),
@@ -353,7 +348,7 @@ const SmeQuestionDraftSchema = z.object({
 });
 export const SmeQuestionDraftOutput = taskOutput(SmeQuestionDraftSchema);
 
-// ------------------------------------------ AI-TASK-012 library_item_summarizer (D-020)
+// AI-TASK-012 library_item_summarizer (D-020)
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const LibraryItemSummarySchema = z.object({
   /** One sentence a person scanning the library reads instead of the question or filename. */
@@ -369,14 +364,14 @@ const LibraryItemSummarySchema = z.object({
 });
 export const LibraryItemSummaryOutput = taskOutput(LibraryItemSummarySchema);
 
-// ------------------------------------------ AI-TASK-013 query_expander (D-080)
+// AI-TASK-013 query_expander (D-080)
 const QueryExpansionSchema = z.object({
   /** Other words and short phrases an answer library might use for what the question asks. */
   terms: z.array(z.string().max(60)).max(20),
 });
 export const QueryExpansionOutput = taskOutput(QueryExpansionSchema);
 
-// ------------------------------------------ AI-TASK-028 outcome_notes_reader (D-118)
+// AI-TASK-028 outcome_notes_reader (D-118)
 const OutcomeNotesReadSchema = z.object({
   kind: z.enum(["award_notice", "regret_notice", "debrief_notes", "other"]),
   final_outcome: z.enum(["won", "lost", "cancelled", "no_decision", "unknown"]),
@@ -394,7 +389,7 @@ const OutcomeNotesReadSchema = z.object({
 });
 export const OutcomeNotesReadOutput = taskOutput(OutcomeNotesReadSchema);
 
-// ------------------------------------------ AI-TASK-016 response_consistency_reader (D-119)
+// AI-TASK-016 response_consistency_reader (D-119)
 const RESPONSE_READ_KIND = ["conflict", "other_client", "wrong_entity"] as const;
 const ResponseReadSchema = z.object({
   findings: z
@@ -413,7 +408,7 @@ const ResponseReadSchema = z.object({
 });
 export const ResponseReadOutput = taskOutput(ResponseReadSchema);
 
-// ------------------------------------------ AI-TASK-034 drafting_consistency_editor (D-178)
+// AI-TASK-034 drafting_consistency_editor (D-178)
 export const CONSISTENCY_KIND = ["conflict", "terms", "voice", "other_company"] as const;
 const ConsistencyEditSchema = z.object({
   edits: z
@@ -432,7 +427,7 @@ const ConsistencyEditSchema = z.object({
 });
 export const ConsistencyEditOutput = taskOutput(ConsistencyEditSchema);
 
-// ------------------------------------------ AI-TASK-017 buyer_question_proposer (D-120)
+// AI-TASK-017 buyer_question_proposer (D-120)
 const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
 const BuyerQuestionSuggestionSchema = z.object({
   suggestions: z
@@ -451,7 +446,7 @@ const BuyerQuestionSuggestionSchema = z.object({
 });
 export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
 
-// ------------------------------------------ AI-TASK-029 compliance_placement (D-121)
+// AI-TASK-029 compliance_placement (D-121)
 const CompliancePlacementSchema = z.object({
   placements: z
     .array(
@@ -468,7 +463,7 @@ const CompliancePlacementSchema = z.object({
 });
 export const CompliancePlacementOutput = taskOutput(CompliancePlacementSchema);
 
-// ------------------------------------------ AI-TASK-030 help_answerer (D-134)
+// AI-TASK-030 help_answerer (D-134)
 const HelpAnswerSchema = z.object({
   /** The help topic the answer comes from, as given, or null when none covers the question. */
   topic_id: z.string().max(40).nullable(),
@@ -477,7 +472,7 @@ const HelpAnswerSchema = z.object({
 });
 export const HelpAnswerOutput = taskOutput(HelpAnswerSchema);
 
-// ------------------------------------------ AI-TASK-032 addendum_answer_reader (D-130 follow-on)
+// AI-TASK-032 addendum_answer_reader (D-130 follow-on)
 const AddendumAnswersSchema = z.object({
   answers: z
     .array(
@@ -500,7 +495,7 @@ const AddendumAnswersSchema = z.object({
 });
 export const AddendumAnswersOutput = taskOutput(AddendumAnswersSchema);
 
-// ------------------------------------------ AI-TASK-033 required_forms_reader (D-150)
+// AI-TASK-033 required_forms_reader (D-150)
 const RequiredFormsSortSchema = z.object({
   forms: z
     .array(

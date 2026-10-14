@@ -22,7 +22,7 @@ import { peopleNames } from "@/lib/people/roster";
 
 export { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 
-/** AI plan 3.6: the answers waiting on review, riskiest first; unranked ones keep list order. */
+/** The answers waiting on review, riskiest first; unranked ones keep list order. */
 function reviewQueue(rows: AnswerRow[]): AnswerRow[] {
   return rows
     .filter((r) => filterOf(r) === "review")
@@ -32,7 +32,7 @@ function reviewQueue(rows: AnswerRow[]): AnswerRow[] {
 }
 
 /**
- * Audit W-09. Where Write opens: the riskiest answer waiting for a read (AI plan 3.6), then the
+ * Where Write opens: the riskiest answer waiting for a read, then the
  * first question with no draft, then the first question, inside the filter when one is set.
  */
 export function landingRow(rows: AnswerRow[], filter: AnswerFilter, q = ""): AnswerRow | undefined {
@@ -74,7 +74,7 @@ export function outlineFor(db: Db, rfpId: string): { headed: boolean; section: (
 /**
  * `ids`: the person's People row and sign-in id, the way Today's viewer carries them, so Needs me
  * and Today's "mine" agree. `ranks`: each answer waiting on review's place in the risk order
- * (`reviewRanks` in review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
+ * (`reviewRanks` in review/triage.ts), passed in so this file stays safe for the list to import.
  */
 export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
@@ -174,7 +174,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       created_at: item.created_at,
       ai_run_id: item.ai_run_id,
       risk_score: item.risk_score,
-      // Backlog M7: the version whose words a restore brought back, for the answer's header.
+      // The version whose words a restore brought back, for the answer's header.
       restored_from: made?.action === "restored" ? (made.from_version ?? null) : null,
       source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
@@ -208,7 +208,7 @@ export function passagesFor(db: Db, text: string, bodies: ReadonlyMap<string, st
   return Object.fromEntries(citedPassages(text, bodies));
 }
 
-/** Audit W-09. Why an answer is back with the writer: the latest send-back, as recorded. */
+/** Why an answer is back with the writer: the latest send-back, as recorded. */
 export function sentBackNote(db: Db, response_item_id: string): { actor_id: string; at: string; reason: string | null } | null {
   const e = db
     .select()

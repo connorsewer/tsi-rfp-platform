@@ -40,7 +40,6 @@ export interface FillDefaultsResult {
   to_writer: number;
   /** Questions that already had an owner, left as they were. */
   already_assigned: number;
-  /** Assigned count per domain. */
   by_domain: Record<string, number>;
   /** Of `assigned`, how many were placed by Jev's subject read rather than the keyword table. */
   judged: number;
@@ -145,7 +144,7 @@ export function assignQuestionOwners(
     return { ok: false, error: "That person isn't in the roster." };
   }
   if (input.scope.kind === "questions" && input.scope.requirement_ids.length === 0) return { ok: false, error: "Pick at least one question." };
-  // A closed RFP takes no more work (agents refuse it already; the buttons did not, review C3).
+  // A closed RFP takes no more work (agents refuse it already, the buttons did not).
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, error: closed };
 

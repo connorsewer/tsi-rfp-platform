@@ -1,14 +1,14 @@
 import type { Db } from "@/lib/domain/db";
 import { rawClient, toFtsQuery } from "@/lib/retrieve/fts";
 
-/** Where FTS matched inside a snippet: the table marks these words, stemmed forms included (audit L-10). */
+/** Where FTS matched inside a snippet: the table marks these words, stemmed forms included. */
 export const MARK_OPEN = "\u0002";
 export const MARK_CLOSE = "\u0003";
 import { searchContent } from "@/lib/retrieve/search";
 import { snippetText } from "@/lib/text/rich";
 
 /**
- * Audit L-09: the Library's search returns every match, so facet counts, filters and the CSV cover
+ * The Library's search returns every match, so facet counts, filters and the CSV cover
  * the whole result, not the top 200. The cap only guards against a runaway query; the table says
  * "top N" if it is ever reached.
  */
@@ -23,7 +23,7 @@ export interface LibraryHit {
   rank: number;
   /** "Why it matched": the FTS snippet around the matched words. Sent for the first rows only. */
   snippet?: string;
-  /** Holds some of the words, not all (audit L-10). */
+  /** Holds some of the words, not all. */
   near?: boolean;
 }
 
@@ -51,14 +51,13 @@ export function searchLibrary(db: Db, q: string, opts: { limit?: number; snippet
   return hits;
 }
 
-/** The search box's payload: every match, with snippets for the first batch. */
 export function librarySearch(db: Db, q: string): LibrarySearch {
   return { q, hits: searchLibrary(db, q), limit: SEARCH_LIMIT };
 }
 
 /**
  * "Why it matched" for these items under this query. Items the query doesn't match get an empty
- * snippet. Audit L-10: the excerpt comes from the answer when the words are there, else from the
+ * snippet. The excerpt comes from the answer when the words are there, else from the
  * title; the matched words carry MARK_OPEN/MARK_CLOSE unless `marks` is false (the CSV).
  */
 export function librarySnippets(db: Db, q: string, ids: string[], opts: { marks?: boolean } = {}): Record<string, string> {

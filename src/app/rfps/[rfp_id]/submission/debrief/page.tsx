@@ -65,14 +65,14 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const readKey = p?.read_at ?? "none";
   // D-126: "Read it in Debrief" from an intake notice opens the paste box with the notice in it.
   const noticeWords = canEdit && typeof notice === "string" ? noticeText(db, notice, rfp_id) : null;
-  // D-194 3c (C12): the read an award came from, named and opened in the evidence panel.
+  // D-194 3c: the read an award came from, named and opened in the evidence panel.
   const fromRead = (r: AwardRead | null | undefined) => r && { label: `Pasted ${r.kind}, ${formatDateTime(r.at)}`, href: `?ev=${encodeURIComponent(`event:${r.sequence}`)}`, kind: r.kind };
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
   };
 
-  // Debrief is the one page where a closed RFP's record is still changed (design audit B8), so it
+  // Debrief is the one page where a closed RFP's record is still changed, so it
   // lifts the layout's record frame: its forms and "Only … can" lines stay.
   return (
     <RecordFrame closed={false}>
@@ -130,7 +130,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               )}
             </>
           ) : (
-            // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
+            // The outcome is recorded here, where the post-mortem starts, once a receipt exists.
             receipt && !canEdit ? (
               <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitOutcome" act="record outcomes" />
             ) : receipt ? (
@@ -161,13 +161,13 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           )}
         </Section>
 
-        {/* Audit RF-40: before an outcome the rest of the debrief has nothing to hold, so it waits in one line. */}
+        {/* Before an outcome the rest of the debrief has nothing to hold, so it waits in one line. */}
         {outcomeOnly ? (
           null
         ) : (
         <>
         <Section n={2} id="d-notes" title="What worked and what to change" ev={ev("outcome.debrief_recorded")}>
-          {/* Audit AE-2: every debrief shows, newest first, and each one can be corrected in place. */}
+          {/* Every debrief shows, newest first, and each one can be corrected in place. */}
           {all.map((d, i) => (
             <div key={d.debrief_id} className={cn("flex flex-col gap-2", i > 0 && "border-t border-border pt-3")}>
               {i === 1 && <h3 className="text-meta font-semibold text-muted-foreground">Earlier {all.length === 2 ? "debrief" : "debriefs"}</h3>}

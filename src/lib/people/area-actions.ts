@@ -13,7 +13,7 @@ import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
 import { addPerson, addSubjectArea, areaNameTaken, areaRows, removeSubjectArea, renameSubjectArea, setAreaPerson, type AreaKey } from "./directory";
 
 /**
- * Settings › People's roster and subject-area acts, defined once (WO-ask, conversion slice D). The
+ * Settings › People's roster and subject-area acts, defined once. The
  * page's buttons serve these through `serverAction` in `app/settings/people/actions.ts`; Ask runs
  * the same definitions. Each is a super admin's. Adding someone by name, adding an area, changing
  * who covers one and removing one go on a card; a rename Ask makes itself, and Undo this turn
@@ -106,7 +106,7 @@ export const AREA_ACTIONS = {
     run: (i, { db, principal }): Said => addSubjectArea(db, { ...key(i), owner_id: i.owner_id, backup_id: i.backup_id?.trim() || null, actor_id: principal.actor_id }),
   }),
 
-  /** Change who owns or backs up an area, or clear the backup. A new owner can take over the topic's entries (audit A5-20). */
+  /** Change who owns or backs up an area, or clear the backup. A new owner can take over the topic's entries. */
   area_set_cover: defineAction({
     name: "area_set_cover",
     title: "Change who covers a subject area",

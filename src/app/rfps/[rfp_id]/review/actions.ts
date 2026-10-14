@@ -7,14 +7,13 @@ import { response_items } from "@/lib/domain/schema";
 
 /**
  * Review's buttons, on Answers, Expert questions and Today. Each act is defined once, in
- * `lib/review/answer-actions.ts` and `lib/review/sme-actions.ts` (WO-ask step 2, conversion slice
- * A); these keep the arguments the pages hand over and turn them into the definition's input.
+ * `lib/review/answer-actions.ts` and `lib/review/sme-actions.ts`; these keep the arguments the pages hand over and turn them into the definition's input.
  */
 
 export interface ReviewActionResult {
   ok: boolean;
   message: string;
-  /** Audit E-01: the drafted question, so the sheet can go straight on to its link. */
+  /** The drafted question, so the sheet can go straight on to its link. */
   question?: { id: string; subject: string; body: string; to: string | null };
   /** A review link, shown once: the token is never stored in clear. */
   path?: string;
@@ -38,7 +37,7 @@ export const saveEdit = serverAction("answer_edit", (rfp_id: string, formData: F
   response_text: String(formData.get("response_text") ?? ""),
 }));
 
-/** Backlog M7: an older version's words, saved as the next version and checked like any edit. */
+/** An older version's words, saved as the next version and checked like any edit. */
 export const restoreAnswer = serverAction("answer_restore", (rfp_id: string, formData: FormData) => ({ rfp_id, ...versionAt(field(formData, "response_item_id")) }));
 
 /** No draft yet: the person's own words become version 1. */
@@ -71,7 +70,7 @@ export const draftQuestion = serverAction("sme_question_draft", (rfp_id: string,
 }));
 
 /**
- * Audit E-01. Approving a question makes its review link: the expert opens the question on any
+ * Approving a question makes its review link: the expert opens the question on any
  * device and answers under their own name, and the answer comes back recorded. With email on
  * (D-142) the expert gets it by email; either way the link is shown once for the approver to copy.
  */
@@ -81,7 +80,7 @@ export const approveQuestionDispatch = serverAction("sme_question_send", (rfp_id
   sme_person_id: String(formData.get("sme_person_id") ?? "") || null,
 }));
 
-/** AE-2: a person moves when a question is due, before or after the link is made. */
+/** A person moves when a question is due, before or after the link is made. */
 export const changeQuestionDue = serverAction("sme_question_due_set", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   sme_question_id: field(formData, "sme_question_id"),

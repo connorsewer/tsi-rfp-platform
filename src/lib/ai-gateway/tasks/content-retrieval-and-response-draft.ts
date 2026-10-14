@@ -17,7 +17,7 @@ export interface ContentRetrievalAndResponseDraftInput {
   format_constraints: string | null;
   /**
    * D-077. Each source's standing, an app record (JSON half): whether a person approved it, and
-   * whether it was written as an answer to this very requirement. Audit L-05: the conditions a
+   * whether it was written as an answer to this very requirement. The conditions a
    * person approved it under, and whether it was written for one client.
    */
   source_standing?: Array<{
@@ -31,7 +31,6 @@ export interface ContentRetrievalAndResponseDraftInput {
     /** The source names a TSI company other than the bidder (rfp/entity.ts). */
     names_other_company?: string;
   }>;
-  /** The TSI company this response is from. */
   bidder?: string;
   /** D-178. The RFP's drafting notes: how every answer on it should read. A person writes them; fenced like the solicitation. */
   drafting_notes?: UntrustedText;

@@ -86,11 +86,10 @@ interface StubScript {
   coverage?: number;
   /** The judge's likely-stale read for every cited source. Without it the drafter's freshness stands. */
   stale?: number;
-  /** The subject area Jev picks for the answer's review (Jev audit step 9). Without it there is no pick. */
+  /** The subject area Jev picks for the answer's review. Without it there is no pick. */
   review?: { domain: string; probability: number };
   /** The judge's commits-TSI read (D-044). Without it there is no read. */
   binding?: number;
-  /** The model declines every draft (W-04). */
   decline?: boolean;
   /** Called on each generate, e.g. to press Stop mid-run. */
   onGenerate?: (n: number) => void;
@@ -426,7 +425,7 @@ describe("checkCitations", () => {
     expect(row.status).toBe("needs_domain_review");
   });
 
-  it("A-04: one failed read marks that sentence Not checked and keeps the rest", async () => {
+  it("one failed read marks that sentence Not checked and keeps the rest", async () => {
     const { db, rfp_id, requirement_id, content_ids } = seed();
     const drafted = await draftResponse(
       db,
@@ -469,7 +468,7 @@ describe("checkCitations", () => {
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ coverage: 0.1, binding: 0.9 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    // One sentence-source pair, one joint coverage and commits-TSI read (Jev audit step 6), one stale read per source read.
+    // One sentence-source pair, one joint coverage and commits-TSI read, one stale read per source read.
     expect(result.calls).toBe(3);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
@@ -489,7 +488,7 @@ describe("checkCitations", () => {
     expect(row.required_domain_reviews).toContain("information_security");
   });
 
-  it("adds the subject area Jev picks to the reviews, once, and only at or above the line (Jev audit step 9)", async () => {
+  it("adds the subject area Jev picks to the reviews, once, and only at or above the line", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const id = drafted.response_item!.response_item_id;
@@ -528,7 +527,7 @@ describe("checkCitations", () => {
     expect(added.verdict).toBe("amber");
     expect(added.detail).toMatch(/New text/);
     // An edited version has no drafter profile, and this stub gives no coverage read, so none is
-    // built: a read that never came isn't a coverage of 0 that sends the answer back (Jev audit).
+    // built: a read that never came isn't a coverage of 0 that sends the answer back.
     expect(row.confidence_profile).toBeNull();
     expect(row.required_domain_reviews).not.toContain("return_to_drafting");
   });
@@ -629,7 +628,7 @@ describe("draftAll", () => {
     expect(job.error).toContain("spend limit");
   });
 
-  it("W-04: keeps each decline and skips it next run, without the reason code", async () => {
+  it("keeps each decline and skips it next run, without the reason code", async () => {
     const { db, rfp_id } = seedQueue();
     const first = await draftAll(db, stubGateway({ decline: true }), rfp_id, "c1");
     expect(first.drafted).toBe(0);
@@ -642,7 +641,7 @@ describe("draftAll", () => {
     expect(again.generateCalls).toHaveLength(0);
   });
 
-  it("W-04: Stop ends the run between drafts and keeps what it drafted", async () => {
+  it("Stop ends the run between drafts and keeps what it drafted", async () => {
     const { db, rfp_id } = seedQueue();
     const job_id = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c1", status: "running", started_at: new Date().toISOString() }).returning().get().job_id;
     const result = await draftAll(db, stubGateway({ onGenerate: (n) => n === 2 && stopDrafting(db, rfp_id) }), rfp_id, "c1", { job_id });

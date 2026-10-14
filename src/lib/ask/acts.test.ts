@@ -17,7 +17,7 @@ import { openConversation } from "./store";
 import { turnMemo } from "./view";
 import { viewAt } from "./views";
 
-// WO-ask step 2: Ask's acts are the action definitions, offered while Ask may act, run under the
+// Ask's acts are the action definitions, offered while Ask may act, run under the
 // person's role, with every event naming the turn. D-181's press rule: only an act Undo reverses runs.
 
 beforeEach(() => {
@@ -51,7 +51,7 @@ const retitle = defineAction({ ...base, name: "test_retitle", title: "Retitle a 
 const noPreview = defineAction({ ...base, name: "test_no_preview", title: "Retitle", describe: "Retitles a plan task for good.", class: "do", undo: "none" });
 const adminOnly = defineAction({ ...base, name: "test_admin_rename", title: "Rename", describe: "Renames a plan task.", class: "do", undo: "reversed", who: "super_admin" });
 const confirm = defineAction({ ...base, name: "test_confirm", title: "Confirm", describe: "Confirms a plan.", class: "confirm", undo: "none", preview });
-// S2b: an act that proposes words, as answer_revise does: it leaves a proposed change, or says why it left the answer.
+// An act that proposes words, as answer_revise does: it leaves a proposed change, or says why it left the answer.
 const reviseInput = z.object({ rfp_id: z.string().min(1), requirement_id: z.string().min(1), note: z.string().min(1) });
 let gatewaySeen: unknown = "unset";
 const revise = defineAction({
@@ -165,7 +165,7 @@ describe("which acts Ask may take", () => {
 });
 
 /**
- * Audit B4: each act Ask runs itself writes its row's event first, and the page that
+ * Each act Ask runs itself writes its row's event first, and the page that
  * shows that row marks it with `data-row` by the same id, so the row lights once when the turn
  * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
  */
@@ -195,7 +195,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   artifact_attach_file: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   artifact_clear: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   artifact_attach_people: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
-  // An answer's version lands on its question's row: the Draft page lists questions, not versions (S2e-2).
+  // An answer's version lands on its question's row: the Draft page lists questions, not versions.
   answer_draft: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_restore_version: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_copy_same: { row: "the question copied into", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
@@ -203,7 +203,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
-  // A fact's owner lands on its row in the registry (S2e-3).
+  // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A (slice A); a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -217,7 +217,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // A dropped suggestion, or a dropped answer from an addendum, is the RFP's or the file's, not a row's, and leaves the list, so nothing lights.
   buyer_suggestion_drop: null,
   addendum_answer_drop: null,
-  // Conversion slice D. The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
+  // The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
   rfp_assign_owner: null,
   rfp_save_details: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
@@ -275,7 +275,7 @@ describe("an act Ask runs", () => {
       said: "Renamed to Call SGI's buyer.",
       undo: "reversed",
       opens: `/rfps/${rfp_id}`,
-      // Audit B4: the row it changed, from the first event the call wrote, so the page lights it once.
+      // The row it changed, from the first event the call wrote, so the page lights it once.
       lands: "t1",
       recorded: { turn_id: "turn-7", via: "ask" },
     });
@@ -336,7 +336,7 @@ describe("an act on a card", () => {
     expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
-    // The card the tool returned is kept with its call, for a Retry after the step is lost (S2d).
+    // The card the tool returned is kept with its call, for a Retry after the step is lost.
     expect(keptOutcome(db.select().from(S.action_calls).get()!.result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: r });
     // So the evals' never-checks read this call as one that ran nothing.
     expect(ranAct(db.select().from(S.action_calls).get()!.result)).toBe(false);

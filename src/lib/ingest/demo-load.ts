@@ -23,7 +23,7 @@ const DEMO_BASE = path.join(
 interface DemoFileSpec {
   filename: string;
   source_type: (typeof PACKAGE_SOURCE_TYPE)[number];
-  /** TSI's own prior-response output, not part of the client's solicitation (WO-ingest step 8). */
+  /** TSI's own prior-response output, not part of the client's solicitation. */
   reference?: boolean;
 }
 
@@ -95,7 +95,7 @@ export async function loadDemoPackage(db: Db, name: DemoPackageName, opts: { cor
   const actor_id = opts.actor_id ?? "demo-load";
   const correlation_id = opts.correlation_id;
 
-  // Idempotent: a second click in a rehearsal must not create a second RFP (day-1 review C6).
+  // Idempotent: a second click in a rehearsal must not create a second RFP.
   const already = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_name, spec.rfp_name)).get();
   if (already) {
     const ids = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, already.rfp_id)).all();
@@ -154,11 +154,9 @@ interface BlankAppendixEResult {
 }
 
 /**
- * WO-ingest step 8: Appendix E carries TSI's submitted answers. Using the shared
- * header-aware layout (text/xlsx.ts), clear the narrative answer column and the
- * yes/no column on every question row, record the originals keyed `sheet!cell`,
- * and write the blanked workbook to the fixed demo paths. Headers, ids, questions,
- * business-benefit text and the cover tab stay untouched.
+ * Appendix E carries TSI's submitted answers. Blanks the narrative answer and yes/no columns
+ * on every question row (the header-aware layout of text/xlsx.ts) and records the originals
+ * keyed `sheet!cell`; headers, ids, questions, business-benefit text and the cover tab stay.
  */
 async function blankAppendixE(dir: string, filename: string): Promise<BlankAppendixEResult> {
   const srcPath = path.join(dir, filename);

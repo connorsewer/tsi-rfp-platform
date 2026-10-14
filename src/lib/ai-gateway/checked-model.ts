@@ -8,7 +8,7 @@ import { ROUGH_MAX_OUTPUT_TOKENS, ensureSpendAllowed, estimateCostUsd, estimateI
 type CallOptions = Parameters<NonNullable<LanguageModelMiddleware["wrapGenerate"]>>[0]["params"];
 
 /**
- * D-182 (WO-ask step 0b). The one way the app gets a language model: the provider's model with
+ * D-182. The one way the app gets a language model: the provider's model with
  * the spend check in front of every step, as model middleware. A one-shot read is one step; a
  * schema retry is another; each step of a long Ask turn is checked again, so the last step of a
  * turn that went over is refused. `spend-guard.test.ts` fails if any other code makes a model.

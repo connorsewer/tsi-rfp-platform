@@ -13,7 +13,7 @@ const Frame = RecordFrame as React.FC<{ closed: boolean; children?: React.ReactN
 const frame = (closed: boolean, ...lines: React.ReactElement[]) => createElement(Frame, { closed }, ...lines);
 const inFrame = (closed: boolean, ...lines: React.ReactElement[]) => renderToStaticMarkup(frame(closed, ...lines));
 
-describe("the closed-RFP record frame (design audit B8)", () => {
+describe("the closed-RFP record frame", () => {
   it("drops the who-can sentence on a closed RFP and keeps a line of state", () => {
     expect(inFrame(true, createElement(WhoCan, OUTCOME))).toBe("");
     expect(inFrame(true, createElement(WhoCan, { ...OUTCOME, lead: "No outcome yet." }))).toContain(">No outcome yet.</p>");

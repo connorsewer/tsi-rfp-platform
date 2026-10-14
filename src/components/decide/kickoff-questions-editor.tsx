@@ -18,12 +18,11 @@ interface Draft {
   /** The question's id, or null for one added here. */
   id: string | null;
   text: string;
-  /** A key for React that survives reordering. */
   key: string;
 }
 
 /**
- * D-113 (AE-5). The kick-off questions as a list a super admin edits where they show: rename in
+ * D-113. The kick-off questions as a list a super admin edits where they show: rename in
  * place, move up or down, take one off, add one at the end, then Save. Every RFP's plan asks
  * the saved list. An answer already recorded stays with its own question, so nothing an RFP
  * recorded moves onto another question.

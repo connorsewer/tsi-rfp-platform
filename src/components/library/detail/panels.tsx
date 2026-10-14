@@ -175,7 +175,7 @@ export function ContentPanel({ item, replace }: { item: Item; replace?: React.Re
                 <RichInline text={part} leaf={images} />
               </p>
             ) : (
-              // Design audit B14: a table in the answer is the shared table, its first row the header.
+              // A table in the answer is the shared table, its first row the header.
               <Table key={`${i}.${j}`} frameClassName="mb-4 last:mb-0" className="text-body">
                 <TableHeader>
                   <TableRow>
@@ -206,7 +206,7 @@ export function ContentPanel({ item, replace }: { item: Item; replace?: React.Re
   );
 }
 
-/** L-12: merge fields and blanks read as places to fill in. */
+/** Merge fields and blanks read as places to fill in. */
 function markFillIns(text: string) {
   return splitFillIns(text).map((p, i) =>
     typeof p === "string" ? (
@@ -234,7 +234,7 @@ function withImages(text: string, item: Item): React.ReactNode[] {
   });
 }
 
-/** Rendered only when there are sources; the page says "no sources" in its one empty line (P5). */
+/** Rendered only when there are sources; the page says "no sources" in its one empty line. */
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   return (
     <ul className="divide-y divide-border rounded-md border border-border bg-surface">
@@ -258,7 +258,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
 
 /**
  * The RFPs in this tool that drew on the entry. Use before this tool (the Responsive count) is
- * said once, in the header and the side column (LI-08).
+ * said once, in the header and the side column.
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
@@ -304,7 +304,7 @@ export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   );
 }
 
-/** D-071 (audit L-06): what the expert said, in one sentence, with their reason or conditions. */
+/** D-071: what the expert said, in one sentence, with their reason or conditions. */
 function verdictLine(v: ExpertVerdict): string {
   const end = (t: string) => (/[.!?”"]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
   const detail = v.action === "approve_with_conditions" && v.conditions ? ` Conditions: ${end(v.conditions)}` : v.reason ? ` “${v.reason.trim()}”` : "";
@@ -391,8 +391,8 @@ const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /**
  * D-020 tagging pass: what the models read in the text. Topic and line of business suggestions
- * sit with the tags (L-13). One-client and out-of-date show only when true (L-14); the
- * out-of-date line is the one read of the current text (A-05), whoever asked it.
+ * sit with the tags. One-client and out-of-date show only when true; the
+ * out-of-date line is the one read of the current text, whoever asked it.
  */
 function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | null }) {
   const oneClient = !!e?.client_specific;
@@ -425,7 +425,7 @@ const QUALITY_WORDS: Record<string, string> = {
 
 /** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
 function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: React.ReactNode }) {
-  // L-14: no heading over nothing, e.g. a quality mark the page has no words for.
+  // No heading over nothing, e.g. a quality mark the page has no words for.
   if (!r.duplicate_of && !r.variants.length && !r.conflicts.length && !r.facts.length && !r.family && !r.quality.some((q) => QUALITY_WORDS[q])) return null;
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
@@ -562,7 +562,7 @@ function sourceFields(metadata: Record<string, unknown>): Array<[string, React.R
 }
 
 /**
- * Plain lines above the tabs for what a writer must know before using the entry (L-14): only
+ * Plain lines above the tabs for what a writer must know before using the entry: only
  * the ones that apply. Replaces the seven-question grid, whose cells mostly read "Nothing".
  */
 export function EntryNotices({
@@ -574,7 +574,7 @@ export function EntryNotices({
   item: Item;
   conditions?: string | null;
   replacedBy?: { id: string; title: string } | null;
-  /** D-071 (audit L-06): an expert's verdict through a review link that no trust decision has followed yet. */
+  /** D-071: an expert's verdict through a review link that no trust decision has followed yet. */
   verdict?: ExpertVerdict | null;
 }) {
   const gone = (item.metadata as { not_in_export?: { at?: string } } | null)?.not_in_export;
@@ -628,7 +628,7 @@ export function EntryNotices({
   );
 }
 
-/** Where the use count comes from, said once: the header and the side column read the same (L-14). */
+/** Where the use count comes from, said once: the header and the side column read the same. */
 function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
   if (!item.usage_count) return null;
   return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
@@ -649,15 +649,14 @@ export function SideFacts({
   item: Item;
   roster: Map<string, string>;
   owner?: React.ReactNode;
-  /** The tag editor (L-13). */
   tags?: React.ReactNode;
   /** The policy's recheck cadence for the entry's topics, and its next date. */
   cadence?: { months: number; due: string | null; overdue: boolean };
   refine?: RefineNotes | null;
   unfold?: React.ReactNode;
-  /** AE-3: the in-place editor for the recheck date and cadence, for a person who can change them. */
+  /** The in-place editor for the recheck date and cadence, for a person who can change them. */
   recheck?: React.ReactNode;
-  /** Functions that also review this entry's topics (U3-33: moved here from the header line). */
+  /** Functions that also review this entry's topics (moved here from the header line). */
   alsoReview?: string[];
   /** D-141: the in-place editor for the restricted mark, for a person who can change it. */
   restricted?: React.ReactNode;

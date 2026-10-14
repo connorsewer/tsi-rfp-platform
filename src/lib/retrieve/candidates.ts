@@ -17,7 +17,6 @@ import { rareSearch } from "./rare";
  * buyer's own words first on ties.
  */
 
-/** Each way of finding reads this deep. */
 const ARM_DEPTH = 20;
 /** Jev reads at most this many (was 20 before D-080). */
 export const POOL_SIZE = 30;
@@ -43,7 +42,6 @@ export interface PoolInput {
   filters: CandidateFilters;
   /** Other words for the question (expand.ts). Empty skips the expanded search. */
   expansion?: string[];
-  /** Ids from the meaning search, best first. */
   meaning?: string[];
   depth?: number;
   pool?: number;
@@ -92,7 +90,7 @@ export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
   // Leading lists first, so the buyer's words alone only fill in behind them.
   add("expanded", expanded.map((h) => h.content_item_id), hitIn(expanded));
   if (input.meaning?.length) {
-    // Audit R4: the meaning search orders by closeness alone, so a one-client entry takes the same
+    // The meaning search orders by closeness alone, so a one-client entry takes the same
     // one-client demotion the word searches give it (search.ts standing prior) before it is pooled.
     const oneClient = oneClientIds(db, input.meaning.slice(0, depth));
     const meaningIds = input.meaning
@@ -154,7 +152,6 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
 }
 
 /** Of these ids, the entries the tagging pass marked as about one client, on their current text (as search.ts reads it). */
-/** Entries the tagging pass marked as written for one client, on their current text. */
 export function oneClientIds(db: Db, ids: string[]): Set<string> {
   if (!ids.length) return new Set();
   const client = rawClient(db);

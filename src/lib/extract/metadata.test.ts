@@ -127,7 +127,7 @@ describe("extractMetadata", () => {
     expect(rfp.solicitation_number).toBeNull(); // 0.79 is below the bar
   });
 
-  it("never copies onto the RFP without a Jev read, however sure the extractor is (Jev audit)", async () => {
+  it("never copies onto the RFP without a Jev read, however sure the extractor is", async () => {
     const { db, rfp_id, package_item_id } = setup();
     const gateway = scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14T20:00:00Z", status: "found", confidence: 0.99, citations: [cite(package_item_id, "page 3", "Closing 14 October")] })]);
     const result = await extractMetadata(db, gateway, rfp_id, "c1");

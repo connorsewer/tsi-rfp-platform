@@ -6,7 +6,7 @@ import { requirements } from "@/lib/domain/schema";
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
  * number), so the label reads "1.1" between 1.09 and 1.11. Where a section numbers its items with
  * two digits, a one-digit label in it gets its zero back ("1.1" becomes "1.10"). Everything else
- * is kept. Read-time only: the stored label is left as it was. Pure.
+ * is kept. Read-time only: the stored label is left as it was.
  */
 export function restoreLabels(labels: string[]): Map<string, string> {
   const twoDigit = new Set(labels.map((l) => /^(\d+)\.\d{2}$/.exec(l)?.[1]).filter((m): m is string => !!m));
@@ -35,7 +35,7 @@ const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" })
 
 /**
  * Questionnaire order by label: "1.2" before "1.10", Section 2 before Section 3, whatever order the
- * sheets were read in. Rows without a label keep their place after the labelled ones. Pure.
+ * sheets were read in. Rows without a label keep their place after the labelled ones.
  */
 export function byLabel<T>(rows: T[], label: (row: T) => string | null, ordinal: (row: T) => number): T[] {
   return [...rows].sort((a, b) => {

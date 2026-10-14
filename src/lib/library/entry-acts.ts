@@ -14,7 +14,7 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * D-068 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
+ * D-068. One entry's own acts beside its words: correct its topics, line of
  * business and type; take the tagging pass's suggestions; save words and approve them in one
  * act; and retire it as replaced by a newer entry. Tags and type are recorded as events and
  * never send an entry back to review; the words are what an approval covers.
@@ -71,7 +71,7 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
 }
 
 /**
- * AE-3. One entry's next recheck date and its own cadence, set in place. The date goes through
+ * One entry's next recheck date and its own cadence, set in place. The date goes through
  * the bulk change's rules (one event, `content.review_date_set`); the cadence is its own event
  * with both sides. `undefined` leaves a field as it is; `null` clears it (the cadence falls
  * back to the policy's for the entry's topics).
@@ -161,7 +161,7 @@ export function conditionsForUse(db: Db, item: { content_item_id: string; trust_
 }
 
 /**
- * L-17. New words on an approved entry, approved in the same act by the person who wrote them:
+ * New words on an approved entry, approved in the same act by the person who wrote them:
  * version n+1, then the approval it had (with its conditions) under their name. When the checks
  * block an approval without a reason, the words are saved and the entry stays in review.
  */
@@ -181,11 +181,11 @@ export function editAndApprove(
     note: input.note,
     base_version: input.base_version,
     actor_id: input.actor_id,
-    // Pressed on Ask's card (2c): the version says so and names the card, which holds the words Ask's wording came from.
+    // Pressed on Ask's card: the version says so and names the card, which holds the words Ask's wording came from.
     ...(input.via ? { via: input.via, related_object_id: input.related_object_id } : {}),
   });
   if (!edited.ok) return edited;
-  // A-02: the checks' flags on the new words need a person's reason, not this act's own note.
+  // The checks' flags on the new words need a person's reason, not this act's own note.
   if (!input.note?.trim() && beforeApprove(db, input.content_item_id)?.blocking) {
     return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It's in review: the checks flagged the new words, so approving needs a reason.` };
   }
@@ -201,7 +201,7 @@ export function editAndApprove(
 }
 
 /**
- * L-17. Retires an entry as replaced by a newer one: superseded through the trust writer, with
+ * Retires an entry as replaced by a newer one: superseded through the trust writer, with
  * the newer entry named in the note and linked from the entry, so drafting uses the newer one.
  */
 export function replaceEntry(db: Db, input: { content_item_id: string; replacement_id: string; note?: string; actor_id: string }): ActResult {

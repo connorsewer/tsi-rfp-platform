@@ -20,7 +20,7 @@ function seed() {
   return { db, item, verdict };
 }
 
-describe("expert verdicts from review links (audit L-06)", () => {
+describe("expert verdicts from review links", () => {
   it("suggests the trust decision that matches what the expert did", () => {
     const base = { reviewer: "Maya Chen", reason: null, conditions: null, requested_domain: null, version: 3 };
     expect(suggestionFor({ ...base, action: "approve_with_conditions", conditions: "Only for US clients" })).toEqual({

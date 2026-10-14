@@ -39,7 +39,7 @@ import { recordTrustDecisionCore } from "./trust-decision-record";
 import { entryVerdict, trustLead } from "./trust-lead";
 
 /**
- * The Library's acts, defined once (WO-ask, conversion slice B): an entry's page, the Library's bulk
+ * The Library's acts, defined once: an entry's page, the Library's bulk
  * changes, its Inbox, owners and review queue. None belongs to an RFP, so none has a closed check.
  *
  * - An entry's own fields (owner, topics, line of business, type, recheck, restricted mark, words)
@@ -57,7 +57,7 @@ type Item = typeof content_items.$inferSelect;
 type Said = { ok: true; message: string };
 
 const nope = (message: string) => refuse("invalid_input", message);
-/** A library function's own refusal, in the one shape: a missing entry or a change that changes nothing refuses, never reads as done (H6). */
+/** A library function's own refusal, in the one shape: a missing entry or a change that changes nothing refuses, never reads as done. */
 const said = <R extends { ok: boolean; message: string }>(r: R): R | ActionRefusal => (r.ok ? r : nope(r.message));
 
 const content_item_id = z.string().min(1).describe("The library entry's id, from the Library, the entry's page or app_search.");
@@ -86,10 +86,7 @@ const library = () => ["/content"];
 
 /** Each picked entry at the fields a bulk change reads, so a press refuses `moved_on` once any of them moved. */
 const versionsOf = (rows: readonly Item[], fields: (r: Item) => unknown[]) => Object.fromEntries(rows.map((r) => [`content_items:${r.content_item_id}`, digest(...fields(r))]));
-/** The first few titles a bulk card names. */
 const sample = (rows: readonly Item[]) => rows.slice(0, 12).map((r) => r.title);
-
-// ------------------------------------------------------------------ previews: an entry's own fields
 
 function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | null }): Preview {
   const item = entryOf(db, i.content_item_id);
@@ -204,15 +201,13 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
   if (approving && !isApproved(item.trust_status)) return nope("Only an approved entry can be saved and approved in one step.");
   const back = !approving && isApproved(item.trust_status) ? ", and send it back to review until someone approves the new words" : "";
   return {
-    // On Ask's card (2c), the new words are Ask's wording, shown beside their source: the sentence names the act and the entry.
+    // On Ask's card, the new words are Ask's wording, shown beside their source: the sentence names the act and the entry.
     says: `${approving ? "Save and approve" : "Save"} new words for ${titled(item)} as version ${item.version + 1}${approving ? ", as worded on this card" : ""}${back}`,
     shows: { entry: item.title, before: item.content_text_or_reference, after: body, ...(title !== item.title ? { title } : {}) },
     versions: { [`content_items:${item.content_item_id}`]: item.version },
     ...fromOf([item]),
   };
 }
-
-// ------------------------------------------------------------------ previews: bulk changes
 
 function bulkOwnerPreview(db: Db, i: { content_item_ids: string[]; owner_id: string | null }): Preview {
   const owner = i.owner_id?.trim() || null;
@@ -283,8 +278,6 @@ function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: str
     ...fromOf(entriesOf(db, picked.map((p) => p.id))),
   };
 }
-
-// ------------------------------------------------------------------ previews: cards
 
 function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
   const item = entryOf(db, i.content_item_id);
@@ -359,20 +352,18 @@ function replacePreviewCard(db: Db, i: { find: string; replace: string; matchCas
   return {
     says: `${summary} in ${entries(hits.length)}, each as its next version${back ? `; ${entries(back)} approved go back to review` : ""}`,
     shows: { matches: hits.slice(0, 12).map((m) => ({ entry: m.title, ...m.context })), more: Math.max(0, hits.length - 12) },
-    // The versions the person picked from: an entry saved since reads as moved on at the press (H5).
+    // The versions the person picked from: an entry saved since reads as moved on at the press.
     versions: Object.fromEntries(i.items.map((x) => [`content_items:${x.id}`, x.version])),
     ...fromOf(hits.map((m) => ({ trust_status: m.trust }))),
   };
 }
-
-// ------------------------------------------------------------------ previews: confirm acts
 
 /** The statuses the review queue holds (`reviewQueue`): sent back to review, stale, or never reviewed. */
 const WAITING = new Set<string>(["review_needed", "stale", "imported_unreviewed"]);
 const NOT_QUEUED = "That entry isn't in this queue any more.";
 
 /**
- * A person's trust decision on one entry (WO-ask step 3, 2b), drawn without their choice, note or conditions: the entry, its
+ * A person's trust decision on one entry, drawn without their choice, note or conditions: the entry, its
  * standing, and what the page's form shows above the choices (`trustLead`). The entry's page decides any entry, a retired one
  * included; the review queue only one waiting on a decision. Only the entry's page shows an expert's verdict as a suggestion.
  */
@@ -450,14 +441,12 @@ function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id
   if (!who) return nope("Choose a reviewer from the roster.");
   return {
     says: `Send ${rows.length === 1 ? titled(rows[0]) : entries(rows.length)} to ${who} for review, one link, ${emailOn(db) ? "emailed" : "to paste"}`,
-    // Every entry, for the card to list each one the person may uncheck (WO-ask step 3).
+    // Every entry, for the card to list each one the person may uncheck.
     shows: { reviewer: who, entries: sample(rows), items: rows.map((r) => ({ id: r.content_item_id, label: r.title })) },
     versions: versionsOf(rows, (r) => [r.version]),
     ...fromOf(rows),
   };
 }
-
-// ------------------------------------------------------------------ the definitions
 
 const tagField = z.enum(["topic", "lob"]).describe("topic for the entry's topics, lob for its line of business.");
 const words = {
@@ -469,7 +458,7 @@ const words = {
 const trustChoice = { note: z.string().nullish().describe("The note the decision needs, in the person's words, or null for none."), conditions: z.string().nullish().describe("The conditions, for an approval with conditions, or null for none.") };
 
 /**
- * WO-ask step 3 (2b): the trust decision form's own fields, which only the person fills on Ask's always-human card, in the
+ * The trust decision form's own fields, which only the person fills on Ask's always-human card, in the
  * order the form asks for them: the decision, the conditions once an approval with conditions is picked, then why. The
  * entry's page and the review queue offer the same six choices in its words; the run asks for the note where the choice or
  * the checks need one, as on the page.
@@ -660,8 +649,6 @@ export const LIBRARY_ACTIONS = {
       return r.ok ? { ok: true as const, message: `${entries(r.assigned)} assigned.`, batch_id: r.batch_id } : nope(r.message);
     },
   }),
-
-  // ---------------------------------------------------------------- cards
 
   library_entry_create: defineAction({
     name: "library_entry_create",
@@ -862,8 +849,6 @@ export const LIBRARY_ACTIONS = {
     },
   }),
 
-  // ---------------------------------------------------------------- confirm: a person's word on the ledger, or a link
-
   library_entry_decide_trust: defineAction({
     name: "library_entry_decide_trust",
     title: "Record a trust decision on a library entry",
@@ -894,7 +879,7 @@ export const LIBRARY_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ content_item_id, ...words }),
-    // WO-ask step 3 (2c): an approved entry's words are TSI's record. Ask words them from a record it read; the card shows its
+    // An approved entry's words are TSI's record. Ask words them from a record it read; the card shows its
     // wording beside the words they came from, the person may change it, and why is theirs to say.
     person: [{ name: "note", label: "What changed and why, in your words" }],
     wording: [
@@ -993,7 +978,7 @@ export const LIBRARY_ACTIONS = {
       base_version: z.number().int().nullish().describe("The version of the first entry the merge was written against, a.version on Compare two answers, or null for none: Ask sends null, and its card refuses once either entry moves."),
     }),
     refresh: (i) => ["/content", `/content/${i.a}`, `/content/${i.b}`],
-    // WO-ask step 3 (2b): the compare page's buttons, which its preview names by the entries (`offers.act`); the merged answer once merging.
+    // The compare page's buttons, which its preview names by the entries (`offers.act`); the merged answer once merging.
     person: [
       {
         name: "act",
@@ -1073,8 +1058,6 @@ export const LIBRARY_ACTIONS = {
       return { ok: true as const, message: `One link for ${entries(r.count)}. ${linkNote(mailed, "Nothing was emailed.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
     },
   }),
-
-  // ---------------------------------------------------------------- lines: a person's own
 
   /** Accepting or rejecting a proposed change to a library entry is the person's side of every show act, as `change_decide` is. */
   library_change_decide: defineAction({

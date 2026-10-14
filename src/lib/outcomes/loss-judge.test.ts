@@ -93,7 +93,7 @@ describe("readLossThemes (D-040)", () => {
   });
 });
 
-describe("readLossOnRecord (audit D-06)", () => {
+describe("readLossOnRecord", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   function lost(reason: string) {

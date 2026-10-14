@@ -4,7 +4,7 @@ import { log } from "./logger";
 
 const DSN = "https://abc123@o1.ingest.example.io/4507";
 
-describe("parseDsn (G-14b)", () => {
+describe("parseDsn", () => {
   it("turns a DSN into its envelope endpoint and key", () => {
     expect(parseDsn(DSN)).toEqual({ url: "https://o1.ingest.example.io/api/4507/envelope/", key: "abc123" });
     expect(parseDsn("https://k@glitchtip.example.com/sub/12")).toEqual({ url: "https://glitchtip.example.com/sub/api/12/envelope/", key: "k" });

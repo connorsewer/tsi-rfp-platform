@@ -11,7 +11,7 @@ import { pairId, samplePairs, toLabelCsv } from "./judge-labels";
 import { readsFromJudgeEval, reportLines, type LineReport } from "./policy-lines";
 
 /**
- * D-116 (AI gaps item 4). Measure before automating, in the app. Settings › System samples real
+ * D-116. Measure before automating, in the app. Settings › System samples real
  * pairs from the app's own drafts (what the sentence check reads), a person labels them with one
  * key each, and Measure reads the labeled ones with the check's own Jev question: agreement, wrong
  * reds, wrong greens, and where the citation line would sit for the 2% target. The same labels
@@ -81,7 +81,6 @@ export function recordLabel(db: Db, input: { pair_id: string; label: string; not
   return { ok: true };
 }
 
-/** Puts a pair back in the queue. */
 export function clearLabel(db: Db, pair_id: string): LabelResult {
   const row = db.select().from(judge_labels).where(eq(judge_labels.pair_id, pair_id)).get();
   if (!row?.label) return { ok: false, error: "That pair has no label to undo." };

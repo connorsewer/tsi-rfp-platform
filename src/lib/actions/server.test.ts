@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { rfp_opportunities, tasks } from "@/lib/domain/schema";
 
-// WO-ask step 0a: a page's button reaches a definition through `serverAction`, under the same gates as before.
+// A page's button reaches a definition through `serverAction`, under the same gates as before.
 const jar = vi.hoisted(() => ({ cookies: {} as Record<string, string>, refreshed: [] as string[] }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name in jar.cookies ? { name, value: jar.cookies[name] } : undefined) }),
@@ -44,7 +44,7 @@ describe("serverAction", () => {
     expect(jar.refreshed).toEqual([`/rfps/${rfp_id}`]);
   });
 
-  it("refuses a closed RFP from the button too (C3)", async () => {
+  it("refuses a closed RFP from the button too", async () => {
     const rfp_id = rfp("won_closed");
     const r = await addTask(rfp_id, "Book the courier", "2026-11-18");
     expect(r).toMatchObject({ ok: false, code: "rfp_closed" });

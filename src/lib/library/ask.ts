@@ -12,7 +12,7 @@ import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
 import { bracketMarkers } from "@/lib/draft/sentences";
 
 /**
- * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
+ * D-065. Search and ask: a question in plain words, answered from the library the
  * way drafting would. The pooled search finds the usable entries (D-080), Jev reads them against the question
  * and the best five show with how well each answers it. A composed answer is optional, costs a
  * reasoning-tier call, cites only those five, and is marked suggested: nothing is saved.
@@ -20,7 +20,6 @@ import { bracketMarkers } from "@/lib/draft/sentences";
 
 /** Entries Jev reads; the same pool drafting's retrieval reads (D-080). */
 const READ = POOL_SIZE;
-/** Entries shown. */
 const ASK_SHOWN = 5;
 
 export interface AskHit {
@@ -63,7 +62,6 @@ export interface ComposedAnswer {
   text: string;
   /** The entries it could cite, with their place in the list; the text cites them by id in brackets. */
   sources: Array<{ content_item_id: string; rank: number }>;
-  /** What the sources didn't answer. */
   open_questions: string[];
   cost_usd: number;
   ai_run_id: string;

@@ -1,15 +1,14 @@
 /**
- * Request limits the proxy applies before any page or server action runs (D-052). The app has
- * no per-field limits of its own, and every server action accepts a 50 MB body, so without this
- * one oversized paste, a flood of posts or endless password guesses reach the database and the
- * checks. Real data sits far below every number here: the longest library answer is about 51,000
- * characters, the longest title about 2,200.
+ * Request limits the proxy applies before any page or server action runs (D-052). Every server
+ * action accepts a 50 MB body and nothing else bounds a field, so without these an oversized
+ * paste, a flood of posts or endless password guesses reach the database and the checks. Real
+ * data sits far below every number here: the longest library answer is about 51,000 characters,
+ * the longest title about 2,200.
  *
- * G-32b. The counters live in the database's `request_counters` table once it is open, so a
- * restart doesn't hand a password guesser or a flood a fresh window, and the proxy and the server
- * actions count into the same rows. Before the database opens (tests, a site that never opens it)
- * and if a write to it fails, a counter keeps its window in memory, as before. One instance on one
- * SQLite volume shares the table; a second instance would share it only with the database (D-125).
+ * The counters live in the database's `request_counters` table once it is open, so a restart
+ * doesn't hand a password guesser or a flood a fresh window, and the proxy and the server actions
+ * count into the same rows. One instance on one SQLite volume shares the table; a second
+ * instance would share it only with the database (D-125).
  */
 
 import { errorText, log } from "@/lib/log/logger";
@@ -24,7 +23,6 @@ export const REQUEST_LIMITS = {
   uploadBytes: 50 * 1024 * 1024,
   /** One typed field inside a form post. */
   fieldChars: 250_000,
-  /** Files in one post. */
   files: 200,
 } as const;
 
@@ -36,7 +34,7 @@ export const RATE_LIMITS = {
   /** Posts to review links from one address. A reviewer records one verdict per link. */
   reviewPosts: { max: 30, windowMs: 10 * 60_000 },
   /**
-   * Browser reports of what the page script policy blocked (G-32a), from one address. A page that
+   * Browser reports of what the page script policy blocked, from one address. A page that
    * trips a rule reports once per load, so 60 a minute covers a busy office; they never count
    * against the posts real changes use, so a noisy page or a stranger's junk can't crowd them out.
    */
@@ -50,7 +48,6 @@ export const RATE_LIMITS = {
   agentCalls: { max: 120, windowMs: 60_000 },
 } as const;
 
-/** One key's current window. */
 export interface Window {
   count: number;
   resetAt: number;
@@ -58,19 +55,17 @@ export interface Window {
 
 /** Where counters keep their windows when not in memory: the database, once it is open. */
 export interface CounterStore {
-  /** Counts one hit and returns the window it landed in. */
   hit(scope: string, key: string, windowMs: number, now: number): Window;
   /** The key's open window, if it has one. */
   peek(scope: string, key: string, windowMs: number, now: number): Window | undefined;
   reset(scope: string, key: string): void;
-  /** Drops the scope's passed windows. */
   prune(scope: string, windowMs: number, now: number): void;
 }
 
 let store: CounterStore | null = null;
 let storeFailed = false;
 
-/** G-32b. Counters with a scope count into the database from here on. `getDb` calls this when it opens it. */
+/** Counters with a scope count into the database from here on. `getDb` calls this when it opens it. */
 export function keepCountersIn(sqlite: Database.Database | null): void {
   store = sqlite ? sqliteStore(sqlite) : null;
 }
@@ -129,7 +124,6 @@ export class WindowCounter {
     return this.count(key, now).count <= this.max;
   }
 
-  /** Counts one hit and returns the key's window. */
   count(key: string, now = Date.now()): Window {
     const db = this.db((s) => {
       if (++this.sinceSweep >= PRUNE_EVERY) {
@@ -216,12 +210,11 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
   return { status: 413, message: tooLarge(isReview || !multipart ? "That is more text than one form takes." : `Files in one upload can total ${mb(REQUEST_LIMITS.uploadBytes)} MB.`) };
 }
 
-/** Field and file checks on a form post, after the size check passed. */
 /**
  * D-157. A write from another site's page. A browser sends the site password (and a lax cookie on
  * a top-level form post) with it, so a page elsewhere could post to a route here. Server actions
  * check this themselves; route handlers (Word downloads, Library snippets) get it here. Browsers
- * always name the origin of a write, cross-site or not (G-32b), so a signed-in write that names
+ * always name the origin of a write, cross-site or not, so a signed-in write that names
  * none didn't come from a page here and is refused too; a write with no session or password is
  * refused by the gate anyway. Exempt paths keep their own credential: the agent endpoint takes a
  * key in a header no other site can set, a review link its token, and CSP reports carry nothing.

@@ -32,10 +32,10 @@ import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
- * WO-ask step 1. One turn in the conversation: the person's message (with what they pointed at),
+ * One turn in the conversation: the person's message (with what they pointed at),
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
  * put in front of the person (step 2), the new words it proposed for answers, to read and decide
- * here (S2b), a Word copy's download link (S2d), each list it showed as a table (Ask, Drawn), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
+ * here, a Word copy's download link, each list it showed as a table (Ask, Drawn), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
  * object while another streams, so it doesn't render again.
  */
 
@@ -63,7 +63,7 @@ export type Piece =
   | { kind: "open"; href: string; page: string; row: string | null };
 
 /**
- * Audit B3: an act the app refused, as the app said it. The model reads the same sentence and says
+ * An act the app refused, as the app said it. The model reads the same sentence and says
  * only what comes next, so it is shown here, in order, and never restated. An input the model got
  * wrong (`invalid_input`) is the model's to fix and stays in the work line.
  */
@@ -72,21 +72,21 @@ function refusedOf(p: ToolPart): string | null {
   return p.state === "output-available" && o?.ok === false && o.code !== "invalid_input" && typeof o.error === "string" && o.error.trim() ? o.error : null;
 }
 
-/** C3: a page Ask points at is a link for the person to press, named by its title, with the row it lights there (audit B4). Ask never moves the page itself. */
+/** A page Ask points at is a link for the person to press, named by its title, with the row it lights there. Ask never moves the page itself. */
 function openOf(p: ToolPart): { href: string; page: string; row: string | null } | null {
   const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown } | undefined;
   const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
   return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: typeof o.row === "string" && o.row ? o.row : null } : null;
 }
 
-/** Audit B4: each source's number, by where the turn first cites it, so a source cited again keeps its number. */
+/** Each source's number, by where the turn first cites it, so a source cited again keeps its number. */
 function numbered(shown: readonly Piece[]): Map<string, number> {
   const numbers = new Map<string, number>();
   for (const p of shown) if (p.kind === "text") for (const id of citesIn(parseAnswer(p.text, "all"))) if (!numbers.has(id)) numbers.set(id, numbers.size + 1);
   return numbers;
 }
 
-/** A page the turn read, by its title, as `page_read` answered (audit B5: the evidence a card names). */
+/** A page the turn read, by its title, as `page_read` answered (the evidence a card names). */
 function readOf(p: ToolPart): { href: string; page: string } | null {
   const o = p.output as { ok?: unknown; path?: unknown; page?: unknown } | undefined;
   const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
@@ -103,7 +103,7 @@ function cardOf(p: ToolPart): { id: string; says: string } | null {
 /**
  * The answer's pieces in order: each text with the ids its citation check kept, a clarifying
  * question, and each card. A card draws after the text that follows its call, Ask's sentence
- * introducing it, so it never reads before what it is (audit B5); with no text after it, it stays
+ * introducing it, so it never reads before what it is; with no text after it, it stays
  * last. Each card names the pages the turn read before it.
  */
 export function pieces(parts: Part[], live: boolean): Piece[] {
@@ -155,7 +155,7 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
   return out;
 }
 
-/** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest (audit B5). */
+/** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest. */
 export function currentCard(cards: Record<string, CardView>, id: string): CardView | undefined {
   let card = cards[id];
   const seen = new Set<string>();
@@ -182,7 +182,7 @@ export interface TurnActions {
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
-  /** R9: sets a drawn table on full size's canvas, every column shown; `opener` gets focus back when it's put away. */
+  /** Sets a drawn table on full size's canvas, every column shown; `opener` gets focus back when it's put away. */
   wide?: (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => void;
 }
 
@@ -220,7 +220,7 @@ export const TurnView = memo(function TurnView({
   /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
   answered: string | null;
   actions: TurnActions;
-  /** R8b (D-190): a teammate's shared conversation, read only, and who shared it. Nothing in it is the reader's to press. */
+  /** D-190: a teammate's shared conversation, read only, and who shared it. Nothing in it is the reader's to press. */
   sharedBy?: string | null;
 }) {
   const zone = useZone();
@@ -230,7 +230,7 @@ export const TurnView = memo(function TurnView({
     const numbers = numbered(shown);
     return shown.map((p): Cites | null => (p.kind === "text" ? { sources, cited: turn.live ? null : p.cited, numbers } : null));
   }, [shown, sources, turn.live]);
-  // R7 §2: the sources the settled answer cites, by their numbers; none while it streams.
+  // The sources the settled answer cites, by their numbers; none while it streams.
   const used = useMemo(() => {
     if (turn.live) return [];
     const cited = new Set(shown.flatMap((p) => (p.kind === "text" ? [...p.cited] : [])));
@@ -244,7 +244,7 @@ export const TurnView = memo(function TurnView({
     <article className="group/turn flex flex-col gap-2.5" aria-label="A question and its answer">
       <div className="flex flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1">
         {turn.context?.selection && <blockquote className="border-l-2 border-activity pl-2.5 font-reading text-table text-pretty text-muted-foreground italic">{turn.context.selection}</blockquote>}
-        {/* R5b-2: a workflow run from "/" shows its name over the words it sent, so nothing it said is hidden. */}
+        {/* A workflow run from "/" shows its name over the words it sent, so nothing it said is hidden. */}
         {turn.context?.workflow && <p className="text-meta text-tertiary">{turn.context.workflow}</p>}
         <div className="flex items-start gap-2">
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
@@ -298,7 +298,7 @@ export const TurnView = memo(function TurnView({
 
 const NO_ROWS: ChangeRow[] = [];
 
-/** R2: what was added to this message, from its saved part, as it read when it was sent; a count while that copy is on its way. */
+/** What was added to this message, from its saved part, as it read when it was sent; a count while that copy is on its way. */
 function PinnedLine({ turn }: { turn: ShownTurn }) {
   const sent = turn.context?.items?.length ?? 0;
   if (turn.pinned?.length) {
@@ -310,7 +310,7 @@ function PinnedLine({ turn }: { turn: ShownTurn }) {
 
 /**
  * Ask's clarifying question. On the latest turn its choices are presses that send the words, held
- * only while a turn runs (a pending lock, IX-05). On an earlier turn the question has been answered,
+ * only while a turn runs (a pending lock). On an earlier turn the question has been answered,
  * so the choices are its record: plain words, the one sent next marked as taken.
  */
 function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: boolean; idle: boolean; answered: string | null; send: (message: string) => void }) {
@@ -358,7 +358,7 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
 }
 
 /**
- * R7 §1: the quiet actions under a settled answer. Copy the answer copies what the turn drew (and
+ * The quiet actions under a settled answer. Copy the answer copies what the turn drew (and
  * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
  * turn that changed nothing once more, from the page it was asked on. A
  * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
@@ -383,7 +383,7 @@ function TurnRow({
   /** The turn changed something, or proposed new words: asking it again could do that twice. */
   acted: boolean;
   actions: TurnActions;
-  /** R8b: a teammate's shared conversation, where only Copy is the reader's. */
+  /** A teammate's shared conversation, where only Copy is the reader's. */
   readOnly?: boolean;
 }) {
   const failed = turn.status === "failed";
@@ -424,7 +424,7 @@ function Note({ children, action }: { children: React.ReactNode; action?: React.
 }
 
 /**
- * R8b: how a turn in a teammate's shared conversation ended, for the reader. A turn waiting on its
+ * How a turn in a teammate's shared conversation ended, for the reader. A turn waiting on its
  * owner (a card, a choice, a pause) says who it waits on; any other ending says what happened, with
  * nothing to press. A turn stopped at the owner's allowance comes as failed (`sharedTurns`).
  */
@@ -484,7 +484,7 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
         </Note>
       );
     case "failed":
-      // Retry resumes this same turn (S2d), up to the count the store allows; past it, the second line says to ask again.
+      // Retry resumes this same turn, up to the count the store allows; past it, the second line says to ask again.
       return (
         <Note
           action={
@@ -535,8 +535,8 @@ function placeOf(pathname: string, search: string): string {
 }
 
 /**
- * C3: the page Ask pointed at, for the person to press. The conversation stays open beside it.
- * Audit B4: the press lights the row Ask named once the page is there. On that page already, it
+ * The page Ask pointed at, for the person to press. The conversation stays open beside it.
+ * The press lights the row Ask named once the page is there. On that page already, it
  * reads "Show on" and only brings the row into view and lights it.
  */
 function OpenLink({ href, page, row }: { href: string; page: string; row: string | null }) {
@@ -564,7 +564,7 @@ function OpenLink({ href, page, row }: { href: string; page: string; row: string
   );
 }
 
-/** A Word copy Ask handed the person: their own click downloads it, through the route, under their session (S2d). */
+/** A Word copy Ask handed the person: their own click downloads it, through the route, under their session. */
 function WordLink({ copy }: { copy: WordCopy }) {
   return (
     <a href={copy.href} download className="flex items-start gap-2.5 rounded-md border border-border p-3 hover:bg-surface-hover focus-visible:focus-ring">

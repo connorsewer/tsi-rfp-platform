@@ -60,7 +60,7 @@ export function functions(src: string): Array<{ name: string; exported: boolean;
 }
 
 /**
- * WO-ask step 0a: `export const x = serverAction("name", …)` serves the definition called `name`.
+ * `export const x = serverAction("name", …)` serves the definition called `name`.
  * The action's gate is that definition's `who`, which `serverAction` checks on the request.
  */
 export function servedDefinitions(src: string): Map<string, string> {
@@ -103,7 +103,6 @@ export function gatesIn(src: string, definitionGates?: (name: string) => GateSet
 
 const allFiles = (src: string) => sourceFiles(src).map((file) => ({ rel: relative(src, file), text: readFileSync(file, "utf8") }));
 
-/** Every "use server" file under `src`, with its path relative to `src` and its text. */
 function actionFiles(src: string): Array<{ rel: string; text: string }> {
   return allFiles(src).filter((f) => isServerActionFile(f.text));
 }

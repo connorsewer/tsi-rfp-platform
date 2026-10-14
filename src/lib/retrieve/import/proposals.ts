@@ -96,7 +96,6 @@ export async function parseProposalXml(xml: string, numbering?: Numbering, links
   return out;
 }
 
-/** Every piece of a shipped Word response. */
 async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const r = spawnSync("unzip", ["-p", docxPath, "word/document.xml"], { encoding: "utf8", maxBuffer: 400 * 1024 * 1024 });
@@ -110,12 +109,9 @@ function docxSavedOn(docxPath: string): string | null {
   return /<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})/.exec(r.stdout ?? "")?.[1] ?? null;
 }
 
-// ------------------------------------------------------------- where a file sits
-
 export interface ProposalBid {
   /** The folder the bid's files sit in, relative to the download: "Healthcare 1/Denver Health". */
   bid_key: string;
-  /** The buyer, from the folder name. */
   buyer: string;
   /** The download's top folder: "Healthcare 1", "Government", "TSI Canada". */
   sector: string;
@@ -156,8 +152,6 @@ export function isResponseFile(file: string): boolean {
   if (/pric|cost|fee schedule|rate sheet|bid form|bid sheet/.test(n)) return false;
   return /(tsi|uas|vetvantage|transworld|debtnext).*(response|offer|proposal)|response to|technical (offer|proposal|capability)|questionnaire|response template|vendor response|executive summary/.test(n);
 }
-
-// ------------------------------------------------------------- a whole download
 
 export interface FolderPiece extends ProposalPiece {
   bid_key: string;

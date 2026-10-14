@@ -18,9 +18,9 @@ import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * AI plan phase 2: one AI run, read from Activity. What ran, on what (linked), on which tier,
+ * One AI run, read from Activity. What ran, on what (linked), on which tier,
  * what it cost and took, how it ended in plain words, and what a person did afterwards with
- * what it made. Pure reads; the provider's own error text never reaches the page (audit A-03).
+ * what it made. Pure reads; the provider's own error text never reaches the page.
  */
 
 type Run = typeof ai_runs.$inferSelect;
@@ -55,7 +55,6 @@ export interface RunDetail {
   events_href: string | null;
 }
 
-/** One run in the Activity list under its kind of work. */
 export interface AiRunRow {
   ai_run_id: string;
   at: string;

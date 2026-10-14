@@ -19,7 +19,7 @@ export interface RouteShare {
  * D-176: the link and note for a routed item, emailed too when email is on. The note's link opens
  * at the site's address (APP_URL, or Railway's); with neither, the page draws it from its own.
  * A link's token is the button's alone: the intake acts hand this back to the person at the button
- * and to nobody else (WO-ask, conversion slice D).
+ * and to nobody else.
  */
 export async function shareRoute(db: Db, intake_event_id: string, actor_id: string): Promise<RouteShare | { error: string }> {
   const made = createRouteLink(db, { intake_event_id, requested_by: actor_id });

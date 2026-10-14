@@ -17,7 +17,7 @@ import { swapColumn, type Swap } from "@/lib/people/words";
 import { hiddenRfp } from "@/lib/shell/missing";
 
 /**
- * WO-ask step 0b (H4, H7), D-199. Where Ask keeps what was said. A conversation belongs to one person and
+ * D-199. Where Ask keeps what was said. A conversation belongs to one person and
  * only they read it. Each turn is saved at every step boundary, whole or not at all, in order and
  * once, so a restart in the middle of a step leaves the steps that finished and none of the one
  * that didn't. A running turn whose heartbeat goes quiet (an update replaced the process) is
@@ -38,7 +38,7 @@ export type Busy = { ok: false; code: "busy"; message: string };
 /** The route beats every minute while a turn runs; three quiet minutes means its process is gone. */
 export const TURN_STALE_MS = 3 * 60_000;
 export const INTERRUPTED = "Interrupted by an update";
-/** R8b: where a turn's saved context keeps the role its asker had then (never in the parts, so the model never reads it). */
+/** Where a turn's saved context keeps the role its asker had then (never in the parts, so the model never reads it). */
 export const ASKED_AS = "asked_as";
 export const KEEP_DAYS = 90;
 const DAY_MS = 24 * 60 * 60_000;
@@ -137,7 +137,7 @@ export function startTurn(
           ordinal,
           actor_id: principal.actor_id,
           tier: input.tier,
-          // R8b: the role it was asked under, so a shared copy opens only to readers who would see what its pages showed then.
+          // The role it was asked under, so a shared copy opens only to readers who would see what its pages showed then.
           context: scrub({ ...(input.context ?? {}), [ASKED_AS]: principal.role }),
           replaces_turn_id: input.replaces_turn_id ?? null,
           started_at: iso(now),
@@ -148,7 +148,7 @@ export function startTurn(
         .values(input.message.map((part, i) => ({ turn_id, role: "user" as const, step: 0, ordinal: i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
         .run();
       tx.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, conversation.conversation_id)).run();
-      // R8: the RFP the message was sent from, and the records pinned to it, are RFPs this conversation touched.
+      // The RFP the message was sent from, and the records pinned to it, are RFPs this conversation touched.
       linkRfps(tx, conversation.conversation_id, input.message, input.context, iso(now));
       return ordinal;
     });
@@ -163,14 +163,14 @@ export function startTurn(
 }
 
 /**
- * WO-ask step 2 (S2d). Retry resumes a failed turn rather than starting it again: the same turn,
+ * Retry resumes a failed turn rather than starting it again: the same turn,
  * from the last step it saved, so what it already did stays its history and nothing it did runs
  * twice. Only its maker may, only on a turn that failed and is still the latest in its
  * conversation, and at most `MAX_RETRIES` times. The claim is one update, so two presses, or a
  * Retry racing a new message, can't both resume it; the database's one-running-turn rule holds too.
  * The turn's page, selection and questions are its own, as saved; a Retry carries nothing else.
  *
- * S2d-4: Keep going carries a paused turn on the same way, Retry's cousin: the turn's own status
+ * Keep going carries a paused turn on the same way, Retry's cousin: the turn's own status
  * says which it is. A paused turn is claimed by the same one update, with no count and no limit (a
  * person presses it each time); it goes on to the next line (turn.ts `nextLine`). A pause has no
  * heartbeat to go stale: the sweep takes only running turns, so a long pause stays paused.
@@ -309,9 +309,9 @@ export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], n
         tx.insert(ask_parts)
           .values(parts.map((part, i) => ({ turn_id, role: "assistant" as const, step, ordinal: last + 1 + i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
           .run();
-      // R8: an RFP page the step read, or an RFP an act in it worked on.
+      // An RFP page the step read, or an RFP an act in it worked on.
       linkRfps(tx, claimed.conversation_id, parts, null, iso(now));
-      // C2: a step that read text from outside TSI marks its conversation, for good, before the next step runs.
+      // A step that read text from outside TSI marks its conversation, for good, before the next step runs.
       if (sourcesIn(parts).length)
         tx.update(ask_conversations)
           .set({ marked_at: iso(now) })
@@ -397,7 +397,7 @@ function withParts(db: Db, turns: Turn[]): LoadedTurn[] {
 }
 
 /**
- * A conversation with its turns and their parts, in order, for its owner only: every turn, or (H7)
+ * A conversation with its turns and their parts, in order, for its owner only: every turn, or
  * the last `limit` before the turn `before`, with `earlier` saying whether older ones remain to
  * load by the first one's id. A `before` that isn't a turn of this conversation reads as none.
  */
@@ -415,7 +415,7 @@ export function loadConversation(
 
 /**
  * A conversation's turns as `loadConversation` reads them, for whoever the caller already let read
- * it: its owner, or (R8b) a teammate it was shared with, through `sharedFor`, whose copy then goes
+ * it: its owner, or a teammate it was shared with, through `sharedFor`, whose copy then goes
  * through `sharedTurns` and nothing else.
  */
 export function turnsOf(db: Db, conversation: Conversation, opts: { before?: string | null; limit?: number } = {}): { conversation: Conversation; turns: LoadedTurn[]; earlier: boolean } {
@@ -443,7 +443,7 @@ export function turnsOf(db: Db, conversation: Conversation, opts: { before?: str
 
 /**
  * One turn and its parts, for its owner only: how the panel comes back to a turn by its id after
- * a reload or a dropped stream (WO-ask step 1 item 1). A turn whose process went away reads as
+ * a reload or a dropped stream. A turn whose process went away reads as
  * interrupted, as its conversation would.
  */
 export function loadTurn(db: Db, principal: Principal, turn_id: string, opts: { now?: Date } = {}): LoadedTurn | null {
@@ -456,7 +456,7 @@ export function loadTurn(db: Db, principal: Principal, turn_id: string, opts: { 
 
 /** This person's conversations, most recent first, for the panel's list. Nobody else's. */
 export function conversationsFor(db: Db, principal: Pick<Principal, "actor_id">, limit = 30, { pinnedFirst = false } = {}): Conversation[] {
-  // Sidebar v2: the rail lists pinned conversations first among the person's last few.
+  // The rail lists pinned conversations first among the person's last few.
   const order = pinnedFirst ? [sql`${ask_conversations.pinned_at} is null`, desc(ask_conversations.updated_at)] : [desc(ask_conversations.updated_at)];
   return db.select().from(ask_conversations).where(eq(ask_conversations.actor_id, principal.actor_id)).orderBy(...order).limit(limit).all();
 }
@@ -487,7 +487,7 @@ export function historyFor(db: Db, principal: Principal, conversation_id: string
   return messages;
 }
 
-/** Whether a conversation has read text from outside TSI (C2): marked for good, from the step that read it. */
+/** Whether a conversation has read text from outside TSI: marked for good, from the step that read it. */
 export function isMarked(db: Db, conversation_id: string): boolean {
   return !!db.select({ at: ask_conversations.marked_at }).from(ask_conversations).where(eq(ask_conversations.conversation_id, conversation_id)).get()?.at;
 }
@@ -513,7 +513,7 @@ export function readFromOutside(db: Db, principal: Principal, conversation_id: s
 
 // ----------------------------------------------------------------- erasure
 
-/** G-11b. Everything a person said to Ask goes with them: their conversations, turns and parts. Erasure waits while one of their turns runs. */
+/** Everything a person said to Ask goes with them: their conversations, turns and parts. Erasure waits while one of their turns runs. */
 export function forgetConversations(db: Db | Tx, person_id: string): number {
   return db.delete(ask_conversations).where(eq(ask_conversations.person_id, person_id)).run().changes;
 }
@@ -522,7 +522,7 @@ export function forgetConversations(db: Db | Tx, person_id: string): number {
 export const ENDED_BY_ERASURE = "Ended when a person was erased";
 
 /**
- * G-11b. Takes a person's name, email, phone and actor id out of everything Ask kept: conversation
+ * Takes a person's name, email, phone and actor id out of everything Ask kept: conversation
  * titles, every saved part (Retry resumes from them), each turn's context (the text selected) and
  * note, and kept tool results. The erased person's own conversations are gone by then
  * (forgetConversations); a kept call filed under one of their turns takes the new turn id, uuid

@@ -76,7 +76,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
-  // Dates in the CRM preview read on the RFP header's clock, zone named (audit 2 RF-03).
+  // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
   const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
@@ -85,7 +85,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
-  // Design audit B8: a closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
+  // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
 
@@ -104,7 +104,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      {/* Audit RF-17 (P3): while answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
+      {/* While answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
         {closed ? null : open > 0 ? (
           <Link href={openHref} className={buttonVariants({ variant: "default" })}>

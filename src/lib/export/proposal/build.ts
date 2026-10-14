@@ -75,22 +75,22 @@ const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** The proposal opens once Plan & assign is done: from Draft on. Pure. */
+/** The proposal opens once Plan & assign is done: from Draft on. */
 export function proposalOpen(state: string): boolean {
   return !["triage", "plan"].includes(stageOfState(state));
 }
 
-/** Approved answers are the default once the RFP is ready to submit; before that, the latest. Pure. */
+/** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
 export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
 
-/** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. Pure. */
+/** "RFP 26-26" reads "RFP No. RFP 26-26" in the template; the number alone reads right. */
 export function rfpNumber(solicitation: string | null): string {
   const s = (solicitation ?? "").trim();
   const bare = s.replace(/^(?:RFP|RFQ|RFI|RFX|ITB|IFB|Solicitation)\s*(?:No\.?|Number|#)?\s*[:#-]?\s*/i, "");
   return /\d/.test(bare) ? bare : s;
 }
 
-/** "October 19, 2026", the date in the RFP's own zone. Pure. */
+/** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
   const at = new Date(deadline);
@@ -148,7 +148,7 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
 
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => (list as readonly unknown[]).includes(v) ? (v as T) : undefined;
 
-/** A saved event's choices, kept to what is allowed. Pure. */
+/** A saved event's choices, kept to what is allowed. */
 export function cleanChoices(raw: unknown): SavedChoices {
   const m = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const f = (m.fields && typeof m.fields === "object" ? m.fields : {}) as Record<string, unknown>;

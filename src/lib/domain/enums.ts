@@ -1,7 +1,7 @@
 /**
- * Enums. Source of truth: vault-v1.0.0/04_Data/enum_catalog.yaml and
+ * Enums. Source of truth: the vault's enum catalog and
  * 03_Workflow/state_machine.yaml, frozen 2026-08-03. Additions are listed in
- * docs/DECISIONS.md (VETVANTAGE per adversarial review M8).
+ * docs/DECISIONS.md (VETVANTAGE per adversarial).
  *
  * Each value is a readonly tuple so Drizzle (`text({ enum })`) and Zod
  * (`z.enum`) share one list. Do not add enums here without coordinator approval.
@@ -26,7 +26,6 @@ export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
 export const ENTITY = ["TSI", "TSI_CANADA", "DEBTNEXT", "UAS", "VETVANTAGE"] as const;
 export type Entity = (typeof ENTITY)[number];
 
-// SourceReference
 export const SOURCE_OBJECT_TYPE = [
   "package_item",
   "portal_capture",
@@ -57,7 +56,6 @@ export const PASSAGE_SHAPE = ["heading", "list_item", "paragraph", "table_row", 
 /** How a file's passage read ended: cut, failed (the reader stopped; the file's page text is unaffected), or a type no passage reader takes. */
 export const PASSAGE_READ_STATUS = ["read", "failed", "unsupported"] as const;
 
-// IntakeEvent
 export const INTAKE_SOURCE_CHANNEL = [
   "shared_mailbox",
   "direct_employee_email",
@@ -109,7 +107,6 @@ export const INTAKE_STATE = [
   "added_to_rfp",
 ] as const;
 
-// RfpOpportunity
 export const ACCOUNT_TYPE = ["unknown", "new_logo", "existing_client", "renewal", "expansion", "mixed"] as const;
 export const PACKAGE_COMPLETENESS_STATE = [
   "not_started",
@@ -119,7 +116,7 @@ export const PACKAGE_COMPLETENESS_STATE = [
   "complete_attested",
 ] as const;
 export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
-/** D-041, set-aside M15: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
+/** D-041: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
 export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other"] as const;
 export type RfxType = (typeof RFX_TYPE)[number];
 /** The CRM's own words for each, in its picklist's order. */
@@ -170,7 +167,6 @@ export const SUBMISSION_STATE = [
   "failed_or_rejected",
 ] as const;
 
-// PackageItem
 export const PACKAGE_SOURCE_TYPE = [
   "email_attachment",
   "portal_download",
@@ -182,7 +178,6 @@ export const PACKAGE_SOURCE_TYPE = [
 export const VERSION_STATUS = ["current", "superseded", "addendum", "reference", "unknown"] as const;
 export const CAPTURE_COMPLETENESS = ["full", "partial", "screenshot_only", "inaccessible"] as const;
 
-// ExtractedField
 export const EXTRACTED_FIELD_STATUS = [
   "found",
   "ambiguous",
@@ -192,7 +187,6 @@ export const EXTRACTED_FIELD_STATUS = [
   "human_confirmed",
 ] as const;
 
-// Requirement
 export const MANDATORY_LEVEL = ["mandatory", "scored", "requested", "informational", "unknown"] as const;
 export const RESPONSE_TYPE = [
   "narrative",
@@ -215,7 +209,6 @@ export const REQUIREMENT_STATUS = [
   "not_applicable",
 ] as const;
 
-// RequirementGate
 export const GATE_SYSTEM_CLASSIFICATION = [
   "pass_candidate",
   "conditional_candidate",
@@ -231,7 +224,6 @@ export const GATE_FINAL_DISPOSITION = [
   "not_a_gate",
 ] as const;
 
-// Decision
 export const PURSUIT_DECISION = [
   "pursue",
   "no_pursue",
@@ -255,7 +247,6 @@ export const FEASIBILITY_LEVEL = [
   "unknown",
 ] as const;
 
-// Plan
 export const MILESTONE_STATUS = [
   "not_started",
   "at_risk",
@@ -268,26 +259,24 @@ export const MILESTONE_STATUS = [
 export const TASK_STATUS = ["not_started", "in_progress", "blocked", "at_risk", "complete", "cancelled"] as const;
 export const ESCALATION_STATUS = ["none", "warning", "escalated", "resolved"] as const;
 
-// Events and people
 export const ACTOR_TYPE = ["user", "system", "integration"] as const;
 /**
- * WO-ask step 0b. How an act arrived: a page's button, Ask, an Ask task or routine, or an outside
+ * How an act arrived: a page's button, Ask, an Ask task or routine, or an outside
  * agent. Stored in an event's metadata and on `ai_runs`, never read from an id's prefix.
  */
 export const VIA = ["button", "ask", "task", "routine", "mcp"] as const;
 export type Via = (typeof VIA)[number];
-/** WO-ask step 0b (H4). Where an Ask conversation is filed: under one RFP, Across RFPs, or the Library. */
+/** Where an Ask conversation is filed: under one RFP, Across RFPs, or the Library. */
 export const ASK_SCOPE = ["rfp", "across", "library"] as const;
 /**
- * WO-ask step 0b (H4). How an Ask turn ended, or `running` while it runs. `interrupted` is a turn
+ * How an Ask turn ended, or `running` while it runs. `interrupted` is a turn
  * whose process went away mid-step (an update): it shows what finished, and Continue starts a new turn.
  */
 export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"] as const;
-/** WO-ask step 0b (H4). Whose words a saved part is: the person's message, or Ask's answer. */
+/** Whose words a saved part is: the person's message, or Ask's answer. */
 export const ASK_ROLE = ["user", "assistant"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
-// Content
 export const CONTENT_TYPE = [
   "atomic_answer",
   "fact",
@@ -319,7 +308,6 @@ export const REVIEW_CADENCE = [
   "none",
 ] as const;
 
-// Response
 export const RESPONSE_ITEM_STATUS = [
   "not_started",
   "drafted",
@@ -343,16 +331,16 @@ export const SUPPORT_CLASS = [
 // expert questions (not in the vault; demo addition, see DECISIONS.md)
 /** D-018 review links: what a link opens, where it stands, and the six reviewer actions (vault UX-REV-001). */
 export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
-/** Audit E-01: a review link can also carry a drafted expert question; the expert answers it in their own words. */
+/** A review link can also carry a drafted expert question; the expert answers it in their own words. */
 export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "intake_event", "go_no_go_summary"] as const;
 /** Where a library text version came from (content_item_versions.via). */
-/** How a library version's words arrived. `ask`: pressed on Ask's always-human card, the version naming the card (WO-ask step 3, 2c). */
+/** How a library version's words arrived. `ask`: pressed on Ask's always-human card, the version naming the card. */
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import", "ask"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
 export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer"] as const;
-/** WO-ask step 0b (H1). What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
+/** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
@@ -384,7 +372,6 @@ export const SME_QUESTION_STATUS = [
 /** D-102. A question to the buyer: written here, sent by a person outside the app, answered in an addendum or by email. */
 export const BUYER_QUESTION_STATUS = ["draft", "sent", "answered", "withdrawn"] as const;
 
-// Submission and outcome
 export const SUBMISSION_METHOD = ["email", "portal", "hard_copy", "usb", "mixed"] as const;
 export const SUBMISSION_AUTH_STATUS = ["authorized", "revoked", "used", "expired"] as const;
 export const CONFIRMATION_TYPE = [
@@ -410,7 +397,6 @@ export const REQUIRED_FORM_KIND = ["form", "document", "requirement"] as const;
 /** D-150. When it is due: in the bid, on award, or only if a condition holds. */
 export const REQUIRED_FORM_TIMING = ["with_bid", "on_award", "only_if"] as const;
 
-// AI gateway
 export const AI_PROVIDER = ["anthropic", "openai", "azure", "google"] as const;
 export type AiProvider = (typeof AI_PROVIDER)[number];
 export const MODEL_TIER = ["fast", "reasoning"] as const;
@@ -419,7 +405,7 @@ export const JUDGE_ADAPTER = ["typesafe", "llm-fallback"] as const;
 export const NUMBER_CHECK_VERDICT = ["green", "amber", "red"] as const;
 export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
 
-/** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
+/** Workflow event types in use. The column is free text; new modules add here first. */
 export const WORKFLOW_EVENT_TYPES = [
   "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",

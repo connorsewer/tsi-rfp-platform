@@ -27,7 +27,7 @@ import { recordEvent } from "@/lib/domain/events";
 const CRM_CREATE_EVENT = "crm.record_created" as const;
 const STARTING_STATUS = "Determining Whether to Respond";
 
-/** Why nothing may be created right now, or null. The CRM write switch (A5-23) stops creating as it stops write-back. */
+/** Why nothing may be created right now, or null. The CRM write switch stops creating as it stops write-back. */
 export function crmCreateBlocked(db: Db, env: Record<string, string | undefined> = process.env): string | null {
   const sw = crmWriteSwitch(db, env);
   if (sw.env_off) return "Writing to the CRM is off on this server (CRM_WRITE=off), so nothing is added to it.";
@@ -144,15 +144,11 @@ export interface CrmCreatePreview {
   accounts: CrmPick[];
   /** Searched for, to say what the app looked for. */
   account_words: string;
-  /** The buyer's name, for a new account. */
   new_account: string;
-  /** Who sent the notice, for a new contact. */
   sender: { name: string | null; email: string | null };
-  /** Contacts that already have the sender's email. */
   sender_contacts: CrmPick[];
   /** The record's owner: the person creating it, when they're a CRM user. */
   owner: CrmUser | null;
-  /** The RFP's lead, when they're a CRM user. */
   lead: CrmUser | null;
   /** The RFP's lead by name when they aren't a CRM user, so the preview can say so. */
   lead_not_in_crm: string | null;
@@ -226,7 +222,6 @@ export async function previewCrmCreate(db: Db, adapter: CrmAdapter, input: { rfp
   }
 }
 
-/** The contacts on an account, for the person to pick from. */
 export async function crmAccountContacts(adapter: CrmAdapter, account_id: string): Promise<Result<CrmPick[]>> {
   if (!adapter.accountContacts) return { ok: true, value: [] };
   try {

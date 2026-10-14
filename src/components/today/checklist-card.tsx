@@ -19,7 +19,7 @@ export interface ChecklistStep {
 }
 
 /**
- * Audit CS3-19. The one checklist card on Today: the workspace setup (FX-05) and a person's
+ * The one checklist card on Today: the workspace setup and a person's
  * getting-started acts (D-133) both use it. Each row opens where the step happens; the card
  * records nothing, and goes away once every step is done or the person hides it. D-151: a stage's
  * portal checks use it too, each row with its own Done in place of a link.

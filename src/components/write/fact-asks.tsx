@@ -16,7 +16,7 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
-  // Design C1: a viewer reads the asks; deciding them is a writer's.
+  // A viewer reads the asks; deciding them is a writer's.
   const canWrite = useCanWrite();
   const requests = all.filter((r) => !r.proposed);
   const proposed = all.filter((r) => r.proposed);

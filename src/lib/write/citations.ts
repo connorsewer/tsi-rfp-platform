@@ -1,6 +1,6 @@
 /**
  * WO-UI-07. Pure text work for an answer body: citation markers to ranks, and
- * flagged phrases to marks. Raw content item ids never render (audit Blocking 3).
+ * flagged phrases to marks. Raw content item ids never render.
  */
 
 /** The model writes `[<content_item_id>; <content_item_id>]` after a sentence. */
@@ -41,7 +41,7 @@ export function mapCitationMarkers(text: string, sourceSet: ReadonlyArray<{ cont
 }
 
 /**
- * D-060 (audit W-11). Splits text for the editor: each marker becomes a pill labelled with its
+ * D-060. Splits text for the editor: each marker becomes a pill labelled with its
  * sources' ranks, and moves and deletes as one piece.
  */
 export function citationAtoms(sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null | undefined) {
@@ -77,7 +77,7 @@ export function citationOrder(segments: BodySegment[]): CitationTarget[] {
   return out.sort((a, b) => (a.rank === null ? 1 : 0) - (b.rank === null ? 1 : 0) || (a.rank ?? 0) - (b.rank ?? 0));
 }
 
-/** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer (AI plan phase 1). */
+/** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer. */
 export type MarkTone = "contradicts" | "blocked" | "unbacked";
 export type TextPiece = { text: string; mark?: MarkTone; detail?: string };
 
@@ -113,7 +113,7 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
   return out;
 }
 
-/** The pieces between two offsets of the text they were marked on, cut where a piece crosses an edge. Pure. */
+/** The pieces between two offsets of the text they were marked on, cut where a piece crosses an edge. */
 export function clipPieces(pieces: readonly TextPiece[], from: number, to: number): TextPiece[] {
   const out: TextPiece[] = [];
   let at = 0;
@@ -129,7 +129,7 @@ export function clipPieces(pieces: readonly TextPiece[], from: number, to: numbe
 }
 
 /**
- * Audit T-02. Plain text shows each marker as "[1]" or "[1, 3]": the source's rank when the page
+ * Plain text shows each marker as "[1]" or "[1, 3]": the source's rank when the page
  * lists sources, otherwise first-cited order. `restore` puts the markers back into edited text,
  * so a reviewer can edit around the numbers without ever seeing an id.
  */
@@ -149,14 +149,14 @@ export function markersForEditing(text: string, sourceSet?: ReadonlyArray<{ cont
   };
 }
 
-/** Audit T-02. An answer body for plain display: markers as "[1]", never ids. */
+/** An answer body for plain display: markers as "[1]", never ids. */
 export function readableCitations(text: string): string {
   return markersForEditing(text).text;
 }
 
 /**
  * A flag's claim text can carry a citation marker, or the tail of one where the
- * checker split a sentence mid-marker. Neither may render (audit Blocking 3).
+ * checker split a sentence mid-marker. Neither may render.
  */
 export function stripMarkers(text: string): string {
   return text
@@ -179,7 +179,7 @@ export function flagPhrase(flag: { kind: string; claim_text: string; detail: str
 }
 
 /**
- * AI plan phase 1. The sentences the checks found no support for: new text, or read as saying
+ * The sentences the checks found no support for: new text, or read as saying
  * nothing about the claim. Matched without end punctuation, since a citation marker often sits
  * between the last word and the full stop. Reads that failed or sources that changed are left to
  * the Checks panel: those say nothing about the sentence itself.

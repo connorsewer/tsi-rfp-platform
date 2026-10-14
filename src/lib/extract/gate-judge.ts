@@ -10,13 +10,6 @@ import { readChoice } from "@/lib/ai-gateway/judge-read";
  * written `unresolved` with one sentence saying why, so it stays out of Today's "record the
  * likely passes together" and a person settles it. Nothing is decided here; `decideGate` stays
  * the only writer of a disposition.
- *
- * Checked live on 11 gates against the 23 registered facts before building: cyber insurance, a
- * Manitoba licence, 10 years' government work and a Winnipeg office read "not settled" at 0.98
- * to 1.00; ISO 27001 certification read "falls short" at 0.98 (the D3 overlay says aligned,
- * not certified), HITRUST 0.90 (removed in D3), 50,000 agents 0.92; $10B managed receivables
- * read "meets" at 0.93 and PCI DSS 0.90. A bare SOC 2 Type II read "meets" at only 0.70 (no
- * report date is registered), under the line, so the assessor's read stands.
  */
 
 export type GateClassification = (typeof GATE_SYSTEM_CLASSIFICATION)[number];
@@ -52,7 +45,7 @@ export interface GateRead {
   choice: string;
   probability: number;
   calibrated: boolean;
-  /** Audit H12: the requirement text carried a line addressed to AI readers, taken out before the read. */
+  /** The requirement text carried a line addressed to AI readers, taken out before the read. */
   planted?: boolean;
 }
 
@@ -84,9 +77,9 @@ export interface GateOpinion {
 
 const PLANTED_NOTE = "The requirement text carries a line addressed to AI readers, so a person settles it.";
 
-/** The gate to write: the assessor's, Jev's number when they agree, unresolved when Jev is sure they don't. Pure. */
+/** The gate to write: the assessor's, Jev's number when they agree, unresolved when Jev is sure they don't. */
 export function applyGateRead(model: GateOpinion, read: GateRead | undefined, accept: number): GateOpinion {
-  // Audit H12: the assessor read the planted line too (fenced), so neither read settles this gate alone.
+  // The assessor read the planted line too (fenced), so neither read settles this gate alone.
   if (read?.planted) return { ...model, system_classification: "unresolved", system_rationale: `${model.system_rationale} ${PLANTED_NOTE}` };
   if (!read || read.probability < accept) return model;
   const jev = AS_CLASSIFICATION[read.choice];

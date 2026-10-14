@@ -1,5 +1,5 @@
 /**
- * G-02b. Which commit the site runs, from the variables Railway sets on a deploy from GitHub.
+ * Which commit the site runs, from the variables Railway sets on a deploy from GitHub.
  * The promote workflow tags that commit live-YYYY.MM.DD, so this names the release. Null on a
  * laptop, where the checkout says it.
  */
@@ -16,7 +16,6 @@ export function runningVersion(env: Record<string, string | undefined> = process
   return { commit: sha.slice(0, 7), branch: env.RAILWAY_GIT_BRANCH?.trim() || null, title };
 }
 
-/** The line Settings › System shows. */
 export function versionLine(v: RunningVersion | null): string {
   if (!v) return "Running from a local checkout.";
   return `Running commit ${v.commit}${v.branch ? ` from ${v.branch}` : ""}${v.title ? `: ${v.title}` : ""}.`;

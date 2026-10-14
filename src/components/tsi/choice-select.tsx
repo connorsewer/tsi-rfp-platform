@@ -10,7 +10,7 @@ export interface ChoiceOption {
 
 /**
  * A pick-one list on the ui Select, shaped like a native `<select>` so one can swap for the
- * other (audit DS-07: 32 native selects). Controlled with `value`/`onValueChange`, or
+ * other (32 native selects). Controlled with `value`/`onValueChange`, or
  * uncontrolled with `defaultValue`; `name` submits it with a form. An empty value shows the
  * placeholder.
  */

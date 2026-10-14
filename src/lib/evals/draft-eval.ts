@@ -17,7 +17,7 @@ import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
 import { seedUiFixture } from "./ui-fixture";
 
 /**
- * G-26. The drafting eval: AI-TASK-009 over the UI fixture's SGI questions, scored on what the
+ * The drafting eval: AI-TASK-009 over the UI fixture's SGI questions, scored on what the
  * model wrote. Every case runs on a fresh in-memory fixture; nothing touches the app's data.
  *
  * Replays use the one rule D-184 set for Ask (D-187): a step's key is the hash of the whole request
@@ -94,7 +94,6 @@ function draftEvalGateway(replay: AiGateway, seen: Map<string, unknown>): AiGate
   };
 }
 
-/** One question as the eval drafted it. */
 export interface DraftCaseResult {
   requirement_id: string;
   /**
@@ -116,7 +115,6 @@ export interface DraftCaseResult {
 
 type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string };
 
-/** Drafts every question in the case, then runs the governance checks on each version written. */
 export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGateway): Promise<DraftCaseResult[]> {
   const { db, rfp_id } = draftEvalDb(c);
   const seen = new Map<string, unknown>();

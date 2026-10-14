@@ -3,12 +3,11 @@ import type { LibraryHealth } from "@/lib/library/load";
 import { fmt } from "./labels";
 import { Tip } from "@/components/tsi/tip";
 
-// LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
+// A 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
- * content-home.md HealthStrip, as one quiet line since audit 2 (LI-06): four tiles and their
- * meters pushed the table below the fold. Live counts over the whole library. LI-07: the gaps
+ * content-home.md HealthStrip, as one quiet line. Live counts over the whole library. The gaps
  * are framed as Insights frames them ("with no owner", not "with an owner 0 of 78"). A figure
  * the data can't support is left out rather than shown as a fake zero.
  */
@@ -54,7 +53,7 @@ export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?:
           {p}
         </span>
       ))}
-      {/* Beauty pass P7: the AI cleanup item ends the line (it brings its own dot, and renders nothing when there is nothing to run). */}
+      {/* The AI cleanup item ends the line (it brings its own dot, and renders nothing when there is nothing to run). */}
       {tail}
     </div>
   );

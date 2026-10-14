@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * R5b: the list the composer's "@" (and, after S2d-4, "/") opens, above the field. Focus stays in
+ * The list the composer's "@" (and, after S2d-4, "/") opens, above the field. Focus stays in
  * the field, which is the combobox: it names this list and the active row, and its own keys move
  * through it (WAI-ARIA combobox pattern), so nothing here takes focus or a tab stop. A row is taken
  * with a press as well as Enter or Tab. It opens at once and fades in; nothing slides or pulses.

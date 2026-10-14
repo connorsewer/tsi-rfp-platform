@@ -262,7 +262,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
           </section>
 
-          {/* Audit A5-17: possible duplicates are read before the outcome, not in a tab under it. */}
+          {/* Possible duplicates are read before the outcome, not in a tab under it. */}
           {duplicates.length > 0 && (
             <section aria-labelledby="duplicates-h" className="flex flex-col gap-2 border-t border-border pt-4">
               <h2 id="duplicates-h" className={H2}>
@@ -283,7 +283,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
           )}
 
           <section aria-labelledby="outcome-h" className="flex flex-col gap-3 border-t border-border pt-4">
-            {/* Audit SH-18: an open form already reads "Outcome"; the heading shows only over a recorded one. */}
+            {/* An open form already reads "Outcome"; the heading shows only over a recorded one. */}
             <h2 id="outcome-h" className={row.converted_rfp_id || row.review_outcome ? H2 : "sr-only"}>
               Outcome
             </h2>

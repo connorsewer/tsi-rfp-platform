@@ -1,5 +1,5 @@
 /**
- * Calendar days as ISO strings (yyyy-mm-dd), for the date picker (design audit B17). A day has
+ * Calendar days as ISO strings (yyyy-mm-dd), for the date picker. A day has
  * no time and no zone, so the arithmetic runs in UTC and a daylight-saving change can't shift it.
  */
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -63,7 +63,6 @@ export const dayLabel = (day: string): string => fmt(day, { weekday: "short", mo
 /** "Monday, October 19, 2026", what a screen reader hears on a day in the grid. */
 export const dayName = (day: string): string => fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
-/** Today in the given zone, as a calendar day. */
 export function todayIn(zone: string, now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
@@ -76,7 +75,7 @@ const monthOf = (word: string): number => {
 };
 
 /**
- * A typed day (design audit B17, the picker's text field), read back as yyyy-mm-dd, or null when it
+ * A typed day (the picker's text field), read back as yyyy-mm-dd, or null when it
  * isn't one. Takes "2026-11-17", "11/17", "11/17/2026", "Nov 17", "November 17, 2026" and "17 Nov".
  * Without a year it is the nearest such day to `today`, so "Jan 5" typed in December is next January.
  */

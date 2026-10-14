@@ -19,7 +19,7 @@ import { ThemeMenu } from "./theme-menu";
 
 export interface RailProps {
   counts: Record<RailCountKey, number>;
-  /** Sidebar v2: the person's RFPs and Ask conversations, under the places. Each group shows only with rows, and only in the expanded rail. */
+  /** The person's RFPs and Ask conversations, under the places. Each group shows only with rows, and only in the expanded rail. */
   rfps?: RailRfp[];
   /** The RFPs are every live one (a super admin's), so the group is "Live RFPs", not "Your RFPs". */
   rfpsAll?: boolean;
@@ -27,7 +27,7 @@ export interface RailProps {
   actorName: string;
   /**
    * D-089. The person menu: their role and the act that signs them out (both null with sign-in
-   * off), and whether they may start the practice over (A5-32). Without it the rail shows the name alone.
+   * off), and whether they may start the practice over. Without it the rail shows the name alone.
    */
   account?: { role: string | null; signOut: (() => Promise<void>) | null; superAdmin?: boolean };
   collapsed: boolean;
@@ -50,13 +50,13 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
-  // Audit condition 2: one aria-current in Main. On an RFP with a row of its own, the row is current and the RFPs place isn't.
+  // One aria-current in Main. On an RFP with a row of its own, the row is current and the RFPs place isn't.
   const onRfp = /^\/rfps\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const rowRfp = !narrow && onRfp && rfps.some((r) => r.id === onRfp) ? onRfp : null;
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col gap-0.5 bg-surface-subtle px-2 py-3", !inSheet && "border-r border-border", narrow ? "w-[52px]" : "w-[224px]")}>
-      {/* Design audit B10: the logo is the first link of the Main landmark, not loose content above it. */}
+      {/* The logo is the first link of the Main landmark, not loose content above it. */}
       <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col">
         <Link
           href="/today"
@@ -74,7 +74,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           )}
         </Link>
 
-        {/* Audit condition 1: the places and groups scroll; the logo and footer stay. The scroller spans the rail's padding, so a focus ring (2 px out, 2 px offset) is never clipped (DESIGN.md Colors). */}
+        {/* The places and groups scroll; the logo and footer stay. The scroller spans the rail's padding, so a focus ring (2 px out, 2 px offset) is never clipped (DESIGN.md Colors). */}
         <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1">
           {NAV_GROUPS.map((group, gi) => (
             <div key={group.label ?? gi} className="flex flex-col gap-0.5">
@@ -134,7 +134,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           {!narrow && conversations.length > 0 && (
             <RailGroup label={RAIL_GROUPS.conversations}>
               {conversations.map((c) => (
-                // C3: a conversation opens in the dock and the page stays where it is.
+                // A conversation opens in the dock and the page stays where it is.
                 <RailRow key={c.id} href={withAsk(pathname, search, c.id)} name={c.title} waiting={c.waiting} scroll={false} onNavigate={onNavigate} />
               ))}
             </RailGroup>
@@ -230,7 +230,7 @@ function fullNameWhenCut(e: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnc
 }
 
 /**
- * Sidebar v2: one row in "Your RFPs" or "Conversations". A link and nothing else (H4). The blue dot
+ * One row in "Your RFPs" or "Conversations". A link and nothing else. The blue dot
  * is the rail's one marker: something here is the person's to do now. Its words are the Ask
  * button's, so the row reads "Denver Health, Today, something is waiting for you".
  */

@@ -37,7 +37,7 @@ export function liveGroups(entries: Entry[]): Array<{ title: string; keys: Array
 /** `?` anywhere. The Today order rule is printed on the Today page itself. */
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const groups = liveGroups(useKeymapEntries());
-  // Design audit B15: `?` opens it from wherever the cursor was, with no trigger to go back to,
+  // `?` opens it from wherever the cursor was, with no trigger to go back to,
   // so it remembers the last thing focused outside it and gives focus back there on close.
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {

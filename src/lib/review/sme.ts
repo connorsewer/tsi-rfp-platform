@@ -32,7 +32,7 @@ export interface SmeRecipient {
   /**
    * How the row was found: the domain's primary owner, the backup (the owner is away, or the
    * area has only a backup on file), any other owner, or nobody (D-022). Or the person who asked
-   * named them, by @-mentioning them in Ask (S2d-3).
+   * named them, by @-mentioning them in Ask.
    */
   routing: OwnerRouting | "mentioned";
 }
@@ -106,7 +106,7 @@ export async function draftSmeQuestion(
   /**
    * `requirement_id` alone asks about a question with no draft, e.g. when the library had nothing
    * relevant. `to` names the expert instead of the subject area's routing: Ask's act passes it only
-   * for someone the person @-mentioned, and checks they aren't away first (S2d-3). `actor` is the
+   * for someone the person @-mentioned, and checks they aren't away first. `actor` is the
    * person the question is drafted for, when one is: Ask's act drafts it as them, on their turn.
    */
   input: { response_item_id?: string; requirement_id?: string; domain: string; open_question: string; correlation_id: string; to?: string; actor?: { actor_id: string } },
@@ -190,7 +190,7 @@ export async function draftSmeQuestion(
 }
 
 /**
- * WO-ask step 2 (S2d-3): Undo this turn takes back an expert question Ask drafted in the turn,
+ * Undo this turn takes back an expert question Ask drafted in the turn,
  * while it still waits for a person to approve sending it and nothing has happened to it since.
  * Its status goes to withdrawn, and `sme_question.withdrawn` names the drafted event it reverses;
  * the question, its words and the drafter's run stay on the record. One that was approved to send,
@@ -231,7 +231,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${label(existing.status).toLowerCase()}, not waiting for approval.` };
-  // Audit E-06: with nobody on file for the subject area, the approver names who to ask.
+  // With nobody on file for the subject area, the approver names who to ask.
   const picked = !existing.sme_person_id && input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
   if (!existing.sme_person_id && !picked) return { ok: false, error: "Choose who to ask first." };
 
@@ -282,7 +282,7 @@ export type DueUpdate =
   | { ok: false; error: string };
 
 /**
- * AE-2 (admin-editing gap 9). A person moves when a question is due, before or after its link is
+ * A person moves when a question is due, before or after its link is
  * made. The day picked means the end of that day on TSI's clock. An open link on the question
  * takes the same due date, so the expert reads the date the team does; the link's expiry doesn't
  * move, because that is the credential's life and policy sets it. An overdue question given a

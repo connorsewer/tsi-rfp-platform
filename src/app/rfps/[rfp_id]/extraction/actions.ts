@@ -2,7 +2,7 @@
 
 import { serverAction } from "@/lib/actions/server";
 
-/** Fields' one act, defined in `lib/extract/field-actions.ts` (WO-ask step 2, slice C): a person's word on a value. */
+/** Fields' one act, defined in `lib/extract/field-actions.ts`: a person's word on a value. */
 export interface ExtractActionResult {
   ok: boolean;
   message: string;

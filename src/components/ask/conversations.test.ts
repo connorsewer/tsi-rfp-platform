@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DELETE_LINE, HELD_LINE, metaLine } from "./conversations";
 
-// R8 (D-188): Conversations, the list History opens.
+// D-188: Conversations, the list History opens.
 
 const src = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 

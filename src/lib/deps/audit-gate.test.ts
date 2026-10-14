@@ -9,7 +9,7 @@ const report = (severity: string, url: string): AuditReport => ({
 });
 const accepted = [{ ghsa: "GHSA-aaaa-bbbb-cccc", why: "never runs", until: "2026-11-01" }];
 
-describe("the dependency audit gate (G-06)", () => {
+describe("the dependency audit gate", () => {
   it("fails on a high or critical advisory in what the app ships, once per advisory", () => {
     expect(auditProblems(report("high", "https://github.com/advisories/GHSA-xxxx-yyyy-zzzz"), "2026-10-09", [])).toEqual(["leaf: Bad thing (high, GHSA-xxxx-yyyy-zzzz)"]);
     expect(auditProblems(report("critical", "https://github.com/advisories/GHSA-xxxx-yyyy-zzzz"), "2026-10-09", [])).toHaveLength(1);

@@ -8,7 +8,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { project_milestones, rfp_opportunities, tasks } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2 (S2c). The reverse of each plan edit, for Undo this turn (`@/lib/actions/reverse`).
+ * The reverse of each plan edit, for Undo this turn (`@/lib/actions/reverse`).
  * An edit that changed fields in place goes back by the same kind of event, before and after
  * swapped; a task added comes off as `task.removed`, and one removed goes back as `task.added`.
  */

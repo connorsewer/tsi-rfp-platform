@@ -165,7 +165,7 @@ describe("reviewIntake", () => {
     expect(event?.reason).toBe("Routed to the ARM owner.");
   });
 
-  it("routes to a named person and the list says who has it (set-aside M17)", () => {
+  it("routes to a named person and the list says who has it", () => {
     const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     const person = db.insert(people).values({ name: "Dana Smith", department: "Compliance" }).returning().get();
     expect(routeChoices(db).map((p) => p.name)).toContain("Dana Smith");
@@ -233,7 +233,7 @@ describe("convertToRfp", () => {
     expect(chunks.some((c) => c.text === "Bid by October.")).toBe(true);
   });
 
-  it("carries the read's RFP type onto the new RFP (set-aside M15)", async () => {
+  it("carries the read's RFP type onto the new RFP", async () => {
     const row = notice("Sources sought: collections", "City", "2026-09-01T10:00:00.000Z");
     recordEvent(db, { correlation_id: "c", intake_event_id: row.intake_event_id, event_type: "intake_event.classified", actor_type: "system", actor_id: "intake.classifyIntake", metadata: { rfx_type: "sources_sought" } });
     reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "converted_to_rfp_opportunity", reviewed_by: "nikki.parker", reason: "Fits ARM." });
@@ -356,7 +356,7 @@ describe("classificationFailures", () => {
   });
 });
 
-describe("classifyInBackground (audit I-01)", () => {
+describe("classifyInBackground", () => {
   it("reads new items without being awaited and leaves decided ones alone", async () => {
     const fresh = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     const decided = notice("Old RFP", "Other", "2026-09-01T10:00:00.000Z");
@@ -369,7 +369,7 @@ describe("classifyInBackground (audit I-01)", () => {
   });
 });
 
-describe("addenda (audit I-02)", () => {
+describe("addenda", () => {
   function unity() {
     return db.insert(rfp_opportunities).values({ rfp_name: "Unity Health Primary & Secondary Bad Debt RFP", issuer_name: "Unity Health Toronto", line_of_business: "ARM", solicitation_number: "UHT-2026-044" }).returning().get();
   }
@@ -410,7 +410,7 @@ describe("award notices (D-126)", () => {
     expect(noticeTarget(db, notice("New Bad Debt RFP", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
   });
 
-  it("goes by Jev's read of the notice's kind when Jev was sure, and the word lists otherwise (Jev audit step 9)", () => {
+  it("goes by Jev's read of the notice's kind when Jev was sure, and the word lists otherwise", () => {
     const rfp = unity("awaiting_outcome");
     const judged = (subject: string, label: string, probability: number) => {
       const row = notice(subject, "Unity Health", "2026-10-10T10:00:00.000Z");
@@ -506,7 +506,7 @@ describe("files before converting (Nikki, 2026-10-06)", () => {
     const meta = ev.metadata as { files: Array<{ path: string; checksum: string }> };
     meta.files[0].path = path.join(os.tmpdir(), "elsewhere.txt");
     fs.writeFileSync(meta.files[0].path, "x");
-    // A row edited by hand, outside the app: the append-only trigger (G-10a) has to be gone for that.
+    // A row edited by hand, outside the app: the append-only trigger has to be gone for that.
     db.run(sql`drop trigger workflow_events_no_update`);
     db.update(workflow_events).set({ metadata: meta }).where(eq(workflow_events.sequence, ev.sequence)).run();
     expect(stagedFile(db, row.intake_event_id, meta.files[0].checksum)).toBeNull();

@@ -3,7 +3,7 @@ import { csvCell } from "@/lib/export/csv";
 import type { EvalPair, Expected } from "./judge-eval";
 
 /**
- * AI plan phase 2.3. Connor's labeled set for the sentence check: real (sentence, passage) pairs
+ * Connor's labeled set for the sentence check: real (sentence, passage) pairs
  * from answers the app drafted, sampled once into a sheet he fills in a spreadsheet. One row per
  * pair; `supported` is the only column he has to fill.
  *
@@ -70,7 +70,6 @@ export interface LabeledPairs {
   problems: string[];
 }
 
-/** Reads a labeled sheet (.csv) or JSON-lines file (.jsonl) into eval pairs. */
 export function readLabeledPairs(text: string, filename: string): LabeledPairs {
   const records: Array<{ line: number; row: Partial<LabelRow> }> = [];
   if (/\.jsonl?$/i.test(filename)) {

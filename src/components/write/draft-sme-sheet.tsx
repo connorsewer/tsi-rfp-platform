@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
 /**
- * write-sme.md header act: a question not tied to a drafter's open question. Audit A5-10: the same
+ * write-sme.md header act: a question not tied to a drafter's open question. The same
  * Ask an expert sheet Answers opens, with the question picked here. Nothing sends until approved.
  */
 export function DraftSmeSheet({

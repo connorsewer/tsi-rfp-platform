@@ -32,7 +32,7 @@ async function seed(): Promise<{ db: Db; a: string; b: string }> {
 
 const row = (db: Db, id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!;
 
-describe("comparing two library entries side by side (audit L-04)", () => {
+describe("comparing two library entries side by side", () => {
   it("marks only the words the other side doesn't have", () => {
     const d = wordDiff("TSI employs 3,200 people in 20 offices.", "TSI employs 4,900 people in 20 offices.");
     expect(d.a.filter((s) => s.changed).map((s) => s.text)).toEqual(["3,200"]);

@@ -128,7 +128,7 @@ describe("Word round trip", () => {
     // The new version shares the upload's correlation, so the timeline reads each accept as one act.
     expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "proposed_change.proposed", "response_item.edited", "proposed_change.accepted", "response_item.edited", "proposed_change.accepted", "proposed_change.rejected"]);
  
-    // DT-5: the same file again lists nothing it already listed.
+    // The same file again lists nothing it already listed.
     const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
     expect(again).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
@@ -161,7 +161,7 @@ describe("Word round trip", () => {
     expect(items[2].text).toBe("");
   });
 
-  it("reads an answer typed beside an empty box Word collapsed into its paragraph (DT-5)", async () => {
+  it("reads an answer typed beside an empty box Word collapsed into its paragraph", async () => {
     const { db, rfp_id, q3 } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
     const zip = await JSZip.loadAsync(buffer);

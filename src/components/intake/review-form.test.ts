@@ -18,7 +18,7 @@ const item = {
   fit: null,
 };
 
-describe("Intake decision form (WO-UI-28, audit I-02)", () => {
+describe("Intake decision form", () => {
   const html = renderToStaticMarkup(createElement(IntakeDecisionForm, { item, rfps: [{ rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health" }], people: [{ person_id: "p1", name: "Dana Smith", hint: "Compliance", reach: "none" as const }] }));
 
   it("offers the same six outcomes as Today, none checked", () => {

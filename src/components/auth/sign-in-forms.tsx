@@ -23,7 +23,7 @@ function Shell({
 }) {
   const [state, action, pending] = useActionState(act, EMPTY);
   const [missing, setMissing] = useState<string | null>(null);
-  // Audit B12: the app says what's missing, in its own words and place, rather than the browser's bubble.
+  // The app says what's missing, in its own words and place, rather than the browser's bubble.
   const check = (e: React.FormEvent<HTMLFormElement>) => {
     const empty = [...e.currentTarget.querySelectorAll<HTMLInputElement>("input[required]")].filter((i) => !i.value.trim());
     if (!empty.length) return setMissing(null);

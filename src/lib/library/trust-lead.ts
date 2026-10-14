@@ -6,8 +6,8 @@ import { openVerdict, type ExpertVerdict } from "./expert-verdicts";
 
 /**
  * What the entry's trust decision sheet draws above its choices (the form's `lead`): the checks on the entry's current words
- * (audit A-02) and an expert's verdict through a review link that no decision has followed yet, as the decision it suggests
- * (D-071). The entry's page and Ask's always-human card for the same decision (WO-ask step 3, 2b) both read it here, so the
+ * and an expert's verdict through a review link that no decision has followed yet, as the decision it suggests
+ * (D-071). The entry's page and Ask's always-human card for the same decision both read it here, so the
  * two can't drift.
  */
 export interface TrustLead {

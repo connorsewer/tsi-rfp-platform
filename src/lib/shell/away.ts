@@ -5,7 +5,7 @@ import { TURN_STALE_MS } from "@/lib/ask/store";
 import { UNTITLED, type AskEnded, type AskRunning, type AwayEnd } from "./away-words";
 
 /**
- * R10, away and back. While Ask isn't in front, the shell says a turn of the person's is working
+ * Away and back. While Ask isn't in front, the shell says a turn of the person's is working
  * (the Ask button's working dot, the tab title's "• "), and how it ended once it ends (one toast,
  * the blue dot). Only the person's own turns, and only the conversation's title: the words the
  * person's own list already shows.

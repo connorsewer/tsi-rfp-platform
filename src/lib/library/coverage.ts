@@ -13,7 +13,7 @@ import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
 
 /**
- * D-069 (audit A-06). How much of an RFP the library already answers, read once the questions
+ * D-069. How much of an RFP the library already answers, read once the questions
  * are extracted and before anyone drafts. Each question goes through drafting's own retrieval
  * (the same pooled candidates, lines of business and usable entries, D-080) and Jev reads them
  * against it. Nothing is frozen and nothing is written but one `library.coverage_read` event. The

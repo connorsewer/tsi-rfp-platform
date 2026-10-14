@@ -32,7 +32,7 @@ describe("server action gates", () => {
     expect(scanned).toEqual(ACTION_GATES);
   });
 
-  it("keeps the operator's controls off Ask: no action that reaches operator() serves a definition (G-08)", () => {
+  it("keeps the operator's controls off Ask: no action that reaches operator() serves a definition", () => {
     const served = scanServerActions(join(process.cwd(), "src"));
     const offenders = Object.entries(scanned).filter(([key, gates]) => gates.includes("operator") && served[key]).map(([key]) => key);
     expect(offenders).toEqual([]);
@@ -46,7 +46,7 @@ describe("server action gates", () => {
     expect(staleFiles).toEqual([]);
   });
 
-  // G-03. Open means nobody is asked who they are, so only the doors that carry their own proof
+  // Open means nobody is asked who they are, so only the doors that carry their own proof
   // stay open: signing in, a token in the link, the admin password, a person's own zone. A read
   // of record text or a model call is never one of them; it asks `reader()`.
   it("keeps open only the actions that carry their own proof", () => {
@@ -85,7 +85,7 @@ describe("server action gates", () => {
     ]);
   });
 
-  it("reads the gate of `serverAction(\"name\", …)` from the definition it serves (WO-ask 0a, H3)", () => {
+  it("reads the gate of `serverAction(\"name\", …)` from the definition it serves", () => {
     const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("plan_set_kickoff_questions", () => ({ questions: [] }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
     expect([...gatesIn(code, definitionGates)]).toEqual([
       ["a", ["writer"]],

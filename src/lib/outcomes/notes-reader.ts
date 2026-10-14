@@ -11,12 +11,12 @@ import type { LossTheme } from "./lessons";
 import { AWARD_WORDS_MAX, BIDDERS_MAX, debriefAnswers } from "./outcomes";
 
 /**
- * D-118 (AI gaps item 7). The award or regret notice arrives by mail and the debrief call's notes
+ * D-118. The award or regret notice arrives by mail and the debrief call's notes
  * sit in someone's notebook; both would otherwise be retyped into Debrief, or not at all. A person pastes either into Debrief, one fast call reads
  * it, and the outcome form, the debrief form and the answers' marks open filled in. Nothing is
  * recorded until the person records it, and the CRM check (BR-010) still decides what counts.
  *
- * Jev audit step 9. The result itself (won, lost, cancelled, no decision) is Jev's read of the
+ * The result itself (won, lost, cancelled, no decision) is Jev's read of the
  * text when Jev is sure, asked beside the written read; the written read still fills everything
  * else. Checked live on 8 notices and notes: every stated result read right at 0.92 to 1.00,
  * including "not awarded" and a debrief note naming only the winner.
@@ -175,7 +175,6 @@ export function awardRead(db: Db, event_id: string | null): AwardRead | null {
 
 export interface PendingNotes {
   proposal: NotesProposal;
-  /** The read itself, for the award's "From" line. */
   read: AwardRead;
   /** The outcome form still has nothing on record since the read. */
   outcome: boolean;

@@ -18,7 +18,7 @@ import { stalenessOf, staleText, type StaleMark } from "./staleness";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
- * D-070 (audit A-08). The library's AI passes from the Library page instead of the command
+ * D-070. The library's AI passes from the Library page instead of the command
  * line: what the tagging pass has read at the current words, what changed since, and a capped
  * Run that shows its estimate first. A run is one background job: the refine pass (Jev only,
  * cached verdicts), then the tagging pass on the changed entries (Jev and the fast tier, capped
@@ -44,7 +44,6 @@ export interface CleanupStatus {
   in_use: number;
   /** Read by the tagging pass at their current words. */
   tagged: number;
-  /** Tagged once, but the words changed since. */
   changed: number;
   /** Never tagged. */
   untagged: number;
@@ -105,7 +104,6 @@ const live: CleanupDeps = {
   enrich: { judge: (state, questions, opts, d) => judge(state, questions, opts, d), summarize: (input, opts, d) => generate(libraryItemSummarizerTask, input, opts, d) },
 };
 
-/** The run itself, awaited. Returns the line the job ends on. */
 export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: string, say: (m: string) => void = () => {}): Promise<string> {
   say("Checking for duplicates and answers that disagree");
   const refine = await refineLibrary(db, deps.refine, { maxJudgeCalls: CLEANUP_CAP.refine_jev, concurrency: 8, correlation_id });
@@ -141,7 +139,7 @@ export function startCleanup(db: Db, deps: CleanupDeps = live, actor_id?: string
   return { ok: true, message: "Library cleanup started. You can leave this page; the result stays." };
 }
 
-// AI plan 2.6: a run in the queue. It is paid and capped, so a run cut short is closed, not repeated.
+// A run in the queue. It is paid and capped, so a run cut short is closed, not repeated.
 defineJobKind(CLEANUP_KIND, {
   run: async ({ db, job, deps }) => {
     const say = (m: string) => db.update(jobs).set({ progress_message: m }).where(eq(jobs.job_id, job.job_id)).run();

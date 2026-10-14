@@ -93,7 +93,7 @@ describe("CRM write-back (D-139)", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
   });
 
-  it("stops writing while a super admin has it switched off in the app, and starts again when it's on (audit A5-23)", async () => {
+  it("stops writing while a super admin has it switched off in the app, and starts again when it's on", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([LIVE]);
     await runCrmSync(db, crm.adapter, "connor");

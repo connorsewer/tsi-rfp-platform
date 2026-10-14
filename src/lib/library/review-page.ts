@@ -8,7 +8,7 @@ import { peopleNames } from "@/lib/people/roster";
 export const REVIEW_WINDOW = 60;
 
 /**
- * What Library › To review shows (WO-ask step 0b item 6), opened on `?v=`, `?owner=` and `?id=`
+ * What Library › To review shows, opened on `?v=`, `?owner=` and `?id=`
  * as the page is: the queue, the window of it the column lists, and the open entry with its
  * checks. The page renders it, and Ask reads it through the review view.
  */

@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import type { ExtractedChunk } from "./types";
 
-/** WO-ingest step 2: cap big PDFs (the 22 MB Denver response) at 600 pages. */
+/** Cap big PDFs (the 22 MB Denver response) at 600 pages. */
 const MAX_PDF_PAGES = 600;
 /** Uploads stop at 50 MB a batch; library documents come off a disk, so their ceiling is higher. */
 export const MAX_PDF_BYTES = 100 * 1024 * 1024;

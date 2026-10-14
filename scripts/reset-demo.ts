@@ -13,8 +13,8 @@
  * Kept: content_items, people, domain_owners, facts_registry, settings,
  * verification_ledger, and every `ai_runs` row (the spend ledger and the
  * business case's measured tokens). Approved content with no ledger row is
- * demoted to review_needed (A7), and folders under data/intake and
- * data/packages that no row points at are removed (A21). AGENTS.md rule 7 (append-only events) is a
+ * demoted to review_needed, and folders under data/intake and
+ * data/packages that no row points at are removed. AGENTS.md rule 7 (append-only events) is a
  * rule for the app; this script deletes demo rows on purpose and says so.
  */
 process.loadEnvFile?.(".env");
@@ -56,7 +56,7 @@ function wipe(db: Db, rfpIds: string[]): void {
   db.run(sql`delete from source_references where captured_by = 'draft.draftResponse' and source_reference_id in (select value from response_items, json_each(response_items.source_reference_ids) where response_items.rfp_id in (${list}))`);
   // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
   db.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id in (${list}))`);
-  // G-10a: events go only through the guard, and what goes is listed so the chain still verifies.
+  // Events go only through the guard, and what goes is listed so the chain still verifies.
   noteDemoRemoval(db, sql`rfp_id in (${list})`);
   declaredChange(db, "demo_reset", () => {
     for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
@@ -70,7 +70,7 @@ function wipe(db: Db, rfpIds: string[]): void {
   else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
 }
 
-/** Earlier resets and deleted intake events leave folders behind (A21). Live db only, like wipe(). */
+/** Earlier resets and deleted intake events leave folders behind. Live db only, like wipe(). */
 function removeOrphanFolders(db: Db): void {
   if (!LIVE_DB) return;
   const referenced = {

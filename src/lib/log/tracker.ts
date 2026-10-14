@@ -1,5 +1,5 @@
 /**
- * G-14b. Errors to an error tracker, off until ERROR_TRACKER_DSN is set. Speaks Sentry's envelope
+ * Errors to an error tracker, off until ERROR_TRACKER_DSN is set. Speaks Sentry's envelope
  * protocol over one fetch, the way lib/backup/s3.ts speaks S3: no SDK, nothing in next.config, and
  * any Sentry-compatible service (Sentry, GlitchTip) takes it. Fed only by log.error, so whatever
  * reaches the tracker has already passed the logger's redaction (lib/log/logger.ts).
@@ -9,7 +9,6 @@
  */
 
 export interface Dsn {
-  /** The envelope endpoint. */
   url: string;
   /** The DSN's public key, which goes in the auth header. */
   key: string;

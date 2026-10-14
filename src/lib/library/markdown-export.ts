@@ -65,7 +65,6 @@ const json = <T>(text: string | null, fallback: T): T => {
   }
 };
 
-/** One entry as Markdown. Exported for tests. */
 export function entryMarkdown(r: Row, owner: string | null, exportedAt: string): string {
   const meta = json<Record<string, unknown>>(r.metadata, {});
   const restricted = restrictedOf(meta);
@@ -118,7 +117,6 @@ The app is the source of truth. This copy is for other tools to read.
 ${withRestricted ? "Restricted answers are included." : leftOut ? `${leftOut} restricted answers are left out.` : ""}
 `;
 
-/** The usable Library as a zip of Markdown files. */
 export async function libraryMarkdownZip(db: Db, opts: { includeRestricted?: boolean; now?: Date } = {}): Promise<MarkdownExport> {
   const exportedAt = (opts.now ?? new Date()).toISOString();
   const { where, params } = filterClauses({ usableOnly: true });

@@ -13,7 +13,7 @@ export function dayWords(iso: string, zone: string, now: Date): string {
 }
 
 /**
- * R6, DESIGN.md Ask "Markers": what changed around the conversation before this turn. A day break
+ * DESIGN.md Ask "Markers": what changed around the conversation before this turn. A day break
  * when it starts on a different day from the turn before (and above the first turn shown when that
  * wasn't today), and "You moved to …" when it was asked on a different page, named by its title,
  * never a path. A turn with no page title says nothing about moving.

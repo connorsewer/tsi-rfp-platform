@@ -7,7 +7,7 @@ import { latestWinThemes } from "@/lib/decide/win-themes";
 import { clip as clipTo } from "@/lib/text/clip";
 
 /**
- * AI gaps item 1 (D-114). What the team already knows about this bid, for the drafter:
+ * D-114. What the team already knows about this bid, for the drafter:
  * - how TSI is positioning it: the kick-off answers on the work, the problem, the solution, the
  *   pain points, the differentiators, the buyer's wording and the key themes (the drafted win
  *   themes until a person saves that answer);

@@ -37,7 +37,7 @@ describe("DecisionForm", () => {
 
   it("names the act and the actor, with no resting missing line", () => {
     expect(submitButton(html)).toMatch(/disabled/);
-    // A5-07: the button names the outcome once one is picked; before that, the decision.
+    // The button names the outcome once one is picked; before that, the decision.
     expect(submitButton(html)).toContain("Record pursue decision");
     expect(html).toContain("Records as <span");
     // Rule 9 (D-198): what's missing shows only after an early press, never at rest.

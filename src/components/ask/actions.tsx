@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/** R7: the row of quiet actions under an answer. */
+/** The row of quiet actions under an answer. */
 export const Actions = ({ className, ...props }: ComponentProps<"div">) => <div role="group" className={cn("flex items-center gap-0.5", className)} {...props} />;
 
 /** One action: an icon button named by its label, which its tooltip shows. */

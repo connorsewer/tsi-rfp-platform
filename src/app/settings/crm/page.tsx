@@ -17,7 +17,6 @@ import { FormError } from "@/components/tsi/form-error";
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-/** Audit SH-25: what an import does, beside the act that runs it. */
 const WHAT_IT_DOES = [
   ["Live bids", "Land at their stage"],
   ["Closed bids", "Bring their outcome"],
@@ -35,11 +34,11 @@ const WHAT_IT_DOES = [
 export default async function CrmSettingsPage() {
   await showViewerTimes();
   const { linked, last, connected, started, writing, auto, sw, off, run } = crmPage(getDb());
-  // Audit A5-23: write-back has an off switch here, a super admin's; the page says plainly whether it is on.
-  // G-08: once OPERATOR_EMAILS names the operator, write-back is theirs.
+  // Write-back has an off switch here, a super admin's; the page says plainly whether it is on.
+  // Once OPERATOR_EMAILS names the operator, write-back is theirs.
   const admin = operatorEmails() === null ? !signInOn() || (await me()).role === "super_admin" : await seesOperatorEdits();
   const whoWrites = operatorWhoCan();
-  // Design C1: a viewer reads what an import does; running one is a writer's.
+  // A viewer reads what an import does; running one is a writer's.
   const canImport = await seesWriterEdits();
   const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
 
@@ -97,7 +96,7 @@ export default async function CrmSettingsPage() {
           </SettingsGroup>
         )}
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
-          {/* Audit U3-39: the form, then what it does, in the group's one content column like every other group. */}
+          {/* The form, then what it does, in the group's one content column like every other group. */}
           <div className="grid max-w-2xl gap-5">
             {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">

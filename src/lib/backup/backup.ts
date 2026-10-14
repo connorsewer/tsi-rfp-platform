@@ -30,7 +30,7 @@ export const FOLDERS = ["packages", "intake", "library", "uploads", "exports"] a
 
 const STATE_KEY = "backup_last";
 
-/** Who started a run or a check: the nightly timer, or an operator's button (G-01b). */
+/** Who started a run or a check: the nightly timer, or an operator's button. */
 export interface BackupBy {
   actor_type: "system" | "user";
   actor_id: string;
@@ -47,7 +47,7 @@ export function backupProblem(error: unknown): string {
   return /^(The backup|The bucket|The database copy|No backup|A backup|Backups are off)/.test(message) ? message : "The backup bucket couldn’t be reached. Check its variables on the web service in Railway.";
 }
 
-/** G-01b. Each run and each check, good or failed, is on the record; never the bucket's name or keys. */
+/** Each run and each check, good or failed, is on the record; never the bucket's name or keys. */
 function recordBackup(db: Db, type: "backup.ran" | "backup.checked", by: BackupBy, now: Date, ok: boolean, metadata: Record<string, unknown>) {
   recordEvent(db, {
     correlation_id: `${type}.${now.toISOString()}`,
@@ -82,7 +82,7 @@ export interface BackupCheck {
 interface State {
   last?: BackupRecord;
   check?: BackupCheck;
-  /** Runs that failed since the last good one, recorded or not (G-01b). */
+  /** Runs that failed since the last good one, recorded or not. */
   failed_tries?: number;
 }
 
@@ -95,11 +95,11 @@ export function backupOn(env: Record<string, string | undefined> = process.env):
   return env.BACKUP === "on" || !env.RAILWAY_ENVIRONMENT_NAME || env.RAILWAY_ENVIRONMENT_NAME === "production";
 }
 
-/** How long the last good backup may age before the keeper is told (G-01b): two missed nights. */
+/** How long the last good backup may age before the keeper is told: two missed nights. */
 const STALE_AFTER_MS = 48 * 3_600_000;
 
 /**
- * G-01b. Why backups aren't protecting the live site right now, or null while they are. Only where
+ * Why backups aren't protecting the live site right now, or null while they are. Only where
  * a backup is meant to run (the live site, or BACKUP=on), so a staging copy or a laptop stays quiet.
  * A run that failed is the background_stalled act's to tell; this covers what never fails loudly:
  * no bucket, BACKUP=off, or no good copy for two days.
@@ -219,7 +219,6 @@ async function packAndUpload(db: Db, cfg: BucketConfig | null, now: Date, dataDi
   }
 }
 
-/** The newest backup in the bucket, or null. */
 export async function latestKey(cfg: BucketConfig): Promise<string | null> {
   const keys = (await list(cfg, PREFIX)).map((o) => o.key).filter((k) => k.endsWith(".tar.gz")).sort();
   return keys.at(-1) ?? null;

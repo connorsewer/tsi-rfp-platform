@@ -1,5 +1,5 @@
 /**
- * WO-ask step 1 item 5 and item 8 (citations). Ask cites a record by writing `[[id]]` after the
+ * WO-ask and item 8 (citations). Ask cites a record by writing `[[id]]` after the
  * sentence it backs, where the id is one a tool returned in this conversation: a record's id, or
  * the path of a page it read. Anything else is dropped, never drawn: the model can't cite what it
  * didn't read. The chip's count and quotes come from the records when the panel draws them, for

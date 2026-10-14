@@ -4,7 +4,7 @@ import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/r
 import { workflow_events } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 2 (S2e-3). The reverse of a save on Draft › Proposal, for Undo this turn
+ * The reverse of a save on Draft › Proposal, for Undo this turn
  * (`@/lib/actions/reverse`). The details in force are the newest save's choices (`build.ts`
  * `savedChoices`), so the reverse is a save too: it copies, word for word, the choices the save
  * before this one left, or an empty object when there was none, which reads as the defaults. It is

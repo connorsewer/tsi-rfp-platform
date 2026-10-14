@@ -8,7 +8,7 @@ import { askTrace } from "./trace";
 import { readView } from "./views";
 import { systemView } from "./views/system";
 
-// WO-ask step 1 item 6: a super admin's trace of Ask, tools, cost and outcome, never words.
+// A super admin's trace of Ask, tools, cost and outcome, never words.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
 const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };

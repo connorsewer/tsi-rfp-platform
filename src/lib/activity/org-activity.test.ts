@@ -19,7 +19,7 @@ function seeded() {
   return { db, rfp };
 }
 
-describe("the record across every RFP (G-10b)", () => {
+describe("the record across every RFP", () => {
   it("shows every event newest first, with names and the RFP each is about", () => {
     const { db, rfp } = seeded();
     const v = orgActivity(db, none, ZONE);

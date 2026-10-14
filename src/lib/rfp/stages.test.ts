@@ -18,7 +18,7 @@ describe("stages", () => {
   it("picks the longest sub-view; To approve is its own Review view", () => {
     expect(locate(["drafting", "registry"]).sub?.label).toBe("Facts registry");
     expect(locate(["drafting"]).sub?.label).toBe("Answers");
-    // Audit A5-12: a filter on Answers never flips the lit stage; To approve is a route of its own.
+    // A filter on Answers never flips the lit stage; To approve is a route of its own.
     expect(locate(["drafting"], "filter=review&requirement=x").stage?.key).toBe("draft");
     expect(locate(["review", "approve"], "filter=all").sub?.label).toBe("To approve");
     expect(locate(["review", "final-qa"]).sub?.label).toBe("Final QA");
@@ -54,7 +54,7 @@ describe("stages", () => {
     expect(nextStagePath({ ...triage, attested: false })).toBe("decision");
     expect(nextStagePath({ ...triage, extracted: false })).toBe("package");
     expect(nextStagePath({ ...F, state: "no_pursue_closed" })).toBe("decision");
-    // Audit A5-11: a pursue lands on Plan & assign.
+    // A pursue lands on Plan & assign.
     expect(currentStage({ ...F, state: "pursue_approved" })).toBe("plan");
     expect(nextStagePath({ ...F, state: "pursue_approved" })).toBe("plan");
     expect(nextStagePath({ ...F, state: "drafting", drafted: 3 })).toBe("drafting");

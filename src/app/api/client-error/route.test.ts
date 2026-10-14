@@ -3,7 +3,7 @@ import { POST } from "./route";
 
 const post = (body: string) => POST(new Request("http://x/api/client-error", { method: "POST", body }));
 
-describe("/api/client-error (G-14b)", () => {
+describe("/api/client-error", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("logs a page's error with named fields only, redacted, path without its query", async () => {

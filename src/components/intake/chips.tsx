@@ -6,13 +6,13 @@ import { Tip } from "@/components/tsi/tip";
 
 /**
  * The classifier's reading, as a suggestion: dashed and neutral, never a verdict hue
- * (intake.md "Classification"). Not yet read, or a read that could not run, is one word: "Not read" (design audit S2-10).
+ * (intake.md "Classification"). Not yet read, or a read that could not run, is one word: "Not read".
  */
 export function ClassificationChip({ classification, unavailable }: { classification: string; unavailable?: boolean }) {
   if (unavailable) return <span className="text-meta text-muted-foreground">Not read</span>;
   if (classification === "unclassified") return <span className="text-meta text-muted-foreground">Not read</span>;
   return (
-    // Design audit B17: the shared dashed tag beside the reading, not a chip of its own.
+    // The shared dashed tag beside the reading, not a chip of its own.
     <span className="inline-flex max-w-full items-center gap-1.5 text-meta whitespace-nowrap">
       <span className="truncate">{label(classification)}</span>
       <SuggestedTag />

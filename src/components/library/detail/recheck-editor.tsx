@@ -17,7 +17,7 @@ type Result = { ok: boolean; message: string };
 const POLICY = "policy";
 
 /**
- * AE-3. The entry's next recheck date and how often it comes round, changed in place. The date
+ * The entry's next recheck date and how often it comes round, changed in place. The date
  * is only offered on an approved entry, the only kind with one. Approving again sets the next
  * date from the cadence, so a date set here holds until the next recheck.
  */
@@ -31,7 +31,6 @@ export function RecheckEditor({
 }: {
   /** The stored next recheck date, `YYYY-MM-DD`, else empty. */
   due: string;
-  /** The entry's own cadence, else empty. */
   cadence: string;
   cadences: Array<{ value: string; label: string }>;
   /** How often the policy rechecks entries on these topics, e.g. "Every 12 months". */

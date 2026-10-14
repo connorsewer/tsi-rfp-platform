@@ -51,7 +51,7 @@ export interface InboxMatch {
   trust_status: string;
   similarity: number;
   /**
-   * Audit L-19. Between the judge band and the fold line, word overlap can't tell an update
+   * Between the judge band and the fold line, word overlap can't tell an update
    * from a different answer, so Jev's read of the pair decides (the refine pass's own question).
    * `null` when the pair is in that band and hasn't been read; absent outside it.
    */
@@ -70,7 +70,6 @@ export interface InboxCandidate {
   label: string | null;
   question: string;
   text: string;
-  /** Who approved or answered, and when. */
   by: string | null;
   at: string | null;
   /** `revise` when an entry is close enough that this reads as its next version. */
@@ -83,7 +82,7 @@ export interface InboxCandidate {
   domains: string[];
   lob: string;
   /**
-   * Audit L-08: claims in these words that may not go into the library as they stand: a blocked
+   * Claims in these words that may not go into the library as they stand: a blocked
    * certification, or a figure the facts list disagrees with that the answer was approved over.
    */
   flags: GovernanceFlag[];
@@ -91,7 +90,7 @@ export interface InboxCandidate {
 
 export interface Inbox {
   open: InboxCandidate[];
-  /** Close matches in the middle band that only word overlap has read (audit L-19). */
+  /** Close matches in the middle band that only word overlap has read. */
   unread: number;
   /** Approved answers already in the library word for word (at the fold line). Not shown. */
   in_library: number;
@@ -109,7 +108,7 @@ export function issuerNamedIn(issuer: string, text: string): string | null {
   return words.some((w) => lower.includes(` ${w} `)) ? issuer : null;
 }
 
-/** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals (AI plan 4.3) share them. */
+/** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals share them. */
 export function decidedIds(db: Db): Set<string> {
   const rows = db
     .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
@@ -125,7 +124,7 @@ type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "d
 const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
 
 /**
- * Audit L-08. The flags that still hold for these words: every blocked certification the check
+ * The flags that still hold for these words: every blocked certification the check
  * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
  * while its words are still in the text. Editing them out clears them.
  */
@@ -306,7 +305,7 @@ function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "qu
 
 const matches = new WeakMap<Db, { stamp: string; byKey: Map<string, InboxMatch | null> }>();
 
-/** Each candidate's closest entry, worked out once while neither the candidate nor the library changes (audit L-20). */
+/** Each candidate's closest entry, worked out once while neither the candidate nor the library changes. */
 function closestFor(db: Db): (raw: Raw) => InboxMatch | null {
   const stamp = libraryStamp(db);
   let memo = matches.get(db);
@@ -330,10 +329,8 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-/** A raw candidate's shown fields. */
 const pick = ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob });
 
-/** Everything waiting for a decision, newest first. */
 export function libraryInbox(db: Db): Inbox {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
@@ -350,7 +347,7 @@ export function libraryInbox(db: Db): Inbox {
       in_library++;
       continue;
     }
-    // In the middle band Jev's read, when there is one, says whether it is the same answer (L-19).
+    // In the middle band Jev's read, when there is one, says whether it is the same answer.
     const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
     if (match?.same === null) unread++;
     open.push({
@@ -385,7 +382,7 @@ const INBOX_READ_CAP = 100;
 export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<typeof interchangeableQuestion>[], opts: { rfp_id: null; correlation_id: string; cache: true; feature?: JudgeFeature }) => Promise<JudgeResult>;
 
 /**
- * Audit L-19. Jev reads each close match in the middle band once (stored, so a read is never
+ * Jev reads each close match in the middle band once (stored, so a read is never
  * paid for twice): the same answer stays an update, a different one becomes a new entry. The
  * Inbox reads the stored verdicts from then on.
  */
@@ -401,7 +398,7 @@ function inboxReadTodo(db: Db) {
 const JEV_QUESTION_TOKENS = 300;
 
 /**
- * Design audit B15: what "Check which are the same answer" will spend, said before the press.
+ * What "Check which are the same answer" will spend, said before the press.
  * The next capped slice, each pair at about four characters a token plus the question, at Jev's price.
  */
 export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
@@ -439,8 +436,7 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
  * a library edit or import, a decision here) appends a workflow event, so the count is kept
- * until the event log moves on instead of re-matching every answer on every page. AI plan 4.3:
- * repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
+ * until the event log moves on instead of re-matching every answer on every page. Repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
  * D-123: so do figures the registry says differently.
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
@@ -489,7 +485,7 @@ export function decideCandidate(
   }
 
   const body = (input.text ?? c.text).trim();
-  // L-08: a flagged claim is taken out before the words reach the library, where drafting reuses them.
+  // A flagged claim is taken out before the words reach the library, where drafting reuses them.
   const still = openClaimFlags(body, c.flags);
   if (still.length) {
     const what = still.map((f) => (f.kind === "number_check" ? `"${mentionOf(f)}"` : `"${f.claim_text}"`)).join(", ");

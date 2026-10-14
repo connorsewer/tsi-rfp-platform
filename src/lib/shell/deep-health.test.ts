@@ -12,7 +12,7 @@ const down = vi.fn(async () => {
   throw new Error("ENOTFOUND");
 });
 
-describe("deepHealth (G-14c)", () => {
+describe("deepHealth", () => {
   it("reports the queue, failing timers, backup age, disk and providers", async () => {
     const db = openDb(":memory:");
     db.insert(S.jobs).values([

@@ -3,7 +3,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { actSpend, turnSpend } from "./spend";
 
-// WO-ask step 2 (S2b): the drafter answer_revise runs is charged under the turn's id, so the turn's meter counts it.
+// The drafter answer_revise runs is charged under the turn's id, so the turn's meter counts it.
 
 function seed() {
   const db = openDb(":memory:");

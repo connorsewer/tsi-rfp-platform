@@ -20,7 +20,7 @@ import { roleLabel } from "./roles";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS, TASK_STATUS_CHOICES, canRemoveTask } from "./task-status";
 
 /**
- * WO-ask step 2: what each Plan & assign act's card says before anyone presses it, and what it
+ * What each Plan & assign act's card says before anyone presses it, and what it
  * read to say it. Ask puts these acts on cards (none has a reverse yet), so each preview names the
  * record in the plan's own words and refuses, in the one shape, when there is nothing to show: the
  * task is gone, or the act would change nothing. The checks the act itself makes stay in the act;
@@ -101,7 +101,6 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
     says: `Move ${quoted(a.name)} to ${where}`,
     shows: { document: a.name, before: a.kind === "form" ? "Forms" : a.kind === "document" ? "Exhibits" : "Not sorted", after: where },
     versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.timing) },
-    // A required document's name is read from the buyer's files.
     from: "buyer_file",
   };
 }
@@ -253,7 +252,7 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
 }
 
 /**
- * WO-ask step 3 (2b): "Confirm tier and plan" on Ask's always-human card, offered only where the page offers it: the RFP is
+ * "Confirm tier and plan" on Ask's always-human card, offered only where the page offers it: the RFP is
  * pursued, its plan is drafted and not being redrawn, and there is a tier suggestion. The suggestion is the card's dashed mark,
  * never picked; the kick-off waiver is asked only while no kick-off answers are recorded, as the page asks it. The card stands
  * on the plan, the tier on record and the one suggested, and the kick-off answers.

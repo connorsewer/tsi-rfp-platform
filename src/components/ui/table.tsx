@@ -4,12 +4,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /*
- * The one table (DESIGN.md Tables, audit DS-04 / U9). Every data table in the app renders through
+ * The one table (DESIGN.md Tables). Every data table in the app renders through
  * these parts, so row height, header, hover, selection, pane gutters and column dropping match
  * everywhere.
  *
  * - The frame is a size container. Columns drop with `hide` as the frame narrows, so a table fits
- *   its pane instead of scrolling sideways (IX-47). The frame only scrolls sideways when a table
+ *   its pane instead of scrolling sideways. The frame only scrolls sideways when a table
  *   sets a `min-w-*` on purpose.
  * - `scroll` says what scrolls the table: "x" (default) scrolls sideways inside the frame when a
  *   table sets a `min-w-*`; "pane" makes the frame the pane's scroller, which keeps the header
@@ -66,7 +66,6 @@ function Table({
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
-  /** Classes for the scrolling frame (borders, visibility). */
   frameClassName?: string
   scroll?: "x" | "pane" | "page"
   /** Fixed layout: column widths come from the header cells. */
@@ -191,7 +190,7 @@ function TableRow({
         onOpen()
       }}
       className={cn(
-        // Hover promises an act, so only a row that opens something gets it (audit 2 CS-18).
+        // Hover promises an act, so only a row that opens something gets it.
         "group/row transition-colors duration-(--dur-1) has-aria-expanded:bg-surface-hover",
         (onOpen || onClick) && "hover:bg-surface-hover",
         "data-selected:bg-surface-selected data-[state=selected]:bg-surface-selected",
@@ -301,7 +300,6 @@ function TableFullRow({
   )
 }
 
-/** The "nothing here" line. */
 function TableEmpty({ className, ...props }: React.ComponentProps<typeof TableFullRow>) {
   return <TableFullRow className={cn("border-b-0 py-6 text-muted-foreground", className)} {...props} />
 }

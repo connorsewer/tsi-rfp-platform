@@ -14,7 +14,7 @@ import { ENTRY_CHOICES, entryChoiceSpec } from "./trust-decision";
 import { trustLead } from "./trust-lead";
 
 /**
- * WO-ask step 3 (2b): the Library's always-human decisions on Ask's card. A trust decision on an entry, from its page or the
+ * The Library's always-human decisions on Ask's card. A trust decision on an entry, from its page or the
  * review queue, an entry retired as replaced by a newer one, and two compared entries settled. Ask makes each card from the
  * records alone; only the person's press brings the choice and their words, recorded as theirs via Ask.
  */

@@ -19,7 +19,7 @@ import { approveDispatch, draftSmeQuestion, ownedDomains, recordAnswer, routeToO
 import { readSmeReply } from "./sme-check";
 
 /**
- * WO-ask step 2 (S2d-3): drafting a question to an expert, defined once. Ask runs it, as the person,
+ * Drafting a question to an expert, defined once. Ask runs it, as the person,
  * and Undo this turn takes it back while it still waits (`withdrawDraftedQuestion`). It drafts the
  * question as Review's "Ask an expert" does (AI-TASK-011) and leaves it waiting for a person to
  * approve sending it on Review: nothing is sent, and no review link is made. The page's own button
@@ -28,7 +28,7 @@ import { readSmeReply } from "./sme-check";
  * Who is asked is the subject area's routing, as on the page, unless the person named the expert
  * (`to`) by picking them with @ in their own message on this turn. The act reads that from the
  * turn's saved message on the server, never from the model's input or anything Ask read, so a
- * name planted in a buyer's file or an expert's reply can never choose who is asked (R-44). Someone
+ * name planted in a buyer's file or an expert's reply can never choose who is asked. Someone
  * away, or who can't be asked any more, is refused with who covers the area instead. Every check
  * runs before the drafter's model call, which is charged to the person under the turn.
  */
@@ -133,7 +133,7 @@ export const SME_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: Input,
-    // Audit E-01: the page's sheet goes straight on to the question's link; Ask never reads the drafter's words.
+    // The page's sheet goes straight on to the question's link; Ask never reads the drafter's words.
     buttonResult: ["question"],
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
@@ -191,7 +191,7 @@ export const SME_ACTIONS = {
   }),
 
   /**
-   * AE-2: a question's due date moves, before or after its link is made. An open link carries the new
+   * A question's due date moves, before or after its link is made. An open link carries the new
    * date; its expiry stays, so the message says when a link stops before the due day. Undo this turn
    * puts the earlier date back (`./review-undo`).
    */
@@ -235,7 +235,7 @@ export const SME_ACTIONS = {
   }),
 
   /**
-   * Audit E-01. Approving a question makes its review link: the expert opens the question on any
+   * Approving a question makes its review link: the expert opens the question on any
    * device and answers under their own name. With email on (D-142) the expert gets it by email;
    * either way the link is shown once for the approver to copy, under `path`, which `runAction`
    * keeps for the button (`TOKEN_KEYS`). An already approved question gets a new link. Sending
@@ -249,7 +249,7 @@ export const SME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, sme_question_id: z.string().min(1), sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names.") }),
-    // WO-ask step 3: the press alone is the person's word; the card names the question, who it goes to and how.
+    // The press alone is the person's word; the card names the question, who it goes to and how.
     person: [],
     preview: (i, { db }) => {
       const q = questionOn(db, i);
@@ -319,7 +319,7 @@ export const SME_ACTIONS = {
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
       answer_text: z.string().describe("What the expert said, in their words."),
     }),
-    // WO-ask step 3 (2c): the expert's words are the record. The card shows Ask's wording of them beside the words they came
+    // The expert's words are the record. The card shows Ask's wording of them beside the words they came
     // from (the person's message, or a record Ask read), the person may change it, and the press is their word that it's so.
     person: [],
     wording: [{ name: "answer_text", label: "The expert's answer" }],
@@ -349,7 +349,6 @@ export const SME_ACTIONS = {
 
 const NO_SME_QUESTION = "That expert question isn't on this RFP. Read Expert questions again for its id.";
 
-/** One of this RFP's expert questions. */
 const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
   db
     .select()

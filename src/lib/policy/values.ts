@@ -32,7 +32,7 @@ export type PolicyEditor =
   | null;
 
 const CHOICES: Record<string, string[]> = { "governance.number_check_mode": ["flag", "reject"] };
-/** Values that are words a document prints (G-28), changed here like a number. */
+/** Values that are words a document prints, changed here like a number. */
 const TEXTS: Record<string, number> = { "export.ai_unedited_line": 300 };
 
 /** How a value may be changed in the app. Lists change in code; null means approve only. */
@@ -124,7 +124,6 @@ function log(db: Db, event_type: WorkflowEventType, actor_id: string, path: stri
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const cleanNote = (note: string | null | undefined) => note?.trim().slice(0, 500) || null;
 
-/** Approves the value as it stands now. */
 export function approvePolicy(db: Db, input: { path: string; actor_id: string; note?: string | null }, now: Date = new Date()): PolicyResult {
   const entry = entryAt(input.path);
   if (!entry || !PROPOSED.has(input.path)) return { ok: false, message: "That policy value doesn't exist." };

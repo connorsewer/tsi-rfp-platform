@@ -65,7 +65,6 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
   };
 }
 
-/** Per fact id, who keeps it and whether it is due for a check. */
 export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
   const facts = db.select({ fact_id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all();
   const rows = new Map(db.select().from(fact_stewardship).all().map((r) => [r.fact_id, r] as const));
@@ -91,7 +90,6 @@ function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.c
 
 const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
 
-/** Writes the fact's row, and says when. */
 function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_stewardship.$inferInsert>): string {
   const updated_at = new Date().toISOString();
   db.insert(fact_stewardship)
@@ -106,7 +104,7 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
 /**
  * Names who keeps the fact, their backup, and how often it is checked. The event keeps what the
  * row held before, and when it was last changed (null when there was no row), so Undo this turn
- * can put it back (WO-ask S2e-3, `./registry-undo`).
+ * can put it back (`./registry-undo`).
  */
 export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };

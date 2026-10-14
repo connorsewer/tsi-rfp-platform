@@ -13,7 +13,7 @@ import { recordOutcome } from "./submission";
 import { PLACE_KIND } from "./compliance-suggest";
 import { READ_KIND } from "./response-read";
 
-// WO-ask step 2, slice C: Submit (Final QA, the matrix, the outcome), the debrief and Fields, defined once.
+// Submit (Final QA, the matrix, the outcome), the debrief and Fields, defined once.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -66,7 +66,7 @@ describe("how Submit's acts reach Ask", () => {
   it("cards the background runs and the debrief, and gives no tool to a person's word", () => {
     const way = (n: Name) => actWay(def(n));
     for (const n of ["final_qa_start", "response_read_again", "placements_suggest", "debrief_record", "debrief_edit", "debrief_mark_answer", "debrief_read_notes"] as const) expect(way(n), n).toBe("card");
-    // WO-ask step 3: a person's word goes on the always-human card, which only their press fills (2b); a field's value goes there beside the words it came from (2c).
+    // A person's word goes on the always-human card, which only their press fills; a field's value goes there beside the words it came from.
     for (const n of ["final_qa_sign_off", "instruction_confirm", "submission_no_artifacts", "outcome_record", "outcome_resolve_mismatch", "extracted_field_confirm"] as const) expect(way(n), n).toBe("confirm");
   });
 
@@ -80,7 +80,7 @@ describe("how Submit's acts reach Ask", () => {
 });
 
 describe("Final QA", () => {
-  it("names the state move and both reads on its card, and carries the RFP's version (H3)", async () => {
+  it("names the state move and both reads on its card, and carries the RFP's version", async () => {
     const { db, rfp_id } = seed();
     const p = await preview(db, "final_qa_start", { rfp_id, note: "" });
     expect(p).toMatchObject({
@@ -171,8 +171,6 @@ describe("Fields", () => {
     expect(await run(db, "extracted_field_confirm", { rfp_id: other.rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: true });
   });
 });
-
-// ------------------------------------------------------------------ WO-ask step 3 (2b): the always-human cards
 
 /** A card Ask makes for an act, from the context alone; the test fails on a refusal. */
 async function card(db: Db, name: Name, input: Record<string, unknown>, who: Principal = ASK): Promise<string> {

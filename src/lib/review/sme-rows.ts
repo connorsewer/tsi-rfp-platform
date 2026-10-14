@@ -27,14 +27,14 @@ export interface SmeRow {
   response_item_id: string | null;
   response_version: number | null;
   person: { id: string; name: string; department: string | null; title: string | null; away_until: string | null } | null;
-  /** Audit E-06. Only when nobody is on file: the people Nikki can pick from, directory-listed first. */
+  /** Only when nobody is on file: the people Nikki can pick from, directory-listed first. */
   candidates: Array<{ id: string; name: string; department: string | null }> | null;
   /** D-022. Who else covers the subject area (the backup, or the owner when a backup was asked), for an overdue or away answer. */
   alternate: { name: string; role: "backup" | "owner"; phone: string | null; email: string | null } | null;
   /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
   routing: "primary" | "backup" | "fallback" | "unassigned";
   dispatch: { by: string; at: string } | null;
-  /** Ask drafted it in a conversation that read text from outside TSI (S2d-3), so the approval says so. */
+  /** Ask drafted it in a conversation that read text from outside TSI, so the approval says so. */
   marked?: true;
   answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;
 }

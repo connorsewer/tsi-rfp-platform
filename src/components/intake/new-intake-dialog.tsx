@@ -19,7 +19,6 @@ import { FormError } from "@/components/tsi/form-error";
 import { focusMissing } from "@/components/tsi/submit-button";
 
 
-/** The manual path: what arrived, from whom, and the files if there are any. */
 export function NewIntakeDialog() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +30,7 @@ export function NewIntakeDialog() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    // IX-05: Record stays live; over the limit, the line under Files already says why and focus goes to the files.
+    // Record stays live; over the limit, the line under Files already says why and focus goes to the files.
     if (tooBig) return void focusMissing(event.currentTarget);
     const formData = new FormData(event.currentTarget);
     setError(null);

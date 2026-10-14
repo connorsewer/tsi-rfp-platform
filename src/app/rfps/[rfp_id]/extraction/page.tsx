@@ -13,14 +13,13 @@ import { FormError } from "@/components/tsi/form-error";
 export const metadata = { title: "Fields · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-/** docs/ui/pages/package.md Fields (WO-UI-23). */
 export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/extraction">) {
   await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
   const fields = fieldsView(db, rfp_id);
-  // A5-08: the read's status is the stage bar line's, so the two can't disagree. A5-05: the fields
+  // The read's status is the stage bar line's, so the two can't disagree. The fields
   // are read with the files, and read again with "Read the RFP again"; no button of its own here.
   const read = packageRead(chainStatus(db, rfp_id, signed.actorId, new Date(), []));
   const running = read?.status === "running";

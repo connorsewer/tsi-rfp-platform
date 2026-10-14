@@ -28,7 +28,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       confirm={canWrite ? confirmListAction : undefined}
       confirmWords={canWrite ? confirmWordsAction : undefined}
       gated={draftHolds(getDb(), rfp_id)}
-      // AE-2, design C1: a viewer sees the list without the acts (the acts refuse a viewer anyway).
+      // A viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction }}
     />
   );

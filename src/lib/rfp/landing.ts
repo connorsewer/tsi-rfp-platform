@@ -2,8 +2,8 @@ import { currentStage, lensFor, locate, OVERVIEW_PATH, type StageFacts } from "@
 import { compareActs, type Act } from "@/lib/today/acts";
 
 /**
- * WO-UI-04, audit A5-02: where `/rfps/[id]` lands, the page that redirects there and Ask's view
- * of it both read this (WO-ask step 0b item 6). It lands on the stage the RFP is in (its lifecycle
+ * WO-UI-04: where `/rfps/[id]` lands, the page that redirects there and Ask's view
+ * of it both read this. It lands on the stage the RFP is in (its lifecycle
  * state). When an act in that stage waits on you, that act decides where in the stage; an act left
  * over from an earlier stage stays on the "Waiting on you" line and never takes the landing. The
  * query string (`qs`, with its `?`) carries over, so `?assign=1` still opens Assign. Writer view:

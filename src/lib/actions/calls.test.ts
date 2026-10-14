@@ -9,7 +9,7 @@ import { appendEvent } from "./events";
 import type { Principal } from "./principal";
 import { REGISTRY } from "./registry";
 
-// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+// Ask may act here (WO-ask: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-// WO-ask step 0b (H2): a replayed tool call with the same idempotency key writes once.
+// A replayed tool call with the same idempotency key writes once.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t7" };
 

@@ -14,13 +14,9 @@ import { latestOutcomes } from "./signals";
  * no TypeSafe key, where a read would be a paid fallback call on a page view) the keyword
  * rules stand for that loss.
  *
- * Audit D-06: the Decision page only reads stored themes. A new read happens when a loss is
+ * The Decision page only reads stored themes. A new read happens when a loss is
  * recorded or its debrief is (`readLossOnRecord`), in the background, so opening a page never
  * spends money.
- *
- * Checked live on 12 loss reasons: Jev put all 12 in the right themes at 0.7; the keyword rules
- * got 7. They missed a late submission ("after the deadline"), a rival's contract history and
- * two losses on approach where "lowest" or "rates were competitive" read as price.
  */
 
 const DESCRIPTIONS: Record<Exclude<LossTheme, "other">, string> = {
@@ -70,7 +66,7 @@ export async function readLossThemes(
 }
 
 /**
- * Audit D-06. When an RFP's outcome or debrief is recorded as a loss, Jev reads its text once, in
+ * When an RFP's outcome or debrief is recorded as a loss, Jev reads its text once, in
  * the background (callers don't wait), and the read is stored for every later Decision page.
  * Needs the TypeSafe key: without it a read would be a paid fallback call, and the keyword
  * themes stand.

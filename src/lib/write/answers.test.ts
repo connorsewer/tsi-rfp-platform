@@ -34,13 +34,13 @@ describe("answer list helpers", () => {
   });
   const rows = [row("a", "approved", { mine: true }), row("b", null, { mine: true }), row("c", "drafted", { flagged: true }), row("d", "needs_source"), row("e", "drafted")];
 
-  it("reads Needs me as mine and not yet approved, and Flagged as a blocked or contradicting claim (W-09)", () => {
+  it("reads Needs me as mine and not yet approved, and Flagged as a blocked or contradicting claim", () => {
     expect(rows.filter((r) => matchesFilter(r, "mine")).map((r) => r.requirement_id)).toEqual(["b"]);
     expect(rows.filter((r) => matchesFilter(r, "flagged")).map((r) => r.requirement_id)).toEqual(["c"]);
     expect(rows.filter((r) => matchesFilter(r, "review")).map((r) => r.requirement_id)).toEqual(["c", "d", "e"]);
   });
 
-  it("lands on the first answer waiting for a read, and approving moves to the next one (W-09)", () => {
+  it("lands on the first answer waiting for a read, and approving moves to the next one", () => {
     expect(landingRow(rows, "all")?.requirement_id).toBe("c");
     expect(landingRow(rows, "todraft")?.requirement_id).toBe("b");
     expect(nextOpenRow(rows, "c", "all")?.requirement_id).toBe("d");

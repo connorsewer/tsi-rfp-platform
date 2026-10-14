@@ -8,7 +8,7 @@ describe("activity words", () => {
       const l = eventLabel(t);
       expect(l).not.toMatch(/[._]/);
       expect(l[0]).toBe(l[0].toUpperCase());
-      // Design audit S2-07: its own words, not the fallback.
+      // Its own words, not the fallback.
       expect(l, t).not.toBe("Something changed");
     }
     expect(eventLabel("nobody.wrote_this")).toBe("Something changed");

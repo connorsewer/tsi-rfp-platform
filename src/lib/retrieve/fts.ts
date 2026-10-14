@@ -4,12 +4,11 @@ import type { Db } from "@/lib/domain/db";
 /**
  * FTS5 index over `content_items` (WO-retrieve item 7).
  *
- * Chosen approach: **`ensureFts(db)` at first use**, not a drizzle migration.
- * Hand-writing `drizzle/meta/_journal.json` for a raw-SQL migration is fragile
- * and drizzle-kit regenerates it; a `CREATE VIRTUAL TABLE IF NOT EXISTS` at
- * open is idempotent and works the same for `:memory:` test databases. The
- * index is kept in sync by explicit writes from the importer (`indexContentItem`),
- * so there are no triggers to keep in step with the Drizzle schema.
+ * `ensureFts(db)` runs at first use, not as a drizzle migration: hand-writing
+ * `drizzle/meta/_journal.json` for a raw-SQL migration is fragile and drizzle-kit regenerates
+ * it, while a `CREATE VIRTUAL TABLE IF NOT EXISTS` at open is idempotent and works the same for
+ * `:memory:` test databases. The importer keeps the index in sync with explicit writes
+ * (`indexContentItem`), so there are no triggers to keep in step with the Drizzle schema.
  *
  * Ranking: `bm25(content_fts, 10.0, 1.0, 3.0)` — title above tags above body.
  */
@@ -37,7 +36,6 @@ export interface FtsRow {
   tags: string;
 }
 
-/** Replaces one item's index row. */
 export function indexContentItem(db: Db, row: FtsRow): void {
   const client = rawClient(db);
   client.prepare(`DELETE FROM content_fts WHERE content_item_id = ?`).run(row.content_item_id);
@@ -143,7 +141,7 @@ export const STOPWORDS = new Set(
 
 export interface FtsQueryOptions {
   /**
-   * Audit L-10. The Library and the palette search as you type: the last word matches as a
+   * The Library and the palette search as you type: the last word matches as a
    * prefix, so "custo" finds "customer". Input that ends in a space or punctuation doesn't.
    */
   prefixLast?: boolean;
@@ -179,7 +177,7 @@ export function toFtsQuery(text: string, opts: FtsQueryOptions = {}): string {
   return ftsTerms(text, opts).join(" OR ");
 }
 
-/** Audit L-10. Every term, for ranking the entries that hold all of them first. Null for one term or none. */
+/** Every term, for ranking the entries that hold all of them first. Null for one term or none. */
 export function allTermsQuery(text: string, opts: FtsQueryOptions = {}): string | null {
   const terms = ftsTerms(text, opts);
   return terms.length > 1 ? terms.join(" AND ") : null;

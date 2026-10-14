@@ -59,7 +59,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
-  // Audit 2 SH-30: the RFPs pattern. Say what was searched and where, and offer the way out.
+  // The RFPs pattern. Say what was searched and where, and offer the way out.
   const noMatch = needle ? (
     <>
       No intake item matches “{q.trim()}” in {show === "all" ? "All" : "To review"}.{" "}
@@ -191,7 +191,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
             <TableHead hide="4xl" className="w-[170px]">
               Source
             </TableHead>
-            {/* Audit 2 SH-14: one "System read" cell instead of three that sat empty until the classifier ran. */}
+            {/* One "System read" cell instead of three that sat empty until the classifier ran. */}
             <TableHead className="w-[240px]">System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">

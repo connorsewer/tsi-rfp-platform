@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const Path = z.string().startsWith("/").max(500);
 
 /**
- * WO-ask step 2 (S2d-4): what the composer's "/" menu offers this person on this page, each with
+ * What the composer's "/" menu offers this person on this page, each with
  * the words it sends. Who they are comes from their session and the page from the panel; a turn
  * that names a workflow is checked against the same list (`startAskTurn`), so a menu this person
  * wasn't offered can't be run by sending its name.

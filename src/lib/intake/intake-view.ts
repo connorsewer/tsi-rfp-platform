@@ -30,7 +30,6 @@ export interface IntakeListRow {
   state: string;
   converted: { id: string; name: string } | null;
   review_outcome: string | null;
-  /** Set-aside M17: who a routed item went to. */
   routed_to: string | null;
   /** Waiting on a person: human review required and nothing recorded yet. */
   mine: boolean;
@@ -111,7 +110,7 @@ function latestReads(db: Db, ids: string[]): Map<string, { line: string | null; 
   return out;
 }
 
-/** Set-aside M17: someone "Route to an owner" can send an item to. */
+/** Someone "Route to an owner" can send an item to. */
 export interface PersonChoice {
   person_id: string;
   name: string;
@@ -157,7 +156,7 @@ export interface IntakeDecisionItem {
   addendumFor: AddendumTarget | null;
   /** D-126: the RFP waiting on its result that this reads as the award or regret notice for. */
   noticeFor: AddendumTarget | null;
-  /** Prefill for Convert to an RFP. AI plan 3.5: everything intake read, each a suggestion the person keeps or edits. */
+  /** Prefill for Convert to an RFP. Everything intake read, each a suggestion the person keeps or edits. */
   convert: {
     rfp_name: string;
     issuer_name: string;
@@ -198,7 +197,7 @@ export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean, histo
   };
 }
 
-/** AI plan 3.5: the RFP intake drafts. Words the notice carries, plus the read's type when there is a read. */
+/** The RFP intake drafts. Words the notice carries, plus the read's type when there is a read. */
 function convertPrefill(db: Db, row: IntakeEventRow, issuer_name: string, rfx_type: RfxType | null): IntakeDecisionItem["convert"] {
   const detail = intakeDetail(db, row.intake_event_id);
   const text = [row.subject_line, detail.notes, stagedText(detail.files, 3000)].filter(Boolean).join("\n");
@@ -244,7 +243,7 @@ function lineOfRead(m: ClassifiedMeta): string | null {
   return [m?.jev_read?.line_of_business?.label, m?.written_read?.recommended_line_of_business].find((l): l is string => !!l && lines.includes(l)) ?? null;
 }
 
-/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. Pure. */
+/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. */
 export function issuerFromSender(sender: string): string {
   return sender.replace(/^\s*(purchasing|procurement|contracts?|bids?|solicitations?|sourcing|supply chain|finance)(\s+(department|dept\.?|office|services|division|team))?\s*[,:|\u2013\u2014-]\s*/i, "").trim() || sender;
 }

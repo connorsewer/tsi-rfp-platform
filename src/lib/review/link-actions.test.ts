@@ -6,7 +6,7 @@ import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
-// WO-ask step 2 (S2e-3): review links, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
+// Review links, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

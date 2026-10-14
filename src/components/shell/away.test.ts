@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// R10, away and back: the guards on the button, the toast, the polling and the panel's one region.
+// Away and back: the guards on the button, the toast, the polling and the panel's one region.
 
 const read = (p: string) => readFileSync(p, "utf8");
 const away = read("src/components/shell/away.tsx");

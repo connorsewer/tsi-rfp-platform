@@ -13,7 +13,7 @@ import { dropSuggestion, keepSuggestion, lastSuggested, openSuggestions, startBu
 import { questionsFromAddenda } from "./qa-page";
 
 /**
- * D-102, the RFP › Q&A, defined once (WO-ask step 2, conversion slice A). The page's buttons serve
+ * D-102, the RFP › Q&A, defined once. The page's buttons serve
  * these through `serverAction` in `app/rfps/[rfp_id]/qa/actions.ts`; Ask runs the same definitions.
  * Each records one event under the person's name, and nothing sends: a question for the buyer stays
  * a draft until a person sends it and says so. Ask adds, words, keeps and drops questions itself,
@@ -34,7 +34,6 @@ const qaPages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/qa`, `/rfps/${i.r
 const nope = (message: string) => refuse("invalid_input", message);
 const said = (r: { ok: boolean; message: string }): Said => ({ ok: r.ok, message: r.message });
 
-/** One of this RFP's questions for the buyer. */
 const questionOn = (db: Db, rfp: string, id: string) =>
   db
     .select()
@@ -74,7 +73,7 @@ function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null;
   };
 }
 
-/** WO-ask step 3 (2c): recording the buyer's answer to one of TSI's questions. The answer's words are on the card beside their source. */
+/** Recording the buyer's answer to one of TSI's questions. The answer's words are on the card beside their source. */
 function buyerAnswerPreview(db: Db, i: { rfp_id: string; buyer_question_id: string; answer: string; package_item_id?: string | null; send_back: boolean }): Preview {
   const q = questionOn(db, i.rfp_id, i.buyer_question_id);
   if (!q) return nope("That question isn't on this RFP. Read Q&A again for its id.");
@@ -89,7 +88,7 @@ function buyerAnswerPreview(db: Db, i: { rfp_id: string; buyer_question_id: stri
   };
 }
 
-/** WO-ask step 3 (2c): an answer an addendum gives, with the addendum's own words (the reader's quote, checked against the file). */
+/** An answer an addendum gives, with the addendum's own words (the reader's quote, checked against the file). */
 function addendumAnswerPreview(db: Db, i: { rfp_id: string; key: string; answer: string; send_back: boolean }): Preview {
   const a = addendumAnswerOf(db, i);
   if (!a) return nope(GONE_ANSWER);
@@ -103,7 +102,7 @@ function addendumAnswerPreview(db: Db, i: { rfp_id: string; key: string; answer:
   };
 }
 
-/** The drafts a person says went to the buyer, each listed on the card for them to uncheck any that didn't (WO-ask step 3). */
+/** The drafts a person says went to the buyer, each listed on the card for them to uncheck any that didn't. */
 function sentPreview(db: Db, i: { rfp_id: string; buyer_question_ids: string[] }): Preview {
   const ids = [...new Set(i.buyer_question_ids)];
   if (!ids.length) return nope("Pick the questions you sent.");
@@ -257,7 +256,7 @@ export const BUYER_ACTIONS = {
     },
   }),
 
-  /** AG-14: an answer an addendum gives drops out of the list: not about this bid, or already in hand. It stays on the record. */
+  /** An answer an addendum gives drops out of the list: not about this bid, or already in hand. It stays on the record. */
   addendum_answer_drop: defineAction({
     name: "addendum_answer_drop",
     title: "Drop an answer found in an addendum",
@@ -290,7 +289,7 @@ export const BUYER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, buyer_question_ids: z.array(z.string()) }),
-    // WO-ask step 3: the press is the person's word that these went out; the card lists each draft to uncheck.
+    // The press is the person's word that these went out; the card lists each draft to uncheck.
     person: [],
     items: "buyer_question_ids",
     preview: (i, { db }) => sentPreview(db, i),
@@ -314,7 +313,7 @@ export const BUYER_ACTIONS = {
       package_item_id: z.string().nullish().describe("The RFP file the answer came in, or null when it came another way."),
       send_back: z.boolean().describe("Whether a drafted answer to the same question goes back to be read against the buyer's answer."),
     }),
-    // WO-ask step 3 (2c): the buyer's words are the record. The card shows Ask's wording beside the words it came from, which
+    // The buyer's words are the record. The card shows Ask's wording beside the words it came from, which
     // the person may change; whether a draft goes back is fixed on the card and changed on Q&A.
     person: [],
     wording: [{ name: "answer", label: "The buyer's answer" }],
@@ -325,7 +324,7 @@ export const BUYER_ACTIONS = {
       said(recordBuyerAnswer(db, { rfp_id: i.rfp_id, id: i.buyer_question_id, answer: i.answer, package_item_id: i.package_item_id || null, send_back: i.send_back, actor_id: principal.actor_id })),
   }),
 
-  /** AG-14: an answer an addendum gives goes into the log, in the person's wording if they changed it: they vouch for the reader's quote. */
+  /** An answer an addendum gives goes into the log, in the person's wording if they changed it: they vouch for the reader's quote. */
   addendum_answer_record: defineAction({
     name: "addendum_answer_record",
     title: "Record an answer found in an addendum",
@@ -339,7 +338,7 @@ export const BUYER_ACTIONS = {
       answer: z.string().describe("The answer as it should be logged."),
       send_back: z.boolean().describe("Whether a drafted answer to the same question goes back to be read against this one."),
     }),
-    // WO-ask step 3 (2c): the card shows the addendum's own words, from the reader's quote, beside Ask's wording of the answer.
+    // The card shows the addendum's own words, from the reader's quote, beside Ask's wording of the answer.
     person: [],
     wording: [{ name: "answer", label: "The answer" }],
     ownSource: true,

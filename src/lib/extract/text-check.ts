@@ -8,7 +8,7 @@ import { fileOfRows } from "./list-confirm";
 import { inDocumentOrder, isHeading } from "./outline";
 
 /**
- * Parsing step 4 (overnight review, 14 Oct). A row whose words came from a scanned page can carry a misread
+ * Parsing step 4. A row whose words came from a scanned page can carry a misread
  * number the model can't tell from a real one, so a person checks the words against the page before the
  * file's list can be confirmed (`list_text_open`) and before the question is drafted. The check is a person's:
  *
@@ -63,7 +63,6 @@ export function textOpenRows(db: Db, rfp_id: string): Map<string, string | null>
   return out;
 }
 
-/** How many of each file's rows still wait on a check of their words. */
 export function textOpenByFile(db: Db, rfp_id: string): Map<string, number> {
   const n = new Map<string, number>();
   for (const file of textOpenRows(db, rfp_id).values()) if (file) n.set(file, (n.get(file) ?? 0) + 1);

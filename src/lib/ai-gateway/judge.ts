@@ -34,13 +34,13 @@ export async function judge(state: Record<string, unknown>, questions: JudgeQues
     const stored = storedJudgeRead(db, state, questions);
     if (stored) return stored;
   }
-  // Audit H12: lines a document plants for an AI reader are taken out before any judge sees the state.
+  // Lines a document plants for an AI reader are taken out before any judge sees the state.
   const guard = guardJudgeState(state);
   try {
     const result = await (adapter === "typesafe" ? judgeTypesafe(state, guard, questions, opts, db) : judgeFallback(guard.state, questions, opts, db));
     return guard.removed.length ? { ...result, planted_removed: guard.removed.length } : result;
   } catch (err) {
-    // Audit A-04: a failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
+    // A failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
     if (err instanceof JudgeCallLimitError) await logJevRefusal(db, state, questions, opts, err).catch(() => {});
     else if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
     throw err;
@@ -65,7 +65,7 @@ export class JudgeUnavailableError extends Error {
 const refusalLogged = new Map<string, number>();
 
 /**
- * Jev audit. A read the daily limit refused leaves one row per feature every ten minutes, so the
+ * A read the daily limit refused leaves one row per feature every ten minutes, so the
  * log shows what went unchecked without a batch run writing a row per item it skipped.
  */
 async function logJevRefusal(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, err: JudgeCallLimitError): Promise<void> {
@@ -97,7 +97,7 @@ async function logJevRefusal(db: Db, state: Record<string, unknown>, questions: 
   });
 }
 
-/** Jev audit. The pinned Jev version every read asks for (policy `spend.jev_model`; env TYPESAFE_MODEL overrides). */
+/** The pinned Jev version every read asks for (policy `spend.jev_model`; env TYPESAFE_MODEL overrides). */
 export function jevModel(): string {
   return process.env.TYPESAFE_MODEL || policy.spend.jev_model.value;
 }
@@ -133,7 +133,7 @@ const sha256 = sha256Hex;
 
 /**
  * The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040).
- * A state with planted lines hashes apart (audit H12), so a read made before they were taken out is
+ * A state with planted lines hashes apart, so a read made before they were taken out is
  * never reused; a clean state hashes as it always has.
  */
 export function judgePromptHash(state: Record<string, unknown>, questions: JudgeQuestion[]): string {
@@ -141,12 +141,12 @@ export function judgePromptHash(state: Record<string, unknown>, questions: Judge
 }
 
 /**
- * Audit A-07. The newest TypeSafe read of exactly this state and these questions, or null. Only
+ * The newest TypeSafe read of exactly this state and these questions, or null. Only
  * TypeSafe reads are reused: they are calibrated, and the fallback logs its runs under the hash
  * of its own prompt.
  */
 export function storedJudgeRead(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[]): JudgeResult | null {
-  // AI plan phase 1: a read from an older Jev is not reused once a newer Jev has answered.
+  // A read from an older Jev is not reused once a newer Jev has answered.
   const current = currentJevModel(db);
   const row = db
     .select({ ai_run_id: ai_runs.ai_run_id, output: ai_runs.output })
@@ -167,7 +167,7 @@ export function storedJudgeRead(db: Db, state: Record<string, unknown>, question
   const planted = output?.planted_removed?.length;
   return {
     adapter: "typesafe",
-    // Backlog M11: a stored read keeps what was known when it was made.
+    // A stored read keeps what was known when it was made.
     calibrated: output?.calibrated !== false,
     answers,
     usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
@@ -199,7 +199,6 @@ function rememberJev(db: Db, model: string): string {
   return model;
 }
 
-// ------------------------------------------------------------ typesafe adapter
 
 interface TypesafeNoulAnswer {
   noul: number;
@@ -234,7 +233,7 @@ function buildTypesafeQuestions(questions: JudgeQuestion[]) {
 }
 
 /**
- * Backlog M11. A Jev read counts as calibrated only when every answer came back whole: a
+ * A Jev read counts as calibrated only when every answer came back whole: a
  * probability from 0 to 1, a choice among the options asked, a score on the scale. Anything else
  * is labelled "estimated" like the fallback's, rather than trusted because TypeSafe sent it.
  */
@@ -271,9 +270,9 @@ async function judgeTypesafe(
   opts: JudgeOptions,
   db: Db,
 ): Promise<JudgeResult> {
-  // AI plan phase 1: past the day's limit the read is refused, never sent to the uncalibrated fallback.
+  // Past the day's limit the read is refused, never sent to the uncalibrated fallback.
   ensureJevAllowed(db, opts.feature !== undefined && BATCH_JUDGE_FEATURES.has(opts.feature));
-  // Jev audit: pinned, so a TypeSafe release can't move every line without anyone deciding to.
+  // Pinned, so a TypeSafe release can't move every line without anyone deciding to.
   const client = new TypeSafeClient({ timeout: 30_000, defaultModel: jevModel() }); // apiKey from env TYPESAFE_API_KEY
   const tsQuestions = buildTypesafeQuestions(questions);
 
@@ -289,7 +288,7 @@ async function judgeTypesafe(
     }
     if (q.kind === "choice") {
       const a = raw as unknown as TypesafeChoiceAnswer;
-      // Jev audit step 7: TypeSafe's confidence is kept, not dropped.
+      // TypeSafe's confidence is kept, not dropped.
       return { kind: "choice", id: q.id, choice: a.choice, probabilities: a.probabilities, ...(typeof a.confidence === "number" ? { confidence: a.confidence } : {}) };
     }
     return fromTypesafeScore(q, raw as unknown as TypesafeScoreAnswer);
@@ -328,7 +327,7 @@ async function judgeTypesafe(
     ...chargeOf(opts),
   });
 
-  // Jev audit step 4: a few reads near each line are kept for a person to label. Never costs a call or fails the read.
+  // A few reads near each line are kept for a person to label. Never costs a call or fails the read.
   try {
     captureCases(db, { feature: opts.feature, state: guard.state, questions, answers, rfp_id: opts.rfp_id, jev_model: res.model || null, calibrated });
   } catch {
@@ -344,7 +343,6 @@ async function judgeTypesafe(
   };
 }
 
-// ------------------------------------------------------------ llm-fallback adapter
 
 // Object root: OpenAI structured outputs reject a top-level array.
 const JudgeAnswersSchema = z.object({ answers: z.array(JudgeAnswerSchema) });

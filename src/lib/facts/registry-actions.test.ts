@@ -10,7 +10,7 @@ import { factProposals } from "./proposals";
 import { NOBODY, REGISTRY_ACTIONS } from "./registry-actions";
 import { addFact } from "./stewardship";
 
-// WO-ask step 2 (S2e-3): the facts registry's acts, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
+// The facts registry's acts, defined once. Ask may act here (ASK_ACTS on top of ASK and CSP=enforce).
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -77,7 +77,7 @@ describe("the attestations' previews", () => {
     const { db, app } = setup();
     expect(await preview("fact_confirm", db, { fact_id: "headcount" })).toMatchObject({ says: "Confirm Employees still reads 10,000+, as of today" });
     expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.95%", where: "Ops report, Q3" })).toMatchObject({
-      // 2c: the new value is Ask's wording, shown on the card beside the words it came from, not in the sentence.
+      // The new value is Ask's wording, shown on the card beside the words it came from, not in the sentence.
       says: "Change Uptime from 99.9% to the new value on this card, and read every library answer that states it again",
     });
     expect(await preview("fact_change_value", db, { fact_id: "headcount", value_text: "12,000", where: "HR" })).toMatchObject({ message: expect.stringMatching(/KB registry file/) });

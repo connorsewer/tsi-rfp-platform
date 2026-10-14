@@ -14,8 +14,7 @@ import { peopleNames } from "@/lib/people/roster";
  * answer's own version and its approval. Redrafting, or approving it again after reading,
  * clears the flag. Imports don't count: they are the library's starting text.
  *
- * An answer is also flagged while any entry it cites is archived, replaced or rejected (audit
- * W-03): its evidence is out of circulation, so only a redraft from current sources clears it.
+ * An answer is also flagged while any entry it cites is archived, replaced or rejected: its evidence is out of circulation, so only a redraft from current sources clears it.
  */
 
 /** RFPs past the point where an answer can still change. */

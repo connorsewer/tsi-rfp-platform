@@ -8,7 +8,7 @@ import { ITEMS_PART, MAX_ITEMS, NOT_FOUND, itemsText, readItems, type AskItem } 
 import { pinsRead } from "./pins";
 import { readView, VIEWS } from "./views";
 
-// R2: a pinned record reads as its page shows it to the person, and a record they can't have reads as none.
+// A pinned record reads as its page shows it to the person, and a record they can't have reads as none.
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "ask", correlation_id: "ask.wendy.one.t" };
 const V1: Principal = { person_id: "p-v1", actor_id: "vic.one", role: "viewer", via: "ask", correlation_id: "ask.vic.one.t" };

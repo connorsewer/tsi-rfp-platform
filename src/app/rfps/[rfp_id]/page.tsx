@@ -5,7 +5,7 @@ import { rfpLanding } from "@/lib/rfp/landing";
 import { me, myActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-/** WO-UI-04, audit A5-02: lands on the stage the RFP is in, or on the act in it that waits on you (`rfpLanding`). */
+/** WO-UI-04: lands on the stage the RFP is in, or on the act in it that waits on you (`rfpLanding`). */
 export default async function RfpIndex({ params, searchParams }: PageProps<"/rfps/[rfp_id]">) {
   await showViewerTimes();
   const { rfp_id } = await params;

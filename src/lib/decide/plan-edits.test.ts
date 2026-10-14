@@ -37,7 +37,7 @@ function setup() {
 const eventsOf = (db: Db, type: string) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type as never)).orderBy(workflow_events.sequence).all();
 const taskRow = (db: Db, task_id: string) => db.select().from(tasks).where(eq(tasks.task_id, task_id)).get();
 
-describe("plan days (AE-2)", () => {
+describe("plan days", () => {
   it("stores a picked day the way the model's plan does, and refuses anything else", () => {
     expect(planDay("2026-11-10")).toBe("2026-11-10T00:00:00.000Z");
     expect(planDay(" 2026-11-10 ")).toBe("2026-11-10T00:00:00.000Z");
@@ -47,7 +47,7 @@ describe("plan days (AE-2)", () => {
   });
 });
 
-describe("adding and removing plan tasks (AE-2)", () => {
+describe("adding and removing plan tasks", () => {
   it("adds a hand task that starts today, due on the picked day, with one event", () => {
     const { db, rfp_id } = setup();
     const r = addTask(db, { rfp_id, title: "  Book the  courier ", due: "2026-11-18", actor_id: "nikki.parker", now: new Date("2026-11-02T15:00:00Z") });
@@ -101,7 +101,7 @@ describe("adding and removing plan tasks (AE-2)", () => {
   });
 });
 
-describe("editing plan tasks (AE-2)", () => {
+describe("editing plan tasks", () => {
   it("records a rename and a new due date as two events, and nothing for an unchanged save", () => {
     const { db, rfp_id, planned } = setup();
     expect(editTask(db, { rfp_id, task_id: planned.task_id, title: "Draft security answers", due: "2026-11-10", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
@@ -127,7 +127,7 @@ describe("editing plan tasks (AE-2)", () => {
   });
 });
 
-describe("editing milestones (AE-2)", () => {
+describe("editing milestones", () => {
   it("renames and re-dates a milestone with one event each", () => {
     const { db, rfp_id, review } = setup();
     expect(editMilestone(db, { rfp_id, milestone_id: review.milestone_id, title: "Pink team review", date: "2026-11-16", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: true });

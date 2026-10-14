@@ -24,12 +24,11 @@ const SOURCE_CHARS = STALE_TEXT_CHARS;
 export type { StaleRead };
 
 export interface StaleCheck {
-  /** Sources read stale at or above the line. */
   stale: StaleRead[];
   usages: TokenUsage[];
 }
 
-/** A-05: the library's one out-of-date read (library/staleness.ts), asked of each cited source. */
+/** The library's one out-of-date read (library/staleness.ts), asked of each cited source. */
 export async function staleCheck(
   db: Db,
   gateway: Pick<AiGateway, "judge">,

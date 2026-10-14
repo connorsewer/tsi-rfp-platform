@@ -9,8 +9,7 @@ import { searchContent } from "@/lib/retrieve/search";
 import { reader } from "@/lib/shell/me";
 
 /**
- * A library entry's buttons. Each act is defined once in `lib/library/library-actions.ts` (WO-ask
- * step 2, slice B); these keep the arguments the page hands over and turn them into the
+ * A library entry's buttons. Each act is defined once in `lib/library/library-actions.ts`; these keep the arguments the page hands over and turn them into the
  * definition's input.
  */
 
@@ -29,7 +28,6 @@ const keepOrClear = (v: string | null | undefined) => (v === undefined ? null : 
  */
 export const recordTrustDecision = serverAction("library_entry_decide_trust", (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => ({ content_item_id, choice: input.choice, note: input.note ?? null, conditions: input.conditions ?? null }));
 
-/** Owner assignment (content-detail.md), with the reason, if any. */
 export const assignOwner = serverAction("library_entry_set_owner", (content_item_id: string, input: { owner_id: string | null; reason?: string }) => ({ content_item_id, owner_id: input.owner_id, reason: input.reason ?? null }));
 
 /** Writes the entry's next version. New words on an approved entry send it back to review. */
@@ -41,12 +39,12 @@ export const createItemReviewLink = serverAction("library_entry_review_link", (c
 /** D-047: a folded answer is not a duplicate. It goes back into drafting on its own. */
 export const keepSeparateEntry = serverAction("library_entry_keep_separate", (content_item_id: string) => ({ content_item_id }));
 
-/** Audit L-13: topics or lines of business set on one entry. Recorded; the entry stays where it is in review. */
+/** Topics or lines of business set on one entry. Recorded; the entry stays where it is in review. */
 export const setEntryTagsAction = serverAction("library_entry_set_tags", (content_item_id: string, input: { field: TagField; values: string[] }) => ({ content_item_id, field: input.field, values: input.values }));
 
 export const setEntryTypeAction = serverAction("library_entry_set_type", (content_item_id: string, content_type: string) => ({ content_item_id, content_type }));
 
-/** Audit AE-3: the next recheck date and how often the entry comes round, set on the entry. */
+/** The next recheck date and how often the entry comes round, set on the entry. */
 export const setEntryRecheckAction = serverAction("library_entry_set_recheck", (content_item_id: string, input: { date?: string | null; cadence?: string | null }) => ({ content_item_id, date: keepOrClear(input.date), cadence: keepOrClear(input.cadence) }));
 
 /** D-141: mark the entry restricted, or lift the mark. Drafts may still cite it; each one says so. */
@@ -54,10 +52,10 @@ export const setRestrictedAction = serverAction("library_entry_set_restricted", 
 
 export const acceptSuggestionsAction = serverAction("library_entry_accept_suggestions", (content_item_id: string) => ({ content_item_id }));
 
-/** Audit L-17: new words on an approved entry, approved in the same act. */
+/** New words on an approved entry, approved in the same act. */
 export const saveAndApprove = serverAction("library_entry_edit_approve", (content_item_id: string, input: { title: string; body: string; note?: string; base_version: number }) => ({ content_item_id, title: input.title, body: input.body, note: input.note ?? null, base_version: input.base_version }));
 
-/** Audit L-17: retire the entry as replaced by a newer one. */
+/** Retire the entry as replaced by a newer one. */
 export const replaceWith = serverAction("library_entry_replace", (content_item_id: string, input: { replacement_id: string; note?: string }) => ({ content_item_id, replacement_id: input.replacement_id, note: input.note ?? null }));
 
 /** Entries a person can pick as the replacement: words match, still in use, not this one. */
@@ -69,5 +67,5 @@ export async function findEntries(content_item_id: string, query: string): Promi
     .map((h) => ({ id: h.content_item_id, title: h.title, trust_status: h.trust_status }));
 }
 
-/** D-072 (audit L-04): settle two entries compared side by side. `a` is the entry the page was opened from. */
+/** D-072: settle two entries compared side by side. `a` is the entry the page was opened from. */
 export const resolvePairAction = serverAction("library_pair_resolve", (a: string, b: string, input: { act: PairAct; merged_text?: string; base_version?: number }) => ({ a, b, act: input.act, merged_text: input.merged_text ?? null, base_version: input.base_version ?? null }));

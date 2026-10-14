@@ -5,7 +5,7 @@ import { fit } from "./tools";
 import type { ViewRead } from "./views";
 
 /**
- * R2: the records a person pinned to Ask with "Add to Ask" on a row menu, read for each message as
+ * The records a person pinned to Ask with "Add to Ask" on a row menu, read for each message as
  * if Ask had opened that record's page. Each is read through its page's own Ask view, as the person
  * (`readView`, with the turn's memo), and only that record's row is kept, so the view decides role
  * and outside marking and there is no second visibility rule. A record the person can't see, a

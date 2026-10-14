@@ -5,7 +5,7 @@ import { useAskOn } from "./ask-button";
 import { openAsk, type Pin } from "./open-ask";
 
 /**
- * R2: a row menu's "Add to Ask". It pins the row's record to Ask's tray and opens Ask, and changes
+ * A row menu's "Add to Ask". It pins the row's record to Ask's tray and opens Ask, and changes
  * nothing: Ask reads the record as the person when a message is sent. A viewer has it too, since it
  * is a read. While Ask is off it isn't there.
  */

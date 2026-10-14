@@ -14,7 +14,7 @@ const ENTITY_OF_LINE: Partial<Record<LineOfBusiness, Entity>> = {
   LOAN_SERVICING: "UAS",
 };
 
-/** The entity a line of business implies. TSI when nothing narrower does. Pure. */
+/** The entity a line of business implies. TSI when nothing narrower does. */
 export function entityForLine(lob: string | null | undefined): Entity {
   return ENTITY_OF_LINE[lob as LineOfBusiness] ?? "TSI";
 }
@@ -39,13 +39,13 @@ const SISTERS: ReadonlyArray<{ entity: Entity; tag: LineOfBusiness; name: RegExp
   { entity: "VETVANTAGE", tag: "VETVANTAGE", name: /\bVet ?Vantage\b/i },
 ];
 
-/** The sisters that aren't the bidder: neither its entity nor its line. Pure. */
+/** The sisters that aren't the bidder: neither its entity nor its line. */
 const otherSisters = (entity: string | null | undefined, lob: string | null | undefined) => SISTERS.filter((s) => s.entity !== entity && s.tag !== lob);
 
-/** Library tags that belong to another TSI company than the one bidding. Retrieval leaves those entries out. Pure. */
+/** Library tags that belong to another TSI company than the one bidding. Retrieval leaves those entries out. */
 export const otherCompanyTags = (entity: string | null | undefined, lob: string | null | undefined): LineOfBusiness[] => otherSisters(entity, lob).map((s) => s.tag);
 
-/** The first other TSI company the text names, for the drafter to keep its specifics out. Null when none. Pure. */
+/** The first other TSI company the text names, for the drafter to keep its specifics out. Null when none. */
 export function otherCompanyNamed(text: string, entity: string | null | undefined, lob: string | null | undefined): string | null {
   const hit = otherSisters(entity, lob).find((s) => s.name.test(text));
   return hit ? COMPANY[hit.entity] : null;

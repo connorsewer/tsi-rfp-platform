@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/eval-draft.ts [--live --cap 1]`
  *
- * G-26. How AI-TASK-009 drafts: the questions in `evals/draft/case.json` on the UI fixture, scored
+ * How AI-TASK-009 drafts: the questions in `evals/draft/case.json` on the UI fixture, scored
  * on whether the model's citations stay in the frozen set it was given and whether it repeats a
  * certification TSI may not claim (docs/evals/README.md, Drafting). Runs on an in-memory fixture;
  * nothing touches the app's data.

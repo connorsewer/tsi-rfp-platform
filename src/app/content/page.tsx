@@ -43,7 +43,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       initialSearch={q ? librarySearch(db, q) : null}
       // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
       cleanup={<CleanupLine key="cleanup" status={await cleanupStatus(db)} run={canWrite ? runLibraryCleanup : undefined} />}
-      // Design C1: a viewer reads the library; adding and the Word changes to review are a writer's.
+      // A viewer reads the library; adding and the Word changes to review are a writer's.
       newEntry={canWrite && [
         ...pending.slice(0, 1).map((u) => (
           <TextLink key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center text-table">

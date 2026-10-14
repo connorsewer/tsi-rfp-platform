@@ -19,7 +19,7 @@ import { requirementsPageView } from "./views/requirements";
 import { rfpView } from "./views/rfp";
 import { wordChangesView } from "./views/word-changes";
 
-// WO-ask step 0b item 6: the RFP's own pages, read the way each page shows them.
+// The RFP's own pages, read the way each page shows them.
 
 const VIEWS = [rfpView, requirementsPageView, fieldsPageView, qaView, activityPageView, wordChangesView];
 const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.nikki.parker.t1" };

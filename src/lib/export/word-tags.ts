@@ -35,8 +35,6 @@ export function parseTag(value: string): Tag | null {
   return { target_type: m[1] === "r" ? "response_item" : "content_item", target_id: m[2], version: Number(m[3]), mode: m[4] as TagMode };
 }
 
-// ------------------------------------------------------------- citation markers
-
 /** The drafter's marker: `[<id>; <id>]` after a sentence (see components/write/citations.ts). */
 const MARKER = new RegExp(`\\s?\\[(${UUID}(?:\\s*[;,]\\s*${UUID})*)\\]`, "g");
 const SHORT = /\[(S\d+(?:\s*[;,]\s*S\d+)*)\]/g;
@@ -95,7 +93,7 @@ export function normalizeText(text: string): string {
 }
 
 /**
- * G-28. The key two texts share when they carry the same words: citation markers (the ids or
+ * The key two texts share when they carry the same words: citation markers (the ids or
  * [S1; S2]) out, NFKC, every run of whitespace as one space, curly quotes and primes as straight
  * ones, the dashes as "-". Case and the rest of the punctuation count. Whose words an answer
  * carries (lib/draft/authorship.ts) compares these, so a trip through Word, which curls quotes
@@ -121,8 +119,6 @@ export function textForMode(text: string, mode: TagMode): string {
   return normalizeText(mode === "w" ? shortenMarkers(text) : withoutMarkers(text));
 }
 
-// ------------------------------------------------------------- content controls
-
 /**
  * The `docx` package has no content control, so the builder writes a marker paragraph
  * before and after each item and `wrapControls` turns each pair into a `w:sdt` after packing.
@@ -141,8 +137,8 @@ export const PLACEHOLDER = "Write the answer here.";
 
 /**
  * An empty box shows grey placeholder words, as Word's own controls do. Without them Word
- * can collapse the empty box to nothing, and what a person types lands beside it, not in it
- * (DT-5). Clicking the words selects them, so typing replaces them inside the box; upload.ts
+ * can collapse the empty box to nothing, and what a person types lands beside it, not in it.
+ * Clicking the words selects them, so typing replaces them inside the box; upload.ts
  * reads a box still showing them as empty.
  */
 const placeholder = (pr: string) =>

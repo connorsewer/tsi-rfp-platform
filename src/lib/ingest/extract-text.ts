@@ -21,7 +21,7 @@ export interface ExtractTextResult {
 }
 
 /**
- * WO-ingest step 5. Dispatches by mime type, writes `document_chunks`, sets
+ * Dispatches by mime type, writes `document_chunks`, sets
  * `text_extracted_at`, and appends `package_item.text_extracted`. Idempotent:
  * rerunning deletes and rewrites this item's chunks. Then cuts the file into passages
  * (`passages/store.ts`); that read never fails this one, and its outcome rides on the event.

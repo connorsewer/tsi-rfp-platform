@@ -13,7 +13,7 @@ import { decisionHistory } from "./decision";
 import { decisionView, pursueForm } from "./decision-view";
 
 /**
- * WO-ask step 3 (2b): the pursue decision, its revision and work before the decision on Ask's always-human card. The card is
+ * The pursue decision, its revision and work before the decision on Ask's always-human card. The card is
  * made from the RFP alone, draws the Decision page's own form with the props the page gives it, and only the person's press
  * fills the choice and the reasons, recorded as theirs via Ask.
  */
@@ -133,7 +133,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(Object.keys(p.form!).sort()).toEqual(["decisionPackageId", "decisions", "evidence", "executives", "nextActions", "systemRecommendation"]);
   });
 
-  it("offers only no pursue before a package exists, with no suggestion and no evidence to tick (A5-07)", async () => {
+  it("offers only no pursue before a package exists, with no suggestion and no evidence to tick", async () => {
     const { db, rfp_id } = setup("analysis_in_progress", { pkg: false });
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: null });
     // Pressing can only record a no-pursue, so the card says so, and Ask can tell the person a pursue waits on the package.

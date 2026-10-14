@@ -106,7 +106,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
       expect(r.href).toBe(`/rfps/${fx.rfps.DRAFT}/requirements?req=${rows[i].id}`);
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
-    // Audit B4: DRAFT's AI drafts nobody has edited keep their questions the buyer's (coordinator ruling), so the column says whose words they are.
+    // DRAFT's AI drafts nobody has edited keep their questions the buyer's (coordinator ruling), so the column says whose words they are.
     expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
   });
 
@@ -189,7 +189,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
 
 describe("text from outside TSI (oversight's requirement 2)", () => {
   it("stays its outside() object in the block and the saved part, so showing unreviewed buyer rows marks a fresh conversation", async () => {
-    // The planted RFP's lines are as extraction read them: nobody has reviewed one (audit B4).
+    // The planted RFP's lines are as extraction read them: nobody has reviewed one.
     const unreviewed = `/rfps/${fx.planted.buyer_file.rfp_id}/requirements`;
     const block = await shown("W1", { from: unreviewed, list: "rows", columns: ["label", "text"] });
     expect(block.rows[0].cells.text).toMatchObject({ untrusted: true, source: "buyer_file" });
@@ -211,9 +211,9 @@ describe("text from outside TSI (oversight's requirement 2)", () => {
     expect(await marked(["label", "text"])()).not.toBeNull();
     // TSI's own fields only: nothing outside, nothing marked.
     expect(await marked(["label", "kind", "response"])()).toBeNull();
-    // Reviewed question lines with nothing planted in them are TSI's own too (audit B4, option b): #42, which a person confirmed.
+    // Reviewed question lines with nothing planted in them are TSI's own too (option b): #42, which a person confirmed.
     expect(await marked(["label", "text"], `${requirements()}?q=retention`)()).toBeNull();
-    // An AI draft nobody has edited leaves its question the buyer's (coordinator ruling on B4).
+    // An AI draft nobody has edited leaves its question the buyer's.
     expect(await marked(["label", "text"], requirements())()).not.toBeNull();
   });
 

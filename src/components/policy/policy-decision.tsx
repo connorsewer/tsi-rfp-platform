@@ -19,7 +19,7 @@ import { useZone } from "@/components/shell/zone";
 /**
  * D-090. Under an open policy row, for a super admin: approve the value as it is, or change it
  * (which approves the new value), or put the code's proposal back. Lists change in code.
- * Audit A5-33: Approve takes an optional note and names who approves for whom; going back to the
+ * Approve takes an optional note and names who approves for whom; going back to the
  * proposal asks first. The named approver isn't enforced: any super admin may approve.
  */
 type Result = { ok: boolean; message: string; admin?: true };

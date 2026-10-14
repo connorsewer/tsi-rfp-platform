@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/audit-gate.ts`
  *
- * G-06. CI's dependency check: `npm audit` over what the running app ships, failing on any high or
+ * CI's dependency check: `npm audit` over what the running app ships, failing on any high or
  * critical advisory not accepted in src/lib/deps/audit-gate.ts.
  */
 import { execFileSync } from "node:child_process";

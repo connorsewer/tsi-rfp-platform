@@ -20,10 +20,9 @@ import { erasePerson, type EraseBlocker } from "@/lib/people/erase";
 export interface AccountActionResult {
   ok: boolean;
   message: string;
-  /** The one-time link, shown once. */
   link?: string;
   admin?: true;
-  /** G-11b: the open work that stops an erasure, each with where to hand it over. */
+  /** The open work that stops an erasure, each with where to hand it over. */
   blockers?: EraseBlocker[];
 }
 
@@ -43,7 +42,7 @@ function refresh() {
 }
 
 /**
- * G-08: an operator's account is the operator's to change. A sign-in link to their address, a new
+ * An operator's account is the operator's to change. A sign-in link to their address, a new
  * role or turning them off would hand a super admin the platform's controls, or take them away.
  */
 async function guardOperator(input: { person_id?: string | null; email?: string | null }): Promise<AccountActionResult | null> {
@@ -105,7 +104,7 @@ export async function turnOffAction(fd: FormData): Promise<AccountActionResult> 
   return done(turnOff(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId }));
 }
 
-/** G-07a. Lift a sign-in lock before it runs out, from the super admin's Today. */
+/** Lift a sign-in lock before it runs out, from the super admin's Today. */
 export async function unlockAccountAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
@@ -114,7 +113,7 @@ export async function unlockAccountAction(fd: FormData): Promise<AccountActionRe
   return r;
 }
 
-/** G-11b. Erase a person who asked to be forgotten. The typed name is the confirmation; never an Ask act. */
+/** Erase a person who asked to be forgotten. The typed name is the confirmation; never an Ask act. */
 export async function erasePersonAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;

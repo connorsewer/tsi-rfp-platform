@@ -44,7 +44,7 @@ function countdown(iso: string | null, timezone: string | null): string | null {
  * plain value, and its Assign dialog opens from `?assign=1`. The decision keeps the system's suggestion
  * beside the person's choice.
  */
-/** Audit W-17, IX-41: AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
+/** AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
 export function RfpHeader({
   frame,
   actorId,
@@ -59,9 +59,9 @@ export function RfpHeader({
   frame: RfpFrame;
   actorId: string;
   theRfp?: React.ReactNode;
-  /** Audit A5-15: Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
+  /** Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
   canEdit?: boolean;
-  /** Design C1: a viewer reads the owner; who's on it is a writer's to change. */
+  /** A viewer reads the owner; who's on it is a writer's to change. */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
@@ -75,7 +75,7 @@ export function RfpHeader({
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
-  // Design audit B8: a closed RFP is a record. No countdown; the Due fact reads how and when it ended.
+  // A closed RFP is a record. No countdown; the Due fact reads how and when it ended.
   const closed = !!rfp.lifecycle_state?.endsWith("_closed");
   const due = closed ? null : countdown(rfp.submission_deadline, rfp.submission_timezone);
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
@@ -121,10 +121,10 @@ export function RfpHeader({
         ) : (
           <span className="shrink-0 text-meta text-muted-foreground">Tier not assigned</span>
         )}
-        {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
-        {/* Design audit B8: the facts line reads "Closed <date> · Lost"; folded, the pill keeps the outcome on the name row. */}
+        {/* The stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Neutral. */}
+        {/* The facts line reads "Closed <date> · Lost"; folded, the pill keeps the outcome on the name row. */}
         {closed && <LifecyclePill state={rfp.lifecycle_state} className="hidden shrink-0 @xl:group-data-condensed/head:inline-flex" />}
-        {/* Audit 6 P1: folded, the name row keeps the days left. */}
+        {/* Folded, the name row keeps the days left. */}
         {due && <span className="hidden shrink-0 text-table text-muted-foreground tabular-nums @xl:group-data-condensed/head:inline">{due}</span>}
         <RfpMoreMenu
           rfpId={rfp.rfp_id}
@@ -142,7 +142,7 @@ export function RfpHeader({
           <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} />
         )}
       </div>
-      {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
+      {/* The facts fold away while the work scrolls; hidden, they leave the tab order too. */}
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
       {/* D-198: one line that never wraps. The deadline, its zone and its countdown stay whole; the decision gives way by truncating; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
       <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:shrink [&>*:nth-child(3)]:min-w-0">
@@ -168,14 +168,14 @@ export function RfpHeader({
           )}
         </Fact>
         )}
-        {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
+        {/* Phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="@max-xl:hidden">
           <span className={cn("min-w-0 truncate", owner ? "text-foreground" : "text-muted-foreground")}>{owner ?? "Unassigned"}</span>
         </Fact>
         {/* Phones keep the facts that ask something of you; the Decide tab carries the decision. */}
         <Fact term="Decision" className="@max-xl:hidden">
           {decision ? (
-            // Audit W-17: short enough never to truncate; the rest on hover.
+            // Short enough never to truncate; the rest on hover.
             <span
               className="min-w-0 truncate"
               title={`${label(decision.decision)}, recorded by ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `. The system suggested ${label(decision.system_recommendation).toLowerCase()}.` : ""}`}
@@ -189,7 +189,7 @@ export function RfpHeader({
             <span className="text-muted-foreground">Not yet recorded</span>
           )}
         </Fact>
-        {/* P1 (beauty pass): the CRM record's number and status live in The RFP's "From the CRM", so the facts fit one line. */}
+        {/* The CRM record's number and status live in The RFP's "From the CRM", so the facts fit one line. */}
         {theRfp}
       </div>
       </div>

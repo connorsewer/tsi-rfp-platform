@@ -1,5 +1,5 @@
 /**
- * R10, away and back: the words the shell shows for a turn of the person's while Ask isn't in
+ * Away and back: the words the shell shows for a turn of the person's while Ask isn't in
  * front, and their shapes. No server imports, so the browser can use them (away.ts reads them).
  */
 

@@ -21,7 +21,7 @@ import { FormError } from "@/components/tsi/form-error";
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
  * no reading: one that arrived before that, or one the provider refused. A paid call, so it
- * runs only from the button, never from a bare key (audit SH-15).
+ * runs only from the button, never from a bare key.
  */
 export function ClassifyButton({ intake_event_id, retry = false }: { intake_event_id: string; retry?: boolean }) {
   const [pending, start] = useTransition();
@@ -73,7 +73,7 @@ export function IntakeDecisionForm({
   people: PersonChoice[];
   actorName?: string;
   canAddPeople?: boolean;
-  /** Audit A5-17: where a recorded outcome moves on to, the next waiting item or the list, as Today does. */
+  /** Where a recorded outcome moves on to, the next waiting item or the list, as Today does. */
   nextHref?: string;
 }) {
   const ids = useId();
@@ -158,7 +158,7 @@ export function IntakeDecisionForm({
           {error}
         </FormError>
       )}
-      {/* Audit SH-18: the same act bar as Today's intake step, who records on the left, the act on the right. */}
+      {/* The same act bar as Today's intake step, who records on the left, the act on the right. */}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 @max-xl:[&_kbd]:hidden">
         <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
           <Avatar name={actorName} size="sm" />

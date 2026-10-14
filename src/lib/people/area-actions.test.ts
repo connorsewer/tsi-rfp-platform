@@ -7,7 +7,7 @@ import { REGISTRY } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 
-// WO-ask, conversion slice D: People's roster and subject-area acts, a super admin's, and the CRM's cards.
+// People's roster and subject-area acts, a super admin's, and the CRM's cards.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");

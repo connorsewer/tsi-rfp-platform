@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils"
 
 /**
  * Tabs inside a panel, drawn like the page tabs (SubNav): an underline on a hairline. Base UI
- * owns the roles, the roving focus and the arrow, Home and End keys (design audit B14: no
+ * owns the roles, the roving focus and the arrow, Home and End keys (no
  * hand-built tablist).
  */
 function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col", className)} {...props} />
 }
 
-/** Arrow keys move to the next tab and pick it, as the app's other tab lists do (CS-14). */
+/** Arrow keys move to the next tab and pick it, as the app's other tab lists do. */
 function TabsList({ className, activateOnFocus = true, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List

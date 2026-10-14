@@ -16,7 +16,7 @@ const Undo = z.object({ turn_id: z.string().min(1).max(200) });
 const STATUS: Partial<Record<ActionRefusal["code"], number>> = { invalid_input: 400, signed_out: 401, read_only: 403, super_admin: 403, not_allowed: 403, moved_on: 409 };
 
 /**
- * WO-ask step 2 (S2c): Undo this turn. The person whose turn it was takes back what it changed
+ * Undo this turn. The person whose turn it was takes back what it changed
  * (`undoTurn`), newest first; the answer lists what came back and what stays. It needs Ask on and a
  * person who can write, not Ask's acts: once the switch is off, Ask makes no change, but a person can
  * still take back one it made. The proxy has already refused a cross-site request; this takes JSON only.

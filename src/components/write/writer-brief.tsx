@@ -18,7 +18,7 @@ export function WriterBriefCard({
   brief: WriterBrief;
   /** Off where the page already shows the deadline (Today's head). */
   due?: boolean;
-  /** Design audit B16: the person's own questions on the Document, so the brief says what to do first. */
+  /** The person's own questions on the Document, so the brief says what to do first. */
   yours?: { count: number; undrafted: number } | null;
   className?: string;
 }) {

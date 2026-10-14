@@ -11,9 +11,7 @@ import { NewEntry } from "./new-entry";
 type Result = { ok: boolean; message: string; id?: string };
 
 /**
- * P2 (audit U3-32): one "Add" menu on the Library header in place of three equal buttons, two of
- * which folded to look-alike icons when the header narrowed. Each item opens the sheet,
- * dialog or file picker of the button it replaces.
+ * One "Add" menu on the Library header. Each item opens a sheet, dialog or file picker.
  */
 export function AddMenu({
   create,

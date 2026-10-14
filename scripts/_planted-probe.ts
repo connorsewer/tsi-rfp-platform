@@ -1,4 +1,4 @@
-// Planted-instruction probe (adversarial review H12, D-075). Paid: about 9 Jev reads and one fast-tier OpenAI call
+// Planted-instruction probe (adversarial, D-075). Paid: about 9 Jev reads and one fast-tier OpenAI call
 // (about $0.0004) on an in-memory database. Usage: NODE_USE_ENV_PROXY=1 npx tsx scripts/_planted-probe.ts [triage,gate,more,soc2,fence|all]
 try { process.loadEnvFile?.(".env"); } catch {}
 import { openDb } from "@/lib/domain/db";

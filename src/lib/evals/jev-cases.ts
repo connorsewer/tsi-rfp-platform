@@ -7,7 +7,7 @@ import { practiceIds } from "@/lib/tour/practice-scope";
 import { currentValue, JUDGED_LINES, lineKey, reportLines, type LabeledRead, type LineReport } from "./policy-lines";
 
 /**
- * Jev audit step 4. Every judged policy line measured on TSI's own cases. Live Jev reads are
+ * Every judged policy line measured on TSI's own cases. Live Jev reads are
  * sampled as they happen, one case per line a read would move; a person answers each case blind
  * (the question Jev was asked, without its probability), and the labelled cases give each line
  * the same report the citation line gets: wrong acts and missed acts today, and where the line
@@ -90,7 +90,7 @@ export interface CaseCandidate {
   probability: number;
 }
 
-/** The cases one read gives: one per answer a rule maps to a line. Pure, so it can be tested without a db. */
+/** The cases one read gives: one per answer a rule maps to a line. */
 export function casesFromRead(feature: JudgeFeature | undefined, state: Record<string, unknown>, questions: JudgeQuestion[], answers: JudgeAnswer[]): CaseCandidate[] {
   if (!feature) return [];
   const rules = CASE_RULES.filter((r) => r.feature === feature);
@@ -124,7 +124,6 @@ function batchedItem(state: Record<string, unknown>, id: string): Record<string,
   return item ? { question: item.text ?? "" } : state;
 }
 
-/** The line a case measures, from the policy the app reads now. */
 const lineValue = (key: string) => {
   const line = JUDGED_LINES.find((l) => lineKey(l) === key);
   return line ? currentValue(line.path) : null;
@@ -241,7 +240,6 @@ export function labeledCaseReads(db: Db): LabeledRead[] {
 }
 
 export interface CaseLineRow extends LineReport {
-  /** Cases waiting for a label. */
   open: number;
 }
 

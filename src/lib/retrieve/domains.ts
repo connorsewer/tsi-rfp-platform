@@ -32,7 +32,6 @@ export const CONTENT_DOMAIN_KEYWORDS: Record<string, string[]> = {
 /** One line per domain for a judge option: its name, then the first few keywords. */
 export const domainDescription = (domain: string) => `${domain.replace(/_/g, " ")}: ${(CONTENT_DOMAIN_KEYWORDS[domain] ?? []).slice(0, 6).join(", ")}`;
 
-/** Collections that also name a content domain outright. */
 const COLLECTION_TO_DOMAIN: Record<string, string> = {
   "information security": "information_security",
   compliance: "compliance",
@@ -50,7 +49,7 @@ export const splitCollections = (raw: string) =>
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * Jev audit step 5. A keyword matches at the start of a word, never inside one: "rate" does not
+ * A keyword matches at the start of a word, never inside one: "rate" does not
  * tag "accurate" as pricing, nor "api" "capital", nor "tax" "syntax". A short keyword (four
  * letters or fewer) must be the whole word, plural allowed, so "fee" doesn't tag "feedback";
  * a longer one still matches its forms ("recruit" in "recruiting", "indemnif" in "indemnify").

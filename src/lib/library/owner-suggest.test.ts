@@ -90,7 +90,7 @@ describe("owner suggestions (D-042)", () => {
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" }).ok).toBe(false);
   });
 
-  it("assigns as one bulk batch, so Undo takes every assignment back (design audit B15)", () => {
+  it("assigns as one bulk batch, so Undo takes every assignment back", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const r = acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" });
@@ -102,7 +102,7 @@ describe("owner suggestions (D-042)", () => {
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, s.soc.content_item_id)).get()!.owner_id).toBeNull();
   });
 
-  it("lists a group's entries with what each matched on, and assigns only the ticked ones (L-18)", () => {
+  it("lists a group's entries with what each matched on, and assigns only the ticked ones", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     db.update(content_items)

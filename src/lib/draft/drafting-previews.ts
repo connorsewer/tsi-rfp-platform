@@ -23,7 +23,7 @@ import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
 
 /**
- * WO-ask step 2 (S2e-2): what each Drafting act's card says before anyone presses it, and what it
+ * What each Drafting act's card says before anyone presses it, and what it
  * read to say it. A preview refuses, in the one shape, when there is nothing to show: the question
  * is gone, or the act would change nothing. Answers keep a version; a question, a run and the notes
  * don't, so their versions are digests of the fields read (`digest`). A press draws the preview
@@ -53,7 +53,7 @@ export const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requir
 /**
  * Why a new draft of this answer is a person's call on the Draft page, when it is: approved or
  * final words, or words a reviewer sent back with notes. Ask and agents propose a revision instead
- * (WO-ask S2e-2, hold 6); the page's own Redraft stays the person's.
+ * (hold 6); the page's own Redraft stays the person's.
  */
 export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | null {
   if (!a) return null;
@@ -62,7 +62,7 @@ export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | 
   return null;
 }
 
-/** The card for one draft. A person at the page's Redraft may draft any answer, as the run lets them (#513 review), so only other callers are held. */
+/** The card for one draft. A person at the page's Redraft may draft any answer, as the run lets them (review), so only other callers are held. */
 export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: string }, by: { via: Via }): Promise<Preview> {
   const refusal = draftingRefusal(db, i.rfp_id) ?? (currentResponse(db, i.requirement_id) ? null : listHold(db, i.rfp_id, i.requirement_id));
   if (refusal) return nope(refusal);
@@ -176,7 +176,7 @@ export function notesPreview(db: Db, i: { rfp_id: string; notes: string }): Prev
   if (notes === (rfp.notes ?? "")) return nope(NOTES_SAME);
   return {
     says: notes ? "Save the drafting notes. New drafts and revisions follow them" : "Clear the drafting notes",
-    // The whole text, before and after: a card in a marked conversation shows every word it would save (F7).
+    // The whole text, before and after: a card in a marked conversation shows every word it would save.
     shows: { before: rfp.notes ?? null, after: notes || null },
     versions: { [`drafting_notes:${i.rfp_id}`]: digest(rfp.notes ?? null) },
   };
@@ -206,7 +206,7 @@ export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
 }
 
 /**
- * The clean answers, each listed for the person to leave out (WO-ask step 3, D-181: the one batch of always-human decisions).
+ * The clean answers, each listed for the person to leave out (D-181: the one batch of always-human decisions).
  * The card reads the list and each answer's version, so a list or an answer that moved makes it stale.
  */
 export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {

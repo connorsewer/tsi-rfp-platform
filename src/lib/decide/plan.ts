@@ -18,7 +18,7 @@ import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
  * `approvePlan` is the human act. When kick-off answers are on the record the kick-off
  * was held; otherwise approval records a waiver, with the person's reason when they gave one.
  *
- * AI plan 3.5: the plan is drafted as soon as the RFP is pursued, for the suggested tier, and
+ * The plan is drafted as soon as the RFP is pursued, for the suggested tier, and
  * `confirmTierAndPlan` records the tier and approves the plan in one act. A different tier is
  * still a recorded override with its reason (AGENTS.md rule 12), and redraws the plan for it.
  */
@@ -42,7 +42,7 @@ export interface GeneratePlanResult {
   /** True when no submission milestone came back and one was added at the deadline. */
   submission_milestone_added: boolean;
   cost_usd: number;
-  /** AI plan 6.2: the win themes drafted with the plan. Empty when there was nothing to draft from. */
+  /** The win themes drafted with the plan. Empty when there was nothing to draft from. */
   win_themes: WinTheme[];
 }
 
@@ -71,7 +71,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   requireState(inputs.rfp, PLANNABLE_STATES, "A project plan");
   const skipped = (reason: string, cost_usd = 0): GeneratePlanResult => ({ status: "skipped", reason, milestones: [], tasks: [], clamped: 0, submission_milestone_added: false, cost_usd, win_themes: [] });
 
-  // AI plan 3.5: a pursued RFP is planned for the suggested tier, suggested here first when nothing has been yet.
+  // A pursued RFP is planned for the suggested tier, suggested here first when nothing has been yet.
   // The package's tier stands in only when the tier suggestion itself doesn't come back.
   let cost = 0;
   if (inputs.rfp.lifecycle_state === "pursue_approved" && !inputs.rfp.support_tier && !latestTierRecommendation(db, rfp_id)) {
@@ -215,7 +215,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
       submission_milestone_added,
       assumptions: plan.assumptions,
       ai_run_id: run.ai_run_id,
-      // AI plan 6.2: a suggestion until a person saves it as a kick-off answer.
+      // A suggestion until a person saves it as a kick-off answer.
       win_themes,
       win_theme_basis: { bids: themeInputs.bids.length, scoring: themeInputs.weights.length + themeInputs.criteria.length },
       // D-117: kick-off answers drafted from the buyer's text, suggestions until a person saves them.
@@ -249,7 +249,6 @@ export interface ApprovePlanResult {
   kickoff_waived: boolean;
 }
 
-/** The waiver's reason when the person gave none. */
 export const NO_WAIVER_REASON = "Approved without a kick-off. No reason given.";
 
 /**
@@ -339,7 +338,7 @@ export type ConfirmTierAndPlanResult =
   | { status: "replan"; tier: AssignTierResult };
 
 /**
- * AI plan 3.5: "Confirm tier and plan", one act. From pursue approved it records the tier
+ * "Confirm tier and plan", one act. From pursue approved it records the tier
  * (assigned, or overridden with its reason) and approves the plan drafted for it, together.
  * When the chosen tier isn't the one the plan was drafted for, only the tier is recorded and
  * the caller redraws the plan; the person then approves the redrawn one. From tier assigned

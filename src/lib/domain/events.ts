@@ -12,20 +12,20 @@ import type { Tx } from "./tx";
  * arrived, `via` in the metadata (WO-ask: a stored field, never a prefix on the correlation id).
  * An event written inside an act takes its `via` from the act (`./charge`) unless it names one, and
  * an act Ask ran adds its `turn_id`, `marked` when the conversation read text from outside TSI, and
- * the tool call it ran for (`call`), so a Retry finds what a step it lost did (S2d). An always-human
- * act pressed on Ask's card adds where its reason came from (`rationale_from`, WO-ask step 3).
+ * the tool call it ran for (`call`), so a Retry finds what a step it lost did. An always-human
+ * act pressed on Ask's card adds where its reason came from (`rationale_from`).
  * `events.test.ts` guards that nothing else inserts a row.
  */
 export type WorkflowEventRow = typeof workflow_events.$inferSelect;
 
 export interface WorkflowEventInput extends Omit<typeof workflow_events.$inferInsert, "sequence"> {
-  /** How the act arrived (D-181, WO-ask step 0b). Stored in the metadata; inside an act, the act's own. */
+  /** How the act arrived (D-181). Stored in the metadata; inside an act, the act's own. */
   via?: Via;
 }
 
 /**
  * The metadata as stored: the event's own, with `via` when the act it belongs to has one, and, for an
- * act Ask ran, its turn, whether the conversation was marked (WO-ask step 2) and its tool call (S2d).
+ * act Ask ran, its turn, whether the conversation was marked and its tool call.
  */
 function withVia(metadata: Record<string, unknown> | null | undefined, via: Via | undefined): Record<string, unknown> {
   const charge = currentCharge();
@@ -44,7 +44,7 @@ function withVia(metadata: Record<string, unknown> | null | undefined, via: Via 
 }
 
 /**
- * G-10a. Each row as it will be stored: its sequence, id and time fixed here rather than by the
+ * Each row as it will be stored: its sequence, id and time fixed here rather than by the
  * database, so its hash (over the one before it) is written in the same insert.
  */
 function chained(db: Db | Tx, inputs: WorkflowEventInput[]) {

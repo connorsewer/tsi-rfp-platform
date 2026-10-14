@@ -3,7 +3,7 @@ import type { MySpend } from "@/lib/ask/spend";
 import { endingWords, heard, needsYou, paragraphs, plainText, unsaid } from "./announce";
 import type { Part, ShownTurn } from "./use-ask";
 
-// WO-ask step 1: what the panel's one live region says, and the words under a turn that ended.
+// What the panel's one live region says, and the words under a turn that ended.
 
 const text = (t: string, state?: "streaming" | "done") => ({ type: "text", text: t, ...(state && { state }) }) as Part;
 const tool = (name: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) =>
@@ -56,7 +56,7 @@ describe("the live region's words", () => {
     expect(words({ status: "done" })).toBe(null);
     expect(words({ status: "paused", note: "Paused at $0.50." })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Paused at $1.50." })).toEqual({ says: "This turn has used $1.50. Keep going?" });
-    // S2d-4: Keep going goes on to the next 12, so the sentence counts the steps rather than calling them the most a turn allows.
+    // Keep going goes on to the next 12, so the sentence counts the steps rather than calling them the most a turn allows.
     expect(words({ status: "paused", note: "Paused after 24 steps." })).toEqual({ says: "Ask has taken 24 steps on this. Keep going?" });
     // A turn paused before S2d-4 kept "Continue?" on its note; it reads the same.
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
@@ -68,7 +68,7 @@ describe("the live region's words", () => {
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
   });
 
-  // WO-ask step 2 (S2d): a failed turn says only what is true of what it left, as the server read it.
+  // A failed turn says only what is true of what it left, as the server read it.
   it("says what a failed turn left behind, and nothing until that is known", () => {
     const failed = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, status: "failed", note: "The model didn't answer", ...over }), spend, "America/Chicago");
     expect(failed({ wrote: null })).toEqual({ says: "The model didn't answer." });
@@ -83,7 +83,7 @@ describe("the live region's words", () => {
   });
 });
 
-// WO-ask step 2: a card is heard as one more paragraph, and a turn that ends on one says nothing changes until it is pressed.
+// A card is heard as one more paragraph, and a turn that ends on one says nothing changes until it is pressed.
 describe("a turn that made a card", () => {
   const card = (says: unknown) => tool("plan_add_task", { ok: true, card: { id: "card-1", says, undo: "none" }, waits: "The person presses the card to run it." });
 
@@ -99,7 +99,7 @@ describe("a turn that made a card", () => {
   });
 });
 
-// S2b: new words Ask proposed are heard as one more paragraph, and nothing changes until the person accepts them.
+// New words Ask proposed are heard as one more paragraph, and nothing changes until the person accepts them.
 describe("a turn that proposed new words", () => {
   const proposed = tool("answer_revise", { ok: true, proposed: { change_id: "pc-1", label: "3.3" }, waits: "The person reads the proposed words." });
 

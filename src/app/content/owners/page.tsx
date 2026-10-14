@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function SuggestedOwnersPage() {
   await showViewerTimes();
-  // Design C1: a viewer sees the suggestions; assigning owners is a writer's.
+  // A viewer sees the suggestions; assigning owners is a writer's.
   const canWrite = await seesWriterEdits();
   const s = ownerSuggestions(getDb());
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
@@ -36,7 +36,7 @@ export default async function SuggestedOwnersPage() {
           <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (
-        // Audit 2 LI-14: with an empty SME map "every entry has an owner" was true only because the map covered nothing.
+        // With an empty SME map "every entry has an owner" was true only because the map covered nothing.
         <EmptyState
           variant="panel"
           title="No suggestions right now"
