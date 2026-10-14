@@ -24,25 +24,28 @@ export function FacetChips({ chips, label }: { chips: FacetChip[]; label: string
   const box = useRef<HTMLDivElement>(null);
   const natural = useRef(0);
   const [fits, setFits] = useState(true);
+  const [measured, setMeasured] = useState(false);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const check = () => {
       const row = el.querySelector<HTMLElement>("nav");
-      if (row) natural.current = row.scrollWidth;
+      if (row) natural.current = oneLine(row);
       setFits(natural.current <= el.clientWidth + 1);
+      setMeasured(true);
     };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);
+    el.querySelectorAll<HTMLElement>("nav > *").forEach((chip) => ro.observe(chip));
     return () => ro.disconnect();
-  }, [chips.length]);
+  }, [chips.length, fits]);
   const current = chips.find((c) => c.on) ?? chips[0];
 
   return (
-    <div ref={box} className="mt-2 min-w-0">
+    <div ref={box} data-slot="fit" data-measured={measured || undefined} className="mt-2 min-w-0">
       {fits ? (
-        <nav aria-label={label} className="flex gap-1 overflow-hidden">
+        <nav aria-label={label} className="flex flex-wrap gap-1">
           {chips.map((f) => (
             <Link
               key={f.key || "all"}
@@ -75,6 +78,13 @@ export function FacetChips({ chips, label }: { chips: FacetChip[]; label: string
       )}
     </div>
   );
+}
+
+/** The chips' width on one line. They wrap until the page has measured them, so nothing is ever cut. */
+function oneLine(row: HTMLElement): number {
+  const chips = [...row.children] as HTMLElement[];
+  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  return chips.reduce((sum, c) => sum + c.scrollWidth, 0) + gap * Math.max(0, chips.length - 1);
 }
 
 /** The "All" chip's key is empty, which a select reads as nothing chosen. */

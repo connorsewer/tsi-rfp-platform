@@ -107,23 +107,27 @@ export function Segmented<V extends string>({
   const box = useRef<HTMLDivElement>(null);
   const natural = useRef(0);
   const [fits, setFits] = useState(true);
+  const [measured, setMeasured] = useState(false);
   useLayoutEffect(() => {
     const row = rowOf(box.current);
-    if (!row) return;
+    if (!row) return setMeasured(true);
     const check = () => {
       const track = box.current?.querySelector<HTMLElement>("[data-track]");
       if (track) natural.current = track.scrollWidth;
       setFits(natural.current + beside(row, box.current!) <= row.clientWidth + 1);
+      setMeasured(true);
     };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(row);
+    // A segment grows without the row moving when its words change width (the page font arriving).
+    box.current?.querySelectorAll<HTMLElement>("[data-track] > *").forEach((segment) => ro.observe(segment));
     return () => ro.disconnect();
-  }, [options.length]);
+  }, [options.length, fits]);
   const word = (o: SegmentedOption<V>) => o.name ?? (typeof o.label === "string" ? o.label : o.value);
 
   return (
-    <div ref={box} className="contents">
+    <div ref={box} data-slot="fit" data-measured={measured || undefined} className="contents">
       {fits ? <Track options={options} value={value} onValueChange={onValueChange} label={label} className={className} wide={wide} /> : (
         <ChoiceSelect
           aria-label={label}
