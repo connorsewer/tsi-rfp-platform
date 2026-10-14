@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useAddress } from "./address";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
@@ -23,7 +23,7 @@ export function useCrumbName(path: string): string | null {
 }
 
 export function CrumbName({ name }: { name: string }) {
-  const path = usePathname();
+  const path = useAddress();
   useEffect(() => {
     current = { path, name };
     emit();

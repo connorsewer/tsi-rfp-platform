@@ -81,3 +81,16 @@ export function SettingsGroup({
     </section>
   );
 }
+
+/**
+ * B F24: a label and its value on one line. Below @md they stack, both left-aligned, so a wrapped
+ * description never ragged-rights against the edge; from @md the value sits right.
+ */
+export function SettingsRow({ label, children, className }: { label: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <li className={cn("flex min-h-(--row-h) flex-col items-start gap-0.5 border-b border-border py-1.5 text-left text-table @md:flex-row @md:items-center @md:justify-between @md:gap-3", className)}>
+      <span className="shrink-0">{label}</span>
+      <span className="text-muted-foreground @md:text-right">{children}</span>
+    </li>
+  );
+}

@@ -332,9 +332,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             {tab === "source" && (
               <Facts
                 rows={[
-                  ["Sender", <>{row.sender_name ?? "Not recorded"}{row.sender_email && <span className="block text-meta break-all text-muted-foreground">{row.sender_email}</span>}</>],
+                  ["Sender", <>{row.sender_name ?? "Not yet recorded"}{row.sender_email && <span className="block text-meta break-all text-muted-foreground">{row.sender_email}</span>}</>],
                   ["How it arrived", label(row.source_channel)],
-                  ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not recorded")],
+                  ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not yet recorded")],
                   ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-meta break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
                   ...(isAskReference(row.raw_message_reference)
                     ? ([["Added", "From Ask, in the words of whoever added it"]] as Array<[string, React.ReactNode]>)

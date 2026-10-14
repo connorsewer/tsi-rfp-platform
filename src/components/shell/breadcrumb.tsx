@@ -2,12 +2,13 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { locate } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
 import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
 import { useCrumbName } from "./crumb-name";
+import { useAddress } from "./address";
 
 /**
  * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
@@ -38,7 +39,8 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
  */
 function settingsPlace(segments: string[]): Crumb[] | null {
   const tab = segments[0] === "policy" || (segments[0] === "settings" && segments.length === 2 && ["crm", "agents", "system"].includes(segments[1]));
-  if (tab) return [];
+  // Rule 20 (change 20): the place is the crumb on every tab, so a landing names where you are.
+  if (tab) return [{ label: "Settings", href: "/settings", last: true }];
   // Design audit B17 (A-S3): a page under System is "System › <page>", the one way back, so the page needs no line of its own.
   const under = segments[0] === "settings" && segments[1] === "system" && segments.length === 3 ? SYSTEM_PAGES[segments[2]] : undefined;
   if (!under) return null;
@@ -50,10 +52,10 @@ function settingsPlace(segments: string[]): Crumb[] | null {
 }
 
 /** The labeling pages sit under System's Check accuracy section. */
-const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks" };
+const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks", activity: "Activity" };
 
 export function Breadcrumb() {
-  const pathname = usePathname();
+  const pathname = useAddress();
   const search = useSearchParams().toString();
   const shell = useShellState();
   const named = useCrumbName(pathname);
@@ -81,10 +83,16 @@ export function Breadcrumb() {
   });
   if (inRfp && !settings) crumbs.push(...rfpPlace(`/rfps/${segments[1]}`, segments.slice(2), search));
   // A page that names itself (an intake item) ends the crumb with its name.
-  if (named && !settings && crumbs.length && !crumbs[crumbs.length - 1].last) crumbs.push({ label: named, href: pathname, last: true });
+  // The 404 names itself too; an address under no place starts from Today.
+  if (named && !settings && !crumbs[crumbs.length - 1]?.last) {
+    if (!crumbs.length) crumbs.push({ label: "Today", href: "/today", last: false });
+    crumbs.push({ label: named, href: pathname, last: true });
+  }
   // Audit SH-29: a one-level page's crumb only repeats its title. A lone crumb above the page
   // (an intake item) stays as the way back.
-  if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last)) return null;
+  // Rule 20 (change 20): the exception is a place with tabs; its H1 names the tab, so the crumb names the place.
+  const tabbedPlace = ["content", "insights", "settings", "policy"].includes(segments[0]);
+  if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last && !tabbedPlace)) return null;
   // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.
   // When the page's own segment has no crumb (an intake item), the last crumb is the level above
   // and stays on phones as the back link.

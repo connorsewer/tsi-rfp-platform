@@ -50,9 +50,10 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   return (
     <PageFrame width="split">
       <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
+      {/* Rule 15 (change 16): one section, so no heading and no number column; the tab already says Final QA. */}
       <Section
         id="s-final-qa"
-        title="Final QA"
+        label="Final QA"
         ev={last ? `event:${last.sequence}` : undefined}
         aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
       >
@@ -72,7 +73,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         {(qa.state === "in_qa" || qa.state === "signed_off") && (
           <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
             <dt className="text-meta text-muted-foreground">Started by</dt>
-            <dd className="min-w-0 text-pretty">{qa.started_by ? `${who(qa.started_by)}${qa.started_at ? `, ${formatDateTime(qa.started_at)}` : ""}` : "Not recorded"}</dd>
+            <dd className="min-w-0 text-pretty">{qa.started_by ? `${who(qa.started_by)}${qa.started_at ? `, ${formatDateTime(qa.started_at)}` : ""}` : "Not yet recorded"}</dd>
             {qa.state === "signed_off" && (
               <>
                 <dt className="text-meta text-muted-foreground">Signed off by</dt>

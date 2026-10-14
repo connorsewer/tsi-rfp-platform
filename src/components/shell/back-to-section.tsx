@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAddress } from "./address";
 import { Button } from "@/components/ui/button";
 
 /** The section a dead address sits in, as the breadcrumb names it; Today when it sits in none. */
@@ -21,7 +21,7 @@ export function sectionOf(path: string): { href: string; name: string } {
 
 /** Audit B12: a dead link offers the way back to where it was meant to lead. */
 export function BackToSection() {
-  const { href, name } = sectionOf(usePathname() ?? "/");
+  const { href, name } = sectionOf(useAddress());
   return (
     <Button variant="secondary" render={<Link href={href} />} nativeButton={false}>
       Back to {name}

@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, Cpu, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -328,8 +328,17 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
     <details className="group text-table">
       <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none select-none hover:text-foreground focus-visible:focus-ring">
         What the AI did
-        {failed > 0 && <> · <FormError inline quiet>{failed} failed</FormError></>}
-        {standIn > 0 && <span> · {standIn} read without Jev</span>}
+        {/* Change 17: a count of failed runs is neutral, with its icon in secondary text (rule 12: no verdict hue on a count). */}
+        {failed > 0 && (
+          <>
+            {" · "}
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <CircleAlert aria-hidden className="size-3.5" />
+              {failed} failed
+            </span>
+          </>
+        )}
+        {standIn > 0 && <span> · {standIn} read without the fact checker</span>}
       </summary>
       <Table frameClassName="mt-2 max-w-2xl" className="tabular-nums" aria-label="AI work on this RFP">
         <TableHeader>

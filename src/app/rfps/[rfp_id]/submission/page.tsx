@@ -151,7 +151,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         ]}
       />
       <StageColumns rail={rail} railLabel="Readiness and the next act">
-        <div className="border-t border-border">
+        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
+        <div>
         <Section n={1} id="s-ready" title="Readiness" aside={<span className="text-meta text-muted-foreground tabular-nums">{checklist.length} checks</span>}>
           <ul className="flex flex-col">
             {checklist.map((item) => {

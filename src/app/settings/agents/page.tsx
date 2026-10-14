@@ -1,6 +1,5 @@
 import { count } from "@/lib/format/count";
 import { monthDay, monthDayTime } from "@/lib/format/date";
-import { Bot } from "lucide-react";
 import { headers } from "next/headers";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -175,7 +174,7 @@ export default async function AgentsPage() {
           description="Wake your agent when something happens, or at a set time. It gets a playbook, the TSI way of doing that job, and does the work with its key. Nothing here does the work for it."
         >
           {liveKeys.length === 0 ? (
-            <EmptyState variant="inline" icon={<Bot aria-hidden />} title="No live keys" body="Make a key below, then choose what wakes it." />
+            <EmptyState variant="inline" title="No live keys" body="Make a key below, then choose what wakes it." />
           ) : (
             <div className="flex flex-col gap-8">
               {liveKeys.map((k) => {
@@ -233,7 +232,7 @@ export default async function AgentsPage() {
 
         <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task.">
           {keys.length === 0 ? (
-            <EmptyState variant="inline" icon={<Bot aria-hidden />} title="No keys yet" body="Make one above for each agent you connect." />
+            <EmptyState variant="inline" title="No keys yet" body="Make one above for each agent you connect." />
           ) : (
             <div className="overflow-x-auto">
               <Table>

@@ -22,7 +22,8 @@ export function LibraryTabs() {
   const pathname = usePathname();
   const { counts } = useShellState();
   // Only the views carry the tabs; an entry, a compare or the Word changes page keeps its own header.
-  const current = TABS.find((t) => pathname === t.href);
+  // Rule 20 (change 20): the search is a view of the entries, so it keeps the row with Entries marked.
+  const current = TABS.find((t) => pathname === t.href) ?? (pathname === "/content/search" ? TABS[0] : undefined);
   if (!current) return null;
   return (
     <SubNav

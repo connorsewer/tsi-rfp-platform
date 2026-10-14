@@ -17,6 +17,7 @@ import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
@@ -107,9 +108,8 @@ export function DocumentView({
 
   if (total === 0) {
     return (
-      <p className="mx-auto max-w-md py-16 text-center text-table text-pretty text-muted-foreground">
-        The document fills in as questions come from Requirements. <TextLink inline href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>
-      </p>
+      // Rule 14 (change 14): left-aligned, never centred.
+      <EmptyState variant="panel" title="The document fills in as questions come from Requirements." action={<TextLink href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>} />
     );
   }
 

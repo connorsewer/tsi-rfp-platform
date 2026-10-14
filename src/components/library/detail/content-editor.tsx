@@ -54,6 +54,7 @@ export function ContentEditor({
   saveAndApprove,
   copy,
   wordHref,
+  review,
   actions,
   children,
 }: {
@@ -70,11 +71,14 @@ export function ContentEditor({
   copy?: { trustStatus: string; conditions: string | null };
   /** A Word copy of this entry that can be edited and uploaded back to the Library. */
   wordHref?: string;
+  /** Send this version to an expert by review link; in More (rule 10), the sheet held here so it outlives the menu. */
+  review?: { people: ReviewPeople; create: CreateReviewLink };
   /** Beauty pass P4: the entry's own acts (Send for review, Record decision) end the same row. */
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [reviewing, setReviewing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftBody, setDraftBody] = useState(body);
@@ -148,7 +152,8 @@ export function ContentEditor({
         // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
           {editable && (
-            <Tip text="Edit · E"><Button variant="outline" size="sm" onClick={open}>
+            // Rule 10: one secondary per region (Copy answer); Edit is ghost, the rest wait in More.
+            <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open}>
               <Pencil aria-hidden />
               Edit
             </Button></Tip>
@@ -173,8 +178,8 @@ export function ContentEditor({
               </span>
             )}
             {actions && <span className="flex items-center gap-2">{actions}</span>}
-            {/* The Word copy is a once-in-a-while act: it waits in More, not beside the entry's decision. */}
-            {editable && wordHref && (
+            {/* Rule 10: Send for review and the Word copy wait in More, not beside the entry's decision. */}
+            {(review || (editable && wordHref)) && (
               <DropdownMenu>
                 <Tip text="More">
                   <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
@@ -182,13 +187,22 @@ export function ContentEditor({
                   </DropdownMenuTrigger>
                 </Tip>
                 <DropdownMenuContent align="end" className="w-auto min-w-44">
-                  <DropdownMenuItem render={<a href={wordHref} download />}>
-                    <FileDown aria-hidden />
-                    Download a Word copy to edit
-                  </DropdownMenuItem>
+                  {review && (
+                    <DropdownMenuItem onClick={() => setReviewing(true)}>
+                      <Send aria-hidden />
+                      Send for review…
+                    </DropdownMenuItem>
+                  )}
+                  {editable && wordHref && (
+                    <DropdownMenuItem render={<a href={wordHref} download />}>
+                      <FileDown aria-hidden />
+                      Download a Word copy to edit
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+            {review && <ReviewSheet open={reviewing} onOpenChange={setReviewing} version={version} people={review.people} create={review.create} />}
           </span>
         </div>
       )}
@@ -305,37 +319,24 @@ function History({ lines, current, onRestore }: { lines: VersionLine[]; current:
   );
 }
 
-/** "Send for review" on an entry: a D-018 link at this version. Trust doesn't change until the owner records it. */
-export function SendEntryForReview({
-  version,
-  people,
-  create,
-}: {
-  version: number;
-  people: Array<{ id: string; name: string; department: string | null }>;
-  create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result & { path?: string; expires_at?: string }>;
-}) {
-  const [open, setOpen] = useState(false);
+type ReviewPeople = Array<{ id: string; name: string; department: string | null }>;
+type CreateReviewLink = (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result & { path?: string; expires_at?: string }>;
+
+/** The review-link sheet, opened from the entry's More menu. */
+function ReviewSheet({ open, onOpenChange, version, people, create }: { open: boolean; onOpenChange: (open: boolean) => void; version: number; people: ReviewPeople; create: CreateReviewLink }) {
   return (
-    <>
-      {/* LI-09: the same height as "Record decision" beside it. */}
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Send aria-hidden />
-        Send for review
-      </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
-          <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>Send for review</SheetTitle>
-            <SheetDescription className="text-table">
-              The expert opens version {version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="px-5 py-4">
-            <ReviewLinkForm people={people} version={version} create={create} noun="entry" />
-          </div>
-        </SheetContent>
-      </Sheet>
-    </>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
+        <SheetHeader className="border-b border-border px-5 py-4">
+          <SheetTitle>Send for review</SheetTitle>
+          <SheetDescription className="text-table">
+            The expert opens version {version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="px-5 py-4">
+          <ReviewLinkForm people={people} version={version} create={create} noun="entry" />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

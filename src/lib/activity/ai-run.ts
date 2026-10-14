@@ -69,7 +69,7 @@ export interface AiRunRow {
 function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
   if (r.kind === "judge") return r.judge_adapter === "llm-fallback" ? "Fast tier, standing in for Jev" : "Jev";
   if (r.kind === "embed") return "Meaning search";
-  return r.tier === "reasoning" ? "Reasoning tier" : r.tier === "fast" ? "Fast tier" : "Not recorded";
+  return r.tier === "reasoning" ? "Reasoning tier" : r.tier === "fast" ? "Fast tier" : "Not yet recorded";
 }
 
 export function runOutcome(r: Pick<Run, "kind" | "status">): { ok: boolean; text: string } {

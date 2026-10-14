@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useAddress } from "@/components/shell/address";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ShellState } from "@/lib/shell/state";
 
@@ -23,7 +24,7 @@ const JOB_POLL_MS = 4000;
 export function ShellStateProvider({ initial, children }: { initial: ShellState; children: React.ReactNode }) {
   const [state, setState] = useState(initial);
   const [from, setFrom] = useState(initial);
-  const pathname = usePathname();
+  const pathname = useAddress();
   const router = useRouter();
   const running = useRef({ path: initial.path, count: initial.jobs.length });
   const reloaded = useRef(0);

@@ -1,4 +1,3 @@
-import { Users } from "lucide-react";
 import { label } from "@/components/rfp/labels";
 import { AwayControl } from "@/components/people/away-control";
 import { AddAreaButton, AreaMenu, CoverCell, PersonDialog } from "@/components/people/people-editor";
@@ -95,7 +94,6 @@ export default async function PeoplePage() {
         <PageHeader title="People" />
         <EmptyState
           variant="panel"
-          icon={<Users aria-hidden />}
           title="Nobody on the list yet"
           body={edits ? "Add people here, or import the expert list. Each subject area then shows its owner and backup." : "A super admin adds people here. Each subject area then shows its owner and backup."}
           action={edits ? <PersonDialog trigger="add" save={savePerson} /> : undefined}

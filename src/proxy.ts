@@ -69,6 +69,10 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   // Design audit B17: past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
   // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
   const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname, actorId);
+  // The rewritten request comes back through here as /_missing; the address asked for rides along so the shell draws the page the
+  // browser shows (shell/address.tsx). The root layout trusts it, so one sent from outside is dropped.
+  if (missing) headers.set("x-asked-path", pathname);
+  else if (pathname !== "/_missing") headers.delete("x-asked-path");
   const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
   const header = cspHeaderName(cspMode());
   if (!header) return pass({ request: { headers } });

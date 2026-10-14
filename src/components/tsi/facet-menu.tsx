@@ -14,6 +14,7 @@ export function FacetMenu({
   onChange,
   labelFor = label,
   tip,
+  anyLabel = "Any",
 }: {
   name: string;
   value: string | null;
@@ -22,6 +23,8 @@ export function FacetMenu({
   labelFor?: (v: string) => string;
   /** The rule the facet carries, in its tooltip ("Only Questions go to Draft."). */
   tip?: string;
+  /** The no-filter item's words, when "Any" doesn't say it ("Every fact"). */
+  anyLabel?: string;
 }) {
   const ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm pr-2 pl-1.5 outline-none select-none data-highlighted:bg-surface-hover";
   return (
@@ -47,7 +50,7 @@ export function FacetMenu({
                       <Check aria-hidden className="size-3.5" />
                     </Menu.RadioItemIndicator>
                   </span>
-                  {o ? labelFor(o) : "Any"}
+                  {o ? labelFor(o) : anyLabel}
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>

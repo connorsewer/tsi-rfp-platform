@@ -8,7 +8,7 @@ import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { label } from "@/components/rfp/labels";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { Meter } from "@/components/tsi/meter";
-import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
@@ -135,7 +135,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         }
       />
       <StageColumns rail={rail} railLabel="Pre-flight and the export">
-        <div className="border-t border-border">
+        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
+        <div>
           <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
@@ -217,47 +218,48 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               </ul>
             )}
           </Section>
+
+          {/* Change 16: the CRM block is Section 3 in the same column, so its button ends where the others do. */}
+          <Section n={3} id="s-crm" title="For the CRM">
+            <ul className="flex flex-col">
+              <FileRow
+                name="CRM fields"
+                what={<>The fields this app keeps on the RFP&rsquo;s CRM record. {preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself; this CSV is for updating it by hand.</>}
+                line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : <p className="text-meta text-muted-foreground tabular-nums">{countLocale(preview.rows.length, "field")}</p>}
+              >
+                <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Download the CSV
+                </a>
+              </FileRow>
+            </ul>
+          <details className="group">
+            <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
+            <Table frameClassName="border-t border-border" aria-label="CRM field preview">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Field</TableHead>
+                  <TableHead>Value here</TableHead>
+                  <TableHead hide="2xl">CRM field</TableHead>
+                  <TableHead hide="3xl">On conflict</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {preview.rows.map((row) => (
+                  <TableRow key={row.field}>
+                    <TableRowHead className="whitespace-nowrap">{row.field}</TableRowHead>
+                    <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
+                    <TableCell hide="2xl" className="text-muted-foreground">
+                      {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
+                    </TableCell>
+                    <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </details>
+          </Section>
         </div>
       </StageColumns>
-
-      <section aria-labelledby="s-crm-h" className="flex flex-col gap-3">
-        <SectionHeading
-          id="s-crm-h"
-          title="CRM"
-          meta={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} inline /> : `${preview.rows.length} fields`}
-          actions={
-            <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Download the CSV
-            </a>
-          }
-        />
-        <Quiet>The fields this app keeps on the RFP&rsquo;s CRM record. {preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself; this CSV is for updating it by hand.</Quiet>
-        <details className="group">
-          <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
-          <Table frameClassName="border-t border-border" aria-label="CRM field preview">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Field</TableHead>
-                <TableHead>Value here</TableHead>
-                <TableHead hide="2xl">CRM field</TableHead>
-                <TableHead hide="3xl">On conflict</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {preview.rows.map((row) => (
-                <TableRow key={row.field}>
-                  <TableRowHead className="whitespace-nowrap">{row.field}</TableRowHead>
-                  <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
-                  <TableCell hide="2xl" className="text-muted-foreground">
-                    {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
-                  </TableCell>
-                  <TableCell hide="3xl" className="text-muted-foreground">{CONFLICT_WORDS[row.conflict_policy] ?? "Not set"}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </details>
-      </section>
     </PageFrame>
   );
 }

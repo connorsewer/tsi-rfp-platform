@@ -1,7 +1,8 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAddress } from "@/components/shell/address";
 import { useQueryState } from "nuqs";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
@@ -113,7 +114,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [, setAskv] = useQueryState("askv");
   // R1: Ask follows the person. A move to another page lands without `ask`; the shell holds the
   // conversation and puts the keys back by a replace (keep-dock.ts), so the panel stays as it was.
-  const pathname = usePathname();
+  const pathname = useAddress();
   const search = useSearchParams();
   const [seen, setSeen] = useState<DockSeen>(() => firstDock({ pathname, search, traversal }));
   const dock = nextDock(seen, { pathname, search, traversal });

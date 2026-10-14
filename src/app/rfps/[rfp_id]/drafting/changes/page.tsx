@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
-import { SectionHeading } from "@/components/tsi/page-header";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { pendingFor } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -22,16 +22,18 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
   const rows = changeRows(db, pendingFor(db, rfp_id));
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
-      {/* DESIGN.md Page frame: no paragraph under the title; what the page is for is its page hint. */}
-      <SectionHeading
-        title="Proposed changes"
-        actions={
-          <TextLink href={`/rfps/${rfp_id}/drafting`} className="text-table">
+      {/* Rule 15 (change 16, F13): no body heading that differs from the breadcrumb ("Answers"); the page hint says what this is. */}
+      {/* Rule 14 (change 14): empty is one sentence and one act at the content's start; Back to Draft is that act. */}
+      {rows.length === 0 ? (
+        <EmptyState title="Nothing is waiting." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Back to Draft</TextLink>} />
+      ) : (
+        <>
+          <TextLink href={`/rfps/${rfp_id}/drafting`} className="w-fit text-table">
             Back to Draft
           </TextLink>
-        }
-      />
-      <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
+          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
+        </>
+      )}
     </div>
   );
 }

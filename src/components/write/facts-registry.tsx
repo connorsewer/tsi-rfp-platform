@@ -162,6 +162,18 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
+          {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
+          {(rfpId || proposals.length > 0 || proposed) && (
+            <FacetMenu
+              name="Show"
+              value={proposed ? "proposed" : usedHere ? "used" : null}
+              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : [])]}
+              anyLabel="Every fact"
+              tip="Facts this RFP uses, or every fact · U"
+              onChange={(v) => void setP(v === "proposed" ? { view: "proposed" } : { view: null, used: v === "used" ? null : "all" })}
+              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
+            />
+          )}
           <label className="relative">
             <span className="sr-only">Find a fact</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -173,33 +185,6 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>
-          {rfpId && (
-          <Tip text={"Used in this RFP (U)"}><button
-            type="button"
-            aria-pressed={usedHere}
-            aria-keyshortcuts="U"
-            onClick={() => void setP({ used: usedHere ? "all" : null, view: null })}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-table outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
-              usedHere ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Used in this RFP <span className="text-muted-foreground tabular-nums">{usedCount}</span>
-          </button></Tip>
-          )}
-          {(proposals.length > 0 || proposed) && (
-          <Tip text={"Figures the library states in three or more answers that the registry doesn't hold"}><button
-            type="button"
-            aria-pressed={proposed}
-            onClick={() => void setP({ view: proposed ? null : "proposed" })}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-table outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
-              proposed ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Proposed from the library <span className="text-muted-foreground tabular-nums">{proposals.length}</span>
-          </button></Tip>
-          )}
         </div>
         {asks}
       </div>

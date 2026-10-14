@@ -1,6 +1,6 @@
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
-import { SettingsGroup } from "@/components/tsi/settings-group";
+import { SettingsGroup, SettingsRow } from "@/components/tsi/settings-group";
 import { TeamSignIn, type TeamRow } from "@/components/people/team-sign-in";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { changePasswordAction } from "./password-actions";
@@ -118,10 +118,9 @@ export default async function SettingsPage() {
         <SettingsGroup id="roles" title="Roles" description="What each role can change once sign-in is on. Nobody's role changes what they can see.">
           <ul>
             {ACCOUNT_ROLE.map((r) => (
-              <li key={r} className={ROW}>
-                <span className="shrink-0">{ROLE_LABEL[r]}</span>
-                <span className="text-right text-muted-foreground">{ROLE_HINT[r]}</span>
-              </li>
+              <SettingsRow key={r} label={ROLE_LABEL[r]}>
+                {ROLE_HINT[r]}
+              </SettingsRow>
             ))}
           </ul>
         </SettingsGroup>

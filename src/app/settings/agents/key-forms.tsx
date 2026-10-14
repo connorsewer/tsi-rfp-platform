@@ -354,14 +354,15 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
   );
 }
 
-/** `code` keeps a command on one line and scrolls it, so it never wraps mid-URL. */
+/** `code` keeps a command on one line and cuts it with an ellipsis (B F24); Copy still copies the whole string. */
 export function CopyText({ text, code = false }: { text: string; code?: boolean }) {
   return (
     <div className="flex items-center gap-2">
       <code
+        title={code ? text : undefined}
         className={
           code
-            ? "min-w-0 flex-1 overflow-x-auto rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta whitespace-pre"
+            ? "block min-w-0 flex-1 truncate rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta"
             : "min-w-0 flex-1 rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta break-all"
         }
       >
