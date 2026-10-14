@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { Fragment, memo, useMemo } from "react";
+import { createContext, Fragment, memo, useContext, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { CitePill } from "@/components/evidence/cite-pill";
 import { useShowEvidence } from "@/components/shell/right-dock";
 import { TextLink } from "@/components/tsi/text-link";
 import { NOT_AVAILABLE, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
+import { CitationCard } from "./inline-citation";
 import { land, landAfter, rowOf } from "./land";
 
 /**
@@ -65,9 +66,17 @@ export function useOpenSource(): (source: Exclude<Source, { kind: "missing" }>) 
   };
 }
 
-function Cite({ id, cites }: { id: string; cites: Cites }) {
+type Shown = Exclude<Source, { kind: "missing" }>;
+
+/** The ids among a claim's citation that draw as a source the person can see, each once, in order. */
+function shownOf(group: readonly string[], cites: Cites): string[] {
+  return [...new Set(group)].filter((id) => cites.cited?.has(id) && cites.sources[id] && cites.sources[id].kind !== "missing");
+}
+
+function Cite({ id, group, cites }: { id: string; group: readonly string[]; cites: Cites }) {
   const [ev] = useQueryState("ev");
   const open = useOpenSource();
+  const claim = useContext(ClaimContext);
   const n = cites.numbers.get(id) ?? 0;
   const name = `Source ${n}`;
   // Streaming, or read back but its words not here yet: the pill holds its place.
@@ -85,17 +94,88 @@ function Cite({ id, cites }: { id: string; cites: Cites }) {
       </CitePill>
     );
   const opens = source.ev ? "Opens in the evidence panel" : source.href ? `Opens on ${source.on ?? source.label}` : null;
+  // B4 touch: the card steps through the sources this claim cites, from this pill's; spoken, the pill says where it is among them (C1).
+  const shown = shownOf(group, cites);
+  const at = shown.indexOf(id);
+  const place = shown.length > 1 ? `${name}, ${at + 1} of ${shown.length}` : name;
   return (
     <CitePill
-      label={[`${name}. ${source.label}`, source.detail, opens].filter(Boolean).join(". ")}
+      label={[`${place}. ${source.label}`, source.detail, opens].filter(Boolean).join(". ")}
       tip={{ title: source.label, detail: source.detail, quote: source.quote }}
+      card={<CitationCard sources={shown.map((s) => cites.sources[s] as Shown)} start={at} />}
       align="start"
       pressed={!!source.ev && ev === source.ev}
       onPress={opensSomewhere(source) ? () => open(source) : undefined}
+      onPoint={claim ? (on) => claim.current?.toggleAttribute("data-lit", on) : undefined}
     >
       {n}
     </CitePill>
   );
+}
+
+/** The claim a pill sits at the end of: its span, which pointing at or focusing the pill lights (C3). */
+const ClaimContext = createContext<RefObject<HTMLSpanElement | null> | null>(null);
+
+/** A run of an answer's words up to the citation that backs them, or words no citation backs. */
+export interface Claim {
+  pieces: Inline[];
+  /** The ids the run's citation names; none for words between claims. */
+  ids?: string[];
+}
+
+const ENDS_SENTENCE = /(?:[.?!:]\s+|\n)$/;
+const blank = (pieces: readonly Inline[]) => pieces.every((p) => p.t === "text" && !p.v.trim());
+
+/**
+ * B4 touch: a block's words cut into the claims its citations back. A claim runs from the end of the
+ * sentence before it, or the citation before it, up to its own citation; a citation with nothing
+ * but space before it backs the same claim as the one before.
+ */
+export function claimsOf(pieces: readonly Inline[]): Claim[] {
+  const out: Claim[] = [];
+  let run: Inline[] = [];
+  // Words no citation backs stay one run, however many sentences they hold.
+  const close = () => {
+    const last = out[out.length - 1];
+    if (run.length && last && !last.ids) last.pieces.push(...run);
+    else if (run.length) out.push({ pieces: run });
+    run = [];
+  };
+  for (const p of pieces) {
+    if (p.t === "cite") {
+      const last = out[out.length - 1];
+      if (blank(run) && last?.ids) {
+        last.pieces.push(...run, p);
+        last.ids = [...last.ids, ...p.ids];
+      } else out.push({ pieces: [...run, p], ids: p.ids });
+      run = [];
+    } else if (p.t === "text") {
+      sentences(p.v).forEach((s, i) => {
+        if (i > 0) close();
+        run.push({ t: "text", v: s });
+      });
+      if (ENDS_SENTENCE.test(p.v)) close();
+    } else run.push(p);
+  }
+  close();
+  return out;
+}
+
+/** A claim's span: it lights while one of its pills is pointed at or focused, or a sources row naming one of its numbers is. */
+function ClaimSpan({ numbers, children }: { numbers: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  return (
+    <ClaimContext.Provider value={ref}>
+      <span ref={ref} data-claim={numbers} className="rounded-xs box-decoration-clone transition-colors duration-(--dur-1) ease-out-ui data-lit:bg-selection">
+        {children}
+      </span>
+    </ClaimContext.Provider>
+  );
+}
+
+/** Light, or stop lighting, every claim in this turn that source `n` backs: a sources row pointed at or focused (R7, C3). */
+export function lightCited(from: Element, n: number, on: boolean) {
+  for (const el of from.closest("article")?.querySelectorAll(`[data-claim~="${n}"]`) ?? []) el.toggleAttribute("data-lit", on);
 }
 
 /** Where live text breaks into sentences: after a stop, a question or exclamation mark or a colon and its space, and after a line break. */
@@ -173,7 +253,7 @@ function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; s
             return (
               <Fragment key={i}>
                 {p.ids.map((id, k) => (
-                  <Cite key={`${id}-${k}`} id={id} cites={cites} />
+                  <Cite key={`${id}-${k}`} id={id} group={p.ids} cites={cites} />
                 ))}
               </Fragment>
             );
@@ -183,18 +263,33 @@ function Pieces({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; s
   );
 }
 
+/** A block's words: while they stream, as they settle; once settled, cut into the claims their pills light. */
+function Words({ pieces, cites, settling }: { pieces: Inline[]; cites: Cites; settling: boolean }) {
+  const claims = useMemo(() => (settling ? null : claimsOf(pieces)), [pieces, settling]);
+  if (!claims) return <Pieces pieces={pieces} cites={cites} settling />;
+  return claims.map((c, i) =>
+    c.ids ? (
+      <ClaimSpan key={i} numbers={c.ids.map((id) => cites.numbers.get(id) ?? 0).join(" ")}>
+        <Pieces pieces={c.pieces} cites={cites} settling={false} />
+      </ClaimSpan>
+    ) : (
+      <Pieces key={i} pieces={c.pieces} cites={cites} settling={false} />
+    ),
+  );
+}
+
 function BlockView({ block, cites, settling }: { block: Block; cites: Cites; settling: boolean }) {
   switch (block.t) {
     case "p":
       return (
         <p className="text-pretty">
-          <Pieces pieces={block.c} cites={cites} settling={settling} />
+          <Words pieces={block.c} cites={cites} settling={settling} />
         </p>
       );
     case "h":
       return (
         <p className="font-semibold text-balance">
-          <Pieces pieces={block.c} cites={cites} settling={settling} />
+          <Words pieces={block.c} cites={cites} settling={settling} />
         </p>
       );
     case "ul":
@@ -204,7 +299,7 @@ function BlockView({ block, cites, settling }: { block: Block; cites: Cites; set
         <List className={cn("flex flex-col gap-1 pl-5", block.t === "ul" ? "list-disc" : "list-decimal")}>
           {block.items.map((item, i) => (
             <li key={i} className="pl-0.5 text-pretty">
-              <Pieces pieces={item} cites={cites} settling={settling} />
+              <Words pieces={item} cites={cites} settling={settling} />
             </li>
           ))}
         </List>

@@ -23,25 +23,14 @@
  */
 "use client";
 
-import { BookOpen, ChevronRight, FileQuestion, FileText, Layers, Paperclip, PenLine, User, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import type { Source } from "@/lib/ask/sources";
 import { cn } from "@/lib/utils";
-import { opensSomewhere, useOpenSource } from "./answer";
+import { lightCited, opensSomewhere, useOpenSource } from "./answer";
+import { KIND_ICON } from "./source-icons";
 
 type Shown = Exclude<Source, { kind: "missing" }>;
-
-/** One icon per kind of source (DESIGN.md Iconography), the rail's own where the kind is a place. */
-const KIND_ICON: Record<Shown["kind"], LucideIcon> = {
-  page: FileText,
-  rfp: Layers,
-  question: FileQuestion,
-  answer: PenLine,
-  entry: BookOpen,
-  fact: BookOpen,
-  file: Paperclip,
-  person: User,
-};
 
 /**
  * The sources an answer cites and the person may see, in the order of their numbers: what the
@@ -89,8 +78,10 @@ export function Sources({ list }: { list: Array<{ n: number; source: Shown }> })
                 {source.detail && <span className="min-w-0 shrink truncate text-tertiary">{source.detail}</span>}
               </>
             );
+            // R7, C3: pointing at a row, or focusing it, lights the sentences its source backs.
+            const light = (on: boolean) => (e: { currentTarget: Element }) => lightCited(e.currentTarget, n, on);
             return (
-              <li key={n} className="animate-in fade-in-0 duration-(--dur-1) ease-out-ui">
+              <li key={n} className="animate-in fade-in-0 duration-(--dur-1) ease-out-ui" onPointerEnter={light(true)} onPointerLeave={light(false)} onFocus={light(true)} onBlur={light(false)}>
                 {opensSomewhere(source) ? (
                   <button type="button" onClick={() => openSource(source)} className="flex w-full items-center gap-2 rounded-xs px-1 py-0.5 text-left text-meta hover:bg-surface-hover focus-visible:focus-ring">
                     {row}

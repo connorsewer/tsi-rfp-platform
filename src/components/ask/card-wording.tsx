@@ -17,7 +17,7 @@ type Quote = NonNullable<CardView["quotes"]>[number];
 type Wording = NonNullable<CardView["wording"]>[number];
 
 /** Whose words a quote from outside TSI is, finishing "In … words" (DESIGN.md Voice, "Outside text is marked"). */
-const WHOSE: Partial<Record<UntrustedSource, string>> = { buyer_file: "the buyer's", intake_email: "the email's", portal_listing: "the portal's" };
+export const WHOSE: Partial<Record<UntrustedSource, string>> = { buyer_file: "the buyer's", intake_email: "the email's", portal_listing: "the portal's" };
 
 /**
  * WO-ask step 3 (2c, review H2a): an always-human card whose words are the record. "From" shows the words Ask's wording came

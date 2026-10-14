@@ -24,6 +24,11 @@ The project ships no NOTICE file of its own; this file records what was taken an
 - sources.tsx, from packages/elements/src/sources.tsx: a plain disclosure button for "Used N
   sources" (no Collapsible); the list opens at once with its rows fading in; each row is the app's
   source by its number, the icon for its kind and its label, pressed as its citation pill is.
+- inline-citation.tsx, from packages/elements/src/inline-citation.tsx: only the card's body, shown
+  by the app's own citation pill on Base UI's Preview Card (no badge, no hostname); no Embla
+  carousel, so the card steps through a claim's sources with two icon buttons and an "n of m"
+  index, never wrapping, a step past an end hidden in place; each source is the app's icon, label,
+  detail and quote from the turn's sources, nothing read to draw it.
 
 shadcn/ui
 https://github.com/shadcn-ui/ui
