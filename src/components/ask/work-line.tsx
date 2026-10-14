@@ -4,6 +4,7 @@ import { ChevronRight, Circle, CircleX, FileText, PencilLine, Search, SquareDash
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { TextLink } from "@/components/tsi/text-link";
+import { isAppRead } from "@/lib/ask/first-read";
 import { appHref } from "@/lib/ask/markdown";
 import { usdFine } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,9 @@ import type { Part, ShownTurn } from "./use-ask";
  *
  * R4a: something true is on screen within half a second of Enter. The running line counts the
  * seconds from the first frame ("Reading your question · 0s"), and its words carry the screen's
- * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion.
+ * one pulse: a sweep in place of the dot, which comes back, still, under reduced motion. R4b: the
+ * page the person is on is read before the model runs and arrives first, so the line names it
+ * ("Read Plan & assign · 0s") until the model's first step shows.
  *
  * R7 §3: unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
  * thin connector, each named in a few words by its view title and how it went, never the refusal
@@ -92,6 +95,9 @@ const ended = (p: ToolPart) => p.state === "output-available" || p.state === "ou
 export function liveVerb(parts: Part[]): string {
   const last = parts.at(-1);
   if (!last) return "Reading your question";
+  // R4b: until the model's first step shows anything, the line names the page read before it ran.
+  const shown = parts.filter((p) => p.type !== "step-start");
+  if (shown.length === 1 && isTool(shown[0]) && isAppRead(shown[0]) && ended(shown[0])) return verb(shown[0], true);
   if (last.type === "text") return "Writing the answer";
   if (isTool(last)) return ended(last) ? "Thinking it through" : verb(last, false);
   return "Thinking it through";
@@ -243,9 +249,10 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
   if (turn.status === "running") {
     const now = liveVerb(turn.parts);
     return (
-      <p className="flex items-center gap-2 text-meta text-tertiary">
+      // A word space between the verb and "· 1s", as in the folded line; the dot keeps its 8 px.
+      <p className="flex items-center gap-1 text-meta text-tertiary">
         {/* The sweep is the line's one pulse; under reduced motion or forced colours it stops and the still dot says Ask is at work. */}
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
+        <span aria-hidden className="mr-1 size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
         <span key={now} className="min-w-0 motion-safe:animate-morph">
           <Shimmer className="block truncate">{now}</Shimmer>
         </span>

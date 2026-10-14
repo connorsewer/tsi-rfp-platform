@@ -14,7 +14,6 @@ import { dismissStepAction, retryStepAction } from "./chain-actions";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
-import { overviewLine } from "@/lib/rfp/overview";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
@@ -67,7 +66,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} line={overviewLine(db, frame)} />
+        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
@@ -83,7 +82,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         {/* Design audit B8: a closed RFP waits on no one, so the stage bar carries no "Waiting on you". */}
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
+      {/* M6 (D-198): "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
+      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
       </div>
     </div>

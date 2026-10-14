@@ -1,0 +1,79 @@
+{
+ "key": "1186a07490c055da945787b3054ea124",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a9d04b34cbee4a006acee84567a087d297eca1af1e6e932d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a9d04b34cbee4a006acee84567a087d297eca1af1e6e932d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a9d04b34cbee4a006acee84567a087d297eca1af1e6e932d",
+   "delta": "The card lets you choose a disposition and enter your rationale for 1.01’s experience gate. Pressing it will record the decision under your name; nothing has been recorded yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a9d04b34cbee4a006acee84567a087d297eca1af1e6e932d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a9d04b34cbee4a006acee84567a087d297eca1af1e6e932d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31943,
+     "noCache": 3,
+     "cacheRead": 31727,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31943,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 31727
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32008
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a9d04b34cbee4a006acee843bb7087d29921fa32a2c7d3bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

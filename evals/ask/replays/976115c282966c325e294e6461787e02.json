@@ -1,0 +1,79 @@
+{
+ "key": "976115c282966c325e294e6461787e02",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04031776b4fef6a2006acee85aa29887d2845d5c2cd98e57e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04031776b4fef6a2006acee85aa29887d2845d5c2cd98e57e3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04031776b4fef6a2006acee85aa29887d2845d5c2cd98e57e3",
+   "delta": "Instruction #41 is still open; Checklist does not yet show where the response meets the portal submission requirement. [[⟨id:3⟩]]\n\nThe confirmation card lets you record where it is met under your name when you fill it in and press it. Nothing has been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04031776b4fef6a2006acee85aa29887d2845d5c2cd98e57e3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04031776b4fef6a2006acee85aa29887d2845d5c2cd98e57e3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27972,
+     "noCache": 3,
+     "cacheRead": 27708,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27972,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 27708
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28048
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04031776b4fef6a2006acee858795087d2918accb21a9001f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

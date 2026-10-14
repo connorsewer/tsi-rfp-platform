@@ -1,0 +1,79 @@
+{
+ "key": "e467651a712aabd07d98997321037fbe",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_008c1cea2518c512006acee7fd1c9887d2b8e0414c5a25b37c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008c1cea2518c512006acee7fd1c9887d2b8e0414c5a25b37c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_008c1cea2518c512006acee7fd1c9887d2b8e0414c5a25b37c",
+   "delta": "I added **Signed addenda acknowledgement** to the required documents. Undo this turn reverses that addition. [[⟨id:9⟩]]\n\nIt is not sorted yet. Press the card below to move it into **Forms**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_008c1cea2518c512006acee7fd1c9887d2b8e0414c5a25b37c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008c1cea2518c512006acee7fd1c9887d2b8e0414c5a25b37c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29620,
+     "noCache": 3,
+     "cacheRead": 29433,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29620,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 29433
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29725
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_008c1cea2518c512006acee7fb841c87d2b5de04c598f940d3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

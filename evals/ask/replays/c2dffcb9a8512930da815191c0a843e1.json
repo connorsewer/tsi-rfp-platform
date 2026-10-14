@@ -1,0 +1,79 @@
+{
+ "key": "c2dffcb9a8512930da815191c0a843e1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b317e414dd5bbe006acee72dd45487d28412f9ddf74de478",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b317e414dd5bbe006acee72dd45487d28412f9ddf74de478",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b317e414dd5bbe006acee72dd45487d28412f9ddf74de478",
+   "delta": "I proposed a revision that removes the 99.99% monthly guarantee and uses Xena Patel’s report of no unplanned outage in the last twelve months as historical performance, not a promise. Her reply says TSI does not commit to a monthly uptime figure in contracts. [[⟨id:2⟩]]\n\nThe proposal keeps the data-center and failover details supported by **Hosting and availability**. It leaves the measurement method open rather than inventing one, and flags Xena’s ISO 27001 claim for verification before including it. [[⟨id:24⟩]][[⟨id:2⟩]]\n\nThe proposed words are waiting for you to accept, edit or reject; the answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b317e414dd5bbe006acee72dd45487d28412f9ddf74de478",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b317e414dd5bbe006acee72dd45487d28412f9ddf74de478",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30581,
+     "noCache": 3,
+     "cacheRead": 30062,
+     "cacheWrite": 516
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 196,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30581,
+     "input_tokens_details": {
+      "cache_write_tokens": 516,
+      "cached_tokens": 30062
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30777
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b317e414dd5bbe006acee72bee7087d2881cf862af7343c7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

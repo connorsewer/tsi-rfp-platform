@@ -1,0 +1,79 @@
+{
+ "key": "bc405b8e4974ffd37c2f63a5e940caff",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d8fbbea11ebb891006acee81f682887d2b694932d0a991996",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8fbbea11ebb891006acee81f682887d2b694932d0a991996",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d8fbbea11ebb891006acee81f682887d2b694932d0a991996",
+   "delta": "The card lets you review **Penetration testing** and record your trust decision under your name when you press it. It has not been approved. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d8fbbea11ebb891006acee81f682887d2b694932d0a991996",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8fbbea11ebb891006acee81f682887d2b694932d0a991996",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27278,
+     "noCache": 3,
+     "cacheRead": 27099,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27278,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 27099
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27336
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d8fbbea11ebb891006acee81ddfd487d28b56065c8d373958",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

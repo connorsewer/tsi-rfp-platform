@@ -1,0 +1,79 @@
+{
+ "key": "e34a3d710fbe9eacc9704d523927a54c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ce1dcab9ed548b006acee7f99f8087d291f1170d49bb0ee8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ce1dcab9ed548b006acee7f99f8087d291f1170d49bb0ee8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ce1dcab9ed548b006acee7f99f8087d291f1170d49bb0ee8",
+   "delta": "I drafted version 2 for #12 from the library. Its checks are now reading each sentence against its sources. Undo this turn reverses the draft. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ce1dcab9ed548b006acee7f99f8087d291f1170d49bb0ee8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ce1dcab9ed548b006acee7f99f8087d291f1170d49bb0ee8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29509,
+     "noCache": 3,
+     "cacheRead": 29256,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29509,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cached_tokens": 29256
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29573
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ce1dcab9ed548b006acee7f7dfb887d2b23ad9b1ec0403e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

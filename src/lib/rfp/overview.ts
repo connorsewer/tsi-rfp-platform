@@ -2,7 +2,6 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
-  answer_outcome_marks,
   extracted_fields,
   package_items,
   proposed_changes,
@@ -892,29 +891,6 @@ function done(events: Event[], root: string, who: (id: string | null) => string)
     out.push({ sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", at: e.event_at, href: `${root}/timeline` });
   }
   return out.reverse().slice(0, DONE_SHOWN);
-}
-
-// ------------------------------------------------------------------ the header line
-
-/**
- * C4b: the header's one line, after "The RFP". Once drafting has started, "18 of 62 approved"; closed,
- * the value and the answers marked for reuse. It repeats no number the header already shows, and the
- * viewer's own count of what needs them stays where it is, on "The RFP" (one "your move" line per RFP).
- */
-export function overviewLine(db: Db, frame: RfpFrame): string | null {
-  const { rfp, facts } = frame;
-  if (CLOSED_STATES.has(rfp.lifecycle_state)) {
-    const tcv = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).get()?.tcv ?? null;
-    const value = rfp.estimated_total_value_usd ?? tcv;
-    const marks = db.select({ requirement_id: answer_outcome_marks.requirement_id, mark: answer_outcome_marks.mark }).from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, rfp.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all();
-    const latest = new Map(marks.map((m) => [m.requirement_id, m.mark] as const));
-    const reuse = [...latest.values()].filter((m) => m === "reuse").length;
-    const parts = [value != null && rfp.lifecycle_state === "won_closed" ? usdCompact(value) : null, reuse ? `${count(reuse, "answer")} marked for reuse` : null].filter(Boolean);
-    return parts.length ? parts.join(" · ") : null;
-  }
-  const draftOn = STAGES.findIndex((s) => s.key === currentStage(facts)) >= STAGES.findIndex((s) => s.key === "draft");
-  if (facts.questions > 0 && (facts.drafted > 0 || draftOn)) return `${facts.approved} of ${facts.questions} approved`;
-  return null;
 }
 
 /**

@@ -1,0 +1,99 @@
+{
+ "key": "3c0c3fcd783a05c13155c7d69d913176",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e0cf16f9c03bfb8006acee7a9ba3487d2bfa052db85df5dc6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e0cf16f9c03bfb8006acee7a9ba3487d2bfa052db85df5dc6",
+     "reasoningEncryptedContent": "gAAAAABqzuepzyyLf9doNq7QI7M8fJOAGC0lu6QaasJNKGn776LqR_A70m_ZyFhddFDeP_d-mBk1biUK3KsvTC9-FlmO-o2DJp12O3qN_oJJaSwE3Wjf7GFNH7XdMboUInjIvPcXSGlEQmwUg-tJyFXb-6FCIGwfImEVW2KVWVQjXOruZqxuCLe-cIBTnOoRCTxdeuvwpRGIR50MTIg-FI2YZxAMwZjGZCeYTqYnN9ZQi1GdPYD4_HMRz4j5Zt3UzZVciEMsrc_JfCbVgkB9uu6GDDKQO4cIsVladXqiGwcoZTRS9UQ-jwYCSLSFFx9bGKBRc4sqrjX_zUyeVRrWeb9iTYhJQvktqOjn3dnOaGWUezFTetiPe3QyiAecN1Uhz-Aj4J_H7j6Ja4kNTph6ed4263ZxT3zcFwU8zAABJOOqprDyTTJm4I92Xd4x5ShlaWl-PlzQ7J_jZOMoim1GxFCgABa-PHx52abLQlK0JcMGF1nkme7_cbbVPrzHf6-I7ioAoTrSqiz64ABgWHFskairxNNiCC-f31Pu6Pr6u_ILCFOuN7txR_sowmUXt3CJHXrCctKP4bKz5WdsQiIGHK9kro8HcycwphzGNFaOea80UrjnAu5YRAXoY7yYJ_VEu47i72JQOvwuyLZsz2fvAy9eX_tlWjGW1IlbhREOw8wV5T32zHMjrGIg5aIZEjDfXONP4hPwJPkEVEV4CYxQzOWqnGWQXD6QLrtqhecS_AzNeCBdl89Lk8uJu-rafqto6YtQvkUb6O9pT5dlhu2KxNc5gmgJNDMcpfrBvuyXiGIu05Pt8QJNN-XLta9Zck5TFzaowZgBZR2171_ef1ag9ofUC7SizFjpbNROjG-NRr42olFEHm0c2zI9h9MgttG_3GQ_xgGoXHyRItrkpiNdjowl_oAq9U9Zl9ehDEDxeFNyrWDf20lObsXVPo8eKslYAstpYopfGqYru3lL_nz8eOqBDMEofIDOUq_U0dnfC8ZzgAvJHxbk9JjUJh1u1v6n27TcmepScmFRE407sV3nMof4z1B7LgoWlFX3h5zl2cOTx0xPzo8ebk5ZnAQ03CWzkOLpQF2B0upxZE-x2Qggbr2XwAHfq8xJ3qaNSSc7F6Oo15uLWnxaeHDeP6DzwSIkwjdtXmh2S4J2EKpKU1RfodOegqE0FEpBWo8zzRfa2pOWRUkNe_-Fga0sbnxynYRh4rGnio5_WNDe"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e0cf16f9c03bfb8006acee7a9ba3487d2bfa052db85df5dc6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e0cf16f9c03bfb8006acee7a9ba3487d2bfa052db85df5dc6",
+     "reasoningEncryptedContent": "gAAAAABqzueqKFbDN1sZlxIUQ879qBluegT8kn7vWi98pINGRnpjtcYUKnw1-Ie5YThXvnVdJnhp7gCR_uzqzniEzirVgUDdOSrqE2dNQKuPp2nQ6h1aHRKfmPSfE_3RWAdJYQgReaO0JXd46_2-PVCutMPeIwiGBNMqTzFoNOeN0e3q8wpj0qEitMqiMXrwwEd-3bBAnAOF6CAq_fDrcdxQfIq492fUCQH4VgBVj97H_kuOy51BIsfCp4OPekBSS2-lGKnkoFWldShdFmQ6PH5UOTr38FxbS38Rvy90T1y6i5VfSWcDd5TDsEuXgEeF8VNXKR-LOrsJgpgZd5xfVTexbxhnYL9ahNY4u6LlDPwp6YC7RCXbnHnTaH2IaRGhCznuFoHmfpLMaVLewrp4Ftf8WDa2SBdpoWJ9vMIrPNd_T-XFBAkJm8zOY9QRTzGvtR_7QndAOoyrJ1wEwAWpV9O7JDMT9iHidcwGzT-38GRYflyfeovOH6xRs6RnOc3iK5WMtQDWZR9lhcsiOcy11qC65YkUe1pbLDsnDKxWWud49lTGrKRAnGB0fH3kdSKMw5mH7E5npxQvB2FNw_7WU2_OZvyegwnK49EGSo-w3LMuxFWcfQc0ogawG7z3VO5PHvRR844RaXYcriqvh6iSkd7q91RlnBNjafrr28xN03wxIqKJTzemb4AiRqfOZ3cqLKiQweFqkxYzZ878UoRsjL2PcIJe499nt8xA_KM5Bi65dmvy-Wkqu_IbMOBGQSlUt-OAyPJDcy8wgqJCUUwO1CKGz_hLfZxVXoDdHV7ciIRzz_74fXp0q99owAPjQrq3kvsTdNZKnCUWEFfll8iDFJHxdFrDcUhlnAH-t-Cn6-6I0u3SAE-dT5QQDOaUrsG0YIo9aWR1nXfIiTN6fSCx4Rn57YnmyDyIVtpHE3HrzIMi4pEbzCR3SZS4yy1SXQ8fJY3inI1O74Yfga-bS0MK7cTlzjtWQRhumc5y_lTPRMrds_D_Y1WP3BRmPO4DF332GHfugYT1iHUEgyRchmwIDrxDOt4OZKsHlCDOqpbP8Lrv09l3o1v4ZfpWpcMZ8a2T4RmMPKVSUefkc5DAtFRhREu8j9R85SOOSgi9P6XfhAloUW4VHgKxjd4zEBK8hQH43gRHRSwaki7yplFr-nbp6RSxRqZV-LqqVlKpkINXHkSl8sJzrGE7yBDsfKo4qxMBTAPo2R2uWe7juOC5OoLbzUZ_pzY_YFoQuyubAAxD1P2_daA3PLd9sLwYdSk0HvqbhTpfapbkP-Jcy5Cx7B5hNs6bJ1LkOwOh_87xhyBb9tHSVGh11fxV8hvcrGxwlnuW18Q1AxjWjNG5icc77EZN0iE9X2S2wTfxTtdh2uqndOM1mAJ3x0c5PGNux5rZtZYnxoZ1iYLTEw7WWQuwvLCMuyZZJdLakqxEdb0ZXvVO8phMa-ECNsxXiuddNiKaHV8aD3MRoMx3-jv05Ge7VeW2BAcAemAAW8RYnqkQeeikBv5v02_1KtLQwfMF6wkoQANepZSzSVeCqx5vnlg-ZYgl27CqvzDWxrPYybOOOC7sJ5WUhDNyYLbItV7O5Zmg5XJFnW9N_mBs4tCWTGrJbyQzVCKTtE70tXU4MLmY_10MD1WllmDcR3YcDUxVhWVBQIub3Ha19Ccaay1idNQwELNlglin3BjAZHz5ZD-qPpqPmP9W2x5OGmluhTpAaRnJhMYYvcjSUHps3o8s2OWNzz_bP-JVr_58JfYfs1ZASzwGPnep36brhLhAOATya0ouZ4qXPIj-6JLiLvHX9nRiW45z8t1vgqhOmPT_xlEWQkVctQMa0I_tFAxBbhtpQ61hyvyDif_lMpYn3UApN2uh1Slh2IR_-08e2aXGDI5uPr_PESUuKUjbtZB-EGZqjUn27vfmm9ve0Mb3-E1F7J3s_XccCbMkamCcK_lc17RNPHqO9T2jabXpDNvf767-H0rpf952IgxmmCd8VCk21J-y7fM5Y6eUBj_kv0K2iZg1nmLY4IiPmmDLDaAjbvDW8-aFngyJE9qhNoDxt0O_IoGa_8CSnEMBSjl9708tCJZOelJf7IWOSMsUPAqoYRBX9DRu0l5hOqLElTi7o0ClKtJAKnvYDNHfcuQKCAvhIYvojIeWOEQwL_3pbCZ359mW8NsdVCgh5aBWrd5spMIBgVUCG4rrPS9VAXymepUjRhOOgiVXNoZE1QVlCJYhFTiBoFiuMSSCXdhVZqrQeHqTwAAz3TqeLVkrLQPyOfU05cq2Ejmms4Q2O13tDkjQp6hKrbrsqUH_DN4K02E0yZazceuOlgvz7-3XRzZuvOs1bAIrOXYM5wKmgp7WryIXeOIvXHxFXyG7GXw6KRk0gTP5kyUnXrbE8wmeKh3SYXs9IVxRsoNmbmPEohMhfEOW1dBgE2gwh_EmuqaAfvt97q4S"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_efQ3RU0ubIDwBHsuZrupCJGr",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_efQ3RU0ubIDwBHsuZrupCJGr",
+   "delta": "{\"query\":\"Describe your experience with health system patient accounts\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_efQ3RU0ubIDwBHsuZrupCJGr"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_efQ3RU0ubIDwBHsuZrupCJGr",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe your experience with health system patient accounts\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e0cf16f9c03bfb8006acee7aadee087d289e5790ed24c7e1f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37037,
+     "noCache": 3,
+     "cacheRead": 29263,
+     "cacheWrite": 7771
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 58,
+     "reasoning": 80
+    },
+    "raw": {
+     "input_tokens": 37037,
+     "input_tokens_details": {
+      "cache_write_tokens": 7771,
+      "cached_tokens": 29263
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 80
+     },
+     "total_tokens": 37175
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0cf16f9c03bfb8006acee7a74a8087d28bd0c4e5ffa61a5e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

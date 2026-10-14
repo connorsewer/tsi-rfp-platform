@@ -1,0 +1,79 @@
+{
+ "key": "3611207cb95c4fccfe5195cc8ee1f252",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c0431863b8bd56006acee80ff59887d283fab6216c663288",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c0431863b8bd56006acee80ff59887d283fab6216c663288",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c0431863b8bd56006acee80ff59887d283fab6216c663288",
+   "delta": "I added “What insurance limits do you require for this contract?” to Q&A as a draft question for the buyer. It has not been sent. Undo this turn reverses the addition. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c0431863b8bd56006acee80ff59887d283fab6216c663288",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c0431863b8bd56006acee80ff59887d283fab6216c663288",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27192,
+     "noCache": 3,
+     "cacheRead": 26949,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27192,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cached_tokens": 26949
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27268
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c0431863b8bd56006acee80e45c887d2988d1bf6d3e755e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "43278841c9df8b2cce82784b53083eef",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004cd93685e733e6006acee82dbefc87d2ba9e5a0dc8b8b877",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004cd93685e733e6006acee82dbefc87d2ba9e5a0dc8b8b877",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004cd93685e733e6006acee82dbefc87d2ba9e5a0dc8b8b877",
+   "delta": "Added Barb’s note about the county cutting volumes last time and asking about volumes before deciding. The decision package will weigh it when it’s written. Undo this turn reverses the note. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004cd93685e733e6006acee82dbefc87d2ba9e5a0dc8b8b877",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004cd93685e733e6006acee82dbefc87d2ba9e5a0dc8b8b877",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27508,
+     "noCache": 3,
+     "cacheRead": 27267,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27508,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 27267
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27583
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004cd93685e733e6006acee82c216087d2a2f5cedffa8c9d94",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

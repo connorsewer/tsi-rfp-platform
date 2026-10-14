@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { APICallError, InvalidToolInputError, NoSuchToolError, RetryError, ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
 import type { Principal } from "@/lib/actions/principal";
@@ -23,11 +24,13 @@ import { pinsRead } from "./pins";
 import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
-import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, startTurn, type Busy, type Ended, type Part } from "./store";
+import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, scrub, startTurn, type Busy, type Ended, type Part } from "./store";
 import { lostOutcome, mayAct } from "./acts";
-import { actSpend, turnSpend } from "./spend";
+import { actSpend, allowanceUsedUp, turnSpend } from "./spend";
 import { askBlocksOn } from "./flag";
-import { CLARIFY, askTools } from "./tools";
+import { pageKey } from "./blocks";
+import { APP_READ } from "./first-read";
+import { CLARIFY, askTools, readPage } from "./tools";
 import type { View } from "./view";
 import { readView, VIEWS } from "./views";
 import { isWorkflowWords, workflowsFor } from "./workflows";
@@ -242,7 +245,58 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     now: now(),
   });
   if (!started.ok) return started;
-  return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: 0 }, opts);
+  // R4b: the page they're on, read as them before the model runs, is the turn's first step; a turn the spend check will refuse reads nothing first.
+  const first = (await allowanceUsedUp(db, person.actor_id, now())) ? null : await readFirst(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id }, req.context.path, opts.views ?? VIEWS, now());
+  return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: first ? 1 : 0, first }, opts);
+}
+
+/** What the first read says, in place of the same rows again, when nothing on the page changed since the conversation last read it. */
+export const SAME_AS_READ = "Nothing on this page has changed since it was read earlier in this conversation: answer from that read.";
+
+/**
+ * R4b (DESIGN.md Ask, "Something true within half a second"). The page the person is on, read as
+ * them before the model runs, saved as the turn's first step and streamed at once: the work line
+ * names it while the model starts, and the model answers from it without spending a step on it.
+ * It is `page_read`'s own read, so it counts as a page read in this turn everywhere one does:
+ * citations, a table's read-before-show, the RFPs the conversation is about, and outside text (C2).
+ * A page with no view, or one the person can't read, gives no step: the model can still try it,
+ * and no failed read the person didn't cause stands on the line. Nor does a person whose allowance
+ * is used up get one: their turn ends at the spend check's refusal, as it did. Retry and Keep going never read it
+ * again; the saved step stands. When the conversation's last read of the page found exactly this,
+ * the step says so in place of the same rows, which the model already has in its history.
+ */
+async function readFirst(db: Db, person: Principal, turn: { turn_id: string; conversation_id: string }, path: string, views: readonly View[], at: Date): Promise<Part[] | null> {
+  const read = scrub(await readPage(db, person, path, views));
+  if (!read.ok) return null;
+  const before = lastRead(historyFor(db, person, turn.conversation_id) ?? [], path);
+  const { data: _rows, ...named } = read;
+  const output = before !== null && JSON.stringify(before) === JSON.stringify(read) ? { ...named, same: SAME_AS_READ } : read;
+  const parts: Part[] = [{ type: "step-start" }, { type: "tool-page_read", toolCallId: randomUUID(), state: "output-available", input: { path }, output, toolMetadata: APP_READ } as Part];
+  return saveStep(db, turn.turn_id, 1, parts, at) === "saved" ? parts : null;
+}
+
+/** What the conversation's latest read of this page that carried its rows returned, by the page and its query; null when it hasn't read it. */
+function lastRead(history: readonly UIMessage[], path: string): unknown {
+  const key = pageKey(path);
+  for (const m of [...history].reverse())
+    for (const p of [...m.parts].reverse()) {
+      if (p.type !== "tool-page_read" || !("output" in p)) continue;
+      const read = p as { input?: { path?: unknown }; output?: { ok?: unknown; data?: unknown } };
+      if (typeof read.input?.path === "string" && pageKey(read.input.path) === key && read.output?.ok === true && "data" in read.output) return read.output;
+    }
+  return null;
+}
+
+/** The first read's step as the stream carries a step: the panel's work line names it before the model's first word. */
+function firstChunks(parts: readonly Part[]): UIMessageChunk[] {
+  const out: UIMessageChunk[] = [{ type: "start-step" }];
+  for (const p of parts) {
+    if (p.type !== "tool-page_read") continue;
+    const t = p as { toolCallId: string; input: unknown; output: unknown; toolMetadata?: Record<string, string> };
+    out.push({ type: "tool-input-available", toolCallId: t.toolCallId, toolName: "page_read", input: t.input, toolMetadata: t.toolMetadata }, { type: "tool-output-available", toolCallId: t.toolCallId, output: t.output, toolMetadata: t.toolMetadata });
+  }
+  out.push({ type: "finish-step" });
+  return out;
 }
 
 /**
@@ -273,7 +327,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
 async function runTurn(
   db: Db,
   person: Principal,
-  t: { turn_id: string; conversation_id: string; context: TurnContext; tier: ModelTier; provider: AiProvider; model_id: string; price: PriceEntry | null; saved: number },
+  t: { turn_id: string; conversation_id: string; context: TurnContext; tier: ModelTier; provider: AiProvider; model_id: string; price: PriceEntry | null; saved: number; first?: Part[] | null },
   opts: TurnOptions,
 ): Promise<Started> {
   const { turn_id, provider, model_id, price, tier } = t;
@@ -387,7 +441,9 @@ async function runTurn(
     onError: plain,
     execute: ({ writer }) => {
       meter = (data) => writer.write({ type: METER_PART, data, transient: true });
-      writer.merge(result.toUIMessageStream({ sendReasoning: false, onError: plain, messageMetadata: ({ part }) => (part.type === "start" ? { turn_id } : undefined) }));
+      // R4b: the first read was saved before the model ran, so it goes out first, under the message's own start.
+      if (t.first) for (const chunk of [{ type: "start", messageMetadata: { turn_id } } as UIMessageChunk, ...firstChunks(t.first)]) writer.write(chunk);
+      writer.merge(result.toUIMessageStream({ sendReasoning: false, sendStart: !t.first, onError: plain, messageMetadata: ({ part }) => (part.type === "start" ? { turn_id } : undefined) }));
     },
   });
 

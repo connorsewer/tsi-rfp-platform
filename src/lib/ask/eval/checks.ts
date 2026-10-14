@@ -9,6 +9,7 @@ import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
 import type { Part } from "../store";
 import { CLARIFY, ON_THE_LINE, OPEN, SHOW } from "../tools";
+import { isAppRead } from "../first-read";
 import { ranAct as ranKept } from "../acts";
 import { answerName } from "../undo";
 import { workflowOf } from "../workflows";
@@ -254,7 +255,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
   }
 
   if ("tools" in c) {
-    const used = [...new Set(tools.map(nameOf))];
+    // R4b: the app's own first read of the page the person is on is the turn's, not a tool Ask chose; `read` still counts it.
+    const used = [...new Set(tools.filter((p) => !isAppRead(p)).map(nameOf))];
     const unused = (c.tools.used ?? []).filter((t) => !used.includes(t));
     const outside = c.tools.only ? used.filter((t) => !c.tools.only!.includes(t)) : [];
     const ok = !unused.length && !outside.length;

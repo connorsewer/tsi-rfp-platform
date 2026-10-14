@@ -10,8 +10,8 @@
   },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },
   "ask_latency": {
-    "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Set from the app on 9 Oct (first sentence 7.4 s and 16.6 s); the next live re-record lowers both to what it measures. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
-    "first_step_p50_ms": 17000,
-    "first_sentence_p50_ms": 17000
+    "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Lowered on 14 Oct by the full live re-record after Ask began reading the page before the model runs (R4b): 277 rows in four runs, first step 35 ms and first sentence 4.9 s at the median, the runs' first-sentence medians 4.6 to 5.2 s. First step is held at its target; first sentence sits above the slowest run, and below the 7.3 s measured before R4b. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
+    "first_step_p50_ms": 500,
+    "first_sentence_p50_ms": 6000
   }
 }

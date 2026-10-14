@@ -1,0 +1,79 @@
+{
+ "key": "b9ae780c17c1d171bf55a23d76f75abc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083901049c845501006acee836ced487d2979ba1fc5996e794",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083901049c845501006acee836ced487d2979ba1fc5996e794",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083901049c845501006acee836ced487d2979ba1fc5996e794",
+   "delta": "Press the card to add the Harbor County notice to Intake as a sales forward, with the sender and email you provided. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083901049c845501006acee836ced487d2979ba1fc5996e794",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083901049c845501006acee836ced487d2979ba1fc5996e794",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27878,
+     "noCache": 3,
+     "cacheRead": 27634,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27878,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 27634
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27913
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083901049c845501006acee834f9c887d2a7db81ce451990f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
