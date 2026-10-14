@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -94,10 +94,9 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
     setError(null);
     void preview(rfpId).then(show);
   };
-  useEffect(() => {
-    void preview(rfpId).then(show);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rfpId]);
+  // Reads the preview again only when the RFP changes, not when the page hands down a new action.
+  const firstPreview = useEffectEvent((id: string) => void preview(id).then(show));
+  useEffect(() => firstPreview(rfpId), [rfpId]);
 
   const missing = !p
     ? "Wait for the CRM."

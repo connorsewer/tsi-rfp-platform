@@ -37,12 +37,33 @@ export interface UiFixture {
 }
 
 type Json = Record<string, unknown>;
+type ResponseInsert = typeof S.response_items.$inferInsert;
+
+/** The parts of the prototypes' `data.js` snapshot the fixture reads. */
+interface PrototypeData {
+  rfp: Json;
+  rfps: Json[];
+  reqs: Json[];
+  fields: Json[];
+  library: { top: unknown[] };
+  sme: Array<{ subject: string; due_at: string }>;
+  answer: {
+    requirement: { id: string; text: string };
+    sources: Json[];
+    text: string;
+    claims: NonNullable<ResponseInsert["claims"]>;
+    confidence: ResponseInsert["confidence_profile"];
+    flags: NonNullable<ResponseInsert["governance_flags"]>;
+    risk: ResponseInsert["risk_score"];
+    approved_at: string;
+    approved_by: string;
+  };
+}
 
 export function seedUiFixture(db: Db): UiFixture {
   const sandbox: { window: { DATA?: Json } } = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), "docs/ui/prototypes/data.js"), "utf8"), sandbox);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const D = sandbox.window.DATA as any;
+  const D = sandbox.window.DATA as unknown as PrototypeData;
 
   const NIKKI = "nikki.parker";
   const SGI = D.rfp.rfp_id as string;

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import type { TriageDefaults } from "@/lib/ingest/stage-checks";
+import { portalExpected } from "@/lib/ingest/portal-expected";
 import { cn } from "@/lib/utils";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 
@@ -24,8 +25,7 @@ export function TriageFields({ idPrefix, defaults, gap, wide = false }: { idPref
   const [method, setMethod] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const methods = method ? [method] : defaults.methods;
-  // Mirrors `portalExpected`: only a method named without a portal turns the portal checks off.
-  const portal = methods.length === 0 || methods.includes("portal") || methods.includes("mixed");
+  const portal = portalExpected(methods);
   const id = (k: string) => `${idPrefix}_${k}`;
   const gaps = gap && !defaults.known_gaps.includes(gap) ? [...defaults.known_gaps, gap] : defaults.known_gaps;
 

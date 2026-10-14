@@ -8,6 +8,7 @@ import { monthDay } from "@/lib/format/date";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { portalExpected } from "./portal-expected";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to: what was in the
@@ -77,13 +78,7 @@ export const STAGE_CHECKS: Record<CheckStage, readonly StageCheckDef[]> = {
   ],
 };
 
-/**
- * Whether the portal checks apply. Only a method the RFP names without a portal turns them off:
- * nothing recorded yet, a portal or a mix of ways all keep them.
- */
-export function portalExpected(methods: readonly string[]): boolean {
-  return methods.length === 0 || methods.includes("portal") || methods.includes("mixed");
-}
+export { portalExpected };
 
 export type ChecklistRow = typeof portal_checklists.$inferSelect;
 
