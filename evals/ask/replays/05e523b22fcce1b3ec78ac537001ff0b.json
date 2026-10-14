@@ -1,0 +1,79 @@
+{
+ "key": "05e523b22fcce1b3ec78ac537001ff0b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e51fb345687b1df006acff86ad07087d298e0b98e01e6acfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e51fb345687b1df006acff86ad07087d298e0b98e01e6acfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e51fb345687b1df006acff86ad07087d298e0b98e01e6acfb",
+   "delta": "The **Average speed to answer** fact currently says 28 seconds. [[/content/facts]] The card proposes **24 seconds for July–September 2026** from your report. If you press it, it will change the fact and recheck library answers that state it. Nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e51fb345687b1df006acff86ad07087d298e0b98e01e6acfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e51fb345687b1df006acff86ad07087d298e0b98e01e6acfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32612,
+     "noCache": 3,
+     "cacheRead": 32409,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32612,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 32409
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32678
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e51fb345687b1df006acff8697eac87d2a5c66e247152109e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

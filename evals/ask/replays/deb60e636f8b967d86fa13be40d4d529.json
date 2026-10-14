@@ -1,0 +1,79 @@
+{
+ "key": "deb60e636f8b967d86fa13be40d4d529",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e94af2901ecbed006ad0043a66e487d2a349f196fb337357",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e94af2901ecbed006ad0043a66e487d2a349f196fb337357",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e94af2901ecbed006ad0043a66e487d2a349f196fb337357",
+   "delta": "Press the card to read the Cedar Plains RFP for unclear points and suggest questions on Q&A. It will not send anything to the buyer. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e94af2901ecbed006ad0043a66e487d2a349f196fb337357",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e94af2901ecbed006ad0043a66e487d2a349f196fb337357",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27480,
+     "noCache": 3,
+     "cacheRead": 27275,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27480,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 27275
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27547
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e94af2901ecbed006ad00438e77087d2becdd5d091f67923",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

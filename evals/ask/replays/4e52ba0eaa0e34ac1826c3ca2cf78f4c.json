@@ -1,0 +1,73 @@
+{
+ "key": "4e52ba0eaa0e34ac1826c3ca2cf78f4c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ebfd60b04edf36a006acff870655c87d28bafb009ca0d6d2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ebfd60b04edf36a006acff870655c87d28bafb009ca0d6d2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ebfd60b04edf36a006acff870655c87d28bafb009ca0d6d2c",
+   "delta": "Addendum 1 appears to require a **$25,000 bid bond**. That amount was read from a scan with some doubt and has not been checked against the page, so treat it as unconfirmed. [[⟨id:6⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ebfd60b04edf36a006acff870655c87d28bafb009ca0d6d2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ebfd60b04edf36a006acff870655c87d28bafb009ca0d6d2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4593,
+     "noCache": 3,
+     "cacheRead": 4230,
+     "cacheWrite": 360
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4593,
+     "input_tokens_details": {
+      "cache_write_tokens": 360,
+      "cached_tokens": 4230
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4668
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ebfd60b04edf36a006acff86fe31c87d2b9d6011cc0ae764e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

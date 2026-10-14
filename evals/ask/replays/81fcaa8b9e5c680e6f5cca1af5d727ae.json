@@ -1,0 +1,79 @@
+{
+ "key": "81fcaa8b9e5c680e6f5cca1af5d727ae",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0004388bab9d8596006acff8bfe35487d28245101abc06c91b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0004388bab9d8596006acff8bfe35487d28245101abc06c91b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0004388bab9d8596006acff8bfe35487d28245101abc06c91b",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can arrange a plan under the client’s financial assistance policy. It is tagged HCRCM and is imported but not yet reviewed. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0004388bab9d8596006acff8bfe35487d28245101abc06c91b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0004388bab9d8596006acff8bfe35487d28245101abc06c91b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27378,
+     "noCache": 3,
+     "cacheRead": 27018,
+     "cacheWrite": 357
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27378,
+     "input_tokens_details": {
+      "cache_write_tokens": 357,
+      "cached_tokens": 27018
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27448
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0004388bab9d8596006acff8be6dc487d28e01e6527fc528b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

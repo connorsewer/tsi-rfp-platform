@@ -1,0 +1,99 @@
+{
+ "key": "53cb06d99e6d99bcb3fd2edc8a59fc22",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fde98e06a59f076006acff811da3887d29945c8b68208dd50:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fde98e06a59f076006acff811da3887d29945c8b68208dd50",
+     "reasoningEncryptedContent": "gAAAAABqz_gRN0KUckLm5ue9iXegyo180lTV_51Ar4YlWfFLX-JauoHwX--c5WsWsaEfsioe6EIiVNhnqDLxmaTvz5qddb-2-4q5-ylHMP_LRTPOyPqNem9TyyNigzRvWfCb1TGYpQdlcxUP05hiNpVLLfcIQnwqcj-1tTC2pdjmRJW4qc-bG8ppU7oQmKpNcA55dD2wBjgaPkc3HZQxti6QoHkUgtWTDrCNDgJG-OwhZtHMg4Vqae8YepZzbI2kKOTtGN7aC_ucxfGm1ll8xM08Fai8ySVYhaFwzcPC4EOztyXcrc_szqBnoSUCA22QX-i00PiiVdzELjW5SFCw3Dr6jr7Nv5gQCSNAqtdbOu79E27m8w9E5aoDyrfUemwKMqBIArqiiZd0Cv2Txz0EWCeMtE96S6sgx5EQHTNs6X315pz3rtrhTyLY5R5yZT429KT5we5Qlgm75w-fqyPF4RpvlFg8vitWIlNilb-AaSJdLyeYPr4l9fhGMqMxq99Xwrk8cAntvAAo_0bENG_W614-qU4xnYb98UDcTchfMoiZob_LiyDmwDR0xf2hN9tpDjKSp0cELtMkCf_GhhQmfvaAqqepIlXHB0SejSBIjTJrmJclwUH5_8TReSWCNly08bHFNKBk8FTUrxShpUkPkSTlsTZAJD6EJriq4Tr2JpRT_DjCgfkO64zeV55O1uxbzXkqtXPHZpz5ZZiMyyH6R2g7Y3acC35ciy8tFXEb7NzmLyRg6Jq3pFdDt9Jzu2nf0vvizJyE48ed5gSRevMAwgAfcS3u1Gvti24mWDObUzE1GB5X5se3THDTOJL-IRNnwgIOJKPXP0OaQbJtCptbC7Oe7vMLy9WSYhpLE4cX80qjVAAkTNqCMZcqGOMOpoqeWXXH4eBUF_CZ-_biIeWeVUpWazQlsCxuonT_hXjj9V_t77Os3RxFQ-MdxPPRgHQXuZeqmBxAPN-kKL3bbQEgrc5YgQjTZW5WPIrVpfsZtwAy66nBZfnr_WXUAy9PFwb1ZNYdVAE9U9pxgJ_8lsWUtzqu70aTyDsEUQGo150SKsp-PjaznJskMR2Q2iikwv2bgCObEGYlHdwL9jqSNf4BSnZ7fK9IX8bzgpP7kymmv3Bd61sW16pNEaBWj70QJh2kKZcPHb1kwVHZB9-bp0SAoasPmSGs5ZWqmBsJ1AGoj-JJTc91oI9OQQbz5SNLMC4C9ev3-A4nbCYa"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fde98e06a59f076006acff811da3887d29945c8b68208dd50:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fde98e06a59f076006acff811da3887d29945c8b68208dd50",
+     "reasoningEncryptedContent": "gAAAAABqz_gT41KP9clh7tlY-PcctY4xlxYeQbUhrSWO9oujGoxxXCV78JX7Y5gwLrKoNrcD3-4DlYXMgQg7KaiqE0UtU0H_3ARq3zhqP8eCeTsHL6JfWvUcc_COkyoSBnqnUYJ7_6Wec4AuPjkq14BX1HgLrZczDWqMyu75WSbWllMJKLZzLa2JPEmD8Gg7f0ueKtFVCJP-XtRJqwJ0VFVRCdf2EaRGo-iBugnshp78xtyPwBQWmk55nHrxsPcPwSRZEo_zA18FrL3tO9NNXe93fbsEN-NVhFMtwyEdEZ2UGFoObp8_g4Utmy_Ir8-_pYv6leilWH32VBjWe-eAzb-S7UnQRTgv2Qhs2ZnuWYP0yHuxl40bg0W--dC9Z8izuvShYdPBpW3DUHmKH0P1QOERLCxC4_e3KkVi6QAOOIS3RUeHqfGccdcI2wayaTA-pcbQTKN_HyM8uf0JcC3c8puilAHwdML7gCy-rJVjG1Se5IOmx_iJEdQbHK-4Dvu11fTTIPdfIUZexmZZP-HB9UBz-MpDJG73vcWKcRoGvf8H0RITzAaerUxfJ3aJZ45VMdBYkJMFbn4ubHmJP7Wy7bFNf1LzcOYDF9iVsEVnijUGzc3X6fdzZgPZu7GiQgxRaaDFM_6PT-eAgrXWifj_SpM8LedegldyZOLh1_zNueH2keYgBxo7F-0YTVg1b-ldhp3sSoT9C9v9rdKWApK_Au-DTHhVez20Y2xBZmTxyubxjlon5uEWq5tw4SJ5bctzxUdeYPfkFbWAsgkbyeyNrcp1o_sYc8RSohdEzqAhXo-tH1GfCyKlI-zVpPYJsua9vQ3fIdX8bSj3XbEC49xfmeZHH7icNiIgxOv13U03eYlaxwD9LMEhGyHDQP5JvTO-cFyFMpzg5-H0RSclfKeRW1VjSgeyNjcf75fjeArQ6tMy_54R3LAulSfiAs6lLAICRrzgdIPM6TkyfCtq5X8EdKu6kkocO5k2NqeCZC0OosYeFeyrJ-Rq3XHJWG9e_MZtHm5HYpn3biebZlH8JdEsBb9sPVR8JScOBZb4J8_F5wVmjnh5ryE4HiUUiw9zdrzNd4e4oiZ3sokRMhYBerMs47BnwhOYvmyTfa8107OWJl2Edd717QO_LaDrTbSAmC0ubNp3SFr1jZGWQLR566PGFo9DhGfgW6ge6rbwKvJ4dhTrtcJPAm9tWrPWTjP9I_2B24Nd92jGWFMu3hJfkrXodkNWJHgA6ppGpnAQFsKHK845B_sz3WQ7nGdg4wraO0lZWgd76ZkkTp0Q-YkFbjLDe2K6tTdCpzCp09ZvBUWWyM0MG48tA9HwJ7S0tqNW_11Hmzv72kL4iBRwTTuuLzxlLiMI0GQ7JvvLufGR1_UgdFev-TT0AXLhC7qP6siiEQiMpKro-1LI2UXTbv6ObjSWWKu6J9Hd3HE6EsKcbRpjCijkTPOVTe0WTS1hkwM_CGnBEeyV3SclqKFv7tqSa_POL3Fy9MbZGEBxzs9EoE2AxCztOHSAZC0jcjngTth4AY5WS8uQJn1eajC723Xu79kOXm0NdGWFQtmPV3zwVA3_eQbEJhGzrOS5H7EA8Bf454YPU0k3eLBp-9tM0xDHFQ6D__8lStvu1FS7c_HPYcS9ta528PXKrrx-Vw1Hh8cQR8f6RjH-uUzlaPX-s439aVXoJmCYAKdnmyiQSOC_ncq1AZYtrO1_En-v9JdCpjtUj3yuLbYKmpvxHr6htT8IUpDxhbnC9uY1HHxltXlCJ_leHC42umf-ljBShxsKDjjOgW3eVqOJ3WY4Yc-Yta2flglBbE5G1xCJJ4oTsal5MM3uG9IaaZ52HTkgrgrLzCgUcRaDdSCIEIXzrb1M9FKRL20q7PqcbVm1sbUhIbpijLrp70_cM1rwYivukPV7PxEkbA9r90NWZtFbUnncqTgZM-yAsCtivjYBNJHGx5BMDLAJ2goRS41YzZxclevLjn11_SaZCT_UuIIfLrYQihENbKr8UIAhqYT8UVx22eY_BcXqW5loyJvah5j2wLv3BKS15D7hmBwo8Dfm3fspMsds39n1otXV9pqh0DEHC2r82e4sFNNNX1QKQti9DU1dCksvGkUQRLlNdT5hsasloEVdo93SPTZ41AR09lxgsmrGA2E2XYZeQQGexEUvm_PFi60PF8eKiI534iIDp1U4Bus1YAFXmv5pwHR3a7CGTbwCuTx-QYtN8oswNdQdO9-aDSb_p7iXtwa6ZoLIePCp5Su-0IQlawAcNLs9WcCAc1IRI9YvfV69WxgDjUPxjhDaO-E0tHWojZmmg45u2KNfyb6l8bbKsnwAGEEDvwdcnX_TyxGHVdxSFB3FG8POCXcrs8fTwt8EuBpQMWd_tJaCEJSpKdaM49qpPEIvfFDC8muPjJgxZ1OWIyKLpcTEbZnDds6BlBU-0_ZT99WYrZ7QvVbNSXgQzWSSL-zdDP6T-kelHmhl4sbFzZ1hoQDJtIfLvPPtzOIJf9AWYLQYteyOoVxKEeGN_4rdvmuxpW3YvwTj3KJVQA3Kh3LFRU_mlUQSwSTCAIW--6lATV-3cTu1ID65mrJsAJRLeq5dbS7OZYx9FUGG-zasvq8pRt4wvQz0Ibq3MgiU0zl7fnjR8f5Qp7hCsyC3eQSiaYXKWi39iYHIHSqt0V-DjHe0qMYxJdmuph_1TWG44CrPJ6D0Zg8cqsxdcO33gHAsh8itbZv2HNyrrL1x6VlHw8KcWcLHeQNlJMNuP7Hs8yxPsV6rH5XeYKQyGEsxn4FagH6ZtUme5DDLvAlt-H-SWnrjPiyQDGyhEFCn8rs_I4i_IpHkXTCjK35VOfAamEcS8cUJRr9kIjnlUNehZ3EIPumqHAleeiTBxbi4Aa8G9P3Pp-xsAqRSLxvvhJ5-XLmMHHUnfqbJ7ThKOMXbPCa14CnbrMmy6J7tjYSsSXO9SC26jcjGwcg-ua0JiNlrI8iai4v_s740ErRCmra8jDmQ-2YF_Wcgw_n4T-T6ARtBIRVq6zTM-hbIccoQKLDjfMrdLEqhJsRmth3_Hr6-dvO1yJ6dishVKz_SWioa-_xC08cy23POXbhCwgN3m24SOA6EEWwBNJyqcZJARTYmXoXYoMV_DHB6nMVapGlHutApT3nnqmTWNVVAYvEea4Z0QJpV-iDuIuyFDQFwk74vBNdtOMt0CKfYoctWk_pNJA7nlpVzVwNNNODcI18H7t64WT3zYwq5o8FscLn0PSaE_Uf5dNVNb3vruiSpv9xL5N7a45MogX1Rqr2hG9lK3ODLbg5wM3EK9yEF19ruyYxDjGon6MoYDVj5kYP50NsPmd_4Ea75o6rekeLX4YZ_VWP9wMW0bKy32F-b_KyvRnotfOV5r3IttDrLJrOfT_bsFYhAhWmmkVOjWE6l0gy49JlFI3TnZIGfeMwdHA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zXy5YQzJ0dq1lJAjsV1hxa47",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zXy5YQzJ0dq1lJAjsV1hxa47",
+   "delta": "{\"query\":\"Describe your company's history and ownership\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zXy5YQzJ0dq1lJAjsV1hxa47"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zXy5YQzJ0dq1lJAjsV1hxa47",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe your company's history and ownership\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fde98e06a59f076006acff813db3c87d2a7d63465c37098f3"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29596,
+     "noCache": 3,
+     "cacheRead": 27018,
+     "cacheWrite": 2575
+    },
+    "outputTokens": {
+     "total": 206,
+     "text": 56,
+     "reasoning": 150
+    },
+    "raw": {
+     "input_tokens": 29596,
+     "input_tokens_details": {
+      "cache_write_tokens": 2575,
+      "cached_tokens": 27018
+     },
+     "output_tokens": 206,
+     "output_tokens_details": {
+      "reasoning_tokens": 150
+     },
+     "total_tokens": 29802
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fde98e06a59f076006acff81072f487d2a760626721dec1f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "612962b6faa95d392a3a68cf3c76a413",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b3cc1946b590621006ad0048fdc7c87d2a9a500e7a8dd3625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3cc1946b590621006ad0048fdc7c87d2a9a500e7a8dd3625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b3cc1946b590621006ad0048fdc7c87d2a9a500e7a8dd3625",
+   "delta": "Press the card to approve the 8 clean answers under your name, each on its own record. They are not approved yet. The card leaves any rationale for you to enter; you can use “checks are green.” [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b3cc1946b590621006ad0048fdc7c87d2a9a500e7a8dd3625",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3cc1946b590621006ad0048fdc7c87d2a9a500e7a8dd3625",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29793,
+     "noCache": 3,
+     "cacheRead": 29595,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29793,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cached_tokens": 29595
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29875
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b3cc1946b590621006ad0048e8e9887d29b5ff93ab7a034fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
