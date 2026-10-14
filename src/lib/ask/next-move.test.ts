@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 import { ACT_KINDS } from "@/lib/today/acts";
-import { NEXT_MOVE, NO_NEXT_MOVE, nextMove } from "./next-move";
+import { NEXT_MOVE, NO_NEXT_MOVE, appMoves, nextMove, rfpNames, todayMoves } from "./next-move";
 
 const composer = readFileSync("src/components/ask/composer.tsx", "utf8");
 const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
 const route = readFileSync("src/app/api/ask/next/route.ts", "utf8");
+const ghost = readFileSync("src/components/ask/ghost.ts", "utf8");
 
 describe("the ghost next move (R5b, oversight's six conditions)", () => {
   it("places every kind of act in one list or the other, never both", () => {
@@ -60,4 +63,90 @@ describe("the ghost next move (R5b, oversight's six conditions)", () => {
     expect(body).toMatch(/actsViewer\(\{ person_id: me\.personId, actor_id: me\.actorId, role: me\.role/);
     expect(composer + panel).not.toMatch(/aria-live="(polite|assertive)"[^>]*ghost/i);
   });
+
+  it("on Today, with no RFP in the address, takes the first act across the person's RFPs and names it", () => {
+    const names = new Map([["sgi", "SGI RFP 26-26"], ["denver", "Denver Health RFP 1190"]]);
+    const acts = [
+      { kind: "record_decision" as const, rfpId: "denver" },
+      { kind: "classify_intake" as const, rfpId: null },
+      { kind: "confirm_fields" as const, rfpId: "hidden" },
+      { kind: "draft_assigned" as const, rfpId: "denver" },
+      { kind: "confirm_fields" as const, rfpId: "sgi" },
+    ];
+    expect(nextMove(acts, null, names)).toBe("Which sections of Denver Health RFP 1190 are mine to draft?");
+    // Without names it is any other page off an RFP, and says nothing.
+    expect(nextMove(acts, null)).toBeNull();
+    expect(nextMove([{ kind: "record_decision", rfpId: "denver" }], null, names)).toBeNull();
+  });
+
+  it("reads Today's ghost only on Today, from page=today, and the RFP's own on an RFP page", () => {
+    expect(ghost).toMatch(/const today = usePathname\(\) === "\/today";/);
+    expect(ghost).toMatch(/rfp_id \? `rfp=\$\{encodeURIComponent\(rfp_id\)\}` : today \? "page=today" : null/);
+    const body = route.slice(route.indexOf("export async function GET"));
+    expect(body).toMatch(/const today = !rfp_id && request\.nextUrl\.searchParams\.get\("page"\) === "today";/);
+    expect(body).toMatch(/today \? nextMove\(acts, null, rfpNames\(db, acts, me\.actorId\)\) : nextMove\(acts, rfp_id\)/);
+  });
 });
+
+describe("Ask's suggestions on Today (Today as home, PR 1)", () => {
+  const names = new Map([["sgi", "SGI RFP 26-26"], ["denver", "Denver Health RFP 1190"], ["regina", "City of Regina RFP 7"]]);
+  const fill = appMoves(false);
+
+  it("asks about the person's acts in Today's order, each naming its RFP, three at most", () => {
+    const acts = [
+      { kind: "confirm_fields" as const, rfpId: "sgi" },
+      { kind: "draft_assigned" as const, rfpId: "denver" },
+      { kind: "assign_owner" as const, rfpId: "regina" },
+      { kind: "waiting_buyer" as const, rfpId: "sgi" },
+    ];
+    expect(todayMoves(acts, names, fill)).toEqual(["Which fields on SGI RFP 26-26 still need confirming?", "Which sections of Denver Health RFP 1190 are mine to draft?", "Who could own City of Regina RFP 7?"]);
+  });
+
+  it("gives one sentence for two acts of one kind, skips always-human and off-RFP acts, and fills from the app's own", () => {
+    const acts = [
+      { kind: "record_decision" as const, rfpId: "denver" },
+      { kind: "confirm_fields" as const, rfpId: "sgi" },
+      { kind: "confirm_fields" as const, rfpId: "denver" },
+      { kind: "library_review" as const, rfpId: null },
+      { kind: "approve_plan" as const, rfpId: "regina" },
+    ];
+    expect(todayMoves(acts, names, fill)).toEqual(["Which fields on SGI RFP 26-26 still need confirming?", "What needs me today?", "Which RFPs are due next?"]);
+    expect(todayMoves([], names, fill)).toEqual(fill);
+    expect(todayMoves([], names, appMoves(true))[2]).toBe("How have we answered SOC 2 questions before?");
+  });
+
+  it("names no RFP the person can't see: its act gives no sentence", () => {
+    const acts = [
+      { kind: "confirm_fields" as const, rfpId: "someone-elses-practice" },
+      { kind: "draft_assigned" as const, rfpId: "denver" },
+    ];
+    expect(todayMoves(acts, names, fill)[0]).toBe("Which sections of Denver Health RFP 1190 are mine to draft?");
+  });
+
+  it("fills from the same three the panel shows off an RFP", () => {
+    const q = JSON.stringify;
+    expect(panel).toContain(`: [${q(appMoves(false)[0])}, ${q(appMoves(false)[1])}, viewer ? ${q(appMoves(true)[2])} : ${q(appMoves(false)[2])}];`);
+  });
+
+  it("reads names in one go, and a practice RFP only for the person working it (D-132)", () => {
+    const db = openDb(":memory:");
+    const add = (rfp_name: string, issuer_name: string, solicitation_number: string | null = null) =>
+      db.insert(rfp_opportunities).values({ rfp_name, issuer_name, solicitation_number }).returning().get().rfp_id;
+    const sgi = add("Collections Services", "Saskatchewan Government Insurance", "26-26");
+    const mine = add("Practice: Sample RFP", "Sample City");
+    const theirs = add("Practice: Sample RFP", "Sample Town");
+    const retired = add("Practice: Old sample", "Sample Village");
+    db.insert(practice_rfps)
+      .values([
+        { rfp_id: mine, actor_id: "nikki.parker" },
+        { rfp_id: theirs, actor_id: "neil.brooks" },
+        { rfp_id: retired, actor_id: "nikki.parker", retired_at: "2026-10-01T00:00:00.000Z" },
+      ])
+      .run();
+    const acts = [sgi, mine, theirs, retired].map((rfpId) => ({ kind: "confirm_fields" as const, rfpId }));
+    const read = rfpNames(db, [...acts, { kind: "record_decision", rfpId: "never-asked" }], "nikki.parker");
+    expect(Object.fromEntries(read)).toEqual({ [sgi]: "SGI RFP 26-26", [mine]: "Practice: Sample RFP" });
+    expect(rfpNames(db, [{ kind: "record_decision", rfpId: sgi }], "nikki.parker").size).toBe(0);
+  });
+});
+
