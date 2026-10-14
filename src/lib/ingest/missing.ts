@@ -47,9 +47,24 @@ const PLAIN: Array<{ when: RegExp; numbered?: true } & PlainMissing> = [
 export function plainMissing(item: string): PlainMissing | null {
   const hit = PLAIN.find((p) => p.when.test(item));
   if (!hit) return null;
-  // A numbered addendum keeps its number, so Addendum 2 and Addendum 3 are two rows, not one line twice.
-  const n = hit.numbered ? /\b(?:addend(?:um|a)|amendment)\s*(?:no\.?|number|#)?\s*(\d+)\b/i.exec(item)?.[1] : undefined;
-  return n ? { line: `Addendum ${n} isn't in the files.`, look: `Check the portal for Addendum ${n} and add it under Files.` } : { line: hit.line, look: hit.look };
+  // A numbered addendum keeps its numbers, so Addendum 2 and Addendum 3 are two rows, not one line twice.
+  const n = hit.numbered ? addendumNumbers(item) : [];
+  if (!n.length) return { line: hit.line, look: hit.look };
+  const named = n.length === 1 ? `Addendum ${n[0]}` : `Addenda ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+  return { line: `${named} ${n.length === 1 ? "isn't" : "aren't"} in the files.`, look: `Check the portal for ${named} and add ${n.length === 1 ? "it" : "them"} under Files.` };
+}
+
+/** "Addenda 1 and 2", "Addendum No. 3", "addenda 1-3": the numbers named, in order. */
+function addendumNumbers(item: string): number[] {
+  const list = /\b(?:addend(?:um|a)|amendments?)\s*(?:no\.?|nos\.?|number|#)?\s*(\d+(?:\s*(?:,|&|and|-|\u2013|through|to)\s*(?:#\s*)?\d+)*)/i.exec(item)?.[1];
+  if (!list) return [];
+  const out = new Set<number>();
+  for (const [, a, b] of list.matchAll(/(\d+)(?:\s*(?:-|\u2013|through|to)\s*(\d+))?/g)) {
+    const from = Number(a);
+    const to = b ? Number(b) : from;
+    for (let k = from; k <= Math.min(to, from + 20); k++) out.add(k);
+  }
+  return [...out].sort((x, y) => x - y);
 }
 
 /** Two of the reader's items that read as the same line are one row. */

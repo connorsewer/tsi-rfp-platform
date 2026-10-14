@@ -32,10 +32,11 @@ const GATE_CATEGORIES = [
 ];
 
 /**
- * What an instruction can be a gate for: a license, a certification, cover or security the firm
- * must hold. A date, a portal step or a contract term is how to bid, not whether TSI can.
+ * What an instruction can be a gate for: a license, a certification, cover, security, where the
+ * firm must be or who it must staff. A date, a portal step or a contract term is how to bid, not
+ * whether TSI can.
  */
-const HELD = new Set(["insurance", "certification", "licensing", "security"]);
+const HELD = new Set(["insurance", "certification", "licensing", "security", "geography", "staffing"]);
 
 type GateRow = { kind: string; category: string; requirement_text: string; mandatory_level: string };
 

@@ -140,6 +140,8 @@ describe("a date or a portal step is never a gate", () => {
     expect(isGateCandidate(row("instruction", "contractual", "Payment terms are net 40 days from receipt of a correct invoice by the University."))).toBe(false);
     expect(isGateCandidate(row("instruction", "licensing", "The Proposer shall be responsible to obtain and maintain all permits and licenses."))).toBe(true);
     expect(isGateCandidate(row("instruction", "submission", "A bid bond of five percent of the proposal amount must accompany each proposal."))).toBe(true);
+    expect(isGateCandidate(row("instruction", "geography", "The Contractor must maintain an office located within the State of Florida."))).toBe(true);
+    expect(isGateCandidate(row("instruction", "staffing", "Key personnel must hold a current collection agency manager certificate."))).toBe(true);
     expect(isGateCandidate(row("question", "submission_condition", "Vendor acknowledges and accepts the ITN conditions set out in this section."))).toBe(true);
   });
 

@@ -142,6 +142,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
             ) : (
               <p className="text-table">
                 {count(r.questions, "question")} to answer, {count(r.instructions, "instruction")} to follow
+                {r.total > r.questions + r.instructions && `, ${r.total - r.questions - r.instructions} boilerplate`}
                 {r.mandatory > 0 && <span className="text-muted-foreground"> · {r.mandatory} mandatory</span>}
               </p>
             )}
