@@ -32,7 +32,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/onboarding-actions.ts answerHowAction": TOUR,
   "app/onboarding-actions.ts forgetTourAction": TOUR,
   "app/onboarding-actions.ts hideChecklistAction": TOUR,
-  "app/onboarding-actions.ts hintSeenAction": TOUR,
+  "app/onboarding-actions.ts guideShownAction": TOUR,
   "app/onboarding-actions.ts hintsOffAction": TOUR,
   "app/onboarding-actions.ts practiceProgressAction": TOUR,
   "app/onboarding-actions.ts resetOnboardingAction": TOUR,

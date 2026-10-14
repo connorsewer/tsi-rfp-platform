@@ -40,7 +40,7 @@ colors:
   link: "{colors.blue-600}"
   focus: oklch(0.6 0.18 257)
   selection: "{colors.blue-100}"
-  blue-soft: oklch(0.95 0.03 256)
+  blue-soft: oklch(0.95 0.024 256)
   blue-text: "{colors.blue-700}"
   on-you-chip: "{colors.gray-0}"
   activity: "{colors.blue-600}"
@@ -59,16 +59,16 @@ colors:
   gov-neutral-bg: "{colors.gray-100}"
   gov-neutral-border: "{colors.gray-300}"
   id-violet: oklch(0.47 0.13 290)
-  id-violet-bg: oklch(0.955 0.025 290)
+  id-violet-bg: oklch(0.955 0.023 290)
   id-violet-dot: oklch(0.62 0.13 290)
-  id-teal: oklch(0.47 0.1 195)
+  id-teal: oklch(0.47 0.08 195)
   id-teal-bg: oklch(0.955 0.03 195)
   id-teal-dot: oklch(0.62 0.1 195)
   id-orchid: oklch(0.47 0.13 335)
   id-orchid-bg: oklch(0.955 0.03 335)
   id-orchid-dot: oklch(0.62 0.13 335)
-  id-cyan: oklch(0.47 0.11 225)
-  id-cyan-bg: oklch(0.955 0.03 225)
+  id-cyan: oklch(0.47 0.09 225)
+  id-cyan-bg: oklch(0.955 0.029 225)
   id-cyan-dot: oklch(0.62 0.11 225)
   id-slate: oklch(0.47 0.03 257)
   id-slate-bg: oklch(0.955 0.008 257)
@@ -305,14 +305,14 @@ The palette is a cool gray ramp on TSI's blue hue (257) at very low chroma, one 
 - **Surfaces.** Two planes. `canvas` (`background`) is the ground: the rail and the window's edge. The work sits on `surface`: one work panel, and inside it cards. `surface-subtle` is the well: a card's header band, a table header, a properties block and the system's read. `border` edges a card or panel; `divider` separates rows inside one. `paper` is the canvas behind the buyer's file and the Document, where the page is a white sheet.
 - **Text.** `text` for content, `text-secondary` for labels and metadata, `text-tertiary` only for hints on `surface`, `surface-subtle` or `canvas` (4.5:1 or better). Never lighter.
 - **Ink is the action color.** Primary buttons use `primary` (TSI Dark Blue). One primary button per region.
-- **Blue has one job:** you and now. It marks focus rings, selected rows, links, the "your move" dot and card, the current stage, the guidance strip (`blue-soft`), running AI jobs, and the filled "Overdue" chip on something that is the person's (rule 3). It never fills a button. Text on `blue-soft` (the guidance strip's "Take the tour") uses `blue-text` (`blue-700`), because `link` on `blue-soft` is 4.29:1. A selection is never shown by hue alone: it also carries the 2 px inset or the white pill. A link inside a sentence is underlined at rest, because against secondary text the hue alone is under 1.5:1; one standing alone (a row, a list of files, Download .xlsx) underlines on hover.
+- **Blue has one job:** you and now. It marks focus rings, selected rows, links, the "your move" dot and card, the current stage, the guidance strip (`blue-soft`), Today's icon tile (Today is the person's now), running AI jobs, and the filled "Overdue" chip on something that is the person's (rule 3). It never fills a button. Text on `blue-soft` (the guidance strip's "Take the tour") uses `blue-text` (`blue-700`), because `link` on `blue-soft` is 4.29:1. A selection is never shown by hue alone: it also carries the 2 px inset or the white pill. A link inside a sentence is underlined at rest, because against secondary text the hue alone is under 1.5:1; one standing alone (a row, a list of files, Download .xlsx) underlines on hover.
 - **The focus ring reads on every surface it can land on.** `focus` passes 3:1 on `surface`, `background`, `surface-subtle` (the rail), the segmented track and `surface-selected` in both themes, and the checker tests all five pairs. A ring is never clipped by a scroller: a control inside an `overflow` track gets the room its ring needs.
 - **The shimmer is a highlight.** It sweeps over Ask's working verb; the verb's own colour never drops below text contrast, and the sweep carries no verdict hue.
 - **Identity hues name things; they never judge them.** Violet, teal, orchid, cyan and slate (`id-*`, each with a `-bg` tint and a `-dot`) mark what kind of thing something is: a line of business or entity, a requirement's kind (Question violet, Instruction cyan, Boilerplate and Heading slate, on the table and on the file's highlights alike), a kind of work on Today (intake teal, decisions violet, people and assignments cyan, library orchid, files slate), a place's icon tile, and a person's avatar. Each is a tinted tag, tile or avatar with its word or initials, never colour alone. They never mark a state, a schedule, a confidence, a count or a verdict, and the hues stay clear of the governance angles (150, 65 to 85, 27) and of blue (257). Who owns which hue, so one hue never means two things in one view: requirement kinds own violet (Question), cyan (Instruction) and slate (Boilerplate, Heading); a line of business or entity takes teal or orchid, in a fixed order from `src/lib` so a value keeps its hue everywhere, and any value past those two falls back to slate; a place keeps its own tile hue in the rail and on its page title; an avatar hashes the person's id across all five.
 - **Governance hues are reserved.** `gov-supports` (green), `gov-unverified` (amber), `gov-contradicts` (red) and `gov-blocked` (the dark slab) appear only on evidence and governance verdicts: claim citations, number checks, trust status, gate dispositions, conflicting extractions and rule blocks. Workflow state, schedule, confidence, tier, ownership, policy status and form errors never use them.
 - **Errors in forms** use `gov-contradicts` text with an icon and a message, because a failed submit is the system disagreeing with the input. It's the only non-verdict use, and it always carries words and the icon (`FormError`, never a bare red sentence). Everything else that is not a verdict or an identity stays neutral: an RFP's outcome (won, lost), a debrief mark (reuse, rework), workflow state (a status icon that fills as work moves, in ink), a field a person confirmed (a named decision chip), a stale card, an overdue date that isn't the person's, a client-name warning, and a delete button (secondary, with a confirmation).
 
-Contrast is checked by `docs/ui/check-contrast.py src/app/globals.css`: every text pair passes 4.5:1 in both themes (tertiary text on a governance background included). The D-206 pairs, measured on the values above: `text-tertiary` on `canvas` 4.57:1, on `surface-subtle` 4.71:1, on `surface` 5.06:1; each identity hue on its tint at least 5.2:1 light and 8.2:1 dark; `on-you-chip` on `blue-600` 4.98:1, and the dark chip's oklch(0.18 0.03 257) on dark blue 8.15:1; `blue-text` on `blue-soft` passes where `link` (4.29:1) does not. The checker gains these pairs in the batch that adds the tokens to `globals.css` (D-206 batch 1). Focus passes 3:1 on all five surfaces above, and every color sits inside sRGB.
+Contrast is checked by `docs/ui/check-contrast.py src/app/globals.css`: every text pair passes 4.5:1 in both themes (tertiary text on a governance background included). The D-206 pairs, measured on the values above: `text-tertiary` on `canvas` 4.57:1, on `surface-subtle` 4.71:1, on `surface` 5.06:1; each identity hue on its tint at least 5.2:1 light and 8.2:1 dark; `on-you-chip` on `blue-600` 4.98:1, and the dark chip's oklch(0.18 0.03 257) on dark blue 8.15:1; `blue-text` on `blue-soft` passes where `link` (4.29:1) does not. The checker carries these pairs, with canvas, paper and divider, since D-206 batch 1. Focus passes 3:1 on all five surfaces above, and every color sits inside sRGB.
 
 ## Themes
 
@@ -336,8 +336,8 @@ Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app
 | on-primary | oklch(1 0 0) | oklch(0.2 0.03 257) |
 | link, activity | oklch(0.55 0.19 258) | oklch(0.74 0.13 255) |
 | focus | oklch(0.6 0.18 257) | oklch(0.7 0.15 256) |
-| blue-soft | oklch(0.95 0.03 256) | oklch(0.3 0.06 258) |
-| id-* / bg / dot (h = 290, 195, 335, 225; slate 257 at low chroma) | oklch(0.47 0.10–0.13 h) / oklch(0.955 0.025–0.03 h) / oklch(0.62 0.10–0.13 h) | oklch(0.84 0.08 h) / oklch(0.3 0.05 h) / oklch(0.7 0.1 h) |
+| blue-soft | oklch(0.95 0.024 256) | oklch(0.3 0.06 258) |
+| id-* / bg / dot (h = 290, 195, 335, 225; slate 257 at low chroma) | oklch(0.47 0.08–0.13 h) / oklch(0.955 0.023–0.03 h) / oklch(0.62 0.10–0.13 h) | oklch(0.84 0.08 h) / oklch(0.3 0.05 h) / oklch(0.7 0.1 h) |
 | gov-supports / bg | oklch(0.5 0.13 150) / oklch(0.965 0.035 150) | oklch(0.78 0.14 150) / oklch(0.27 0.05 150) |
 | gov-unverified / bg | oklch(0.53 0.12 65) / oklch(0.97 0.03 85) | oklch(0.82 0.13 80) / oklch(0.28 0.05 75) |
 | gov-contradicts / bg | oklch(0.52 0.19 27) / oklch(0.965 0.013 20) | oklch(0.74 0.15 27) / oklch(0.27 0.06 27) |

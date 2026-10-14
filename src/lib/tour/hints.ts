@@ -1,9 +1,10 @@
 import type { ChapterKey } from "./steps";
 
 /**
- * D-131. The first time someone opens one of these place pages, one quiet line says what the page
- * is for, with "Show me" to open that page's tour card. D-198: seeing it once retires it for that
- * person, as closing it or following it does. The words are short on purpose; the card has the rest.
+ * D-131, D-206 (DESIGN.md rule 1). A place's landing page shows its guidance strip: one line on what
+ * the place is for, with "Take the tour" to open that page's tour card. It stays until the person
+ * presses Hide (which hides every page's strip) or for GUIDE_DAYS from the day the first strip showed
+ * them, kept as one stamp per person. The words are short on purpose; the card has the rest.
  */
 export interface PageHint {
   id: string;
@@ -15,6 +16,7 @@ export interface PageHint {
 }
 
 export const PAGE_HINTS: PageHint[] = [
+  { id: "today", match: /^\/today$/, text: "Everything waiting on you, most urgent first.", chapter: "today", step: 0 },
   { id: "intake", match: /^\/intake$/, text: "Intake: new RFP emails and portal notices. A person decides what each becomes.", chapter: "intake", step: 0 },
   { id: "rfps", match: /^\/rfps$/, text: "Every bid, at one of six stages.", chapter: "flow", step: 0 },
   { id: "library", match: /^\/content$/, text: "The library: every approved answer, and where each one came from.", chapter: "library", step: 0 },
@@ -62,11 +64,32 @@ export function stageGuideFor(pathname: string): StageGuide | null {
   return find(pathname) ?? (/^\/rfps\/[^/]+\/[^/]+\/./.test(pathname) ? find(pathname.replace(/\/[^/]+$/, "")) : null);
 }
 
-/** The hint for a page, with the RFP it's on, if the person hasn't retired it. */
-export function hintFor(pathname: string, seen: string[]): { hint: PageHint; rfpId: string | null } | null {
+/** The per-person stamp of the day guidance first showed, kept with the hints seen. */
+export const GUIDE_SINCE = "guide-since:";
+export const GUIDE_DAYS = 14;
+
+/** When guidance first showed this person, or null before it has. */
+export function guideSince(seen: string[]): Date | null {
+  const mark = seen.find((h) => h.startsWith(GUIDE_SINCE));
+  const at = mark ? new Date(mark.slice(GUIDE_SINCE.length)) : null;
+  return at && !Number.isNaN(at.getTime()) ? at : null;
+}
+
+/** Guidance has run its GUIDE_DAYS for this person. */
+export function guidanceOver(seen: string[], now: Date): boolean {
+  const since = guideSince(seen);
+  return !!since && now.getTime() - since.getTime() >= GUIDE_DAYS * 86_400_000;
+}
+
+/**
+ * The strip for a page, with the RFP it's on, while the person's guidance runs and they haven't hidden it.
+ * Today's waits until the welcome is answered: until then the welcome card says what Today is for.
+ */
+export function hintFor(pathname: string, seen: string[], { now = new Date(), welcomed = true }: { now?: Date; welcomed?: boolean } = {}): { hint: PageHint; rfpId: string | null } | null {
+  if (guidanceOver(seen, now)) return null;
   for (const hint of PAGE_HINTS) {
     const m = hint.match.exec(pathname);
-    if (m) return seen.includes(hint.id) ? null : { hint, rfpId: m[1] ?? null };
+    if (m) return seen.includes(hint.id) || (hint.id === "today" && !welcomed) ? null : { hint, rfpId: m[1] ?? null };
   }
   return null;
 }

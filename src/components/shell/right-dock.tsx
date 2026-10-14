@@ -43,7 +43,9 @@ export function DockProvider({ open, showEvidence, children }: Dock & { children
 }
 
 /** The rail's widths (rail.tsx) and the narrowest the page may get beside the dock before the rail gives way. */
-export const RAIL_PX = { expanded: 224, folded: 52 } as const;
+export const RAIL_PX = { expanded: 216, folded: 52 } as const;
+/** D-206: the work panel sits 8 px in from the window's right edge, inside a 1 px border each side. */
+export const SHELL_INSET_PX = 10;
 export const PAGE_FLOOR_PX = 640;
 
 /**
@@ -51,7 +53,7 @@ export const PAGE_FLOOR_PX = 640;
  * expanded rail folds to 52. At full size the dock covers the page, so the rail stays as it was.
  */
 export function railFolds({ windowPx, dockPx, docked, full }: { windowPx: number; dockPx: number; docked: boolean; full: boolean }): boolean {
-  return docked && !full && windowPx - RAIL_PX.expanded - dockPx < PAGE_FLOOR_PX;
+  return docked && !full && windowPx - RAIL_PX.expanded - SHELL_INSET_PX - dockPx < PAGE_FLOOR_PX;
 }
 
 /** The tab to show: the one asked for when it is open, else the first open one. */

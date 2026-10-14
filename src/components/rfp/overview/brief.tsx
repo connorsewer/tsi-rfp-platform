@@ -1,3 +1,5 @@
+import { Avatar } from "@/components/tsi/avatar";
+import { Card } from "@/components/tsi/card";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import type { OverviewBrief, OverviewVerdict } from "@/lib/rfp/overview";
@@ -6,96 +8,83 @@ import { ScopeCite } from "./scope-cite";
 import { SystemMark } from "./system-mark";
 
 /**
- * D-193 section 1, the one focal block: what this opportunity is (left) and where TSI stands on it
- * (right, on the subtle surface). The one figure-size word on the page is the person's decision,
- * or the outcome once closed, or "Not yet recorded"; the system's suggestion is body-size beside it.
+ * D-193 section 1, D-206: where TSI stands, as the main column's first card. The one figure-size word
+ * on the page is the person's decision (or the outcome once closed, or "Not yet recorded"), signed with
+ * their avatar. The system's suggestion and read sit below it in their own well, marked as the system's
+ * and dashed while nobody has decided, so the page never passes them off as anyone's decision.
  */
-export function Brief({ brief, verdict, closed }: { brief: OverviewBrief; verdict: OverviewVerdict; closed: boolean }) {
-  // Change 9: with no scope from the buyer the left pane would hold two words, so the decision runs
-  // full width and who it's for sits as one line under it. Due is the header's; it isn't repeated.
-  const sparse = !brief.scope;
-  const submitBy = brief.facts.find((f) => f.label === "Submit by");
-  const line = sparse
-    ? [
-        brief.issuer,
-        brief.kind,
-        brief.crm && `CRM ${brief.crm}`,
-        ...brief.facts.filter((f) => f.label !== "Due" && f !== submitBy).map((f) => `${f.label} ${f.value}`),
-        submitBy ? `Submit by ${submitBy.value}` : "How to submit isn’t in the package yet",
-      ].filter(Boolean)
-    : null;
+export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed: boolean }) {
+  const system = verdict.system;
   return (
-    <section aria-labelledby="ov-brief" className={cn("grid overflow-hidden rounded-md border border-border bg-surface", !sparse && "@4xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]")}>
-      <h2 id="ov-brief" className="sr-only">
-        The brief
-      </h2>
-      {!sparse && (
-        <div className="flex min-w-0 flex-col gap-4 p-5 @xl:p-6">
-          <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-table text-muted-foreground">
-            <span className="text-body font-semibold text-foreground">{brief.issuer}</span>
-            {brief.kind && <span>{brief.kind}</span>}
-            {brief.crm && <span className="tabular-nums">CRM {brief.crm}</span>}
-          </p>
-          {brief.scope && (
-            <OutsideWords from="the buyer’s" className="max-w-measure">
-              <span className="font-reading text-reading text-foreground">{brief.scope.text}</span>
-              {brief.scope.ev && (
-                <>
-                  {" "}
-                  <ScopeCite ev={brief.scope.ev} file={brief.scope.file} locator={brief.scope.locator} />
-                </>
-              )}
-            </OutsideWords>
-          )}
-          {brief.facts.length > 0 && (
-            <dl className={cn("grid grid-cols-2 gap-x-5 gap-y-3 border-t border-border pt-4 @2xl:grid-cols-4", brief.scope && "mt-auto")}>
-              {brief.facts.map((f) => (
-                <div key={f.label} className="flex min-w-0 flex-col">
-                  <dt className="text-meta text-muted-foreground">{f.label}</dt>
-                  <dd className="line-clamp-2 text-body font-semibold text-pretty tabular-nums">
-                    {f.value}
-                  </dd>
-                  {f.sub && <dd className="truncate text-meta text-muted-foreground tabular-nums">{f.sub}</dd>}
-                </div>
-              ))}
-            </dl>
+    <section aria-labelledby="ov-decision" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5 shadow-raised @xl:p-6">
+      <div className="flex flex-col gap-1">
+        <h2 id="ov-decision" className="text-meta text-muted-foreground">
+          {closed ? "Outcome" : "Decision"}
+        </h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <p className={cn("text-figure-lg font-semibold text-balance", verdict.word === "Not yet recorded" && "text-muted-foreground")}>{verdict.word}</p>
+          {verdict.by && (
+            <p className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
+              {verdict.signer && <Avatar name={verdict.signer.name} id={verdict.signer.id} size="lg" decorative />}
+              <span className="min-w-0 text-pretty">{verdict.by}</span>
+            </p>
           )}
         </div>
-      )}
-      <div className={cn("flex min-w-0 flex-col gap-3 bg-surface-subtle p-5 @xl:p-6", !sparse && "border-t border-border @4xl:border-t-0 @4xl:border-l")}>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-meta text-muted-foreground">{closed ? "Outcome" : "Decision"}</span>
-          <p className={cn("text-figure font-semibold text-balance", verdict.word === "Not yet recorded" && "text-muted-foreground")}>{verdict.word}</p>
-          {verdict.by && <p className="text-table text-muted-foreground">{verdict.by}</p>}
-          {line && <p className="mt-1 text-table text-pretty text-muted-foreground">{line.join(" · ")}</p>}
-        </div>
-        {verdict.system &&
-          (verdict.system.pending ? (
-            // DESIGN.md :312: an undecided suggestion keeps the dashed edge until a person decides.
-            <div className="flex flex-col gap-1.5 rounded-sm border border-dashed border-border-strong bg-surface px-3 py-2.5">
-              <SystemMark />
-              <p className="text-body">{verdict.system.says}</p>
-              <ConfidenceMeter value={verdict.system.confidence} showName />
-            </div>
-          ) : (
-            <div className="flex flex-col gap-1">
-              <SystemMark />
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
-                <span>{verdict.system.says}</span>
-                <ConfidenceMeter value={verdict.system.confidence} showName />
-              </p>
-            </div>
-          ))}
-        {verdict.read && (
-          <div className="flex flex-col gap-1 border-t border-border pt-3">
+      </div>
+      {(system || verdict.read) && (
+        <div className="flex flex-col gap-2 rounded-sm border border-divider bg-surface-subtle px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="flex items-center gap-2">
               <SystemMark />
               <span className="text-meta text-muted-foreground">The system’s read</span>
             </span>
-            <p className="max-w-measure text-table text-pretty">{verdict.read}</p>
+            {/* DESIGN.md: an undecided suggestion keeps the dashed edge until a person decides. */}
+            {system?.pending && <span className="inline-flex h-5 items-center rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-label-xs font-medium text-muted-foreground">Suggested</span>}
+            {system && <ConfidenceMeter value={system.confidence} showName className="ml-auto" />}
           </div>
-        )}
-      </div>
+          {system && <p className={cn("text-pretty", system.pending ? "text-body" : "text-table")}>{system.says}</p>}
+          {verdict.read && <p className="max-w-measure text-table text-pretty text-muted-foreground">{verdict.read}</p>}
+        </div>
+      )}
     </section>
+  );
+}
+
+/**
+ * D-193 section 1: what this opportunity is. The buyer's own scope sentence, marked as theirs, and
+ * the facts people quote. Due is the header's, so it isn't repeated.
+ */
+export function Brief({ brief }: { brief: OverviewBrief }) {
+  const submitBy = brief.facts.some((f) => f.label === "Submit by");
+  return (
+    <Card id="ov-brief" title="The brief" meta={brief.crm && <>CRM {brief.crm}</>} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
+      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-table text-muted-foreground">
+        <span className="text-body font-semibold text-foreground">{brief.issuer}</span>
+        {brief.kind && <span>{brief.kind}</span>}
+      </p>
+      {brief.scope && (
+        <OutsideWords from="the buyer’s" className="max-w-measure">
+          <span className="font-reading text-reading text-foreground">{brief.scope.text}</span>
+          {brief.scope.ev && (
+            <>
+              {" "}
+              <ScopeCite ev={brief.scope.ev} file={brief.scope.file} locator={brief.scope.locator} />
+            </>
+          )}
+        </OutsideWords>
+      )}
+      {brief.facts.length > 0 && (
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-divider pt-4 @2xl:grid-cols-4">
+          {brief.facts.map((f) => (
+            <div key={f.label} className="flex min-w-0 flex-col">
+              <dt className="text-meta text-muted-foreground">{f.label}</dt>
+              <dd className="line-clamp-2 text-body font-semibold text-pretty tabular-nums">{f.value}</dd>
+              {f.sub && <dd className="truncate text-meta text-muted-foreground tabular-nums">{f.sub}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
+      {!submitBy && <p className="text-table text-muted-foreground">How to submit isn’t in the package yet</p>}
+    </Card>
   );
 }

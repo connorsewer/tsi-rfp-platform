@@ -1,9 +1,9 @@
 "use client";
 
-import { CircleCheck, History, LayoutDashboard } from "lucide-react";
+import { Check, History, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,8 @@ const TAB =
   "flex h-10 shrink-0 snap-start items-center gap-1.5 border-b-2 px-2.5 text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
- * Nikki's stages in order: a check on the stages that are done, a
- * dot on the one the RFP is in, the stage on screen underlined, and the stage's views on the
+ * Nikki's stages in order as a numbered stepper (D-206): an ink check on the stages that are done, a
+ * blue numbered disc on the one the RFP is in, the stage on screen underlined, and the stage's views on the
  * right. The Overview sits apart at the start and Activity at the end (D-193): each is a reading of
  * the record, not a step, so neither carries a check, a dot or a count. Writer view W1: a stage the
  * writer's lens reads as background (lensFor: Triage and Plan once drafting starts) folds to its
@@ -127,7 +127,10 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               const isHere = i === here;
               const folded = !on && (squeeze || background.includes(s.key));
               return (
-                <li key={s.key}>
+                <Fragment key={s.key}>
+                {/* D-206: a 2 px line joins the stages, ink up to the one the RFP is in. */}
+                {i > 0 && <li aria-hidden className={cn("h-0.5 w-3 shrink-0 rounded-bar", i <= here ? "bg-ink" : "bg-border-strong")} />}
+                <li>
                   <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}><Link
                     href={`/rfps/${rfpId}/${s.sub[0].path}`}
                     aria-current={on ? "page" : undefined}
@@ -135,17 +138,21 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                     aria-label={folded ? `${s.label}${p.done ? ", done" : ""}` : undefined}
                     className={cn(TAB, folded && "px-1.5", on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
-                    {/* Every stage has a marker in the same slot, so the row reads as a track:
-                        a check for done, a filled dot where the RFP is, a faint ring for what's ahead. */}
-                    <span className="grid size-3.5 shrink-0 place-items-center">
-                      {p.done ? (
-                        <CircleCheck aria-hidden className="size-3.5 text-muted-foreground" />
-                      ) : isHere ? (
-                        <span aria-label="current stage" role="img" className="size-2 rounded-full bg-activity ring-3 ring-activity/20" />
-                      ) : (
-                        <span aria-hidden className="size-2 rounded-full border border-border-strong" />
-                      )}
-                    </span>
+                    {/* DESIGN.md rule 4 (D-206): a numbered stepper. An ink disc with a check for done, a blue disc with its
+                        number where the RFP is, an outlined disc for what's ahead and for a stage behind with an act still open (D-200). */}
+                    {p.done ? (
+                      <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-on-primary">
+                        <Check className="size-3" strokeWidth={2.5} />
+                      </span>
+                    ) : isHere ? (
+                      <span aria-label="current stage" role="img" className="grid size-5 shrink-0 place-items-center rounded-full bg-activity text-label-xs font-semibold text-on-you-chip tabular-nums">
+                        <span aria-hidden>{i + 1}</span>
+                      </span>
+                    ) : (
+                      <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full border border-border-strong text-label-xs text-muted-foreground tabular-nums">
+                        {i + 1}
+                      </span>
+                    )}
                     {!folded && (
                       <>
                         {s.label}
@@ -156,6 +163,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                     )}
                   </Link></Tip>
                 </li>
+                </Fragment>
               );
             })}
           </ol>

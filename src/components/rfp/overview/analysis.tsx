@@ -4,6 +4,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
 import type { OverviewAnalysis } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 import { SystemMark } from "./system-mark";
 
 /**
@@ -16,23 +17,20 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
   const decision = `/rfps/${rfpId}/decision`;
   const foot = analysis.fit.length > 0 || !!analysis.tier || analysis.themes.length > 0;
   return (
-    <section aria-labelledby="ov-analysis" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div className="flex items-center gap-2.5">
-          <h2 id="ov-analysis" className="text-table font-semibold">
-            The analysis
-          </h2>
-          <SystemMark />
-        </div>
-        <p className="text-meta text-muted-foreground">
+    <Card
+      id="ov-analysis"
+      title="The analysis"
+      lead={<SystemMark />}
+      meta={
+        <p>
           {analysis.made_at && <>From the decision package, {monthDay(analysis.made_at)}. </>}
           {analysis.stale && <>Fields or gates changed since. </>}
           <TextLink href={decision} inline>
             Open Decision
           </TextLink>
         </p>
-      </div>
-      <div className="overflow-hidden rounded-md border border-border bg-surface">
+      }
+    >
         {analysis.dimensions.length > 0 && (
           <ul className="grid @xl:grid-cols-2 @4xl:grid-cols-4">
             {analysis.dimensions.map((d, i) => (
@@ -48,9 +46,9 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
           </ul>
         )}
         {foot && (
-          <div className="grid border-border @3xl:grid-cols-3 [&:not(:first-child)]:border-t">
+          <div className="grid border-divider @3xl:grid-cols-3 [&:not(:first-child)]:border-t">
             {analysis.fit.length > 0 && (
-              <div className="flex min-w-0 flex-col gap-2 border-border p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
+              <div className="flex min-w-0 flex-col gap-2 border-divider p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
                 <span className="text-meta text-muted-foreground">Fit</span>
                 <ul className="flex flex-col gap-2">
                   {analysis.fit.map((f) => (
@@ -66,7 +64,7 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
               </div>
             )}
             {analysis.tier && (
-              <div className="flex min-w-0 flex-col gap-1.5 border-border p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
+              <div className="flex min-w-0 flex-col gap-1.5 border-divider p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
                 <span className="text-meta text-muted-foreground">Support tier</span>
                 {analysis.tier.assigned ? (
                   <>
@@ -93,7 +91,7 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
               </div>
             )}
             {analysis.themes.length > 0 && (
-              <div className="flex min-w-0 flex-col gap-1.5 border-border p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
+              <div className="flex min-w-0 flex-col gap-1.5 border-divider p-4 not-first:border-t @3xl:not-first:border-t-0 @3xl:not-first:border-l">
                 <span className="flex items-center gap-2">
                   <span className="text-meta text-muted-foreground">Win themes</span>
                   <SystemMark />
@@ -110,8 +108,7 @@ export function Analysis({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpI
             )}
           </div>
         )}
-      </div>
-    </section>
+    </Card>
   );
 }
 
@@ -120,7 +117,7 @@ const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** Dividers between the four dimensions: one column on phones, two at @xl, four at @4xl. */
 function dimClass(i: number): string {
   return [
-    "flex min-w-0 flex-col gap-1.5 border-border p-4",
+    "flex min-w-0 flex-col gap-1.5 border-divider p-4",
     i > 0 && "border-t",
     i === 1 && "@xl:border-t-0 @xl:border-l",
     i === 2 && "@4xl:border-t-0",

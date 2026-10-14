@@ -1,44 +1,72 @@
+import { Cpu } from "lucide-react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Avatar } from "@/components/tsi/avatar";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
-import type { DoneItem, RfpOverview } from "@/lib/rfp/overview";
+import type { DoneItem, NextItem, RfpOverview } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
+
+/** The viewer's first own act on this RFP, in Today's order: the "Your move" card. */
+export function yourMove(next: RfpOverview["next"]): NextItem | null {
+  return next.items.find((a) => a.yours) ?? null;
+}
+
+/**
+ * DESIGN.md rule 3 (D-206): on Overview the person's move may also stand as a card at the top of the
+ * side column, with the act's button. Blue marks it as theirs; the button is ink, never blue.
+ */
+export function YourMove({ move, id = "ov-move" }: { move: NextItem; id?: string }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 shadow-raised">
+      <h2 id={id} className="flex items-center gap-2 text-meta font-semibold text-blue-text">
+        <span aria-hidden className="size-1.5 rounded-full bg-activity" />
+        Your move
+      </h2>
+      <p className="text-meta text-pretty text-muted-foreground">{[move.when, move.detail].filter(Boolean).join(" · ")}</p>
+      {/* The act's own button: its words are the act's. */}
+      <Link href={move.href} className={cn(buttonVariants({ size: "sm" }), "mt-1 h-auto min-h-7 w-fit py-1 whitespace-normal")}>
+        {move.title}
+      </Link>
+    </section>
+  );
+}
 
 /**
  * D-193 section 6. Next up: the RFP's open acts across its people, in Today's order, each a link to
  * the page that owns it; the viewer's own carry the rail's blue dot and say "yours". Overdue and
- * today are neutral bold. Done: the milestones on the record, newest first, one dot shape.
+ * today are neutral bold. The act in the Your move card isn't listed twice.
  */
-export function NextAndDone({ next, done, rfpId }: { next: RfpOverview["next"]; done: DoneItem[]; rfpId: string }) {
-  const hasNext = next.items.length > 0 || !!next.waiting;
-  if (!hasNext && !done.length) return null;
+export function NextUp({ next, rfpId, skip }: { next: RfpOverview["next"]; rfpId: string; skip?: string | null }) {
+  const items = next.items.filter((a) => a.id !== skip);
+  if (!items.length && !next.waiting && next.more === 0) return null;
   return (
-    <div className="grid gap-8 @4xl:grid-cols-2">
-      {hasNext && (
-        <section aria-labelledby="ov-next" className="flex min-w-0 flex-col gap-2">
-          <h2 id="ov-next" className="text-table font-semibold">
-            Next up
-          </h2>
-          <ul className="flex flex-col divide-y divide-border">
-            {next.items.map((a) => (
-              <li key={a.id}>
-                <Link
-                  href={a.href}
-                  aria-label={`${a.title}${a.yours ? ", yours" : ""}. ${a.when}. ${a.where}`}
-                  className="-mx-2 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 rounded-sm px-2 py-2 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring @max-md:grid-cols-1"
-                >
-                  <span className={cn("text-meta whitespace-nowrap tabular-nums", a.now ? "font-semibold text-foreground" : "text-muted-foreground")}>{a.when}</span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="flex items-center gap-1.5 text-table">
-                      {a.yours && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                      <span className="truncate">{a.title}</span>
-                    </span>
-                    <span className="truncate text-meta text-muted-foreground">{[a.detail, a.where].filter(Boolean).join(" · ")}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <Card id="ov-next" title="Next up">
+      {items.length > 0 && (
+        <ul className="flex flex-col divide-y divide-divider">
+          {items.map((a) => (
+            <li key={a.id}>
+              <Link
+                href={a.href}
+                aria-label={`${a.title}${a.yours ? ", yours" : ""}. ${a.when}. ${a.where}`}
+                className="flex min-w-0 flex-col gap-0.5 px-4 py-2.5 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2"
+              >
+                <span className="flex items-center gap-1.5 text-table">
+                  {a.yours && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                  <span className="truncate font-medium">{a.title}</span>
+                </span>
+                <span className="truncate text-meta text-muted-foreground">
+                  <span className={cn("tabular-nums", a.now && "font-semibold text-foreground")}>{a.when}</span>
+                  {[a.detail, a.where].filter(Boolean).map((x) => ` · ${x}`)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {(next.waiting || next.more > 0) && (
+        <div className={cn("flex flex-col gap-1 px-4 py-2.5", items.length > 0 && "border-t border-divider")}>
           {next.waiting && (
             <p className="text-meta text-muted-foreground">
               Waiting on others: <TextLink href={`/rfps/${rfpId}/review`}>{next.waiting}</TextLink>
@@ -49,32 +77,36 @@ export function NextAndDone({ next, done, rfpId }: { next: RfpOverview["next"]; 
               {next.more} more open {next.more === 1 ? "item" : "items"} on Today
             </TextLink>
           )}
-        </section>
+        </div>
       )}
-      {done.length > 0 && (
-        <section aria-labelledby="ov-done" className="flex min-w-0 flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="ov-done" className="text-table font-semibold">
-              Done
-            </h2>
-            <TextLink href={`/rfps/${rfpId}/timeline`} className="text-table">
-              All activity
-            </TextLink>
-          </div>
-          <ol className="relative flex flex-col pl-4 before:absolute before:top-3 before:bottom-3 before:left-[3px] before:w-px before:bg-border-strong">
-            {done.map((d) => (
-              <li key={d.sequence} className="relative flex items-baseline justify-between gap-3 py-1.5">
-                <span aria-hidden className="absolute top-[11px] -left-4 size-[7px] rounded-full border-[1.5px] border-tertiary bg-surface" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-table">{d.what}</span>
-                  <span className="truncate text-meta text-muted-foreground">{d.who}</span>
-                </span>
-                <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDay(d.at)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-    </div>
+    </Card>
+  );
+}
+
+/** D-193 section 6. Recent activity: the milestones on the record, newest first, each signed by who did it. */
+export function RecentActivity({ done, rfpId }: { done: DoneItem[]; rfpId: string }) {
+  if (!done.length) return null;
+  return (
+    <Card id="ov-done" title="Recent activity" meta={<TextLink href={`/rfps/${rfpId}/timeline`}>All activity</TextLink>}>
+      <ol className="flex flex-col divide-y divide-divider">
+        {done.map((d) => (
+          <li key={d.sequence} className="flex items-start gap-2.5 px-4 py-2.5">
+            {d.actorId ? (
+              <Avatar name={d.who} id={d.actorId} size="md" decorative />
+            ) : (
+              <span aria-hidden className="inline-grid size-[22px] shrink-0 place-items-center rounded-full bg-surface-hover text-muted-foreground">
+                <Cpu className="size-3" />
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-table text-pretty">{d.what}</span>
+              <span className="truncate text-meta text-muted-foreground">
+                {d.who} · <span className="tabular-nums">{monthDay(d.at)}</span>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
