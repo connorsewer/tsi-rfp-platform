@@ -156,7 +156,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
           </h2>
-          <LeadInNote rows={packet.requirement.lead_in} open />
+          <LeadInNote rows={packet.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
         </section>
       )}
@@ -349,7 +349,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
-          <LeadInNote rows={p.requirement.lead_in} open />
+          <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>
         </section>
       )}

@@ -577,7 +577,7 @@ function Detail({
               {row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
-                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)}&rdquo;</> : ""}.{" "}
+                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
                   {edit ? "Pick the one it is, or tick its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
                 </p>
               ) : (
