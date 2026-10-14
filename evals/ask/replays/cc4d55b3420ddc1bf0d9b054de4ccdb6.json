@@ -1,0 +1,99 @@
+{
+ "key": "cc4d55b3420ddc1bf0d9b054de4ccdb6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a7f2f33d99c75d6006acec37f9f2087d2ae103955efa92393:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7f2f33d99c75d6006acec37f9f2087d2ae103955efa92393",
+     "reasoningEncryptedContent": "gAAAAABqzsN_nH8yTkHiE7aXjPEXL1hxxq-Y3R5e4YbmAITt8M68nJ5qsR8SMpQXrIF3UfgO6AHfwmo8ohSMIsKe7y57ZExzqMs0de5dXehzIzjgQ8Qrq5ci93B4yGjnNNGzDfoOInqvcGSx_pAJwvPoXHNkWFYJidHMrie55mGeCVYgf3zEXreQMhSxHowglbN_cJ4TNCl0F989iZKUGqFtNXckeCZhqK5k5gxpz3QdxydTVCZDMcIzeP_IAoRhAcua-C9zp3471AuxJqN-0tQK72-O59MOFPfja42dsOxPy_PtrUvT3OrJvnnSiYx5ie0wY2Hp3y7MXO8NWte2aWYEtpMXmqQvfP6cX5oh4OZpvklbqgG47n3cxx4cKLQzCkL-za68KhoOHEM9H89mylB910Dx2_9Bt3pnaiJOkkQQBrmS3N7Kuja_z3Cwi8y8MkZQ5OSAuxJpIzQMWzN8t0BC8NxG9RsIJs-g3alpr882ZgqLAKUC44jUIyFJSr8BoferyKLFsymDifuBc8P36OHKxSAwAIL9DgzHdl8qDUB22ftdpAFEr_5yKWlIq7NEdxu6oUF5g6uuW2IBOMFqYYg5KfMSzg5sgo1ZjhyGnwVmwhvvkiG7BZXJ3SMrjRqlQKvrn2K2iAb5Mjjp5EcLOA6iPfH_j5-H0mtFtmPEDQ2T0UAWIsgEWLzofh88NNh95QNg9NLEZoxBDqISdNbu65_PQ4_UIBladlMDhWxYw174cM-pq24MIbfK8NY1PHfc__86v36GSzEPVV9Yl0bCKQdAaafsTWosaCmctWt_JNfh8wAZ7HGSr2j-Ll5PxQJjbJUXmXWZgvNe8VPVA_1HyWkznErzatqtPm7we_dL3qUvfyoAcK6S5LkZ1ap9HE6swqmhloFayLWcESFHlHyUxjP6WFPKmYXT5sT7ZFcgw4kURB9dbVan3lrCJ9t4OBOEkO1tlyxKsXqaB5emmVV0khIzf11kMzzUl7y-S4P6uEslwpdtQIWGkTDZccw_S0TXYLDyDm42PKNQ3wkb0W9MbEzhPAC-QdQEnklLuGWGJxx-2hlWGC0l0e0TaySWT4N9TPejirBY3jJtxLbxiamansewXXeqE36RSILLxC1FFFfeUhcJUlOvQeYerKvOODTEDuVNMlzvANBxtbAJtyAW4r5d5vxTKb2MScdRl8NNtf9Cu1M0R28tdvPPdETUdfj-sxp3yCgIUbqa"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a7f2f33d99c75d6006acec37f9f2087d2ae103955efa92393:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7f2f33d99c75d6006acec37f9f2087d2ae103955efa92393",
+     "reasoningEncryptedContent": "gAAAAABqzsOAJ-qJSnV4xp9u3G5LwCSR7RC2KDZF5yAuMya8QiXVzlrR9GtCH_8FQa3Mo68i5-zueG76q1x7aT6J3O_CyerXZ18_xiwF4AQiPvQ3z9fhH41qEOO5dmiJOmgKFNrorf-f6CSyOqA-EamDrAMWLSFai6cUXyq43EXcr956D0G_Rmakk_VEAMfRdJSEr7761EzpYDTlHfpGeTvnUCzUkOtTEowWGxXOKGxavsFylpR3otAYAx89fkcaKCOy87C2ploq-8r3KDfuxDYTIzmdnrFwDMZjy0iyyd-6DVAiCfCYNqz7puHVs--_x_MejsubqtCNH2GZng0rktNIs69FVXDttyzPbD4DZKop69qYrhv3ZT2KujnFya-mdgxV_XQ3fEKnfLuK9sOp_LsXgcrCCH91E4KLc8DK-OTqo2b730yA0NQNnAmqH4TkjncSp9H6n56n2wsIPtBCwYxyOrWoAfj8pYGDUfTAYTfIH04rOXmjFi9AW6pw9zJXuT-us1OKimViFiLDzIvGbx8e4j3vEogTVBsO8kYEH6zBMeBna_6tqg0vp7zZcEkpJrc_Hukek4W4F_essjWeBKVxKblHhoI9AgHwtM-F73p5aaFu-fZSIPnjCEGy7D2-pb34XejxWmfr8agtYQjyFj9ru4AF8xo7CzB8H9Py2Qoozm6PdyhMiMC_XQ5hfSHOsCT2ilUCLTxhmUBWBmD3FCZxRhUUtMuRybihSToSGKxFlJJWwHrcrfHcZtR3YL2vwB7KXL2ky1gH5u8sgm6thJH8GF0feyKKTngxIoNFlTILdPjGDzS_Jfvz50BppD-CgnwntDwNpv9eViDOoYcJdxM2XRTekkcgZZEh8Q75RLt1PLzfKTrdstojWXlvq1jvrikeSoHt3Z8098T1JEAiXKc7sV_2pF--2T0640pbfytoLCiEPDZ-ojow9-9G3b-xPdCkoajfA4fnNIXdD_yOj51hXUPN0Lekwna5dDixTdVzjlKD6Alam4qSaW1DJAU8H7Iojp_QRC_nZwCoEkqTK5MbvlnFWOpeZkKarjvn14zmelTiyK-KSrEnolgl9s1b-kwAS83q-IFUV_HMFmeR0QDoBYhHWeLfwNulYpYoqjOf2Met1tqs6DwH-2_CY5_76jF-My-mCg4KxbIRRfTNXf6sHmWnvMeXlJTdMzikwtPKDbWN41mygQrzPtIoPGvIa78s3h9LBLpX1OI66G9QkBSoKnZuU-zO4CcptjgeyXZ_0-n2VC9VDQvVF33Je1xjnw6cKZtdZhjdVXjdnfd8X8k9jbgorsD68bu23PU4JFUXfPj5DYokMoreOy3_NPcKhmWOGuA2n52nE0nLWEYhB3YLi0-vtA8PpPukT9YeVZfgIr9UlE7XWudtSJ6dRET-wXP3wFAkOy6M7SP4kGtb-iQZJL0G0pTemNLCHI7mwGkF5D7zsDZZ3aKXCq95jouThejL36ZX_Xk2gZ-xAVwydh6qgNMI_amNkpoGrvBLuhEmiJiz7ZdvNDPGzN4TJlPt5UEb4MKOJq9kyy62RJYScISaaFJf4nW1GuFTKoK4Fmd5tIlUnTr_A5lwT9cmBbs-d7DkJzRUukoIa8PEt1TzFH3ANUmexYFOtkK13dzKpqgq38iJdl6gNYIKNb0ydc2-KzRpI3VOU2wsF1tKIde62G8iC798aIFc1Bt5iMv8SQyLcgLYW2FEhLWZCrwYFQpEKZlJXI0RnPGpZGkmAxQHnoRs_z-lfCQ5MOPEFpB4QN-gDnqDisiewojRJSpB-XNUOQlL0eUob9NwapksZckUYIz8DI9n11QR0Ppd2ZHnz76hTSzyvbY7CPJAclxHbFcBhulIfg8RTFi_clCPVndqDCMExYsfZIpbpl0RRayJ06pcUYQbRMtKzm6MLga9UBLXG5zduCE9MP99mMCryliWcLqEqo82yFlJNdJpc7CG8rn6L0V3hmjVlFJdANtW1j_ZCV2QswyeZfX7xuseJGeeplwva0Hkylln0xU6du82CfPBCd9EvHi4fnI="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dbqdhdlm68Ll5sTSl5lUu0oc",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dbqdhdlm68Ll5sTSl5lUu0oc",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"For Cedar Plains question 34, how quickly must TSI notify Cedar Plains of a data breach, and what triggers that notification? Please confirm the applicable deadline and the process we can accurately describe.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dbqdhdlm68Ll5sTSl5lUu0oc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dbqdhdlm68Ll5sTSl5lUu0oc",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:12⟩\",\"open_question\":\"For Cedar Plains question 34, how quickly must TSI notify Cedar Plains of a data breach, and what triggers that notification? Please confirm the applicable deadline and the process we can accurately describe.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a7f2f33d99c75d6006acec38073fc87d290420bb90988fc18"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29875,
+     "noCache": 3,
+     "cacheRead": 29265,
+     "cacheWrite": 607
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 154,
+     "reasoning": 51
+    },
+    "raw": {
+     "input_tokens": 29875,
+     "input_tokens_details": {
+      "cache_write_tokens": 607,
+      "cached_tokens": 29265
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 51
+     },
+     "total_tokens": 30080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a7f2f33d99c75d6006acec37de9f487d290d5fb137d39286c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

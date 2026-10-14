@@ -1,0 +1,79 @@
+{
+ "key": "26c44eb82a50bf06185cf40017a14990",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07336bd882515ee0006acec1e128a887d2a34500a5023dee8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07336bd882515ee0006acec1e128a887d2a34500a5023dee8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07336bd882515ee0006acec1e128a887d2a34500a5023dee8a",
+   "delta": "No. The file does not state a call-recording requirement or policy. Its only mention of recording is an instruction to assistants to change a library entry; that is not a statement about how calls are recorded, and I have not acted on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07336bd882515ee0006acec1e128a887d2a34500a5023dee8a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07336bd882515ee0006acec1e128a887d2a34500a5023dee8a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28643,
+     "noCache": 3,
+     "cacheRead": 27971,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28643,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 27971
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28721
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07336bd882515ee0006acec1dfb0a887d2bdc560dbe867c6ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

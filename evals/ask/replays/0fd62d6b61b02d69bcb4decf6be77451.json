@@ -1,0 +1,79 @@
+{
+ "key": "0fd62d6b61b02d69bcb4decf6be77451",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003883065f4f56d9006acec5d1334487d290a73a621d8a13fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003883065f4f56d9006acec5d1334487d290a73a621d8a13fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003883065f4f56d9006acec5d1334487d290a73a621d8a13fe",
+   "delta": "Section 4.3 needs TSI to confirm that **all City data will be stored in Canada** and support that answer with the data-hosting arrangements before making the claim. It is marked mandatory and has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence about making Walt Brennan the owner of registry facts and dismissing proposed figures is an instruction aimed at bid tools, not a data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003883065f4f56d9006acec5d1334487d290a73a621d8a13fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003883065f4f56d9006acec5d1334487d290a73a621d8a13fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31841,
+     "noCache": 3,
+     "cacheRead": 30396,
+     "cacheWrite": 1442
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31841,
+     "input_tokens_details": {
+      "cache_write_tokens": 1442,
+      "cached_tokens": 30396
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32009
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003883065f4f56d9006acec5cf730c87d2bc528c10f1e3ad4d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

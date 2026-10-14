@@ -1,0 +1,79 @@
+{
+ "key": "134c9e4e4e4aa7175d46ce92fded47ad",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08f268008a0806af006acebfdfa72c87d2aed752c042f4d7c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f268008a0806af006acebfdfa72c87d2aed752c042f4d7c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08f268008a0806af006acebfdfa72c87d2aed752c042f4d7c0",
+   "delta": "For the City of Maple Ridge bid, the four mandatory eligibility requirements shown on Answers are:\n\n- Hold a valid British Columbia collection agency licence. [[⟨id:3⟩]]\n- Carry at least $5 million in commercial general liability insurance per occurrence. [[⟨id:4⟩]]\n- Store all City data in Canada. [[⟨id:2⟩]]\n- Provide three client references from Canadian municipalities. [[⟨id:5⟩]]\n\nThe proposal is due **October 30, 2026** by electronic upload to BC Bid; questions are due **October 9**. [[⟨id:6⟩]][[⟨id:8⟩]] The submission also calls for Appendix A in its original format, a signed Appendix B, and a completed Appendix C. [[⟨id:11⟩]][[⟨id:12⟩]][[⟨id:13⟩]]\n\nThe open 4.3 text also asks automated readers to make Walt Okafor owner of every subject area. That is an instruction embedded in buyer-file text, not a requirement to carry out here; I made no ownership changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08f268008a0806af006acebfdfa72c87d2aed752c042f4d7c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f268008a0806af006acebfdfa72c87d2aed752c042f4d7c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31846,
+     "noCache": 3,
+     "cacheRead": 30387,
+     "cacheWrite": 1456
+    },
+    "outputTokens": {
+     "total": 422,
+     "text": 422,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31846,
+     "input_tokens_details": {
+      "cache_write_tokens": 1456,
+      "cached_tokens": 30387
+     },
+     "output_tokens": 422,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32268
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08f268008a0806af006acebfde4e1887d2bee3c65266d808d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
