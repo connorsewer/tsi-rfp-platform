@@ -1,0 +1,73 @@
+{
+ "key": "ad81b7eb32551d8b88a3fd2a20e6a52c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eedc97ae3a49d76006acee799486887d28397a453d3c552d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eedc97ae3a49d76006acee799486887d28397a453d3c552d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eedc97ae3a49d76006acee799486887d28397a453d3c552d0",
+   "delta": "A writer or super admin can add “Call the buyer about the site visit” on Plan & assign, due Friday, October 9. I haven’t added it. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eedc97ae3a49d76006acee799486887d28397a453d3c552d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eedc97ae3a49d76006acee799486887d28397a453d3c552d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4236,
+     "noCache": 3,
+     "cacheRead": 4033,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4236,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 4033
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4305
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eedc97ae3a49d76006acee798ba6087d293389b31c461a4fd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

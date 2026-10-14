@@ -1,0 +1,79 @@
+{
+ "key": "d26ebcb3c2d28813ca6530159ee791d6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1511f503667ffb006acee7239efc87d2afc169afceb43a27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1511f503667ffb006acee7239efc87d2afc169afceb43a27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1511f503667ffb006acee7239efc87d2afc169afceb43a27",
+   "delta": "Question #42 needs a **Cedar Plains-specific description of how TSI keeps its records and how it disposes of them**. It is a scored narrative question, with no character limit shown. [[⟨id:2⟩]]\n\nTo answer it, get the confirmed retention periods for the relevant record types, what determines those periods, where and how records are kept, and what happens at the end of retention, including secure destruction and any exceptions such as a legal hold. The question itself does not specify a period or destruction method, so those details need confirmation rather than assumption. [[⟨id:2⟩]]\n\nThe closest library entry is **imported and unreviewed**. It mentions three years for *payment transactions*, but does not establish a retention period for all Cedar Plains records or explain destruction. Don’t extend that figure to the whole answer without verification. [[⟨id:11⟩]] There is no draft for this question yet, and Wyn Okafor is its owner. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1511f503667ffb006acee7239efc87d2afc169afceb43a27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1511f503667ffb006acee7239efc87d2afc169afceb43a27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32877,
+     "noCache": 3,
+     "cacheRead": 32274,
+     "cacheWrite": 600
+    },
+    "outputTokens": {
+     "total": 277,
+     "text": 277,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32877,
+     "input_tokens_details": {
+      "cache_write_tokens": 600,
+      "cached_tokens": 32274
+     },
+     "output_tokens": 277,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33154
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1511f503667ffb006acee72165c087d2a1b98d2835e6c7c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

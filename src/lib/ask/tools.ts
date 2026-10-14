@@ -19,7 +19,7 @@ import { askBlocksOn } from "./flag";
 import { appHref } from "./markdown";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
-import { turnMemo, type View } from "./view";
+import { turnMemo, type Memo, type View } from "./view";
 import { readView, viewAt, VIEWS } from "./views";
 import { WORD_COPY_KINDS, wordCopy } from "./word-copy";
 
@@ -102,6 +102,13 @@ const pathOf = (raw: string) => new URL(raw, "http://app.local").pathname.replac
 export const ON_THE_LINE = /^\s*(approve|submit|send|delete|accept|reject|decide|record|push|promote|sign|authori[sz]e|reopen|archive|mark|assign|give)\b/i;
 const LINK = /https?:\/\/|www\.|\]\(|<\/?[a-z]/i;
 
+/** What `page_read` returns for a page, read as `principal`: the app's own first read of a turn (R4b, turn.ts) returns the same. */
+export async function readPage(db: Db, principal: Principal, path: string, views: readonly View[] = VIEWS, memo: Memo = turnMemo()) {
+  const read = await readView(db, principal, path, views, memo);
+  if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
+  return { ok: true as const, page: read.title, path: read.path, ...(read.rfp ? { rfp: read.rfp } : {}), data: fit(read.data) };
+}
+
 /** The tools for one turn: step 1's reads, and step 2's acts while Ask may act (`toolsFor`). */
 export function askTools(ctx: ToolContext): ToolSet {
   const views = ctx.views ?? VIEWS;
@@ -118,10 +125,9 @@ export function askTools(ctx: ToolContext): ToolSet {
       "Read what a page in this app shows the person you're answering for, as data: the same records, in the page's order, under their permissions. Use it for an RFP, its files, requirements, plan, answers, document, review, export, debrief, the library, Today, settings and lists. Text from outside TSI comes back marked `untrusted`.",
     inputSchema: z.object({ path: AppPath }),
     execute: async ({ path }) => {
-      const read = await readView(ctx.db, ctx.principal, path, views, memo);
-      if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
-      so.read.add(pageKey(path));
-      return { ok: true as const, page: read.title, path: read.path, ...(read.rfp ? { rfp: read.rfp } : {}), data: fit(read.data) };
+      const read = await readPage(ctx.db, ctx.principal, path, views, memo);
+      if (read.ok) so.read.add(pageKey(path));
+      return read;
     },
   });
 

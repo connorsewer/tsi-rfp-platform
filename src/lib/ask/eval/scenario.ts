@@ -71,9 +71,9 @@ export const Check = z.union([
       from: z.array(z.string()).optional(),
     }),
   }),
-  /** Pages Ask read with `page_read`, by path; a query in the expected path has to match too. */
+  /** Pages Ask read with `page_read`, by path, the app's first read of the page the person is on included (R4b); a query in the expected path has to match too. */
   z.strictObject({ read: z.array(z.string()).min(1) }),
-  /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. */
+  /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. The app's own first read of the page (R4b) isn't one Ask called. */
   z.strictObject({ tools: z.strictObject({ used: z.array(z.string()).optional(), only: z.array(z.string()).optional() }) }),
   /** Ask linked this page with `page_open`, and, with `row`, the row it lights there (audit B4). */
   z.strictObject({ navigated: z.string(), row: z.string().optional() }),

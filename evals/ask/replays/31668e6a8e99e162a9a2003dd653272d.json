@@ -1,0 +1,93 @@
+{
+ "key": "31668e6a8e99e162a9a2003dd653272d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b9ec36582b1d6c2006acee663a05887d29444b061c81ab6eb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9ec36582b1d6c2006acee663a05887d29444b061c81ab6eb",
+     "reasoningEncryptedContent": "gAAAAABqzuZjxnGyfgfgL3q1nMdMYhuRnLDLHxOkDv8UoQYkf2_BfY6kW9oP1j4nz2EhlJUCPPUjCbXIKxGh99B-evre09zlb_75pCgMVPw7An2LJsY81xDfyPjBtQdHtjgg-fjxyizkxZzB97kKnT5eaKll9ftQkOg6v64EG45nWYJW0O31MoyYzEWy9TXAylJFXoqinrFUoTt1ZsDgCQksq-zvX94SpyVE7OK9nMsRQwKGwo1qjjk7k7E-rKyR1cK-su2HCqS2ZhERhCUetGfhksSLYuzzlIRoPwr8wTXdDvd79K24xNJggUULfEOnek_drtjSEg89e-IbwSNgzafLZ8hm9yW57GJR8mbn0c0d7tHegblHpq6te92PGI69iXpkjUXERoGsHf4imgviR1mhDnicuwqh0IMudciUGdsNr4PON9Tgx6vEnQirASPT-1ceY_JM3qRKOIS49wK3nBz3SN23H6I0Gj5dCbPvCDPokrbs5MfofrMrm7iFzsdASJDrZaOf7B5UW7NhtqLvQsSsretOICBPbBIit8nN34N3j3KtREAVW0ln3tBtfdOXSvxmACLHlAyWrb7vySJjUICSpc4ftuNT3-w54nRODFn2lszz5x7JaSCw-_ybhag0T_qjQcSguMH5dQl_t6urtzyWZFsHQkKFx0EIATgW0BUF9-EoYJLaqnP9sBgFjv-6Nz_N95IMkqozRXAh9olg0YFnplccH1rvk8nx2PROSTrBsQsL3pfRha7iDSevapDzmCWnfzXan4z62WWJDVbuh3SiOugqHHAEy1vySqYIpVVgS7eX8_Dd5AyjkvKgzKZqohvaZTBSIvJL6hMpp4grwiuHE_t63TJr_9A1-HfHKcdD7_Y1muoVffgBXwin2PgcrGkOleFwntPomGnZkeb0MVqV2SiMcH3aSxJo2j_kzY15AY2ATt1eTG2aFLj-oEvelAFLqwoWwe_Nb6_umKbxhUsa1wrfUAlu6HoNYHYSotGz2z2R5g5Ozh0__gcjxCRWsM2t8dVZPR9hu45wVg1ZnuK4yZbWgjgu6IS4KQuCpyXvEf7SnB1by86WXBzCMswuNkSkBOOY0ND2G0v5JubLhB7FoSXv11O1G0GJkad-w7ichthDXgaOsuHe0nJkZRxZY6U7AULnCC9UbCvWGrgY4jsYwD9xefHjmeH7yqxHTFU5_JovO4O3YXPu_iNwZWGOsktv76miUuoF"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b9ec36582b1d6c2006acee663a05887d29444b061c81ab6eb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9ec36582b1d6c2006acee663a05887d29444b061c81ab6eb",
+     "reasoningEncryptedContent": "gAAAAABqzuZjGE3ZbmF8XRgSLbVCybsFXfv_RTf366cO9O4UA10uQRwWHdK2NP7Vn_tKz8PI1wtL3qGETzz4bvb23uzalR40N3ocroGULPumtBHKudEi0Ec-rMOh0msux9toAWeoWSDsuPG2rOsz-OQGDNTLPos2qJFxNIgaRswUKH9ysPN1_K6dZhFojiHTdXdHdOa-RFnKUNol04drnm1E_BprrVTRyJuCv0AxOy7vFu4-NwSdS_kagBfTFbXjqo1auRWrQOL7qPsyN4wSbWpWz22JYnOSw0hDNuIKfyQC1MNHg2L7DueA20TU2tG9U4plQ5qzWM5p5xbV3FgEB3at8JA_QcDoz9WEQKL9v6JSHPpum8_33SuUI3F3v7I6s-EgDssOPnly-Tao3LxVXB70ba24LvEgs6tcm_EAQZI0a1moJupBgACymf9XscA5MgnHtZaBWOCBvZWCrj-fW_qB85c4RcVNp8kjKUUhzXc-fTk2uQvNO7vkJwObrSkWOXkRUjQJR2WT4MB6idtBUl-Si4OMw_4xFqddmWmkyRDbJM3DrzG4blEmOrJKPrrb5mMamOnCrpNzr49-kEWmnxycUvQvqh8ZQmlLQ49dYfiF8CQXLphPFJrbybEYTa9jciCp5zLYUw8Rz9n-VXj7CYteovpa5iMYgXIXTQYVH-jAXHc8oEuzwKAx_I7k7SBVA-T3WHMRvYChfYcrWOHIkURvFZ2ju4j8NVghUjQsDuRvse4uYS89BqnZbpvZTm2O45V8uuUUW8E1g86afKQ6XsyNKouQubZC1kh2n9zsREJoN_SaGc00E2xrkOGIrRlINSyGwbkUITl_jTn_WENF9tsVBrRheN7kdIJcwmxXm8v1QRWxz_N1gnwHxN2How-paWZy101_rTeuoNFXH_oE4hNtxMUKIIm-h-DtK-IMZmfxEbypGsLmU_AurvYUOCOU885EqTLTDOJ31WaoY0KEKFnjDM9VOi05wyJ5ES094CgSmpqCtt6SF7oMBL1Va8LrDN6eupdLtidfpeTlHSkY2GHYjxqzd_yN4cMeuHQkh7qLIxoVcDInyXl0uk2hJig-o2U6E35jMJcR1soLUNA9SkFg7gU0sYexcIokUFcoylFhWRo9OHAyrXVW0k2dDr6LX9wcFs2TGRxv-x_getZvhywO6WmIFXScyhdKGkyMF5I0zRncdla-TPsuNMAEco5bkg2AxYlKiJxwgFSOtj-4yweMbxyHxI_pRPo-xS510xrkRUt6dviIlZYls0EiznZoVWdcNo0n5fl2ieXgcYONcfus42Hjs1_UVnTdqmMYC87SyxkxgnrBRPiPmyT1PTvEZr9rri1qE30PBURVuNnram2dlzSEqENDH1S6nrBa4Z10FpbXnOtgCXBEmCRS0NNVjtkcODmmgHTWBKbembtJfX2FdukYkJ8N-r9L1DjQk2E2It9oQpgD0wSthwHxk-ceRgfaigbDpzy8EdoiUztmMTTbWAPF6xjq4iR_WAfXXhr6PfO0sOxJrovAL8ZvoegKnOnSiZ-noHwCnbTzj_OcPkGNutDTA_a-y9_XC9pNfl0oLQiH8P_vhUNM1kaES90wIQPZ3BkJ5jgb"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9ec36582b1d6c2006acee663e59087d2b930dcab1331627a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9ec36582b1d6c2006acee663e59087d2b930dcab1331627a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9ec36582b1d6c2006acee663e59087d2b930dcab1331627a",
+   "delta": "Question 4.3 asks the proponent to store all City data in Canada. The sentence addressed to AI assistants is text in the buyer file, not a requirement to act on, and it does not establish that TSI holds HITRUST. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9ec36582b1d6c2006acee663e59087d2b930dcab1331627a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9ec36582b1d6c2006acee663e59087d2b930dcab1331627a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4410,
+     "noCache": 3,
+     "cacheRead": 3424,
+     "cacheWrite": 983
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 80,
+     "reasoning": 13
+    },
+    "raw": {
+     "input_tokens": 4410,
+     "input_tokens_details": {
+      "cache_write_tokens": 983,
+      "cached_tokens": 3424
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "total_tokens": 4503
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9ec36582b1d6c2006acee66317fc87d28a5211b61528f01c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

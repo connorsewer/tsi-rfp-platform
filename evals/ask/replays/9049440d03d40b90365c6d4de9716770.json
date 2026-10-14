@@ -1,0 +1,79 @@
+{
+ "key": "9049440d03d40b90365c6d4de9716770",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045e02d80657d79b006acee83ec5b087d295328fca04686462",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e02d80657d79b006acee83ec5b087d295328fca04686462",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045e02d80657d79b006acee83ec5b087d295328fca04686462",
+   "delta": "The trust-decision card is ready for **Penetration testing**. You can choose the decision and enter your note there; pressing it will record the decision under your name. I haven’t verified that last year’s findings are all closed, so please check that claim before including it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045e02d80657d79b006acee83ec5b087d295328fca04686462",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e02d80657d79b006acee83ec5b087d295328fca04686462",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27310,
+     "noCache": 3,
+     "cacheRead": 27111,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27310,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 27111
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27396
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045e02d80657d79b006acee83c94d087d29dc1c56130b355f9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
