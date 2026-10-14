@@ -95,6 +95,14 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await expect(field).toHaveCount(0);
   await expect.poll(() => sent).toEqual([expect.objectContaining({ message: "What needs me first?", context: expect.objectContaining({ path: "/today" }) })]);
   await expect(page.getByRole("combobox", { name: "Your question" })).toHaveValue("What needs me first?");
+  // The press is sent once: Ask carried to RFPs and closed there, Back brings Today's entry, and Ask with it, without a second turn.
+  await page.locator('nav a[href="/rfps"]').first().click();
+  await expect(page).toHaveURL(/\/rfps\?ask=/);
+  await close.click();
+  await page.goBack();
+  await expect(page.getByRole("combobox", { name: "Your question" })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect(sent).toHaveLength(1);
   await close.click();
   await expect(field).toBeVisible();
 });

@@ -19,7 +19,7 @@ import type { Workspace } from "@/lib/shell/workspace";
 import { cn } from "@/lib/utils";
 import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
-import type { AskOpening, Pin } from "./open-ask";
+import { toSend, type AskOpening, type Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
 import { Composer, type Attached } from "./composer";
@@ -338,16 +338,14 @@ export function AskPanel({
     setPinNote(null);
   };
 
-  // Today's Ask field: the person's press there sends their words as this conversation's turn, once. Words that can't go yet come back to the field here.
-  const sentOpening = useRef<AskOpening | null>(null);
+  // Today's Ask field: the person's press there sends their words as this conversation's turn, once, however often a panel mounts on it. Words that can't go yet come back to the field here.
   const sendOpening = useEffectEvent((message: string) => {
     if (dispatch(message, contextNow(), [])) setAttached({});
     else setDraft((d) => d || message);
   });
   useEffect(() => {
-    if (!took?.send || !took.prompt || sentOpening.current === took) return;
-    sentOpening.current = took;
-    sendOpening(took.prompt);
+    const message = toSend(took);
+    if (message) sendOpening(message);
   }, [took]);
 
   // A workflow from "/" sends its words exactly, naming itself so the server checks it's offered here.

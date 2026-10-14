@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseChord } from "@/lib/keys/chord";
 import { candidates, type BindingSpec, type Node } from "@/lib/keys/resolve";
+import { toSend, type AskOpening } from "@/components/ask/open-ask";
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
 const todayKeys = read("src/components/today/today-keys.tsx");
@@ -58,7 +59,21 @@ describe("Today's Ask field", () => {
     expect(foot).toMatch(/openAsk\(\{ view: `\$\{window\.location\.pathname\}\$\{window\.location\.search\}`, prompt, send: true \}\)/);
     // The panel sends a sent opening once and leaves any other prompt in the composer, unsent.
     expect(panel).toContain("if (opening.prompt && !opening.send) setDraft(opening.prompt);");
-    expect(panel).toMatch(/if \(!took\?\.send \|\| !took\.prompt \|\| sentOpening\.current === took\) return;\s*sentOpening\.current = took;\s*sendOpening\(took\.prompt\);/);
+    expect(panel).toMatch(/const message = toSend\(took\);\s*if \(message\) sendOpening\(message\);/);
+  });
+
+  it("is sent once per press: a panel that mounts again on the shell's kept opening (Back, then Forward) sends nothing", () => {
+    const press: AskOpening = { view: "/today", prompt: "What needs me first?", send: true };
+    expect(toSend(press)).toBe("What needs me first?");
+    // The same opening, taken again by a panel that mounted again: no second turn.
+    expect(toSend(press)).toBeNull();
+    expect(toSend(press)).toBeNull();
+    // A second press is a new opening, and sends.
+    expect(toSend({ ...press })).toBe("What needs me first?");
+    // A prompt that wasn't sent waits in the composer; no opening sends nothing.
+    expect(toSend({ view: "/today", prompt: "Tighten this" })).toBeNull();
+    expect(toSend({ view: "/today", send: true })).toBeNull();
+    expect(toSend(null)).toBeNull();
   });
 
   it("sits under the queue's scroller, drawn only while Ask is on", () => {

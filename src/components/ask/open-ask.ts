@@ -36,3 +36,16 @@ export const OPEN_ASK = "tsi:ask";
 export function openAsk(opening: AskOpening): void {
   window.dispatchEvent(new CustomEvent<AskOpening>(OPEN_ASK, { detail: opening }));
 }
+
+const sent = new WeakSet<AskOpening>();
+
+/**
+ * The words of an opening the person sent from the page, the first time any panel takes it; null
+ * for an opening that waits unsent, and for one already sent. The shell keeps its last opening, so
+ * a panel that mounts again on it (Back, then Forward) must not send the person's press twice.
+ */
+export function toSend(opening: AskOpening | null): string | null {
+  if (!opening?.send || !opening.prompt || sent.has(opening)) return null;
+  sent.add(opening);
+  return opening.prompt;
+}
