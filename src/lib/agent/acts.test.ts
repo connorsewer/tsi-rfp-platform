@@ -517,6 +517,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189, S2f-2
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
       // Parsing step 3 (D-196): a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
+      // Parsing step 4: rows read from a scanned page, checked against the page by a person.
+      requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
       // The library's confirm acts (slice B): no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },

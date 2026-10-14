@@ -18,6 +18,7 @@ const answer = (requirement_id: string, notes: DocumentNote[] = []): DocumentAns
   status: null,
   declined: null,
   held: null,
+  held_words: false,
   about: [],
   expert: null,
   item: { response_item_id: `r-${requirement_id}`, version: 1, text: "Words.", sourceSet: null, passages: {}, notes },

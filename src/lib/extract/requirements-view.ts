@@ -8,6 +8,10 @@ import { personnelStates, type PersonnelState } from "@/lib/library/key-personne
 import { actorName } from "@/lib/shell/people";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
+import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
+import { passageCoverage } from "@/lib/ingest/passages/store";
+import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { inDocumentOrder, isHeading, levelOf } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
@@ -71,6 +75,12 @@ export interface RequirementView {
   /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
   file: string | null;
   passages: string[];
+  /**
+   * Parsing step 4: set when the words came from a scanned page. `confidence` is the mean over the picture-read
+   * passages (null for a scan's own hidden text layer, which says nothing about itself); `doubtful` the words
+   * the engine was under 70% sure of; `open` while no person has checked the words against the page.
+   */
+  scan: { source: "picture" | "layer"; confidence: number | null; doubtful: Array<{ word: string; conf: number }>; open: boolean } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -132,7 +142,36 @@ export interface FileReadView {
   complete: boolean;
   /** Why the file had no passages to read, in words. */
   message: string | null;
+  /** Parsing step 4: how the file's scanned pages were read; null for a file with none. */
+  scan: FileScanView | null;
 }
+
+export interface FileScanView {
+  /** Pages read off their picture, pages whose hidden text layer was kept, and the file's page count. */
+  pictures: number;
+  layers: number;
+  pages: number | null;
+  /** Scanned pages not read yet, and whether a scanned-page job of this file is queued or running. */
+  pending: number;
+  reading: boolean;
+  /** Mean over the picture-read pages, 0 to 100. */
+  confidence: number | null;
+  /** Picture-read pages whose words are doubtful (under 70). */
+  doubtful_pages: number[];
+  /** Pages tried and read as nothing, and why in words. */
+  not_read: Array<{ page: number; why: string }>;
+  /** Rows from the file's scanned pages whose words wait on a person's check. */
+  words_open: number;
+}
+
+const NOT_READ_WHY: Record<string, string> = {
+  blank: "nothing on it",
+  unreadable: "too faint to read",
+  timeout: "it took too long to read",
+  memory: "it was too large to read",
+  page_limit: "past the page limit",
+  error: "the reader stopped",
+};
 
 export interface RequirementsData {
   rows: RequirementView[];
@@ -212,6 +251,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const proposals = openProposalsByGate(db, rfp_id);
   const fileOf = fileOfRows(db, rfp_id, reqs);
+  const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -232,6 +272,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       reads_differ: r.second_read_kind ?? null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
+      scan: scanOf.get(r.requirement_id) ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
@@ -296,6 +337,29 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   };
 }
 
+/** Each row read from a scanned page: how, how clearly, the doubtful words, and whether its words still wait on a person. */
+function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?: string[] | null }>, open: ReadonlyMap<string, string | null>): Map<string, NonNullable<RequirementView["scan"]>> {
+  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
+  const style = new Map<string, NonNullable<(typeof document_passages.$inferSelect)["style"]["ocr"]>>();
+  for (let k = 0; k < ids.length; k += 500) {
+    for (const p of db.select({ id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) if (p.style.ocr) style.set(p.id, p.style.ocr);
+  }
+  const out = new Map<string, NonNullable<RequirementView["scan"]>>();
+  if (!style.size) return out;
+  for (const r of reqs) {
+    const found = (r.passage_ids ?? []).flatMap((id) => (style.has(id) ? [style.get(id)!] : []));
+    if (!found.length) continue;
+    const sure = found.filter((o) => o.confidence != null);
+    out.set(r.requirement_id, {
+      source: found.some((o) => o.source === "picture") ? "picture" : "layer",
+      confidence: sure.length ? Math.round(sure.reduce((n, o) => n + o.confidence!, 0) / sure.length) : null,
+      doubtful: found.flatMap((o) => o.doubtful),
+      open: open.has(r.requirement_id),
+    });
+  }
+  return out;
+}
+
 /** How many passages a "not read" list names before it says how many more. */
 const UNREAD_SHOWN = 20;
 
@@ -316,6 +380,23 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
   const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
   const said = (c: { by: string; at: string } | null) => (c ? { by: actorName(c.by, roster), at: c.at } : null);
+  const covers = new Map(passageCoverage(db, rfp_id).map((c) => [c.package_item_id, c] as const));
+  const scanned = states.filter((s) => (covers.get(s.package_item_id)?.scans.picture.length ?? 0) > 0).map((s) => s.package_item_id);
+  // Picture-read pages whose words the engine doubts: a page is doubtful when its least sure passage is under the line.
+  const doubtfulPages = new Map<string, number[]>();
+  for (let k = 0; k < scanned.length; k += 50) {
+    const worst = new Map<string, number>();
+    for (const p of db.select({ file: document_passages.package_item_id, page: document_passages.page, style: document_passages.style }).from(document_passages).where(inArray(document_passages.package_item_id, scanned.slice(k, k + 50))).all()) {
+      if (p.page == null || p.style.ocr?.source !== "picture" || p.style.ocr.confidence == null) continue;
+      const key = `${p.file}\u0000${p.page}`;
+      worst.set(key, Math.min(worst.get(key) ?? 100, p.style.ocr.confidence));
+    }
+    for (const [key, conf] of worst) {
+      if (conf >= DOUBTFUL_UNDER) continue;
+      const [file, page] = key.split("\u0000");
+      doubtfulPages.set(file, [...(doubtfulPages.get(file) ?? []), Number(page)].sort((a, b) => a - b));
+    }
+  }
   return states.map((s) => {
     const r = reads.get(s.package_item_id)!;
     const listed = (ids: string[]) =>
@@ -343,6 +424,21 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       read_once: s.read_once,
       complete: s.complete,
       message: r.message,
+      scan: (() => {
+        const sc = covers.get(s.package_item_id)?.scans;
+        if (!sc || !(sc.picture.length || sc.layer.length || sc.pending.length || sc.not_read.length)) return null;
+        return {
+          pictures: sc.picture.length,
+          layers: sc.layer.length,
+          pages: covers.get(s.package_item_id)?.page_count ?? null,
+          pending: sc.pending.length,
+          reading: !!scanReadWaiting(db, rfp_id, s.package_item_id),
+          confidence: sc.confidence,
+          doubtful_pages: doubtfulPages.get(s.package_item_id) ?? [],
+          not_read: sc.not_read.map((n) => ({ page: n.page, why: NOT_READ_WHY[n.why] ?? "it couldn't be read" })),
+          words_open: s.text_open,
+        };
+      })(),
     };
   });
 }

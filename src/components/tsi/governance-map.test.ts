@@ -93,6 +93,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   "lib/tsi/governance-map.ts": "verdict to family",
   "components/extract/requirements-view.tsx": "gate classifications and conflicting extractions",
   "components/extract/file-lists.tsx": "a confirmed requirements list, and kinds the two reads differ on (D-196)",
+  "components/extract/scanned-words.tsx": "words the engine doubted and every number read from a scanned page: unverified until a person checks them against the page (step 4)",
   "components/extract/pdf-page.tsx": "passages whose kind the two reads differ on (D-196)",
   "components/write/answer-body.tsx": "claim marks in an answer",
   "components/write/answer-acts.tsx": "the contradicted claims an approval overrides",

@@ -24,9 +24,24 @@ import { textOpenRows } from "./text-check";
 /** Draft holds this RFP's questions for confirmed lists: every RFP but those drafting when the hold arrived. */
 export const draftHolds = (db: Db, rfp_id: string): boolean => !db.select().from(draft_gate_exempt).where(eq(draft_gate_exempt.rfp_id, rfp_id)).get();
 
+/** Why one question waits: its file, and whether the scanned words behind it wait on a person's check (the row-level hold). */
+export interface RowHold {
+  file: string;
+  words: boolean;
+}
+
+/** Each question the hold keeps from Draft, with its file and whether its words wait on a check. */
+export function holdsByRow(db: Db, rfp_id: string): Map<string, RowHold> {
+  const list = heldForList(db, rfp_id);
+  const out = new Map<string, RowHold>();
+  for (const [id, file] of list) out.set(id, { file, words: false });
+  for (const [id, file] of heldByWords(db, rfp_id)) out.set(id, { file: list.get(id) ?? file, words: true });
+  return out;
+}
+
 /** Each question the hold keeps from Draft, with the file whose list waits on a confirm (or whose scanned words wait on a check). */
 export function heldByList(db: Db, rfp_id: string): Map<string, string> {
-  return new Map([...heldByWords(db, rfp_id), ...heldForList(db, rfp_id)]);
+  return new Map([...holdsByRow(db, rfp_id)].map(([id, h]) => [id, h.file] as const));
 }
 
 /** The questions whose file's list isn't confirmed yet (D-196). */

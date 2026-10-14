@@ -288,7 +288,7 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(46);
+    expect(confirms.length).toBe(47);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {

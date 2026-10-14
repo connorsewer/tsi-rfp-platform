@@ -6,6 +6,7 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { count } from "@/lib/format/count";
 import { type OcrPage, ocrCachePath, readOcrCache } from "./ocr";
 import { scanReadOn } from "./pdf";
+import { bandLine } from "./scan-bands";
 import { readPassages, type FileCoverage } from "./store";
 
 /**
@@ -38,12 +39,13 @@ export function scanReadWaiting(db: Db, rfp_id: string, file?: string): string |
     .map((j) => (j.payload as { package_item_id?: string }).package_item_id)
     .filter((id): id is string => !!id && (!file || id === file));
   if (!open.length) return null;
-  const names = open.map((id) => {
-    const f = db.select({ a: package_items.original_filename, b: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, id)).get();
-    return f?.a ?? f?.b ?? "a file";
-  });
-  return `The scanned pages of ${[...new Set(names)].join(", ")} are still being read. Read the requirements once that finishes.`;
+  return `The scanned pages of ${[...new Set(open.map((id) => fileName(db, id)))].join(", ")} are still being read. Read the requirements once that finishes.`;
 }
+
+const fileName = (db: Db, id: string): string => {
+  const f = db.select({ a: package_items.original_filename, b: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, id)).get();
+  return f?.a ?? f?.b ?? "a file";
+};
 
 /** Queues the read of a file's pending scanned pages. Nothing when there are none, the feature is off, or one is already queued. */
 export function queueScanRead(db: Db, coverage: FileCoverage, ctx: { rfp_id: string; package_item_id: string; correlation_id: string }) {
@@ -78,7 +80,7 @@ export function writeScanChunks(db: Db, package_item_id: string, pages: number[]
 /** The job's closing line: how many pages were read, how sure, and what wasn't read. */
 export function readLine(cov: FileCoverage): string {
   const s = cov.scans;
-  const parts = [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (about ${s.confidence}% sure)` : ""}`];
+  const parts = [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`];
   if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} couldn't be read`);
   return `${parts.join("; ")}.`;
 }
@@ -103,25 +105,38 @@ const deferredFiles = (db: Db, rfp_id: string): Array<{ job_id: string; package_
  * RFP's rows. While another scanned-page job of the RFP is live this one only notes that its file is waiting
  * (`deferred`), and the last job to finish reads every file that waited, one after the other.
  */
-async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<{ line: string; deferred: boolean }> {
+export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<{ line: string; deferred: boolean }> {
   try {
     if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
     const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
     const { isJobLive } = await import("@/lib/extract/jobs");
+    // Files whose read waited for this one, once each (a file can have had two scanned-page jobs).
+    const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
+    const waitingFiles = [...new Set(waiting.map((d) => d.package_item_id))];
+    const settle = () => {
+      for (const d of waiting) db.update(jobs).set({ result: { ...d.result, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
+    };
     if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) {
-      return { line: continueChain(db, gateway, rfp_id, "inventory") ? " The RFP's requirements are being read." : "", deferred: false };
+      // The chain's first read takes every file, those that waited included.
+      const started = continueChain(db, gateway, rfp_id, "inventory");
+      if (started) settle();
+      return { line: started ? " The RFP's requirements are being read." : "", deferred: false };
     }
-    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) return { line: " Read this file again to read its scanned pages' requirements.", deferred: false };
+    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) {
+      // Another read is under way, so these files aren't read now: the line names them, and the flag goes so nothing reads them later unasked.
+      settle();
+      const names = [package_item_id, ...waitingFiles].map((id) => fileName(db, id));
+      return { line: ` Read this file again to read the requirements of the scanned pages of ${names.join(", ")}.`, deferred: false };
+    }
     const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
     const lines: string[] = [];
     // This file, and any that waited for it.
-    const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
-    for (const file of [package_item_id, ...waiting.map((d) => d.package_item_id)]) {
+    for (const file of [package_item_id, ...waitingFiles]) {
       const plan = readFilePlan(db, rfp_id, file);
       if (plan.refusal) lines.push(`Its requirements weren't read from the scanned pages: ${plan.refusal}`);
       else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
     }
-    for (const d of waiting) db.update(jobs).set({ result: { ...d.result, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
+    settle();
     return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
     return { line: ` Its requirements weren't read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };

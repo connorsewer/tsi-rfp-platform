@@ -84,7 +84,7 @@ export const cardable = (def: Pick<ActionDef, "class" | "proposes">) => !def.pro
  * Ask makes one card per entry, or gives the bulk bar. D-196: a requirements list is confirmed beside the RFP's own pages, in the
  * person's read of them, so it has no card either: Ask names who confirms it and where.
  */
-export const NO_CONFIRM_CARD: readonly string[] = ["library_bulk_decide_trust", "rfp_requirements_confirm"];
+export const NO_CONFIRM_CARD: readonly string[] = ["library_bulk_decide_trust", "rfp_requirements_confirm", "requirement_words_confirm"];
 
 /**
  * WO-ask step 3: a confirm act that goes on Ask's always-human card. It names its person fields (`person`, an empty list when

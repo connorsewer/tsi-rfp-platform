@@ -13,6 +13,7 @@ import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequir
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
+import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
 
 /**
@@ -284,6 +285,24 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => confirmList(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * Parsing step 4: a person's word that a row's words match the scanned page they were read from. A person's claim
+   * (rule 12), so confirm-class with no card: Ask names who does it and where, and never confirms. The screen holds it
+   * for Undo, so taking it back writes nothing; its event counts only when a person pressed it.
+   */
+  requirement_words_confirm: defineAction({
+    name: "requirement_words_confirm",
+    title: "Confirm a scanned row's words",
+    describe: "Records that a person checked the words of rows read from a scanned page against the page and they match, under their name.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => confirmWords(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */

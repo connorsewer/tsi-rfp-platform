@@ -25,7 +25,7 @@ import { contractTermFor } from "./contract-positions";
 import { lastTime, reusedFrom } from "./last-time";
 import { questionCover } from "./owners";
 import { isUntouchedAi } from "@/lib/draft/authorship";
-import { heldByList } from "@/lib/extract/list-gate";
+import { holdsByRow } from "@/lib/extract/list-gate";
 
 /** What the address asks Answers for: `?filter=`, `?requirement=`, `?q=`, `?version=`. */
 export interface AnswersQuery {
@@ -64,9 +64,18 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   // W-04: the queue a run drafts, and the questions the library already couldn't answer.
   const remaining = requirementsNeedingDraft(db, rfp_id).length;
   // D-196: the questions without a draft that wait on a person's confirm of their file's list.
-  const holding = heldByList(db, rfp_id);
+  const holding = holdsByRow(db, rfp_id);
   const waitingRows = rows.filter((r) => filterOf(r) === "todraft" && holding.has(r.requirement_id));
-  const held = { count: waitingRows.length, files: [...new Set(waitingRows.map((r) => holding.get(r.requirement_id)!))], selected: holding.get(selectedId) ?? null };
+  const byWords = waitingRows.filter((r) => holding.get(r.requirement_id)!.words);
+  const byList = waitingRows.filter((r) => !holding.get(r.requirement_id)!.words);
+  // Parsing step 4: the questions that wait on scanned words are counted apart, so the line says what a person checks.
+  const held = {
+    count: waitingRows.length,
+    files: [...new Set(byList.map((r) => holding.get(r.requirement_id)!.file))],
+    words: byWords.length,
+    selected: holding.get(selectedId)?.file ?? null,
+    selected_words: holding.get(selectedId)?.words ?? false,
+  };
   const clean = cleanAnswerIds(db, rfp_id).length;
   const declines = draftDeclines(db, rfp_id);
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
