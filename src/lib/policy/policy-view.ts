@@ -93,7 +93,7 @@ const SETTING: Record<string, string> = {
   "spend.jev_live_reserve": "Jev reads kept for live RFPs",
   "spend.jev_model": "Jev version",
   "spend.per_user_usd": "AI allowance a writer a week",
-  "spend.super_admin_usd": "AI allowance a super admin a week",
+  "spend.super_admin_usd": "AI allowance a super admin a day",
   "spend.viewer_ask_usd": "Viewer Ask allowance a week",
   "spend.system_reserve_share": "Pool kept for system work",
   "ask.turn_pause_usd": "Ask turn pause",

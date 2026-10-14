@@ -179,7 +179,7 @@ export const policy = {
      * much times the sign-ins. The env ceiling, when set, still overrides the pool.
      */
     per_user_usd: approved<Partial<Record<"openai" | "anthropic" | "azure" | "google", number>>>({ openai: 20 }, "Connor Laughlin", "2026-10-08T15:12:00Z", "Raised from a flat $10 a week to $20 a person a week."),
-    /** D-182. A super admin's week, one amount across every provider. Nikki was cut off at $20 and asked not to be. */
+    /** D-207. A super admin's day, one amount across every provider. Nikki was cut off at $20 and asked not to be. */
     super_admin_usd: approved(50, "Connor Laughlin", "2026-10-14T15:36:00Z", "Connor's call after Nikki's 14 Oct call: $50, up from the $20 a person has. The pool grows with it."),
     /** D-182. A viewer's week, for read-only Ask. */
     viewer_ask_usd: pending(5, "Connor Laughlin", "Connor's number in D-182 (8 Oct). Viewers read with Ask and change nothing."),

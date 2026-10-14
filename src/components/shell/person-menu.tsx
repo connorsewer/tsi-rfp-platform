@@ -86,17 +86,22 @@ export function PersonMenu({
               Start the practice over
             </DropdownMenuItem>
           )}
-          {canViewAsWriter && (
-            <DropdownMenuItem onClick={() => viewAsWriter(!viewAs, router)}>
-              {viewAs ? <Undo2 aria-hidden className="text-muted-foreground" /> : <Eye aria-hidden className="text-muted-foreground" />}
-              {viewAs ? "Back to your view" : "See as writer"}
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem onClick={() => void startOver()}>
             <Compass aria-hidden className="text-muted-foreground" />
             Show the welcome again
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {canViewAsWriter && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => viewAsWriter(!viewAs, router)}>
+                {viewAs ? <Undo2 aria-hidden className="text-muted-foreground" /> : <Eye aria-hidden className="text-muted-foreground" />}
+                {viewAs ? "Back to your view" : "See as writer"}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        )}
         {signOut && (
           <>
             <DropdownMenuSeparator />

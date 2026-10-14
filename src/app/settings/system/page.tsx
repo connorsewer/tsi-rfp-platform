@@ -422,8 +422,8 @@ export default async function SystemSettingsPage() {
                     {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling set on the server</span>}
                     {s.per_user && (
                       <span className="ml-1.5 text-meta text-muted-foreground">
-                        {usd(s.per_user.usd)} a writer, {s.per_user.seats} {s.per_user.seats === 1 ? "writer" : "writers"}
-                        {s.per_user.super_admin && `; ${usd(s.per_user.super_admin.usd)} a super admin, ${s.per_user.super_admin.seats}`}
+                        {usd(s.per_user.usd)} a week a writer, {s.per_user.seats} {s.per_user.seats === 1 ? "writer" : "writers"}
+                        {s.per_user.super_admin && `; ${usd(s.per_user.super_admin.usd)} a day a super admin for 7 days, ${s.per_user.super_admin.seats}`}
                       </span>
                     )}
                   </TableRowHead>

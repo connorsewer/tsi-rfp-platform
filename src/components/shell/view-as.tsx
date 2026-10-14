@@ -24,7 +24,7 @@ export function ViewAsBanner() {
       <Eye aria-hidden className="size-3.5" />
       <span>Seeing the app as a writer</span>
       <span aria-hidden>·</span>
-      <button type="button" onClick={() => viewAsWriter(false, router)} className="rounded-xs underline underline-offset-2 hover:text-muted-foreground focus-visible:focus-ring">
+      <button type="button" onClick={() => viewAsWriter(false, router)} className="rounded-xs underline underline-offset-2 hover:decoration-2 focus-visible:focus-ring">
         Back to your view
       </button>
     </div>

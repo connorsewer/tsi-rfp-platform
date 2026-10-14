@@ -317,9 +317,9 @@ export const NOTES = {
   busy_working: { did: "Nothing was done", why: "Ask is still working on this answer", next: "Wait for it, or stop it." },
   busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
   busy_continuing: { did: "Nothing was continued", why: "Ask is already carrying this on", next: "Wait for its answer." },
-  over_allowance: { did: "Ask stopped", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
+  over_allowance: { did: "Ask is paused", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
   /** A super admin's allowance is for a day (D-207). */
-  over_allowance_day: { did: "Ask stopped", why: "your AI allowance for today is used up", next: "It starts again tomorrow." },
+  over_allowance_day: { did: "Ask is paused", why: "your AI allowance for today is used up", next: "It starts again tomorrow." },
   spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   provider_key: { did: "Ask stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },
