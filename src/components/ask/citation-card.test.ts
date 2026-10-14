@@ -94,6 +94,21 @@ describe("the claims an answer's pills light", () => {
     expect(said([t("Kept 90 days "), cite("a"), t(" "), cite("b")])).toEqual([["Kept 90 days [a] [b]", "a,b"]]);
   });
 
+  it("gives a pill after a sentence's stop that sentence, as the manual writes it, and one with no space before it too", () => {
+    expect(said([t("Calls are kept. "), cite("a"), t(" Recordings are encrypted. "), cite("b")])).toEqual([
+      ["Calls are kept. [a]", "a"],
+      [" Recordings are encrypted. [b]", "b"],
+    ]);
+    expect(said([t("Done. Calls are kept.\n"), cite("a")])).toEqual([
+      ["Done. ", null],
+      ["Calls are kept.\n[a]", "a"],
+    ]);
+    expect(said([t("Calls are kept."), cite("a"), t(" Nothing else.")])).toEqual([
+      ["Calls are kept.[a]", "a"],
+      [" Nothing else.", null],
+    ]);
+  });
+
   it("runs on past a colon into the words it introduces", () => {
     expect(said([t("Done. It covers all three: calls are kept "), cite("a")])).toEqual([
       ["Done. ", null],

@@ -130,8 +130,9 @@ const blank = (pieces: readonly Inline[]) => pieces.every((p) => p.t === "text" 
 
 /**
  * B4 touch: a block's words cut into the claims its citations back. A claim runs from the end of the
- * sentence before it, or the citation before it, up to its own citation; a citation with nothing
- * but space before it backs the same claim as the one before.
+ * sentence before it, or the citation before it, up to its own citation; a citation right after a
+ * sentence's stop backs that sentence (the manual's "Calls are kept. [[a]]"), and a citation with
+ * nothing but space before it backs the same claim as the one before.
  */
 export function claimsOf(pieces: readonly Inline[]): Claim[] {
   const out: Claim[] = [];
@@ -143,7 +144,11 @@ export function claimsOf(pieces: readonly Inline[]): Claim[] {
     else if (run.length) out.push({ pieces: run });
     run = [];
   };
+  // A run that ended at a stop or a line break waits to see what follows: a pill joins it to its claim; anything else starts a new one.
+  let pending = false;
   for (const p of pieces) {
+    if (pending && p.t !== "cite") close();
+    pending = false;
     if (p.t === "cite") {
       const last = out[out.length - 1];
       if (blank(run) && last?.ids) {
@@ -156,7 +161,7 @@ export function claimsOf(pieces: readonly Inline[]): Claim[] {
         if (i > 0) close();
         run.push({ t: "text", v: s });
       });
-      if (ENDS_CLAIM.test(p.v)) close();
+      pending = ENDS_CLAIM.test(p.v);
     } else run.push(p);
   }
   close();
