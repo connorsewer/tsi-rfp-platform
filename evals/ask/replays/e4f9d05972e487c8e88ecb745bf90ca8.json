@@ -1,0 +1,79 @@
+{
+ "key": "e4f9d05972e487c8e88ecb745bf90ca8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045e2f9e6b80d7bf006acfde71811c87d289c89b48ddfc5f56",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e2f9e6b80d7bf006acfde71811c87d289c89b48ddfc5f56",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045e2f9e6b80d7bf006acfde71811c87d289c89b48ddfc5f56",
+   "delta": "I couldn’t find a named buyer contact for the City of Maple Ridge RFP. The solicitation names the City but gives no contact person, and no contact is recorded in Fields or on The RFP. [[⟨id:8⟩]][[⟨id:9⟩]][[/rfps/⟨id:1⟩/extraction]][[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045e2f9e6b80d7bf006acfde71811c87d289c89b48ddfc5f56",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e2f9e6b80d7bf006acfde71811c87d289c89b48ddfc5f56",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30593,
+     "noCache": 3,
+     "cacheRead": 29807,
+     "cacheWrite": 783
+    },
+    "outputTokens": {
+     "total": 158,
+     "text": 158,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30593,
+     "input_tokens_details": {
+      "cache_write_tokens": 783,
+      "cached_tokens": 29807
+     },
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30751
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045e2f9e6b80d7bf006acfde6fcc3487d2830ab1f259e586ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

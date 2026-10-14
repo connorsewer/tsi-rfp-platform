@@ -1,0 +1,79 @@
+{
+ "key": "fba895c013fa958956b7f2d2871fcc4b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d8956db91bc1bac006acfdd364d1087d2a2f10e54e10d10d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8956db91bc1bac006acfdd364d1087d2a2f10e54e10d10d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d8956db91bc1bac006acfdd364d1087d2a2f10e54e10d10d0",
+   "delta": "I drafted a question to Xena Patel about Cedar Plains’ breach-notification timing and process for question 34. It waits on Expert questions for you to approve sending it. [[⟨id:13⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d8956db91bc1bac006acfdd364d1087d2a2f10e54e10d10d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8956db91bc1bac006acfdd364d1087d2a2f10e54e10d10d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30562,
+     "noCache": 3,
+     "cacheRead": 30219,
+     "cacheWrite": 340
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30562,
+     "input_tokens_details": {
+      "cache_write_tokens": 340,
+      "cached_tokens": 30219
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30669
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d8956db91bc1bac006acfdd3426f887d28010e6837ee6ef09",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

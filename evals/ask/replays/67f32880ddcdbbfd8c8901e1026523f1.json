@@ -1,0 +1,79 @@
+{
+ "key": "67f32880ddcdbbfd8c8901e1026523f1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c9bf359207746e006acfdef09a3487d2844c2287f16a2a55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c9bf359207746e006acfdef09a3487d2844c2287f16a2a55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c9bf359207746e006acfdef09a3487d2844c2287f16a2a55",
+   "delta": "The outcome is already recorded as **lost**. [[/rfps/⟨id:1⟩/submission/debrief]] Fill in and press the card to record it again under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c9bf359207746e006acfdef09a3487d2844c2287f16a2a55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c9bf359207746e006acfdef09a3487d2844c2287f16a2a55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27950,
+     "noCache": 3,
+     "cacheRead": 27728,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27950,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 27728
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28010
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c9bf359207746e006acfdeef253087d2bf7bde00b9eaf0c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

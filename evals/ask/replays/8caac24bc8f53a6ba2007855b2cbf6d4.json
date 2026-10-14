@@ -1,0 +1,99 @@
+{
+ "key": "8caac24bc8f53a6ba2007855b2cbf6d4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a8991a13b7f0a6a006acfdda570e887d29dc6552cb7501957:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a8991a13b7f0a6a006acfdda570e887d29dc6552cb7501957",
+     "reasoningEncryptedContent": "gAAAAABqz92lK4z8ZZtO0NLaMRdFh5vW9iEfQBsTEO7ODu2ezwdzjBzzIWYfw_Vw-T3x8VB4AC18ervV1S6-llvTx25uEsMrWzrtSRYQ213Ytw_jAPgcyz2UYeC8imC8Q4i0UZQbqc8FEMmPdMfvtGFzUfHDH6eATd8rhme26T-o1OVuATdWLjahHUuI8kyCb2k2nAkQsQx2cHUeXLh2KdqwbdQi4u0PNttt1KVVY8ijzqiPiKvjjssbCwf7Aqo7uJtMoIoUdAkRmXuI4j-9A68UlrbyYCbgp2jCtJ44R2h_RVsIQ8gwxAOzpU2WrFMMaAGTmoKTWb60BSlmR_tqS1sHsv4FhHVrVGnYnTwTfcXlqiGXXhygomnK4KWvInRNa53XBrkXDRujMu88AonJRygXHx4lJ3x-2_sB1nPWdRLKg9yk2DqmCwDS-sf3BvDzJq47X3Z4aHBWImABKQUu8Snfrm97D1bKe4MItJaej5ZDwhr7pliOZcN3uOgKRnk8enNLanahcU8k_KNdXq3DznE_usaWMP_ubmYWBcjqmUL9Vbj1KYwAjhcOCL2CtqZeuWBOBBF21v3M3tReXJUZ0eAJ9wnk2bshFqp12k5l6BDhfxiOaioH8vtfGbX9_7U42ARzUUW9t_IKYl5Zd4XMlrgq0Kzx53bwMJGGhl_a1gete5zoTrRS83welCO4akz_D_u_43sEKNv-7PJ6N3bdeo1k5eIuxJ6SUuhQT-oaRPqeCJxCh_iN_DMGMP0lLoPHIm9zPjK7msG6v6fsyM0OnnTkkbwYz9KWg9MrEef4NxiFn7aui7Xpcb6713xtTS-CCK0qmAbRUlocISbvPoF1fckIERmOGVWohpACfDkEt68hNBUFAPuVb3nGKaz82OHwMPQ0N2mYne-geB4sZvIrVSul1R7Z0x8JsljLGmRg5qEU0DXxJdscsSiIShdg7qiewx7I5XlrsmKypkb3MUPSaU4HvyIJ3bh4MiAuaDAyEE8xOFqjah7FfNojGVvkBafS02bAvN9SGhffPG0oNufoRmJWId3d_ZZx0JFQ51pgR1TCnAGeR_qvleWtwI6aoq0bbB_RT5ojag1JKAZQZoEordc7O8H2dDVOfUPzdKwC6t_6L2mV22ki59KoqW5gDqOI5_3YHOTB9tKKtEEnWp8G5YSh_ZMTymD6CfPIa9PC_Lq85srYHOog0kxAAU2fQrSlQ8rLyIQl0a6j"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a8991a13b7f0a6a006acfdda570e887d29dc6552cb7501957:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a8991a13b7f0a6a006acfdda570e887d29dc6552cb7501957",
+     "reasoningEncryptedContent": "gAAAAABqz92mCVCwu6s8SZZ93pPq_CjjpDHCDS179obYNDVaGN-GDhwxfekodcOtaNJNc-0_bgISXaFds5Gaomdns2DHuJvgxuhxZFx9dPnDGBgQkTMeCOmL9KNGIQ6uBDdZ1bUXKAjAzVe7Ysf4JRcbYdni19-UyJman6QZcA_AJsu4SMnefn5OleASM5sfRMewXnr1c33hSoSNhLoTmE2Ek0dH6COXgyqT0R8aXjCH6jn3BDtc67oWSpwx8omGnNvsRYzRVKwB2DPTo7xBdnsDg6OufjkC6zwGIbgTAt1edYMVLuXE1fOggr1YKSjir3adWSB0QD_he9P4jv6GSLYVFp22i6mah_WNGDm6Mic7cuNEp6d3_hrHEWaS73ASU6MXjlppsVJlhHmSWCDSzuo0EXbb_afwSU10MlaabRMmPUNvWYRW5IzrwNxpwUWHY-KJh8-yPHwykDzEwqyNBbskOvebP6ZcMF3BC3XRdDRa3c29rj6rmVRPjaUhHlaqOSw1bmon_EKxC-pJP3HkHw6737WOcml1I5k4HfNJQDdqx5UKS5uCBbn31rb4xtsg6xz2vIrdnZcF3HAN7vNB83p0KWldSCHV7lk4MbCoQIh0Nn_uvLNZwHPuA7M0AFHHtmkE1vA3Aw93RLP_2KBO7BOooRim8KmGN8kIdvShXOtynx_mehQBfaA1Svj-HeHl--vtBspt0bmXiRBrB_Sgn3d-KTlCgJL9gHu-o_ShckaGFzit5-D6Of-Ho8fW6I8wb8eq5mx5MP-C-t_BiJaO6nTCBwR3g1iViLGWXCwZANFGu7x-j0n81ma06mYc9TrljHsT2tgJ_sMUZeJcNJlhXYI7sfvv3nnhyvkb3UJXhch0L5lJ-G4FejFQFzA2FlMKLulWOiA7acjbZjXOxzOzlqyn6TADZd9ewwpYzMYPBmQQaLfSHpEdHeuD0VzxHZ_GUCR9M12u4f6csp5qdZ48kISpnXZ55uATRH3WJXOI20hNWYF25HpS62VWq9G_RB_8oVnZGkX7g32149Rdj0kTCOGMlpR1e4BSsNz143Q7lK0ESYsL5t5VVIn_C02_1vPEwUDNhGg5F5amaVGaewDF7qDsmg7dkr7uC8xGQ0hZvSQ0tRE8pHIk15b8_6EEoHCOw377bWwjOQqJgkNN0SxDZoMBwKCnHZckU9tm3tjzLdf8TpFTJk7wa0w4LxVuBAiTrvV5s3RhOaDdoUCjUcunivRSLDw4aG0bPBBvq41wHKfjncG37QEWqu6FZ2dUTpL5cLqwtN8UAFCYqxhVm5ln_kgxbez709YhDjdt1TU3zP30i1TqvqGjTg2vf_aqKhcxPC5s0_Rm2yMj2wQ2LdQc4bE0Y3pAyKFsuN7n6zlBzHexZU1u_tvZVCJYDMCjKxlkABhMwJAY017DBPj5d646RBZC5WkkD86x_2YFqy9HhXh_Qpm05kbjvEjK4WygpfdS1toFaYaJ0o7lfcFDbz2a3ja7WlJ3URJaThDdFjnej0RFlGS4wVARD7tN25pc019n1AO4LhTq0nsF5oUA_VIRVWTo8p7P5OcglUcmu3mIwATtqf_WrH_LpWfPYfMzrS5H7a3RiGhnhnTaHAZNlb49BnTbYlrPpW26btpBWUwJN-UYmGLILCqXS1LCgRrL4jkzWrcLPnMHJ7FWjSs_sRbUR4zsEMxfoxiaBeDd--OGPOweoRRMEqDJLMm-IyadCxn6SCfcRpwJYnapmz4RR4GVb1O3p-S4jPpB8TXXlSI6F6Zi_xxAHzRDTnQ3HvedSShCfTrjdJn5nJCjjgfOUNKzUu6XQA5e1k-A6K3K7RgHzlahqSMPkpp_K5PUheG7SJcAM5VdYhAXqTSIhu0UkikAJFQMMn0QqqSWBbCY2bpF_BTsU3yuv4E86ThGMJ6aOhCftnkA2SNZ8PheCurdhEcGBXU1iZQfQRjtq_iISd34WhoQ50f64feWbwm_4QfrKsf_Y1Md6HcFRDC_yW3HxvM5r_7SQHN3Y7quNA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3VkThZ9h9n1uNMDB7nex0Lui",
+   "toolName": "drafting_notes_save"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3VkThZ9h9n1uNMDB7nex0Lui",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"notes\":\"Call the client the City of Maple Ridge in every answer.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3VkThZ9h9n1uNMDB7nex0Lui"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3VkThZ9h9n1uNMDB7nex0Lui",
+   "toolName": "drafting_notes_save",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"notes\":\"Call the client the City of Maple Ridge in every answer.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a8991a13b7f0a6a006acfdda6287487d2abb439df33a6b9e7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27965,
+     "noCache": 3,
+     "cacheRead": 26991,
+     "cacheWrite": 971
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 63,
+     "reasoning": 46
+    },
+    "raw": {
+     "input_tokens": 27965,
+     "input_tokens_details": {
+      "cache_write_tokens": 971,
+      "cached_tokens": 26991
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 46
+     },
+     "total_tokens": 28074
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8991a13b7f0a6a006acfdda3a27087d2b4cbcbf0004d0ef3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

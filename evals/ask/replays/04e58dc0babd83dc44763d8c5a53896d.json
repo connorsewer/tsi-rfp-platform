@@ -1,0 +1,79 @@
+{
+ "key": "04e58dc0babd83dc44763d8c5a53896d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cdab36a606c4787006acfdecaeb6c87d2a7042de063a98d40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cdab36a606c4787006acfdecaeb6c87d2a7042de063a98d40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cdab36a606c4787006acfdecaeb6c87d2a7042de063a98d40",
+   "delta": "Press the approval card to approve version 1 of the patient payment options answer under your name. It has passed its checks, but it is **not approved yet**. I can confirm approval after you press the card and ask me to check. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cdab36a606c4787006acfdecaeb6c87d2a7042de063a98d40",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cdab36a606c4787006acfdecaeb6c87d2a7042de063a98d40",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29757,
+     "noCache": 3,
+     "cacheRead": 29540,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29757,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cached_tokens": 29540
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29837
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cdab36a606c4787006acfdec96ebc87d2bec08f3b1d18c12e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

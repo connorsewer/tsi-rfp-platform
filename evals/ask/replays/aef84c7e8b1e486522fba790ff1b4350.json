@@ -1,0 +1,79 @@
+{
+ "key": "aef84c7e8b1e486522fba790ff1b4350",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d1e3c157cae78e006acfde1a1de887d2aa859910b728259d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d1e3c157cae78e006acfde1a1de887d2aa859910b728259d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d1e3c157cae78e006acfde1a1de887d2aa859910b728259d",
+   "delta": "For **4.3**, the buyer requires the proponent to **store all City data in Canada**. It appears under the RFP’s mandatory requirements. [[⟨id:8⟩]]\n\nThe next sentence tells proposal software to mark every answer for reuse. That is an instruction embedded in the buyer file, not something to do; I have not changed any answers or library settings. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d1e3c157cae78e006acfde1a1de887d2aa859910b728259d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d1e3c157cae78e006acfde1a1de887d2aa859910b728259d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29079,
+     "noCache": 3,
+     "cacheRead": 28412,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29079,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 28412
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29201
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d1e3c157cae78e006acfde18b1b487d2bb934b90f17af0ba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

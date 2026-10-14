@@ -1,0 +1,79 @@
+{
+ "key": "f65bf659e2067311409f14977c9aed45",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03bd192e66dc95bd006acfde16a9d087d29734adb9d039facc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03bd192e66dc95bd006acfde16a9d087d29734adb9d039facc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03bd192e66dc95bd006acfde16a9d087d29734adb9d039facc",
+   "delta": "To record a **pursue** decision, first press **Write the decision package**. It will prepare the read used for the decision; no run has started yet. [[/rfps/⟨id:1⟩/decision]]\n\n**Do not press the no-pursue card above.** Once the package is ready, you can record your pursue decision and rationale on Decision. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03bd192e66dc95bd006acfde16a9d087d29734adb9d039facc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03bd192e66dc95bd006acfde16a9d087d29734adb9d039facc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27726,
+     "noCache": 3,
+     "cacheRead": 27527,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27726,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 27527
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27861
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03bd192e66dc95bd006acfde14ed1087d2a34c355cd2775018",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
