@@ -199,6 +199,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/rfps/[rfp_id]/requirements/actions.ts editRequirementAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts joinWithNextAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts confirmListAction": ["writer"],
+  "app/rfps/[rfp_id]/requirements/actions.ts confirmWordsAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts markArtifactProvidedAction": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts readLibraryCoverage": ["writer"],
   "app/rfps/[rfp_id]/requirements/actions.ts recordGateDisposition": ["writer"],

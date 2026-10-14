@@ -144,12 +144,12 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
       )}
       {scan.doubtful_pages.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.doubtful_pages.length, "page")} doubtful</summary>
-          <p className="mt-1 ml-4 max-w-measure">{pages(scan.doubtful_pages)}: check their rows against the page.</p>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">Which pages are doubtful</summary>
+          <p className="mt-1 ml-4 max-w-measure">{pages(scan.doubtful_pages).replace(/^p/, "P")}: check their rows against the page.</p>
         </details>
       )}
       {scan.not_read.length > 0 && (
-        <details className="group" open>
+        <details className="group">
           <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} couldn&rsquo;t be read</summary>
           <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
             {scan.not_read.map((n) => (

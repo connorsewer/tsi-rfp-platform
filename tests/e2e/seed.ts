@@ -4,4 +4,5 @@
  */
 import "./seed-worst-case";
 import "./seed-passages";
+import "./seed-scans";
 import "./seed-review-link";
