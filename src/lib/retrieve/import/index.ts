@@ -770,7 +770,7 @@ export function kbContentType(articleType: string): string {
 
 /**
  * KB `governance` + `proof_status` -> `TRUST_STATUS`. An importer never grants any approved
- * status (BR-012, always-human list): `external-safe` + `verified` still lands as review_needed;
+ * status (BR-012, always-human list, D-199): `external-safe` + `verified` still lands as review_needed;
  * the governance signal stays in `metadata` for the human who promotes it via promoteContentItem.
  */
 export function kbTrustStatus(governance: string, proofStatus: string): string {

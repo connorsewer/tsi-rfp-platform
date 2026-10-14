@@ -11,7 +11,7 @@ function sources(dir: string): string[] {
   });
 }
 
-/** Connor, 9 Oct: TSI runs Windows. A key a Windows user reads says Ctrl, never ⌘. */
+/** TSI runs Windows. A key a Windows user reads says Ctrl, never ⌘. */
 describe("keys on Windows", () => {
   it("names the keys in prose, hints and tooltips as Windows does", () => {
     expect(forPlatform("Press ⌘K on any page. ⌘Z takes it back.", false)).toBe("Press Ctrl+K on any page. Ctrl+Z takes it back.");

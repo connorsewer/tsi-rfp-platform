@@ -10,7 +10,7 @@ import { checkCitations, type CitationCheckResult } from "./citation-check";
 import { readContractPosition } from "@/lib/write/contract-positions";
 
 /**
- * AI plan phase 1 (Connor, 2026-09-24: "checks running automatically after each draft and edit").
+ * AI plan phase 1.
  * Every check on one version, in order: each sentence against its sources (with coverage, freshness
  * and the commits-TSI read), then numbers, certifications and promises. Governance runs second so
  * its "checked" event means the whole set ran on these words.

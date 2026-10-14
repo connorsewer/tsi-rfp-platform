@@ -166,11 +166,11 @@ export function stepParts(step: Pick<StepResult<ToolSet>, "content">, read: Set<
 
 /**
  * A sentence for a person in the app's own words. Never a stack trace, a provider's raw body, or an
- * error's own message, which can echo the prompt or a tool's input (oversight on #378): a failed turn's
+ * error's own message, which can echo the prompt or a tool's input: a failed turn's
  * note is shown in the panel and on the super admin's trace.
  */
 export function plain(error: unknown): string {
-  // Its own message names the provider and the dollars (oversight on B3): the person reads the allowance by name.
+  // Its own message names the provider and the dollars: the person reads the allowance by name.
   if (error instanceof SpendCeilingError) return note(error.scope === "people" ? "spend_people" : "spend_pool");
   // The evals' replay, never reached in the app: its message names the step to store.
   if (error instanceof Error && error.name === "NotStoredError") return error.message;

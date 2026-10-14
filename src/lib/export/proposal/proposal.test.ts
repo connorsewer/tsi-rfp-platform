@@ -116,7 +116,7 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).toContain("Patty Peterson");
     expect(xml).toContain("Executive Vice President, UAS");
     expect(xml).not.toContain("President, UAS (a TSI company)");
-    // The third proof point Connor picked on 8 Oct.
+    // The third proof point.
     expect(xml).toContain("<w:t>55+</w:t>");
     expect(xml).toContain("years in higher education loan servicing");
     expect(signersFor("tsi").find((p) => p.name === "Thad Rooney")?.title).toBe("Executive Vice President, TSI CXBPO");

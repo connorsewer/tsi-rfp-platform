@@ -30,7 +30,7 @@ export interface DraftingNotesView {
 const LINK = LINK_ALONE;
 
 /**
- * D-178 (Nikki, 8 Oct). The whole-RFP line under the answer list: the drafting notes' first words,
+ * D-178. The whole-RFP line under the answer list: the drafting notes' first words,
  * "Make answers agree" (the consistency pass), and how many proposed changes wait. The sheet saves
  * the notes, and "Apply" brings the drafted answers in line; every change waits on Proposed changes.
  */

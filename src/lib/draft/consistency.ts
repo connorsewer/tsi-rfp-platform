@@ -15,7 +15,7 @@ import { chargedToStarter } from "@/lib/domain/charge";
 import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
- * D-178 (Nikki, 8 Oct). The consistency pass in Draft: one read of every answer together, while
+ * D-178. The consistency pass in Draft: one read of every answer together, while
  * they can still change, that proposes the small edits that make them agree: one figure, one
  * term, one voice, the bidder's own name. Approved answers are read as settled and never edited.
  * Each edit waits on Proposed changes as a redline a person can change before accepting. Final

@@ -3,7 +3,7 @@ import type { MySpend } from "@/lib/ask/spend";
 import { endingWords, heard, needsYou, paragraphs, plainText, unsaid } from "./announce";
 import type { Part, ShownTurn } from "./use-ask";
 
-// WO-ask step 1, review finding 3: what the panel's one live region says, and the words under a turn that ended.
+// WO-ask step 1: what the panel's one live region says, and the words under a turn that ended.
 
 const text = (t: string, state?: "streaming" | "done") => ({ type: "text", text: t, ...(state && { state }) }) as Part;
 const tool = (name: string, output: Record<string, unknown>, input: Record<string, unknown> = {}) =>
@@ -129,7 +129,7 @@ describe("a turn that needs the person", () => {
   });
 });
 
-// Oversight L2: the saved turn can split its paragraphs differently from the stream it replaces.
+// The saved turn can split its paragraphs differently from the stream it replaces.
 describe("what the live region has said", () => {
   it("says each paragraph once, known by its words, however the saved turn splits them", () => {
     const said = new Map<string, number>();

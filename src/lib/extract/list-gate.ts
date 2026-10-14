@@ -6,7 +6,7 @@ import { listStates } from "./list-confirm";
 import { textOpenRows } from "./text-check";
 
 /**
- * D-196, the hold on Draft (Connor, 13 Oct: "Gate drafting"). A question read from a file's passages
+ * D-196, the hold on Draft. A question read from a file's passages
  * isn't drafted until a person has confirmed that file's requirements list, so no answer is written
  * to a question nobody checked against the RFP. Rows a person added by hand, and rows read before
  * passages, carry no passages and never wait. RFPs that were drafting or further on when the hold

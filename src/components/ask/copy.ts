@@ -7,7 +7,7 @@ import type { Piece } from "./turn-view";
 
 /**
  * R7, DESIGN.md Ask "Copy is what's on screen": what Copy puts on the clipboard, read from what the
- * turn drew and never read again. Pure, so the tests can hold it to oversight's conditions.
+ * turn drew and never read again. Pure, so the tests can hold it.
  */
 
 /** A citation as words: the labels of the sources the check kept and the person may see. Pills that say "Not available to you" copy nothing. */
@@ -44,7 +44,7 @@ function textOf(text: string, cited: ReadonlySet<string>, sources: Record<string
 }
 
 /**
- * Copy the answer (oversight condition 2): the answer's words with each citation as its source's
+ * Copy the answer: the answer's words with each citation as its source's
  * label, a clarifying question as asked, a card as its sentence and a table as its one line. Never
  * the app's refusal line, an "Open" press, a download, the ending note or the work line: those
  * aren't the answer, and none of them is a piece here except the refusal and the press.

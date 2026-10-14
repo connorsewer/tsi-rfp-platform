@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
  * page, the same bytes for everyone but the app's own origin, holding no record, key or token. Its
  * data comes only in the tool result the host passes it. It speaks the spec's JSON-RPC over
  * postMessage, with exactly three messages of its own: `ui/initialize` (then `initialized`),
- * `ui/notifications/size-changed` and `ui/open-link`. Everything it is sent is treated as hostile
- * (review H5): only the parent frame is heard, a result is checked whole before anything is
+ * `ui/notifications/size-changed` and `ui/open-link`. Everything it is sent is treated as hostile:
+ * only the parent frame is heard, a result is checked whole before anything is
  * drawn, and the host's theme passes only as allowlisted variables with safe values. Text is set
  * as text, never as markup; links go only to the app's own pages.
  *
@@ -37,7 +37,7 @@ const VARIABLES = [
   "--font-weight-semibold",
 ];
 
-/** A value inside the one script, as JSON, with `<` escaped so no value can close the script (review H7). */
+/** A value inside the one script, as JSON, with `<` escaped so no value can close the script. */
 const baked = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 /** The view's one script, for `origin`. Its exact bytes are what the page's CSP hashes. */
@@ -218,7 +218,7 @@ th{background:var(--head);color:var(--muted);font-size:var(--font-text-xs-size,1
 p{margin:8px 0 0;color:var(--muted);font-size:var(--font-text-xs-size,12px)}
 `;
 
-/** The page's own CSP (review H8), with the script's hash. The host enforces the resource's empty csp as well. */
+/** The page's own CSP, with the script's hash. The host enforces the resource's empty csp as well. */
 export const cspFor = (script: string) => `default-src 'none'; script-src 'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`;
 
 /** The view's whole page, for `origin`. */

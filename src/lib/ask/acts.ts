@@ -112,7 +112,7 @@ function confirmInput(def: ActionDef): z.ZodType {
 }
 
 /**
- * What this turn's reads have brought back from outside TSI (oversight M1 on #381). The conversation
+ * What this turn's reads have brought back from outside TSI. The conversation
  * is marked when a step is saved, at its end, so an act called in the same step as a read that
  * returns a buyer's file would not see the mark yet. Each read is tracked from the moment it is
  * called, and an act waits for the reads started before it, then counts what they returned.
@@ -254,7 +254,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
       const says = minted.from ? outside(minted.from, minted.says) : minted.says;
       return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: way === "confirm" ? WAITS_CONFIRM : WAITS_CARD };
     };
-    // 2c (review H2a): Ask's wording names words it read in this conversation as the person, or the person's own message.
+    // 2c: Ask's wording names words it read in this conversation as the person, or the person's own message.
     const named = way === "confirm" && def.wording && !def.ownSource;
     const { source, ...rest } = (named ? input : {}) as { source?: unknown };
     if (named && (typeof source !== "string" || (source !== MESSAGE && !ctx.read?.has(source.toLowerCase())))) return failed(refusal("card_no_source"));
@@ -304,7 +304,7 @@ export function lostOutcome(db: Db, turn_id: string, defs: readonly ActionDef[] 
     const def = defs.find((d) => d.name === name);
     const way = def ? actWay(def) : null;
     if (!def || (way !== "runs" && way !== "proposes")) return null;
-    // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran (oversight on #393).
+    // A card minted for an act runs nothing until it's pressed: a call whose events are only its card's says nothing ran.
     if (events.every((e) => e.event_type === "proposed_change.proposed" && e.related_object_type === "proposed_change" && typeof e.metadata.action === "string")) return null;
     const recorded = { turn_id, via: "ask" as const, ...(events.some((e) => e.metadata.marked === true) ? { marked: true as const } : {}) };
     if (way === "runs") return { ok: true, did: def.title, said: null, undo: def.undo, opens: null, lands: events[0] ? rowOf(events[0]) : null, recorded };

@@ -37,7 +37,7 @@ export interface ProposalFormProps {
   counts: { questions: number; answered: number; appendices: number };
   fileName: string;
   save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
-  /** Oversight L1 on #390: the file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
+  /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
   canDownload?: boolean;
 }
 

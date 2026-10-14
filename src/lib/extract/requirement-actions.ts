@@ -203,7 +203,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** Several requirements' kind at once (WR Berkley, 6 Oct). */
+  /** Several requirements' kind at once. */
   requirement_set_kinds: defineAction({
     name: "requirement_set_kinds",
     title: "Mark requirements as one kind",

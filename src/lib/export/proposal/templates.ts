@@ -27,18 +27,18 @@ export interface Signer {
   name: string;
   /** The title line under the name. Empty when nobody has told us yet: the letter keeps "[Title]". */
   title: string;
-  /** Who usually signs for which line of business, in Connor's words (8 Oct). */
+  /** Who usually signs for which line of business. */
   note?: string;
 }
 
 export interface ProposalTemplate {
   id: TemplateId;
-  /** Named by the line of business it is for (Connor, 8 Oct). */
+  /** Named by the line of business it is for. */
   label: string;
   /** The company the proposal speaks for, as the template's own words name it. */
   brand: string;
   file: string;
-  /** Who signs by default, with their title as it should read (Connor, 8 Oct). */
+  /** Who signs by default, with their title as it should read. */
   signer: Signer;
   /** The signature as the template's file prints it, so the fill can find and swap its lines. */
   written: { name: string; title: string };

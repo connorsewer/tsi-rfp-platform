@@ -30,7 +30,7 @@ import { peopleNames } from "@/lib/people/roster";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
- * sent, is the newest thing TSI has said on that question, but until now it stayed on its RFP.
+ * sent, is the newest thing TSI has said on that question, and it would otherwise stay on its RFP.
  * The inbox offers each one to the library: close to an existing entry, it proposes that
  * entry's next version; otherwise a new entry. A person decides every one. Accepting writes
  * the ordinary `content.created` or `content.edited` event carrying the candidate id, and

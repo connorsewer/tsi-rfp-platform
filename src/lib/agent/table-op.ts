@@ -39,7 +39,7 @@ const LISTS = TABLE_VIEWS.map((v) =>
 ).join(". ");
 
 /**
- * Who the op reads as (review H1): the agent itself, for its person, with the person's own role
+ * Who the op reads as: the agent itself, for its person, with the person's own role
  * capped at writer (G-04), so a super admin's key reads as a writer and a viewer's as a viewer.
  * Null when the person is turned off or, while sign-in is on, has no account, as `agentRole` reads
  * them; with sign-in off, someone with no account reads as a writer.
@@ -82,7 +82,7 @@ export function markedForAgent(block: TableBlock): TableBlock {
   };
 }
 
-/** The block a result is, checked against the shape the panel draws; null for a refusal or anything else (review H4). */
+/** The block a result is, checked against the shape the panel draws; null for a refusal or anything else. */
 export const drawnBlock = (result: unknown): TableBlock | null => blockOf({ block: result });
 
 export const SHOW_TABLE: Op = define({

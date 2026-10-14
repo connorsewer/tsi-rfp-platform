@@ -105,9 +105,9 @@ export function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string;
 
 /**
  * A Word list, one item to a line: "1." for a numbered item, "-" for a bullet, two spaces of
- * indent per level. Flattened to one run of words, the items ran together ("Proposed platform
- * Functional capabilities mapped to ...") and extraction had to guess where each one ended, so
- * it split, merged and reworded them (WR Berkley, 6 Oct). `listHtml` is the whole list element.
+ * indent per level. Flattened to one run of words, the items run together ("Proposed platform
+ * Functional capabilities mapped to ...") and extraction has to guess where each one ends, so
+ * it splits, merges and rewords them. `listHtml` is the whole list element.
  */
 export function listHtmlToText(listHtml: string, depth = 0): string {
   const open = /^<(ul|ol)\b[^>]*>/i.exec(listHtml);

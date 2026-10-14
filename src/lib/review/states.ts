@@ -226,7 +226,7 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
 
 /**
  * A `blocked` governance flag is a compliance stop, not a warning: the answer can't be
- * approved while the claim is in its text (design audit RF-18, Connor 2026-09-24). Edit
+ * approved while the claim is in its text (design audit RF-18). Edit
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */

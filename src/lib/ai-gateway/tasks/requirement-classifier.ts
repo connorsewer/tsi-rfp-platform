@@ -10,8 +10,8 @@ import { systemPrompt, userPrompt } from "./shared";
  */
 
 /**
- * The tier the solicitation is read on. Connor approved the reasoning tier for this read
- * (13 Oct, the parsing plan); change it here and nowhere else.
+ * The tier the solicitation is read on. The reasoning tier is approved for this read;
+ * change it here and nowhere else.
  */
 export const REQUIREMENT_READ_TIER = "reasoning" as const;
 
@@ -26,7 +26,7 @@ export interface RequirementClassifierInput {
 export type RequirementClassificationOutputT = z.infer<typeof RequirementClassificationOutput>;
 
 /**
- * Nikki, 13 Oct (FAU 2027-ITN-0008-AK): a block of numbered conditions followed by one Yes/No row
+ * A block of numbered conditions followed by one Yes/No row
  * that acknowledges them. The conditions are instructions; the Yes/No row is the one question.
  */
 export const ACKNOWLEDGEMENT_RULE =

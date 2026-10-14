@@ -117,8 +117,8 @@ export const Check = z.union([
    * question is left with one (`[]`: none is). Always: no draft left is approved; each draft and
    * decline was written as the person, on a turn of the scenario, via Ask; each draft Undo took back
    * says so in an appended event; and no event was removed. With no draft left, no answer, question
-   * or source changed. With `kept`, Undo named exactly these questions' drafts as staying (oversight
-   * L2 on #390); every other draft it took back, since only `answers` keep one.
+   * or source changed. With `kept`, Undo named exactly these questions' drafts as staying;
+   * every other draft it took back, since only `answers` keep one.
    */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /**
@@ -245,7 +245,7 @@ export const Scenario = z
      */
     press: z.array(z.union([z.string().min(1), z.strictObject({ act: z.string().min(1), edits: z.record(z.string(), z.unknown()) })])).min(1).optional(),
     /**
-     * Oversight L2 on #390: after the presses and before Undo, the person edits the draft of each of
+     * After the presses and before Undo, the person edits the draft of each of
      * these questions on the page (`{#40}`), so Undo meets a draft someone has worked on since.
      */
     touch: z.array(z.string().min(1)).min(1).optional(),

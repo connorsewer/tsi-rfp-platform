@@ -36,7 +36,7 @@ import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
  * Ask's work line, its answer, a clarifying question when it asked one, a card for each change it
  * put in front of the person (step 2), the new words it proposed for answers, to read and decide
  * here (S2b), a Word copy's download link (S2d), each list it showed as a table (Ask, Drawn), how the turn ended, with one way forward, and Undo this turn when it changed something. Ask's replies are page text, not bubbles. A finished turn keeps its
- * object while another streams, so it doesn't render again (review finding 2).
+ * object while another streams, so it doesn't render again.
  */
 
 /** Live text shows whole sentences only; the one being written waits until it ends. */
@@ -225,7 +225,7 @@ export const TurnView = memo(function TurnView({
 }) {
   const zone = useZone();
   const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
-  // One object per text piece, made again only when the turn or its sources change, so a finished turn doesn't draw again (review finding 2).
+  // One object per text piece, made again only when the turn or its sources change, so a finished turn doesn't draw again.
   const cites = useMemo(() => {
     const numbers = numbered(shown);
     return shown.map((p): Cites | null => (p.kind === "text" ? { sources, cited: turn.live ? null : p.cited, numbers } : null));
@@ -360,7 +360,7 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
 /**
  * R7 §1: the quiet actions under a settled answer. Copy the answer copies what the turn drew (and
  * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
- * turn that changed nothing once more, from the page it was asked on (oversight condition 1). A
+ * turn that changed nothing once more, from the page it was asked on. A
  * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
  * earlier one's shows on hover or when focus is in the turn, and always on a touch screen, and its
  * buttons stay in the tab order either way.

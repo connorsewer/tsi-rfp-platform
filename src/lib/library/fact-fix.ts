@@ -1,7 +1,7 @@
 import { certificationCheck } from "@/lib/governance/certifications";
 
 /**
- * Connor, 2026-09-24: TSI holds neither ISO 27001 nor HITRUST, and SOC 2 is a report, not a
+ * TSI holds neither ISO 27001 nor HITRUST, and SOC 2 is a report, not a
  * certification. The library's answers say otherwise in places. This rewrites those sentences
  * so a person can read every change before it is applied (scripts/fix-library-facts.ts). Pure.
  *

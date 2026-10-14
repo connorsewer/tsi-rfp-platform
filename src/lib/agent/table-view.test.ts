@@ -4,7 +4,7 @@ import { COLUMNS_MAX, ROWS_MAX } from "@/lib/ask/blocks";
 import { appOrigin } from "./table-op";
 import { cspFor, TABLE_MIME, TABLE_RESOURCE, tableHtml, tableResource, tableScript, VIEW_COLUMNS_MAX, VIEW_ROWS_MAX } from "./table-view";
 
-// D-192 (review H5 to H8): the MCP Apps view, read as text. tests/e2e/mcp-app-table.spec.ts runs it in Chromium.
+// D-192: the MCP Apps view, read as text. tests/e2e/mcp-app-table.spec.ts runs it in Chromium.
 
 const ORIGIN = "https://rfx.example";
 const html = tableHtml(ORIGIN);

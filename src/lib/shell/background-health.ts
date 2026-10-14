@@ -5,7 +5,7 @@ import { ai_runs, settings } from "@/lib/domain/schema";
 import { clipAtWord } from "@/lib/text/clip";
 
 /**
- * D-162. The timers in src/instrumentation.ts aren't jobs rows, so a failure used to reach only the
+ * D-162. The timers in src/instrumentation.ts aren't jobs rows, so a failure would reach only the
  * server log. Each run records here whether it worked; a task that keeps failing becomes one
  * act on the keeper's Today (background_stalled), which clears itself on the next run that works.
  */
@@ -24,7 +24,7 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   library_sweep: { label: "Weekly library sweep", noun: "weekly library sweep", service: "The library sweep", href: "/settings/system#library-search", stallAfter: 1 },
   // Once a night (D-165): one failed night is a day with no copy off the volume.
   backup: { label: "Nightly backup", noun: "nightly backup", service: "The backup bucket", href: "/settings/system#backups", stallAfter: 1 },
-  // G-14c. Failures that used to reach only the server log.
+  // G-14c. Failures that would reach only the server log.
   // Once a minute: five in a row is five minutes of agent wake-ups and deliveries not going out.
   agent_routines: { label: "Agent routines", noun: "agent routines", service: "An agent's address", href: "/settings/agents", stallAfter: 5 },
   // At most every five minutes, after an edit: three stopped refreshes leave new entries out of meaning search.

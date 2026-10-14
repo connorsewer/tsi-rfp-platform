@@ -202,7 +202,7 @@ function ChangeCard({
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
   const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
   const [open, setOpen] = useState(false);
-  // Connor, 8 Oct: the person can change the proposal in the preview before it is saved.
+  // The person can change the proposal in the preview before it is saved.
   const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected") => busy && chose === d;
   const act = (decision: "accepted" | "rejected") => {

@@ -259,7 +259,7 @@ export interface ActionBarProps {
   /** Audit D-03: the checks are reading this version in the background. */
   checkingNow?: boolean;
   /** The checks have read this version. They start by themselves after every draft and edit, so
-   * Run checks is only offered while they haven't (Connor 2026-09-25, AG-S4). */
+   * Run checks is only offered while they haven't (AG-S4). */
   checked?: boolean;
   /** G-28: the version about to be approved is the drafter's words, unchanged. */
   drafterWords?: boolean;

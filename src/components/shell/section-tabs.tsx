@@ -8,8 +8,7 @@ import { SettingsNav } from "./settings-nav";
 
 /**
  * Audit 6 P3: a section's views sit in one place, a row of tabs right under the top bar, for the
- * Library, Insights and Settings alike. They used to sit in the top bar (Library, Insights, where
- * they clipped on a phone) or under the page title (Settings). An RFP's views stay under its stages.
+ * Library, Insights and Settings alike. An RFP's views stay under its stages.
  */
 export function SectionTabs() {
   const pathname = usePathname();

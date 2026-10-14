@@ -15,7 +15,7 @@ import { cleanAnswerIds } from "@/lib/write/clean-approve";
 /**
  * WO-ask step 3, wave 2a: the always-human card (D-181 rule 12, AGENTS.md rule 12). A confirm act names the fields only the
  * person fills (`person`); Ask's tool and its card never hold them, and only the person's press brings them, recorded as theirs
- * via Ask with where their reason came from. A link the press makes reaches the card's maker alone (review H1, H4).
+ * via Ask with where their reason came from. A link the press makes reaches the card's maker alone.
  */
 
 beforeEach(() => {

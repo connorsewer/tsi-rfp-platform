@@ -29,7 +29,7 @@ const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
 
 /**
  * D-151. The Triage attestation: the record of what the portal held. A person's word, defined in
- * `lib/ingest/package-actions.ts`. It no longer unlocks extraction, so the next place is the bid
+ * `lib/ingest/package-actions.ts`. It does not unlock extraction, so the next place is the bid
  * decision when its package is there or on its way, else wherever the chain is.
  */
 export const attest = serverAction("package_attest", (rfp_id: string, formData: FormData) => {
@@ -72,7 +72,7 @@ export const correctFile = serverAction("package_file_correct", (rfp_id: string,
   document_type: text(formData, "document_type"),
   version_status: text(formData, "version_status"),
   required_for_response: formData.get("required_for_response") === "yes",
-  // Nikki, 9 Oct: Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
+  // Read for requirements or not. Absent (a Reference version hides it) leaves it as it is.
   requirements_source: formData.has("requirements_source") ? formData.get("requirements_source") === "read" : null,
   // An earlier round's year; absent leaves it as it is.
   round: formData.has("round") ? Number(formData.get("round")) : null,
@@ -113,7 +113,7 @@ export interface AddFilesActionResult {
  * their text locally, and leaves the inventory for the person to run: no model call here.
  */
 export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
-  // One choice per picked file, in the order the files come (Nikki, 9 Oct: read for requirements or not).
+  // One choice per picked file, in the order the files come: read for requirements or not.
   const choices = formData.getAll(REQUIREMENTS_FIELD).map(String);
   const kinds = formData.getAll(KIND_FIELD).map(String);
   const round = Number(formData.get(ROUND_FIELD));

@@ -119,10 +119,9 @@ export function actualCostUsd(
 }
 
 /**
- * D-158 (Connor, 1 Oct). The ceiling is a weekly allowance: spend counts from Monday 00:00 on
+ * D-158. The ceiling is a weekly allowance: spend counts from Monday 00:00 on
  * TSI's clock. A later stored start still wins, so a data pack (scripts/pack-hosted-data.ts)
- * restarts the count from the moment it was packed. Before this the count ran from the first
- * ai_runs row ever, so a ceiling once reached stayed reached.
+ * restarts the count from the moment it was packed.
  */
 export function weekStart(now: Date = new Date()): Date {
   const weekday = new Date(`${dayInZone(now, TSI_ZONE)}T00:00:00Z`).getUTCDay();

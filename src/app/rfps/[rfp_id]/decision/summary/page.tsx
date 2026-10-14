@@ -70,7 +70,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   }
 
   const words = summaryWords(latest.summary, { at: latest.made_at, by: latest.made_by }, name, zone);
-  // Sharing stays open on a closed RFP: a no pursue's summary is still worth reading (D-181, amended 9 Oct).
+  // Sharing stays open on a closed RFP: a no pursue's summary is still worth reading (D-181).
   const writes = signed.role !== "viewer";
   const directory = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   // D-179: the exact note, drawn here so a writer reads it before anything goes; or why none can go.

@@ -8,7 +8,7 @@ import { ask_turns, proposed_changes } from "@/lib/domain/schema";
  * yours), and for the button to open (audit B1: the dot opens what waits). Either a conversation
  * whose latest turn stopped with "Needs you", or a card of theirs nobody has pressed, or new answer
  * words nobody has decided (S2b), that its conversation's latest turn made. One left behind when
- * the person asked something else stops lighting the dot (oversight on #380), and stays on its turn
+ * the person asked something else stops lighting the dot, and stays on its turn
  * to decide. With more than one, the one whose turn started last.
  */
 export function askWaiting(db: Db, actor_id: string): string | null {

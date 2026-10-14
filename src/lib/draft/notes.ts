@@ -14,7 +14,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { chargedToStarter } from "@/lib/domain/charge";
 
 /**
- * D-178 (Nikki, 8 Oct). Drafting notes: one place to say how every answer on an RFP should read.
+ * D-178. Drafting notes: one place to say how every answer on an RFP should read.
  * New drafts and revisions follow them as they are written. "Apply to drafted answers" asks the
  * drafter to bring the answers already there in line, and each new version waits as a proposed
  * change a person reads, edits if they like, and accepts. Approved answers are never rewritten:

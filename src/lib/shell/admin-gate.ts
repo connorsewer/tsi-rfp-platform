@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
  * Everyone shares SITE_PASSWORD and every write is attributed to the demo actor, so the app
  * can't tell who is an admin. A second password, ADMIN_PASSWORD, unlocks these edits in one
  * browser for ADMIN_HOURS. Off unless the variable is set, so a laptop copy runs as before.
- * With sign-in on (D-089) this password no longer unlocks anything: a super admin is a role
+ * With sign-in on (D-089) this password unlocks nothing: a super admin is a role
  * (`superAdmin()` in src/lib/shell/me.ts, which acts call). It still sets up the first account.
  */
 export const ADMIN_COOKIE = "rfx_admin";

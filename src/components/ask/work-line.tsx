@@ -27,7 +27,7 @@ import type { Part, ShownTurn } from "./use-ask";
  *
  * R7 §3: unfolded, a settled turn's steps read as a timeline, an icon for each kind of step on a
  * thin connector, each named in a few words by its view title and how it went, never the refusal
- * sentence (oversight condition 3: that is the answer's to show, once). A page it read ends with
+ * sentence (that is the answer's to show, once). A page it read ends with
  * "Go to it", a link to press. The list appears at once and its rows fade; nothing in it pulses.
  */
 

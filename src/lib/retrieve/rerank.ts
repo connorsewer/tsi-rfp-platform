@@ -43,7 +43,7 @@ export const CANDIDATE_CHARS = 1200;
 /**
  * AI plan phase 1. What the judge reads of a candidate: its title and, when the body is longer than
  * the budget, the window of the body that best matches the requirement instead of its opening. A
- * long answer whose relevant paragraph sits late used to be scored on its preamble.
+ * long answer whose relevant paragraph sits late is not scored on its preamble.
  */
 export function candidateText(title: string, body: string, requirement: string, size = CANDIDATE_CHARS): string {
   const room = Math.max(0, size - title.length - 1);

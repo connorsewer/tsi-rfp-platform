@@ -15,8 +15,7 @@ import { readView, type ViewRead } from "./views";
  * Ask, Drawn (generative UI slice 1, behind ASK_BLOCKS): `ask_show` turns a list Ask read into a
  * table the app draws. The model points (a page it read this turn, a list that page declares, the
  * columns it wants); the server fills every cell from the same `readView` result `page_read`
- * returned, for the same person, through the list's declared columns (oversight's requirements 1
- * to 3). The model never writes a value, a colour, markup or a button. Text from outside TSI stays
+ * returned, for the same person, through the list's declared columns. The model never writes a value, a colour, markup or a button. Text from outside TSI stays
  * its `outside()` object through the fill and into the saved part, so the step that shows it marks
  * the conversation, as reading it did.
  */
@@ -127,7 +126,7 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
   if (!title) return failed("A table's title is plain words.", "Take out the links and markup.");
   const opens = appHref(input.from);
   if (!opens) return failed("A table shows a page in this app.", PAGE_FIX);
-  // Oversight on D1: a table shows only rows the model read, in this turn, for this person. It never reads on its own.
+  // D-199. A table shows only rows the model read, in this turn, for this person. It never reads on its own.
   if (!opts.read.has(pageKey(input.from))) return failed("A table shows a page you read in this turn, and you haven't read that one.", `Read ${input.from} with page_read first, say the answer in a sentence, then show it.`);
 
   const read = await readView(db, principal, input.from, opts.views, opts.memo);
@@ -163,7 +162,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   const list = Object.hasOwn(lists, input.list) ? lists[input.list] : undefined;
   if (!list) return failed(`${read.title} has no list called ${input.list}.`, `Its lists: ${listsOf(lists)}.`);
 
-  // Oversight's requirement 3: the page's own filters, and nothing else. A key that names a person is never one (view.ts).
+  // The page's own filters, and nothing else. A key that names a person is never one (view.ts).
   const query = new URL(input.from, "http://app.local").searchParams;
   for (const key of new Set(query.keys()))
     if (!list.filters.includes(key))
@@ -208,7 +207,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
     const href = list.href?.(row, params) ?? null;
     return { href: href ? appHref(href) : null, cells: Object.fromEntries(columns.map((k) => [k, cells[k]])) };
   });
-  // Oversight on D5: an outside column says whose words it holds in its header, and the footer names the source once.
+  // An outside column says whose words it holds in its header, and the footer names the source once.
   const header = columns.map((key) => {
     const col = list.columns[key];
     const from = col.type === "outside" ? (sourcesIn(body.map((r) => r.cells[key])) as UntrustedSource[]) : [];
@@ -236,7 +235,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   };
 }
 
-/** What the model is told a block showed: enough to re-read exactly that, never its rows (oversight on D1). */
+/** What the model is told a block showed: enough to re-read exactly that, never its rows. */
 export function shownReceipt(input: Pick<ShowInput, "from" | "list">, output: Shown): unknown {
   if (!output.ok) return output;
   return { ok: true, shown: output.block.kind, title: output.block.title, from: input.from, list: input.list, rows: output.block.rows.length, total: output.block.total };

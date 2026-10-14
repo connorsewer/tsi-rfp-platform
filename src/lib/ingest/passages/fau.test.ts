@@ -5,7 +5,7 @@ import { pdfReader } from "./pdf";
 import type { PassageRead } from "./types";
 
 /**
- * Nikki's FAU ITN (2027-ITN-0008-AK, a Bonfire export, 13 Oct) through the app's own passage
+ * Nikki's FAU ITN (2027-ITN-0008-AK, a Bonfire export) through the app's own passage
  * reader. The yardstick for pages 4 to 6 is PyMuPDF4LLM's reading of the same file, made offline
  * (AGPL: it is never in the app or the image; only its output is kept here). Words are compared
  * with all whitespace removed, so the check is exact on every character the buyer printed.

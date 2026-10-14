@@ -46,7 +46,7 @@ describe("Ask's tools", () => {
     // An RFP whose page this person can't read gets no link.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]", title: "RFP", read: () => null }] });
     expect(await run(hidden.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
-    // A viewer reads every answer on the Draft page but takes no Word copy, as the routes hold it (oversight L1 on #390).
+    // A viewer reads every answer on the Draft page but takes no Word copy, as the routes hold it.
     expect(askTools({ db, principal: { ...W1, role: "viewer" }, turn_id: "ask.wendy.one.t" })).not.toHaveProperty("word_copy");
     expect(askTools({ db, principal: { ...W1, role: "super_admin" }, turn_id: "ask.wendy.one.t" })).toHaveProperty("word_copy");
   });
