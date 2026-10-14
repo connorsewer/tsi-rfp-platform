@@ -39,11 +39,22 @@ interface Answer {
   label: string;
   version: number;
   text: string;
+  /** The latest version is approved. False for a draft nobody has approved yet. */
+  approved: boolean;
 }
 
 /** Every approved latest answer in question order, as the buyer will read it (no citation markers, no marks). */
 export function approvedAnswers(db: Db, rfp_id: string): Answer[] {
-  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
+  return answersOf(db, rfp_id, true);
+}
+
+/** Every answer with words in it, approved or not, in question order: what the response says so far. */
+export function draftedAnswers(db: Db, rfp_id: string): Answer[] {
+  return answersOf(db, rfp_id, false);
+}
+
+function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
+  const latest = latestResponses(db, rfp_id, { approvedOnly });
   const fix = labelFixer(db, rfp_id);
   return db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
@@ -52,8 +63,9 @@ export function approvedAnswers(db: Db, rfp_id: string): Answer[] {
     .orderBy(asc(requirements.ordinal))
     .all()
     .flatMap((q) => {
-      const a = approved.get(q.id);
-      return a ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: proseText(withoutMarkers(a.response_text)) }] : [];
+      const a = latest.get(q.id);
+      const text = a ? proseText(withoutMarkers(a.response_text)) : "";
+      return a && (approvedOnly || (a.status !== "not_started" && text.trim())) ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: a.status === "approved" }] : [];
     });
 }
 

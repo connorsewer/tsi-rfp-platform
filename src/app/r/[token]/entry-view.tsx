@@ -1,3 +1,4 @@
+import { LeadInNote } from "@/components/write/lead-in-note";
 import { expertDetail } from "@/lib/governance/expert-text";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
@@ -170,6 +171,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
           </h2>
+          <LeadInNote rows={packet.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
         </section>
       )}
@@ -366,6 +368,7 @@ function ExpertQuestion({ db, token, request, done, nav }: { db: Db; token: stri
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
+          <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>
         </section>
       )}
