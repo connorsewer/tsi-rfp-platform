@@ -183,6 +183,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // An expert question lands on its row on Expert questions.
   sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  sme_question_edit: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  // D-210: a form corrected or separated lands on its row on Plan & assign.
+  plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
+  plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

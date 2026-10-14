@@ -510,7 +510,7 @@ function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
   const events = db
     .select({ event_id: workflow_events.event_id, type: workflow_events.event_type, metadata: workflow_events.metadata })
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["required_artifact.removed", "required_artifact.added"])))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["required_artifact.removed", "required_artifact.added", "required_artifact.edited"])))
     .orderBy(asc(workflow_events.sequence))
     .all();
   const removed = new Set<string>();
@@ -518,7 +518,12 @@ function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
   for (const e of withoutReversed(events)) {
     const name = typeof e.metadata.artifact === "string" ? normalize(e.metadata.artifact) : "";
     if (!name) continue;
-    if (e.type === "required_artifact.removed") removed.add(name);
+    // D-210: a renamed form's old name is one the read doesn't add back; its new name is on the list.
+    if (e.type === "required_artifact.edited") {
+      if (typeof e.metadata.renamed_to !== "string") continue;
+      removed.add(name);
+      removed.delete(normalize(e.metadata.renamed_to));
+    } else if (e.type === "required_artifact.removed") removed.add(name);
     else removed.delete(name);
   }
   return removed;

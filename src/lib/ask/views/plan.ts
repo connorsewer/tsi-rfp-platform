@@ -17,7 +17,8 @@ export const planView = defineView({
     const reads = drafterReads(db, params.rfp_id);
     const name = (id: string | null) => (id ? actorName(id, p.names) : null);
     // A form's name and condition are the buyer's words, read from the RFP's files.
-    const form = (f: FormLine) => ({ id: f.id, name: outside("buyer_file", f.name), provided: f.provided, only_if: outside("buyer_file", f.condition) });
+    // D-210: with the repeats the sort folded into it, each one plan_unmerge_form separates.
+    const form = (f: FormLine) => ({ id: f.id, name: outside("buyer_file", f.name), provided: f.provided, only_if: outside("buyer_file", f.condition), ...(f.merged.length ? { merged: f.merged.map((m) => ({ id: m.id, name: outside("buyer_file", m.name) })) } : {}) });
     return {
       rfp: {
         rfp_id: rfp.rfp_id,
