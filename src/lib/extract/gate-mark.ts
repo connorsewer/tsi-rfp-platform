@@ -176,7 +176,7 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
   if (!g) return { ok: false, message: "That gate is gone. Reload and try again." };
   const category = input.gate_category.trim();
   if (!isCategory(category)) return { ok: false, message: "Pick a category from the list." };
-  if (category === g.gate_category) return { ok: false, message: `Nothing changed: it's already a ${label(category).toLowerCase()} gate.` };
+  if (category === g.gate_category) return { ok: false, message: `Nothing changed: the gate is already in ${label(category).toLowerCase()}.` };
   db.update(requirement_gates).set({ gate_category: category }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   recordEvent(db, {
     rfp_id: g.rfp_id,
@@ -190,7 +190,7 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
     related_object_id: g.gate_id,
     metadata: { requirement_id: g.requirement_id, before: g.gate_category, after: category },
   });
-  return { ok: true, message: `It's a ${label(category).toLowerCase()} gate now.`, gate_id: g.gate_id };
+  return { ok: true, message: `The gate's category is now ${label(category).toLowerCase()}.`, gate_id: g.gate_id };
 }
 
 /**

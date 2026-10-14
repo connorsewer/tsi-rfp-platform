@@ -361,7 +361,7 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   const category = i.gate_category?.trim() || r.category;
   if (category !== r.category && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
-    says: `Make ${named(r)} a ${label(category).toLowerCase()} gate, open until someone records its disposition`,
+    says: `Make ${named(r)} a gate in ${label(category).toLowerCase()}, open until someone records its disposition`,
     shows: { requirement: named(r), gate: label(category) },
     versions: rowVersion(r),
     from: "buyer_file",

@@ -163,13 +163,13 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
                   </FormField>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <FormField label="Character limit" optional>
+                  <FormField label="Characters" optional hint="The most allowed.">
                     <Input value={details.character_limit} onChange={(e) => setDetail("character_limit")(e.target.value)} inputMode="numeric" autoComplete="off" />
                   </FormField>
-                  <FormField label="Page limit" optional>
+                  <FormField label="Pages" optional hint="The most allowed.">
                     <Input value={details.page_limit} onChange={(e) => setDetail("page_limit")(e.target.value)} inputMode="decimal" autoComplete="off" />
                   </FormField>
-                  <FormField label="Evaluation weight" optional hint="0 to 100.">
+                  <FormField label="Weight" optional hint="1 to 100. Leave blank for none.">
                     <Input value={details.evaluation_weight} onChange={(e) => setDetail("evaluation_weight")(e.target.value)} inputMode="decimal" autoComplete="off" />
                   </FormField>
                 </div>
@@ -518,7 +518,7 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
           setOpen(true);
         }}
       >
-        Take off the gates
+        Take off this gate
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
