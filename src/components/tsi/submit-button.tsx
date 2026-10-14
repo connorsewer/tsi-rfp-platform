@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * Audit IX-05, D-100. A form's act button is never disabled for missing input. Beside it, the
- * quiet line says what's still needed. Pressed early (a click or ⌘↵), the form isn't sent: the
- * line turns into an alert and focus moves to the field that needs filling.
+ * Audit IX-05, D-100, DESIGN rule 9 (D-198). A form's act button is never disabled for missing input,
+ * and at rest it stands alone. Pressed early (a click or ⌘↵), the form isn't sent: one line beside it
+ * says what's missing as an alert, and focus moves to the field that needs filling. Rule 11: only the
+ * screen's primary act prints ⌘↵.
  */
 export function SubmitButton({
   missing,
@@ -27,7 +28,7 @@ export function SubmitButton({
   missing: string | null;
   pending?: boolean;
   children: React.ReactNode;
-  /** The shortcut printed on the button, or null for none. */
+  /** The shortcut printed on the button when it is the primary act, or null for none. */
   keys?: string | null;
   /** Marks the page's one primary act, the one ⌘↵ presses from outside the form. */
   primary?: boolean;
@@ -63,22 +64,17 @@ export function SubmitButton({
     return () => form.removeEventListener("submit", onSubmit);
   }, []);
 
-  const line =
-    hint &&
-    missing &&
-    (tried ? (
-      <FormError inline className={cn("text-meta", hintClassName)}>
-        {missing}
-      </FormError>
-    ) : (
-      <span className={cn("text-meta text-pretty text-muted-foreground", hintClassName)}>{missing}</span>
-    ));
+  const line = hint && tried && (
+    <FormError inline className={cn("text-meta", hintClassName)}>
+      {missing}
+    </FormError>
+  );
   return (
     <>
       {hintBefore && line}
       <Button ref={ref} type="submit" variant={variant} data-primary-act={primary || undefined} pending={pending} className={className}>
         {children}
-        {keys && <KbdHint onDark={!variant || variant === "default"}>{keys}</KbdHint>}
+        {keys && primary && <KbdHint onDark={!variant || variant === "default"}>{keys}</KbdHint>}
       </Button>
       {!hintBefore && line}
     </>

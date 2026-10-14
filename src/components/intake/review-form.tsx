@@ -152,7 +152,7 @@ export function IntakeDecisionForm({
         });
       }}
     >
-      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} keys canAddPeople={canAddPeople} />
+      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} canAddPeople={canAddPeople} />
       {error && (
         <FormError>
           {error}

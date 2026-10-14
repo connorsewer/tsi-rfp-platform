@@ -10,7 +10,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Tip } from "@/components/tsi/tip";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
@@ -157,11 +157,12 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         }
         actions={
           canWrite && (
-            <Button onClick={() => setAdding(true)}>
-              <Plus aria-hidden />
-              Add RFP
-              <KbdHint onDark>N</KbdHint>
-            </Button>
+            <Tip text="Add RFP · N">
+              <Button onClick={() => setAdding(true)}>
+                <Plus aria-hidden />
+                Add RFP
+              </Button>
+            </Tip>
           )
         }
       />
@@ -192,9 +193,8 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
             onChange={(e) => void setP({ q: e.target.value || null })}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
             placeholder="Name, issuer or solicitation number"
-            className="h-(--control-h) pr-8 pl-7"
+            className="h-(--control-h) pr-2 pl-7"
           />
-          <KbdHint className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</KbdHint>
         </label>
         {stage && (
           <button

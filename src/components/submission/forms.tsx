@@ -65,10 +65,13 @@ export function AuthorizationForm({
   checksum,
   files,
   submit,
+  primary = true,
 }: {
   rfpId: string;
   actorName?: string;
   methods: readonly string[];
+  /** Rule 11: false while another form on the page is the one ⌘↵ presses. */
+  primary?: boolean;
   /** What the package says about the method: a dashed mark, never a preselection. */
   suggestedMethod?: string | null;
   unmet: Array<{ label: string; detail: string }>;
@@ -162,7 +165,7 @@ export function AuthorizationForm({
       />
       <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
       <p className={HELP}>This records who said go, for this exact package. You submit it yourself.</p>
-      <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter act="Authorize submission" primary={primary} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }
@@ -175,6 +178,7 @@ export function ReceiptForm({
   confirmationTypes,
   authorizedMethod,
   submit,
+  primary = true,
 }: {
   rfpId: string;
   actorName?: string;
@@ -182,6 +186,8 @@ export function ReceiptForm({
   confirmationTypes: readonly string[];
   authorizedMethod?: string | null;
   submit: Submit;
+  /** Rule 11: false while another form on the page is the one ⌘↵ presses. */
+  primary?: boolean;
 }) {
   const ids = useId();
   const [method, setMethod] = useState("");
@@ -227,7 +233,7 @@ export function ReceiptForm({
       </div>
       <Text id={`${ids}-evidence`} name="evidence_references" title={<>Evidence <Optional /></>} help="One per line: a file name, a screenshot, or an email subject." value={evidence} onChange={setEvidence} placeholder="portal-confirmation.png" />
       <p className={HELP}>Capture the proof from wherever the person actually submitted.</p>
-      <ActFooter act="Record receipt" actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter act="Record receipt" primary={primary} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

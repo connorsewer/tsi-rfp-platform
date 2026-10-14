@@ -1,6 +1,5 @@
 "use client";
 
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Optional } from "@/components/tsi/form-field";
 import { FitLine } from "@/components/radar/fit-line";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -163,7 +162,6 @@ export function IntakeDecisionFields({
   item,
   rfps,
   people,
-  keys = false,
   canAddPeople = false,
 }: {
   id: string;
@@ -171,7 +169,6 @@ export function IntakeDecisionFields({
   item: IntakeDecisionItem;
   rfps: RfpChoice[];
   people: PersonChoice[];
-  keys?: boolean;
   /** D-176: a super admin can route to someone not on People yet. */
   canAddPeople?: boolean;
 }) {
@@ -182,12 +179,11 @@ export function IntakeDecisionFields({
         <legend className={LEGEND}>Outcome</legend>
         <FitLine fit={item.fit} className="-mt-0.5 mb-2" />
         <div className="grid gap-1.5 @xl:grid-cols-2">
-          {INTAKE_DECISIONS.map((o, i) => (
+          {INTAKE_DECISIONS.map((o) => (
             <label key={o.value} className={choiceClass(d.outcome === o.value)}>
               <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {tag(o.value === item.suggestedOutcome)}
-              {keys && <KbdHint>{String(i + 1)}</KbdHint>}
             </label>
           ))}
         </div>
