@@ -157,3 +157,11 @@ It also shows the value that keeps wrong acts at or under the target while missi
 ```
 
 No policy value changes. They stay pending until they are approved, and this report is what to bring to that.
+
+## Re-recording Ask's replays
+
+A PR that changes what Ask reads (a page's view, a loader, a tool, a prompt) changes its stored replays, and CI names the scenarios to re-record. Re-record them with `npx tsx scripts/eval-ask.ts --live --cap 1 --only <the ids CI names>` (about $0.25) and commit the replays. Only a session with model spend can run it; a session without it asks the coordinator to route the run. A dependency bump of the AI SDK provider packages or the MCP SDK (Dependabot's included) changes what Ask reads too, so whoever merges it owes the re-record. How the replays are keyed and scored is in `docs/evals/ask.md`.
+
+## Model currency
+
+A scheduled routine checks the providers' model lists against `MODEL_CATALOG` (`src/lib/ai-gateway/settings.ts`) and opens a catalog PR with an eval comparison when something new appears. The routine runs in the Claude project, outside this repo: there is no workflow for it under `.github/`. The project coordinator owns it. It never switches the models production uses; that is Connor's call.

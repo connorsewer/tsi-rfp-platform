@@ -1,5 +1,5 @@
 # Every pull request that is ready for review, and every push to main, is type-checked, linted, tested
-# and built. A draft PR runs nothing: threads check locally while they iterate (AGENTS.md "Usage"), and
+# and built. A draft PR runs nothing: threads check locally while they iterate (docs/WORKFLOW.md "Usage"), and
 # marking the PR ready starts the full run. GitHub won't merge a draft, so no PR merges unchecked.
 # A draft shows check and security as skipped, by design. When main gets a branch rule, it requires
 # check and security: marking a draft ready always starts a new run on that commit, and its result

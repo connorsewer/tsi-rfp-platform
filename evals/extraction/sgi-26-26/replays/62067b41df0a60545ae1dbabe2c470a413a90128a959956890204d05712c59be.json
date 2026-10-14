@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-036",
   "task_version": "1.0.0",
-  "prompt_hash": "09588e6c78f501ea3740d62e822f73d2f0a8751388c525c956cf7e6fc5c5768e",
+  "prompt_hash": "62067b41df0a60545ae1dbabe2c470a413a90128a959956890204d05712c59be",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:49:57.824Z",
-  "cost_usd": 0.0660835,
+  "recorded_at": "2026-10-14T15:47:59.858Z",
+  "cost_usd": 0.06602330000000001,
   "output": {
     "status": "ok",
     "result": {
@@ -397,7 +397,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "operations"
+          "category": "security"
         },
         {
           "id": "P31",
@@ -423,7 +423,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "operations"
+          "category": "reporting"
         },
         {
           "id": "P33",
@@ -475,7 +475,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "operations"
+          "category": "pricing"
         },
         {
           "id": "P37",
@@ -601,7 +601,7 @@
           "parent": null,
           "continues": null,
           "mandatory_level": "requested",
-          "response_type": "narrative",
+          "response_type": "form",
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
@@ -618,7 +618,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "implementation"
+          "category": "experience"
         },
         {
           "id": "P48",
@@ -670,7 +670,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "implementation"
+          "category": "operations"
         },
         {
           "id": "P52",
@@ -683,7 +683,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "geography"
+          "category": "security"
         },
         {
           "id": "P53",
@@ -995,7 +995,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "privacy"
+          "category": "security"
         },
         {
           "id": "P77",
@@ -1119,7 +1119,12 @@
         {
           "name": "valid certificates of insurance",
           "passages": [
-            "P10"
+            "P10",
+            "P12",
+            "P13",
+            "P14",
+            "P15",
+            "P16"
           ]
         },
         {
@@ -1135,7 +1140,7 @@
           ]
         },
         {
-          "name": "documentation describing AI capabilities and limitations",
+          "name": "documentation describing capabilities and limitations",
           "passages": [
             "P79",
             "P85"

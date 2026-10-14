@@ -45,7 +45,7 @@ Give each ticket its **blocking edges**: the other tickets that must be done bef
 - **Contract:** delete the old form once no caller remains, in a ticket blocked by every migrate batch.
 
 **This repo's sequencing rules apply to every ticket:**
-- Name every hotspot file a ticket touches (AGENTS.md's shared contracts, `docs/DECISIONS.md`, `AGENTS.md`, and the hotspot list in project memory). The coordinator sequences tickets that touch the same hotspot, and the second one to merge brings `main` in.
+- Name every hotspot file a ticket touches (AGENTS.md's shared contracts, `docs/DECISIONS.md`, `AGENTS.md`, and the hotspot list in `docs/WORKFLOW.md`). The coordinator sequences tickets that touch the same hotspot, and the second one to merge brings `main` in.
 - A ticket may need at most one migration. Its number comes from the coordinator, and so does any decision number.
 - A ticket that changes live data says so. Connor runs those changes.
 
