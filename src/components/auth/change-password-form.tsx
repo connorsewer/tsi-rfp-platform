@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 type Act = (state: PasswordState, fd: FormData) => Promise<PasswordState>;
 const EMPTY: PasswordState = { ok: false, message: null };
 
-/** G-07a. Settings › Team: the signed-in person's own password. */
+/** Settings › Team: the signed-in person's own password. */
 export function ChangePasswordForm({ act, email }: { act: Act; email: string | null }) {
   const [state, action, pending] = useActionState(act, EMPTY);
   return (

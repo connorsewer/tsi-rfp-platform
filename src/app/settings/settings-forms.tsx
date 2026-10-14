@@ -47,7 +47,7 @@ export function ModelForm({
   });
   const [pending, start] = useTransition();
   const router = useRouter();
-  // Audit SH-24: Save shows only once a provider or model differs from what is saved.
+  // Save shows only once a provider or model differs from what is saved.
   const dirty = MODEL_TIER.some((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
 
   function reset() {

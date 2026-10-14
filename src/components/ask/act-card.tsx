@@ -21,7 +21,7 @@ import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
 /**
- * WO-ask step 2, the do-card (D-181's press rule), with audit B5's anatomy (DESIGN, "A card is the
+ * The do-card (D-181's press rule), with its anatomy (DESIGN, "A card is the
  * always-human act"). An act Ask may not run itself waits here for the person, top to bottom: the
  * RFP and page it changes with "Go to it", the pages the turn read before making it, the sentence
  * its preview drew, where its words came from when they quote text from outside TSI, "Can't be
@@ -30,7 +30,7 @@ import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from ".
  * preselected and no shortcut presses it. Every press goes through the one endpoint, which checks
  * the card and the person again and draws the preview again before anything runs.
  *
- * This is the container. A confirm act's card is the always-human form (WO-ask step 3, D-181 rule
+ * This is the container. A confirm act's card is the always-human form (D-181 rule
  * 12): the same lines around the act's own fields, empty until the person fills them, and the
  * records it runs on, all checked, for the person to uncheck any. Ask never fills them. A link the
  * press makes is shown once, here, to the person who made the card, with Copy.
@@ -75,7 +75,7 @@ export function ActCard({
   const [values, setValues] = useState<PersonValues>({});
   /** The records the person unchecked on the card's list. */
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
-  /** What the person made of the fields Ask worded (2c): Ask's wording until they change it. */
+  /** What the person made of the fields Ask worded: Ask's wording until they change it. */
   const [worded, setWorded] = useState<Readonly<Record<string, string>>>({});
   /** A change to what the card will record: a refusal about its input no longer stands once the person starts fixing it. */
   const edit = (change: () => void) => {
@@ -256,7 +256,7 @@ const toggled = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
 
 /**
  * What a press sends from an always-human card: each field the person filled, in their words, each of Ask's wordings they
- * changed (2c), and the records they kept, or, for a list they leave records out of, the ones they unchecked. Nothing for an
+ * changed, and the records they kept, or, for a list they leave records out of, the ones they unchecked. Nothing for an
  * act card.
  */
 function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<string>, worded: Readonly<Record<string, string>>): Record<string, unknown> | undefined {
@@ -507,7 +507,7 @@ function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<C
 
 
 /**
- * Audit B5 (DESIGN, Acts say where they land): the RFP and the page the act changes, by their names,
+ * The RFP and the page the act changes, by their names,
  * with "Go to it" unless the person is on that page already. A link, so it moves the page only when pressed.
  */
 function LandsOn({ to }: { to: NonNullable<CardView["lands_on"]> }) {

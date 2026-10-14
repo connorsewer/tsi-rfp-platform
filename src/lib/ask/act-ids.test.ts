@@ -48,7 +48,7 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/requirements.ts`, returns: /on_file: a\.personnel\.proposals\.map\(\(p\) => \(\{ entry: p\.content_item_id,/ },
   ],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
-  // Wave 2c: the Fields view lists each field by the id fieldsView gives it, the extracted field's own.
+  // The Fields view lists each field by the id fieldsView gives it, the extracted field's own.
   extracted_field_id: [
     { file: `${VIEW}/fields.ts`, returns: /const field = \(f: FieldView\) => \{\n      const value = f\.confirmed \?\? f\.normalized \?\? f\.extracted;\n      return \{\n        id: f\.id,/ },
     { file: "src/lib/extract/fields-view.ts", returns: /id: f\.extracted_field_id,/ },
@@ -74,13 +74,13 @@ const SOURCES: Record<string, Source[]> = {
   requirement_ids: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
   // The row after it in the Requirements list, as the list returns it.
   next_id: [{ file: `${VIEW}/requirements.ts`, returns: /rows: matches\.map\(\(r\) => row\(r, lines\)\)/ }],
-  // A fact's keepers are named on Facts; their ids come from the People list, as an owner's do (S2e-3).
+  // A fact's keepers are named on Facts; their ids come from the People list, as an owner's do.
   backup_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
-  // A figure the library proposes as a fact is named by its key on Facts and the registry (S2e-3).
+  // A figure the library proposes as a fact is named by its key on Facts and the registry.
   key: [
     { file: `${VIEW}/library-facts.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
     { file: `${VIEW}/registry.ts`, returns: /library_proposes: factProposals\(db\)\.map\(\(p\) => \(\{\n        key: p\.key,/ },
-    // A suggested question for the buyer, and an answer an addendum gives, are named by their key on Q&A (conversion slice A).
+    // A suggested question for the buyer, and an answer an addendum gives, are named by their key on Q&A.
     { file: `${VIEW}/qa.ts`, returns: /suggested: suggestions\.open\.map\(\(s\) => \(\{ key: s\.key,/ },
     { file: `${VIEW}/qa.ts`, returns: /answers_in_the_addenda: p\.fromAddenda\.map\(\(a\) => \(\{\n        key: a\.key,/ },
   ],
@@ -89,7 +89,7 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ },
     { file: `${VIEW}/expert-questions.ts`, returns: /function openQuestion\([^]*?return \{\n    id: r\.id,/ },
   ],
-  // Conversion slice D: an RFP's lead and writers, and the person an expert-directory act names, come from the People list.
+  // An RFP's lead and writers, and the person an expert-directory act names, come from the People list.
   lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   proposal_writer_ids: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
@@ -99,7 +99,7 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
-  // WO-ask step 3, the always-human card: who a link goes to comes from the People list, as an owner does.
+  // The always-human card: who a link goes to comes from the People list, as an owner does.
   reviewer_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   fallback_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   sme_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
@@ -110,9 +110,9 @@ const SOURCES: Record<string, Source[]> = {
   ],
   // The answer's version a review link opens, as Draft's open answer gives it.
   response_item_id: [{ file: `${VIEW}/answers.ts`, returns: /response_item_id: item\.response_item_id,/ }],
-  // Wave 2b: the package a pursue decision is recorded from, as Decision gives it.
+  // The package a pursue decision is recorded from, as Decision gives it.
   decision_package_id: [{ file: `${VIEW}/decision.ts`, returns: /package: pkg && \{\n        id: pkg\.decision_package_id,/ }],
-  // Wave 2b: the newer entry a library entry is retired as replaced by, found by its words.
+  // The newer entry a library entry is retired as replaced by, found by its words.
   replacement_id: [
     { file: SEARCH, returns: /library: r\.library\.map\(entry\(null\)\),/ },
     { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
@@ -124,10 +124,9 @@ const SOURCES: Record<string, Source[]> = {
 const ELSEWHERE: Record<string, string> = {
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
-  // Conversion slice D.
   zoho_record_id: "Today's button sends it; Ask sends null, which takes the RFP's one open \"same RFP?\" question, named on the RFP's page.",
   job_id: "Only the status line's own buttons send it; Ask leaves it out and the act takes the step stopped on the line (slice C).",
-  // Conversion slice D, part 2. The CRM's own ids, never the app's: only the RFP page's CRM preview lists them.
+  // The CRM's own ids, never the app's: only the RFP page's CRM preview lists them.
   crm_account_id: "The RFP page's CRM preview lists the buyer's accounts; Ask sends null and names a new account, or says to pick one there.",
   crm_contact_id: "The RFP page's CRM preview lists the account's contacts; Ask sends null and gives a new contact's name, or says to pick one there.",
   crm_owner_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the CRM's default owner takes it.",

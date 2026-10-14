@@ -22,7 +22,7 @@ import { tableTsv } from "../copy";
  * reading face, its column header saying whose words they are and the footer where they came from.
  * Rows are one line each, as every table's are (DESIGN.md Tables), and an empty cell is blank.
  * Links are the verbs: a row opens where the page opens it, and the header opens the page. Copy
- * puts the rows drawn on the clipboard, nothing more (R7). "Open wide" (R9) sets the same block on
+ * puts the rows drawn on the clipboard, nothing more. "Open wide" sets the same block on
  * full size's canvas, every column shown: the same rows, never read again.
  */
 
@@ -132,7 +132,7 @@ export function TableBlockView({
     <section aria-label={block.title} className="flex flex-col rounded-md border border-border motion-safe:animate-in motion-safe:fade-in-0">
       <header className="flex items-baseline gap-2 rounded-t-md border-b border-border bg-surface-subtle px-2.5 py-2">
         <h3 className="min-w-0 flex-1 text-table font-semibold text-pretty">{block.title}</h3>
-        {/* R7 §5: the rows drawn, as a sheet takes them, on a press. */}
+        {/* The rows drawn, as a sheet takes them, on a press. */}
         <CopyAction label="Copy the table" icon={<Copy />} text={() => tableTsv(block, zone)} say={say} className="self-center" />
         {onWide && !wide && (
           <Action label="Open wide" onClick={(e) => onWide(e.currentTarget)} className="self-center">

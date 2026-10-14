@@ -12,7 +12,7 @@ import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
 import { bracketMarkers } from "@/lib/draft/sentences";
 
 /**
- * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
+ * D-065. Search and ask: a question in plain words, answered from the library the
  * way drafting would. The pooled search finds the usable entries (D-080), Jev reads them against the question
  * and the best five show with how well each answers it. A composed answer is optional, costs a
  * reasoning-tier call, cites only those five, and is marked suggested: nothing is saved.

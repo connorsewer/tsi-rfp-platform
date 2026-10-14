@@ -47,7 +47,7 @@ export interface FieldRead {
   contradicts: number;
   calibrated: boolean;
   /**
-   * Adversarial M2: no stored chunk sits at any place the field cites, so there is nothing
+   * No stored chunk sits at any place the field cites, so there is nothing
    * to read it against. The extractor's own quote can't vouch for itself.
    */
   no_source?: true;

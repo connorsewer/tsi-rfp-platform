@@ -506,7 +506,7 @@ describe("files before converting (Nikki, 2026-10-06)", () => {
     const meta = ev.metadata as { files: Array<{ path: string; checksum: string }> };
     meta.files[0].path = path.join(os.tmpdir(), "elsewhere.txt");
     fs.writeFileSync(meta.files[0].path, "x");
-    // A row edited by hand, outside the app: the append-only trigger (G-10a) has to be gone for that.
+    // A row edited by hand, outside the app: the append-only trigger has to be gone for that.
     db.run(sql`drop trigger workflow_events_no_update`);
     db.update(workflow_events).set({ metadata: meta }).where(eq(workflow_events.sequence, ev.sequence)).run();
     expect(stagedFile(db, row.intake_event_id, meta.files[0].checksum)).toBeNull();

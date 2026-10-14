@@ -11,7 +11,7 @@ import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEn
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 /**
- * AI plan 3.5: "Confirm tier and plan", one act where there were two (decide.md "Assign tier"
+ * "Confirm tier and plan", one act where there were two (decide.md "Assign tier"
  * and "Approve the plan"). The tier is a quantity of support, not a verdict: the suggestion is
  * a dashed mark and nothing is preselected until a person has chosen once. A tier other than
  * the suggestion asks why, and both stay on the record (rule 12). A tier other than the one the

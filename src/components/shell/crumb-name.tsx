@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
- * Design audit B17 (A-S3): a detail page the shell state doesn't know (an intake item) names
+ * A detail page the shell state doesn't know (an intake item) names
  * itself in the breadcrumb. The page renders `<CrumbName name=… />`; the name is kept for that
  * one path, so it never shows on the page you go to next.
  */

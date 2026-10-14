@@ -20,7 +20,7 @@ const CRM_PREVIEW_NOTE = "Preview only. Nothing is written to the CRM.";
 const CRM_VALUE_UNKNOWN = "unknown here (see the CRM record)";
 
 /**
- * Zoho's side of the map, transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`. API names
+ * Zoho's side of the map, transcribed from the Zoho field-map template. API names
  * come from an export of the Zoho RFP module; `confirmed` stays false
  * until the mapping is agreed. Zoho has no support tier field.
  * ponytail: eight rows inline beats reading a CSV out of the vault at runtime.
@@ -61,7 +61,7 @@ export function crmPreview(db: Db, rfp_id: string): CrmPreview {
     ? db.select().from(people).where(eq(people.person_id, rfp.opportunity_owner_id)).get()
     : undefined;
 
-  // Set-aside M15: an RFP imported before the column existed still has the CRM's word on its record.
+  // An RFP imported before the column existed still has the CRM's word on its record.
   const crmRow = rfp.rfx_type ? null : db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row;
   const rfxType = rfp.rfx_type ?? readRfxType(crmRow?.["RFP Type"]);
 

@@ -46,7 +46,7 @@ function Count({ count, limit }: { count: number; limit: number | null }) {
 }
 
 /**
- * Audit A-10. A single letter that spends money asks once: the first press says what the second
+ * A single letter that spends money asks once: the first press says what the second
  * does, and the second within a few seconds does it. The buttons act on one click.
  */
 function usePressTwice(ms = 4000) {
@@ -68,7 +68,7 @@ function usePressTwice(ms = 4000) {
 type Mode = "idle" | "edit" | "sendback" | "approve";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
-/** What the Ask an expert sheet opens with (audit W-13): the page already knows the gap and the area. */
+/** What the Ask an expert sheet opens with: the page already knows the gap and the area. */
 export interface AskPrefill {
   question?: string;
   domain?: string | null;
@@ -84,7 +84,7 @@ interface ActsState {
   asking: AskPrefill | null;
   ask: (p?: AskPrefill) => void;
   closeAsk: () => void;
-  /** Words to start from: added under the answer in the editor, or the first version's text (audit W-08). */
+  /** Words to start from: added under the answer in the editor, or the first version's text. */
   seed: string | null;
   startFrom: (words: string) => void;
   clearSeed: () => void;
@@ -107,7 +107,7 @@ function leavesAnswer(to: URL) {
 
 /**
  * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
- * The page keys it by answer (audit IX-25), and an unsaved edit asks before the page moves on.
+ * The page keys it by answer, and an unsaved edit asks before the page moves on.
  */
 export function ActsProvider({ text, domain = null, children }: { text: string; domain?: string | null; children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("idle");
@@ -173,7 +173,7 @@ export function EditableBody({
 }
 
 /**
- * Design audit RF-21: the editor claims Esc for itself (it selects the parent node), so the
+ * The editor claims Esc for itself (it selects the parent node), so the
  * keymap never sees it. Esc typed in an answer editor still cancels, from the editor's wrapper.
  */
 function onEditorEscape(e: React.KeyboardEvent, cancel: (() => void) | null | undefined) {
@@ -242,26 +242,26 @@ export interface ActionBarProps {
   domains: string[];
   /** Who a question in each subject area goes to today. */
   askTo?: Record<string, string>;
-  /** Audit W-09: where approving moves on to, the next answer in the filter that needs a read. */
+  /** Where approving moves on to, the next answer in the filter that needs a read. */
   nextHref?: string | null;
   approve: Act;
   save: Act;
-  /** Backlog M7: an older version whose words differ from the latest's can come back as the next version. */
+  /** An older version whose words differ from the latest's can come back as the next version. */
   restore?: Act;
   restorable?: boolean;
   /** The latest version is approved, so restoring an older one clears that approval. */
   latestApproved?: boolean;
   sendBack: Act;
   askExpert: Act;
-  /** Audit E-01: approves a drafted question and makes its link. */
+  /** Approves a drafted question and makes its link. */
   linkQuestion: Act;
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
-  /** Audit D-03: the checks are reading this version in the background. */
+  /** The checks are reading this version in the background. */
   checkingNow?: boolean;
   /** The checks have read this version. They start by themselves after every draft and edit, so
    * Run checks is only offered while they haven't (AG-S4). */
   checked?: boolean;
-  /** G-28: the version about to be approved is the drafter's words, unchanged. */
+  /** The version about to be approved is the drafter's words, unchanged. */
   drafterWords?: boolean;
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
@@ -273,7 +273,7 @@ export interface ActionBarProps {
  * recorded as the signed-in person. Nothing approves from the list, and nothing is rejected
  * for the person: flags inform, the override reason says why it ships anyway.
  */
-/** Key hints give way before the buttons do: below 768 px the bar keeps one row of labels (audit IX-42). */
+/** Key hints give way before the buttons do: below 768 px the bar keeps one row of labels. */
 const HINT = "@max-3xl/acts:hidden";
 const WIDE = "@max-xl/acts:hidden";
 const NARROW = "hidden @max-xl/acts:inline-flex";
@@ -282,7 +282,7 @@ export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
   const [reason, setReason] = useState("");
-  // IX-05: Save stays live; pressed with nothing changed, it says so until there's something to save.
+  // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
   const idle = useCallback(() => {
     setMode("idle");
@@ -307,10 +307,10 @@ export function ActionBar(props: ActionBarProps) {
   const approved = status === "approved" || status === "final" || heldApproval;
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
-  // Backlog M7: an older version is read, not edited. Its one act is to come back as the next version.
+  // An older version is read, not edited. Its one act is to come back as the next version.
   const canRestore = !isLatest && !!props.restorable && !!props.restore;
   const dirty = text !== original;
-  // Design audit RF-18: a blocked claim can't be approved over. It comes out of the text first.
+  // A blocked claim can't be approved over. It comes out of the text first.
   const blocked = overrides.filter((f) => f.verdict === "blocked");
   const contradicted = overrides.filter((f) => f.verdict === "red");
   const mustEdit = canApprove && blocked.length > 0;
@@ -342,7 +342,7 @@ export function ActionBar(props: ActionBarProps) {
       act.setError("Say why this can ship as written. The reason is kept with the approval.");
       return;
     }
-    // Audit IX-07, IX-08, D-100: with a next answer to read, the approval is held for Undo and
+    // D-100: with a next answer to read, the approval is held for Undo and
     // the next answer opens at once. The server still reads the text for blocked claims; a refusal
     // comes back as a toast whose Open returns here.
     if (nextHref) {
@@ -368,7 +368,7 @@ export function ActionBar(props: ActionBarProps) {
     act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
   }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
-  // A5-04: Approve needs the checks on these exact words. Until they have read this version, the
+  // Approve needs the checks on these exact words. Until they have read this version, the
   // one button is "Check and approve": it starts the checks (or waits on the ones running) and
   // approves when they land. Flags they find stop it there, as a press of Approve would.
   const needsChecks = canApprove && !props.checked;
@@ -389,7 +389,7 @@ export function ActionBar(props: ActionBarProps) {
   }, [checking, props.checked, versionKey, mode, approve]);
   const primary = needsChecks ? checkAndApprove : approve;
 
-  // IX-05: Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
+  // Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
   const sendBack = useCallback(() => {
     if (!reason.trim()) return act.setError("Say what's missing first; the drafter reads it.");
     act.run(props.sendBack, { response_item_id: responseItemId, reason });
@@ -405,7 +405,7 @@ export function ActionBar(props: ActionBarProps) {
   }, [canRestore, act, props.restore, responseItemId]);
 
   const discard = useDiscardConfirm();
-  // Design audit B10: leaving the editor puts focus back on Edit answer, not on the page's top.
+  // Leaving the editor puts focus back on Edit answer, not on the page's top.
   const editRef = useRef<HTMLButtonElement>(null);
   const leave = useCallback(async () => {
     if (mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
@@ -514,7 +514,7 @@ export function ActionBar(props: ActionBarProps) {
             {/* Connor 2026-09-25 (AG-S4): the checks run by themselves and Ask an expert is an
                 override, so both live in More. Run checks shows only while the checks haven't read
                 this version. On a phone Send back folds into More too, so the bar keeps one row
-                (audit RF-28). The two triggers swap by the bar's width; the menus open in a portal. */}
+. The two triggers swap by the bar's width; the menus open in a portal. */}
             {[false, true].map((narrow) => (
               <DropdownMenu key={narrow ? "narrow" : "wide"}>
                 <DropdownMenuTrigger render={<Button variant="outline" className={narrow ? NARROW : WIDE} />}>
@@ -693,10 +693,10 @@ export function AskExpertSheet({
   askTo?: Record<string, string>;
   fields: Record<string, string>;
   action: Act;
-  /** Audit E-01: approves the drafted question and makes the expert's link. */
+  /** Approves the drafted question and makes the expert's link. */
   link: Act;
   reviewLink?: React.ReactNode;
-  /** Audit A5-10: asked from Expert questions, not from an answer, the sheet asks which question it is about. */
+  /** Asked from Expert questions, not from an answer, the sheet asks which question it is about. */
   requirements?: Array<{ id: string; label: string }>;
 }) {
   const router = useRouter();
@@ -707,7 +707,7 @@ export function AskExpertSheet({
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
-  // Audit RF-24: one form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
+  // One form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
   const [kind, setKind] = useState<"question" | "review">("question");
   if (prefill !== shown) {
     setShown(prefill);
@@ -891,12 +891,12 @@ export function AskExpertSheet({
   );
 }
 
-/** The question the declined block asks for the writer (audit W-05). */
+/** The question the declined block asks for the writer. */
 const DECLINED_ASK = "The library has nothing that answers this question. What should our answer say?";
 
 /**
  * Not drafted yet: one draft, with its cost, and D as the key. When drafting already found
- * nothing, the block says so with the saved reason, and asking an expert leads (audit W-05).
+ * nothing, the block says so with the saved reason, and asking an expert leads.
  */
 export function DraftThisAnswer({
   rfpId,
@@ -1045,7 +1045,7 @@ export function DraftThisAnswer({
             </Button>
           </div>
         )}
-        {/* Design audit B17: what Draft again spends shows before the press, never only in a tooltip (B15). */}
+        {/* What Draft again spends shows before the press, never only in a tooltip. */}
         {costLine && !pending && <p className="mt-2 text-meta text-tertiary">{costLine}</p>}
         {sheet}
       </div>

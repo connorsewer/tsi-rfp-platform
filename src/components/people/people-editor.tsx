@@ -101,7 +101,7 @@ export function CoverCell({
   away: boolean;
   people: PersonChoice[];
   act: Act;
-  /** Audit A5-20: Library entries in the area's topic the current owner holds, or nobody does. */
+  /** Library entries in the area's topic the current owner holds, or nobody does. */
   entries?: number;
 }) {
   const [open, setOpen] = useState(false);
@@ -253,7 +253,7 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
 }
 
 /** New subject area under a library topic, with its owner and an optional backup. */
-/** Beauty pass P8: `uncovered` topics (nobody covers them yet) lead the topic list, marked. */
+/** `uncovered` topics (nobody covers them yet) lead the topic list, marked. */
 export function AddAreaButton({ domains, lines, people, act, domain: fixed, uncovered = [] }: { domains: string[]; lines: string[]; people: PersonChoice[]; act: Act; domain?: string; uncovered?: string[] }) {
   const [open, setOpen] = useState(false);
   const [v, setV] = useState({ domain: fixed ?? "", subject: "", line_of_business: "", owner_id: "", backup_id: "" });
@@ -324,7 +324,7 @@ const BLANK: PersonDraft = { person_id: "", name: "", title: null, department: n
 /**
  * Add a person, or edit one: name, title, department, email, phone and what they answer
  * for. Editing also offers "Mark as left", which ends the areas they cover today (and
- * "Back on the list" undoes it), and, for a super admin, erasing them (G-11b).
+ * "Back on the list" undoes it), and, for a super admin, erasing them.
  */
 export function PersonDialog({
   person,
@@ -339,7 +339,7 @@ export function PersonDialog({
   setLeft?: Act;
   /** D-097: adds a resume or bio for this person to the library's People shelf. */
   addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
-  /** G-11b: erase someone who asked to be forgotten. Super admins only. */
+  /** Erase someone who asked to be forgotten. Super admins only. */
   erase?: EraseAct;
   trigger: "add" | "name";
 }) {

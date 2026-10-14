@@ -1,5 +1,5 @@
 /**
- * G-24. RFC 9116's security.txt: where to report a problem with this site. SECURITY_CONTACT names
+ * RFC 9116's security.txt: where to report a problem with this site. SECURITY_CONTACT names
  * TSI's own address (a mailto: or https: link) once TSI security takes reports; until then, the
  * repository's private advisory form. Expires is always half a year out, so the file never lapses.
  */

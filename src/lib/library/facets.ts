@@ -72,7 +72,7 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
     case "topic":
       return row.topic.length ? row.topic : [NONE];
     case "owner":
-      // Audit A5-20: the entry owner's person id, or "No owner".
+      // The entry owner's person id, or "No owner".
       return [row.owner ?? NONE];
     case "type":
       return [row.type];
@@ -89,7 +89,7 @@ function isExpiring(row: LibraryRow, now: Date): boolean {
 }
 
 /**
- * D-049 (audit L-01). The first review: unreviewed answers that are worth a person's time,
+ * D-049. The first review: unreviewed answers that are worth a person's time,
  * so not a copy folded into another entry and not an empty or see-attached stub.
  */
 export function awaitsFirstReview(row: Pick<LibraryRow, "trust" | "cleanup" | "shelf">): boolean {
@@ -166,7 +166,7 @@ export function sortRows(rows: LibraryRow[], sort: LibrarySort): LibraryRow[] {
   const copy = [...rows];
   switch (sort) {
     case "priority":
-      // The review order (audit L-01): the used-three-times list, then use, then recent use.
+      // The review order: the used-three-times list, then use, then recent use.
       return copy.sort((a, b) => Number(b.heavy) - Number(a.heavy) || (b.used ?? -1) - (a.used ?? -1) || time(b.lastUsed) - time(a.lastUsed) || a.title.localeCompare(b.title));
     case "used":
       return copy.sort((a, b) => (b.used ?? -1) - (a.used ?? -1) || a.title.localeCompare(b.title));

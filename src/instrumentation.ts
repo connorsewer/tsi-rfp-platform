@@ -3,7 +3,7 @@ import { log } from "@/lib/log/logger";
 import { secretsKeyProblem } from "@/lib/shell/secrets";
 
 /**
- * Next calls this once when the server starts. AI plan 2.6: start the background queue's worker
+ * Next calls this once when the server starts. Start the background queue's worker
  * (src/lib/chain/queue.ts). It first closes the runs the previous process left open and puts the
  * interrupted ones it can resume back in line. RECOVER_JOBS=off leaves every row from before this
  * start alone; the worker then starts with the first new run. Then schedule the weekly library
@@ -12,7 +12,7 @@ import { secretsKeyProblem } from "@/lib/shell/secrets";
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  // G-32c: a short SECRETS_KEY refuses the start; Railway's healthcheck keeps the running deploy.
+  // A short SECRETS_KEY refuses the start; Railway's healthcheck keeps the running deploy.
   const keyProblem = secretsKeyProblem();
   if (keyProblem) {
     log.error("secrets", keyProblem);
@@ -47,7 +47,7 @@ export async function register() {
   // on the team's clock. Off until the bucket's variables are set; BACKUP=off stops it. Imported
   // here, inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleBackup(await import("@/lib/backup/backup"), getDb);
-  // G-11a. The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
+  // The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
   // inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleRetention(await import("@/lib/retention/purge"), getDb);
 }
@@ -77,7 +77,7 @@ function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/b
   every("backup", 120_000, 30 * 60_000, tick);
 }
 
-/** G-11a. Checks every half hour; the purge itself runs as a queue job once a night. */
+/** Checks every half hour; the purge itself runs as a queue job once a night. */
 function scheduleRetention({ maybeQueuePurge }: typeof import("@/lib/retention/purge"), getDb: () => import("@/lib/domain/db").Db) {
   const tick = () => {
     try {
@@ -131,7 +131,7 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
       const r = await maybeSweep();
       if (r) await record(true);
       if (r) log.info("sweep", "weekly sweep ran", { fixed: r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links, facts_due: r.facts.due, facts_proposed: r.facts.proposed, repeated_edits: r.edits?.proposals ?? 0 });
-      // G-10a. Once a week with the sweep: walk the event chain, and put its head in the log.
+      // Once a week with the sweep: walk the event chain, and put its head in the log.
       if (r) {
         const { checkChain } = await import("@/lib/domain/event-chain");
         const { recordBackgroundRun } = await import("@/lib/shell/background-health");
@@ -150,7 +150,7 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
 }
 
 /**
- * G-14a. Every error a page, route or action throws on the server, as one log line carrying the
+ * Every error a page, route or action throws on the server, as one log line carrying the
  * same reference the error page shows ("Reference 1234567"), so a person can quote it and whoever
  * reads the log finds the line. Path only, never the query string or headers.
  */

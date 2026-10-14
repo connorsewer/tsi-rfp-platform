@@ -195,7 +195,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       return;
     }
     announce(r, offer);
-    // M21: owner, topics, LOB and date keep the picks so a second change needs no re-pick; a trust decision ends the batch.
+    // Owner, topics, LOB and date keep the picks so a second change needs no re-pick; a trust decision ends the batch.
     if (mode === "decision") onDone();
     if (r.held?.length) return setHeld(r.held);
     onClose();
@@ -314,7 +314,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
     }
   };
 
-  // B13: the trust decision is the one trust decision form, the same as the entry's sheet and the review queue.
+  // The trust decision is the one trust decision form, the same as the entry's sheet and the review queue.
   if (mode === "decision") {
     return (
       <form
@@ -412,7 +412,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         )}
 
         {mode === "review" ? (
-          // B13: the same send-for-review fields as one answer or entry.
+          // The same send-for-review fields as one answer or entry.
           <ReviewRequestFields
             people={people.map(([pid, name]) => ({ id: pid, name, department: null }))}
             reviewer={reviewer}

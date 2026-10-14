@@ -13,9 +13,9 @@ import { fieldLabel } from "@/lib/today/fields";
 import { confirmField } from "./confirm";
 
 /**
- * Fields, defined once (WO-ask step 2, slice C). A person vouching for the value the reader found,
+ * Fields, defined once. A person vouching for the value the reader found,
  * or typing the right one, is the point of the step, so it is a confirm act: on Ask's always-human
- * card (WO-ask step 3, 2c) the person reads Ask's wording beside the reader's passages and presses.
+ * card the person reads Ask's wording beside the reader's passages and presses.
  */
 type Said = { ok: boolean; message: string };
 
@@ -28,7 +28,7 @@ const fieldOn = (db: Db, i: { rfp_id: string; extracted_field_id: string }) => {
 };
 
 /**
- * WO-ask step 3 (2c): confirming a field on Ask's card. The card shows Ask's wording of the value beside the words the reader
+ * Confirming a field on Ask's card. The card shows Ask's wording of the value beside the words the reader
  * found it in (the field's source references, from the buyer's file), so the person checks one against the other.
  */
 function confirmPreview(db: Db, actor_id: string, i: { rfp_id: string; extracted_field_id: string; human_value: string }): ActionPreview | ActionRefusal {
@@ -82,7 +82,7 @@ export const FIELD_ACTIONS = {
       extracted_field_id: z.string().min(1),
       human_value: z.string().trim().min(1, { error: "Enter the value you are confirming." }),
     }),
-    // WO-ask step 3 (2c): the value is the record. The card shows Ask's wording of it beside the reader's passages, and the
+    // The value is the record. The card shows Ask's wording of it beside the reader's passages, and the
     // person may change it; the press is their word that it's so.
     person: [],
     wording: [{ name: "human_value", label: "Value", kind: "line" }],

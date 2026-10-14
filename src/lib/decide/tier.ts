@@ -23,8 +23,6 @@ export type TierAssignmentRow = typeof support_tier_assignments.$inferSelect;
  * `approval_status: proposed`. Read as deliverables, not promises: the page
  * shows them under the same pending-approval mark the thresholds carry.
  */
-// 1.1.0: the kick-off is generated for every bid and can be waived; a live
-// call is mainly for white glove, which gets the higher touch from Nikki's team.
 const SERVICE_PACKAGE_VERSION = "proposed-1.1.0";
 export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
   white_glove: [

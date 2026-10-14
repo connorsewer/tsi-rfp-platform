@@ -10,7 +10,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
- * D-130 (AI gaps item 14). An addendum can add a question ("4.12 (new): Describe your
+ * D-130. An addendum can add a question ("4.12 (new): Describe your
  * after-hours coverage") as well as change one. The check (D-032) found only the questions it
  * names that already exist and the dates it moves, so an added question never reached the
  * list, the drafter or the compliance matrix. Each unchecked addendum is now read once for

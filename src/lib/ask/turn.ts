@@ -36,7 +36,7 @@ import { readView, VIEWS } from "./views";
 import { isWorkflowWords, workflowsFor } from "./workflows";
 
 /**
- * WO-ask step 1 items 1, 2 and 5. One turn: the person's message, then Ask's steps until it
+ * WO-ask items 1, 2 and 5. One turn: the person's message, then Ask's steps until it
  * answers, asks one question, or stops. `gateway.converse` (AI-TASK-035) in the work order.
  *
  * - The model comes from `checkedModel`, so every step meets the spend check first, charged to the
@@ -46,12 +46,12 @@ import { isWorkflowWords, workflowsFor } from "./workflows";
  *   interrupted elsewhere takes no more steps.
  * - The turn pauses at the meter ($0.50) or the step limit, and ends at one clarifying question.
  *   The meter counts what the turn's acts spent on model calls of their own (the drafter a
- *   proposal runs, S2b) as well as its steps, so a turn of proposals pauses where any turn does.
- *   Keep going carries a paused turn on to the next line (S2d-4): each $0.50 and each 12 steps.
+ *   proposal runs) as well as its steps, so a turn of proposals pauses where any turn does.
+ *   Keep going carries a paused turn on to the next line: each $0.50 and each 12 steps.
  * - The history is built from the saved turns, never from what a browser sends.
  */
 
-/** Its version on each run is the manual's (`manualVersion`, G-27a). */
+/** Its version on each run is the manual's (`manualVersion`). */
 export const ASK_TASK = { id: "AI-TASK-035" } as const;
 /** A runaway loop ends here, as a pause the person can continue: at each multiple of it. */
 export const MAX_STEPS = 12;
@@ -66,9 +66,9 @@ export interface TurnContext {
   /** Text selected on the page, read as data, never as the person's words. */
   selection?: string | null;
   question_ids?: string[];
-  /** The workflow the person ran from the "/" menu (S2d-4), by its slash: the message is its words. */
+  /** The workflow the person ran from the "/" menu, by its slash: the message is its words. */
   workflow?: string | null;
-  /** R2: the records pinned with "Add to Ask", read as the person when the message is sent (`ITEMS_PART`). */
+  /** The records pinned with "Add to Ask", read as the person when the message is sent (`ITEMS_PART`). */
   items?: AskItem[];
 }
 
@@ -78,7 +78,7 @@ export interface TurnRequest {
   context: TurnContext;
   tier?: ModelTier;
   replaces_turn_id?: string | null;
-  /** The people the person picked from the "@" menu (S2d-3), each resolved on People. A typed name mentions no one. */
+  /** The people the person picked from the "@" menu, each resolved on People. A typed name mentions no one. */
   mentions?: ReadonlyArray<{ person_id: string }>;
 }
 
@@ -134,7 +134,7 @@ function readSoFar(history: UIMessage[]): Set<string> {
   for (const m of history)
     for (const p of m.parts) {
       if (isToolPart(p) && "output" in p) citable(p.output, ids);
-      // R2: a pinned record that read was read as the person when its message was sent, so it can be cited like a page read; one that didn't gives nothing.
+      // A pinned record that read was read as the person when its message was sent, so it can be cited like a page read; one that didn't gives nothing.
       else if (p.type === ITEMS_PART) citable(pinsRead((p as { data?: unknown }).data), ids);
     }
   return ids;
@@ -193,7 +193,7 @@ const costOf = (step: Pick<StepResult<ToolSet>, "usage">, price: PriceEntry | nu
   }) ?? 0;
 
 /**
- * S2d-4: the next line a turn pauses at, the smallest multiple of `every` strictly above where it
+ * The next line a turn pauses at, the smallest multiple of `every` strictly above where it
  * is, for its spend ($0.50) and its steps (12) alike. A new turn's first lines are $0.50 and 12
  * steps; one paused at exactly $1.00 or after 24 steps goes on to $1.50 or 36, so it never pauses
  * again at the line it stopped on, and one retried below its line keeps that line. A hair of
@@ -216,7 +216,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const message = req.message.trim();
   if (!message) return refusal("message_empty");
   if (!req.context.path.startsWith("/")) return refusal("turn_needs_path");
-  // S2d-4: a workflow is one offered to this person on this page, read here, and the message is its words; anything else is refused, never sent as a plain message.
+  // A workflow is one offered to this person on this page, read here, and the message is its words; anything else is refused, never sent as a plain message.
   if (req.context.workflow) {
     const offered = workflowsFor(person, req.context.path).find((w) => w.slash === req.context.workflow);
     if (!offered || !isWorkflowWords(req.message, offered)) return refusal("workflow_unknown");
@@ -227,9 +227,9 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const { provider, model_id } = (await getTiers(db))[tier];
   const price = priceFor(await getPrices(db), model_id);
 
-  // S2d-3: who the person mentioned rides on their own message, and only there, so nothing else Ask reads can name an expert.
+  // Who the person mentioned rides on their own message, and only there, so nothing else Ask reads can name an expert.
   const mentioned = resolveMentions(db, req.mentions);
-  // R2: what was pinned is read now, as the person, and rides on their message as it read then.
+  // What was pinned is read now, as the person, and rides on their message as it read then.
   const pinned = await readItems((path) => readView(db, person, path, opts.views ?? VIEWS), req.context.items);
   const started = startTurn(db, person, {
     conversation_id: req.conversation_id,
@@ -245,7 +245,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     now: now(),
   });
   if (!started.ok) return started;
-  // R4b: the page they're on, read as them before the model runs, is the turn's first step; a turn the spend check will refuse reads nothing first.
+  // The page they're on, read as them before the model runs, is the turn's first step; a turn the spend check will refuse reads nothing first.
   const first = (await allowanceUsedUp(db, person.actor_id, now())) ? null : await readFirst(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id }, req.context.path, opts.views ?? VIEWS, now());
   return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: first ? 1 : 0, first }, opts);
 }
@@ -258,7 +258,7 @@ export const SAME_AS_READ = "Nothing on this page has changed since it was read 
  * them before the model runs, saved as the turn's first step and streamed at once: the work line
  * names it while the model starts, and the model answers from it without spending a step on it.
  * It is `page_read`'s own read, so it counts as a page read in this turn everywhere one does:
- * citations, a table's read-before-show, the RFPs the conversation is about, and outside text (C2).
+ * citations, a table's read-before-show, the RFPs the conversation is about, and outside text.
  * A page with no view, or one the person can't read, gives no step: the model can still try it,
  * and no failed read the person didn't cause stands on the line. Nor does a person whose allowance
  * is used up get one: their turn ends at the spend check's refusal, as it did. Retry and Keep going never read it
@@ -300,11 +300,11 @@ function firstChunks(parts: readonly Part[]): UIMessageChunk[] {
 }
 
 /**
- * WO-ask step 2 (S2d). Retry: resumes a failed turn of the person's own, the same turn, from the
+ * Retry: resumes a failed turn of the person's own, the same turn, from the
  * last step it saved (`resumeTurn`), so what it did before it failed is its history and nothing
  * runs twice. An act whose step was lost is put back first (`restoreLost`). It runs on the turn's
  * own page, selection and tier, and its meter counts what the turn spent before it failed. The
- * request names the turn and nothing else. Keep going on a paused turn is the same call (S2d-4):
+ * request names the turn and nothing else. Keep going on a paused turn is the same call:
  * its last step was saved whole, so nothing was lost, and it runs on to the next line.
  */
 export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opts: TurnOptions = {}): Promise<Started | ActionRefusal | Busy> {
@@ -354,7 +354,7 @@ async function runTurn(
   });
   const rfp_id = req.context.rfp_id ?? null;
 
-  // G-27a: each run names the manual it ran under and hashes the instructions it was sent.
+  // Each run names the manual it ran under and hashes the instructions it was sent.
   const acts = mayAct(principal);
   const blocks = askBlocksOn();
   const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks });
@@ -441,7 +441,7 @@ async function runTurn(
     onError: plain,
     execute: ({ writer }) => {
       meter = (data) => writer.write({ type: METER_PART, data, transient: true });
-      // R4b: the first read was saved before the model ran, so it goes out first, under the message's own start.
+      // The first read was saved before the model ran, so it goes out first, under the message's own start.
       if (t.first) for (const chunk of [{ type: "start", messageMetadata: { turn_id } } as UIMessageChunk, ...firstChunks(t.first)]) writer.write(chunk);
       writer.merge(result.toUIMessageStream({ sendReasoning: false, sendStart: !t.first, onError: plain, messageMetadata: ({ part }) => (part.type === "start" ? { turn_id } : undefined) }));
     },

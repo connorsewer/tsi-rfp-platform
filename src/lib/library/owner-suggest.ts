@@ -25,7 +25,7 @@ export interface OwnerSuggestion {
   /** The map's subject area ("Information security: policies"), else the topic. */
   subject: string;
   domain: string;
-  /** L-18: how the match was made, so a person can judge it: the subject area the tagging pass read, or the entry's topic. */
+  /** How the match was made, so a person can judge it: the subject area the tagging pass read, or the entry's topic. */
   basis: "subject" | "topic";
 }
 
@@ -155,7 +155,7 @@ export interface SuggestedEntry {
   basis: OwnerSuggestion["basis"];
 }
 
-/** L-18: the entries behind one person's suggestion, with what each matched on, so a person can check them before assigning. */
+/** The entries behind one person's suggestion, with what each matched on, so a person can check them before assigning. */
 export function suggestedEntries(db: Db, person_id: string, now = new Date()): SuggestedEntry[] {
   const cover = cachedCover(db, now);
   const subjects = subjectDomains(db);
@@ -169,8 +169,8 @@ export function suggestedEntries(db: Db, person_id: string, now = new Date()): S
 
 /**
  * A person accepts one SME's current suggestions: all of them, or only the entries they left
- * ticked (L-18). Each assignment goes on the record under them, as one bulk batch, so the toast's
- * Undo reverses them through the bulk undo path (design audit B15).
+ * ticked. Each assignment goes on the record under them, as one bulk batch, so the toast's
+ * Undo reverses them through the bulk undo path.
  */
 export function acceptOwnerSuggestions(
   db: Db,

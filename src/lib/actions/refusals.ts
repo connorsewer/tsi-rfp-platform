@@ -2,7 +2,7 @@ import { rfpIs } from "@/lib/rfp/state-words";
 import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
 
 /**
- * Audit B3: every sentence an act, a card, Ask's routes and its store refuse with, in one place
+ * Every sentence an act, a card, Ask's routes and its store refuse with, in one place
  * and one shape: what didn't happen, why, and who can or what to do next ("That change wasn't
  * made: your role reads this but doesn't change it. A writer or a super admin can make it."). The
  * app's voice: never first person, no em dash, acts named as GLOSSARY names them, a role by its
@@ -39,7 +39,6 @@ const VERSIONED: Record<string, string> = {
   kickoff: "the kick-off",
   policy_values: "the policy",
   rfp_opportunities: "the RFP's deadline",
-  // Conversion slice D.
   rfps: "the RFP list",
   rfp_owners: "the RFP's owners",
   rfp_details: "the RFP's details",
@@ -66,7 +65,7 @@ const VERSIONED: Record<string, string> = {
   fact_stewardship: "who keeps the fact",
   fact_proposals: "the proposed figure",
   proposal: "the proposal's details",
-  // WO-ask step 3 (2b): what Decision's and Plan & assign's always-human cards stand on.
+  // What Decision's and Plan & assign's always-human cards stand on.
   triage_decision_packages: "the decision package",
   bid_decisions: "the pursue decision",
   pre_decision_work_authorizations: "the work authorized before the decision",
@@ -86,7 +85,7 @@ const VERSIONED: Record<string, string> = {
   stage_checks: "the stage's checks",
   outcome_records: "the recorded outcome",
   outcome_notes: "the outcome read from the buyer's notice",
-  // WO-ask step 3 (2c): the records whose words an always-human card's wording records.
+  // The records whose words an always-human card's wording records.
   sme_questions: "the expert question",
   buyer_questions: "the question for the buyer",
   addendum_answers: "the addendum's answer",
@@ -109,7 +108,7 @@ export const REFUSALS = {
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
   act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP can't be found", next: "Open it from RFPs and make the change there." }),
-  // Conversion slice D: a person an act names who isn't on People.
+  // A person an act names who isn't on People.
   person_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that person isn't on People", next: "Open People and pick them there." }),
   intake_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item can't be found", next: "Open it from Intake and decide it there." }),
   intake_decided: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item is already on an RFP or closed", next: "Open it from Intake to see what was decided." }),
@@ -117,7 +116,7 @@ export const REFUSALS = {
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
-    // How it closed, in the stage bar's words (`rfpIs`, Design fixes B2): "closed (lost)".
+    // How it closed, in the stage bar's words (`rfpIs`): "closed (lost)".
     why: `it's ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
     next: "A super admin can reopen an RFP that was closed by hand, from its details.",
   }),
@@ -128,11 +127,11 @@ export const REFUSALS = {
     next: "Make it on the page, with its own button.",
   }),
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
-  // S2e-3: the proposal's own sentences go to the buyer with no source or check behind them, so a person types them.
+  // The proposal's own sentences go to the buyer with no source or check behind them, so a person types them.
   proposal_prose: () => ({ code: "not_allowed", did: "The proposal's details weren't saved", why: "its own sentences are a person's to write", next: "Type them on Draft › Proposal." }),
   // D-194 3e: a proposal whose record doesn't say what holds the fact is never added as TSI's.
   proposal_holder_missing: () => ({ code: "invalid_input", did: "That fact wasn't added", why: "its proposal doesn't say what holds it", next: "Don't add it, and propose it again on its gate." }),
-  // S2d-3: only the person's own @-pick names an expert, and only someone who can be asked now.
+  // Only the person's own @-pick names an expert, and only someone who can be asked now.
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",
     did: `No question was drafted to ${a.who}`,
@@ -162,7 +161,7 @@ export const REFUSALS = {
   card_sealed: () => ({ code: "stale_card", did: "That press didn't count", why: "the card changed after it was made", next: "Make a fresh card." }),
   card_uncardable: () => ({ code: "stale_card", did: "That press didn't count", why: "that act can't be pressed from a card any more", next: "Make the change on its page." }),
   card_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: "Make a fresh card to act on it as it is now." }),
-  /** The same card, read by someone its maker shared it with: only the maker makes a fresh card (audit B5). */
+  /** The same card, read by someone its maker shared it with: only the maker makes a fresh card. */
   card_moved_on_theirs: (a: { what: string; owner: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: `${a.owner} can make a fresh card.` }),
   card_fresh_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "No fresh card was made", why: `the card belongs to ${a.owner}`, next: "They can make a fresh card from it." }),
   card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
@@ -170,15 +169,15 @@ export const REFUSALS = {
   card_agent_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "That press didn't count", why: `an agent filed this card for ${a.owner}`, next: "Only they can press it, from their Today." }),
   card_agent_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after the agent made this card`, next: "Decline it, and the agent can make a fresh one." }),
   card_agent_fresh: () => ({ code: "not_allowed", did: "No fresh card was made", why: "an agent made this card", next: "Decline it, and the agent can make a fresh one." }),
-  // How things stand, not a form error: the card's input is fixed, so pressing again, or a fresh card from it, refuses the same way (design audit on B5).
+  // How things stand, not a form error: the card's input is fixed, so pressing again, or a fresh card from it, refuses the same way.
   card_bad_input: () => ({ code: "stale_card", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make the change on its page." }),
   /**
-   * WO-ask step 3, D-181 rule 12: Ask asked for an always-human card with a field only the person fills (their reason, their pick),
+   * D-181 rule 12: Ask asked for an always-human card with a field only the person fills (their reason, their pick),
    * or for one at all from somewhere other than a conversation. Its answer to the model: the card is made with those fields empty.
    */
   card_person_field: (a: { fields: string }) => ({ machine: `${a.fields} ${a.fields.includes(",") ? "are" : "is"} the person's to fill on the card. Call it again without ${a.fields.includes(",") ? "them" : "it"}; never pick or write for them.`, code: "invalid_input" }),
   /**
-   * WO-ask step 3 (2c, review H2a): Ask asked for a card whose wording is the record without naming words it read that the
+   * Ask asked for a card whose wording is the record without naming words it read that the
    * wording came from, or named a record that holds none. Ask's words never go on a card alone.
    */
   card_no_source: (a: { own?: boolean } = {}) => ({
@@ -192,7 +191,7 @@ export const REFUSALS = {
   card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
   /** A confirm card pressed without a field the act needs from the person: a form error, so the card keeps its button. */
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
-  /** The same, for a choice nothing is picked in, or a box the act needs ticked (WO-ask step 3, 2b). */
+  /** The same, for a choice nothing is picked in, or a box the act needs ticked. */
   card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Pick one and press again." }),
   card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" isn't ticked`, next: "Tick it if it's so, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
@@ -208,7 +207,7 @@ export const REFUSALS = {
     return {
       code: "invalid_input",
       did: "The list wasn't confirmed",
-      // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
+      // Rows read once are refused like unread passages: the second read never checked them.
       why: pending.length
         ? `${pages(pending)} of the file ${pending.length === 1 ? "is" : "are"} a scanned page still being read${named}`
         : a.unread || !a.read_once
@@ -243,7 +242,7 @@ export const REFUSALS = {
     next: a.scope === "person" ? NOTES.over_allowance.next : NOTES.spend_pool.next,
   }),
 
-  // ------------------------------------------------------------------ a background run a person starts and pays for (D-182, S2e)
+  // ------------------------------------------------------------------ a background run a person starts and pays for (D-182)
   run_over_allowance: () => ({ code: "over_allowance", did: "Nothing was started", why: NOTES.over_allowance.why, next: NOTES.over_allowance.next }),
 
   // ------------------------------------------------------------------ jobs acting for a person
@@ -264,12 +263,12 @@ export const REFUSALS = {
   retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
   retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Ask has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
   retry_moved_on: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "the conversation has moved on since", next: "Ask it again." }),
-  // S2d-4: Keep going on a paused turn carries the same turn on.
+  // Keep going on a paused turn carries the same turn on.
   continue_not_paused: () => ({ code: "invalid_input", did: "Nothing was continued", why: "that answer isn't paused", next: "Ask again from the box." }),
   continue_moved_on: () => ({ code: "invalid_input", did: "Nothing was continued", why: "the conversation moved on since", next: "Ask the question again." }),
   undo_running: () => ({ code: "invalid_input", did: "Nothing was undone", why: "this turn is still running", next: "Stop it first, then undo it." }),
   undo_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "Draft all is still running", next: "Stop it first, then undo it." }),
-  // S2e: a read of the RFP again, or of the library, started on the turn is still writing; neither stops part way.
+  // A read of the RFP again, or of the library, started on the turn is still writing; neither stops part way.
   undo_run_going: () => ({ code: "invalid_input", did: "Nothing was undone", why: "a run this turn started is still going", next: "Undo it once that finishes." }),
   undo_nothing_left: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing from this turn is left to undo", next: "What it changed is already back as it was." }),
   undo_all_kept: () => ({ code: "moved_on", did: "Nothing was undone", why: "nothing this turn changed can be undone from here", next: "Each change below says why. Change it on its page instead." }),
@@ -297,7 +296,7 @@ export const REFUSALS = {
   page_path: () => ({ code: "invalid_input", machine: "Name a page in the app by its path, such as /rfps/…/plan." }),
   page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Ask can't read ${a.path} yet.` }),
   page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
-  // R2: a pinned record that's forged, missing or not the person's to see reads the same.
+  // A pinned record that's forged, missing or not the person's to see reads the same.
   item_unread: () => ({ code: "invalid_input", machine: "Not found or not yours to see." }),
   // D-191: only a table Ask drew, from the person's own turn, is added; the client names the call, never the question.
   insight_not_table: () => ({ code: "invalid_input", machine: "Only a table Ask drew can be added to Insights." }),

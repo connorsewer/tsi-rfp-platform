@@ -2,7 +2,7 @@ import type { UIMessageChunk } from "ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withKeepalive } from "./keepalive";
 
-// WO-ask step 1 item 1: the comment that keeps a quiet turn's stream open, and stops with the stream.
+// The comment that keeps a quiet turn's stream open, and stops with the stream.
 
 const text = (bytes: Uint8Array | undefined) => new TextDecoder().decode(bytes);
 

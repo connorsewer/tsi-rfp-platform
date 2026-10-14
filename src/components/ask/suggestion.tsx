@@ -27,7 +27,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** R5: the empty state's suggested questions, one row that scrolls sideways and fades at an edge with more beyond it. */
+/** The empty state's suggested questions, one row that scrolls sideways and fades at an edge with more beyond it. */
 export function Suggestions({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <div className="-my-1 w-full overflow-x-auto py-1 scroll-fade-x [--scroll-fade-size:--spacing(4)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

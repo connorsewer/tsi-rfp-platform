@@ -4,7 +4,7 @@ import { serverAction } from "@/lib/actions/server";
 
 /**
  * Requirements' buttons, and Today's gate form. Each act is defined once in
- * `lib/extract/requirement-actions.ts` (WO-ask step 2, S2e); these keep the arguments the page hands
+ * `lib/extract/requirement-actions.ts`; these keep the arguments the page hands
  * over and turn them into the definition's input.
  */
 
@@ -41,28 +41,28 @@ export const clearArtifactAction = serverAction("artifact_clear", (rfp_id: strin
 /** D-024: the people whose resumes or bios go in, one current file each. */
 export const attachKeyPersonnelAction = serverAction("artifact_attach_people", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id"), content_item_ids: formData.getAll("content_item_id").map(String).filter(Boolean) }));
 
-/** AE-2: a question extraction missed, added by a person. */
+/** A question extraction missed, added by a person. */
 export const addRequirementAction = serverAction("requirement_add", (rfp_id: string, formData: FormData) => ({ rfp_id, after: field(formData, "after") || null, ...requirementFields(formData) }));
 
-/** AE-2: a question extraction got wrong, corrected in place. A re-run keeps the correction. */
+/** A question extraction got wrong, corrected in place. A re-run keeps the correction. */
 export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData) }));
 
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));
 
-/** A5-05: "Read the RFP again", on Files and Requirements. */
+/** "Read the RFP again", on Files and Requirements. */
 export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
 
-/** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */
+/** A soft remove, refused while a draft, an expert question or a gate depends on it. */
 export const removeRequirementAction = serverAction("requirement_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
 
 /** D-174: one question the extraction split in two, joined back into the row above. */
 export const joinWithNextAction = serverAction("requirement_join_next", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), next_id: field(formData, "next_id") }));
 
-/** AE-2: a form or attachment the instructions name that extraction missed. */
+/** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 
-/** AE-2: one the RFP doesn't ask for after all. Refused while it's marked provided. */
+/** One the RFP doesn't ask for after all. Refused while it's marked provided. */
 export const removeArtifactAction = serverAction("artifact_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id") }));
 
 /** D-069: reads the library against every question, in the background. Jev only; nothing is drafted. */

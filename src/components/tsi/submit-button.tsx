@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * Audit IX-05, D-100, DESIGN rule 9 (D-198). A form's act button is never disabled for missing input,
+ * D-100, DESIGN rule 9 (D-198). A form's act button is never disabled for missing input,
  * and at rest it stands alone. Pressed early (a click or ⌘↵), the form isn't sent: one line beside it
  * says what's missing as an alert, and focus moves to the field that needs filling. Rule 11: only the
  * screen's primary act prints ⌘↵.

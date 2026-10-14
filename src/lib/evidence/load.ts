@@ -80,13 +80,13 @@ export interface ItemEvidence {
     usage_count: number | null;
     last_used_at: string | null;
     owner_id: string | null;
-    /** The owner's name, never the raw id (audit L-11). */
+    /** The owner's name, never the raw id. */
     owner_name: string | null;
     last_reviewed_at: string | null;
     content_hash: string;
     body: string;
     length: number;
-    /** What a writer must honour when using it (audit L-12). */
+    /** What a writer must honour when using it. */
     conditions: string | null;
     /** D-141: why the entry is restricted, in words, or null. */
     restricted: string | null;
@@ -139,7 +139,7 @@ export interface FactEvidence {
 
 export interface RunEvidence {
   kind: "run";
-  /** AI plan phase 2: what it ran on, how it ended, and what people did with it after. */
+  /** What it ran on, how it ended, and what people did with it after. */
   detail: RunDetail;
   /** D-194 3d: on a drafting run, what it read about the bid; null on any other run. */
   read: DraftReadLine[] | null;

@@ -62,7 +62,7 @@ export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * A narrow pane drops these first (IX-47). Below 36rem (a phone, or Ask docked at its widest) the table
+ * A narrow pane drops these first. Below 36rem (a phone, or Ask docked at its widest) the table
  * keeps the task and its status: the owner picker moves under the task's name (plan-rows.tsx) and
  * the due date into the row's edit form.
  */
@@ -76,8 +76,8 @@ const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-
  * approval that starts drafting. D-066: the kick-off answers are captured here, tasks take a
  * person, and the header reads found extraction values when the RFP's own columns are empty.
  * The template's approvals table is not shown: nothing in the build records those sign-offs.
- * AI plan 3.5: the plan is drafted for the suggested tier once the RFP is pursued, and one act
- * at the top of the page confirms the tier and the plan together (audit A5-09).
+ * The plan is drafted for the suggested tier once the RFP is pursued, and one act
+ * at the top of the page confirms the tier and the plan together.
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
   await showViewerTimes();
@@ -119,7 +119,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     sections,
     names,
   } = page;
-  // Design audit B8: a closed RFP's plan is a record.
+  // A closed RFP's plan is a record.
   const closed = isClosed(rfp.lifecycle_state);
   const canEdit = roleEdits && !closed && (await seesRfpEdits(db, rfp_id));
   // D-113: a super admin changes the kick-off questions here.
@@ -144,7 +144,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
     />
   );
-  // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it (design audit S1-07).
+  // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
     <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
       <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
@@ -219,7 +219,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
   return (
     <PageFrame>
-      {/* Audit A5-09: the page's main act sits at the top, where the page opens, not under the timeline. */}
+      {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
       {milestones.length > 0 && (
         <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3">
           <SectionHeading id="confirm-h" title="Confirm tier and plan" />
@@ -309,7 +309,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
-          // Design C1: drafting the plan and the pursue decision are a writer's. Audit RF-14 (P2): before a
+          // Drafting the plan and the pursue decision are a writer's. Before a
           // pursue decision there is nothing to back-plan, so the primary is the way to one.
           !canEdit ? undefined : !pursued && !milestones.length && !approved ? (
             <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: "default" })}>
@@ -338,7 +338,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         <div>
           <dt className="text-meta text-muted-foreground">Due date</dt>
           <dd className="font-semibold tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
-          {/* Design audit B8: a closed RFP is past counting down. */}
+          {/* A closed RFP is past counting down. */}
           {!closed && <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>}
         </div>
         <div>

@@ -44,7 +44,7 @@ export function ComplianceMatrix({
 }) {
   const [all, setAll] = useState(false);
   const router = useRouter();
-  // Design C1: a viewer reads the matrix; confirming where an instruction is met is a writer's.
+  // A viewer reads the matrix; confirming where an instruction is met is a writer's.
   const canWrite = useCanWrite();
   // While the suggestions are being found, read the page again now and then so they appear.
   useEffect(() => {
@@ -56,7 +56,7 @@ export function ComplianceMatrix({
   const shown = all ? [...open, ...rows.filter((r) => r.state === "met")] : open;
   if (rows.length === 0) return null;
   return (
-    // Design audit B10 (axe nested-interactive): the download sits beside the summary, not inside it, so it stays a link of its own and
+    // The download sits beside the summary, not inside it, so it stays a link of its own and
     // shows with the matrix closed.
     <div className="relative mt-2 border-t border-border text-table">
       <details className="group/matrix" open={open.length > 0 && open.length <= 10}>

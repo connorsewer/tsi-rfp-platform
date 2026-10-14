@@ -69,7 +69,7 @@ describe("editRequirement", () => {
   it("records nothing when nothing changed", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
-    // A press that changes nothing says so, and refuses (B3), rather than reading as saved.
+    // A press that changes nothing says so, and refuses, rather than reading as saved.
     expect(editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" })).toEqual({ ok: false, message: "Nothing changed: it already reads that way." });
     expect(events(db, "requirement.edited")).toHaveLength(0);
   });

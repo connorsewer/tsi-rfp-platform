@@ -14,7 +14,7 @@ import { assignQuestionOwners } from "@/lib/write/owners";
 import { leaversWithWork, nameSubjectPerson, setAway } from "./directory";
 
 /**
- * The expert directory's acts on Today (D-022, D-029), defined once (WO-ask, conversion slice D).
+ * The expert directory's acts on Today (D-022, D-029), defined once.
  * The buttons serve these through `serverAction` in `app/today/directory-actions.ts` and
  * `recheck-actions.ts`; Ask runs the same definitions. Routing reads the directory everywhere, so
  * each act refreshes every page. Away and a named owner Ask sets itself, and Undo this turn takes

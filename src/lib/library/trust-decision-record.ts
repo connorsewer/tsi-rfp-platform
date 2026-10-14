@@ -33,7 +33,7 @@ export function recordTrustDecisionCore(db: Db, input: TrustDecisionInput): Trus
 
   const exists = db.select({ id: content_items.content_item_id }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!exists) return { ok: false, message: "No library item with this id." };
-  // Audit A-02: approving over a blocked claim or a contradicted figure is allowed, with a reason.
+  // Approving over a blocked claim or a contradicted figure is allowed, with a reason.
   if (APPROVALS.has(input.choice) && !note && beforeApprove(db, input.content_item_id)?.blocking) {
     return { ok: false, message: APPROVE_OVER_FLAGS };
   }

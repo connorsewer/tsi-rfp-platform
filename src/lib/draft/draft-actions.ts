@@ -10,7 +10,7 @@ import { enqueueDrafting, estimatedDraftCostUsd, latestDraftingJob, requirements
 import { draftingRefusal } from "./draft";
 
 /**
- * WO-ask step 2 (S2d-2): Draft all, defined once. The Draft page's button runs it as it always
+ * Draft all, defined once. The Draft page's button runs it as it always
  * has; Ask puts it on a card that says how many it drafts and what that costs, because the run
  * spends in the background after the turn ends (D-059's second press). Pressed by the person who
  * asked, it runs on the card's turn, so Undo this turn withdraws the drafts nobody has touched since

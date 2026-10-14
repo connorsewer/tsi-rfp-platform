@@ -98,7 +98,7 @@ export function CrmSyncForm({ started }: { started: boolean }) {
                 {lookalikes.map((r) => (
                   <li key={r.record_id}>
                     {r.crm_number ?? r.record_id} &ldquo;{r.name}&rdquo; looks like &ldquo;{r.maybe_same!.rfp_name}&rdquo;, started in the app.{" "}
-                    {/* Audit A5-06: an open question opens on the RFP, where it is asked. */}
+                    {/* An open question opens on the RFP, where it is asked. */}
                     {r.maybe_same!.ask ? (
                       <span className="text-muted-foreground">Syncing asks in Today and on the RFP.</span>
                     ) : (
@@ -114,7 +114,7 @@ export function CrmSyncForm({ started }: { started: boolean }) {
           <PlanView preview={preview} />
           <span className="inline-flex flex-wrap items-center gap-3">
             {/* The first sync starts the five-minute timer, so it runs even when nothing changes. */}
-            {/* IX-05: once started, with nothing to write there is no act, only the line. */}
+            {/* Once started, with nothing to write there is no act, only the line. */}
             {writes === 0 && started ? (
               <span className="text-table text-muted-foreground">Nothing to sync.</span>
             ) : (

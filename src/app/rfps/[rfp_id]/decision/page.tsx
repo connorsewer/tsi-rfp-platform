@@ -79,7 +79,7 @@ interface Summary {
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
   const zone = await showViewerTimes();
   const signed = await me();
-  // Design C1: a viewer sees the record, not the acts; one line says who can.
+  // A viewer sees the record, not the acts; one line says who can.
   const { rfp_id } = await params;
   const db = getDb();
   const canWrite = await seesRfpEdits(db, rfp_id);
@@ -92,11 +92,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const who = (id: string | null | undefined) => actorName(id, roster);
   const notes = teamNotes(db, rfp_id);
   const closed = rfp.lifecycle_state.endsWith("_closed");
-  // The pursue form's props, as the always-human card on Ask draws them too (WO-ask step 3).
+  // The pursue form's props, as the always-human card on Ask draws them too.
   const form = pursueForm(v);
 
   /**
-   * D-194 "From the team" (design audit C1, C2, C9): above the package, the team's notes in their own
+   * D-194 "From the team": above the package, the team's notes in their own
    * words, and the one link that adds one. Not drawn when there is nothing to show and nothing to add.
    */
   const fromTheTeam = (after: string | null) => {
@@ -138,7 +138,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   );
 
   if (!pkg) {
-    // A5-07: passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
+    // Passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
     const passed = decisions[0] ?? null;
     const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
     return (
@@ -185,7 +185,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const risk = (pkg.risk_summary ?? {}) as Summary;
   const scores = pkg.dimension_scores as Partial<Record<DimensionName, number>>;
   const final = decisions[0] ?? null;
-  // Audit RF-02: the rail, section 2 and section 10 read one clock. The recorded event is what the
+  // The rail, section 2 and section 10 read one clock. The recorded event is what the
   // audit trail and Activity show, so each decision's time comes from it (newest first, like decisions).
   const decisionEvents = events.filter((e) => e.event_type === "bid_decision.recorded");
   const decidedAt = (i: number) => (decisionEvents.length === decisions.length ? decisionEvents[i]!.event_at : decisions[i]!.decided_at);
@@ -203,7 +203,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const now = new Date();
   const overdue = !final && !!pkg.decision_due_at && Date.parse(pkg.decision_due_at) < now.getTime();
 
-  /** The level in words, then the judge's score as a bar out of 5. "Unknown" beside a score contradicts the bar, so it shows only unscored (audit U3-22). */
+  /** The level in words, then the judge's score as a bar out of 5. "Unknown" beside a score contradicts the bar, so it shows only unscored. */
   const reading = (level: string | undefined, d: DimensionName) => (
     <span className="inline-flex items-baseline gap-2">
       {level && !(level === "unknown" && typeof scores[d] === "number") && <span className="text-meta text-muted-foreground">{label(level)}</span>}
@@ -326,7 +326,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
       {canAssignTier && (
         <section aria-labelledby="tier-h" className="flex flex-col gap-3 border-t border-border pt-5">
-          {/* AI plan 3.5: the tier is confirmed with the plan drafted for it, on Plan & assign. */}
+          {/* The tier is confirmed with the plan drafted for it, on Plan & assign. */}
           <h2 id="tier-h" className="text-title-sm font-semibold">
             Confirm tier and plan
           </h2>
@@ -349,7 +349,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </>
   );
 
-  // P2 (beauty pass): a section with nothing in it folds into one quiet line at the end, so
+  // A section with nothing in it folds into one quiet line at the end, so
   // the page leads with what decides.
   const hasMissing = pkg.missing_information.length > 0 || pkg.material_assumptions.length > 0;
   const hasSimilar = record.lines.length > 0 || !!last;
@@ -411,7 +411,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               title="Candidate blockers and conditions"
               ev={firstCite(gateLines)}
               aside={
-                // Audit 2 RF-33: the link counts requirements marked as gates; with none, it would read "0 gates" above a condition.
+                // The link counts requirements marked as gates; with none, it would read "0 gates" above a condition.
                 gateCount > 0 ? (
                   <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
                     {gateCount === 1 ? "1 gate requirement" : `${gateCount} gate requirements`}
@@ -452,7 +452,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
-              {/* Audit FX-04c: what the tier decides, where it is first met. */}
+              {/* What the tier decides, where it is first met. */}
               {tiers.length === 0 && <Quiet>The tier sets how much of the team this bid gets. White glove has a dedicated lead and custom work, Standard an assigned lead and templates, Automated lead oversight only.</Quiet>}
               {tierRec ? (
                 <>
@@ -576,7 +576,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             )}
           </div>
 
-          {/* P2: the what-if weights are for the curious; they open on request. */}
+          {/* The what-if weights are for the curious; they open on request. */}
           <details className="group/whatif flex flex-col gap-3 border-t border-border pt-4">
             <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none focus-visible:focus-ring">What-if weights</summary>
             <p className="mt-1 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>

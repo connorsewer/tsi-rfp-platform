@@ -62,7 +62,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const router = useRouter();
-  // Audit RF-39: the picks start on who holds each role now, and Save waits for a change.
+  // The picks start on who holds each role now, and Save waits for a change.
   const [picks, setPicks] = useState({ opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "", writer_id: writer_id ?? "" });
   const current = { opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "", writer_id: writer_id ?? "" };
   const roles = writer_id === undefined ? (["opportunity_owner_id", "rfp_lead_id"] as const) : (["opportunity_owner_id", "rfp_lead_id", "writer_id"] as const);

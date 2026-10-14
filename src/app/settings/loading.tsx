@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Audit SH-31. Settings pages are groups, not a table: a rule on the left and its controls on
+ * Settings pages are groups, not a table: a rule on the left and its controls on
  * the right, so the placeholder takes that shape instead of the root's table rows.
  */
 export default function SettingsLoading() {

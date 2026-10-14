@@ -268,7 +268,7 @@ function ChangeCard({
         </div>
       )}
       {row.decision === "pending" && !canWrite ? (
-        // Design C1: a viewer reads the proposal; deciding it is a writer's.
+        // A viewer reads the proposal; deciding it is a writer's.
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">

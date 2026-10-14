@@ -49,7 +49,7 @@ describe("Search and ask (audit A-01)", () => {
     expect(r.ranked_by).toBe("jev");
     expect(r.hits[0]).toMatchObject({ title: "Do you encrypt consumer data at rest?", score: 5, relevance: "answers it directly and completely" });
     expect(r.hits.length).toBeLessThanOrEqual(5);
-    // A-09: the judge reads the text, not the trust status or use count.
+    // The judge reads the text, not the trust status or use count.
     expect(JSON.stringify(asked)).not.toContain("approved_trusted");
   });
 
@@ -79,7 +79,7 @@ describe("Search and ask (audit A-01)", () => {
     expect(sources).toEqual([ids[0], ids[3]]);
     expect(r).toMatchObject({ cost_usd: 0.04, sources: [{ content_item_id: ids[0], rank: 1 }, { content_item_id: ids[3], rank: 2 }], open_questions: ["Key rotation"] });
     expect(await composeAnswer(db, gateway, "Anything?", [], "c")).toHaveProperty("refused");
-    // G-03: the run is charged to whoever asked, when the action names them.
+    // The run is charged to whoever asked, when the action names them.
     await composeAnswer(db, gateway, "Do you encrypt data?", [ids[0]], "c2", "pat.viewer");
     expect(charged).toEqual([{ spend_owner: undefined, via: undefined }, { spend_owner: "pat.viewer", via: "button" }]);
   });

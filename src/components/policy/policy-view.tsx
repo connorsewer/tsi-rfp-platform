@@ -126,7 +126,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
           <TableRow>
             <TableHead className="w-[280px] @max-2xl:w-[36%]">Setting</TableHead>
             <TableHead className="w-auto">Value</TableHead>
-            {/* Design audit B14: who can act is the last thing a narrow pane drops. */}
+            {/* Who can act is the last thing a narrow pane drops. */}
             <TableHead className="w-[260px] @max-2xl:w-[32%]">
               Approver
             </TableHead>
@@ -178,7 +178,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           <TableCell top className="tabular-nums">
                             {r.value}
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
-                            {/* Audit A5-24: a value waiting on approval shows Approve and Change without opening the row. */}
+                            {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
                           <TableCell top>

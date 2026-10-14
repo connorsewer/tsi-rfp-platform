@@ -56,7 +56,7 @@ export function lossThemes(record: { lines: Array<Pick<TrackRecord["lines"][numb
   return [...counts].map(([theme, count]) => ({ theme, count })).sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme));
 }
 
-/** One loss's themes, by the same rules as `lossThemes`: ticked ones, then what its text shows, else other. AI plan 6.1 shows them per bid. */
+/** One loss's themes, by the same rules as `lossThemes`: ticked ones, then what its text shows, else other. */
 export function themesOfLoss(l: Pick<TrackRecord["lines"][number], "reason" | "what_to_change">, jev?: Map<string, LossTheme[]>): LossTheme[] {
   const text = lossText(l);
   const read = !text ? [] : (jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme));

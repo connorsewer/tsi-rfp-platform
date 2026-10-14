@@ -13,7 +13,7 @@ import { shippedEvidence } from "@/lib/library/shipped";
 import { outcomeSignals } from "@/lib/outcomes/outcomes";
 
 /**
- * What a library entry's page shows (WO-ask step 0b item 6): the page renders it, and Ask reads
+ * What a library entry's page shows: the page renders it, and Ask reads
  * it through the entry's view. Null when the entry doesn't exist.
  */
 export function entryPage(db: Db, id: string) {

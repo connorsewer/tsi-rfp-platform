@@ -1,6 +1,6 @@
 import type { AskItem, ItemKind } from "./items";
 
-// R2: kept apart from items.ts so the panel can link a tray chip to its record without importing the tools.
+// Kept apart from items.ts so the panel can link a tray chip to its record without importing the tools.
 
 const enc = encodeURIComponent;
 

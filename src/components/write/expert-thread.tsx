@@ -35,7 +35,7 @@ export interface AnswerReview {
 }
 
 /**
- * Audit W-08. The expert loop, under the question it belongs to: who was asked, where it
+ * The expert loop, under the question it belongs to: who was asked, where it
  * stands, and the reply with the act that brings it into the answer. The writer shapes the
  * words and saves a new version; nothing is written for them.
  */
@@ -105,7 +105,7 @@ function ExpertItem({ ask, hasDraft }: { ask: ExpertAsk; hasDraft: boolean }) {
   );
 }
 
-/** Audit W-13. Each gap opens Ask an expert with the gap as the question and the area filled in. */
+/** Each gap opens Ask an expert with the gap as the question and the area filled in. */
 export function AskAbout({ question }: { question: string }) {
   const { ask } = useActs();
   return (

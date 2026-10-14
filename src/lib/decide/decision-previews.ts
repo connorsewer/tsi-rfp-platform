@@ -16,7 +16,7 @@ import { REVISED_ACT } from "./form-words";
 import { latestAuthorization } from "./predecision";
 
 /**
- * WO-ask step 3 (2b): what the Decision page's always-human cards say before anyone presses them, drawn from the RFP alone and
+ * What the Decision page's always-human cards say before anyone presses them, drawn from the RFP alone and
  * never from the person's own fields, and what they read to say it. The pursue decision's card draws the page's own form
  * (`pursueForm`, as the page draws it); pre-decision work's draws the generic fields. Each refuses, in the one shape, when the
  * page wouldn't offer the act: the decision is already in force, there is none to revise, or the RFP isn't waiting on one.
@@ -41,7 +41,7 @@ const decisionVersions = (rfp_id: string, state: string, pkg: DecisionPackageRow
 /**
  * The pursue decision's card (`bid_decision_record`), or a super admin's revision of the decision in force
  * (`bid_decision_revise`, D-091). It reads the package the page reads, the latest, and refuses any other; it offers the
- * decisions the page offers (A5-07: only no-pursue before a package exists), with the package's suggestion as the dashed mark.
+ * decisions the page offers (only no-pursue before a package exists), with the package's suggestion as the dashed mark.
  */
 export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id: string | null }, revises: boolean): Preview {
   const rfp = rfpOf(db, i.rfp_id);
@@ -69,7 +69,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
       ? `Record a revised pursue decision on ${rfp.rfp_name} in place of ${quoted(label(final!.decision))}, which stays on the record${from}, under your name`
       : pkg
         ? `Record the pursue decision on ${rfp.rfp_name}${from}, under your name`
-        : // A5-07: before a package exists the page records only a no-pursue, so the card says that is all pressing can do.
+        : // Before a package exists the page records only a no-pursue, so the card says that is all pressing can do.
           `Record a no-pursue decision on ${rfp.rfp_name}${from}, under your name`,
     shows: {
       rfp: rfp.rfp_name,

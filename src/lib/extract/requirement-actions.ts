@@ -16,7 +16,7 @@ import { confirmList } from "./list-confirm";
 import * as P from "./requirement-previews";
 
 /**
- * Requirements, defined once (WO-ask step 2, S2e). The page's buttons serve these through
+ * Requirements, defined once. The page's buttons serve these through
  * `serverAction` in `app/rfps/[rfp_id]/requirements/actions.ts`, and Today's gate form through the
  * same lines; Ask and outside agents run the same definitions. Each refuses a closed RFP before it
  * runs. A gate's disposition and a form marked provided outside the library are a person's claims
@@ -25,7 +25,7 @@ import * as P from "./requirement-previews";
  */
 type Said = { ok: boolean; message: string };
 
-// What each field is, and where its id is found: the words Ask's tools carry (WO-ask step 2).
+// What each field is, and where its id is found: the words Ask's tools carry.
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The requirement's id, from the RFP's Requirements page.");
 const required_artifact_id = z.string().min(1).describe("The form or exhibit's id, from the RFP's Requirements page on ?filter=artifacts.");
@@ -56,7 +56,7 @@ export const REQUIREMENT_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, gate_id, final_disposition: z.string(), notes: z.string() }),
-    // WO-ask step 3 (2b): the disposition and its rationale are the person's, on Ask's card drawn as the page's gate form.
+    // The disposition and its rationale are the person's, on Ask's card drawn as the page's gate form.
     person: [
       { name: "final_disposition", label: "Disposition", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
       { name: "notes", label: "Rationale", required: true },
@@ -135,7 +135,7 @@ export const REQUIREMENT_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id, required_artifact_id }),
     preview: (i, { db }) => P.markProvidedPreview(db, i),
-    // The press is the person's word; there is nothing else for them to fill (WO-ask step 3).
+    // The press is the person's word; there is nothing else for them to fill.
     person: [],
     rfp: onRfp,
     run: (i, { db, principal }): Said => markArtifactProvided(db, { ...i, actor_id: principal.actor_id }),
@@ -172,7 +172,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => attachKeyPersonnel(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** AE-2: a question extraction missed, added by a person. */
+  /** A question extraction missed, added by a person. */
   requirement_add: defineAction({
     name: "requirement_add",
     title: "Add a requirement",
@@ -187,7 +187,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => addRequirement(db, { ...i, actor_id: principal.actor_id, after: i.after ?? null }),
   }),
 
-  /** AE-2: a question extraction got wrong, corrected in place. A re-run keeps the correction. */
+  /** A question extraction got wrong, corrected in place. A re-run keeps the correction. */
   requirement_edit: defineAction({
     name: "requirement_edit",
     title: "Correct a requirement",
@@ -223,9 +223,9 @@ export const REQUIREMENT_ACTIONS = {
   }),
 
   /**
-   * A5-05: "Read the RFP again", on Files and Requirements. The files, fields, requirements and forms
+   * "Read the RFP again", on Files and Requirements. The files, fields, requirements and forms
    * are read again with the current reader, keeping what a person confirmed (requirements as D-168).
-   * D-182: charged to the person who starts it (S2e, fork 5).
+   * D-182: charged to the person who starts it (fork 5).
    */
   rfp_read_again: defineAction({
     name: "rfp_read_again",
@@ -286,7 +286,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }) => confirmList(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */
+  /** A soft remove, refused while a draft, an expert question or a gate depends on it. */
   requirement_remove: defineAction({
     name: "requirement_remove",
     title: "Remove a requirement",
@@ -316,7 +316,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** AE-2: a form or attachment the instructions name that extraction missed. */
+  /** A form or attachment the instructions name that extraction missed. */
   artifact_add: defineAction({
     name: "artifact_add",
     title: "Add a form or exhibit",
@@ -331,7 +331,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => addRequiredArtifact(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** AE-2: one the RFP doesn't ask for after all. Refused while it's marked provided. */
+  /** One the RFP doesn't ask for after all. Refused while it's marked provided. */
   artifact_remove: defineAction({
     name: "artifact_remove",
     title: "Take a form off the list",

@@ -58,7 +58,7 @@ function FacetGroup({
             <li key={o.value}>
               <Tip plain text={`${text}: ${fmt(o.count)}`}><label
                 className={cn(
-                  // LI-11: the ring on the whole row, not the 14 px box. LI-17: finger-sized rows in the phone sheet.
+                  // The ring on the whole row, not the 14 px box. Finger-sized rows in the phone sheet.
                   "flex cursor-pointer items-center gap-2 rounded-xs px-1 text-table hover:bg-surface-hover has-[:focus-visible]:focus-ring",
                   roomy ? "h-10" : "h-[26px]",
                   o.count === 0 && !on && "text-tertiary",
@@ -105,7 +105,7 @@ function FacetGroups({ counts, selected, onToggle, onClear, roomy, names }: Face
 export function FacetColumn(props: FacetProps) {
   return (
     <aside id="library-facets" aria-label="Filters" className="sticky top-0 max-h-[calc(100dvh-44px)] self-start overflow-y-auto py-3 pr-2.5 pl-5 @max-2xl/library:hidden">
-      {/* LI-11: about 35 filter boxes sit before the first result in tab order. */}
+      {/* About 35 filter boxes sit before the first result in tab order. */}
       <button
         type="button"
         onClick={() => document.querySelector<HTMLElement>('table[aria-label="Library entries"] tbody a')?.focus()}

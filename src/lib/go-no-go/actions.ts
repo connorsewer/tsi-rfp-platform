@@ -11,7 +11,7 @@ import { shareGoNoGo, unshareGoNoGo } from "./share";
 import { goNoGoVersion, latestGoNoGo, makeGoNoGo } from "./store";
 
 /**
- * The go/no-go summary's acts, defined once (WO-ask step 0a). Making a version is a do act: it
+ * The go/no-go summary's acts, defined once. Making a version is a do act: it
  * reads the app's own records, calls no model and sends nothing. It has no reverse, since a
  * version may already be linked or downloaded, so Ask puts it on a card (D-181's press rule).
  */

@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/verify-events.ts` (on the live site: `railway ssh -- npx tsx scripts/verify-events.ts`)
  *
- * G-10a. Walks the whole event chain in the database DATABASE_PATH names and says whether it holds.
+ * Walks the whole event chain in the database DATABASE_PATH names and says whether it holds.
  * Prints the newest event's sequence and hash: keep that somewhere outside the site (the weekly
  * check also writes it to the log), and a later run can show nothing before it was rewritten.
  * Read-only apart from the one-time hash fill that opening the database does for old rows.

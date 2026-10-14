@@ -5,7 +5,7 @@ import type { Tx } from "@/lib/domain/tx";
 import type { Principal } from "./principal";
 
 /**
- * WO-ask step 0b (H5). The event writer for definitions: who acted, which act it belongs to and
+ * The event writer for definitions: who acted, which act it belongs to and
  * how it arrived all come from the principal, so a definition names only what happened. An
  * outside agent acts as an integration (AGENTS.md); everyone else as a user.
  */

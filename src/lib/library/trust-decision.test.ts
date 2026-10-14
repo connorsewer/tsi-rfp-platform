@@ -69,7 +69,7 @@ describe("recordTrustDecisionCore", () => {
     ["no choice", { choice: "", actor_id: "nikki.parker" }, /Pick a decision/],
     ["return to review without a note", { choice: "return_review", actor_id: "nikki.parker", note: " " }, /needs a note/],
     ["reject without a reason", { choice: "reject", actor_id: "nikki.parker" }, /needs a note/],
-    // B13: promoting to trusted always takes a reason.
+    // Promoting to trusted always takes a reason.
     ["approve as trusted without a reason", { choice: "approve_trusted", actor_id: "nikki.parker" }, /Approve as trusted needs a note/],
     ["conditions left empty", { choice: "approve_conditions", actor_id: "nikki.parker", note: "fine" }, /needs the conditions/],
   ])("refuses %s and writes nothing", (_name, input, message) => {

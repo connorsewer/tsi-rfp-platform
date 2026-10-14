@@ -1,5 +1,5 @@
 /**
- * Audit U3-31: a check's detail as an outside expert reads it on a review link. Internal codes
+ * A check's detail as an outside expert reads it on a review link. Internal codes
  * ("(D1 overlay, pending sign-off)", "(D3, Budish (Compliance))"), registry plumbing and the
  * superseded row are for the team, not for the expert; the finding itself stays word for word.
  */

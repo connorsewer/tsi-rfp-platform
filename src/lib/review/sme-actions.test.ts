@@ -20,7 +20,7 @@ import { reviewPage } from "./review-page";
 import { inFilter } from "./sme-rows";
 import { approveDispatch } from "./sme";
 
-// WO-ask step 2 (S2d-3): an expert question Ask drafts, to the subject area's expert or to someone
+// An expert question Ask drafts, to the subject area's expert or to someone
 // the person picked with @, waiting on Review for a person to approve sending it. Ask acts here.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
@@ -175,7 +175,7 @@ describe("sme_question_draft (S2d-3)", () => {
       code: "invalid_input",
       message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the subject area picks who is asked.",
     });
-    // R3: a person Ask found by name is no pick either.
+    // A person Ask found by name is no pick either.
     const [found] = peopleNamed(db, "joel");
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: found.id, domain: "pricing" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^to: nobody was picked with @/) });
     expect(questions(db)).toEqual([]);
@@ -290,7 +290,7 @@ describe("Undo this turn on an expert question (S2d-3)", () => {
   });
 });
 
-// Conversion slice A (H3): the page's sheet serves sme_question_draft too, and the drafted question is the button's alone.
+// The page's sheet serves sme_question_draft too, and the drafted question is the button's alone.
 describe("the drafted question an expert sheet goes on with", () => {
   const BODY = "Which rate card applies to TSI Canada?";
   const exec = (tools: ToolSet, name: string, args: unknown, toolCallId: string) =>
@@ -325,7 +325,7 @@ describe("the drafted question an expert sheet goes on with", () => {
   });
 });
 
-// Conversion slice A: the expert question's other acts, defined once for Expert questions' buttons.
+// The expert question's other acts, defined once for Expert questions' buttons.
 describe("an expert question's due date, link and answer", () => {
   const DUE = REGISTRY.sme_question_due_set as unknown as ActionDef;
   const SEND = REGISTRY.sme_question_send as unknown as ActionDef;

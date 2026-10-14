@@ -43,7 +43,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text },
-    // G-28: the version under review is the latest and still the drafter's words.
+    // The version under review is the latest and still the drafter's words.
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags, untouched_ai: isUntouchedAi(db, answer.response_item_id) } : null,
     sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
     characterLimit: requirement?.character_limit ?? null,
@@ -53,7 +53,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
 export type ReviewPacket = ReturnType<typeof reviewPacketFor>;
 
 /**
- * Audit E-01. What an expert's question link shows: the drafted question, the buyer's question it
+ * What an expert's question link shows: the drafted question, the buyer's question it
  * serves, and the answer so far when there is one. Nothing else in the RFP or the library.
  */
 export function expertQuestionFor(db: Db, request: ReviewRequestRow) {

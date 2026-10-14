@@ -25,7 +25,7 @@ function relationWords(c: Comparison): string {
   }
 }
 
-/** D-072 (audit L-04). */
+/** D-072. */
 export default async function ComparePage({ params }: PageProps<"/content/[id]/compare/[other]">) {
   await showViewerTimes();
   const { id, other } = await params;

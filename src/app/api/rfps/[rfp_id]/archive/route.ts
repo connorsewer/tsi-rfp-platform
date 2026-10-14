@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * G-11c. One RFP's archive (lib/export/rfp-archive.ts), for a super admin to keep before deleting
+ * One RFP's archive (lib/export/rfp-archive.ts), for a super admin to keep before deleting
  * it. The same gate as Delete; anyone else, or an RFP that isn't there, gets "not found". Each
  * download is an `rfp.exported` event on the RFP's history.
  */

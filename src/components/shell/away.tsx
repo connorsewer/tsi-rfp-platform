@@ -6,7 +6,7 @@ import { awayLine, dotted } from "@/lib/shell/away-words";
 import { useShellState } from "./shell-state";
 
 /**
- * R10, away and back. While Ask isn't in front (closed, or open behind Evidence):
+ * Away and back. While Ask isn't in front (closed, or open behind Evidence):
  *
  * - a turn of the person's running shows as the Ask button's working dot, and the browser tab's
  *   title starts with "• " whether or not Ask is in front;

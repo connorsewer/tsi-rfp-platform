@@ -4,7 +4,7 @@ import { HELP, useMoveOn } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { ActBar, DetailScroll } from "./act-parts";
 
-/** sign_in_locked (G-07a): a super admin who knows it was the person lifts the lock early. */
+/** sign_in_locked: a super admin who knows it was the person lifts the lock early. */
 export function UnlockForm({
   personId,
   name,

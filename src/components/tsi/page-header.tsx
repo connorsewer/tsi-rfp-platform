@@ -3,7 +3,7 @@ import { PageHint } from "@/components/shell/page-hint";
 import { cn } from "@/lib/utils";
 
 /**
- * One page frame (audit UI-F1). Three widths: `pane` for forms and settings, `split` for
+ * One page frame. Three widths: `pane` for forms and settings, `split` for
  * read-and-act pages, `wide` for tables and dashboards. `full` leaves the width to the page.
  */
 const WIDTH = {

@@ -92,7 +92,7 @@ export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
   // Leading lists first, so the buyer's words alone only fill in behind them.
   add("expanded", expanded.map((h) => h.content_item_id), hitIn(expanded));
   if (input.meaning?.length) {
-    // Audit R4: the meaning search orders by closeness alone, so a one-client entry takes the same
+    // The meaning search orders by closeness alone, so a one-client entry takes the same
     // one-client demotion the word searches give it (search.ts standing prior) before it is pooled.
     const oneClient = oneClientIds(db, input.meaning.slice(0, depth));
     const meaningIds = input.meaning

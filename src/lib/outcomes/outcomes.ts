@@ -170,7 +170,7 @@ export interface DebriefEditInput extends AwardInput {
 }
 
 /**
- * Audit AE-2. A debrief's words corrected in place. Who recorded it, and when, stay as they
+ * A debrief's words corrected in place. Who recorded it, and when, stay as they
  * were; the person who changed it and both sides of every changed field go on the event.
  */
 export function editDebrief(db: Db, input: DebriefEditInput): Result<DebriefRow> {
@@ -386,7 +386,7 @@ export function countedBids(db: Db): CountedBid[] {
 export interface TrackRecordLine extends Omit<CountedBid, "entity" | "line_of_business" | "rfx_type" | "sector"> {
   same_issuer: boolean;
   same_line: boolean;
-  /** AI plan 6.1: the rest of what makes a bid similar (similar.ts). */
+  /** The rest of what makes a bid similar (similar.ts). */
   same_entity: boolean;
   same_type: boolean;
   shared_questions: number;
@@ -402,7 +402,7 @@ export interface Tally {
 export interface TrackRecord {
   issuer: Tally;
   line_of_business: Tally;
-  /** AI plan 6.1: every similar bid with a counted outcome, the sample the headline counts. */
+  /** Every similar bid with a counted outcome, the sample the headline counts. */
   all: Tally;
   /** The year of the earliest similar result, or null with none dated. */
   since: string | null;
@@ -419,7 +419,7 @@ export const tally = (rows: Array<{ final_outcome: CountedOutcome }>): Tally => 
 const emptyRecord = (): TrackRecord => ({ issuer: tally([]), line_of_business: tally([]), all: tally([]), since: null, questions: 0, lines: [] });
 
 /**
- * Past results like this RFP, this RFP excluded, closest first. AI plan 6.1: similar means the
+ * Past results like this RFP, this RFP excluded, closest first. Similar means the
  * same buyer, the same line of business, or enough of the same questions (outcomes/similar.ts);
  * the same entity and RFP type move a bid up. Only counted outcomes (`countedBids`), the same
  * past bids the radar reads. Bids imported from the CRM count like any other.
@@ -506,7 +506,7 @@ export interface WinRate {
 
 /**
  * Portfolio-wide results from each RFP's latest outcome. The rate counts only settled outcomes
- * (`countedOutcomes`, audit M7), the same rule similar bids and the radar use.
+ * (`countedOutcomes`), the same rule similar bids and the radar use.
  * D-132: practice RFPs stay out (`latestOutcomes`).
  */
 export function winRate(db: Db): WinRate {

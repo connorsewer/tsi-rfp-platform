@@ -3,7 +3,7 @@ import { PLAYBOOKS, type AskWorkflow, type Playbook } from "@/lib/agent/playbook
 import { mayAct } from "./flag";
 
 /**
- * WO-ask step 2 (S2d-4). The playbooks a person can run from Ask's "/" menu (D-103), each with the
+ * The playbooks a person can run from Ask's "/" menu (D-103), each with the
  * words it sends (`ask` in playbooks.ts). A workflow is offered by who the person is and the page
  * they're on, read on the server: one that changes anything only to someone Ask may act for, and
  * one about "this RFP" only on an RFP's pages. Choosing one sends its words as the person's own

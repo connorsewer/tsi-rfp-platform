@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Audit T-13. A quiet placeholder while a page's data loads, in the shape of the page it
+ * A quiet placeholder while a page's data loads, in the shape of the page it
  * stands in for: the header (title, one line of facts) and table rows under a header row.
  * No spinner, no card.
  */

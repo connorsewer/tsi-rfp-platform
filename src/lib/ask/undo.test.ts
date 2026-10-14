@@ -24,7 +24,7 @@ import { readView } from "./views";
 import { RESTRICTED_REASONS } from "@/lib/library/restricted";
 import { contentHash } from "@/lib/text/hash";
 
-// WO-ask step 2 (S2c): Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
+// Undo this turn. Ask acts here (ASK_ACTS on top of ASK and CSP=enforce); each undo runs with the switch off.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -48,10 +48,10 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
       { person_id: "p-walt", name: "Walt Okafor" },
     ])
     .run();
-  // A fact added in the app, which Joanna keeps, checked yearly (S2e-3).
+  // A fact added in the app, which Joanna keeps, checked yearly.
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
-  // A subject area Neil owns, with no backup yet (conversion slice D).
+  // A subject area Neil owns, with no backup yet.
   db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
     .insert(S.rfp_opportunities)
@@ -208,7 +208,7 @@ const CASES: Record<
     before: async (s) => run(s.db, "section_mark_ready", { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id, section_id: s.scope.requirement_id }),
     input: (s) => ({ rfp_id: s.rfp_id, section_id: s.scope.requirement_id, reason: "Add the 2025 figures." }),
   },
-  // Requirements (S2e-1). A new row in the middle moves the rows below it down a place, and back.
+  // Requirements. A new row in the middle moves the rows below it down a place, and back.
   requirement_add: { input: (s) => ({ rfp_id: s.rfp_id, after: s.references.requirement_id, text: "Describe your disaster recovery.", label: "4.2.1", mandatory_level: "mandatory", kind: "question", heading_level: null }) },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
@@ -224,18 +224,18 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id }),
   },
   artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
-  // Drafting (S2e-2): the notes, and question owners, one or a group. Every question is without an owner here.
+  // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
-  // Draft › Proposal and the registry (S2e-3). The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
+  // Draft › Proposal and the registry. The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
-  // Review and Q&A (conversion slice A). Neil's expert question waits on him with its open link; the date and the link's date come back.
+  // Review and Q&A. Neil's expert question waits on him with its open link; the date and the link's date come back.
   sme_question_due_set: {
     before: async (s) => expertQuestion(s),
     input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-15" }),
@@ -262,7 +262,7 @@ const CASES: Record<
   buyer_suggestion_keep: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1", question: null }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   buyer_suggestion_drop: { before: async (s) => suggested(s), input: (s) => ({ rfp_id: s.rfp_id, key: "s1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   addendum_answer_drop: { before: async (s) => addendumRead(s), input: (s) => ({ rfp_id: s.rfp_id, key: "a1" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
-  // Conversion slice D: the RFP header and the expert directory.
+  // The RFP header and the expert directory.
   rfp_assign_owner: { input: (s) => ({ rfp_id: s.rfp_id, owner_id: "p-neil", lead_id: null, writer_id: "p-walt" }), pages: () => ["/rfps"] },
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
   person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
@@ -379,12 +379,12 @@ function packageFiles(s: Setup) {
 
 /**
  * Acts whose reverse is verified in a file of its own, because the act's work runs after it returns:
- * Draft all drafts in a background run, whose model calls and retrieval stay on the record (S2d-2).
+ * Draft all drafts in a background run, whose model calls and retrieval stay on the record.
  */
 const OWN_FILE: Record<string, string> = {
   draft_all: "draft-undo.test.ts",
   sme_question_draft: "../review/sme-actions.test.ts",
-  // A version's checks read it in a background run after the act returns (S2e-2).
+  // A version's checks read it in a background run after the act returns.
   answer_draft: "draft-undo.test.ts",
   answer_restore_version: "draft-undo.test.ts",
   answer_restore: "draft-undo.test.ts",
@@ -809,7 +809,7 @@ describe("undoTurn", () => {
       note: "Withdrawn when its turn was undone.",
     });
     expect(events(s.db).filter((e) => e.event_type === "proposed_change.rejected")).toMatchObject([
-      // Decided as any proposal is (#386 L1): under the turn that proposed it, naming the turn undone.
+      // Decided as any proposal is: under the turn that proposed it, naming the turn undone.
       {
         correlation_id: turn_id,
         actor_type: "user",
@@ -894,7 +894,7 @@ describe("what reads an undone change (oversight on S2c)", () => {
   });
 });
 
-// WO-ask step 2 (S2d): a failed turn's note says only what is true of what it left.
+// A failed turn's note says only what is true of what it left.
 describe("what a failed turn left behind", () => {
   it("says nothing was changed only when it wrote nothing, and names what Undo can still take back", async () => {
     const s = setup();

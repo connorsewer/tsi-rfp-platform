@@ -3,7 +3,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { PLAYBOOKS } from "@/lib/agent/playbooks";
 import { isWorkflowWords, workflowOf, workflowsFor } from "./workflows";
 
-// WO-ask step 2 (S2d-4): the "/" menu's workflows, by who the person is and the page they're on.
+// The "/" menu's workflows, by who the person is and the page they're on.
 
 const slashes = (role: Principal["role"], path: string) => workflowsFor({ role }, path).map((w) => w.slash);
 

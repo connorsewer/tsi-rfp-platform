@@ -9,7 +9,7 @@ import { withoutReversed } from "@/lib/actions/reverse";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
- * Admin-editing gap 6 (audit AE-2). The inventory (AI-TASK-002) types each package file:
+ * The inventory (AI-TASK-002) types each package file:
  * document type, version and whether it's required for the response. A person corrects any
  * of the three in place. There is no confirmed_by column on package_items, so the record of
  * a correction is its `package_item.corrected` event, and the inventory reads those events

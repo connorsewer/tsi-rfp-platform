@@ -7,7 +7,7 @@ import { VERDICT_WORDS, type VerdictAction } from "./expert-verdict-words";
 import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
- * D-071 (audit L-06). What experts said through review links (D-018), read back. A link never
+ * D-071. What experts said through review links (D-018), read back. A link never
  * changes trust: the entry's owner records the decision. So each verdict shows on the entry and
  * its Reviews tab until a trust decision follows it, and Today carries one act for the verdicts
  * waiting on a person. The trust sheet opens with the verdict as its suggestion.
@@ -135,7 +135,7 @@ export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
 
 
 /**
- * Adversarial H9 / backlog M1. An expert said TSI can't support what the entry says. Until its
+ * An expert said TSI can't support what the entry says. Until its
  * owner records a trust decision (promoteContentItem clears it), drafting leaves the entry out:
  * the verdict is a strong enough signal not to paste the words into another bid, while the owner
  * still makes the call (D-071). The mark rides on the entry so retrieval reads it with the row.

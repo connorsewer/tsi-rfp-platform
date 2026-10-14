@@ -8,7 +8,7 @@ import { redact } from "@/lib/log/logger";
 import { stalledTasks, modelErrorsLastHour, type TaskHealth } from "./background-health";
 
 /**
- * G-14c. What /api/health?deep=1 tells a super admin: whether the queue moves, which timers fail,
+ * What /api/health?deep=1 tells a super admin: whether the queue moves, which timers fail,
  * how old the last backup is, how full the volume is and whether the AI providers answer. Facts
  * about the platform, never about the work: no RFP names, no keys, no people.
  */

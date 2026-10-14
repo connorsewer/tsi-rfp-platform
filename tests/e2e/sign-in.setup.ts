@@ -3,7 +3,7 @@ import { E2E } from "../../playwright.config";
 import { checkA11y } from "./axe";
 
 /**
- * G-31. The first super admin claims sign-in through the form, as on a fresh workspace: the key is the
+ * The first super admin claims sign-in through the form, as on a fresh workspace: the key is the
  * site password the runner made (playwright.config.ts), read from the environment and never printed.
  * The signed-in session is saved for every spec after this one.
  */

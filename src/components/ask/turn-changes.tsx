@@ -12,7 +12,7 @@ import { keepAsk } from "./answer";
 import type { Decided, Part } from "./use-ask";
 import { isTool, type ToolPart } from "./work-line";
 
-/** An answer a proposing act left as it was, and why, linked to it (WO-ask step 2, S2b). */
+/** An answer a proposing act left as it was, and why, linked to it. */
 export interface LeftAnswer {
   key: string;
   label: string;
@@ -34,7 +34,7 @@ export function leftIn(parts: Part[]): LeftAnswer[] {
 }
 
 /**
- * WO-ask step 2 (S2b). The new words a turn proposed, read and decided in the panel with the one
+ * The new words a turn proposed, read and decided in the panel with the one
  * review Draft › Changes uses: each change accepted, edited first, or rejected, and Accept all over
  * the ones that are ready. Two or fewer show whole; three or more show a line each that opens. An
  * accepted change that touched library words or a registry figure asks where it lives, as on the page.

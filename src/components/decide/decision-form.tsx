@@ -13,10 +13,10 @@ import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-// The lanes live in lib, where the always-human card reads them too (WO-ask step 3).
+// The lanes live in lib, where the always-human card reads them too.
 export { LANES };
 
-/** A5-07: the submit button names the outcome picked. */
+/** The submit button names the outcome picked. */
 const ACT_WORDS: Record<string, string> = {
   pursue: "Record pursue",
   conditional_pursue: "Record pursue with conditions",
@@ -37,7 +37,7 @@ export interface PersonOption {
 /**
  * decide.md "Record the pursue decision", in the HumanActForm shape. Nothing is
  * preselected (DESIGN.md "Don't preselect the human choice"): the recommendation is a
- * dashed "suggested" mark beside its option. Audit D-05: one reason field; when the pick
+ * dashed "suggested" mark beside its option. One reason field; when the pick
  * differs from the suggestion it asks for that too and is recorded as the override reason.
  * The next action is prefilled from the decision until the person edits it. The only path
  * to a `bid_decisions` row.
@@ -59,7 +59,7 @@ export function DecisionForm({
   rfpId: string;
   actorId: string;
   actorName?: string;
-  /** Null with no decision package (a no-pursue recorded before one, A5-07). */
+  /** Null with no decision package (a no-pursue recorded before one). */
   systemRecommendation: string | null;
   decisionPackageId: string | null;
   /** Who can make an executive override. */
@@ -71,7 +71,7 @@ export function DecisionForm({
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
   /** D-091: "Record revised decision" when a super admin revises one. */
   actLabel?: string;
-  /** The decisions offered; only no-pursue before a package exists (A5-07). */
+  /** The decisions offered; only no-pursue before a package exists. */
   decisions?: readonly string[];
   /** The id D jumps to on the decision page; null on Ask's card, so the page's own form keeps it. */
   formId?: string | null;
@@ -160,7 +160,7 @@ export function DecisionForm({
     >
       <input type="hidden" name="decision_package_id" value={decisionPackageId ?? ""} />
 
-      {/* P3 (beauty pass): the decision first, then who made it. */}
+      {/* The decision first, then who made it. */}
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
         <div className="grid gap-1.5 @md:grid-cols-2">
@@ -204,7 +204,7 @@ export function DecisionForm({
             </label>
           ))}
         </div>
-        {/* Audit IX-27: the lane's help sits under the choices, not in a hover-only title. */}
+        {/* The lane's help sits under the choices, not in a hover-only title. */}
         <p className={`${HELP} mt-1.5`}>{LANES.find((l) => l.value === lane)?.help}</p>
       </fieldset>
 
@@ -243,7 +243,7 @@ export function DecisionForm({
         />
       </div>
 
-      {/* Audit RF-14 (P2): who, the decision and why are the act; the rest waits behind "Add detail". */}
+      {/* Who, the decision and why are the act; the rest waits behind "Add detail". */}
       <details className="group/detail">
         <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none text-table select-none [&::-webkit-details-marker]:hidden")}>
           <span className="group-open/detail:hidden">Add detail</span>

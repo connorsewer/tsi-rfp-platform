@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// R2 touch (section 3b): a tray chip's name links to its record and previews it, under design's C2, C4 and C5.
+// A tray chip's name links to its record and previews it, under design's C2, C4 and C5.
 
 const chip = readFileSync("src/components/ask/pin-chip.tsx", "utf8");
 const composer = readFileSync("src/components/ask/composer.tsx", "utf8");

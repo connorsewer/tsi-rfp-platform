@@ -13,9 +13,9 @@ import { importedIds, resultLines, type MailboxActResult } from "@/lib/intake/ma
 import { classifyInBackground } from "@/lib/intake/auto-classify";
 
 /**
- * Intake's acts, each defined once in `lib/intake/intake-actions.ts` (WO-ask, conversion slice D)
+ * Intake's acts, each defined once in `lib/intake/intake-actions.ts`
  * and served here to the page's buttons. Importing .eml files and adding someone new to route to
- * stay page-only: one reads files a person picked, the other can touch the operator's list (G-08).
+ * stay page-only: one reads files a person picked, the other can touch the operator's list.
  */
 
 export type ActionResult = IntakeResult;

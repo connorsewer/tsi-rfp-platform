@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Design audit D (S1): a menu's label is Base UI's `Menu.GroupLabel`, which throws without a group
+ * A menu's label is Base UI's `Menu.GroupLabel`, which throws without a group
  * around it ("MenuGroupContext is missing"), and the error takes the whole page down when the menu
  * opens. Every `DropdownMenuLabel` sits inside a `DropdownMenuGroup`, as the app's other menus do.
  */

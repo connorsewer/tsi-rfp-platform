@@ -15,7 +15,7 @@ import { FormError } from "@/components/tsi/form-error";
  * D-139. See what the app would write to the CRM, field by field, then write it. The first
  * write is a person's choice after seeing it; after that the five-minute sync writes on its own.
  */
-export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: boolean; /** Audit A5-23: a super admin starts it. */ canWrite: boolean; /** Switched off, in the app or on the server. */ off: boolean; /** G-08: who may, in words ("a super admin", or the operator by name). */ whoCan: string }) {
+export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: boolean; /** A super admin starts it. */ canWrite: boolean; /** Switched off, in the app or on the server. */ off: boolean; /** Who may, in words ("a super admin", or the operator by name). */ whoCan: string }) {
   const router = useRouter();
   const [plan, setPlan] = useState<CrmWritePlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +119,7 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
   );
 }
 
-/** Audit A5-23. A super admin's off switch for write-back; the sync keeps reading the CRM either way. */
+/** A super admin's off switch for write-back; the sync keeps reading the CRM either way. */
 export function CrmWriteSwitch({ off }: { off: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();

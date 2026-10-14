@@ -176,7 +176,7 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
 
 /**
  * Per fact id, the answers counted as disagreeing in `factLinkCounts`, by id and title, so "2 disagree"
- * opens those two entries rather than a filter that may hold none of them (design audit S1-07).
+ * opens those two entries rather than a filter that may hold none of them.
  */
 export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();

@@ -92,7 +92,7 @@ export default async function WriteAnswersPage({
   const query = (await searchParams) as Record<string, string | undefined>;
   const db = getDb();
   const canWrite = await seesRfpEdits(db, rfp_id);
-  // Audit A5-12: Review › To approve renders this page at its own path, opening on the answers waiting for approval.
+  // Review › To approve renders this page at its own path, opening on the answers waiting for approval.
   const approveView = query.view === "approve";
   const basePath = `/rfps/${rfp_id}/${approveView ? "review/approve" : "drafting"}`;
   const defaultFilter: AnswerFilter = approveView ? "review" : "all";
@@ -103,7 +103,7 @@ export default async function WriteAnswersPage({
   const page = await answersPage(db, rfp_id, signed, query, defaultFilter, now);
   if (!page) notFound();
   if (page.empty) {
-    // Audit RF-16: the link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
+    // The link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = page.hasReadFiles;
     return (
       <div className="mx-auto max-w-md py-16 text-center">
@@ -130,7 +130,7 @@ export default async function WriteAnswersPage({
   const item = detail.item;
   const declined = declines.size;
   const me = signed.name;
-  // Design C1: a viewer reads the answers; every act on them is a writer's (ListActs says so once).
+  // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
   // The actor can take questions themself; that is what the Mine filter matches.
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
@@ -267,7 +267,7 @@ export default async function WriteAnswersPage({
       }
     }
   };
-  // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
+  // The notes about this question, shown whole when there's one and folded when there are more.
   // D-127: an executive summary or cover letter is drafted from the rest of the bid.
   const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
     ...page.notes.map((n) => ({ key: n.key, kind: n.kind, urgent: n.urgent, node: noteNode(n) })),
@@ -395,7 +395,7 @@ export default async function WriteAnswersPage({
                       </span>
                     ))}
                   </p>
-                  {/* The RFP header owns the page's h1 (audit IX-33). */}
+                  {/* The RFP header owns the page's h1. */}
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
@@ -423,7 +423,7 @@ export default async function WriteAnswersPage({
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
-                    // Audit W-12: the lines under the answer, folded into one.
+                    // The lines under the answer, folded into one.
                     <details className="group mt-1 text-table" open={notes.some((n) => n.urgent) && notes.length <= 2}>
                       <summary
                         className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "font-semibold text-foreground" : "text-muted-foreground"}`}
@@ -505,7 +505,7 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
-                        {/* Audit 6 P7: the answer's own acts read as one quiet toolbar; blue is kept for links that go somewhere. */}
+                        {/* The answer's own acts read as one quiet toolbar; blue is kept for links that go somewhere. */}
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1 [&_.text-link]:text-muted-foreground [&_.text-link:hover]:text-foreground">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
                         {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
@@ -529,7 +529,7 @@ export default async function WriteAnswersPage({
                         />
                         </span>
                       </div>
-                      {/* G-28: derived on read, so it goes the moment someone changes the words. */}
+                      {/* Derived on read, so it goes the moment someone changes the words. */}
                       {/* To approve says it beside Approve instead, so a screen says it once. */}
                       {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
                       {detail.sourceSet === null && item.ai_run_id && (
@@ -558,7 +558,7 @@ export default async function WriteAnswersPage({
                                     : ("contradicts" as const),
                                 detail: f.detail,
                               })),
-                            // AI plan phase 1: sentences no source backs, so the reviewer reads those first.
+                            // Sentences no source backs, so the reviewer reads those first.
                             ...unbackedSentences(item.flags).map((f) => ({
                               phrase: f.phrase,
                               tone: "unbacked" as const,

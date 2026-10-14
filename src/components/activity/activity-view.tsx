@@ -174,7 +174,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           </span>
         </div>
       </div>
-      {/* Plain view fits its pane and drops Reason and Opens as it narrows (IX-47); AI run detail is
+      {/* Plain view fits its pane and drops Reason and Opens as it narrows; AI run detail is
           the one wide view, widened on purpose, so it keeps every column and scrolls. */}
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className={cn("tabular-nums", ai && "min-w-[1180px]")} aria-label="Workflow events">
         <TableHeader sticky>
@@ -248,7 +248,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     )}
                   </TableCell>
                   <TableCell top className="max-w-0">
-                    {/* A real control in the row (audit C-09): Tab reaches it, Enter opens the event. */}
+                    {/* A real control in the row: Tab reaches it, Enter opens the event. */}
                     <button type="button" onClick={() => open(r.sequence)} title={r.event_type} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
@@ -315,7 +315,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
 }
 
 /**
- * AI plan phase 2. What the AI did on this RFP, by kind of work: calls, failures, stand-in reads,
+ * What the AI did on this RFP, by kind of work: calls, failures, stand-in reads,
  * time and cost. A kind of work opens to its newest runs, and a run opens in the evidence panel.
  */
 function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: string) => void; openId: string | null }) {

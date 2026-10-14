@@ -4,7 +4,7 @@ import { accounts, people } from "@/lib/domain/schema";
 import { principalForJob } from "./principal";
 import { isActionRefusal } from "./refusal";
 
-// WO-ask step 0a: a job acts for the person in its payload, read again when it runs, never the demo actor.
+// A job acts for the person in its payload, read again when it runs, never the demo actor.
 
 function setup() {
   const db = openDb(":memory:");

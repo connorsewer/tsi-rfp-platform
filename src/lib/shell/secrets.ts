@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
 /**
- * G-32c. Secrets the app keeps in its own database (a hook's signing secret, a Claude routine's
+ * Secrets the app keeps in its own database (a hook's signing secret, a Claude routine's
  * token) are sealed with AES-256-GCM under a key from `SECRETS_KEY`. Until that variable is set
  * they are stored as they are, and Settings › Agents says so; a value sealed earlier still opens
  * once the key is back. Any later secret kept in Settings uses the same two calls.

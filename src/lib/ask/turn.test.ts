@@ -16,7 +16,7 @@ import { openConversation, startTurn, type Part } from "./store";
 import { MAX_STEPS, nextLine, plain, resumeAskTurn, SAME_AS_READ, startAskTurn, stopTurn, type Outcome, type Started } from "./turn";
 import { workflowsFor } from "./workflows";
 
-// WO-ask step 1 items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
+// WO-ask items 1, 2 and 5: one turn, saved step by step, metered and charged to the person.
 
 type Step = (params: LanguageModelV4CallOptions) => LanguageModelV4StreamPart[];
 const script: Step[] = [];
@@ -54,7 +54,7 @@ const say = (text: string, tokens = usage()): LanguageModelV4StreamPart[] => [
 ];
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "button", correlation_id: "x" };
-/** R4b: a new turn's first step is the person's page, read as them before the model runs, so the model's own steps start at the second. */
+/** A new turn's first step is the person's page, read as them before the model runs, so the model's own steps start at the second. */
 const FIRST = 1;
 
 let db: Db;
@@ -229,7 +229,7 @@ describe("a turn", () => {
     expect(db.select().from(S.ask_turns).get()).toMatchObject({ status: "paused", steps: FIRST + 2 });
   });
 
-  // WO-ask step 2 (S2d): Retry resumes the same turn from its last saved step.
+  // Retry resumes the same turn from its last saved step.
   it("resumes after a failed step as the same turn, its meter and steps carried on", async () => {
     const big = usage(100_000, 10_000);
     script.push(
@@ -319,7 +319,7 @@ describe("a turn", () => {
       .run();
     script.push(() => say("never reached"));
     const out = await ask("Anything");
-    // Nothing is read first for a turn the spend check refuses (R4b).
+    // Nothing is read first for a turn the spend check refuses.
     expect(out).toMatchObject({ status: "over_allowance", steps: 0 });
     expect(script).toHaveLength(1);
     expect(runs(out.turn_id)).toMatchObject([{ status: "refused_ceiling", spend_owner: W1.actor_id, via: "ask" }]);
@@ -393,7 +393,7 @@ describe("the first read", () => {
   });
 });
 
-// WO-ask step 2 (S2d-4): Keep going carries a paused turn on, as Retry carries a failed one.
+// Keep going carries a paused turn on, as Retry carries a failed one.
 describe("Keep going", () => {
   const big = usage(100_000, 10_000); // $0.30 a step
   const half = usage(200_000, 10_000); // $0.50 a step
@@ -490,7 +490,7 @@ describe("Keep going", () => {
   });
 });
 
-// WO-ask step 2 (S2d-4): a workflow from the "/" menu sends its words as the person's own message.
+// A workflow from the "/" menu sends its words as the person's own message.
 describe("a workflow", () => {
   const brief = workflowsFor({ role: "viewer" }, "/today")[0];
   const start = (message: string, context: { path: string; rfp_id?: string; workflow?: string | null }, who: Principal = W1) => startAskTurn(db, who, { conversation_id, message, context });

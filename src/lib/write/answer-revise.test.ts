@@ -13,7 +13,7 @@ import { reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { blockedLeft, reviseAnswer } from "./answer-revise";
 
-// WO-ask step 2 (S2b): Ask proposes new words for an answer through the drafter, and never writes them.
+// Ask proposes new words for an answer through the drafter, and never writes them.
 
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "turn-9", turn_id: "turn-9" };
 const V1 = "TSI uses Entrust Identity Guard for two-factor authentication for remote users.";

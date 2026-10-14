@@ -40,7 +40,7 @@ import { useZone } from "@/components/shell/zone";
 import { DatePicker } from "@/components/tsi/date-picker";
 
 /**
- * AE-2 (admin-editing gaps 4 and 9). The plan's rows, editable where they sit: a row menu opens
+ * The plan's rows, editable where they sit: a row menu opens
  * the name and the date in place, Enter saves, Esc puts the row back. Nothing opens a page or a
  * sheet. A viewer who can't change the plan gets no menu at all.
  */
@@ -125,7 +125,7 @@ export function TaskRow({
   const cancel = () => setEditing(false);
   const submit = () => save(() => edit(task.task_id, title, due), () => setEditing(false));
   const rowRef = useEscToCancel<HTMLTableRowElement>(editing, cancel);
-  // R2: a viewer's menu holds only Add to Ask.
+  // A viewer's menu holds only Add to Ask.
   const menu = useRowMenu(canEdit);
 
   return (

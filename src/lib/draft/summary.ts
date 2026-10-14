@@ -8,7 +8,7 @@ import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapsh
 import { clip } from "@/lib/text/clip";
 
 /**
- * D-127 (AI gaps item 11). Drafting is one question at a time from the library, which suits
+ * D-127. Drafting is one question at a time from the library, which suits
  * "Describe your MFA" and fails "Provide an executive summary" or a cover letter: those summarise
  * this bid, and no library answer is about this bid. A question that asks for one is drafted from
  * the RFP's own answers instead. They go to the drafter as context it may not cite, and the

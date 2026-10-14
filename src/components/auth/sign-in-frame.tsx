@@ -2,7 +2,7 @@ import Image from "next/image";
 
 /**
  * D-089. The quiet frame around sign-in and invite pages: the TSI logo the rail uses, one heading,
- * one form. Design audit B17: the app's one decorative moment, kept quiet: a faint band of the
+ * one form. The app's one decorative moment, kept quiet: a faint band of the
  * brand blue behind the card, nothing that moves.
  */
 export function SignInFrame({ title, lede, children, footer }: { title: string; lede?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {

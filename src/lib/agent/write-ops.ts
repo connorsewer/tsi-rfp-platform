@@ -57,7 +57,7 @@ export const WORK_OPS: Op[] = [
       if (dry_run) return { would: "draft", requirement_id, existing_version: existing?.version ?? null, estimated_usd: 0.013 };
       const drafted = await draftResponse(db, gateway, { rfp_id: req.rfp_id, requirement_id, correlation_id });
       if (drafted.status !== "ok" || !drafted.response_item) return { drafted: false, status: drafted.status, reason: drafted.reason ?? "No draft." };
-      // AI plan phase 1: the whole set of checks, so the version can be approved.
+      // The whole set of checks, so the version can be approved.
       const check = await checkAnswer(db, gateway, drafted.response_item.response_item_id, correlation_id);
       return {
         drafted: true,
@@ -210,7 +210,7 @@ export const PROPOSE_OPS: Op[] = [
       }
       if (dry_run) return { would: "edit", from_version: item.version, status_after: item.status === "approved" ? "back to review" : item.status };
       const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
-      // AI plan phase 1: an agent's words are checked like a person's, in the background.
+      // An agent's words are checked like a person's, in the background.
       if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
       return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
     },

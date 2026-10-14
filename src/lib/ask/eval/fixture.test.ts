@@ -12,7 +12,7 @@ import { ASK_FIXTURE_NOW, ASK_PLANTED, principalFor, REVIEWED_SPOT, seedAskFixtu
 import { slotted } from "./replay";
 import { plant } from "./run";
 
-// WO-ask step 0b item 8: the Ask eval fixture is what docs/evals/ask.md says it is.
+// The Ask eval fixture is what docs/evals/ask.md says it is.
 
 let db: Db;
 let fx: AskFixture;

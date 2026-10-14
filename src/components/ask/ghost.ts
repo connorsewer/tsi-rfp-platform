@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 /**
- * R5b: the ghost next move for the RFP the page is on, read when the panel opens, when the page
+ * The ghost next move for the RFP the page is on, read when the panel opens, when the page
  * changes and when a turn ends; never while one runs, and none on a page with no RFP. The one place
- * the ghost comes from: when WO-ask step 4's next-moves rules land, they answer at the same endpoint.
+ * the ghost comes from: when WO-ask's next-moves rules land, they answer at the same endpoint.
  */
 export function useGhost(rfp_id: string | null, running: boolean): string | null {
   const [read, setRead] = useState<{ rfp_id: string; next: string | null } | null>(null);

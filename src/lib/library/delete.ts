@@ -175,7 +175,7 @@ export function deleteContentItem(
  * After a library import: an entry a person deleted comes back from the same export row, so it is
  * erased again, matched by origin and origin id. Entries made in the app have no export row to return from.
  */
-/** How an erased entry's export row is remembered without naming anyone (G-11b). */
+/** How an erased entry's export row is remembered without naming anyone. */
 export const refDigest = (origin_ref: string) => createHash("sha256").update(origin_ref).digest("hex");
 
 export function reapplyLibraryDeletes(db: Db): number {
@@ -188,7 +188,7 @@ export function reapplyLibraryDeletes(db: Db): number {
     if (!g.origin || !g.origin_ref) continue;
     for (const r of db.all<{ id: string }>(sql`select content_item_id as id from content_items where origin = ${g.origin} and origin_ref = ${g.origin_ref}`)) ids.add(r.id);
   }
-  // G-11b: an erased person's resumes and bios, listed by a digest of their export row so the record never names them.
+  // An erased person's resumes and bios, listed by a digest of their export row so the record never names them.
   const erased = db
     .all<{ list: string | null }>(sql`select json_extract(metadata, '$.library_deletes') as list from ${workflow_events} where ${workflow_events.event_type} = 'person.erased'`)
     .flatMap((r) => (r.list ? (JSON.parse(r.list) as Array<{ origin: string; ref_sha256: string }>) : []));

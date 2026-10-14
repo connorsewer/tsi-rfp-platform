@@ -20,9 +20,9 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
- * review_answers inline. One answer at a time, riskiest first (AI plan 3.6): blocked and
+ * review_answers inline. One answer at a time, riskiest first: blocked and
  * contradicted claims, then the ones that commit TSI (D-044), then new text. A clean answer approves here through Write's own
- * `approveAnswer`; one whose checks haven't run gets them run here first (audit W-01); a flagged one opens in Write, where
+ * `approveAnswer`; one whose checks haven't run gets them run here first; a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
  */

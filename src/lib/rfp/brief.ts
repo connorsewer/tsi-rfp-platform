@@ -32,7 +32,7 @@ export interface RfpBrief {
 }
 
 /**
- * Flow review Phase 3 (FX-06). The package, its fields and its requirements as one thing a
+ * The package, its fields and its requirements as one thing a
  * person opens from any stage. The AI reads them unasked, so the brief leads with what needs a
  * person and keeps the rest to a glance; the full views stay one click away.
  */
@@ -71,7 +71,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   };
 }
 
-/** P1 (beauty pass): the record's own number and status lead the CRM section, since the header does not carry them. */
+/** The record's own number and status lead the CRM section, since the header does not carry them. */
 function crmWithRecord(db: Db, rfp_id: string): CrmFact[] {
   const line = crmLine(db, rfp_id);
   if (!line) return [];

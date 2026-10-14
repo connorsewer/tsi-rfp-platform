@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * G-10b. The filtered record across every RFP as CSV (`?format=csv`, the default) or JSON, for a
+ * The filtered record across every RFP as CSV (`?format=csv`, the default) or JSON, for a
  * super admin. Oldest first, up to 50,000 events; a cut-short file says so in a header. Each
  * download goes on the record itself, with the filters it used.
  */

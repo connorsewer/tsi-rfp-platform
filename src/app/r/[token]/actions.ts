@@ -30,7 +30,7 @@ export async function recordReviewAction(
   return { ok: true, message: result.message };
 }
 
-/** Audit E-01. The expert's answer to a drafted question, recorded as the reviewer named on the link. */
+/** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
 export async function recordExpertAnswerAction(token: string, answer: string): Promise<RecordReviewResult> {
   const result = recordExpertAnswer(getDb(), { token, answer_text: answer });
   if (!result.ok) return { ok: false, message: result.message };

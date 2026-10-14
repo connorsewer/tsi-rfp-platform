@@ -7,14 +7,14 @@ import { LINK_ALONE } from "@/components/tsi/text-link";
 
 const BAR = cn(LINK_ALONE, "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface px-3 text-table focus-visible:-outline-offset-2 @2xl:hidden");
 
-/** Audit IX-01, D-100: the list says when it's moving to another answer, so the answer pane can show it's waiting. */
+/** D-100: the list says when it's moving to another answer, so the answer pane can show it's waiting. */
 const MovingContext = createContext<(moving: boolean) => void>(() => {});
 export const useSetMoving = () => useContext(MovingContext);
 
 /**
- * Write's list and answer side by side, or stacked on a narrow screen (design audit UI-08):
+ * Write's list and answer side by side, or stacked on a narrow screen:
  * under 640 px the answer shows first and the list opens in its place. Picking a question
- * closes the list again. From 760 px the list grows with the screen, 300 to 420 px (audit RF-11).
+ * closes the list again. From 760 px the list grows with the screen, 300 to 420 px.
  */
 export function WriteSplit({ list, current, children }: { list: React.ReactNode; current: string | null; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);

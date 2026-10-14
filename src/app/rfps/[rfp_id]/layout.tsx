@@ -44,9 +44,9 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   if (!frame) notFound();
   const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
-  // A5-08: Retry and Dismiss on a stopped step, for anyone who can change the RFP.
+  // Retry and Dismiss on a stopped step, for anyone who can change the RFP.
   const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;
-  // Audit A5-06: "Same RFP?" is asked here too, so the act's link opens the question it names.
+  // "Same RFP?" is asked here too, so the act's link opens the question it names.
   const match = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
   // D-180: an RFP converted from Intake with no CRM record says so, and offers to add it.
   const addToCrm = !match && crm().configured() && canAddToCrm(db, rfp_id);
@@ -58,11 +58,11 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     stays: "Kept: what its AI runs cost (not what they wrote), any library entries filed from its answers, and the Intake notice it came from, with its files. Nothing is sent to the CRM.",
     blocked: deletable.blocked ?? null,
   };
-  // Audit A5-15: RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
+  // RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
   const canEdit = !signInOn() || signed.role === "super_admin";
 
   return (
-    // P5 (audit U3-07): on phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
+    // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
@@ -79,10 +79,10 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
-        {/* Design audit B8: a closed RFP waits on no one, so the stage bar carries no "Waiting on you". */}
+        {/* A closed RFP waits on no one, so the stage bar carries no "Waiting on you". */}
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
-      {/* M6 (D-198): "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
+      {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
       </div>

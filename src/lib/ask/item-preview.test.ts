@@ -8,7 +8,7 @@ import { ITEM_PAGE, itemPath } from "./item-path";
 import { previewItem } from "./item-preview";
 import { viewAt } from "./views";
 
-// R2 touch: a tray chip's preview reads the record as the person, through its own page, and nothing else.
+// A tray chip's preview reads the record as the person, through its own page, and nothing else.
 
 const W1: Principal = { person_id: "p-w1", actor_id: "wendy.one", role: "writer", via: "ask", correlation_id: "ask.wendy.one" };
 const W2: Principal = { person_id: "p-w2", actor_id: "will.two", role: "writer", via: "ask", correlation_id: "ask.will.two" };

@@ -15,7 +15,7 @@ import type { ActionRefusal } from "./refusal";
 import { closedRefusal, refusal } from "./refusals";
 
 /**
- * WO-ask step 0a. Every act in the app is defined once, here, and the page's button, Ask and an
+ * Every act in the app is defined once, here, and the page's button, Ask and an
  * outside agent all run that one definition through `runAction`. Callers see `defineAction`,
  * `runAction` and `serverAction` (`./server`); the gate and the closed check live behind them.
  */
@@ -35,7 +35,7 @@ export interface ActionContext {
   /** The gateway a proposing act's model calls go through: the app's, unless an eval run stores or replays them. */
   gateway?: AiGateway;
   /**
-   * WO-ask step 3: the person who made a card pressed it, so a link the act makes may come back to their browser,
+   * The person who made a card pressed it, so a link the act makes may come back to their browser,
    * as at the act's button. Set only by `press`; read through `seesLink`, never from `via`.
    */
   forPerson?: true;
@@ -48,7 +48,7 @@ export interface ActionContext {
 export const seesLink = (ctx: Pick<ActionContext, "principal" | "forPerson">): boolean => ctx.principal.via === "button" || ctx.forPerson === true;
 
 /**
- * WO-ask step 3, D-181 rule 12: a field of a confirm act only the person fills, on its always-human card. Ask's tool never
+ * D-181 rule 12: a field of a confirm act only the person fills, on its always-human card. Ask's tool never
  * takes it, a card is never made holding it, and the press brings it in the person's own words or picked from `reasons`.
  */
 export interface PersonField<K extends string = string> {
@@ -73,7 +73,7 @@ export interface PersonField<K extends string = string> {
    */
   readonly when?: { readonly field: K; readonly is?: readonly string[]; readonly differs?: true };
   /**
-   * WO-ask step 3 (2c, review addition 3): the card suggests the name of what its wording came from (a file's name and place, a
+   * The card suggests the name of what its wording came from (a file's name and place, a
    * library entry's title; nothing for the person's own message), never Ask's text. The field itself stays the person's.
    */
   readonly fromSource?: true;
@@ -90,7 +90,7 @@ export interface PersonOption {
 }
 
 /**
- * WO-ask step 3 (2b): one of the person's fields as things stand when the card is drawn, from the preview: a choice's options
+ * One of the person's fields as things stand when the card is drawn, from the preview: a choice's options
  * drawn from the record, the app's own suggestion where its page shows one (a dashed mark, never selected), and whether
  * the field is asked at all (a kick-off waiver only when the kick-off answers are missing).
  */
@@ -107,14 +107,14 @@ export interface PersonOffer {
 }
 
 /**
- * What a proposing act returns (WO-ask step 2, S2b): the change it proposed, waiting for a person in
+ * What a proposing act returns: the change it proposed, waiting for a person in
  * the one review, or what it left alone and why, in the app's words. `label` names the answer as
  * the page does ("3.2").
  */
 export type ProposeResult = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } };
 
 /**
- * What an act's card shows before anyone presses it (WO-ask step 0b, H2), and what it read to
+ * What an act's card shows before anyone presses it, and what it read to
  * show it. A press draws the preview again and refuses `moved_on` when any version has moved.
  */
 export interface ActionPreview {
@@ -127,14 +127,14 @@ export interface ActionPreview {
   /** Where words in `says` came from when nobody at TSI wrote them (a form's name is the buyer's), so Ask reads them labelled. */
   from?: UntrustedSource;
   /**
-   * WO-ask step 3 (2b): an always-human card's fields as the records stand, by field (`PersonOffer`). Drawn from the context
+   * An always-human card's fields as the records stand, by field (`PersonOffer`). Drawn from the context
    * alone, as `says` is; never stored as a value and never read by the model.
    */
   offers?: Readonly<Record<string, PersonOffer>>;
   /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
   form?: Readonly<Record<string, unknown>>;
   /**
-   * WO-ask step 3 (2c, review H2a): words the act's own record already holds that its wording comes from (an addendum's quote,
+   * Words the act's own record already holds that its wording comes from (an addendum's quote,
    * the reader's passage for a field), drawn beside Ask's wording. Read from the record, never from the input.
    */
   quotes?: readonly SourceQuote[];
@@ -147,7 +147,7 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly title: string;
   /**
    * What the act does, in one plain sentence ("Gives a plan task to a person, or back to its role."):
-   * the words Ask's tool for it carries (WO-ask step 2). Every act with a door, every class but the
+   * the words Ask's tool for it carries. Every act with a door, every class but the
    * line, has one (`define.test.ts`). The input's own `.describe()`s say where each id is found.
    */
   readonly describe?: string;
@@ -170,13 +170,13 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   preview?(input: z.output<S>, ctx: ActionContext): ActionPreview | ActionRefusal | Promise<ActionPreview | ActionRefusal>;
   /**
    * What stays once a do act with no reverse has run, the consequence its card names beside "Can't
-   * be undone" (WO-ask step 2): "The plan's tasks and milestones are replaced." Every such act has one
+   * be undone": "The plan's tasks and milestones are replaced." Every such act has one
    * (`define.test.ts`); an act Undo this turn reverses has none. A confirm act may say one too, for its
-   * always-human card (step 3), when its run changes more than the record a person vouches for (S2e-3).
+   * always-human card (step 3), when its run changes more than the record a person vouches for.
    */
   readonly lasting?: string;
   /**
-   * Input only a person at the act's own button sends (S2e-3): a check on the parsed input that
+   * Input only a person at the act's own button sends: a check on the parsed input that
    * refuses every other caller, Ask, an outside agent and a background run alike. It runs in
    * `checkAction`, so a card is never made for that input and no press or run gets past it.
    */
@@ -184,7 +184,7 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   /** The input fields a person may change on the card before pressing; every other field is fixed. */
   readonly editable?: readonly (keyof z.output<S> & string)[];
   /**
-   * WO-ask step 2 (S2b): a show act whose run changes nothing but proposes words, a proposed change
+   * A show act whose run changes nothing but proposes words, a proposed change
    * a person reads, can edit, and accepts or rejects in the one review (D-178). Ask calls it as it
    * calls a read, through the same door as every act; it never goes on a card, because the proposal
    * is already the thing a person decides. Only a show act with no reverse, no lasting consequence
@@ -193,12 +193,12 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly proposes?: true;
   /**
    * Keys of the result only the person at the act's own button gets, beside the token keys
-   * (`TOKEN_KEYS`): the drafter's question an expert sheet goes on with (E-01) is the button's, so
+   * (`TOKEN_KEYS`): the drafter's question an expert sheet goes on with is the button's, so
    * Ask and an outside agent never read the drafter's body. `runAction` strips them for every other caller.
    */
   readonly buttonResult?: readonly string[];
   /**
-   * WO-ask step 3: a confirm act's person fields, in the order its card asks for them; an empty list when the press alone is
+   * A confirm act's person fields, in the order its card asks for them; an empty list when the press alone is
    * the person's word. A confirm act that declares them goes on Ask's always-human card (`confirmable`, `./cards`).
    */
   readonly person?: readonly PersonField<keyof z.output<S> & string>[];
@@ -208,13 +208,13 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly items?: keyof z.output<S> & string;
   /**
-   * WO-ask step 3 (2b, DESIGN "one decision, one form"): the page's own form the always-human card draws for the person's
+   * The page's own form the always-human card draws for the person's
    * fields, with the props its preview draws (`ActionPreview.form`): the pursue decision's, a library trust decision's or a
    * gate's. Every other confirm act's card draws the generic fields from `person`.
    */
   readonly form?: PersonForm;
   /**
-   * WO-ask step 3 (2c, review H2): a confirm act's fields whose words are the record (an expert's answer, a field's value, a
+   * A confirm act's fields whose words are the record (an expert's answer, a field's value, a
    * fact's), in the order its card shows them. Ask may word them from a record it read, and names that record; the card shows
    * Ask's wording beside the source's own words (`SourceQuote`, read from the record), and the person may change it before
    * pressing. Never a reason: a reason is a person field.
@@ -281,7 +281,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
 const contexts = new WeakMap<ActionDef, z.ZodType>();
 
 /**
- * WO-ask step 3: a confirm act's input without its person fields, what Ask's tool takes and a card is made from. The press
+ * A confirm act's input without its person fields, what Ask's tool takes and a card is made from. The press
  * parses the whole input, the person's fields with it. Any other act's input is its own.
  */
 export function contextInput(def: ActionDef): z.ZodType {
@@ -314,7 +314,7 @@ const withField: z.core.$ZodErrorMap = (iss) => {
  * unless the definition says `closedOk`, and input only a button sends is refused to anyone else.
  */
 export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, principal: Principal, raw: unknown, db: Db, schema: z.ZodType = def.input): { ok: true; input: z.output<S> } | ActionRefusal {
-  // WO-ask step 2: Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
+  // Ask's door is open only while Ask may act (`askActsOn`). Checked here as well as by the
   // press route, which presses a card as Ask (`via: "ask"`), so a card made while it could act runs nothing once the switch is off.
   if (principal.via === "ask" && !askActsOn()) return refusal("ask_acts_off");
   const parsed = schema.safeParse(raw, { error: withField });
@@ -341,7 +341,7 @@ export const TOKEN_KEYS = ["path", "links", "packets"] as const;
 
 /**
  * An act run for anyone but a button returns its result without a token path, a link or a packet
- * (S2e review, S2f H9), or a key its definition keeps for the button (`buttonResult`): those are the
+ * (S2f H9), or a key its definition keeps for the button (`buttonResult`): those are the
  * button's, and whatever Ask or an outside agent is given can reach a model. The person reads the
  * link on its page. Only confirm acts return tokens today.
  */

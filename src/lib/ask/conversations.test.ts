@@ -12,7 +12,7 @@ import { NOT_FOUND } from "./items";
 import { endTurn, openConversation, prune, saveStep, startTurn, type Part } from "./store";
 import { stillWriting } from "./undo";
 
-// R8 (D-188): which RFPs a conversation touched, and the person's own list of conversations.
+// D-188: which RFPs a conversation touched, and the person's own list of conversations.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
 const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };
@@ -131,7 +131,7 @@ describe("Conversations", () => {
     expect(next.more).toBe(false);
   });
 
-  // R10: a bare time is how a list left open across the deploy still asks (above); the list itself now sends time and id.
+  // A bare time is how a list left open across the deploy still asks (above); the list itself now sends time and id.
   it("pages past conversations touched in the same millisecond at a page's edge, each once", () => {
     const place = (c: { updated_at: string; conversation_id: string }) => `${c.updated_at}|${c.conversation_id}`;
     // Rows by their place newest first (0 = newest); the rows named share one time.

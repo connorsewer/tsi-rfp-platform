@@ -16,7 +16,7 @@ import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/
 import { clip } from "@/lib/text/clip";
 
 /**
- * WO-ask step 2 (S2b). Ask proposes new words for an answer; it never writes them. The drafter
+ * Ask proposes new words for an answer; it never writes them. The drafter
  * revises the answer as it stands to the note, from the sources the answer was drafted from, so its
  * citations still resolve (D-115), and the words wait in `proposed_changes` (D-178) for a person to
  * read, edit, and accept or reject: in the conversation, or on Draft › Changes with every other
@@ -115,7 +115,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
       },
     });
   } catch (err) {
-    // Audit B3: the panel shows this under the answer, so it names the allowance, never the provider or the dollars.
+    // The panel shows this under the answer, so it names the allowance, never the provider or the dollars.
     if (err instanceof SpendCeilingError) return refusalFor("drafter_stopped", { scope: err.scope });
     return left(LEFT.failed);
   }

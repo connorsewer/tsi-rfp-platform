@@ -82,7 +82,7 @@ interface SeedAnswer {
   response_type?: "narrative" | "yes_no";
 }
 
-/** The checks ran on this version (AI plan phase 1: the checklist wants every approved answer checked). */
+/** The checks ran on this version (the checklist wants every approved answer checked). */
 function markChecked(db: Db, rfp_id: string, response_item_id: string) {
   recordEvent(db, { correlation_id: "test", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: response_item_id });
 }
@@ -169,7 +169,7 @@ describe("exportApprovedDocx", () => {
     // The long company name appears once, in the footer, not in the body.
     expect(xml).not.toContain("Transworld Systems Inc.");
     expect(execFileSync("unzip", ["-p", file, "word/footer1.xml"], { encoding: "utf8" })).toContain("Transworld Systems Inc.");
-    // Backlog M6: the event names the answer versions the file carries, and only those.
+    // The event names the answer versions the file carries, and only those.
     const approved = db.select().from(response_items).all().find((r) => r.status === "approved")!;
     const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
     expect(event.metadata.response_item_ids).toEqual([approved.response_item_id]);

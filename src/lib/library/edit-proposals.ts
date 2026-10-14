@@ -15,7 +15,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * AI plan 4.3: learn from edits, as proposals only. When people keep making the same change to
+ * Learn from edits, as proposals only. When people keep making the same change to
  * words a draft took from a library entry, across more than one RFP, the change is offered back
  * to that entry in the Inbox: "Changed in 6 answers across 3 RFPs by 2 people". Plain word
  * diffs find and group the changes; no model is asked, and nothing here reaches a prompt.
@@ -314,9 +314,8 @@ interface SweepRecord {
 }
 
 /**
- * AI plan 4.3 / 4.4: the sweep step. Free (no model), safe to run as often as wanted: it only
- * replaces what the last sweep found. Seam: the weekly sweep runner (retrieve/sweep.ts, AI plan
- * 4.4) calls this with its own clock; the Inbox's "Compare again" calls it by hand.
+ * The sweep step. Free (no model), safe to run as often as wanted: it only
+ * replaces what the last sweep found. Seam: the weekly sweep runner (retrieve/sweep.ts) calls this with its own clock; the Inbox's "Compare again" calls it by hand.
  */
 export async function runEditProposalSweep(db: Db, now: Date = new Date()): Promise<EditSweepResult> {
   const answers = editedAnswers(db);

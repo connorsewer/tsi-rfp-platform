@@ -10,7 +10,7 @@ import { openActs } from "@/lib/today/acts";
 export const dynamic = "force-dynamic";
 
 /**
- * R5b: the ghost next move for the RFP the person is on, read when a turn ends or the page changes.
+ * The ghost next move for the RFP the person is on, read when a turn ends or the page changes.
  * It reads this person's own open acts, as Today does, and answers one of the app's sentences or
  * nothing; an RFP they have no act on, or one that isn't theirs to see, answers nothing the same way.
  */

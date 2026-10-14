@@ -3,7 +3,7 @@
 import { useQueryState } from "nuqs";
 import { CitePill } from "@/components/evidence/cite-pill";
 
-/** C7: the buyer's scope sentence cites its page with the page's own pill, which opens the evidence panel beside it. */
+/** The buyer's scope sentence cites its page with the page's own pill, which opens the evidence panel beside it. */
 export function ScopeCite({ ev, file, locator }: { ev: string; file: string | null; locator: string | null }) {
   const [open, setEv] = useQueryState("ev");
   const where = [file, locator].filter(Boolean).join(", ");

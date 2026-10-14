@@ -22,7 +22,7 @@ import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
 /**
- * Audit W-12. The list's whole-RFP acts in one place: the next acts as buttons (Stop while a run
+ * The list's whole-RFP acts in one place: the next acts as buttons (Stop while a run
  * goes, else Draft all and Approve the clean answers), the rest in More, and one line that says
  * where the list stands. Replaces three stacked rows.
  */
@@ -47,7 +47,7 @@ export function ListActs({
   /** "80 without a draft · about $8.00 · 12 of 83 with an owner". */
   status: string;
   remaining: number;
-  /** Audit M24: what Draft all spends, "about $8.20", asked before it starts. */
+  /** What Draft all spends, "about $8.20", asked before it starts. */
   cost?: string | null;
   /** D-194 3d: what the drafts will read about the bid (DrafterReads), asked beside the cost. */
   reads?: React.ReactNode;
@@ -56,7 +56,7 @@ export function ListActs({
   stop: Run;
   lastTime: { year: string; ready: number } | null;
   startFromLastTime: (rfp_id: string, actor_id: string) => Promise<{ ok: boolean; message: string }>;
-  /** Audit W-10: answers nothing asks a person about. */
+  /** Answers nothing asks a person about. */
   clean: number;
   approveClean: Run;
   /** Change 7: Review › To approve. Its one act is approving the clean answers; drafting stays on Draft. */
@@ -105,7 +105,7 @@ export function ListActs({
     );
   }
 
-  // Design C1: a viewer reads where drafting stands; the acts are a writer's.
+  // A viewer reads where drafting stands; the acts are a writer's.
   if (!canWrite)
     return (
       <div className="flex flex-col gap-1">
@@ -137,7 +137,7 @@ export function ListActs({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         {primary}
-        {/* Audit A5-09: Assign owners moved to Plan & assign; More shows only when it holds something. */}
+        {/* Assign owners moved to Plan & assign; More shows only when it holds something. */}
         {(!!lastTime || (clean > 0 && running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
@@ -168,7 +168,7 @@ export function ListActs({
 }
 
 /**
- * Audit M24: Draft all spends money, so it asks with the estimate before it starts. Answers' list and the
+ * Draft all spends money, so it asks with the estimate before it starts. Answers' list and the
  * Document's top line (change 11) press the same act.
  */
 export function DraftAll({

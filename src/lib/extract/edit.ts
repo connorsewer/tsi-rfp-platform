@@ -8,7 +8,7 @@ import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 
 /**
- * Admin-editing gap 5 (audit AE-2). A person adds the question extraction missed, corrects
+ * A person adds the question extraction missed, corrects
  * one it got wrong, or takes one out. Each is one event under the person's name.
  *
  * Removing is a soft remove the rest of the app already reads: the row turns into
@@ -83,7 +83,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
   let ordinal: number;
-  // The ordinal later rows moved down from, so Undo this turn can move them back (WO-ask S2e).
+  // The ordinal later rows moved down from, so Undo this turn can move them back.
   let shifted_from: number | null = null;
   let label = cleanLabel(input.label);
   const rows = input.after ? [] : inDocumentOrder(db, input.rfp_id);
@@ -393,7 +393,7 @@ export function removeRequiredArtifact(db: Db, input: { rfp_id: string; required
     correlation_id: randomUUID(),
     related_object_type: "required_artifact",
     related_object_id: a.required_artifact_id,
-    // The whole row, so Undo this turn can put it back as it was, id and all (WO-ask S2e).
+    // The whole row, so Undo this turn can put it back as it was, id and all.
     metadata: { artifact: a.name, ai_run_id: a.ai_run_id, source_reference_ids: a.source_reference_ids, row: a },
   });
   return { ok: true, message: `${a.name} taken off the list.` };

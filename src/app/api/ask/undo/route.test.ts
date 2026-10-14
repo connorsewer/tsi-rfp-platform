@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 
-// WO-ask step 2 (S2c): Undo this turn has one endpoint, for the person whose turn it was.
+// Undo this turn has one endpoint, for the person whose turn it was.
 const jar = vi.hoisted(() => ({ refreshed: [] as string[], cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (jar.cookies[name] ? { value: jar.cookies[name] } : undefined) }),

@@ -11,7 +11,7 @@ import type { CitationRef } from "@/lib/extract/requirements-view";
  * package.md row sheet, docked under the table instead of over it, so the evidence panel
  * stays free for the citation the row points at. Esc and the close button dismiss it.
  *
- * Focus (audit IX-15, D-100 rule 4): opening a row moves focus to the dock's heading, so Tab
+ * Focus (D-100 rule 4): opening a row moves focus to the dock's heading, so Tab
  * reaches the row's form next; J and K still move rows. Closing returns focus to the row.
  */
 export function Dock({
@@ -128,7 +128,7 @@ export function rowKeys(
 }
 
 /**
- * Audit C-09, U4. A row's name is a real link to the row opened (`?param=id`), so it can be copied
+ * A row's name is a real link to the row opened (`?param=id`), so it can be copied
  * or opened in a new tab. A plain click opens it in place, as the row does; the row stays the one
  * tab stop, so the link is out of the tab order.
  */

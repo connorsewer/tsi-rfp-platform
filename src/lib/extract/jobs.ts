@@ -17,7 +17,7 @@ const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 15 m
 
 export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | undefined {
   if (!job || (job.status !== "running" && job.status !== "queued")) return job;
-  // AI plan 2.6: the worker running a job vouches for it every few seconds (src/lib/chain/queue.ts).
+  // The worker running a job vouches for it every few seconds (src/lib/chain/queue.ts).
   const beat = job.heartbeat_at ?? job.started_at ?? job.created_at;
   if (now - Date.parse(beat) < JOB_STALE_MS) return job;
   return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
@@ -42,7 +42,7 @@ export function startJob(db: Db, values: { kind: string; rfp_id: string | null; 
 export function failJobIfOpen(db: Db, job_id: string, error: unknown): void {
   const job = db.select().from(jobs).where(eq(jobs.job_id, job_id)).get();
   if (!job || !isJobLive(job)) return;
-  // A-03: the job line is read by people; plainError logs the technical message.
+  // The job line is read by people; plainError logs the technical message.
   const message = typeof error === "string" ? error : plainError(error);
   db.update(jobs)
     .set({ status: "failed", progress_message: message, error: message, finished_at: new Date().toISOString() })
@@ -52,7 +52,7 @@ export function failJobIfOpen(db: Db, job_id: string, error: unknown): void {
 
 /**
  * Starts `work` without awaiting it. Whatever it throws lands on the job row, never on the
- * request. AI plan 2.6: the queue's worker vouches for it while it runs and settles it when it
+ * request. The queue's worker vouches for it while it runs and settles it when it
  * ends, and a passing failure runs again through its kind.
  */
 export function runDetached(db: Db, job_id: string, work: () => Promise<unknown>): void {

@@ -11,7 +11,7 @@ import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
 /**
- * WO-ask step 2 (S2e). The reverse of each Requirements edit, for Undo this turn (`@/lib/actions/reverse`).
+ * The reverse of each Requirements edit, for Undo this turn (`@/lib/actions/reverse`).
  * A row edited in place goes back by the same kind of event, before and after swapped; a row added
  * comes off as removed, and one removed goes back as added, as the plan's do (`decide/plan-undo.ts`).
  * A form's provided state goes back to what its event says it was, with the words of the provided
@@ -221,7 +221,7 @@ const reverseProvision: Reverser = (db, e, by) => {
 
 /**
  * A person's word that a form is provided outside the library is theirs to take back on its page: the
- * act is confirm-class (S2e, fork 2), so a mark pressed on a turn's card is never Undo this turn's.
+ * act is confirm-class (fork 2), so a mark pressed on a turn's card is never Undo this turn's.
  */
 reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library";
 

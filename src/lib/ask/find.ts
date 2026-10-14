@@ -7,7 +7,7 @@ import type { Outside } from "./untrusted";
 import type { ViewRead } from "./views";
 
 /**
- * R3: Ask turns a name into the id an act takes, for the kinds the app's search box doesn't list:
+ * Ask turns a name into the id an act takes, for the kinds the app's search box doesn't list:
  * people, an RFP's plan tasks and milestones, and its Document's sections. A resolver, not a search
  * engine: each group is capped, and a row is its id, its label, one line of detail and the page it
  * opens on, never body text.
@@ -17,7 +17,7 @@ import type { ViewRead } from "./views";
  * as the person (`readView`, with the turn's memo), and filtered: a row that page wouldn't show them
  * isn't found, and a label the page marks as outside text stays marked. A found id gives no right
  * to act: each act checks the person and the record itself, and only a person picked with "@" is
- * ever the expert a question goes to (S2d-3).
+ * ever the expert a question goes to.
  */
 
 /** The most rows one group returns. */

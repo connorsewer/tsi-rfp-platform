@@ -5,7 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 
 /**
- * WO-ask step 1 item 8 (the spend hover) and `spend_mine`. AI spend, not Ask spend: the allowance
+ * WO-ask (the spend hover) and `spend_mine`. AI spend, not Ask spend: the allowance
  * counts everything the person starts, Draft all included (D-182). This week runs from Monday
  * 00:00 TSI time (D-158), or from a later reset; a turn is counted by its correlation id.
  */
@@ -39,7 +39,7 @@ export async function spendOf(db: Db, actor_id: string, now: Date = new Date()):
 }
 
 /**
- * D-182 (WO-ask S2e, fork 5): whether a person's week is used up, read before a background run they
+ * D-182 (fork 5): whether a person's week is used up, read before a background run they
  * start is queued, so a run that could only stop at its first model call is refused up front.
  */
 export async function allowanceUsedUp(db: Db, actor_id: string, now: Date = new Date()): Promise<boolean> {
@@ -48,7 +48,7 @@ export async function allowanceUsedUp(db: Db, actor_id: string, now: Date = new 
 }
 
 /**
- * What a turn's acts have spent on model calls of their own (the drafter `answer_revise` runs, S2b),
+ * What a turn's acts have spent on model calls of their own (the drafter `answer_revise` runs),
  * apart from the turn's own steps (`own_task`): runs charged under the turn's id by another task.
  */
 export function actSpend(db: Db, turn_id: string, own_task: string): number {

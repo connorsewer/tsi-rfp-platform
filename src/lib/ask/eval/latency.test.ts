@@ -2,7 +2,7 @@ import type { UIMessageChunk } from "ai";
 import { describe, expect, it } from "vitest";
 import { latencyReport, latencyWatch, median } from "./latency";
 
-// R4a: how long a turn's stream took to show a first step and a first sentence.
+// How long a turn's stream took to show a first step and a first sentence.
 
 function watched(chunks: Array<[number, UIMessageChunk]>) {
   let clock = 1_000;

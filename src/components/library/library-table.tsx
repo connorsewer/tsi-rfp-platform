@@ -30,7 +30,7 @@ export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
 
 export interface LibraryTableRow extends LibraryRow {
   snippet?: string;
-  /** Holds some of the search words, not all (audit L-10). */
+  /** Holds some of the search words, not all. */
   near?: boolean;
 }
 
@@ -62,7 +62,7 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
 };
 
 /**
- * The snippet's matched words. Audit L-10: FTS marks them (\u0002…\u0003), stemmed forms and a
+ * The snippet's matched words. FTS marks them (\u0002…\u0003), stemmed forms and a
  * half-typed last word included; typed words are the fallback for an unmarked snippet.
  */
 function Highlight({ text, words }: { text: string; words: string[] }) {
@@ -100,15 +100,14 @@ function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: st
     );
   }
   const e = encode("trust", row.trust);
-  // Design audit B14: the narrow row names the trust state too, unreviewed included, as the column does.
+  // The narrow row names the trust state too, unreviewed included, as the column does.
   const facts = [e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
   if (!facts.length) return null;
   return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-xl:block">{facts.join(" · ")}</span>;
 }
 
 /**
- * The whole text of a cell the fixed layout may cut short, as the cell's own tooltip (design audit
- * B14: no truncated cell without one). The cell is what truncates, so the title sits on it.
+ * The whole text of a cell the fixed layout may cut short, as the cell's own tooltip (no truncated cell without one). The cell is what truncates, so the title sits on it.
  */
 function cellTip(id: string, r: LibraryTableRow, names: Map<string, string>): string | undefined {
   switch (id) {
@@ -209,7 +208,7 @@ export interface LibraryTableProps {
   /** Query words to mark in the snippet column. */
   words: string[];
   /**
-   * LI-03: search results as stacked rows, title over the matching words, so the title isn't
+   * Search results as stacked rows, title over the matching words, so the title isn't
    * squeezed between a match column and the fixed ones. The page hides those columns.
    */
   stacked?: boolean;
@@ -360,7 +359,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                 <TableCell
                   hide="xl"
                   className="w-8 cursor-pointer py-0 pl-3"
-                  // IX-20: the whole cell picks, not just the 14 px box. The box keeps its own handler.
+                  // The whole cell picks, not just the 14 px box. The box keeps its own handler.
                   onClick={(e) => {
                     e.stopPropagation();
                     if (e.target === e.currentTarget) onPick!(row.id, index, e.shiftKey);
@@ -390,11 +389,11 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                         href={`/content/${row.id}`}
                         title={row.original.title}
                         className={cn("block w-fit max-w-full truncate text-foreground outline-none hover:underline @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
-                        // L-21: Tab reaches each row through its title, and focus selects it like a click does.
+                        // Tab reaches each row through its title, and focus selects it like a click does.
                         onFocus={() => {
                           if (!selected) onSelect(row.id);
                         }}
-                        // A5-18: a click on the title opens the entry, like any link. A click elsewhere on the row selects it and previews.
+                        // A click on the title opens the entry, like any link. A click elsewhere on the row selects it and previews.
                         onClick={(e) => e.stopPropagation()}
                       >
                         {row.original.title}

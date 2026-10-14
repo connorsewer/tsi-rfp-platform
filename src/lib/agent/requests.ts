@@ -20,7 +20,7 @@ import { agentActsOn } from "./switch";
  * itself, each through approveResponse as that person. For the rest the card opens the page where
  * the person does it, and they close the request there.
  *
- * D-189 (S2f): an act an agent may not run itself waits as a card (`./acts.ts`), filed here as an
+ * D-189: an act an agent may not run itself waits as a card (`./acts.ts`), filed here as an
  * `act` request for the person the key acted for when the card was made. Only that person presses
  * it, from Today, and the press runs the act as them; marking it done or declining it runs nothing.
  */
@@ -96,7 +96,7 @@ export interface FileRequestInput {
   object_ids?: string[];
   summary: string;
   rationale?: string | null;
-  /** S2f-2: the confirm act a person is asked to do on its page, and its input, already checked by the act door (./acts.ts). */
+  /** The confirm act a person is asked to do on its page, and its input, already checked by the act door (./acts.ts). */
   act?: string;
   act_input?: Record<string, unknown>;
 }
@@ -124,7 +124,7 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     if (input.rfp_id && found.some((f) => f.rfp_id !== input.rfp_id)) return { ok: false, error: "Every answer must belong to that RFP." };
   }
   if (input.kind === "act" && input.act) {
-    // S2f-2: a writer's confirm act with a page, which the person does there; no card.
+    // A writer's confirm act with a page, which the person does there; no card.
     const def = defOf(input.act);
     if (object_ids.length || !def || def.class !== "confirm" || def.who !== "writer" || !ACT_PAGE[def.name]) return { ok: false, error: "An act request names a confirm act a person does on its page." };
   } else if (input.kind === "act") {
@@ -154,7 +154,7 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
   return { ok: true, request: row, open_in_app: requestHref(row) };
 }
 
-/** The act request filed for a card: who it was filed for is read from here, never from the key (D-189, H1). */
+/** The act request filed for a card: who it was filed for is read from here, never from the key (D-189). */
 export function actRequestFor(db: Db, card_id: string): AgentRequestRow | undefined {
   return db
     .select()
@@ -169,7 +169,7 @@ export function actRequestFor(db: Db, card_id: string): AgentRequestRow | undefi
 const cardOf = (db: Db, row: Pick<AgentRequestRow, "object_ids">) =>
   row.object_ids[0] ? db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, row.object_ids[0])).get() : undefined;
 
-/** Leaves an act request's card unpressed: closing the request any way but its press runs nothing (D-189, H2). */
+/** Leaves an act request's card unpressed: closing the request any way but its press runs nothing (D-189). */
 function leaveCard(db: Db, row: AgentRequestRow, actor_type: "user" | "system", actor_id: string) {
   const card = cardOf(db, row);
   if (!card || card.decision !== "pending") return;
@@ -194,9 +194,9 @@ function leaveCard(db: Db, row: AgentRequestRow, actor_type: "user" | "system", 
 }
 
 /**
- * D-189 (H1). An act request whose person can't act any more (their account turned off or gone, or
+ * D-189. An act request whose person can't act any more (their account turned off or gone, or
  * made a viewer) is declined, and its card left, the next time requests are read: nobody else may
- * press a card filed for them, or close a confirm act asked of them (S2f-2), so it would wait for
+ * press a card filed for them, or close a confirm act asked of them, so it would wait for
  * ever and hold one of the agent's open slots.
  * The system's housekeeping, written only when such a request is open. Returns how many.
  */
@@ -291,7 +291,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   if (input.decision === "approve") {
     const wanted = new Set(input.approve_ids ?? row.object_ids);
     const ids = row.object_ids.filter((i) => wanted.has(i));
-    // AI plan phase 1: the same rule as the Approve button. A version the checks haven't read waits.
+    // The same rule as the Approve button. A version the checks haven't read waits.
     const checked = checkedVersions(db, ids);
     for (const id of ids) {
       if (!checked.has(id)) {
@@ -310,7 +310,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
     .where(eq(agent_requests.request_id, row.request_id))
     .returning()
     .get();
-  // Marked done or declined, an act's card is left as it is: nothing runs but its press (D-189, H2).
+  // Marked done or declined, an act's card is left as it is: nothing runs but its press (D-189).
   if (row.kind === "act") leaveCard(db, closed, "user", actor_id);
   event(db, closed, "agent_request.decided", "user", actor_id, { decision: input.decision, approved, skipped: skipped.length });
   return { ok: true, approved, skipped };
@@ -319,7 +319,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
 const defOf = (name: string | null | undefined) => (name && Object.hasOwn(REGISTRY, name) ? (REGISTRY[name as keyof typeof REGISTRY] as unknown as ActionDef) : undefined);
 
 /**
- * S2f-2 (H2): a confirm request's act, checked again as things are now, as the person it was filed
+ * A confirm request's act, checked again as things are now, as the person it was filed
  * for would take it at its page's button: the act's sentence now, or why it no longer applies. It
  * only reads: it writes no row and no event, charges nothing, and never closes the request.
  */
@@ -337,7 +337,7 @@ function confirmNow(db: Db, row: AgentRequestRow, def: ActionDef): { says: strin
   return isActionRefusal(drawn) ? { says: null, stale: `No longer applies: ${drawn.message}` } : { says: drawn.says, stale: null };
 }
 
-/** What Today and Settings › Agents show of an act request: the card's own sentence and act, from the stored proposal (D-189), or a confirm act checked again now (S2f-2). */
+/** What Today and Settings › Agents show of an act request: the card's own sentence and act, from the stored proposal (D-189), or a confirm act checked again now. */
 function actView(db: Db, row: AgentRequestRow) {
   const asked = defOf(row.act);
   if (row.act && asked) {
@@ -362,7 +362,7 @@ function actView(db: Db, row: AgentRequestRow) {
     act_title: def.title,
     undo: def.undo,
     lasting: def.undo === "none" && typeof def.lasting === "string" ? def.lasting : null,
-    // With AGENT_ACTS off the card reads as a plain request: its page, Mark done and Decline (H8).
+    // With AGENT_ACTS off the card reads as a plain request: its page, Mark done and Decline.
     pressable: agentActsOn() && card.decision === "pending",
     stale: null,
     page: null,

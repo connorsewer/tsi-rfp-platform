@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
-  // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
+  // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046).
   const head = await headers();
   const path = head.get("x-pathname") ?? "/";
   const theme = themeHead(head.get(NONCE_HEADER) ?? undefined);
@@ -82,10 +82,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     );
   }
   const who = await me();
-  // Audit N3: the rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
+  // The rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
   const shell = shellState(getDb(), path, await myViewer(), undefined, who);
   const name = who.name;
-  // A5-32: the person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
+  // The person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
   const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin" };
 
   return (

@@ -6,7 +6,7 @@ import { label } from "@/lib/rfp/labels";
 import type { Piece } from "./turn-view";
 
 /**
- * R7, DESIGN.md Ask "Copy is what's on screen": what Copy puts on the clipboard, read from what the
+ * DESIGN.md Ask "Copy is what's on screen": what Copy puts on the clipboard, read from what the
  * turn drew and never read again. Pure, so the tests can hold it.
  */
 
@@ -80,7 +80,7 @@ function cellText(cell: Cell, type: TableBlock["columns"][number]["type"], zone:
 }
 
 /**
- * Copy on a table block (R7 §5): the rows drawn, never more, under the headers as drawn, tab
+ * Copy on a table block: the rows drawn, never more, under the headers as drawn, tab
  * between cells and a line between rows, ready to paste into a sheet. The footer's quoted line,
  * where the buyer's words came from, goes last. Never every row, a total, or a file.
  */

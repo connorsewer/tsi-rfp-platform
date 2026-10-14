@@ -1,7 +1,7 @@
 import type { Refusal, RefusalCode } from "@/lib/shell/me";
 
 /**
- * Why an action refused (WO-ask step 0a). The request gates' codes come from `shell/me`
+ * Why an action refused. The request gates' codes come from `shell/me`
  * (`signed_out`, `read_only`, `super_admin`, `operator`); these are the ones `runAction` and Ask add:
  * - `not_allowed`: the principal's role, or a job whose person can't act any more;
  * - `rfp_closed`: the RFP is closed and the action isn't one of the few that work on a closed one;

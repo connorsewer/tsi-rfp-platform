@@ -131,7 +131,7 @@ export async function runGovernance(
 }
 
 /**
- * Audit W-01. Which of these answer versions have had the checks run. An edit writes a new
+ * Which of these answer versions have had the checks run. An edit writes a new
  * version with no flags, so an empty flag list alone can't tell "clean" from "never checked".
  */
 export function checkedVersions(db: Db, response_item_ids: string[]): Set<string> {

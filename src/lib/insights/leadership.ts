@@ -18,7 +18,7 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 
 /**
  * Lifecycle states folded into the stages the app shows (stages.ts stageOfState), so leadership reads
- * the same names as the stage bar (audit 2 IN-14). Submitted bids wait apart; closed states sit outside.
+ * the same names as the stage bar. Submitted bids wait apart; closed states sit outside.
  */
 export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: readonly RfpLifecycleState[] }> = [
   {
@@ -55,7 +55,7 @@ export interface DueRow {
   submission_timezone: string | null;
   days: number;
   schedule: RiskLevel | null;
-  /** Latest answers approved, of the questions that need one (as Write counts them; audit P-01). */
+  /** Latest answers approved, of the questions that need one (as Write counts them). */
   approved: number;
   answers: number;
 }
@@ -180,7 +180,7 @@ function cycleTime(db: Db, now: Date): CycleTime {
 
 function quarters(db: Db, now: Date): QuarterResult[] {
   const qs = lastQuarters(now).map((q) => ({ ...q, won: 0, lost: 0 }));
-  // Settled outcomes only, like the win rate (audit M7).
+  // Settled outcomes only, like the win rate.
   for (const o of countedOutcomes(db).values()) {
     if (!o.confirmed_at) continue;
     const t = new Date(o.confirmed_at).getTime();
@@ -257,7 +257,7 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });
 
-  // Due soon: open RFPs not yet submitted, deadline passed or inside 30 days, the same horizon as the KPI (U3-36). Soonest first.
+  // Due soon: open RFPs not yet submitted, deadline passed or inside 30 days, the same horizon as the KPI. Soonest first.
   const due: DueRow[] = [];
   for (const r of rows) {
     if (AFTER_SUBMISSION.has(r.lifecycle_state) || !r.submission_deadline) continue;

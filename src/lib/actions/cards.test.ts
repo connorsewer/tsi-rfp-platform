@@ -14,7 +14,7 @@ import { appendEvent } from "./events";
 import type { Principal } from "./principal";
 import { isActionRefusal, refuse } from "./refusal";
 
-// Ask may act here (WO-ask step 2: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
+// Ask may act here (WO-ask: ASK_ACTS on top of ASK and CSP=enforce); define.test.ts covers it off.
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
   vi.stubEnv("CSP", "enforce");
@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-// WO-ask step 0b (H1, H2): typed changes, cards made on the server, and one press.
+// Typed changes, cards made on the server, and one press.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t7" };
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "press-1" };
@@ -347,7 +347,7 @@ describe("press (H2)", () => {
   });
 });
 
-// WO-ask step 2: the do-card in the panel. What a card says, its one button, and whether this person may press it now.
+// The do-card in the panel. What a card says, its one button, and whether this person may press it now.
 describe("cardViews", () => {
   const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." });
   /** The RFP's own page stands for a view here; the route names pages by `lib/ask/views`. */
@@ -525,7 +525,7 @@ describe("a card's states (audit B5)", () => {
     expect(card(card_id).decision).toBe("pending");
   });
 
-  // Design audit on B5: the card's input is fixed, so a press, or a fresh card from it, would refuse the same way forever.
+  // The card's input is fixed, so a press, or a fresh card from it, would refuse the same way forever.
   it("says a card whose own input no longer passes is how things stand: no act button, no fresh card, its page named", async () => {
     const { db, turn_id, card_id, card } = await onTurn(strict as unknown as ActionDef);
     tightened = true;

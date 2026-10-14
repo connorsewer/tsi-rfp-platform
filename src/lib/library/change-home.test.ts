@@ -81,7 +81,7 @@ describe("where an answer's change lives", () => {
   });
 });
 
-// WO-ask step 2: the card for placing an answer's change in the library.
+// The card for placing an answer's change in the library.
 describe("a card for an answer's change in the library", () => {
   it("says what each home does for this person, and labels an unreviewed import's title as a document's words", () => {
     const { db, rfp, owner, entry, change_id } = setup();

@@ -4,7 +4,7 @@
  * holds the tree to both. A new action is defined or excluded; there is no "not yet" baseline.
  */
 
-/** G-08: the platform's own controls are the operator's, by hand, never Ask's or an agent's. */
+/** The platform's own controls are the operator's, by hand, never Ask's or an agent's. */
 const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
 
 /** The reasons the left-out actions share. */

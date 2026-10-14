@@ -63,7 +63,7 @@ export interface IntakeQueueItem extends IntakeDecisionItem {
   sender: string | null;
   senderEmail: string | null;
   portal: string | null;
-  /** Each file with its checksum, so it opens at /intake/[id]/file/[checksum] (audit A5-16). */
+  /** Each file with its checksum, so it opens at /intake/[id]/file/[checksum]. */
   files: Array<{ name: string; checksum: string }>;
   notes: string | null;
   /** The classifier's reading, when it ran and the provider answered. */
@@ -131,7 +131,7 @@ export interface LibraryReviewItem {
   body: string;
   trust: string;
   facts: Array<[string, string]>;
-  /** Audit A-02: the checks on the entry's current text. */
+  /** The checks on the entry's current text. */
   checks: BeforeApprove;
 }
 
@@ -213,11 +213,11 @@ export interface AnswerInReview {
   flags: Array<GovEncoding & { claim: string; detail: string }>;
   /** D-044: Jev reads the draft as committing TSI to a price, a deadline, a service level or a legal term. */
   binding: boolean;
-  /** AI plan 3.6: a sentence no cited source backs, as Write marks it. */
+  /** A sentence no cited source backs, as Write marks it. */
   newText: boolean;
-  /** Audit W-01: the checks have run on this version. No flags on an unchecked version means nothing yet. */
+  /** The checks have run on this version. No flags on an unchecked version means nothing yet. */
   checked: boolean;
-  /** Audit D-03: the checks are reading this version in the background right now. */
+  /** The checks are reading this version in the background right now. */
   checking: boolean;
 }
 
@@ -225,7 +225,7 @@ const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
 
 /**
  * The review_answers act's answers: the latest version per question in review, riskiest first
- * (AI plan 3.6, `byRisk`): blocked and contradicted claims, then answers that commit TSI (D-044),
+ * (`byRisk`): blocked and contradicted claims, then answers that commit TSI (D-044),
  * then new text, then the rest; the heaviest-scored question, then package order, breaks ties.
  */
 export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {

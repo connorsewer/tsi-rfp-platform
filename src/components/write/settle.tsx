@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * True once `value` differs from what it was when the component mounted. Motion marks a change
- * the person just made, not every page view (audit 2 P10, IN-10). A row that scrolls back into
+ * the person just made, not every page view. A row that scrolls back into
  * a virtual list remounts and stays still.
  */
 export function useChanged(value: unknown): boolean {

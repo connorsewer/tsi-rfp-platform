@@ -12,7 +12,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
 
 /**
- * An answer's own acts on Answers and Today, defined once (WO-ask step 2, conversion slice A). The
+ * An answer's own acts on Answers and Today, defined once. The
  * pages' buttons serve these through `serverAction` in `app/rfps/[rfp_id]/review/actions.ts`, which
  * turns the version a button shows into its question and version. Ask brings an earlier version's
  * words back itself, and Undo this turn withdraws them (`withdrawRestored`); it puts sending an
@@ -75,7 +75,7 @@ function uncheckedOf(db: Db, response_item_id: string): string | null {
 }
 
 /**
- * WO-ask step 3 (2b): approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
+ * Approving one version on Ask's always-human card. It refuses what Approve refuses, in its words: a
  * version that isn't this question's, checks still reading or not run on those words, then what `approveRefusal` says (already
  * approved, a newer version saved since, a blocked claim). The reason why it can ship is asked, as the page asks it, only while a
  * contradicted claim stands on those words. The card reads the version's status and what the checks found on it.
@@ -97,7 +97,7 @@ function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
 }
 
 export const REVIEW_ANSWER_ACTIONS = {
-  /** Backlog M7: an older version's words, saved as the next version and checked like any edit, charged to the person. */
+  /** An older version's words, saved as the next version and checked like any edit, charged to the person. */
   answer_restore: defineAction({
     name: "answer_restore",
     title: "Bring back an earlier version's words",
@@ -168,7 +168,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
       override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
     }),
-    // WO-ask step 3 (2b): the press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
+    // The press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
     // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
     person: [{ name: "override_reason", label: "Why this can ship as written", required: true }],
     preview: (i, { db }) => approvePreview(db, i),

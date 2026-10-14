@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/reread-staleness.ts [--dry-run] [--all] [--max-jev 500]`
  *
- * D-063 (audit A-05). Asks the library's one out-of-date question of entries whose only read
+ * D-063. Asks the library's one out-of-date question of entries whose only read
  * is the tagging pass's old one, flagged entries first. Without `--all` it reads only the
  * entries the old question flagged, so the Cleanup filter's "Likely out of date" is the new
  * read's. Jev calls only (no OpenAI spend), capped by `--max-jev`. Resumable: an entry with a

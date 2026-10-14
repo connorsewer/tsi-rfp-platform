@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import type { ShownTurn } from "./use-ask";
 
 /**
- * Audit B4: Ask's footprint on the page. A row a press points at, or a row an act Ask ran changed,
+ * Ask's footprint on the page. A row a press points at, or a row an act Ask ran changed,
  * lights once with the page's land fade (`animate-land`: the selection fill fading out). Pages mark
  * their rows with `data-row`. A land never takes focus, and it scrolls only when the person pressed
  * something (a citation, or Open or Show on a page), to the nearest edge. Under reduced motion there

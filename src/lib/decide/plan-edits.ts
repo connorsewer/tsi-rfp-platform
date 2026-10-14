@@ -8,7 +8,7 @@ import type { MilestoneRow, TaskRow } from "./plan";
 import { MILESTONE_STATUS_CHOICES, canRemoveTask, type MilestoneStatusChoice } from "./task-status";
 
 /**
- * AE-2 (admin-editing gaps 4 and 9). A person keeps the plan true after the model writes it:
+ * A person keeps the plan true after the model writes it:
  * add a task, rename or re-date a task or milestone, move a milestone along, and take off a
  * task that was added by hand or never started. Each change is one workflow event, so the
  * Activity log reads the plan's history the way it reads the model's first pass.
@@ -93,7 +93,7 @@ export function addTask(
     new_state: task.status,
     related_object_type: "task",
     related_object_id: task.task_id,
-    // The whole row as it went on, so Undo this turn takes it off only while it is still just that (WO-ask step 2).
+    // The whole row as it went on, so Undo this turn takes it off only while it is still just that.
     metadata: { title, due_at, start_at: task.start_at, row: task },
   });
   return { ok: true, task };
@@ -176,7 +176,7 @@ export function removeTask(db: Db, input: { rfp_id: string; task_id: string; act
       owner_role: task.owner_role,
       added_by_hand: !task.ai_run_id,
       ai_run_id: task.ai_run_id,
-      // The whole row, so Undo this turn can put it back exactly (WO-ask step 2).
+      // The whole row, so Undo this turn can put it back exactly.
       row: task,
     },
   });

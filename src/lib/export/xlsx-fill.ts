@@ -87,7 +87,7 @@ export async function fillQuestionnaire(
 
   const written: FilledCell[] = [];
   const unslotted: UnslottedAnswer[] = [];
-  // Backlog M6: the answer versions this file carries, so "Start from last time" reuses what went out.
+  // The answer versions this file carries, so "Start from last time" reuses what went out.
   const answersWritten: string[] = [];
   // One layout read per sheet, only to find the sheet's short-answer column.
   const yesNoColumn = new Map<string, number | null>();

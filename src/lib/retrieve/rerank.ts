@@ -31,7 +31,7 @@ export const SCORE_SCALE = {
  * D-077. What a person's approval is worth in the reranked order, on the judge's 1 to 5 scale: a
  * trusted answer that "answers it; needs light editing" (4) ties an unreviewed one read at 4.5.
  * An answer written for this very requirement (an expert's, or its approved answer, added from the
- * Inbox) gets the same again. The judge still reads the words only (audit A-09); the bonus is added
+ * Inbox) gets the same again. The judge still reads the words only; the bonus is added
  * to its score here, and the stored score stays the judge's.
  */
 const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
@@ -41,7 +41,7 @@ const OWN_ANSWER_BONUS = 0.5;
 export const CANDIDATE_CHARS = 1200;
 
 /**
- * AI plan phase 1. What the judge reads of a candidate: its title and, when the body is longer than
+ * What the judge reads of a candidate: its title and, when the body is longer than
  * the budget, the window of the body that best matches the requirement instead of its opening. A
  * long answer whose relevant paragraph sits late is not scored on its preamble.
  */
@@ -119,7 +119,7 @@ export async function rerankWithJudge(
   const judged = hits.slice(0, topN);
   const tail = hits.slice(topN);
 
-  // Audit A-09: the judge reads only the requirement and each answer's text (its title is the
+  // The judge reads only the requirement and each answer's text (its title is the
   // question it answers). Trust and use already weigh in the lexical blend and the tie-break
   // below; told them here too, a popular answer would count twice.
   const mode = opts.mode ?? rerankMode();

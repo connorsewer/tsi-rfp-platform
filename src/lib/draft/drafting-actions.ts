@@ -25,7 +25,7 @@ import { personNote, revisedFrom, revisionNotes } from "./revise";
 import * as P from "./drafting-previews";
 
 /**
- * Drafting, defined once (WO-ask step 2, S2e-2). The Draft page's buttons, Today's Run checks and
+ * Drafting, defined once. The Draft page's buttons, Today's Run checks and
  * the Changes pages serve these through `serverAction` in `app/rfps/[rfp_id]/drafting/*actions.ts`;
  * Ask and outside agents run the same definitions. A draft, a restore and a copy write the
  * question's next version, which Undo this turn withdraws while nobody has touched it since
@@ -35,7 +35,7 @@ import * as P from "./drafting-previews";
  */
 type Said = { ok: boolean; message: string };
 
-// What each field is, and where its id is found: the words Ask's tools carry (WO-ask step 2).
+// What each field is, and where its id is found: the words Ask's tools carry.
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The question's id, from the RFP's Draft page (sections[].questions[].requirement_id).");
 const version = z.number().int().positive().nullish().describe("The answer's version, from the open answer on the Draft page, or null for its newest.");
@@ -47,7 +47,7 @@ const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 export const DRAFTING_ACTIONS = {
-  /** Draft one answer. The checks then read every claim back in the background (audit D-03), charged to the person. */
+  /** Draft one answer. The checks then read every claim back in the background, charged to the person. */
   answer_draft: defineAction({
     name: "answer_draft",
     title: "Draft an answer",
@@ -77,7 +77,7 @@ export const DRAFTING_ACTIONS = {
     },
   }),
 
-  /** W-04: ends the drafting run after the draft in progress. What it drafted stays, and the stop is on the record with the run. */
+  /** Ends the drafting run after the draft in progress. What it drafted stays, and the stop is on the record with the run. */
   draft_all_stop: defineAction({
     name: "draft_all_stop",
     title: "Stop drafting",
@@ -120,8 +120,8 @@ export const DRAFTING_ACTIONS = {
   }),
 
   /**
-   * Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. A person's claim (rule 12).
-   * On Ask's always-human card the person may leave any of them out (`leave_out`, WO-ask step 3); the page's button approves all.
+   * Approves every clean answer, each on its own record; re-read at the moment of approval. A person's claim (rule 12).
+   * On Ask's always-human card the person may leave any of them out (`leave_out`); the page's button approves all.
    */
   answer_approve_clean: defineAction({
     name: "answer_approve_clean",
@@ -320,7 +320,7 @@ export const DRAFTING_ACTIONS = {
     },
   }),
 
-  /** Every check over one version: each sentence against its sources, then the governance checks (audit D-03), charged to the person. */
+  /** Every check over one version: each sentence against its sources, then the governance checks, charged to the person. */
   answer_run_checks: defineAction({
     name: "answer_run_checks",
     title: "Run the checks",

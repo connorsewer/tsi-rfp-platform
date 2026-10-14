@@ -27,7 +27,7 @@ import { recordEvent } from "@/lib/domain/events";
 const CRM_CREATE_EVENT = "crm.record_created" as const;
 const STARTING_STATUS = "Determining Whether to Respond";
 
-/** Why nothing may be created right now, or null. The CRM write switch (A5-23) stops creating as it stops write-back. */
+/** Why nothing may be created right now, or null. The CRM write switch stops creating as it stops write-back. */
 export function crmCreateBlocked(db: Db, env: Record<string, string | undefined> = process.env): string | null {
   const sw = crmWriteSwitch(db, env);
   if (sw.env_off) return "Writing to the CRM is off on this server (CRM_WRITE=off), so nothing is added to it.";

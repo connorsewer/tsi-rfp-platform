@@ -18,7 +18,7 @@ import { citationAtoms, stripMarkers } from "@/lib/write/citations";
 type Save = (formData: FormData) => Promise<ReviewActionResult>;
 
 /**
- * Design audit B16: edit an answer where it sits on the Document, without leaving the page.
+ * Edit an answer where it sits on the Document, without leaving the page.
  * The same editor and the same save as Answers (`saveEdit`): the words become the next version,
  * an approved answer goes back to review, and the checks read the new words by themselves.
  */
@@ -90,7 +90,7 @@ export function DocumentEdit({
       aria-label={`Edit ${label}`}
       className="flex flex-col gap-1.5"
       onKeyDown={(e) => {
-        // The editor claims Esc for itself (audit RF-21); Esc typed in it still stops editing.
+        // The editor claims Esc for itself; Esc typed in it still stops editing.
         if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
       }}
       onSubmit={(e) => {

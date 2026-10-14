@@ -169,7 +169,7 @@ export async function checkLibraryFacts(
       const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, null, "library_facts");
       report.judge_calls += numbers.calls;
       if (numbers.fallback && gateway) {
-        // Jev audit: Jev stopped answering (often the day's limit). Nothing is stamped, so the next
+        // Jev stopped answering (often the day's limit). Nothing is stamped, so the next
         // run reads this entry with Jev instead of skipping it as checked by value only (D-096).
         report.fallback = true;
         report.stopped = "judge_unavailable";

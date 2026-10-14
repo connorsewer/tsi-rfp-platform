@@ -8,7 +8,7 @@ import type { ActionRefusal } from "./refusal";
 import { REGISTRY, type ActionName, type Registry } from "./registry";
 
 /**
- * The page's side of an action (WO-ask step 0a). A `"use server"` file exports
+ * The page's side of an action. A `"use server"` file exports
  * `export const x = serverAction("name", (…the button's arguments) => input)`: the button keeps
  * its arguments, and the definition runs for the person at the button through `runAction`.
  * The parity guard and the gate table read that line's text (`shell/action-scan.ts`).

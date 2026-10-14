@@ -69,7 +69,7 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
 }
 
 /**
- * Audit U3-08: the deadline on the viewer's clock ("3:00 PM CDT", the team's unless given) when the
+ * The deadline on the viewer's clock ("3:00 PM CDT", the team's unless given) when the
  * header shows it on the buyer's clock at a different hour, so one deadline never reads as two.
  * Null when both clocks agree.
  */

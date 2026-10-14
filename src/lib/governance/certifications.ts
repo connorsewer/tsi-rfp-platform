@@ -53,7 +53,7 @@ function blockedPattern(phrase: string): RegExp {
 /**
  * TSI holds neither HITRUST nor ISO 27001 (certification is under way). Each
  * may be called "aligned" and nothing more, and even that is best left out, so the blocked message
- * says only to leave it out rather than coaching the "aligned" wording (audit U3-44).
+ * says only to leave it out rather than coaching the "aligned" wording.
  */
 function allowedPhrasing(phrase: string): string {
   if (/hitrust/i.test(phrase)) return "TSI doesn't hold HITRUST. Leave it out.";

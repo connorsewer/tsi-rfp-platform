@@ -39,7 +39,7 @@ function Section({ title, href, more, children }: { title: string; href?: string
 }
 
 /**
- * Flow review Phase 3 (FX-06). "The RFP": the package, its fields and its requirements, opened
+ * "The RFP": the package, its fields and its requirements, opened
  * from the header on any stage. What needs a person comes first; the rest is a glance, with the
  * full views one click away. `?rfp=1` opens it, so any page can link here.
  */
@@ -49,7 +49,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
   const close = () => void setParam(null);
-  // Audit 2 RF-26: open on the title, not the first link (its ring read as a selection), and
+  // Open on the title, not the first link (its ring read as a selection), and
   // hand focus back to "The RFP" on close so Esc doesn't drop it on the page.
   const trigger = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -108,7 +108,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
           </section>
 
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
-            {/* A5-08: the read's status comes from the stage bar's line, so the two can't disagree. */}
+            {/* The read's status comes from the stage bar's line, so the two can't disagree. */}
             {read && (
               read.status === "failed" ? (
                 <FormError role="status">{`${read.name} stopped: ${read.message}`}</FormError>
@@ -125,7 +125,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
                 {brief.fields.map((f) => (
                   <div key={f.label} className="contents">
                     <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
-                    {/* B17: a person's confirmation is on screen as the named decision chip; a value as the package states it stays plain. */}
+                    {/* A person's confirmation is on screen as the named decision chip; a value as the package states it stays plain. */}
                     <dd className="min-w-0 break-words">
                       {f.value}
                       {f.confirmed && <GovernanceChip family="neutral" label={CONFIRMED.label} icon={CONFIRMED.icon} by={f.confirmedBy ?? undefined} className="ml-1.5 align-middle" />}

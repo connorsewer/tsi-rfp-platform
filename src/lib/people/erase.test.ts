@@ -170,7 +170,7 @@ describe("erasePerson", () => {
     expect(actorName(former)).toBe("Former colleague");
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: placeholder }, NOW)).toMatchObject({ ok: false, message: "They're already erased." });
 
-    // G-10a: the rows it rewrote keep their stored hashes, the tombstone lists them, and the chain holds.
+    // The rows it rewrote keep their stored hashes, the tombstone lists them, and the chain holds.
     const stored = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, e.hash]));
     for (const t of (erased.metadata as { touched: Array<{ sequence: number; hash: string }> }).touched) expect(t.hash).toBe(stored.get(t.sequence));
     expect(verifyChain(db)).toMatchObject({ ok: true, broken: null });

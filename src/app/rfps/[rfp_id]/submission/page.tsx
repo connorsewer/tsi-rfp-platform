@@ -58,14 +58,14 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the human acts around
  * submission in order, with a rail that holds the verdict, what is on the record and the next act.
- * Audit A5-13: final QA is done on Review › Final QA and the outcome on Debrief; this page links
+ * Final QA is done on Review › Final QA and the outcome on Debrief; this page links
  * to them. Stays at /submission until the Wave 2 route move.
  * This app never submits (rule 8).
  */
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
   await showViewerTimes();
   const signed = await signedIn();
-  // Design C1: a viewer reads the checklist and the record; confirming, authorizing and receipts are a writer's.
+  // A viewer reads the checklist and the record; confirming, authorizing and receipts are a writer's.
   const { rfp_id } = await params;
   const db = getDb();
   const canWrite = await seesRfpEdits(db, rfp_id);
@@ -104,7 +104,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
 
   const rail = (
     <>
-      {/* Design audit B8: a closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
+      {/* A closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
       {closed ? (
         <RailBlock id="ready-h" label="When it closed">
           <p className="text-title-sm font-semibold">{`${met} of ${counted.length} checks met`}</p>

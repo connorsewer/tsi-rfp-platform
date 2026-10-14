@@ -7,7 +7,7 @@ import { summary, type PurgeReport } from "./summary";
 const NOTICE_DAYS = 3;
 
 /**
- * G-11a. The keeper's Today line about retention, for the first three days after the nightly
+ * The keeper's Today line about retention, for the first three days after the nightly
  * purge first ran. Reads only the settings row, so Today needn't load the purge or the queue.
  */
 export function retentionNotice(db: Db, now = new Date()): { title: string; summary: string } | null {

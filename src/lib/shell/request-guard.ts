@@ -5,7 +5,7 @@
  * checks. Real data sits far below every number here: the longest library answer is about 51,000
  * characters, the longest title about 2,200.
  *
- * G-32b. The counters live in the database's `request_counters` table once it is open, so a
+ * The counters live in the database's `request_counters` table once it is open, so a
  * restart doesn't hand a password guesser or a flood a fresh window, and the proxy and the server
  * actions count into the same rows. Before the database opens (tests, a site that never opens it)
  * and if a write to it fails, a counter keeps its window in memory, as before. One instance on one
@@ -36,7 +36,7 @@ export const RATE_LIMITS = {
   /** Posts to review links from one address. A reviewer records one verdict per link. */
   reviewPosts: { max: 30, windowMs: 10 * 60_000 },
   /**
-   * Browser reports of what the page script policy blocked (G-32a), from one address. A page that
+   * Browser reports of what the page script policy blocked, from one address. A page that
    * trips a rule reports once per load, so 60 a minute covers a busy office; they never count
    * against the posts real changes use, so a noisy page or a stranger's junk can't crowd them out.
    */
@@ -70,7 +70,7 @@ export interface CounterStore {
 let store: CounterStore | null = null;
 let storeFailed = false;
 
-/** G-32b. Counters with a scope count into the database from here on. `getDb` calls this when it opens it. */
+/** Counters with a scope count into the database from here on. `getDb` calls this when it opens it. */
 export function keepCountersIn(sqlite: Database.Database | null): void {
   store = sqlite ? sqliteStore(sqlite) : null;
 }
@@ -221,7 +221,7 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
  * D-157. A write from another site's page. A browser sends the site password (and a lax cookie on
  * a top-level form post) with it, so a page elsewhere could post to a route here. Server actions
  * check this themselves; route handlers (Word downloads, Library snippets) get it here. Browsers
- * always name the origin of a write, cross-site or not (G-32b), so a signed-in write that names
+ * always name the origin of a write, cross-site or not, so a signed-in write that names
  * none didn't come from a page here and is refused too; a write with no session or password is
  * refused by the gate anyway. Exempt paths keep their own credential: the agent endpoint takes a
  * key in a header no other site can set, a review link its token, and CSP reports carry nothing.

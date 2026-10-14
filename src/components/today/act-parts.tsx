@@ -76,13 +76,13 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
 };
 
 /**
- * The footer every Today act shares (DESIGN.md "Always-human act", design call B13): who the act
+ * The footer every Today act shares (DESIGN.md "Always-human act"): who the act
  * records as, on the line above the act's buttons, which sit on the right. `note` replaces the line
  * when the act says it differently ("Each gate records as …"); `after` adds to it.
  */
 export function ActBar({ actor, note, after, children }: { actor: string; note?: React.ReactNode; after?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    // Audit SH-04: the bar runs edge to edge, its row keeps the form's measure so Record sits under the form.
+    // The bar runs edge to edge, its row keeps the form's measure so Record sits under the form.
     <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 @max-xl:px-4 @max-xl:[&_kbd]:hidden">
       <div className="flex max-w-3xl flex-col items-end gap-1.5">
         {note ? <p className="text-table text-muted-foreground">{note}</p> : <RecordsAs actorName={actor} note={after} />}
@@ -94,7 +94,7 @@ export function ActBar({ actor, note, after, children }: { actor: string; note?:
 
 /** Scroll region above the action bar. */
 export function DetailScroll({ children }: { children: React.ReactNode }) {
-  // One measure for the head, the explanation and the form, so their right edges line up (design audit UI, Today).
+  // One measure for the head, the explanation and the form, so their right edges line up.
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 @max-xl:px-4">
       <div className="max-w-3xl">{children}</div>

@@ -30,7 +30,7 @@ function likeness(l: TrackRecordLine, questions: number): string {
   return parts.join(", ");
 }
 
-/** Audit IX-41: the last bid with this client, moved here from the RFP header. */
+/** The last bid with this client, moved here from the RFP header. */
 function LastTime({ bid }: { bid: LastBid }) {
   return (
     <p className="text-table text-pretty">
@@ -48,7 +48,7 @@ function LastTime({ bid }: { bid: LastBid }) {
 }
 
 /**
- * AI plan 6.1. Past bids like this one, from the app's post-mortems and the CRM pipeline (D-082):
+ * Past bids like this one, from the app's post-mortems and the CRM pipeline (D-082):
  * how many, since when, how many won, then the closest few with their outcome, why they were lost,
  * and the answers they used. The sample size is always the first thing said. No odds, no model.
  */

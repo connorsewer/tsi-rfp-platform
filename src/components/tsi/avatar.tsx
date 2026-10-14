@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 
 /**
- * One avatar for every site (design audit CS-06). `xs` 18 px for act bars and queue rows,
+ * One avatar for every site. `xs` 18 px for act bars and queue rows,
  * `sm` 20 px for table rows, `md` 22 px for the rail footer, `lg` 24 px beside a decision,
  * `xl` 32 px for a profile.
  */

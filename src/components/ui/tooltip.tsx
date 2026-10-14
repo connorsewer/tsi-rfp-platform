@@ -21,7 +21,7 @@ function TooltipProvider({
 const STAY_OPEN = new Set(["Tab", "Shift", "Control", "Meta", "Alt"])
 
 /**
- * Audit RF-30. A tooltip closes on any key press other than moving focus: a shortcut (J, G T, a
+ * A tooltip closes on any key press other than moving focus: a shortcut (J, G T, a
  * stage digit) means the person moved on, even when focus stays on the trigger.
  */
 function Tooltip({ open, defaultOpen, onOpenChange, ...props }: TooltipPrimitive.Root.Props) {

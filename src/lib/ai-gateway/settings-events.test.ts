@@ -5,7 +5,7 @@ import { workflow_events } from "@/lib/domain/schema";
 import { saveTeamZone } from "@/lib/time/team-zone";
 import { recordTierChange, type Tiers } from "./settings";
 
-// G-05. Settings an auditor asks about: who changed the model, who moved the team's clock.
+// Settings an auditor asks about: who changed the model, who moved the team's clock.
 const tiers: Tiers = { fast: { provider: "openai", model_id: "gpt-6-luna" }, reasoning: { provider: "openai", model_id: "gpt-6-sol" } };
 const events = (db: ReturnType<typeof openDb>, type: "settings.models_changed" | "settings.team_zone_changed") =>
   db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).all();

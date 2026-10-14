@@ -5,7 +5,7 @@ import { cleanLine } from "@/lib/shell/clean-text";
 
 /**
  * The RFP list's and an RFP header's buttons, and Today's owner, deadline and CRM forms. Each act
- * is defined once in `lib/rfp/work-actions.ts` (WO-ask, conversion slice D); these keep the
+ * is defined once in `lib/rfp/work-actions.ts`; these keep the
  * arguments the page hands over and turn them into the definition's input.
  */
 

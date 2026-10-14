@@ -1,5 +1,5 @@
 /**
- * G-02b. Which commit the site runs, from the variables Railway sets on a deploy from GitHub.
+ * Which commit the site runs, from the variables Railway sets on a deploy from GitHub.
  * The promote workflow tags that commit live-YYYY.MM.DD, so this names the release. Null on a
  * laptop, where the checkout says it.
  */

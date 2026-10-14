@@ -46,7 +46,7 @@ describe("server action gates", () => {
     expect(staleFiles).toEqual([]);
   });
 
-  // G-03. Open means nobody is asked who they are, so only the doors that carry their own proof
+  // Open means nobody is asked who they are, so only the doors that carry their own proof
   // stay open: signing in, a token in the link, the admin password, a person's own zone. A read
   // of record text or a model call is never one of them; it asks `reader()`.
   it("keeps open only the actions that carry their own proof", () => {

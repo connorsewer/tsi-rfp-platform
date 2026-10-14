@@ -22,7 +22,7 @@ import { hiddenRfp } from "./missing";
 import type { AskEnded, AskRunning } from "./away-words";
 
 /**
- * Audit T-08. What the shell shows around a page: rail counts, the names behind the ids in
+ * What the shell shows around a page: rail counts, the names behind the ids in
  * the path, and running jobs. The root layout renders it once; after a client navigation the
  * shell asks /api/shell for the new path, because a root layout doesn't re-render then.
  */
@@ -46,17 +46,17 @@ export interface ShellState {
   };
   /** Ask UI, Needs you: the conversation where something in Ask waits on this person (`askWaiting`), for the dot and the button to open. Null while Ask is off. */
   askWaiting: string | null;
-  /** R10: the person's turn still running, for the Ask button's working dot and the tab title's dot while Ask isn't in front. Null while Ask is off. */
+  /** The person's turn still running, for the Ask button's working dot and the tab title's dot while Ask isn't in front. Null while Ask is off. */
   askRunning: AskRunning | null;
-  /** R10: how the turn the browser watched running came out (`watch`), matched by its id. Null until it ends, and while Ask is off. */
+  /** How the turn the browser watched running came out (`watch`), matched by its id. Null until it ends, and while Ask is off. */
   askEnded: AskEnded | null;
   /** D-193: Ask's empty-state suggestions for this page, where it has its own (the RFP's Overview). Null elsewhere, and while Ask is off. */
   askMoves: string[] | null;
-  /** Sidebar v2: the rail's "Your RFPs", sorted by what needs the person (rail-rfps.ts). */
+  /** The rail's "Your RFPs", sorted by what needs the person (rail-rfps.ts). */
   railRfps: RailRfp[];
   /** Whether those are every live RFP (a super admin's) rather than the person's own: the group's name says which. */
   railRfpsAll: boolean;
-  /** Sidebar v2: the rail's "Conversations", the person's last few, pinned first. Empty while Ask is off (H5). */
+  /** The rail's "Conversations", the person's last few, pinned first. Empty while Ask is off. */
   railConversations: RailConversation[];
 }
 
@@ -105,7 +105,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     .all()
     .filter((j) => !rfpId || j.rfp_id !== rfpId);
   const now = new Date();
-  // One Today computation serves the count and the RFP rows: the request's own, or the rail's memo (audit N3, T-07).
+  // One Today computation serves the count and the RFP rows: the request's own, or the rail's memo.
   const mine = acts ?? railActs(db, actorId, now);
   const waiting = asking ? waitingConversations(db, me.actorId) : [];
   return {

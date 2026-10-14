@@ -11,7 +11,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
- * D-067 (audit D-01, D-03). One quiet line in the stage bar: what the AI is working on, a
+ * D-067. One quiet line in the stage bar: what the AI is working on, a
  * step that stopped, or the act the RFP waits on you for. While a step runs the page
  * re-reads itself; when a step it watched lands, a toast says what came back.
  */
@@ -27,7 +27,7 @@ export function ChainLine({
   const pathname = usePathname();
   const seen = useRef<Map<string, string> | null>(null);
   const [pending, start] = useTransition();
-  // A5-08: background steps, drafting runs and answer checks, on one line.
+  // Background steps, drafting runs and answer checks, on one line.
   const working = workingWords(status);
   const live = !!working;
   const press = (run: () => Promise<{ ok: boolean; message: string }>) =>
@@ -57,7 +57,7 @@ export function ChainLine({
   }, [live, router]);
 
   const failed = status.failed;
-  // A5-08: a stopped step stays until a person retries or dismisses it.
+  // A stopped step stays until a person retries or dismisses it.
   const fix = failed && (
     <span className="flex shrink-0 items-center gap-2">
       {pathname !== failed.href && (

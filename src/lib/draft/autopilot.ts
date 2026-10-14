@@ -12,12 +12,12 @@ import { draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
 import { byWeight, scoringWeights } from "./bid-context";
 
 /**
- * AI plan phase 3: autopilot to a reviewed first draft. Once the plan is approved, the questions
+ * Autopilot to a reviewed first draft. Once the plan is approved, the questions
  * the library covers are drafted and checked in the background, so the team opens Write to
  * drafts waiting for review, not a queue waiting for a click. It decides from the library read
  * (D-069) which questions are worth a draft:
  * - covered, by an approved entry or only by unreviewed ones: drafted;
- * - covered only in part (AI plan 3.1): drafted, and where the draft is missing a fact, an expert
+ * - covered only in part: drafted, and where the draft is missing a fact, an expert
  *   question naming it is drafted too, waiting for a person to approve it (nothing sends, rule 8);
  * - nothing in the library: left for an expert, and counted as a gap.
  * It never redrafts: it runs only while the RFP has no answer at all, and only up to the policy's
@@ -86,7 +86,7 @@ export function autopilotPlan(db: Db, rfp_id: string, per_draft_usd: number, per
 }
 
 /**
- * AI plan 3.1. After a thin question's draft: the facts the drafter said it couldn't find
+ * After a thin question's draft: the facts the drafter said it couldn't find
  * (`open_questions`, which feed AI-TASK-011) go to the subject area's expert as one expert question,
  * waiting for approval. A draft that found everything asks nothing. A declined draft asks for the
  * answer itself. The question is routed as "Ask an expert" routes it.
@@ -130,7 +130,7 @@ export interface FirstDraftsPreview {
 }
 
 /**
- * Gaps review small fix: what confirming the tier and plan will spend, said before it runs.
+ * What confirming the tier and plan will spend, said before it runs.
  * Null when confirming starts nothing (autopilot off, or the RFP already has answers).
  */
 export async function firstDraftsPreview(db: Db, rfp_id: string): Promise<FirstDraftsPreview | null> {
@@ -160,12 +160,12 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
 
   const correlation_id = `autopilot-${rfp_id}-${Date.now()}`;
   const only = plan.draft.slice(0, plan.fits);
-  // AI plan 3.1: the thin questions ride on the row, so a run picked up after a restart still asks.
+  // The thin questions ride on the row, so a run picked up after a restart still asks.
   const job = enqueueDrafting(db, gateway, rfp_id, correlation_id, `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers`, { autopilot: true, gaps: plan.gaps.length, only, limit: plan.fits, ask: plan.ask });
   return { started: true, job_id: job.job_id, plan };
 }
 
-/** AI plan 3.1: of the expert questions a finished autopilot run drafted, how many still wait for a person's approval. */
+/** Of the expert questions a finished autopilot run drafted, how many still wait for a person's approval. */
 export function asksWaiting(db: Db, job: { payload: unknown; result: unknown } | null | undefined): number {
   const ids = (job?.result as { asked?: string[] } | null)?.asked ?? [];
   if (!(job?.payload as { autopilot?: boolean } | null)?.autopilot || !ids.length) return 0;

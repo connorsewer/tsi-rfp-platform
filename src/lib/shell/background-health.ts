@@ -24,7 +24,7 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   library_sweep: { label: "Weekly library sweep", noun: "weekly library sweep", service: "The library sweep", href: "/settings/system#library-search", stallAfter: 1 },
   // Once a night (D-165): one failed night is a day with no copy off the volume.
   backup: { label: "Nightly backup", noun: "nightly backup", service: "The backup bucket", href: "/settings/system#backups", stallAfter: 1 },
-  // G-14c. Failures that would reach only the server log.
+  // Failures that would reach only the server log.
   // Once a minute: five in a row is five minutes of agent wake-ups and deliveries not going out.
   agent_routines: { label: "Agent routines", noun: "agent routines", service: "An agent's address", href: "/settings/agents", stallAfter: 5 },
   // At most every five minutes, after an edit: three stopped refreshes leave new entries out of meaning search.
@@ -33,11 +33,11 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   job_queue: { label: "Background queue", noun: "background queue", service: "The background queue", href: "/settings/system", stallAfter: 5 },
   // After questions change: three passes that stopped mean reworded questions aren't being linked.
   reworded: { label: "Reworded-question check", noun: "reworded-question check", service: "The AI service", href: "/settings/system#models", stallAfter: 3 },
-  // G-10a. Weekly: one broken link means the record was changed outside the app.
+  // Weekly: one broken link means the record was changed outside the app.
   event_chain: { label: "Event record check", noun: "event record check", service: "The event record", href: "/settings/system", stallAfter: 1 },
 };
 
-/** G-14c. Model calls that failed in the last hour before the keeper hears of it. */
+/** Model calls that failed in the last hour before the keeper hears of it. */
 export const MODEL_ERRORS_PER_HOUR = 5;
 
 /** A healthy run of a frequent timer rewrites the row at most this often, not on every tick. */
@@ -130,7 +130,7 @@ function countModelErrors(db: Db, now: Date): { count: number; first: string | n
   return { count: r?.count ?? 0, first: r?.first ?? null };
 }
 
-/** G-14c. More than a handful of failed model calls in an hour reads as the provider, not one bad question. */
+/** More than a handful of failed model calls in an hour reads as the provider, not one bad question. */
 function modelErrors(db: Db, now: Date): StalledTask | null {
   const { count, first } = modelErrorsLastHour(db, now);
   if (count <= MODEL_ERRORS_PER_HOUR || !first) return null;
@@ -148,7 +148,7 @@ function modelErrors(db: Db, now: Date): StalledTask | null {
   };
 }
 
-/** Like plainError (audit A-03): a key, a host or a status code never reaches the page. */
+/** Like plainError: a key, a host or a status code never reaches the page. */
 function plainReason(error: string | null, service: string): string {
   if (!error) return "It didn't say why.";
   if (/\b(api key|token|OPENAI_|TYPESAFE_|CRM_|SAM_|SMTP|\.env\b|ECONN|ENOTFOUND|ETIMEDOUT|fetch failed|status code \d{3}|\b[45]\d\d\b)/i.test(error)) return `${service} couldn't be reached or refused the app's sign-in.`;

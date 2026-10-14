@@ -2,7 +2,7 @@ import { dayInZone } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
 
 /**
- * Moments for display (audit CS-10, D-052). Every helper reads the instant in one named zone, so
+ * Moments for display (D-052). Every helper reads the instant in one named zone, so
  * the server and any browser print the same day: the one passed (the person's own, from
  * `viewerZone` or `useZone`), else the team's (D-164). Deadlines have their own zone and live in
  * `src/components/rfp/dates.ts`; these are for events, sends and runs.
@@ -35,7 +35,7 @@ export const timeOfDay = (iso: string, zone: string = shownZone()): string => ne
 const BARE_DAY = /^\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?Z)?$/;
 
 /**
- * "Sep 24" for a planned day (audit CS-10). A plan or SLA date the model wrote as a bare day
+ * "Sep 24" for a planned day. A plan or SLA date the model wrote as a bare day
  * ("2026-11-10", or midnight UTC) reads as that day; a real instant reads on TSI's clock.
  */
 export const plannedDay = (iso: string, zone: string = shownZone()): string =>
@@ -45,7 +45,7 @@ export const plannedDay = (iso: string, zone: string = shownZone()): string =>
 
 /**
  * The same day `plannedDay` prints, as a date input's value ("2026-11-10"), so a picker opens on
- * the day the row shows (AE-2). Empty for an unreadable value.
+ * the day the row shows. Empty for an unreadable value.
  */
 export function plannedDate(iso: string, zone: string = shownZone()): string {
   if (BARE_DAY.test(iso)) return iso.slice(0, 10);

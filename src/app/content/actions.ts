@@ -10,8 +10,8 @@ import { acting, reader, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 
 /**
- * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`
- * (WO-ask step 2, slice B); these keep the arguments the page hands over and turn them into the
+ * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`;
+ * these keep the arguments the page hands over and turn them into the
  * definition's input. Adding a document and a Word copy stay the page's own (wave 0).
  */
 
@@ -62,19 +62,19 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
 
 export const decideLibraryChange = serverAction("library_change_decide", (sent: DecisionInput) => ({ change_id: sent.change_id, decision: sent.decision, edited_text: sent.edited_text, seen_version: sent.seen_version }));
 
-/** An approved answer or expert answer offered to the library (D-028): add, update the close entry, or dismiss (with why, audit L-19). */
+/** An approved answer or expert answer offered to the library (D-028): add, update the close entry, or dismiss (with why). */
 export const decideInboxCandidate = serverAction("library_inbox_decide", (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => ({ candidate_id: input.candidate_id, as: input.as, text: input.text ?? null, title: input.title ?? null, note: input.note ?? null }));
 
-/** AI plan 4.3: a repeated edit offered to its library entry. Accepting writes the entry's next version. */
+/** A repeated edit offered to its library entry. Accepting writes the entry's next version. */
 export const decideRepeatedEdit = serverAction("library_repeated_edit_decide", (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => ({ proposal_id: input.proposal_id, as: input.as, note: input.note ?? null }));
 
 /** D-123: answers that state a registry fact differently, updated to the registry's value or dismissed. */
 export const decideFactEditsAction = serverAction("library_fact_edits_decide", (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => ({ ids: input.ids, as: input.as, note: input.note ?? null }));
 
-/** AI plan 4.3: compare drafted answers with the words people left, now (free, no model). */
+/** Compare drafted answers with the words people left, now (free, no model). */
 export const compareEdits = serverAction("library_compare_edits", () => ({}));
 
-/** L-18: the entries behind one person's suggestion, read when a person opens the group. */
+/** The entries behind one person's suggestion, read when a person opens the group. */
 export async function suggestedEntriesFor(person_id: string): Promise<SuggestedEntry[]> {
   if (!(await reader()).ok) return [];
   return suggestedEntries(getDb(), person_id);
@@ -82,12 +82,12 @@ export async function suggestedEntriesFor(person_id: string): Promise<SuggestedE
 
 /**
  * D-042: one person's current SME-map suggestions become owner assignments under the actor;
- * with ids (L-18), only the entries left ticked.
+ * with ids, only the entries left ticked.
  */
 export const acceptSuggestedOwners = serverAction("library_owners_accept_suggestions", (person_id: string, content_item_ids?: string[]) => ({ person_id, content_item_ids: content_item_ids ?? null }));
 
-/** D-070 (audit A-08): the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */
+/** D-070: the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */
 export const runLibraryCleanup = serverAction("library_cleanup_run", () => ({}));
 
-/** Audit L-19: Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
+/** Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
 export const readInboxWithJev = serverAction("library_inbox_read", () => ({}));

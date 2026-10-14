@@ -90,7 +90,7 @@ export function evidenceKey({ ev, open = false, shown, last }: { ev: string | nu
 }
 
 /**
- * Design audit B10: where focus goes once Evidence closes. Closed from inside the dock (Esc, its
+ * Where focus goes once Evidence closes. Closed from inside the dock (Esc, its
  * close button), focus goes back to what opened it while that is still on the page, else to Ask's
  * composer when Ask is behind, else to the page. Closed from anywhere else, focus stays where the
  * person put it, unless it fell to the body (Back closed it): then Ask's composer, else the page.
@@ -102,7 +102,7 @@ export function evidenceCloseFocus({ fromDock, lost, opener, askOpen }: { fromDo
 }
 
 /**
- * Design audit B10: `]` between the page and the dock. From the page it moves into the tab in
+ * `]` between the page and the dock. From the page it moves into the tab in
  * front and remembers where it came from; from the dock it goes back there, and does nothing when
  * focus never came from the page. With nothing open it only says so.
  */
@@ -112,7 +112,7 @@ export function dockKey({ open, inDock, back }: { open: boolean; inDock: boolean
   return back ? "back" : "none";
 }
 
-/** `compact` (R9, Ask at full size): the strip hugs its labels at the left rather than stretching across the workspace. */
+/** `compact` (Ask at full size): the strip hugs its labels at the left rather than stretching across the workspace. */
 export function RightDock({ tabs, active, onActivate, compact = false }: { tabs: DockTab[]; active: DockTabId | null; onActivate: (id: DockTabId) => void; compact?: boolean }) {
   const shown = shownTab(tabs, active);
   const root = useRef<HTMLDivElement>(null);

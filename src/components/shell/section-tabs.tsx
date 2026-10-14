@@ -7,7 +7,7 @@ import { InsightsTabs } from "@/components/insights/insights-tabs";
 import { SettingsNav } from "./settings-nav";
 
 /**
- * Audit 6 P3: a section's views sit in one place, a row of tabs right under the top bar, for the
+ * A section's views sit in one place, a row of tabs right under the top bar, for the
  * Library, Insights and Settings alike. An RFP's views stay under its stages.
  */
 export function SectionTabs() {

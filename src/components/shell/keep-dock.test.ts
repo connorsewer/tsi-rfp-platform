@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { firstDock, neverCarries, nextDock, placeOf, type DockNow, type DockSeen } from "./keep-dock";
 
-// R1: while Ask is open, moving through the app keeps it open; nothing that leaves the app carries it.
+// While Ask is open, moving through the app keeps it open; nothing that leaves the app carries it.
 
 /** Every route under src/app as its URL pattern, with [segment] as a stand-in id. */
 function routes(file: string): string[] {

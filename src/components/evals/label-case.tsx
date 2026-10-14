@@ -37,7 +37,7 @@ function Value({ value }: { value: unknown }) {
 }
 
 /**
- * Jev audit step 4. One case: what Jev read and the question it was asked, answered with one key.
+ * One case: what Jev read and the question it was asked, answered with one key.
  * Y yes, N no, S skip, U undoes the last. Jev's own answer is never shown, so the label is the
  * person's own.
  */

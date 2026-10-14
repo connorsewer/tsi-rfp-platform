@@ -75,7 +75,7 @@ export interface LibraryViewProps {
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** The Add menu (P2), rendered by the page with its server actions bound. */
+  /** The Add menu, rendered by the page with its server actions bound. */
   newEntry?: React.ReactNode;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
@@ -84,7 +84,7 @@ export interface LibraryViewProps {
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
 export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
-  // Design C1: a viewer searches and reads; picking, bulk changes and find and replace are a writer's.
+  // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
@@ -114,7 +114,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     }, 150);
     return () => clearTimeout(t);
   }, [text, p.q, setP]);
-  // L-21: a failed search says so and offers Retry instead of spinning.
+  // A failed search says so and offers Retry instead of spinning.
   const [failedQ, setFailedQ] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -157,7 +157,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     return hitMap ? sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
   }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
 
-  // L-09: every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
+  // Every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
   const [range, setRange] = useState<[number, number]>([0, 60]);
   const onRangeChange = useCallback((start: number, end: number) => setRange((r) => (r[0] === start && r[1] === end ? r : [start, end])), []);
   const asked = useRef(new Set<string>());
@@ -294,7 +294,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
-    // Search results stack the matching words under each title (LI-03), with only Trust and Used
+    // Search results stack the matching words under each title, with only Trust and Used
     // beside them; otherwise the tagging pass's summary line shows, once it has run.
     const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
@@ -360,7 +360,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           actions={
             <>
               {newEntry}
-              {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
+              {/* With the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
               <DropdownMenu>
                 <Tip text={"Export"}><DropdownMenuTrigger className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
                   <FileOutput aria-hidden className="size-3.5" />
@@ -379,7 +379,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
         {total > 0 && (
           <>
-            {/* Beauty pass P7: the cleanup item ends the counts line; the search sits in the table's toolbar. */}
+            {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
             <div className="-mt-1">
               <HealthStrip health={health} tail={cleanup} />
             </div>
@@ -457,11 +457,11 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 ) : (
                   shownCount
                 )}
-                {/* LI-05: the Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
+                {/* The Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
-              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. Design audit B15: not offered on zero matches. */}
+              {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
                   Draft an answer from these
@@ -486,7 +486,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              {/* Design audit B15: with nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
+              {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
               {canWrite && view.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-xl:px-1.5">
                   <Replace aria-hidden />

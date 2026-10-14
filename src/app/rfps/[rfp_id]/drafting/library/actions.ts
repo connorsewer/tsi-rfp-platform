@@ -4,7 +4,7 @@ import { serverAction } from "@/lib/actions/server";
 import type { SendResult } from "@/lib/review/link-actions";
 
 /**
- * write-library-used.md "Send for review", and audit W-15's send to each entry's owner. Both are
+ * write-library-used.md "Send for review" and the send to each entry's owner. Both are
  * defined once (`lib/review/link-actions.ts`); these keep the arguments Library used hands over.
  */
 export type SendForReviewResult = SendResult;

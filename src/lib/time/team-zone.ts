@@ -33,7 +33,7 @@ export function saveTeamZone(db: Db, zone: string, actor_id: string, now = new D
   const value: StoredTeamZone = { zone: picked, changed_by: actor_id, changed_at: now.toISOString() };
   putSetting(db, KEY, value, value.changed_at!);
   setTeamZone(picked);
-  // G-05: the zone decides when "today" turns over and when work is due, so a change is on the record.
+  // The zone decides when "today" turns over and when work is due, so a change is on the record.
   if (from !== picked)
     recordEvent(db, { correlation_id: `settings-${crypto.randomUUID()}`, event_type: "settings.team_zone_changed", actor_type: "user", actor_id, previous_state: from, new_state: picked, related_object_type: "setting", related_object_id: KEY });
   return { ok: true };

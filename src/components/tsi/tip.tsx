@@ -2,7 +2,7 @@ import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode 
 import { TipTooltip } from "./tip-tooltip";
 
 /**
- * Design audit B17: the words a control or a state carries beyond its label, in the shared tooltip
+ * The words a control or a state carries beyond its label, in the shared tooltip
  * rather than the browser's `title` (which never shows on keyboard focus and can't be styled).
  * Wraps one element that takes props and a ref; with no `text` it is just that element. A
  * truncated cell keeps its `title` with its own words (DESIGN.md), so it doesn't need this.

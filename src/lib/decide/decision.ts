@@ -23,7 +23,7 @@ const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] a
 export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
 
 /**
- * A5-07. Passing on a bid needs no decision package: a no-pursue can be recorded from any state
+ * Passing on a bid needs no decision package: a no-pursue can be recorded from any state
  * before the decision, package or not. Pursuing still rests on the package (and the Triage checks).
  */
 const PASSABLE_STATES = ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", ...DECIDABLE_STATES] as const satisfies readonly E.RfpLifecycleState[];
@@ -62,7 +62,7 @@ const DECISION_STATE: Record<PursuitDecision, (typeof E.DECISION_STATE)[number]>
   park_pending_information: "parked_pending_information",
 };
 
-/** What happens after each decision. The form prefills it (audit D-05); the person can change it. */
+/** What happens after each decision. The form prefills it; the person can change it. */
 export const NEXT_ACTION: Record<PursuitDecision, string> = {
   pursue: "Confirm tier and plan",
   conditional_pursue: "Confirm tier and plan, and settle the conditions",
@@ -126,7 +126,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (!pkg && input.decision !== "no_pursue") throw new Error("Generate the decision package before recording a decision.");
 
   // With no package there is no suggestion to override: the row carries the decision itself as
-  // the recommendation (the column is required) and the event says no package was read (A5-07).
+  // the recommendation (the column is required) and the event says no package was read.
   const system_recommendation = pkg?.recommended_decision ?? input.decision;
   const override_flag = input.decision !== system_recommendation;
   const override_reason = input.override_reason?.trim() ?? "";

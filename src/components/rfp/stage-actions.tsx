@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 export const STAGE_ACTIONS_ID = "stage-actions";
 
 /**
- * P5 (beauty pass): a stage view's one page-level act sits at the end of the sub-nav row
+ * A stage view's one page-level act sits at the end of the sub-nav row
  * instead of in a band of its own. On the server it renders nothing; it appears on hydration.
  */
 export function StageActions({ children }: { children: React.ReactNode }) {

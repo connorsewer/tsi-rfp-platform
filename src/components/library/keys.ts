@@ -14,7 +14,7 @@ const ACTIVATABLE = "a[href],button,summary,input,select,textarea,[role=button],
 /**
  * True when Enter already means something where focus is: a button, a link, a control. A page's
  * plain-Enter "open the row" stands down then, so Enter on a form's submit button submits it
- * instead of reopening the row it just closed (design audit IX-10).
+ * instead of reopening the row it just closed.
  */
 export function activatable(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;

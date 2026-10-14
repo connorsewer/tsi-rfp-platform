@@ -11,15 +11,15 @@ import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-// LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
+// A 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = cn(LINK_ALONE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60");
 
 /**
- * D-070 (audit A-08). The end of the health line (beauty pass P7): what the AI passes have read at
+ * D-070. The end of the health line: what the AI passes have read at
  * the current words and what changed since, with a capped Run that shows its estimate first. It
  * renders into the line's flex row; the last-run note and the confirm take their own rows.
  */
-/** Design C1: a viewer sees the counts and the last run; `run` is passed only to someone whose press works. */
+/** A viewer sees the counts and the last run; `run` is passed only to someone whose press works. */
 export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -34,7 +34,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: (
   }, [running, router]);
 
   const waiting = s.changed + s.untagged;
-  // LI-06: the line shows only when there is something to run, a run going, or a failure to see.
+  // The line shows only when there is something to run, a run going, or a failure to see.
   const facts = [
     s.changed ? `${fmt(s.changed)} changed since tagged` : null,
     s.untagged ? `${fmt(s.untagged)} never tagged` : null,

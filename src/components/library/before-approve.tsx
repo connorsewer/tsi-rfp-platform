@@ -29,7 +29,7 @@ const NUMBERS: Record<BeforeApprove["numbers"], string | null> = {
 };
 
 /**
- * Audit A-02. The checks a draft gets, shown where a library entry is approved: the trust sheet,
+ * The checks a draft gets, shown where a library entry is approved: the trust sheet,
  * Today's library form and the review page. Plain lines, the flag chips the rest of the app uses,
  * and nothing when there is nothing to say.
  */

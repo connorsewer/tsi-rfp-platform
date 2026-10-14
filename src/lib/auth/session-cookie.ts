@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/shell/actor";
 import { SESSION_MAX_DAYS } from "./accounts";
 
-/** D-089. The session cookie. It lasts as long as a session can (G-07a); the row says when it really ends. */
+/** D-089. The session cookie. It lasts as long as a session can; the row says when it really ends. */
 export async function setSessionCookie(token: string) {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,

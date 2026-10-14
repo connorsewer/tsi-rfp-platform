@@ -20,12 +20,12 @@ import { authorizePreDecisionWork } from "./predecision";
 import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 
 /**
- * The bid decision, defined once (WO-ask step 2, slice C). The page's buttons serve these through
+ * The bid decision, defined once. The page's buttons serve these through
  * `serverAction` in `app/rfps/[rfp_id]/decision/actions.ts`. The pursue decision, its revision and
  * pre-decision work are rule 12's, so they are confirm acts: Ask offers the always-human card, with
- * the person's own fields empty, and only the person's press fills them (WO-ask step 3). Writing the
+ * the person's own fields empty, and only the person's press fills them. Writing the
  * decision package and suggesting a tier run a model in the background, so they go on a card the
- * person presses, charged to them (S2e fork 5).
+ * person presses, charged to them.
  */
 type Said = { ok: boolean; message: string };
 
@@ -123,7 +123,7 @@ function decide(revises: boolean) {
       return { ok: false, message: plainError(err) };
     }
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP is now ${rfpIs(result.new_state)}.`;
-    // AI plan 3.5: a pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
+    // A pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
     const next = result.new_state === "pursue_approved" && startStep(db, await gatewayOf(gateway), i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
     return { ok: true, message: `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
   };

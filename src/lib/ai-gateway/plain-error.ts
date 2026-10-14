@@ -6,7 +6,7 @@ import { JudgeCallLimitError } from "./spend";
 import { JudgeUnavailableError } from "./judge";
 
 /**
- * Audit A-03. What a person reads when an AI step fails: what happened and what they can do,
+ * What a person reads when an AI step fails: what happened and what they can do,
  * never a provider string, a spend figure or an env variable. The technical message still goes
  * to the server log and the `ai_runs` row. Anything that isn't a gateway failure is a refusal the
  * app worded itself, so it passes through. `service` names what couldn't be reached when the

@@ -14,7 +14,7 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /**
- * Design audit B17: the one date control, in place of the browser's own date field (which looks
+ * The one date control, in place of the browser's own date field (which looks
  * different in every browser and speaks its own language). The closed picker reads the day in
  * words; open, it is a field to type the day in ("2026-11-17", "Nov 17"), which moves the grid as it
  * reads and picks on Enter, over a month grid the keyboard drives: Arrow Down from the field into it,

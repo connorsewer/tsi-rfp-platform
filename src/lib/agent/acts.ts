@@ -20,7 +20,7 @@ import { ensureAgentBudget } from "./spend";
 import { agentActsOn } from "./switch";
 
 /**
- * D-189 (WO-ask step 2, S2f). An outside agent's acts are the action definitions, the same ones a
+ * D-189. An outside agent's acts are the action definitions, the same ones a
  * page's button and Ask run, served while AGENT_ACTS is on (`./switch.ts`). A key's lanes decide
  * each act's door:
  * - a do act that can be taken back runs, on a key with the work lane;
@@ -32,7 +32,7 @@ import { agentActsOn } from "./switch";
  *   ask_person.
  *
  * The agent acts as itself (`agent.<name>`, `via: "mcp"`) for its key's person, whose role is read
- * again on every call and capped at writer: a super admin's act never reaches a key (G-04), and a
+ * again on every call and capped at writer: a super admin's act never reaches a key, and a
  * key whose person can't change anything reads only. Its runs are charged to it, inside its daily
  * cap (D-182); a press on its card is the person's own, charged to their week.
  *
@@ -60,9 +60,9 @@ export function agentDoor(def: Pick<ActionDef, "class" | "undo" | "who" | "descr
 const laneOf = (def: Pick<ActionDef, "proposes">, door: AgentDoor): OpKind => (door === "runs" && !def.proposes ? "work" : "propose");
 
 /**
- * The role an agent acts with: its person's, read again on each call, at most a writer (G-04).
+ * The role an agent acts with: its person's, read again on each call, at most a writer.
  * Null when its person can't change anything (turned off, a viewer, or no account with sign-in on):
- * then the key reads only (H3).
+ * then the key reads only.
  */
 export function agentRole(db: Db, agent: Pick<AgentIdentity, "on_behalf_of">): "writer" | null {
   const a = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, agent.on_behalf_of)).get();
@@ -98,7 +98,7 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   set_question_owner: ["owner_assign", "owner_assign_scope"],
   // A person's word now (slice C): an agent asks its person for it with ask_person, naming the act.
   confirm_field: ["extracted_field_confirm"],
-  // Conversion slice A: a person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
+  // A person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
   edit_answer: ["answer_revise"],
   write_answer: ["answer_draft"],
   record_sme_reply: ["sme_answer_record"],
@@ -167,7 +167,7 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   const { dry_run: dry, idempotency_key: key, why: reason, ...raw } = args;
   const principal = agentPrincipal(db, agent, ctx.correlation_id);
   if (!principal) return { error: `${agent.on_behalf_of} can't make changes, so agent ${agent.name} only reads.` };
-  // D-132: an act on a practice RFP reads as if the RFP weren't there, by the act's own RFP as well as the ids runOp checked (H10).
+  // D-132: an act on a practice RFP reads as if the RFP weren't there, by the act's own RFP as well as the ids runOp checked.
   const parsed = def.input.safeParse(raw);
   const rfp_id = parsed.success ? def.rfp?.(parsed.data) : undefined;
   if (rfp_id && practiceIds(db).has(rfp_id)) return { error: `No RFP ${rfp_id}.` };
@@ -175,7 +175,7 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   if (dry === true) return wouldDo(db, def, door, principal, raw);
   const idem = typeof key === "string" ? `mcp.${agent.name}:${key}` : undefined;
   if (door === "runs") {
-    // runOp checks the cap before a work-lane run; words proposed spend the drafter's call inside the same cap (H7).
+    // runOp checks the cap before a work-lane run; words proposed spend the drafter's call inside the same cap.
     if (def.proposes) ensureAgentBudget(db, agent.name, agent.daily_cap_usd);
     return runAction(def, principal, raw, { db, gateway: ctx.gateway, ...(idem ? { idempotency_key: idem } : {}) });
   }
@@ -183,7 +183,7 @@ async function runAct(ctx: OpContext, def: ActionDef, door: AgentDoor, args: Rec
   return idem ? once(db, { key: idem, action: def.name, principal }, card) : card();
 }
 
-/** dry_run: the act checked and its preview drawn, as the card or the run would, and nothing written (H7). */
+/** dry_run: the act checked and its preview drawn, as the card or the run would, and nothing written. */
 async function wouldDo(db: Db, def: ActionDef, door: AgentDoor, principal: Principal, raw: unknown) {
   const checked = checkAction(def, principal, raw, db);
   if (!checked.ok) return checked;
@@ -200,9 +200,9 @@ type Filed = { card: { id: string; says: ReturnType<typeof sentenceOf>["says"] }
 
 /**
  * Puts an act on a card for the key's person and files it in their Today as an `act` request, in
- * the person's name as the key holds it now (H1). The card counts toward the agent's open requests,
- * checked before it is made (H7). Its sentence and before-and-after are the app's preview; the
- * agent's own words are only its reason, shown as its own (H4).
+ * the person's name as the key holds it now. The card counts toward the agent's open requests,
+ * checked before it is made. Its sentence and before-and-after are the app's preview; the
+ * agent's own words are only its reason, shown as its own.
  */
 async function putOnCard(ctx: OpContext, def: ActionDef, principal: Principal, raw: unknown, rfp_id: string | null, reason: string | null): Promise<Filed | ActionRefusal> {
   const { db, agent } = ctx;
@@ -251,9 +251,9 @@ export function actRequestGate(db: Db, request_id: string): ActionDef["who"] {
 
 /**
  * The person presses their agent's card from Today (D-189): the same `press` as a card in Ask, at a
- * button, as them and charged to their week, with every check a press makes (H2). The request
+ * button, as them and charged to their week, with every check a press makes. The request
  * closes done with the act's own sentence; a press that refuses leaves both waiting. Only while
- * AGENT_ACTS is on: off, the card reads as a plain request (H8). Declining runs nothing (`decideRequest`).
+ * AGENT_ACTS is on: off, the card reads as a plain request. Declining runs nothing (`decideRequest`).
  */
 export async function pressActRequest(db: Db, principal: Principal, request_id: string, gateway?: AiGateway): Promise<{ ok: true; message: string; refresh: string[] } | ActionRefusal> {
   const row = db.select().from(agent_requests).where(eq(agent_requests.request_id, request_id)).get();
@@ -270,7 +270,7 @@ export async function pressActRequest(db: Db, principal: Principal, request_id: 
 /**
  * S2f-2 (D-189): the confirm acts an agent may ask its person to do. A writer's, with a page to do
  * it on (`ACT_PAGE`): a confirm act is a person's word, so the request only opens that page. A super
- * admin's act is never asked for by name (H3), and a line act never (it is a person's own).
+ * admin's act is never asked for by name, and a line act never (it is a person's own).
  */
 export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe">): boolean {
   return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name];
@@ -279,7 +279,7 @@ export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describ
 const ASK_ACT = (names: string[]) =>
   ` To ask them for one of the app's acts only a person confirms, pass kind "act" with act (its name) and input (what it takes, as its page would): it is checked now, and the request names it in the app's words and opens its page, where the person does it. Acts you may ask for this way: ${names.join(", ")}. For anything else only a person does, pass one of the other kinds as before.`;
 
-/** ask_person as served while AGENT_ACTS is on: the same op, and a request for a confirm act by name (S2f-2). */
+/** ask_person as served while AGENT_ACTS is on: the same op, and a request for a confirm act by name. */
 export function askPersonOp(base: Op): Op {
   const names = definitions().filter(askable).map((d) => d.name);
   return {
@@ -302,7 +302,7 @@ export function askPersonOp(base: Op): Op {
 /**
  * Files a request for a confirm act: checked as the agent's own act would be (its person's role,
  * a closed or practice RFP, the input), its sentence drawn by the act's preview, and the request
- * opening its page (H2, H3, H9, H10). The agent's words go only in the rationale (H4).
+ * opening its page. The agent's words go only in the rationale.
  */
 async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?: Record<string, unknown>; summary: string; rationale?: string; rfp_id?: string }) {
   const { db, agent } = ctx;
@@ -321,7 +321,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   if (rfp_id && practiceIds(db).has(rfp_id)) return { error: `No RFP ${rfp_id}.` };
   const drawn = def.preview ? await def.preview(checked.input, { db, principal }) : null;
   if (drawn && isActionRefusal(drawn)) return drawn;
-  // Only the sentence: never the before and after, or anything an act's page links to (H9).
+  // Only the sentence: never the before and after, or anything an act's page links to.
   const says = drawn?.says ?? def.title;
   const act_input = checked.input as Record<string, unknown>;
   const waiting = alreadyAsked(db, agent.on_behalf_of, def.name, act_input);
@@ -329,7 +329,7 @@ async function askForAct(ctx: OpContext, a: { kind: string; act?: string; input?
   const words = [a.summary.trim(), a.rationale?.trim()].filter(Boolean).join("\n\n");
   const filed = fileRequest(db, { agent_name: agent.name, on_behalf_of: agent.on_behalf_of, kind: "act", rfp_id, summary: says, rationale: words || null, act: def.name, act_input });
   if (!filed.ok) return { error: filed.error };
-  // The sentence, the request and its page: nothing the act shows, links to or would make (H9). The page opens as it always does, with nothing filled in from the input.
+  // The sentence, the request and its page: nothing the act shows, links to or would make. The page opens as it always does, with nothing filled in from the input.
   return { says: drawn?.from ? untrusted(says) : says, request_id: filed.request.request_id, open_in_app: actPagePath(def.name, { ...act_input, rfp_id }) ?? filed.open_in_app };
 }
 

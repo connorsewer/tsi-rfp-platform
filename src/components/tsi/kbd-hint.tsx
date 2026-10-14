@@ -7,7 +7,7 @@ const noop = () => () => {};
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /**
- * Audit T-12. The keys as this computer names them: TSI runs Windows, so ⌘ reads Ctrl there.
+ * The keys as this computer names them: TSI runs Windows, so ⌘ reads Ctrl there.
  * The server renders the Mac glyphs; the browser swaps them on first paint.
  */
 function useModKeys(): boolean {
@@ -32,8 +32,8 @@ export function PlatformKeys({ children }: { children: string }) {
 
 /**
  * A shortcut hint on a button or in a footer, hidden from screen readers so it stays out of the
- * button's name (audit IX-12); pass `announce` where the keys are the content, as in the shortcuts list. Pass the keys as a Mac user reads them ("⌘↵", "J").
- * Hidden below tablet width and on touch screens, where there is usually no keyboard (audit 2 SH-28).
+ * button's name; pass `announce` where the keys are the content, as in the shortcuts list. Pass the keys as a Mac user reads them ("⌘↵", "J").
+ * Hidden below tablet width and on touch screens, where there is usually no keyboard.
  */
 export function KbdHint({ children, className, onDark, announce }: { children: React.ReactNode; className?: string; onDark?: boolean; announce?: boolean }) {
   const apple = useModKeys();

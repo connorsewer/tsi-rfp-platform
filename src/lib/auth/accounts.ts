@@ -25,12 +25,12 @@ export const ROLE_HINT: Record<Role, string> = {
 };
 
 const INVITE_DAYS = 7;
-/** G-07a. A session ends after this many days unused, */
+/** A session ends after this many days unused, */
 const SESSION_IDLE_DAYS = 7;
 /** and after this many days whatever happens; the cookie lasts as long. */
 export const SESSION_MAX_DAYS = 30;
 const MIN_PASSWORD = 12;
-/** G-07a. Wrong passwords for one account in the window that lock it, and for how long. */
+/** Wrong passwords for one account in the window that lock it, and for how long. */
 export const ACCOUNT_LOCK = { tries: 10, window_ms: 15 * 60_000, lock_ms: 15 * 60_000, known_address_days: 30 } as const;
 export const LOCKED = "Too many wrong passwords for this account. Wait 15 minutes, or ask a super admin for a new sign-in link.";
 
@@ -49,7 +49,7 @@ const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = () => randomBytes(32).toString("base64url");
 const days = (n: number, from: Date) => new Date(from.getTime() + n * 86_400_000).toISOString();
 
-/** G-07a. Clears a lock and its count: on a sign-in, a new link, or a changed password. */
+/** Clears a lock and its count: on a sign-in, a new link, or a changed password. */
 const UNLOCKED = { failed_count: 0, failed_since: null, locked_until: null } as const;
 
 /** Wrong passwords for emails nobody owns, counted by the email's digest so none is stored. */
@@ -80,7 +80,7 @@ export function passwordOk(password: string, stored: string | null): boolean {
 }
 
 /**
- * G-07a. Passwords the length rule lets through but anyone would try first, lower-cased. With
+ * Passwords the length rule lets through but anyone would try first, lower-cased. With
  * these, a password made of the person's own name or email, or of the app's name, is refused.
  */
 const BANNED = new Set([
@@ -241,7 +241,7 @@ function emailOwner(db: Db, email: string): string | null {
 }
 
 /**
- * G-05. A sign-in, right or wrong, goes on the record with the address it came from. A refused one
+ * A sign-in, right or wrong, goes on the record with the address it came from. A refused one
  * names the account only when the email belongs to one: whatever else was typed (a mistyped
  * address, or a password in the wrong box) is never stored, and neither is any password.
  */
@@ -252,7 +252,7 @@ export function signIn(db: Db, input: { email: string; password: string; address
   const address = input.address ?? null;
   // The password is always checked, so a locked, unknown or turned-off email takes as long as any other.
   const right = passwordOk(input.password, a?.turned_off_at ? null : (a?.password_hash ?? null)) && Boolean(a);
-  // G-07a: ten wrong passwords for one email in 15 minutes lock it for 15 minutes, the right password
+  // Ten wrong passwords for one email in 15 minutes lock it for 15 minutes, the right password
   // included, except from an address the person signed in from lately, so guessing from elsewhere
   // can't keep them out. An email nobody owns locks the same way, so the lock says nothing about who has an account.
   if (a ? lockedUntil(a, now) && !(right && knownAddress(db, a.person_id, address, now)) : unknownEmails.blocked(emailKey(email), now.getTime())) {
@@ -369,14 +369,14 @@ function startSession(db: Db, person_id: string, now: Date): string {
   return t;
 }
 
-/** G-07a. When a session ends if it goes unused from `now`: a week on, but never past its 30th day. */
+/** When a session ends if it goes unused from `now`: a week on, but never past its 30th day. */
 function sessionEnd(created_at: string, now: Date): string {
   const idle = days(SESSION_IDLE_DAYS, now);
   const cap = days(SESSION_MAX_DAYS, new Date(created_at));
   return idle < cap ? idle : cap;
 }
 
-/** Who a session cookie belongs to, or null. A session in use stays alive for a week at a time, for 30 days at most (G-07a). */
+/** Who a session cookie belongs to, or null. A session in use stays alive for a week at a time, for 30 days at most. */
 export function sessionPerson(db: Db, t: string | undefined, now: Date = new Date()): Me | null {
   if (!t) return null;
   const at = now.toISOString();
@@ -427,7 +427,7 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
   if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
   if (a.role === input.role) return { ok: true, message: "Nothing changed." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  // G-04: one transaction, so a crash can't leave a viewer with a live key.
+  // One transaction, so a crash can't leave a viewer with a live key.
   const name = db.transaction((tx) => {
     tx.update(accounts).set({ role: input.role }).where(eq(accounts.person_id, input.person_id)).run();
     const name = nameOf(tx, input.person_id);
@@ -444,7 +444,7 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
   if (!a || a.turned_off_at) return { ok: true, message: "They already can't sign in." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
-  // G-04: one transaction, so a crash can't leave a turned-off person with a session or a live key.
+  // One transaction, so a crash can't leave a turned-off person with a session or a live key.
   const name = db.transaction((tx) => {
     tx.update(accounts).set({ turned_off_at: now.toISOString(), invite_hash: null, invite_expires_at: null }).where(eq(accounts.person_id, input.person_id)).run();
     endSessions(tx, input.person_id, now);
@@ -463,7 +463,7 @@ export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: 
   return { ok: true, message: `${name} is signed out everywhere.` };
 }
 
-/** G-07a. Accounts locked right now, for the super admin's Today, with the wrong passwords counted since the window opened. */
+/** Accounts locked right now, for the super admin's Today, with the wrong passwords counted since the window opened. */
 export function lockedAccounts(db: Db, now: Date = new Date()): { personId: string; name: string; until: string; tries: number }[] {
   return db
     .select({ personId: accounts.person_id, name: people.name, until: accounts.locked_until, tries: accounts.failed_count })
@@ -475,7 +475,7 @@ export function lockedAccounts(db: Db, now: Date = new Date()): { personId: stri
 }
 
 /**
- * G-07a. A super admin lifts a lock before it runs out, once they know it was the person. The
+ * A super admin lifts a lock before it runs out, once they know it was the person. The
  * count starts again; their password and sessions are untouched.
  */
 export function unlockAccount(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
@@ -488,7 +488,7 @@ export function unlockAccount(db: Db, input: { person_id: string; actor_id: stri
 }
 
 /**
- * G-07a. A person changes their own password: the current one first, then the new one under the
+ * A person changes their own password: the current one first, then the new one under the
  * same rules as an invite. Every session they have ends, and the one they're using starts afresh.
  */
 export function changePassword(db: Db, input: { person_id: string; current: string; next: string }, now: Date = new Date()): (AccountResult & { session?: string }) {

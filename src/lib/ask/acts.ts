@@ -18,7 +18,7 @@ import { outside, sourcesIn, type Outside } from "./untrusted";
 import type { TurnMemo } from "./view";
 
 /**
- * WO-ask step 2: Ask's acts, as tools made from the action definitions (`toolsFor`), so Ask runs
+ * Ask's acts, as tools made from the action definitions (`toolsFor`), so Ask runs
  * exactly what the page's button runs, under the person's own role, and nothing else. Only while
  * Ask may act (`askActsOn`, staging first), and only for a person who can write.
  *
@@ -30,7 +30,7 @@ import type { TurnMemo } from "./view";
  * only the context, and the person fills their own fields and presses. Line acts have no tool: Ask
  * takes the person to the page.
  *
- * An act that proposes words (`proposes`, S2b) changes nothing: its run leaves a proposed change the
+ * An act that proposes words (`proposes`) changes nothing: its run leaves a proposed change the
  * person reads in the conversation, can edit, and accepts or rejects there, as on Draft › Changes.
  * Ask calls it directly, inside the same door as every act.
  *
@@ -39,7 +39,7 @@ import type { TurnMemo } from "./view";
  *
  * Every call carries an idempotency key, the turn and its call id, so a retried step writes once.
  * Its row keeps what the tool returned, and every event the act writes names the call, so a Retry
- * after the step was lost puts the call back rather than running it again (S2d, `restoreLost`).
+ * after the step was lost puts the call back rather than running it again (`restoreLost`).
  * The turn's memo is cleared before and after each act, so a page read after it sees what it did.
  */
 
@@ -66,7 +66,7 @@ export { mayAct };
 /** Whether an act whose definition is for `who` is offered to someone of this role. */
 export const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
 
-/** A refusal a person reads in the panel as it is (audit B3): the model says only what comes next. */
+/** A refusal a person reads in the panel as it is: the model says only what comes next. */
 const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.";
 
 /** What the model reads when an act refuses: the person's words, the code, and how to go on. */
@@ -89,7 +89,7 @@ const CONFIRM = (def: ActionDef) =>
     def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
   }presses it, recorded as theirs via Ask. It can't be undone. Never pick or write what the card leaves to them, and never say it is done.`;
 
-/** WO-ask step 3 (2c): what an always-human card's wording asks of Ask, and where it names the words it came from. */
+/** What an always-human card's wording asks of Ask, and where it names the words it came from. */
 const WORDING = (def: ActionDef) =>
   ` Word ${def.wording!.map((f) => f.label.toLowerCase()).join(" and ")} from what you read; the card shows your wording beside the words it came from, read from the record, and the person may change it before pressing. ${
     def.ownSource ? "The card takes those words from the record itself." : 'Name where they came from as `source`; with nothing to name, make no card and ask the person where the words come from.'
@@ -159,7 +159,7 @@ export interface ActContext {
   gateway?: AiGateway;
   /**
    * Every id and page path this conversation's tool calls have returned, through the turn's last saved step: a card's wording
-   * names its source from these, so it names only words Ask read as the person (2c).
+   * names its source from these, so it names only words Ask read as the person.
    */
   read?: ReadonlySet<string>;
 }
@@ -207,7 +207,7 @@ export function toolsFor(ctx: ActContext): ToolSet {
 
 /**
  * The row an event is about, as the pages mark it: an answer's version lands on its question's
- * row, since the Draft page lists questions, not versions (S2e-2); anything else on its own id.
+ * row, since the Draft page lists questions, not versions; anything else on its own id.
  */
 function rowOf(e: { related_object_type: string | null; related_object_id: string | null; metadata: unknown }): string | null {
   const requirement_id = (e.metadata as { requirement_id?: unknown } | null)?.requirement_id;
@@ -215,7 +215,7 @@ function rowOf(e: { related_object_type: string | null; related_object_id: strin
 }
 
 /**
- * Audit B4: the row an act Ask ran changed, so the page can light it once: what the first event
+ * The row an act Ask ran changed, so the page can light it once: what the first event
  * the call wrote is about. Every act Ask runs today writes its task's, milestone's, section's or
  * answer's event first, and pages mark those rows by the same id (`acts.test.ts` lists them). An
  * act whose row no page marks lights nothing.
@@ -241,7 +241,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
   // The call rides on the principal, so every event the act writes names it (lib/domain/events.ts).
   const principal: Principal = { ...ctx.principal, ...(marked ? { marked: true as const } : {}), call };
   const idempotency_key = call.id;
-  // What the tool returns is kept in the act's own call row, as the model read it, for a Retry after this step is lost (S2d).
+  // What the tool returns is kept in the act's own call row, as the model read it, for a Retry after this step is lost.
   const keep = (output: ActResult) => ({ input, output });
   // A proposal already waits for the person, so a marked conversation's cards rule leaves it as it is.
   const carded = way === "card" || way === "confirm" || (way === "runs" && marked && markedActsOnCards());
@@ -254,7 +254,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
       const says = minted.from ? outside(minted.from, minted.says) : minted.says;
       return { ok: true, card: { id: minted.card_id, says, undo: def.undo }, waits: way === "confirm" ? WAITS_CONFIRM : WAITS_CARD };
     };
-    // 2c: Ask's wording names words it read in this conversation as the person, or the person's own message.
+    // Ask's wording names words it read in this conversation as the person, or the person's own message.
     const named = way === "confirm" && def.wording && !def.ownSource;
     const { source, ...rest } = (named ? input : {}) as { source?: unknown };
     if (named && (typeof source !== "string" || (source !== MESSAGE && !ctx.read?.has(source.toLowerCase())))) return failed(refusal("card_no_source"));

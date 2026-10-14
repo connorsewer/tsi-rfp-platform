@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * DESIGN.md Motion (design audit B11): one easing family, the ease-out and ease-in tokens. No
+ * DESIGN.md Motion: one easing family, the ease-out and ease-in tokens. No
  * other curve in a component, so a spring can't come back, and no other named easing either
  * (Tailwind's ease-in-out, ease-linear or an arbitrary ease-[…], a Web Animations easing string,
  * a keyword in a CSS transition or animation).

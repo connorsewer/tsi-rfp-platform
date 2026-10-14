@@ -27,7 +27,7 @@ const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
- * AE-3. The cadences a person can set on one entry, in months. The entry's own cadence wins over
+ * The cadences a person can set on one entry, in months. The entry's own cadence wins over
  * its subject areas'; the other stored values (per use, event driven, none) keep the policy's.
  */
 export const ENTRY_CADENCE_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 } as const satisfies Partial<Record<(typeof REVIEW_CADENCE)[number], number>>;

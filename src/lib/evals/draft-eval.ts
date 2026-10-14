@@ -17,7 +17,7 @@ import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
 import { seedUiFixture } from "./ui-fixture";
 
 /**
- * G-26. The drafting eval: AI-TASK-009 over the UI fixture's SGI questions, scored on what the
+ * The drafting eval: AI-TASK-009 over the UI fixture's SGI questions, scored on what the
  * model wrote. Every case runs on a fresh in-memory fixture; nothing touches the app's data.
  *
  * Replays use the one rule D-184 set for Ask (D-187): a step's key is the hash of the whole request

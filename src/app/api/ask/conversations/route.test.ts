@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-// R8 (D-188): Conversations' one endpoint, for the person's own conversations only.
+// D-188: Conversations' one endpoint, for the person's own conversations only.
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),
   headers: async () => ({ get: () => null }),

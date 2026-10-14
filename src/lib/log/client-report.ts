@@ -1,5 +1,5 @@
 /**
- * G-14b. What a page's error boundary sends home: name, message, stack and the path without its
+ * What a page's error boundary sends home: name, message, stack and the path without its
  * query. Only errors born in the browser: one with a digest came from the server, which already
  * logged it under that reference (instrumentation.ts onRequestError). Once per error, and never a
  * reason for the page to fail again.
