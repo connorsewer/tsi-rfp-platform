@@ -268,13 +268,12 @@ export function RequirementsView({
           />
           {p.filter !== "artifacts" && (
             <>
-              {/* A5-03: Kind decides what reaches Draft, so its filter always shows, with the rule beside it. */}
-              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
+              {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
+              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               {data.coverage?.at && (
                 <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
               )}
-              <span className="text-meta text-muted-foreground">Only Questions go to Draft.</span>
               {/* Find and Add question travel together, so a narrow page wraps them as one, still at the right. */}
               <span className="ml-auto flex min-w-0 items-center gap-2">
                 <label className="flex h-(--control-h) w-[280px] min-w-0 shrink items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
