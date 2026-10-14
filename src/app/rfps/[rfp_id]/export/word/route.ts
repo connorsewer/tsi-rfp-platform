@@ -51,7 +51,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
         correlation_id: `export-${rfp_id}`,
         related_object_type: requirement_ids.length === 1 ? "requirement" : "export_file",
         related_object_id: requirement_ids.length === 1 ? requirement_ids[0] : null,
-        metadata: { copy: "working", file_name: copy.file_name, answers: copy.count, key, ...(out ? { out: true, requirement_ids: copy.requirement_ids } : {}) },
+        metadata: { copy: "working", file_name: copy.file_name, answers: copy.count, comments: copy.comments, key, ...(out ? { out: true, requirement_ids: copy.requirement_ids } : {}) },
       });
     }
     return docxResponse(copy.buffer, copy.file_name);

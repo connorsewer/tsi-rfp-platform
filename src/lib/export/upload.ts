@@ -5,13 +5,15 @@ import { DOMParser } from "@xmldom/xmldom";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
-import { content_item_versions, content_items, document_imports, proposed_changes, requirements, response_items } from "@/lib/domain/schema";
+import { content_item_versions, content_items, document_imports, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
 import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
+import { appWords, readWordExtras, type WordComment } from "./word-extras";
 
 /**
  * An edited Word document coming back. Each tagged content control is read as it would
@@ -186,7 +188,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
 }
 
 export type UploadResult =
-  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number }
+  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts }
   | { ok: false; message: string };
 
 const latestAnswer = (db: Db, requirement_id: string) =>
@@ -298,7 +300,13 @@ export async function importEditedDocument(
   const file = path.join(dir, `${now.toISOString().replace(/[:.]/g, "-")}-${safe}`);
   fs.writeFileSync(file, input.buffer);
 
-  const summary = { found: read.items.length, unchanged, changed: proposals.length, unknown };
+  // D-204: the people's comments in an RFP's copy come back onto their threads. A file whose
+  // comments can't be read still brings its answers back.
+  let inFile: WordComment[] = [];
+  const rfp = input.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get() : undefined;
+  if (rfp) inFile = (await readWordExtras(input.buffer, appWords(db, rfp)).catch(() => null))?.comments ?? [];
+
+  const summary: { found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts } = { found: read.items.length, unchanged, changed: proposals.length, unknown };
   const row = db.transaction((tx) => {
     const imp = tx
       .insert(document_imports)
@@ -316,6 +324,10 @@ export async function importEditedDocument(
       metadata: { file_name: imp.file_name, checksum, ...summary },
     });
     propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
+    if (rfp && inFile.length) {
+      summary.comments = commentsFromWord(tx, { rfp_id: rfp.rfp_id, document_import_id: imp.document_import_id, uploader: input.actor_id, comments: inFile, now });
+      tx.update(document_imports).set({ summary }).where(eq(document_imports.document_import_id, imp.document_import_id)).run();
+    }
     return imp;
   });
   return { ok: true, document_import_id: row.document_import_id, ...summary };

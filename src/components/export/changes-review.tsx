@@ -14,8 +14,9 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useCanWrite } from "@/components/shell/who-can";
+import { useHeld, useUndo } from "@/components/shell/undo";
 
-type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
+type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
 type Place = (change_id: string, content_item_id: string, home: ChangeHome) => Promise<{ ok: boolean; message: string }>;
 type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => Promise<{ ok: boolean; message: string }>;
@@ -184,6 +185,7 @@ function ChangeCard({
   editing,
   setEditing,
   compact,
+  resolves,
   children,
 }: {
   row: ChangeRow;
@@ -196,6 +198,7 @@ function ChangeCard({
   setEditing: (on: boolean) => void;
   /** One line until opened: the table layout, for a turn that proposed several changes. */
   compact?: boolean;
+  resolves?: boolean;
   children?: ReactNode;
 }) {
   const canWrite = useCanWrite();
@@ -216,6 +219,21 @@ function ChangeCard({
       } else toast.error(r.message);
     });
   };
+  // D-204: "Accept and resolve" is one press and one Undo: nothing is written while the toast offers Undo.
+  const { hold } = useUndo();
+  const heldKey = `change:${row.change_id}`;
+  const held = useHeld(heldKey);
+  const threads = row.threads === 1 ? "its comment" : `${row.threads} comments`;
+  const acceptAndResolve = () =>
+    hold({
+      key: heldKey,
+      message: `Accepted ${row.label} and resolved ${threads}`,
+      commit: async () => {
+        const r = await decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version, resolve: true });
+        if (r.ok && (r.touched?.length || r.facts?.length)) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
+        return r;
+      },
+    });
   const from = row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
     row.source === "word"
@@ -270,12 +288,21 @@ function ChangeCard({
       {row.decision === "pending" && !canWrite ? (
         // A viewer reads the proposal; deciding it is a writer's.
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
+      ) : row.decision === "pending" && held ? (
+        <p className="text-table text-muted-foreground">Accepting, and resolving {threads}. Undo takes back both.</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : "Accept"}
           </Button>
+          {/* Shown only when the change rewrites words an open thread is on; the edit box reads its own words, so it offers plain Accept. */}
+          {resolves && row.threads > 0 && !editing && (
+            <Button size="sm" variant="outline" disabled={locked || busy || row.blocked.length > 0} onClick={acceptAndResolve}>
+              <Check aria-hidden className="size-3.5" />
+              Accept and resolve
+            </Button>
+          )}
           {editing ? (
             <Button
               size="sm"
@@ -317,7 +344,22 @@ function ChangeCard({
  * `layout="table"` draws each change as one line that opens to read (Ask's panel, for a turn that
  * proposed several). What Accept all couldn't accept is listed once it finishes, with why.
  */
-export function ChangesReview({ rows, decide, place, placeFact, layout = "list" }: { rows: ChangeRow[]; decide: Decide; place?: Place; placeFact?: PlaceFact; layout?: "list" | "table" }) {
+export function ChangesReview({
+  rows,
+  decide,
+  place,
+  placeFact,
+  layout = "list",
+  resolves = false,
+}: {
+  rows: ChangeRow[];
+  decide: Decide;
+  place?: Place;
+  placeFact?: PlaceFact;
+  layout?: "list" | "table";
+  /** D-204: `decide` takes `resolve`, so a change on words an open thread is on offers "Accept and resolve". */
+  resolves?: boolean;
+}) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [pending, start] = useTransition();
@@ -436,6 +478,7 @@ export function ChangesReview({ rows, decide, place, placeFact, layout = "list" 
               editing={editing.has(row.change_id)}
               setEditing={edit(row.change_id)}
               compact={layout === "table"}
+              resolves={resolves}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>
