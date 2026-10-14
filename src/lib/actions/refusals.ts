@@ -201,19 +201,37 @@ export const REFUSALS = {
   // ------------------------------------------------------------------ confirming a file's requirements list (parsing step 3, D-196)
   list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
   list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
-  list_not_whole: (a: { unread: number; read_once: number }) => ({
-    code: "invalid_input",
-    did: "The list wasn't confirmed",
-    // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
-    why: a.unread || !a.read_once ? "some of the file is still unread" : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it`,
-    next: "Read it again to finish, then confirm.",
-  }),
+  list_not_whole: (a: { unread: number; read_once: number; /** Scanned pages still waiting to be read (parsing step 4). */ pending?: number[]; /** Scanned pages that couldn't be read, named on Files. */ pages_not_read?: number[] }) => {
+    const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.join(", ")}`);
+    const pending = a.pending ?? [];
+    const named = a.pages_not_read?.length ? ` (${pages(a.pages_not_read)} couldn't be read from the scan)` : "";
+    return {
+      code: "invalid_input",
+      did: "The list wasn't confirmed",
+      // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
+      why: pending.length
+        ? `${pages(pending)} of the file ${pending.length === 1 ? "is" : "are"} a scanned page still being read${named}`
+        : a.unread || !a.read_once
+          ? `some of the file is still unread${named}`
+          : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it${named}`,
+      next: pending.length ? "Wait for the scanned pages to finish, then confirm." : "Read it again to finish, then confirm.",
+    };
+  },
   list_kinds_open: (a: { count: number }) => ({
     code: "invalid_input",
     did: "The list wasn't confirmed",
     why: `the two reads still differ on the kind of ${a.count === 1 ? "1 row" : `${a.count} rows`}`,
     next: "Pick each one's kind, then confirm.",
   }),
+  /** Parsing step 4: rows read from a scanned page need a person to check their words against the scan first. */
+  list_text_open: (a: { count: number }) => ({
+    code: "invalid_input",
+    did: "The list wasn't confirmed",
+    why: `the words of ${a.count === 1 ? "1 row haven't" : `${a.count} rows haven't`} been checked against the scan`,
+    next: "Check the words of each against the page, then confirm.",
+  }),
+  /** Parsing step 4: a question read from a scan isn't drafted until a person checks its words against the page. */
+  text_not_checked: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the words read from ${a.file} haven't been checked against the scan`, next: "Check them against the page on Requirements." }),
   /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
   list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 

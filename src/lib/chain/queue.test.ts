@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -17,6 +17,8 @@ defineJobKind("t_ok", {
 defineJobKind("t_flaky", { run: async () => { throw new Error("fetch failed"); }, again: (_db, job) => job.payload });
 defineJobKind("t_broken", { run: async () => { throw new Error("The package has no text."); }, again: (_db, job) => job.payload });
 defineJobKind("t_once", { run: async () => {} });
+let heldRuns: Array<() => void> = [];
+defineJobKind("t_limited", { limit: 2, run: () => new Promise<void>((resolve) => { heldRuns.push(resolve); }) });
 
 const row = (db: Db, id: string) => db.select().from(S.jobs).where(eq(S.jobs.job_id, id)).get()!;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -44,6 +46,30 @@ describe("the job queue (AI plan 2.6)", () => {
     // Claimed once: the next claim doesn't see it, and the delayed row waits.
     expect(claimNext(db, ["t_once"])).toBeUndefined();
     expect(claimNext(db, ["t_once"], { now: new Date(Date.now() + 61_000) })!.job_id).toBe(later.job_id);
+  });
+
+  it("runs no more of a kind than its limit and still starts other kinds meanwhile", async () => {
+    const { db } = seed();
+    heldRuns = [];
+    const make = () => enqueue(db, { kind: "t_limited", rfp_id: null, correlation_id: "l", progress_message: "Working" });
+    const [a, b, c, d] = [make(), make(), make(), make()];
+    const state = (id: string) => row(db, id).status;
+    expect([a, b, c, d].map((j) => state(j.job_id))).toEqual(["running", "running", "queued", "queued"]);
+    // Another kind isn't held up behind the waiting rows.
+    const other = enqueue(db, { kind: "t_ok", rfp_id: null, correlation_id: "o", progress_message: "Working" });
+    expect(other.status).toBe("running");
+    // A finished run frees one place, and the oldest waiting row takes it.
+    await vi.waitFor(() => expect(heldRuns.length).toBe(2));
+    heldRuns.shift()!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect([a, b, c, d].map((j) => state(j.job_id)).filter((x) => x === "running").length).toBe(2);
+    expect(state(c.job_id)).toBe("running");
+    expect(state(d.job_id)).toBe("queued");
+    for (let i = 0; i < 4; i++) {
+      await vi.waitFor(() => expect(heldRuns.length).toBeGreaterThan(0), { timeout: 500 }).catch(() => {});
+      while (heldRuns.length) heldRuns.shift()!();
+    }
+    await drain(db);
   });
 
   it("leaves rows made before the worker started alone when told to (RECOVER_JOBS=off)", () => {

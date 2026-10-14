@@ -19,7 +19,7 @@ import { fileReadOf, type FileRead } from "./sources";
 
 /** Why this file can't be read on its own now, or what the read will be. Pure of the model; no spend. */
 export function readFilePlan(db: Db, rfp_id: string, package_item_id: string): FileRead {
-  const refusal = rereadRefusal(db, rfp_id);
+  const refusal = rereadRefusal(db, rfp_id, package_item_id);
   if (refusal) return { refusal };
   return fileReadOf(db, rfp_id, package_item_id);
 }

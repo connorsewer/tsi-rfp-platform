@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_passages, draft_gate_exempt, requirements } from "@/lib/domain/schema";
 import { refusal } from "@/lib/actions/refusals";
 import { listStates } from "./list-confirm";
+import { textOpenRows } from "./text-check";
 
 /**
  * D-196, the hold on Draft (Connor, 13 Oct: "Gate drafting"). A question read from a file's passages
@@ -14,13 +15,22 @@ import { listStates } from "./list-confirm";
  * The seam: every path that writes a new answer asks `listHold` (draftResponse, copySameAnswer, the
  * Draft previews, Ask's draft_answer), and the batch and Start from last time leave held questions out
  * (`heldByList`). Revising an answer that exists is never held. Taking the hold out is this file and those calls.
+ *
+ * Parsing step 4: a question read from a scanned page also waits on a person checking its words against the
+ * scan, and that holds on every RFP, the exempt ones too (one misread number is the whole risk). On a held
+ * RFP the list confirm already waits on the check (`list_text_open`), so this is the row-level hold where there is no list confirm.
  */
 
 /** Draft holds this RFP's questions for confirmed lists: every RFP but those drafting when the hold arrived. */
 export const draftHolds = (db: Db, rfp_id: string): boolean => !db.select().from(draft_gate_exempt).where(eq(draft_gate_exempt.rfp_id, rfp_id)).get();
 
-/** Each question the hold keeps from Draft, with the file whose list waits on a confirm. */
+/** Each question the hold keeps from Draft, with the file whose list waits on a confirm (or whose scanned words wait on a check). */
 export function heldByList(db: Db, rfp_id: string): Map<string, string> {
+  return new Map([...heldByWords(db, rfp_id), ...heldForList(db, rfp_id)]);
+}
+
+/** The questions whose file's list isn't confirmed yet (D-196). */
+function heldForList(db: Db, rfp_id: string): Map<string, string> {
   if (!draftHolds(db, rfp_id)) return new Map();
   const waiting = new Map(listStates(db, rfp_id).filter((s) => !s.confirmed).map((s) => [s.package_item_id, s.name] as const));
   if (!waiting.size) return new Map();
@@ -40,8 +50,18 @@ export function heldByList(db: Db, rfp_id: string): Map<string, string> {
   return held;
 }
 
+/** Each question from a scanned page whose words nobody has checked, with its file's name: the hold that needs no list confirm. */
+function heldByWords(db: Db, rfp_id: string): Map<string, string> {
+  const open = textOpenRows(db, rfp_id);
+  if (!open.size) return new Map();
+  const names = new Map(listStates(db, rfp_id).map((s) => [s.package_item_id, s.name] as const));
+  return new Map([...open].map(([id, file]) => [id, (file && names.get(file)) || "a scanned file"] as const));
+}
+
 /** Why this question isn't drafted yet, or null when its list is confirmed (or it never waits). */
 export function listHold(db: Db, rfp_id: string, requirement_id: string): string | null {
-  const file = heldByList(db, rfp_id).get(requirement_id);
-  return file ? refusal("list_not_confirmed", { file }).message : null;
+  const byList = heldForList(db, rfp_id).get(requirement_id);
+  if (byList) return refusal("list_not_confirmed", { file: byList }).message;
+  const byWords = heldByWords(db, rfp_id).get(requirement_id);
+  return byWords ? refusal("text_not_checked", { file: byWords }).message : null;
 }

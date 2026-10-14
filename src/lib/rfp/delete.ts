@@ -226,7 +226,7 @@ export function deleteRfp(
     tx.update(ask_turns).set({ note: ENDED_BY_DELETE }).where(and(eq(ask_turns.note, ENDED_BY_ERASURE), eq(ask_turns.finished_at, at.toISOString()))).run();
   });
 
-  if (dataDir) for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
+  if (dataDir) for (const dir of ["packages", "exports", "uploads", "ocr"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
   return { ok: true, message: `Deleted "${rfp.rfp_name}".` };
 }
 
