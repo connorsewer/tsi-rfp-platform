@@ -122,8 +122,13 @@ jobs:
         run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
       # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
       # tests on both cores take about 40% less time.
+      # The two projects of vitest.config.ts run as two steps, so the log gives the scanned-page tests (the real
+      # engine, one file at a time) their own minutes.
       - if: steps.plan.outputs.full == 'true'
-        run: npm test -- --maxWorkers=100%
+        run: npx vitest run --project unit --maxWorkers=100%
+      - if: steps.plan.outputs.full == 'true'
+        timeout-minutes: 8
+        run: npx vitest run --project scans
       # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
       - if: steps.plan.outputs.full == 'true'
         run: npm run eval:ci

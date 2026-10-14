@@ -12,7 +12,7 @@ import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
-import { bandLine } from "@/lib/ingest/passages/scan-bands";
+import { scanSummary } from "@/lib/ingest/passages/scan-bands";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -118,18 +118,10 @@ export function FileLists({
 function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable<FileReadView["scan"]>; canReread: boolean }) {
   const scanned = scan.pictures + scan.layers + scan.pending + scan.not_read.length;
   if (scan.reading) return <p className="text-meta text-muted-foreground">Reading {count(scan.pending || scanned, "scanned page")}</p>;
-  const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
-  const how = [
-    scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",
-    scan.layers ? `${count(scan.layers, "page")} kept the scan\u2019s own text` : "",
-  ].filter(Boolean);
   const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
   return (
     <div className="flex flex-col gap-0.5 text-meta text-muted-foreground">
-      <p>
-        {of}
-        {how.length ? `, ${how.join("; ")}` : ""}
-      </p>
+      <p>{scanSummary(scan)}</p>
       {scan.pending > 0 && (
         <p>
           {count(scan.pending, "scanned page")} not read yet.{" "}
