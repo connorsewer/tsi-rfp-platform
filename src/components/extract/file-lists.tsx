@@ -120,7 +120,7 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
   if (scan.reading) return <p className="text-meta text-muted-foreground">Reading {count(scan.pending || scanned, "scanned page")}</p>;
   const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
   const how = [
-    scan.pictures ? `read from the picture${scan.confidence != null ? ` (${bandLine(scan.confidence)}${scan.doubtful_pages.length ? `; ${count(scan.doubtful_pages.length, "page")} doubtful` : ""})` : ""}` : "",
+    scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",
     scan.layers ? `${count(scan.layers, "page")} kept the scan\u2019s own text` : "",
   ].filter(Boolean);
   const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);

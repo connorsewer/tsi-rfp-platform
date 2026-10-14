@@ -22,7 +22,7 @@ test("the file says how its scanned pages were read, in bands with the number af
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   const line = page.getByRole("list", { name: "Requirements by file" });
-  await expect(line.getByText("5 of 40 pages are scans, read from the picture (some doubt (78%); 1 page doubtful); 1 page kept the scan’s own text")).toBeVisible();
+  await expect(line.getByText("5 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan’s own text")).toBeVisible();
   await line.getByText("1 page couldn’t be read").click();
   await expect(line.getByText("page 7 couldn’t be read (too faint to read)")).toBeVisible();
   await expect(line.getByRole("link", { name: "add a clearer copy" })).toBeVisible();

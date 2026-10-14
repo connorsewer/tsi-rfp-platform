@@ -14,7 +14,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
  * the question on Answers, where those sheets live. Change 11: at rest it is one quiet "Start this
  * answer" link, so 82 empty answers don't print 82 prices; the press opens the start, cost and all.
  */
-export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWords = false, answersHref }: { rfpId: string; requirementId: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; answersHref: string }) {
+export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWords = false, heldList = false, answersHref }: { rfpId: string; requirementId: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; heldList?: boolean; answersHref: string }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -28,7 +28,7 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
   if (held)
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-table text-pretty text-tertiary">{heldWords ? "Drafting waits until this row\u2019s words are checked against the scan." : `Drafting waits until someone confirms the requirements list read from ${held}.`}</p>
+        <p className="text-table text-pretty text-tertiary">{heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked against the scan and that file\u2019s list is confirmed." : "Drafting waits until this row\u2019s words are checked against the scan.") : `Drafting waits until someone confirms the requirements list read from ${held}.`}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta">
           {heldWords ? <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}`}>Check the words on Requirements</TextLink> : <TextLink href={`/rfps/${rfpId}/requirements`}>Confirm the list on Requirements</TextLink>}
           <TextLink href={answersHref}>Write it, or ask an expert</TextLink>

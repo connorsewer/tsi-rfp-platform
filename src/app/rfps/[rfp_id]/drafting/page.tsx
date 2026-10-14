@@ -330,7 +330,7 @@ export default async function WriteAnswersPage({
             {/* D-196: questions read from a file wait on a person's confirm of its list before they are drafted. */}
             {held.count - held.words > 0 && !approveView && (
               <p className="max-w-measure text-table text-pretty">
-                <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count - held.words === 1 ? "1 question" : `${held.count - held.words} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP.{" "}
+                <b className="font-semibold">Drafting waits on the requirements list.</b> {held.count - held.words === 1 ? "1 question" : `${held.count - held.words} questions`} from {held.files.join(" and ")} wait until someone confirms {held.files.length === 1 ? "its list" : "their lists"} against the RFP{held.both > 0 ? `, and checks the scanned words of ${held.both === 1 ? "1 of them" : `${held.both} of them`}` : ""}.{" "}
                 <TextLink inline href={`/rfps/${rfp_id}/requirements`}>
                   {canWrite ? "Confirm the list on Requirements" : "See the list on Requirements"}
                 </TextLink>
@@ -462,6 +462,7 @@ export default async function WriteAnswersPage({
                     declined={declinedLine}
                     held={held.selected}
                     heldWords={held.selected_words}
+                    heldList={held.selected_list}
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}

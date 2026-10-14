@@ -50,6 +50,7 @@ export interface DocumentAnswer {
   held: string | null;
   /** Parsing step 4: it is held for a check of its scanned words, not (only) for the list's confirm. */
   held_words: boolean;
+  held_list: boolean;
   /** The same notes Answers shows under the answer: changed sources, addenda, the buyer, restricted entries, repeats. */
   about: AboutNote[];
   /** Who an expert question about it goes to today, and its subject area: the selection bar's "Ask Ryan". */
@@ -193,6 +194,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       declined: !hasText && declines.has(q.requirement_id) ? declineWords(declines.get(q.requirement_id)!) : null,
       held: hasText ? null : (holding.get(q.requirement_id)?.file ?? null),
       held_words: hasText ? false : (holding.get(q.requirement_id)?.words ?? false),
+      held_list: hasText ? false : (holding.get(q.requirement_id)?.list ?? false),
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
       expert: cover ? { domain: cover.domain, name: cover.ask?.name ?? null } : null,
       item: hasText

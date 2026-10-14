@@ -28,14 +28,16 @@ export const draftHolds = (db: Db, rfp_id: string): boolean => !db.select().from
 export interface RowHold {
   file: string;
   words: boolean;
+  /** The file's list also waits on a confirm, so checking the words alone doesn't free the question (D-200). */
+  list: boolean;
 }
 
-/** Each question the hold keeps from Draft, with its file and whether its words wait on a check. */
+/** Each question the hold keeps from Draft, with its file, whether its words wait on a check, and whether its file's list does too. */
 export function holdsByRow(db: Db, rfp_id: string): Map<string, RowHold> {
   const list = heldForList(db, rfp_id);
   const out = new Map<string, RowHold>();
-  for (const [id, file] of list) out.set(id, { file, words: false });
-  for (const [id, file] of heldByWords(db, rfp_id)) out.set(id, { file: list.get(id) ?? file, words: true });
+  for (const [id, file] of list) out.set(id, { file, words: false, list: true });
+  for (const [id, file] of heldByWords(db, rfp_id)) out.set(id, { file: list.get(id) ?? file, words: true, list: list.has(id) });
   return out;
 }
 

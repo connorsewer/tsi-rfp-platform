@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0dfe157a160409ee006acf1554bea087d28129de99ba3c4742",
+   "id": "msg_09e33335c23e9825006acf22173d8087d28c4cc696fc73edd1",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0dfe157a160409ee006acf1554bea087d28129de99ba3c4742",
+     "itemId": "msg_09e33335c23e9825006acf22173d8087d28c4cc696fc73edd1",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0dfe157a160409ee006acf1554bea087d28129de99ba3c4742",
-   "delta": "Question 4.3 requires the proponent to store all City data in Canada. It is a mandatory eligibility requirement. [[/rfps/⟨id:1⟩/drafting]]"
+   "id": "msg_09e33335c23e9825006acf22173d8087d28c4cc696fc73edd1",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0dfe157a160409ee006acf1554bea087d28129de99ba3c4742",
+   "id": "msg_09e33335c23e9825006acf22173d8087d28c4cc696fc73edd1",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0dfe157a160409ee006acf1554bea087d28129de99ba3c4742",
+     "itemId": "msg_09e33335c23e9825006acf22173d8087d28c4cc696fc73edd1",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 952
     },
     "outputTokens": {
-     "total": 61,
-     "text": 61,
+     "total": 47,
+     "text": 47,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 952,
       "cached_tokens": 3431
      },
-     "output_tokens": 61,
+     "output_tokens": 47,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4447
+     "total_tokens": 4433
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0dfe157a160409ee006acf1553f8dc87d2bb5da1262b76ba38",
+     "responseId": "resp_09e33335c23e9825006acf22166b8c87d28a6cfff18daf293a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

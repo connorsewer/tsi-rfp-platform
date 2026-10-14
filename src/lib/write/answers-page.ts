@@ -66,15 +66,18 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   // D-196: the questions without a draft that wait on a person's confirm of their file's list.
   const holding = holdsByRow(db, rfp_id);
   const waitingRows = rows.filter((r) => filterOf(r) === "todraft" && holding.has(r.requirement_id));
-  const byWords = waitingRows.filter((r) => holding.get(r.requirement_id)!.words);
-  const byList = waitingRows.filter((r) => !holding.get(r.requirement_id)!.words);
+  const byWords = waitingRows.filter((r) => holding.get(r.requirement_id)!.words && !holding.get(r.requirement_id)!.list);
+  const byList = waitingRows.filter((r) => holding.get(r.requirement_id)!.list);
+  const both = byList.filter((r) => holding.get(r.requirement_id)!.words);
   // Parsing step 4: the questions that wait on scanned words are counted apart, so the line says what a person checks.
   const held = {
     count: waitingRows.length,
     files: [...new Set(byList.map((r) => holding.get(r.requirement_id)!.file))],
     words: byWords.length,
+    both: both.length,
     selected: holding.get(selectedId)?.file ?? null,
     selected_words: holding.get(selectedId)?.words ?? false,
+    selected_list: holding.get(selectedId)?.list ?? false,
   };
   const clean = cleanAnswerIds(db, rfp_id).length;
   const declines = draftDeclines(db, rfp_id);

@@ -72,11 +72,12 @@ describe("what Requirements shows of scanned pages (parsing step 4, PR 2)", () =
   it("tells the Draft hold apart: scanned rows wait on their words, a typed row on its file's list, and an exempt RFP's typed row on nothing", () => {
     const { db, rfp_id, rows } = setup();
     const holds = holdsByRow(db, rfp_id);
-    expect(holds.get(rows[0])).toEqual({ file: "Scan.pdf", words: true });
-    expect(holds.get(rows[2])).toEqual({ file: "Scan.pdf", words: false });
+    // A scanned row in a file whose list also waits holds on both: checking the words alone doesn't free it (D-200).
+    expect(holds.get(rows[0])).toEqual({ file: "Scan.pdf", words: true, list: true });
+    expect(holds.get(rows[2])).toEqual({ file: "Scan.pdf", words: false, list: true });
     db.insert(draft_gate_exempt).values({ rfp_id, lifecycle_state: "drafting" }).run();
     const exempt = holdsByRow(db, rfp_id);
-    expect(exempt.get(rows[0])).toEqual({ file: "Scan.pdf", words: true });
+    expect(exempt.get(rows[0])).toEqual({ file: "Scan.pdf", words: true, list: false });
     expect(exempt.has(rows[2])).toBe(false);
   });
 });
