@@ -607,8 +607,8 @@ export function SmeQuestions({
                     ) : (
                       <span>No due date yet.</span>
                     )}
-                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={open.id} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
-                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={open.id} rfpId={rfpId} row={open} change={expert} />}
+                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={`due-${open.id}`} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
+                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={`expert-${open.id}`} rfpId={rfpId} row={open} change={expert} />}
                   </div>
                   <p className="text-table">
                     {open.person ? (
