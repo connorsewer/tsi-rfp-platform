@@ -77,7 +77,7 @@ function shape(item: AskItem, row: Row): { fields: PreviewField[]; words?: Previ
         fields: [
           ...text("Issuer", rfp.issuer),
           ...(stage ? [{ label: "Stage", text: stage }] : []),
-          ...(str(rfp.due) ? [{ label: "Due", deadline: rfp.due as string, zone: str(rfp.time_zone) }] : []),
+          ...(str(rfp.due) ? [{ label: "Due", deadline: rfp.due as string, zone: str(rfp.submission_time_zone) }] : []),
           ...text("Owner", row.owner),
         ],
       };
