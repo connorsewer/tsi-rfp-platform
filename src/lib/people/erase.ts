@@ -13,6 +13,7 @@ import { lastSuperAdmin } from "@/lib/auth/accounts";
 import { forgetConversations, replaceWords } from "@/lib/ask/store";
 import { CLOSED_STATES, DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { FORMER_COLLEAGUE, FORMER_PREFIX, isErased } from "@/lib/shell/people";
 import { swapColumn, type Swap } from "./words";
 
 /**
@@ -27,10 +28,6 @@ import { swapColumn, type Swap } from "./words";
  * stay; they are TSI's content. Refused while they still own open work, so nothing is orphaned.
  */
 
-/** The placeholder a former colleague's name becomes. */
-const FORMER = "Former colleague";
-/** Actor ids of erased people start with this; actorName() shows them as FORMER. */
-const FORMER_PREFIX = "former.";
 
 /**
  * Every column that can hold an actor id. Some hold person ids instead (RFP lead and owner, task
@@ -249,14 +246,12 @@ function formerId(db: Db | Tx, person_id: string): { actor: string; suffix: stri
     const actor = `${FORMER_PREFIX}${suffix}`;
     const taken =
       db.select({ a: accounts.actor_id }).from(accounts).where(eq(accounts.actor_id, actor)).get() ||
-      db.select({ p: people.person_id }).from(people).where(and(eq(people.name, `${FORMER} ${suffix}`), ne(people.person_id, person_id))).get();
+      db.select({ p: people.person_id }).from(people).where(and(eq(people.name, `${FORMER_COLLEAGUE} ${suffix}`), ne(people.person_id, person_id))).get();
     if (!taken) return { actor, suffix };
   }
   return { actor: `${FORMER_PREFIX}${hex}`, suffix: hex };
 }
 
-/** Whether someone already erased: their row carries the placeholder and nothing else. */
-const isErased = (p: { name: string; email: string | null }) => p.name.startsWith(`${FORMER} `) && !p.email;
 
 export function erasePerson(
   db: Db,
@@ -307,7 +302,7 @@ export function erasePerson(
     // The outer handle: library delete reads its search index through the connection, and on one connection its own transaction nests as a savepoint of this one.
     files = eraseEntries(db, papers);
     const { actor: former, suffix } = formerId(tx, p.person_id);
-    const placeholder = `${FORMER} ${suffix}`;
+    const placeholder = `${FORMER_COLLEAGUE} ${suffix}`;
     const swaps: Swap[] = [
       { from: p.name, to: placeholder, kind: "name" },
       ...(p.email ? [{ from: p.email, to: placeholder, kind: "email" as const }] : []),
