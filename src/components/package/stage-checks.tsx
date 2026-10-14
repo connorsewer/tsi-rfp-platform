@@ -44,8 +44,10 @@ export function StageChecks({
   setMethod: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 }) {
   const method = ask_method ? [{ key: "submission_method", label: "How is this submitted?", done: false, detail: "The portal checks only apply to a portal.", act: <MethodPick rfpId={rfpId} setMethod={setMethod} /> }] : [];
+  // Change 16: the card sits inside a Section or a queue row, so it brings no rule and no inset of its own;
+  // spacing, not rules, separates nested blocks.
   return (
-    <div className="-mx-4 @container">
+    <div className="@container [&>section]:border-b-0 [&>section]:px-0 [&>section]:py-0">
       <ChecklistCard
         title={title}
         note={note}

@@ -3,6 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
@@ -106,20 +107,13 @@ export default async function WriteAnswersPage({
     // The link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = page.hasReadFiles;
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-title-sm font-semibold">No questions yet</p>
-        <p className="mt-1 text-table text-muted-foreground">
-          Extraction fills this list with every requirement it reads as a
-          question.
-        </p>
-        <TextLink
-          inline
-          href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
-          className="mt-3 inline-block text-table"
-        >
-          {attested ? "Open Requirements" : "Add the package files to extract questions"}
-        </TextLink>
-      </div>
+      // Rule 14: one sentence and one act, left-aligned.
+      <EmptyState
+        variant="panel"
+        className="px-4 @xl:px-6"
+        title="No questions yet. Extraction fills this list with every requirement it reads as a question."
+        action={<TextLink href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}>{attested ? "Open Requirements" : "Add the package files to extract questions"}</TextLink>}
+      />
     );
   }
 

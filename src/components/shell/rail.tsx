@@ -3,7 +3,8 @@
 import { PanelLeft, Rows3, Rows4 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useAddress } from "@/components/shell/address";
 import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
 
 /** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
 export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
-  const pathname = usePathname();
+  const pathname = useAddress();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
   // One aria-current in Main. On an RFP with a row of its own, the row is current and the RFPs place isn't.

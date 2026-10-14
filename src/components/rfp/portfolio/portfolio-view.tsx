@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns3, Download, Layers, Plus, Search, X } from "lucide-react";
+import { Columns3, Download, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -222,7 +222,6 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
       {rows.length === 0 ? (
         <EmptyState
           variant="panel"
-          icon={<Layers aria-hidden />}
           title="No RFPs yet"
           body="Convert an item from intake, or add one by hand."
           action={

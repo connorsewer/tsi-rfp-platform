@@ -75,3 +75,13 @@ export function missingRecord(db: Db, pathname: string, actorId: string | null):
         : db.select({ id: content_items.content_item_id }).from(content_items).where(eq(content_items.content_item_id, id)).get();
   return !row;
 }
+
+/**
+ * The address the not-found page draws its shell for (proxy.ts sends it as x-asked-path). A missing
+ * record's own request names itself; on the rewritten /_missing request one that came with it counts
+ * only if it names a record this person can't see, so nobody can steer the shell by sending it.
+ */
+export function askedPath(db: Db, pathname: string, sent: string | null, missing: boolean, actorId: string | null): string | null {
+  if (missing) return pathname;
+  return pathname === "/_missing" && sent && missingRecord(db, sent, actorId) ? sent : null;
+}

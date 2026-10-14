@@ -4,7 +4,7 @@ import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow } from "./parts";
 
-const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "–");
+const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "None yet");
 
 /**
  * Received, pursued, submitted, won: the same plain rows as the stage chart, each bar against

@@ -11,7 +11,9 @@ const SEGMENT = ["bg-fill-strong", "bg-data-2", "bg-data-3", "bg-border-strong",
  * with no cards. Each is one link over its figure and label to the list it counts, named in words
  * ("18 of 62 answers approved"), styled like the rail's rows; the figure is never blue.
  */
-export function Measures({ measures, spend }: { measures: Measure[]; spend: SpendPart[] }) {
+export function Measures({ measures: all, spend, closed }: { measures: Measure[]; spend: SpendPart[]; closed: boolean }) {
+  // Change 9: while the RFP is open, days left restates the header's Due; the closed tile (intake to submit) stays.
+  const measures = closed ? all : all.filter((m) => m.key !== "days");
   if (!measures.length) return null;
   const total = spend.reduce((s, p) => s + p.usd, 0);
   return (

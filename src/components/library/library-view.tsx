@@ -344,7 +344,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     <div data-bleed className="@container/library flex min-h-full flex-col">
       <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 @max-xl:gap-4 @max-xl:px-4">
         <PageHeader
-          title="Library"
+          title="Entries"
           meta={
             <>
               {countGrouped(total, "entry", "entries")}

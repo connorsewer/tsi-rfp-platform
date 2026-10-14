@@ -66,7 +66,7 @@ describe("type scale", () => {
       "components/rfp/rfp-drawer.tsx",
       "components/rfp/stage-bar.tsx",
       "components/shell/rail.tsx",
-      "components/today/queue.tsx",
+      "components/today/facet-chips.tsx",
       "components/tsi/facet-menu.tsx",
       "components/tsi/rich-text-editor.tsx",
       "components/tsi/state-pill.tsx",

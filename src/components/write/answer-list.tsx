@@ -207,17 +207,17 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
           />
         </label>
         <div className="@container">
-        {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. In words they wrap: four as two rows of two, five or six as two rows of three.
+        {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. One row; where the words don't fit the pane, a select.
             The shared segmented control, in words (no icon-only filter). */}
         <Segmented
           label="Show"
           value={filter}
           onValueChange={(f) => void setFilter(f === defaultFilter ? null : f)}
           wide
-          className={cn(shown.length > 3 && "grid h-auto gap-0.5 [&>*]:h-8", shown.length === 4 ? "grid-cols-2" : shown.length > 4 && "grid-cols-3")}
           options={shown.map((f) => ({
             value: f,
             name: FILTER_LABEL[f],
+            selectLabel: `${FILTER_LABEL[f]} · ${counts[f]}`,
             // A count ticks when an approve or send-back moves a question.
             label: (
               <>

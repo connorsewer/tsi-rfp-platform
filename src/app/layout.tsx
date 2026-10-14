@@ -18,6 +18,7 @@ import { PolicyProvider } from "@/components/policy/policy-provider";
 import { EmailProvider } from "@/components/shell/email-provider";
 import { emailOn } from "@/lib/email/setting";
 import { SignedInProvider } from "@/components/shell/signed-in";
+import { AddressProvider } from "@/components/shell/address";
 import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
@@ -60,7 +61,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046).
   const head = await headers();
-  const path = head.get("x-pathname") ?? "/";
+  // A missing record renders under /_missing (proxy.ts); the shell reads the address that was asked for, as the browser does.
+  const path = head.get("x-asked-path") ?? head.get("x-pathname") ?? "/";
   const theme = themeHead(head.get(NONCE_HEADER) ?? undefined);
   const review = isReviewPath(path);
   // Sign-in pages stand alone too: nobody is signed in yet (D-089).
@@ -101,6 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <EmailProvider on={emailOn(getDb())}>
                   <InsightsAddProvider on={signInOn() && askBlocksOn()}>
                   <SignedInProvider name={name}>
+                    <AddressProvider path={path}>
                     <TooltipProvider>
                       <Suspense>
                         <AppShell
@@ -116,6 +119,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                         </AppShell>
                       </Suspense>
                     </TooltipProvider>
+                    </AddressProvider>
                   </SignedInProvider>
                   </InsightsAddProvider>
                 </EmailProvider>

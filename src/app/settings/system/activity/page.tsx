@@ -23,15 +23,10 @@ export const dynamic = "force-dynamic";
  */
 export default async function OrgActivityPage({ searchParams }: PageProps<"/settings/system/activity">) {
   await showViewerTimes();
-  const back = (
-    <TextLink href="/settings/system">
-      Settings › System
-    </TextLink>
-  );
   if (!(await seesSuperAdminEdits())) {
     return (
       <PageFrame width="split">
-        <PageHeader title="Activity" meta={back} />
+        <PageHeader title="Activity" />
         <EmptyState title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." />
       </PageFrame>
     );
@@ -50,7 +45,6 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
         title="Activity"
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
-            {back}
             <span>
               {view.matching.toLocaleString("en-US")} {view.matching === 1 ? "event" : "events"}
               {filtered ? " match" : " on the record"}

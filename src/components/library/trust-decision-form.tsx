@@ -100,9 +100,13 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-note`} className="text-table">
-          Why (saved with your name) {!noteNeeded && <Optional />}
+          Why {!noteNeeded && <Optional />}
         </label>
-        <Textarea id={`${id}-note`} value={note} onChange={(e) => onNote(e.target.value)} className="min-h-20" />
+        <Textarea id={`${id}-note`} value={note} onChange={(e) => onNote(e.target.value)} aria-describedby={`${id}-note-help`} className="min-h-20" />
+        {/* Change 17: the label is the field's name; what happens to the words is its help. */}
+        <p id={`${id}-note-help`} className="text-meta text-muted-foreground">
+          Saved with your name
+        </p>
       </div>
 
       {error && <FormError>{error}</FormError>}

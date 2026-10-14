@@ -5,7 +5,8 @@ import { openDb } from "@/lib/domain/db";
 import { eq } from "drizzle-orm";
 import { content_items, practice_rfps, rfp_opportunities } from "@/lib/domain/schema";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
-import { hiddenRfp, missingRecord, recordOf } from "./missing";
+import { askedPath, hiddenRfp, missingRecord, recordOf } from "./missing";
+import { shellState } from "./state";
 
 const app = join(process.cwd(), "src/app");
 
@@ -86,5 +87,24 @@ describe("a record that was never there", () => {
     // Ordinary RFPs are nobody's practice.
     const real = db.insert(rfp_opportunities).values({ rfp_name: "Real", issuer_name: "County" }).returning().get();
     expect(missingRecord(db, `/rfps/${real.rfp_id}`, null)).toBe(false);
+  });
+
+  // The not-found page's shell is drawn for the address asked for; one sent from outside can't name a hidden RFP into it.
+  it("draws the not-found shell for the address asked for, and never a practice RFP someone else is working", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Dani's practice run", issuer_name: "City of Fairview (practice)" }).returning().get();
+    db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "dani.smathers", created_at: "2026-10-10T00:00:00Z" }).run();
+    const page = `/rfps/${rfp.rfp_id}/overview`;
+    expect(askedPath(db, "/content/nope", "/today", true, "nikki.parker")).toBe("/content/nope");
+    // Sent with an ordinary request, or naming a page that is there, it is dropped.
+    expect(askedPath(db, "/today", page, false, "nikki.parker")).toBe(null);
+    expect(askedPath(db, "/_missing", "/today", false, "nikki.parker")).toBe(null);
+    expect(askedPath(db, "/_missing", page, false, "dani.smathers")).toBe(null);
+    // Naming a record this person can't see, it stands, and the shell still names nothing.
+    expect(askedPath(db, "/_missing", page, false, "nikki.parker")).toBe(page);
+    const shell = shellState(db, page, "nikki.parker", [], { actorId: "nikki.parker", role: "writer" });
+    expect([shell.rfpName, shell.rfpFullName]).toEqual([null, null]);
+    expect(JSON.stringify(shell)).not.toContain("practice run");
+    expect(shellState(db, page, "dani.smathers", [], { actorId: "dani.smathers", role: "writer" }).rfpFullName).toBe("Dani's practice run");
   });
 });

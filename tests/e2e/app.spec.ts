@@ -24,6 +24,8 @@ async function visit(page: Page, url: string) {
   const response = await page.goto(url);
   expect(response?.status(), `${url} answered`).toBeLessThan(400);
   await expect(page.locator("#main").getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // A track or chip row shows as a select where it wouldn't fit, once the page has measured it.
+  await page.waitForFunction(() => !document.querySelector('[data-slot="fit"]:not([data-measured])'));
 }
 
 test("Today", async ({ page }, testInfo) => {
