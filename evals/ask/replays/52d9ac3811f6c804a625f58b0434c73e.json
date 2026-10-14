@@ -1,0 +1,79 @@
+{
+ "key": "52d9ac3811f6c804a625f58b0434c73e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af73bd0a3a4a967006acfceb47b2c87d2a90b556efc3635b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af73bd0a3a4a967006acfceb47b2c87d2a90b556efc3635b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af73bd0a3a4a967006acfceb47b2c87d2a90b556efc3635b8",
+   "delta": "I changed the entry’s last sentence to your wording and saved it as version 2. Undo this turn reverses the change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af73bd0a3a4a967006acfceb47b2c87d2a90b556efc3635b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af73bd0a3a4a967006acfceb47b2c87d2a90b556efc3635b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27460,
+     "noCache": 3,
+     "cacheRead": 27229,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27460,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 27229
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27514
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af73bd0a3a4a967006acfceb306f087d29ec0fe055122ad6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -12,7 +12,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } f
 import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
-import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answer-filters";
+import { filterOf, LIST_FILTERS, matchesFilter, type AnswerFilter, type AnswerRow, type ListFilter } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -23,26 +23,43 @@ import { useSetMoving } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 /** Change 7: what an empty filter says, once, in the list; the answer pane beside it stays blank. */
-const EMPTY_FILTER: Record<AnswerFilter, string> = {
+const EMPTY_FILTER: Record<ListFilter, string> = {
   all: "No questions yet.",
   mine: "Nothing waiting on you.",
   todraft: "Every question has a draft.",
   review: "Nothing waiting for approval.",
   flagged: "No flagged answers.",
   approved: "No approved answers yet.",
+  comments: "No open comments.",
 };
 
-const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved" };
+const FILTER_LABEL: Record<ListFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved", comments: "Comments" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
-const FILTER_SHORT: Partial<Record<AnswerFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Approve" };
+const FILTER_SHORT: Partial<Record<ListFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Approve" };
 const VIRTUAL_AFTER = 200;
 
 type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };
 
 export const matches = matchesFilter;
 
-/** The list of questions in the order the RFP asks them, with each answer's state. */
-export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header }: { rows: AnswerRow[]; selectedId: string | null; basePath: string; header: React.ReactNode }) {
+/** D-204: Comments shows the answers with an open thread, matched by the words typed as any filter is. */
+const listMatches = (row: AnswerRow, filter: ListFilter, q: string, comments: Record<string, number>) =>
+  filter === "comments" ? (comments[row.requirement_id] ?? 0) > 0 && matchesFilter(row, "all", q) : matchesFilter(row, filter, q);
+
+/** The list of questions in the order the RFP asks them, with each answer's state. `comments`: open threads by question. */
+export function AnswerList({
+  rows: loaded,
+  selectedId: shownId,
+  basePath,
+  header,
+  comments = {},
+}: {
+  rows: AnswerRow[];
+  selectedId: string | null;
+  basePath: string;
+  header: React.ReactNode;
+  comments?: Record<string, number>;
+}) {
   // D-100: an approval held for Undo shows as approved here straight away.
   const held = useHeldKeys();
   const rows = useMemo(
@@ -62,30 +79,31 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
   };
   // Review › To approve opens on the answers waiting for approval.
   const defaultFilter: AnswerFilter = basePath.endsWith("/review/approve") ? "review" : "all";
-  const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(ANSWER_FILTERS).withDefault(defaultFilter));
+  const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(LIST_FILTERS).withDefault(defaultFilter as ListFilter));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const counts = useMemo(() => {
-    const c: Record<AnswerFilter, number> = { all: rows.length, mine: 0, todraft: 0, review: 0, flagged: 0, approved: 0 };
+    const c: Record<ListFilter, number> = { all: rows.length, mine: 0, todraft: 0, review: 0, flagged: 0, approved: 0, comments: 0 };
     for (const r of rows) {
       const state = filterOf(r);
       if (r.mine && state !== "approved") c.mine += 1;
       if (r.flagged) c.flagged += 1;
+      if ((comments[r.requirement_id] ?? 0) > 0) c.comments += 1;
       c[state] += 1;
     }
     return c;
-  }, [rows]);
+  }, [rows, comments]);
 
-  const shown = ANSWER_FILTERS.filter((f) => f === "all" || f === filter || counts[f] > 0);
+  const shown = LIST_FILTERS.filter((f) => f === "all" || f === filter || counts[f] > 0);
 
   const entries = useMemo(() => {
     const out: Entry[] = [];
     let section = "";
     for (const row of rows) {
-      if (!matches(row, filter, q)) continue;
+      if (!listMatches(row, filter, q, comments)) continue;
       if (row.section !== section) {
         section = row.section;
         out.push({ kind: "section", title: section });
@@ -93,7 +111,7 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
       out.push({ kind: "row", row });
     }
     return out;
-  }, [rows, filter, q]);
+  }, [rows, filter, q, comments]);
 
   const href = (id: string) => {
     const p = new URLSearchParams({ requirement: id });

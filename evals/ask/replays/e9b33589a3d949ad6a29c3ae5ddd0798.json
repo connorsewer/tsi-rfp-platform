@@ -1,0 +1,79 @@
+{
+ "key": "e9b33589a3d949ad6a29c3ae5ddd0798",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fdeec46fb5e5228006acfc9b1668c87d298383c26d4b78f45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdeec46fb5e5228006acfc9b1668c87d298383c26d4b78f45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fdeec46fb5e5228006acfc9b1668c87d298383c26d4b78f45",
+   "delta": "You’ve spent **$0.36** on AI this week, against a **$20 allowance**. This turn has spent **$0** so far. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fdeec46fb5e5228006acfc9b1668c87d298383c26d4b78f45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fdeec46fb5e5228006acfc9b1668c87d298383c26d4b78f45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27834,
+     "noCache": 3,
+     "cacheRead": 27756,
+     "cacheWrite": 75
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27834,
+     "input_tokens_details": {
+      "cache_write_tokens": 75,
+      "cached_tokens": 27756
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27904
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fdeec46fb5e5228006acfc9aef1f487d2bb9ada09af673532",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

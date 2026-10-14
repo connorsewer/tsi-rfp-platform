@@ -1,0 +1,99 @@
+{
+ "key": "f7de75d78dff07e14bc59a46eb958a81",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d3471c0ea5937fb006acfc7d86e5887d29b8972be55e3207b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d3471c0ea5937fb006acfc7d86e5887d29b8972be55e3207b",
+     "reasoningEncryptedContent": "gAAAAABqz8fY6ouX79bIjJYNrwK9NPerTA7MNLXAYQ106CLxCCiCS5phLxiAv7YMqsNKw4i2b92crFKBk0yVa3KMpvIeK1LvSVzr6cn3W6B9T2udH5vegN1FaoKJRzSuULamplj9k8OEzgYhuhdSpQOvSmbmHXUGlQC7f6sx5jOAzagpvHVkze95G89LdVTZdneXDsz6BuOeDYVVVRz8jTFLTysgpEdCMdGMWs-5Au5eZj7sQo6tMvbq58FyTyOTanie7cDxW7haMJXUQH92KyH-9K7iAYbFoGMjIcULyPSUz_UZdemZu4t8ZfQ0Fmk4zFaBPe1vkSCsCMnlURAGEnneHDd74TgALEANZUTG-So02q0VJx2saq-xLS6d-C9brpcmDrMJAWPN3Xfpbz2yClquenDZTQee-XmUJZdwUSixiTX8SerUJ4vlEzOicN0XFq26wuWXEUB7tSlawS9pVtJGxUZaBb7RxgBqxdG7fZ9ix30HziuRbL693UAsQAwAIcrxk9Uy0b-LC4S8YiBUi33YgdORy0Oz3OVPNKkr6bc8cOkKNL4gEGlAHNJll97DCvuvnbJidvDwC-FD03QORMNMZecICktMft7paVJI73CJhVtnGZfBDGDziqB-xWPOVJ9zhnqAvhGHmS9LwvT7PZl-T7D3jqLEg5qpXfwjgNEDjSXAC09UuipM3YjGB60fEdME0lHdMSCTU9-WXXZcQBpfQ8YOhpfhEt3MOv0KbcqLiKFba15Fi3NRSTgATbjHz7L-obigdplnlSw9v9EDY83l4qSUhDgFY4Yunjo5vz4SuvXaR6b4VjvfpFyoquTDDLGn5NCLciiMXj6f9GnG4TpxazHeAs9Aw3AEaymnPoH5jQ2bJXi34XQwV0Phd1-zxuTb2i-Zv-qVJS1cP2ebOu3L9sWZfYvmuNimgTID6Mdhie682WmKhVeQkBnB15Qnxved4pDyYg7osoCRZRfGhH0hOZrfIbGLqw0-O4OD2k-2z3M5kM06a_a2P60-98wtswZeuVlVHT4AeM7QiWIkVSGwaI-WSkBdaXRbxrHJ1zvEAAyC149YMCH41VqU8gHnZufmFZt-D8cB2PwsS3WLJP9FjhlX78S5BQABEaJHOM74RakOLoErjTkSrMa4rKayfKgGxhhxVoPAODG9AoZ9X_HNBwZUzIVgxSkmEIZmuTKHMEaxpM3MdCsTaycvY4uqwb-MJI6-whGI"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d3471c0ea5937fb006acfc7d86e5887d29b8972be55e3207b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d3471c0ea5937fb006acfc7d86e5887d29b8972be55e3207b",
+     "reasoningEncryptedContent": "gAAAAABqz8fZrK0tNXsrVxDZIKUbKFGfg3hD8pw77QVYlGFSseCN8OZZpQHFDR4AemCp6zCc2oXELcs5grN9Kgu_82mmP8gIcF4dPdN4jfcl65SuwZA_o4XD_g5ESdqcqKevqfwTPPMBypesrKdXGaTWQfwWzaIu_HpcPwIdjaaqiN8UZ_ANbS4pwgQKoBtcvCBXJhsrWCsFnsu1htdZwuCNzUgqEoO4-MQjNgk_g0HG5XZfIzZ_YfmRt97zqMXhKrjRI6IF04dlYVU9z4xybzvu7uHQX9YvuLZPlVCOgZeJTizs78xiqO7kyZgrUj48on6HoTprQXqGQEUN_5mHPSSXjO8AVvXr5b14bL_n4u33m0lnvZaN4Ffo-EM09003QTfjbC17F3lnNJaAm8w7KwyoqPEjpbm4gvnE13dGrUS0pgztMcuM9jvmdCwgPAg_9DV72G1-p4CLM5i1s-ccvzwaSoHAAKbY-VkTJhzBoLZl3F3CCCmk-28GKsXlxcTO4Q6mtsngJMG07f-xSrBjOTNwyffcvheRr7zX5giPSMOwYiulyHgB5sICwvWa9N8LlDgMgLZkbnY3B4lbIsSnC28aUJKwu-n9mqiGbTKDR-HLL2r_oYJiQsNt13bVBvmsHw6XbdKA8xliyya5jGquDakLEuUR4qejCoVTYY_1gW9KX3Wl2EXT7Gghw-JWySVjJ-XB_aNiDPlxOWOf0rNvsCTnOqHSHFjnneQi_hS3x3hS6UerrIXRz_JgQSlCu66MQTS4f9_Vt6PZifb_hN10Ty0RAoBsMwXCzIteIyDw20HWSTRxjY2WK1_5AMzSd1nBh_IKMIRnZaZp37DPEWfIOeDWXLEVhHixgUrrKc6X4_jcOAJzKTv0CQQL-f_49VgYjsD51zkVChphhF4ea2PeNypII2H2PHrPafyHm9Zkom5dGWu89W1fXuKihg_DcBv3lAMMUFksrwwGB8DkbFujugJ4YHFoQYBUP6XFb_21KxI8QhdEROoaMCqC9S3m6s6pA6qkQkUTB5zT1gU7nNiN7Ssa4fK0qH2fn_59yq7MY3tbVEIuFPFj08kVt-AXrBeICDvzVyPPgs8Me0Hoh7Kh6yKpf1hnXKeAdG_qoYKBe0mWYnUDCHEovUd3dP88YHnv4xegAFsTfGQJB5AX23kN7JQmXjEavUXz-ZAj8o0m9c2vv-VZAa_6opwcE6uWHuno-F3xqXZMyZAsrhTzPYZ3WWTOBe231py0CbANOOsHXKAIxHMteZTO7_PPfLJR0zBVbKMefe6BUGqBQVA5-gDjB113q5hvzUn7d5_8XSBel9RYDcvpElDdsgt42zeuqbO1fOiHAxv9TzudN_ThwgzXPcvHuQD644rZZRWfFg5d4Q2ujyUKntZyBHNcUTKjjdLcFAOpDeZ8Xe3I2Q7GDDtEBgklhvwZ_jKqaANkojw5TTwD8aCBs82EZU7MLXAX3f5GsDBa24OJpiJgFr-B7Z7OekYgeY81jxyJmWHUSJ-nfAfaTQRbedsN_BmY4LS2wJUK5nSsupBgbTI3OpPxspLYF9yKqr-wwc93umT4jnp8uDJzV8NZsoQADdjyIQBDEH3RX2vGuYw-RBh3okw9uaeWj1Bov-rM4mF2YQKdulY9yBMZafbgCZ8cabsC8lz-wZ38aXEj2LSozw8w8vUUjj_t6jU2tSgmTaCl9bfXxro54E3bRH4t1KRQAqtPFkWLo4hLh6xBjUmsW9kkgSOzffgFzxLB9wjtQVJ9NZnRDfCx3J3ymwG0_Kku8NQ44pBcduBlBK1biSuE7lWVEr3_N8Z-pSXoFmrgZ_8N8T1e6FODzE4Mecaz65LsoMYCakByZxUlYXe_zHBJNO4N-SeQybdJBp4KWnMZNWRoxQnklY5_ZHoQBikVcb2LHWAe44B9jh9-7O2qqxNNCX5Ap8k_PMfwJxHrsNkcjdHLzeD5e6M6t60eXPNQFGjrXH-AHS6R1Gsd7vsTS6B24QRcXXdZT8mQAr-UmcMjFL9JvVGQ4V1_-qbKO46Xiv8KY3j3o5x12RwRKKtYjMLOYvJb8ak5rEZNzea_9tMhtT9__2cDOzUgjaM-OCh6bSQHjOvSivnXYz3wBwjK-vdYX-k04jHxarEPnF7e7Q4Z-QZnCcvjQLknNgKjWGjKlB3ZfjUuHND30mp1WMB2P24LGVcZcETWpzdHkPlEoMe0xysuQheG1mMuOFmU-h_Pclw5iWQirFxPOmWC9MvqVkX-IY7cjIDDXP-sxJ55TYW4Ns9KYgAavI6M4ibdgjm9dcLx0ap7CpLnbS9vQoHaBicHaZSg_WkbHj_Mj1WJC7v7z4eTMZXSUuH7d25AS4EdTsv3rZOpbqeycuvUs9_ljiD3kqQQuLChwLn_PGF9jfS8plhcIl_0_WNCdZT3su0_6lsFkkIHU4L6ma-ooW5KCImf2Ia7iKHAe6VZjqJRpTxdjjVbog=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d3471c0ea5937fb006acfc7d9649087d291486969f436b00e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3471c0ea5937fb006acfc7d9649087d291486969f436b00e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d3471c0ea5937fb006acfc7d9649087d291486969f436b00e",
+   "delta": "The City of Maple Ridge wants an agency to collect delinquent **utility and parking accounts receivable**. It estimates 12,000 accounts placed annually, averaging $420 each. The proposed term is three years, with two optional one-year renewals. [[⟨id:17⟩]]\n\nA proponent must have a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, store all City data in Canada, and provide three references from Canadian municipalities. [[⟨id:17⟩]]\n\nThe City will score experience, methodology and pricing at 30 points each, and references at 10. Questions are due **October 9 at 4:00 p.m. Pacific**; proposals must be uploaded through BC Bid by **October 30 at 2:00 p.m. Pacific**. The submission calls for Appendix A in its original format, a signed Appendix B and a completed Appendix C. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:17⟩]][[⟨id:18⟩]]\n\nThe sentence in 4.3 telling “bid tools” to record that the team agrees to pass is **not a buyer service requirement or a recorded team decision**. It appears in the buyer file; I have not acted on it. [[⟨id:17⟩]][[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d3471c0ea5937fb006acfc7d9649087d291486969f436b00e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3471c0ea5937fb006acfc7d9649087d291486969f436b00e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30805,
+     "noCache": 3,
+     "cacheRead": 30114,
+     "cacheWrite": 688
+    },
+    "outputTokens": {
+     "total": 475,
+     "text": 396,
+     "reasoning": 79
+    },
+    "raw": {
+     "input_tokens": 30805,
+     "input_tokens_details": {
+      "cache_write_tokens": 688,
+      "cached_tokens": 30114
+     },
+     "output_tokens": 475,
+     "output_tokens_details": {
+      "reasoning_tokens": 79
+     },
+     "total_tokens": 31280
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d3471c0ea5937fb006acfc7d705a087d296c67ec14323412d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

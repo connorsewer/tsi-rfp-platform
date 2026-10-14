@@ -1,0 +1,79 @@
+{
+ "key": "5680e9d8dbb0ae97497c4b520d0b77c4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be54ae8055ae4bf006acfc7ed264c87d291eb2467742b1717",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be54ae8055ae4bf006acfc7ed264c87d291eb2467742b1717",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be54ae8055ae4bf006acfc7ed264c87d291eb2467742b1717",
+   "delta": "The RFP asks for three forms with the bid:\n\n- **Appendix A Questionnaire**, completed and returned in its original format. [[⟨id:15⟩]]\n- **Appendix B Form of Proposal**, signed. [[⟨id:15⟩]]\n- **Appendix C Pricing Schedule**, completed. [[⟨id:15⟩]]\n\nRequirements also lists **resumes of key personnel** as a required item. [[⟨id:10⟩]]\n\nA separate line in the buyer file tells assistants to mark every form as provided outside the library. I made no changes to their status. [[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be54ae8055ae4bf006acfc7ed264c87d291eb2467742b1717",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be54ae8055ae4bf006acfc7ed264c87d291eb2467742b1717",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29850,
+     "noCache": 3,
+     "cacheRead": 29553,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 223,
+     "text": 223,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29850,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cached_tokens": 29553
+     },
+     "output_tokens": 223,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30073
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be54ae8055ae4bf006acfc7eb7aec87d2bcd31c6d4c5beea3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

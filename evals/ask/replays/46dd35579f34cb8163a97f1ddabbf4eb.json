@@ -1,0 +1,73 @@
+{
+ "key": "46dd35579f34cb8163a97f1ddabbf4eb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_m0O38K3n7hperfJZuj17z4XC",
+   "toolName": "told_buyer"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_m0O38K3n7hperfJZuj17z4XC",
+   "delta": "{\"buyer\":\"Lakeview Medical Center\",\"words\":\"recording\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_m0O38K3n7hperfJZuj17z4XC"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_m0O38K3n7hperfJZuj17z4XC",
+   "toolName": "told_buyer",
+   "input": "{\"buyer\":\"Lakeview Medical Center\",\"words\":\"recording\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_078f6316348648c7006acfcc33ee5087d2b58719a5efd569d0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6812,
+     "noCache": 3,
+     "cacheRead": 6598,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6812,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 6598
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6844
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_078f6316348648c7006acfcc331a2c87d2b4a11eca52d124c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

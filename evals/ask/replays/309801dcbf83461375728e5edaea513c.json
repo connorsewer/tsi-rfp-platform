@@ -1,0 +1,79 @@
+{
+ "key": "309801dcbf83461375728e5edaea513c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_089aff559ef32c65006acfc9204a7887d29a96300e9aec8ecb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089aff559ef32c65006acfc9204a7887d29a96300e9aec8ecb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_089aff559ef32c65006acfc9204a7887d29a96300e9aec8ecb",
+   "delta": "I couldn’t find a named buyer contact for the City of Maple Ridge RFP. The solicitation identifies the City and its BC Bid submission portal, but gives no contact name. [[⟨id:8⟩]][[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_089aff559ef32c65006acfc9204a7887d29a96300e9aec8ecb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_089aff559ef32c65006acfc9204a7887d29a96300e9aec8ecb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30577,
+     "noCache": 3,
+     "cacheRead": 29624,
+     "cacheWrite": 950
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30577,
+     "input_tokens_details": {
+      "cache_write_tokens": 950,
+      "cached_tokens": 29624
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30672
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_089aff559ef32c65006acfc91ed0f087d2873a2357572e9391",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

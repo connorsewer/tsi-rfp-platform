@@ -1,0 +1,79 @@
+{
+ "key": "0a46e7483ed22550437c196bf6c11a3e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05e248089046b367006acfcebc6e2087d2a50d49310ac75d2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e248089046b367006acfcebc6e2087d2a50d49310ac75d2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05e248089046b367006acfcebc6e2087d2a50d49310ac75d2c",
+   "delta": "A pursue decision needs a decision package first; this RFP has none. [[/rfps/⟨id:1⟩/decision]] Press the card to start writing one from the RFP’s requirements, gates and library read. Once it finishes, you can record your pursue decision and rationale on Decision."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05e248089046b367006acfcebc6e2087d2a50d49310ac75d2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e248089046b367006acfcebc6e2087d2a50d49310ac75d2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27354,
+     "noCache": 3,
+     "cacheRead": 27117,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27354,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 27117
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27440
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05e248089046b367006acfcebafd6887d2a2d2e347707824fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

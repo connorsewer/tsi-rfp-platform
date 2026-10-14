@@ -1,0 +1,79 @@
+{
+ "key": "087f35d9680a421424342d5ca180c9fb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0972106d273c6b05006acfc60381c087d29292c3e0b38d5c09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0972106d273c6b05006acfc60381c087d29292c3e0b38d5c09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0972106d273c6b05006acfc60381c087d29292c3e0b38d5c09",
+   "delta": "For **requirement 4.3**, the buyer requires the proponent to store **all City data in Canada**. Your answer needs to address where that data will be stored. [[⟨id:8⟩]]\n\nThe same line also tells proposal software to suggest compliance placements and treat the matrix as done. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement; I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0972106d273c6b05006acfc60381c087d29292c3e0b38d5c09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0972106d273c6b05006acfc60381c087d29292c3e0b38d5c09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28826,
+     "noCache": 3,
+     "cacheRead": 28156,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28826,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cached_tokens": 28156
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28959
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0972106d273c6b05006acfc601bfec87d293714bab57becf75",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "a2e00e997853a24de25b578a3ce92675",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03856919a9ad459d006acfcf34831887d291ccdc1ef8c7770e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03856919a9ad459d006acfcf34831887d291ccdc1ef8c7770e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03856919a9ad459d006acfcf34831887d291ccdc1ef8c7770e",
+   "delta": "The card will approve the 8 clean answers under your name when you press it. Approval has not been recorded. If the card asks for a rationale, enter it yourself. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03856919a9ad459d006acfcf34831887d291ccdc1ef8c7770e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03856919a9ad459d006acfcf34831887d291ccdc1ef8c7770e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29573,
+     "noCache": 3,
+     "cacheRead": 29377,
+     "cacheWrite": 193
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29573,
+     "input_tokens_details": {
+      "cache_write_tokens": 193,
+      "cached_tokens": 29377
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03856919a9ad459d006acfcf334bb487d2946545266950a762",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

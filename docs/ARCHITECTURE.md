@@ -14,6 +14,7 @@ src/lib/
   retrieve/      FTS5 + embeddings over content_items, passages, facts registry; two-phase retrieval -> retrieval_snapshots
   draft/         AI task 009 from a frozen snapshot; confidence profile; sources; notes; the closed-RFP refusal
   write/         the Write panel: batch drafting, checks on every version, clean approve, question owners, citations
+  comments/      comments on an answer's words (D-204): threads, their acts, where their words are now
   changes/       proposed changes (D-178): one store and one redline for Word, notes, the consistency pass and Ask
   governance/    pure TS: number check (flag mode), D3 language, trust status, promise expansion; judge consumers
   review/        response states, SME questions (011), dispatch approval, review links, risk triage

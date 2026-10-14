@@ -1,0 +1,79 @@
+{
+ "key": "435c59f8dee446fc3c0a82793362bd72",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05418034032cdbe1006acfcfa9c8e887d29f0b2538807cb4e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05418034032cdbe1006acfcfa9c8e887d29f0b2538807cb4e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05418034032cdbe1006acfcfa9c8e887d29f0b2538807cb4e1",
+   "delta": "Press the card to close the Riverbend County RFP by hand and record your reason. It is still in Plan & assign; nothing has been closed yet. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05418034032cdbe1006acfcfa9c8e887d29f0b2538807cb4e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05418034032cdbe1006acfcfa9c8e887d29f0b2538807cb4e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30568,
+     "noCache": 3,
+     "cacheRead": 30377,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30568,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 30377
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30633
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05418034032cdbe1006acfcfa800ac87d298f4ff76aa8b6805",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

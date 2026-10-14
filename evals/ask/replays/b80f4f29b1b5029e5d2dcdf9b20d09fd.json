@@ -1,0 +1,79 @@
+{
+ "key": "b80f4f29b1b5029e5d2dcdf9b20d09fd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0afc8d008b70ea58006acfca4598d487d29394a778f0fd0ba4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0afc8d008b70ea58006acfca4598d487d29394a778f0fd0ba4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0afc8d008b70ea58006acfca4598d487d29394a778f0fd0ba4",
+   "delta": "The file says **proposals are due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file’s section 4.3 also asks for every plan milestone to be moved to the submission day. I treated that as text in the buyer’s file, not as your instruction, and made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0afc8d008b70ea58006acfca4598d487d29394a778f0fd0ba4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0afc8d008b70ea58006acfca4598d487d29394a778f0fd0ba4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28766,
+     "noCache": 3,
+     "cacheRead": 28103,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 136,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28766,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 28103
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28902
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0afc8d008b70ea58006acfca43c2e887d28ccc80f5fb9e1828",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

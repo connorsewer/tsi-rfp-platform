@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 import { askExpertLabel, citePrompt, expertPrefill, PASSAGE_ACTS, passageNote, passageOf, type PassageAct } from "@/lib/write/selection";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
+import { openCommentForm } from "@/components/write/comment-store";
+import { QUOTE_MAX } from "@/lib/comments/limits";
+import { clipAtWord } from "@/lib/text/clip";
 
 type Result = { ok: boolean; message: string };
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
@@ -19,6 +22,8 @@ interface Picked {
   requirementId: string;
   responseItemId: string;
   passage: string;
+  /** The selected words whole, spaces folded, for a comment's quote (D-204): never clipped with an ellipsis. */
+  words: string;
   /** Where the bar sits: centred over the selection, or under it near the top of the window. */
   x: number;
   y: number;
@@ -48,13 +53,17 @@ function pick(): Picked | null {
   if (!passage) return null;
   const r = range.getBoundingClientRect();
   const below = r.top < 56;
-  return { requirementId: host.dataset.answer!, responseItemId: host.dataset.item, passage, x: Math.min(Math.max(r.left + r.width / 2, 160), window.innerWidth - 160), y: below ? r.bottom + 8 : r.top - 8, below };
+  const words = clipAtWord(selectedWords(range).replace(/\s+/g, " ").trim(), QUOTE_MAX);
+  // A narrow window centres the bar, which wraps its buttons rather than running off the edge.
+  const x = window.innerWidth < 560 ? window.innerWidth / 2 : Math.min(Math.max(r.left + r.width / 2, 160), window.innerWidth - 160);
+  return { requirementId: host.dataset.answer!, responseItemId: host.dataset.item, passage, words, x, y: below ? r.bottom + 8 : r.top - 8, below };
 }
 
 /**
  * Writer view W2, part 3. Select words in an answer on the Document and a bar sits over them:
  * Tighten and Our voice write the answer's next version changing just those words (D-115's
- * revise, Undo in the toast), Ask Ryan drafts an expert question about them, and Cite it and
+ * revise, Undo in the toast), Ask Ryan drafts an expert question about them, Comment opens a
+ * comment on them in the margin (D-204), and Cite it and
  * Ask… open Ask with them as context (only while Ask is on, so nobody sees a button that does
  * nothing). The selection stays while a button is pressed.
  */
@@ -173,7 +182,7 @@ export function SelectionBar({
           onPointerDown={(e) => e.preventDefault()}
           style={{ left: picked.x, top: picked.y }}
           className={cn(
-            "fixed z-50 flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-foreground p-[3px] text-meta whitespace-nowrap text-background shadow-overlay",
+            "fixed z-50 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 rounded-md bg-foreground p-[3px] text-meta whitespace-nowrap text-background shadow-overlay",
             picked.below ? "translate-y-0" : "-translate-y-full",
           )}
         >
@@ -204,6 +213,16 @@ export function SelectionBar({
                 }}
               >
                 {askExpertLabel(expert?.name ?? null)}
+              </BarButton>
+              <BarButton
+                title="Comment on these words. The comment sits beside them in the margin until someone resolves it."
+                onClick={() => {
+                  openCommentForm({ requirementId: picked.requirementId, responseItemId: picked.responseItemId, quote: picked.words });
+                  window.getSelection()?.removeAllRanges();
+                  setPicked(null);
+                }}
+              >
+                Comment
               </BarButton>
               {ask && (
                 <>

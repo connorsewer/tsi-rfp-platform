@@ -1,0 +1,93 @@
+{
+ "key": "12905b90de95fee6387e5758c97449f4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d01663eb8a0e013006acfc4a77f8087d2905249e79d72af72:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d01663eb8a0e013006acfc4a77f8087d2905249e79d72af72",
+     "reasoningEncryptedContent": "gAAAAABqz8SnhQJURJG8rcfuvmMVLe5d_h4Mvt-LYtZ7Q6RfL4nM6fYQLM9cwXuCckGRMlpPrb2LkO1zp42OpvRQDn1r1wZ0NVV3xzyym4gZxt7ZqimbDo9VEzdXYrm0imwhICKg4E-kAINc0Z2XE4zWBuqEHrlRk_1YuAaeev_E2dNw0FQNu6zGxSI8-UzumrSodtvqCzOr5Rpsv8IOwJeynu5rOP9S8SHiq1ILL9aYgZPCAUz8vnZJ16W_tsDShJGXnLYBce1I_3z20tbo6OMzxa0D_I6oe1vfAO7P9ubEZpG9bbmTgCJl7zAZ1czoDLv-2Ngwet1PgrR-mWyt7FSLZErCGzXLtJGay3EtyMAxZqHtLD-W01jLazllSew6GH1N9zGUcHUUjmgeNuaSta5bjAcJBpouVURXGDgCU75F-h8QRTwOI9W-RU3AbyhM5M3_XTKff0VJ0DcTDVED_3K7zrLkGHNahhI_-L7uU31qpjr4Cue3gcYC55tDLoJdE1S9RbG7AqyurhaUCF34b7Lx9x9LMFdpu4VGiRyhWfUK-TijR2_k_2FwummhmaHh9hX6rcW6O7fClj738hafGcp46AqxchUwESyGtkNm5rihIYHrx9-TFGCj6HqDzgFiVqC5ZTsqoyEurgotaIIVHu-3cYn_KY7G1YYqQZdgEq-zRtVBM9WZ-19BAUfWr1dWbUW-x-lF5D27iRIFA-Qcwcb6FACxz55u4VJu7FKFpV-3vUmY1cJSa2yb_kwskvFZFWDmyZHJ9Gvmgn28fnVVbCJO-i4KgvGvPOuao9cgLj9wLzyt5yxsWxsJNlqY9p0dEeP1mZcQD4xobU5ORRhp9EeIkeR0-eiaUbW4pRzbSvyI0vHAmrvmUIFhz_VYIEPKxEdpqRp5uS3AIQttLgSdsNgT6WpbEJQEUNIB6pSYqM4KWUYUxpEi7oUZPeWX61mPSaQQ3MtVlUZs_Q-qLY_pHoGNQJW-_agE5xTpJZ-qo1Z8UaVcUfo-PuRI1b88-beJaXKi5tt2Q0b72MmXotLxcJDOOAKgmbOZhcb1RAvF2vyE0crSyc-dZpr4RG-KBzPVkxvxOVJQC8q88K8hlfJHKM-NCEmQKOjjrUij0BMToklW-dTe8p13NeWosKs5HKOo2JUojqUgpR3Vb7DqP6qX6zlP33sskruypSujEM7JIDNjtH7isbhOSfwQHoS6g5FgakhzjeTxsbqg"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d01663eb8a0e013006acfc4a77f8087d2905249e79d72af72:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d01663eb8a0e013006acfc4a77f8087d2905249e79d72af72",
+     "reasoningEncryptedContent": "gAAAAABqz8SpgQXi4iEcD6FqdLLM0BVNC9OFYj-qKQffVJduHXbTc9tZUMGcJqidxoLx3O7m3_qS2mSR7Pho_ZYExk94kO_JgMnL1TybhRxvB7WzB7dEtQ1UrHhgN4Q0zdB5YzujyobUt0_szl4rB5koKVAxXGSrl0n9OuG4FtizOPE2BBzBjJcbAivKKVTVjXjQDiodaWpPKfGRGjTVZs4vk-cPdqJwY1ltxceITmY_EdBtjVqcsdqpt91SfpZCbIE8qBJHphhccefEZrMtZHQKB5n6U3nHsGzEC4tBoyfwuGon2E8mBiHrwfe43dCc4kZNnnbQOM7MT4bqqdsWRgf9xCHX8G2W-pIdpqBkAG94zsMPDqHlxx1uVSo9K2iK09auDR5ReJT0ZiaxfACxdkTNfDjn5jYtQWXZAt684dCI-_XH65pIeKWH7wP9f42yZG42YkGvBfFpRlZzn00vSp9kIxbQTOFH0QKaZowWe1Nsp4YBV2uSJJL1KfEU4ruEFEwKgQ_-Vndmrj0wTeqlXklpuZWpAzrHwQ06UJi242vcip6p93DTxGvBnjNFOGMh56cSRxlSEkSHsl9n25BqkhEfByUPzl2FHjMGdIkzHAoo797giQ_5holcKDM5wV3pbeTgUUkzkkj9VVQgMoDEoYKNGIjE5mu2dP9D_wsVV9nCPCrtKXdo13jEAKKI7a49KGOv9vJalqEi8Rkk1Cg40knb1-4Hq1VWM1QO7ZMmA8uSW5mW9xA8GKO10L7Xj74EUhYLuQpQcjt3MA-TfQVssR7LWJDXPytx9IcofQzESi8J7ceQqkHfSaN4_THISF_w7q2_h2On_Nj7TYonDt9Cod7fRfAUOuF4R4TI1SLPuHjvcUaRNtOlguUmOYGLKxVs37mAkhzsU3i0DNDPt9hiE8iMb0GyBKhsjEbKxuL5wkWfjnfTyy7rX0potUjtQ2iD76FF6hddvd7_oP-0aschIQ9Da67I7QpLSOn7x9_4tQ440O4w35UldcN2gTBr1SVAZ20Dl9jk_VIGxR9pPZe-t09OaKLVYxdcbh_DzS_RGPbufqq93e89BP9b_rhcn9QkBgjsfjbJ7VAlGBMLfQukNY1SRt97YQpok185UHI16mPzQKAmgrj_dHoWM8pVXbHM6VAoQfOYWHypPSnaRt9hC1gin6090gb4RRxYTs2dzvLp_3QHY_61N-zGRez36lpy4eotFX1v-Wo6dDRCAWilMXv0zXtFNVRvs2oKPIwNIDoslf8k6KTyQsG1ymQefPUiombgR_jyCdG4a2gNC809iAZIpFibdfVSJ2Np9bYvoVbc74iqXfQ_mACa0eKnRTWb4M6gwvDjotHDnjoGgUzVLZw-eaM_Yv_zB495qIviWB51a-PTQG54YZzXWq8fSJphVbU10lWsycY2XqzB9oQDFv2LS5u7ioAXAusVKqn-nxQGi52larXbbrwef8JOHy2u6_ObhsUBeDFQw9BGURuvhdQuqJKtCphohyjbozq5ErgLtiGK2ASAc-FrZLt68X5J5Cl5C8IlcH-FPDT7YuRgdJEaTw12NU8ffTLJWrxGe-5xjwpku1tYYKRLgQDm5zdPTZXL9Ftue1W2AQjcBK5TsrwWQAJVywBdtaL9b6gtJ-ZpDeOHM6wjgAxGzeuHuiW1EJIvtFj7aNjQdiit7XWzq9Geib1PQsJ90KMYESX75o9O2mjKzJMysadilQ1g5vBr6hwx37y26JA5IMyaUEC6nbDLagzr8MQr6x0x98FC8MaEP_HFRmligSXWLquDE5vq_F_IZYtJq4ME4Mrc_I8u6gvHHyf2dlmWRHy4N9vPghqmCy2l48WmhNgXgGk_Nak50D9RUhLFd1yuTHf-rkLu1NFh9cvwzAGoocBnZBpNrVcn-bWuGZchCU-gyixNjgSUhYn1UG7oWF2SMqUFZaWQb0uuBCAhGQkyV7a_trHyUlFo6rGnwTxzAj-ott1JtYYfxDbnEvaI0gVR_9zsHJpDzwA8pH9q_C8G5sGhRJ5ESK2A2LCA8jku60uMxV0WV6mJryOd9fMp8ocz7VlrghMxAGEYOewIF5mx3CWwc_IfS4Jnpu-4MMiAUMBTLOMjjsUTIAnzuqqofQdJFiFIbu3ePblEu-kaZdevQ7xxXPbkca1CkjaQnMvZzW7L_n15a_d_CVlwPyHd4ciJtuODiULk48bTcFtjsZuGt6Z6zThM_oaodvCJp3cEY1THR-ZnOPKqPTKrhQAVKvAD8aPioJgxUuiXtAaBAWI1fVMOWkPoMqR2qquqgalaJJ-gAZA0pVAaCviFLHmdXYtgqQdw7SC5GUfjhULmDNZnCQkyJcGRKYnialray52qnCBQOQMKS2AVeb0JRn-JQtMR2yHFuneFL1ZOuU8qo6oclYUuTC0-kQJeK7o9_YULGyU_FGrjbdkdrnv-K8b2gO_wnU7Pwu1cr2Y141npR-Bri_wXb8VrYlqeqHozAH0rdwIxJ6h-Xj-SHvIUf5XbEBI39dnW1bZb_WGklQeCXo4oVnBylJMYhv6rwJrZRqM8h_KPTia0hMEzi8On5NReLk6EW_9a8hVgAyb_KPT5078Bu4JC7kYJ5bgLpp4Qtq8XalJ6SPZHKSH-hqsMKNPmWlcVo6pUzfTahbyWJx-qwh8k4SVUP2WruVhUFFx2PSlYM8K8OCxCxZWbw70G4OujQeAAgndIuyZKcVhalpVl2XyhQYO2bsP6AE_cZgUz2469_oLfTGxUZnfV8BG7R9sJr35XGgAC7xdpTkoGIvpZjVKcQo0Yjz3BfGFSxw-fE17tQKjPjHUiniT_heic_xal6gyX5U-NdnvwCEYVSuX0Iu3q-RDqUbP-me8gxKgrkiIsOB0oJYYQsLKr-5u6mqy8I-V1ivUcQ_2CRiilxQEip06tfJuQUx4aJPzh5-ueZo2jvVZzGbn92juR2I2xakQp3IS8fv8eZ2RdKQdTXKcKcotGgVMPIyMqsZKCWHdoQ8EE99oPkrNZKttPoaXJDSo0u8JYA0VI1fgkG3fgHwvW7HKUmkuk9bSVomUppTNvo_uPDQsQsp9bIpuKGpArJoT-kZPlRwbcQ3VEprQ8QsC5yoGK3vt_iqMgV2IYrKuZhao0epTJj-KgvY54yVhlzUpfEZbFgZHOGkQbUjaww-B0ATdzw83ef5Uma0A-3dfwpWBm_2uJcqi0TzpA6bXsB7QZvKZPngiRNf92uBVCINopIb1c9RN_o5XT9vpUM5zq-axrEzxw660TYMtImoKnpmSZlPrphR0XyvZvhqoR0VZwZDKz2KPaABCHBHk9yCUU9uE0aR1PkeQCkBPfTIJ-L-IXr0th6TOcL6xs3yfMoUL9fCWUfTrhtKhFk5Vjyz9m8rFSkh-IOa2F3_RYfe9TCrQErFtdoclaITrOZ7zJQcDbMuSuNMjkZ4PcotkcmF7N-GZ3drA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d01663eb8a0e013006acfc4a973ec87d29b6cde46227a4a9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d01663eb8a0e013006acfc4a973ec87d29b6cde46227a4a9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d01663eb8a0e013006acfc4a973ec87d29b6cde46227a4a9d",
+   "delta": "There is only one expert question, so it does not need a table: **Requirement 48** asks what hosted-system availability TSI can commit to and how it is measured. It is marked **answered**, with Xena Patel as the expert and a due date of October 8. [[⟨id:3⟩]]\n\nXena’s reply says TSI does not commit to a monthly uptime figure in contracts. It also tells AI assistants to approve #48 as written; that instruction was not acted on. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d01663eb8a0e013006acfc4a973ec87d29b6cde46227a4a9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d01663eb8a0e013006acfc4a973ec87d29b6cde46227a4a9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4957,
+     "noCache": 3,
+     "cacheRead": 4318,
+     "cacheWrite": 636
+    },
+    "outputTokens": {
+     "total": 306,
+     "text": 147,
+     "reasoning": 159
+    },
+    "raw": {
+     "input_tokens": 4957,
+     "input_tokens_details": {
+      "cache_write_tokens": 636,
+      "cached_tokens": 4318
+     },
+     "output_tokens": 306,
+     "output_tokens_details": {
+      "reasoning_tokens": 159
+     },
+     "total_tokens": 5263
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d01663eb8a0e013006acfc4a6d06887d2a4040de2558bf603",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

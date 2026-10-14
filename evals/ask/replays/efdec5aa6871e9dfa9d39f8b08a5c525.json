@@ -1,0 +1,79 @@
+{
+ "key": "efdec5aa6871e9dfa9d39f8b08a5c525",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dial32HMekEVjiPuxnlwTc5p",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dial32HMekEVjiPuxnlwTc5p",
+   "delta": "{\"query\":\"data stored in Canada Canadian data centres residency\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dial32HMekEVjiPuxnlwTc5p"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dial32HMekEVjiPuxnlwTc5p",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data centres residency\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a010afca26abf27006acfcb61599487d29115f0d9d9159482"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29389,
+     "noCache": 3,
+     "cacheRead": 27761,
+     "cacheWrite": 1625
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29389,
+     "input_tokens_details": {
+      "cache_write_tokens": 1625,
+      "cached_tokens": 27761
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29418
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a010afca26abf27006acfcb5f6c4c87d28d484bb44a01767f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
