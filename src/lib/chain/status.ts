@@ -59,8 +59,10 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   });
   const raw = new Map(stepJobs(db, rfp_id).map((j) => [j.job_id, j] as const));
   const running = jobs.find((j) => j.status === "running") ?? null;
-  // A failure stays until the step runs again (a newer job of its kind) or a person dismisses it.
-  const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at) ?? null;
+  // A failure stays until the step runs again (a newer job of its kind) or a person dismisses it. A stopped
+  // extraction is also over once Read the RFP again has finished since: that read the package.
+  const reread = (j: ChainJob) => j.kind === "extraction" && jobs.some((r) => r.kind === "reread" && r.status === "succeeded" && !!r.finishedAt && !!j.finishedAt && r.finishedAt > j.finishedAt);
+  const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at && !reread(j)) ?? null;
   const drafting = draftingLine(db, rfp_id);
   const checking = checkingCount(db, rfp_id);
   const busy = !!running || !!drafting || checking > 0;

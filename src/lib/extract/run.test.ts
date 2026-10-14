@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { extractionRefusal } from "./run";
+import { eq } from "drizzle-orm";
+import { extractionRefusal, extractionUnfinished } from "./run";
 
 describe("extractionRefusal", () => {
   it("lets extraction run from package ready and during analysis, and says why not otherwise", () => {
@@ -30,6 +31,26 @@ describe("extractionRefusal", () => {
     expect(extractionRefusal(db, rfp_id)).toBeNull();
     // Once a run finished, it doesn't run again from past analysis.
     db.insert(S.jobs).values({ kind: "extraction", rfp_id, correlation_id: "c", status: "succeeded" }).run();
+    expect(extractionRefusal(db, rfp_id)).toMatch(/already ran/);
+  });
+
+  it("lets a first read the site's restart stopped part way run again, until a read finishes", () => {
+    const db = openDb(":memory:");
+    // LBWL: a CRM record at Triage whose first read left rows from some files, then the site restarted.
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: "decision_pending" }).returning().get().rfp_id;
+    const item = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).returning().get();
+    db.insert(S.document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: "Scope", char_count: 5 }).run();
+    db.insert(S.requirements).values({ rfp_id, requirement_text: "Describe your approach.", normalized_requirement: "describe your approach", category: "technical" }).run();
+    const stopped = db.insert(S.jobs).values({ kind: "extraction", rfp_id, correlation_id: "c", status: "failed", error: "The site restarted while this ran. Run it again." }).returning().get();
+    expect(extractionUnfinished(db, rfp_id)).toBe(true);
+    expect(extractionRefusal(db, rfp_id)).toBeNull();
+    // Read the RFP again finished since: the package was read whole.
+    const reread = db.insert(S.jobs).values({ kind: "reread", rfp_id, correlation_id: "r", status: "succeeded" }).returning().get();
+    expect(extractionRefusal(db, rfp_id)).toMatch(/already ran/);
+    db.delete(S.jobs).where(eq(S.jobs.job_id, reread.job_id)).run();
+    // Or the run itself finished.
+    db.update(S.jobs).set({ status: "succeeded" }).where(eq(S.jobs.job_id, stopped.job_id)).run();
+    expect(extractionUnfinished(db, rfp_id)).toBe(false);
     expect(extractionRefusal(db, rfp_id)).toMatch(/already ran/);
   });
 

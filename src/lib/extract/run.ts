@@ -62,8 +62,20 @@ export function extractionRefusal(db: Db, rfp_id: string): string | null {
   return "Extraction already ran for this RFP.";
 }
 
-/** Whether this RFP's package was ever read: a finished run, or fields or requirements it left. */
+/**
+ * A first read that stopped part way (the site restarted, the AI failed) and nothing has read the whole
+ * package since. The rows it left don't make it a finished read: running it again finishes the read, and a
+ * run adds no row twice.
+ */
+export function extractionUnfinished(db: Db, rfp_id: string): boolean {
+  const run = (kind: string, status?: "succeeded") =>
+    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, kind), status ? eq(jobs.status, status) : undefined)).limit(1).get();
+  return run("extraction") && !run("extraction", "succeeded") && !run("reread", "succeeded");
+}
+
+/** Whether this RFP's package was ever read: a finished run, or fields or requirements it left, unless that run stopped part way. */
 function extractionRan(db: Db, rfp_id: string): boolean {
+  if (extractionUnfinished(db, rfp_id)) return false;
   return (
     !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction"), eq(jobs.status, "succeeded"))).limit(1).get() ||
     !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get() ||

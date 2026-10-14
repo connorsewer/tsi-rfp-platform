@@ -73,6 +73,8 @@ const PARAMS = {
   library: parseAsStringLiteral(COVERAGE_LEVELS),
   /** "differ": only the rows the two reads differ on. "words": only the scanned rows whose words wait on a check. */
   check: parseAsStringLiteral(["differ", "words"] as const),
+  /** One file's rows only: the file whose "to confirm" was pressed, or the file picked beside the list while it shows. */
+  file: parseAsString,
   req: parseAsString,
 };
 
@@ -161,9 +163,10 @@ export function RequirementsView({
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
+        (!p.file || r.file === p.file) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.q]);
 
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
@@ -267,8 +270,19 @@ export function RequirementsView({
             </>
           )}
         </div>
-        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
-        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={p.check} onCheck={(mode) => void setP({ check: p.check === mode ? null : mode, filter: null })} gated={gated} />
+        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
+        <FileLists
+          rfpId={rfpId}
+          reads={data.reads}
+          confirm={confirm}
+          actorName={actorName}
+          canReread={!!edit}
+          checking={p.check ? { mode: p.check, file: p.file } : null}
+          onCheck={(mode, file) => void setP(p.check === mode && (p.file ?? file) === file ? { check: null } : { check: mode, file, filter: null })}
+          only={p.file}
+          onEveryFile={() => void setP({ file: null, check: null })}
+          gated={gated}
+        />
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
@@ -460,7 +474,7 @@ export function RequirementsView({
         <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} />
       )}
       </div>
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
       </div>
     </div>
   );

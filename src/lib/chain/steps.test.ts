@@ -7,6 +7,7 @@ import { recordBidDecision } from "@/lib/decide/decision";
 import { assignTier } from "@/lib/decide/tier";
 import { createDecideStubGateway, stubPackage } from "@/lib/decide/stub-gateway";
 import { chainStatus } from "./status";
+import { interruptStale, STALE_MS } from "./queue";
 import { continueChain, dismissStep, latestStepJob, readyToStart, retryStep, startStep } from "./steps";
 import { workingWords } from "./status-words";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
@@ -113,7 +114,8 @@ describe("the AI chain (D-067)", () => {
     await settle(db, rfp_id);
     expect(latestStepJob(db, rfp_id, "extraction")).toBeDefined();
 
-    // Requirements already there: a later inventory (an addendum) doesn't run extraction again.
+    // Requirements already there from a finished read: a later inventory (an addendum) doesn't run extraction again.
+    db.update(jobs).set({ status: "succeeded" }).where(eq(jobs.job_id, latestStepJob(db, rfp_id, "extraction")!.job_id)).run();
     db.update(rfp_opportunities).set({ lifecycle_state: "package_ready" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     db.insert(requirements).values({ rfp_id, requirement_text: "x", normalized_requirement: "x", category: "general" }).run();
     expect(continueChain(db, gateway, rfp_id, "inventory")).toBeNull();
@@ -152,6 +154,38 @@ describe("the AI chain (D-067)", () => {
     expect(dismissStep(db, rfp_id, again.job_id, "nikki.parker").ok).toBe(true);
     expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
     expect(latestStepJob(db, rfp_id, "tier_recommendation")!.payload).toMatchObject({ dismissed_by: "nikki.parker" });
+  });
+
+  it("a first read the site's restart stopped part way starts again, and Retry finishes it (LBWL)", async () => {
+    const { db } = setup();
+    const gateway = createExtractStubGateway();
+    // A CRM record at Triage: its first read wrote rows from some files, then the site restarted.
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "LBWL", issuer_name: "Issuer", lifecycle_state: "decision_pending" }).returning().get().rfp_id;
+    const item = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).returning().get();
+    db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: "Scope of work", char_count: 13 }).run();
+    db.insert(requirements).values({ rfp_id, requirement_text: "Describe your approach.", normalized_requirement: "x", category: "general" }).run();
+    const old = new Date(Date.now() - 10 * 60_000).toISOString();
+    const stopped = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "c", status: "running", attempts: 1, started_at: old, heartbeat_at: old, payload: {} }).returning().get();
+
+    // The restart puts it back in line rather than closing it with "Run it again".
+    expect(interruptStale(db, new Date(Date.now() - STALE_MS).toISOString()).resumed.map((r) => r.job_id)).toEqual([stopped.job_id]);
+
+    // Had it been closed, Retry runs it rather than saying it already ran.
+    db.update(jobs).set({ status: "failed", error: "The site restarted while this ran. Run it again.", finished_at: new Date().toISOString() }).where(eq(jobs.job_id, stopped.job_id)).run();
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    expect(retryStep(db, gateway, rfp_id, stopped.job_id, "nikki.parker")).toMatchObject({ ok: true });
+    await settle(db, rfp_id);
+    expect(latestStepJob(db, rfp_id, "extraction")!.status).toBe("succeeded");
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.kind).not.toBe("extraction");
+  });
+
+  it("a stopped extraction leaves the line once Read the RFP again has finished since", () => {
+    const { db, rfp_id } = setup();
+    const at = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    const stopped = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "e", status: "failed", error: "The site restarted while this ran. Run it again.", created_at: at(30), finished_at: at(29) }).returning().get();
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "r", status: "succeeded", created_at: at(10), finished_at: at(5) }).run();
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
   });
 
   it("drafting runs and answer checks are on the same line", () => {
