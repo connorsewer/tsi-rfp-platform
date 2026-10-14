@@ -3,7 +3,7 @@
 import { Maximize2, MessageSquare, Minimize2, Pin as PinIcon, Plus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useKeys } from "@/components/shell/keymap";
 import { useShellState } from "@/components/shell/shell-state";
@@ -157,7 +157,7 @@ export function AskPanel({
   const composer = useRef<HTMLTextAreaElement>(null);
   const panel = useRef<HTMLElement>(null);
 
-  // What openAsk carried: its selection and questions ride with the next message, and a prompt waits in the composer, unsent.
+  // What openAsk carried: its selection and questions ride with the next message, and a prompt waits in the composer, unsent unless the person sent it from the page.
   const [took, setTook] = useState<AskOpening | null>(null);
   if (opening && opening !== took) {
     setTook(opening);
@@ -168,7 +168,7 @@ export function AskPanel({
       setPinNote(droppedLine(next.dropped));
     }
     if (!opening.items?.length || opening.selection || opening.question_ids) setAttached({ selection: opening.selection, question_ids: opening.question_ids });
-    if (opening.prompt) setDraft(opening.prompt);
+    if (opening.prompt && !opening.send) setDraft(opening.prompt);
   }
   useEffect(() => {
     if (focusKey) composer.current?.focus({ preventScroll: true });
@@ -337,6 +337,18 @@ export function AskPanel({
     // The line about a pin that came off is about the last press; the pins themselves stay.
     setPinNote(null);
   };
+
+  // Today's Ask field: the person's press there sends their words as this conversation's turn, once. Words that can't go yet come back to the field here.
+  const sentOpening = useRef<AskOpening | null>(null);
+  const sendOpening = useEffectEvent((message: string) => {
+    if (dispatch(message, contextNow(), [])) setAttached({});
+    else setDraft((d) => d || message);
+  });
+  useEffect(() => {
+    if (!took?.send || !took.prompt || sentOpening.current === took) return;
+    sentOpening.current = took;
+    sendOpening(took.prompt);
+  }, [took]);
 
   // A workflow from "/" sends its words exactly, naming itself so the server checks it's offered here.
   const runWorkflow = (w: WorkflowRow) => {

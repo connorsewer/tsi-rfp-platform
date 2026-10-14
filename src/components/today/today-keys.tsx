@@ -36,7 +36,9 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
       {
         keys: "mod+enter",
         label: "Record the open act",
-        run: () => {
+        run: (e) => {
+          // ⌘↵ in Today's Ask field is the field's, never the open act's.
+          if ((e.target as HTMLElement | null)?.closest?.("[data-ask-foot]")) return false;
           const primary = document.querySelector<HTMLButtonElement>("[data-primary-act]");
           if (!primary || primary.disabled) return false;
           primary.click();
