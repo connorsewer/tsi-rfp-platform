@@ -61,3 +61,23 @@ describe("plainMissing", () => {
     expect(plainMissing("Attachment C: Insurance certificate")).toBeNull();
   });
 });
+
+describe("suspected missing: one row per line", () => {
+  it("names a numbered addendum, and shows items that read the same once", () => {
+    expect(plainMissing("Addendum No. 2 referenced on page 4 but not included")?.line).toBe("Addendum 2 isn't in the files.");
+    expect(plainMissing("Addenda may have been issued")?.line).toBe("An addendum may exist that isn't in the files.");
+
+    const { db, rfp_id } = setup();
+    inventory(db, rfp_id, ["Addendum #2 not in package", "Addendum 2 referenced but missing", "Addendum 3", "Any addenda issued after posting", "Possible addenda not included"]);
+    expect(missingState(db, rfp_id).open).toEqual(["Addendum #2 not in package", "Addendum 3", "Any addenda issued after posting"]);
+  });
+
+  it("handling one of the words behind a row handles the row, and reopening brings it back", () => {
+    const { db, rfp_id } = setup();
+    inventory(db, rfp_id, ["Addendum 2 not in package", "Addendum No. 2"]);
+    handleMissing(db, { rfp_id, item: "Addendum 2 not in package", actor_id: "nikki.parker" });
+    expect(missingState(db, rfp_id)).toMatchObject({ open: [], handled: [{ item: "Addendum 2 not in package" }] });
+    reopenMissing(db, { rfp_id, item: "Addendum 2 not in package", actor_id: "nikki.parker" });
+    expect(missingState(db, rfp_id).open).toEqual(["Addendum 2 not in package"]);
+  });
+});

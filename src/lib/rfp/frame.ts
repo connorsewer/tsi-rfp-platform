@@ -1,18 +1,17 @@
 import { cache } from "react";
 import { triageAttested } from "@/lib/ingest/stage-checks";
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
   extracted_fields,
   facts_registry,
-  requirements,
   rfp_opportunities,
   support_tier_assignments,
 } from "@/lib/domain/schema";
 import type { StageFacts } from "@/lib/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
-import { REMOVED_STATUS } from "@/lib/extract/edit";
+import { requirementCount } from "@/lib/extract/outline";
 import { pickerRoster } from "@/lib/people/directory";
 
 /**
@@ -64,8 +63,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     sme: n(sql`select count(*) as n from sme_questions where rfp_id = ${rfpId} and status not in ('answered', 'withdrawn', 'draft')`),
     // The facts this RFP's answers use; the tab opens on those.
     registry: factUsage(db, rfpId).size || (db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0),
-    // A question a person removed stays in the table as a record; the count leaves it out.
-    requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(and(eq(requirements.rfp_id, rfpId), ne(requirements.status, REMOVED_STATUS))).get()?.n ?? 0,
+    requirements: requirementCount(db, rfpId),
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
   // A closed RFP's header reads when it closed. The outcome's confirmation is that day.
