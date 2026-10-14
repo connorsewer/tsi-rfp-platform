@@ -213,7 +213,7 @@ export function DocumentView({
                         ) : null
                       }
                       onEdit={save && canWrite && !print ? () => setEditing(b.requirement_id) : undefined}
-                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} answersHref={answersHref(b.requirement_id)} /> : null}
+                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} held={b.held} answersHref={answersHref(b.requirement_id)} /> : null}
                     />
                   ),
                 )}

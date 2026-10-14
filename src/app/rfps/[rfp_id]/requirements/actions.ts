@@ -76,3 +76,6 @@ export const proposeFactAction = serverAction("fact_propose", (rfp_id: string, f
   holder: field(formData, "holder"),
   said_by: field(formData, "said_by") || null,
 }));
+
+/** Parsing step 3 (D-196): a person's word that one file's requirements list matches the RFP. */
+export const confirmListAction = serverAction("rfp_requirements_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, package_item_id: field(formData, "package_item_id") }));

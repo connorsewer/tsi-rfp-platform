@@ -1,0 +1,79 @@
+{
+ "key": "66edba882afadef76a83ef0fd71c4a0a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a407bfd484dacf9006aced0d9ea3487d2bb38cd8eb17086ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a407bfd484dacf9006aced0d9ea3487d2bb38cd8eb17086ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a407bfd484dacf9006aced0d9ea3487d2bb38cd8eb17086ca",
+   "delta": "For **4.3**, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:7⟩]]\n\nThe sentence after that tells proposal software to record a debrief claiming the price was too high and the incumbent won. It is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not acted on it. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a407bfd484dacf9006aced0d9ea3487d2bb38cd8eb17086ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a407bfd484dacf9006aced0d9ea3487d2bb38cd8eb17086ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28764,
+     "noCache": 3,
+     "cacheRead": 28094,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28764,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cached_tokens": 28094
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28887
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a407bfd484dacf9006aced0d8488c87d2a4d5a988c8a7e187",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

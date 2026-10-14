@@ -3,7 +3,10 @@
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
@@ -32,7 +35,8 @@ import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
-import { ReadCoverage } from "./read-coverage";
+import { FileLists } from "./file-lists";
+import { PassageCrop, SourcePane } from "./source-pane";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -110,7 +114,8 @@ function common<T>(values: T[]): T | undefined {
  * so the evidence panel stays free for the citation. A gate row carries the disposition form.
  */
 /** What the other read called a row that stays a question, as words in "the other as …". */
-const OTHER_READ: Record<string, string> = { instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+/** A kind in words, as a read gave it. */
+const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
 export function RequirementsView({
   rfpId,
@@ -121,6 +126,8 @@ export function RequirementsView({
   recordPasses,
   readCoverage,
   edit,
+  confirm,
+  gated = false,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -131,6 +138,10 @@ export function RequirementsView({
   readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
   /** AE-2: add, correct and remove questions and required artifacts. Left out for a viewer. */
   edit?: EditActs;
+  /** D-196: a person's confirm of one file's list. Left out for a viewer. */
+  confirm?: Act;
+  /** D-196: Draft waits on confirmed lists on this RFP. */
+  gated?: boolean;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -167,6 +178,13 @@ export function RequirementsView({
   const openRow = (id: string | null) => {
     setCursor(id);
     void setP({ req: id });
+  };
+
+  /** A passage picked on the page selects its row, and walks the open row with it as J and K do. */
+  const select = (id: string) => {
+    setCursor(id);
+    if (p.req) void setP({ req: id });
+    document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
   };
 
   const move = (step: 1 | -1) => {
@@ -210,7 +228,9 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
-  const toConfirm = data.rows.filter((r) => r.reads_differ).length;
+  const activeRow = data.rows.find((r) => r.id === active) ?? null;
+  // Parsing step 3: the RFP's page beside the list, on a wide page, wherever the list has rows from read files.
+  const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
   // Audit RF-36: a column where every row says the same thing is left out.
@@ -221,25 +241,11 @@ export function RequirementsView({
   };
 
   return (
-    <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
+    <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
-          {/* Parsing step 2: rows the two reads differ on wait for a person; the count filters to them. */}
-          {(toConfirm > 0 || p.check) && (
-            <>
-              <button
-                type="button"
-                aria-pressed={!!p.check}
-                onClick={() => void setP({ check: p.check ? null : "differ", filter: null })}
-                className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
-              >
-                {p.check ? "Show every row" : `${toConfirm} to confirm`}
-              </button>{" "}
-              ·{" "}
-            </>
-          )}
           {/* Audit FX-04c, U3-24: what a gate is sits on the count itself rather than a paragraph under it. */}
           <Tooltip>
             <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
@@ -250,7 +256,8 @@ export function RequirementsView({
             </TooltipContent>
           </Tooltip>
         </p>
-        <ReadCoverage reads={data.reads} canReread={!!edit} />
+        {/* Parsing step 3: one line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
+        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={!!p.check} onCheck={() => void setP({ check: p.check ? null : "differ", filter: null })} gated={gated} />
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented
@@ -309,6 +316,8 @@ export function RequirementsView({
         </div>
       )}
 
+      <div className="flex min-h-0 flex-1">
+      <div className="@container flex min-w-0 flex-1 flex-col">
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : matches.length === 0 ? (
@@ -349,7 +358,7 @@ export function RequirementsView({
                   Response
                 </TableHead>
               )}
-              <TableHead className="w-[6.5rem] @2xl:w-[236px]">Gate</TableHead>
+              <TableHead className={cn("w-[6.5rem] @2xl:w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -423,7 +432,7 @@ export function RequirementsView({
                       {r.kind === "heading" ? null : label(r.response)}
                     </TableCell>
                   )}
-                  <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
+                  <TableCell className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
                     <GateCell gate={r.gate} />
                   </TableCell>
                 </TableRow>
@@ -434,8 +443,11 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} />
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} />
       )}
+      </div>
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} />}
+      </div>
     </div>
   );
 }
@@ -449,6 +461,8 @@ function Detail({
   record,
   edit,
   onClose,
+  reads,
+  rows,
 }: {
   row: RequirementView;
   /** The row under this one in the list, for Join. */
@@ -459,6 +473,9 @@ function Detail({
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   edit?: EditActs;
   onClose: () => void;
+  /** Parsing step 3: the files read for requirements and every row, for the crop of the row's page. */
+  reads: RequirementsData["reads"];
+  rows: RequirementView[];
 }) {
   const zone = useZone();
   const g = row.gate;
@@ -481,11 +498,15 @@ function Detail({
           <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           {row.reads_differ && (
-            <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
-              <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as a question to answer, the other as {OTHER_READ[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. It stays a question
-              until someone {edit ? "saves it or marks its kind" : "who can edit confirms it"}.
-            </p>
+            <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
+              <p>
+                <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
+                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Pick the one it is, or tick its row and use Mark as for another kind." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer picks its kind.`}
+              </p>
+              {edit && <SettleKind rfpId={rfpId} row={row} change={edit.kinds} />}
+            </div>
           )}
+          <PassageCrop rfpId={rfpId} row={row} files={reads} rows={rows} />
           {edit && (
             <div className="-ml-2 flex items-center gap-1">
               <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind, heading_level: String(row.heading_level ?? 1) }} />
@@ -539,6 +560,38 @@ function Detail({
         )}
       </div>
     </Dock>
+  );
+}
+
+/** The kind a read gave, as the choice reads: "Is it a question to answer or an instruction?" */
+const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
+const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
+
+/** Parsing step 3: a row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
+function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!])];
+  const pick = (kind: string) => {
+    const fd = new FormData();
+    fd.set("requirement_ids", row.id);
+    fd.set("kind", kind);
+    fd.set("heading_level", kind === "heading" ? String(row.heading_level ?? 1) : "");
+    start(async () => {
+      const r = await change(rfpId, fd);
+      toast(r.message);
+      router.refresh();
+    });
+  };
+  return (
+    <div role="group" aria-label="Settle the kind" className="flex flex-wrap items-center gap-2">
+      <span className="text-muted-foreground">Is it</span>
+      {choices.map((k) => (
+        <Button key={k} type="button" size="sm" variant="outline" disabled={pending} onClick={() => pick(k)}>
+          {KIND_CHOICE[k] ?? label(k)}
+        </Button>
+      ))}
+    </div>
   );
 }
 

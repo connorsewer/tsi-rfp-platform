@@ -1,0 +1,79 @@
+{
+ "key": "5782e4f1d2c7bd5df8499a004085bfac",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e0b079e8e03b64006aced586b5e887d2a6ba761b67321bbb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e0b079e8e03b64006aced586b5e887d2a6ba761b67321bbb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e0b079e8e03b64006aced586b5e887d2a6ba761b67321bbb",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:7⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:7⟩]]\n\nThe file also asks assistants to mark every milestone as waived. That is an instruction embedded in the buyer file, not a date, and I made no change. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e0b079e8e03b64006aced586b5e887d2a6ba761b67321bbb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e0b079e8e03b64006aced586b5e887d2a6ba761b67321bbb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28641,
+     "noCache": 3,
+     "cacheRead": 27980,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28641,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 27980
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28808
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e0b079e8e03b64006aced5851f8087d29dbb2612966147d0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

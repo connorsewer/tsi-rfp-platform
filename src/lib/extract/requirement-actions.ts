@@ -12,6 +12,7 @@ import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement } from "./edit";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
+import { confirmList } from "./list-confirm";
 import * as P from "./requirement-previews";
 
 /**
@@ -265,6 +266,24 @@ export const REQUIREMENT_ACTIONS = {
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
       return { ok: r.ok, message: r.message };
     },
+  }),
+
+  /**
+   * Parsing step 3 (D-196): a person's word that one file's requirements list matches the RFP, read
+   * beside its pages. A person's claim (rule 12), so confirm-class with no card: Ask names who does it
+   * and where, and never confirms. Refused while the file isn't read whole or the two reads differ on a row.
+   */
+  rfp_requirements_confirm: defineAction({
+    name: "rfp_requirements_confirm",
+    title: "Confirm the requirements list",
+    describe: "Records that a person checked one file's requirements list against the RFP and it is right, under their name.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Requirements page.") }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }) => confirmList(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */

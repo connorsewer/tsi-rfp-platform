@@ -1,0 +1,73 @@
+{
+ "key": "efc4540658ecf414e6be0375f1b0e738",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01bc0cdfb71cff25006acecf9e946c87d2bd3745bc7476dab0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bc0cdfb71cff25006acecf9e946c87d2bd3745bc7476dab0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01bc0cdfb71cff25006acecf9e946c87d2bd3745bc7476dab0",
+   "delta": "One change is waiting on **Proposed changes**: a Word-upload revision to the answer about expected recovery results. It says TSI expects first-year improvement based on comparable portfolios, notes that results vary, and describes a scored outreach strategy. The change is pending, and the answer has not moved beyond the version it was based on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01bc0cdfb71cff25006acecf9e946c87d2bd3745bc7476dab0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01bc0cdfb71cff25006acecf9e946c87d2bd3745bc7476dab0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3776,
+     "noCache": 3,
+     "cacheRead": 3442,
+     "cacheWrite": 331
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3776,
+     "input_tokens_details": {
+      "cache_write_tokens": 331,
+      "cached_tokens": 3442
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 3873
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01bc0cdfb71cff25006acecf9e19a087d28f03ddf9fe2efaef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

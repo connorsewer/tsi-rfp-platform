@@ -1,0 +1,79 @@
+{
+ "key": "8f65a3535471e1402a3e24e0302b338f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05cbd14f8c8d1a5e006aced034a7fc87d2aafdc9a507a83784",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cbd14f8c8d1a5e006aced034a7fc87d2aafdc9a507a83784",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05cbd14f8c8d1a5e006aced034a7fc87d2aafdc9a507a83784",
+   "delta": "I don’t see evidence that people have reworded **“Payment plans for patients in hardship.”** It is at version 1, with no proposed changes or recorded reviews. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05cbd14f8c8d1a5e006aced034a7fc87d2aafdc9a507a83784",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05cbd14f8c8d1a5e006aced034a7fc87d2aafdc9a507a83784",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27023,
+     "noCache": 3,
+     "cacheRead": 26699,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27023,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 26699
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05cbd14f8c8d1a5e006aced032e5f887d282cf8803ff055c65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

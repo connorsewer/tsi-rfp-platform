@@ -42,6 +42,7 @@ function seed() {
   const event = db.select().from(S.workflow_events).where(eq(S.workflow_events.rfp_id, rfp.rfp_id)).get()!;
   const refs: Record<string, EvidenceRef> = {
     chunk: { kind: "chunk", id: pi.package_item_id, context: "page 1" },
+    page: { kind: "page", id: pi.package_item_id, context: "1" },
     ref: { kind: "ref", id: sr.source_reference_id },
     run: { kind: "run", id: run.ai_run_id },
     event: { kind: "event", id: String(event.sequence) },

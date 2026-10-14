@@ -1,0 +1,79 @@
+{
+ "key": "73271d0a4d956ca162e2c5c7f2f7cc3e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0470b63090f1286d006aced7e31a3887d2843dd82d8f245931",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0470b63090f1286d006aced7e31a3887d2843dd82d8f245931",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0470b63090f1286d006aced7e31a3887d2843dd82d8f245931",
+   "delta": "Changed the last sentence and saved the library entry as version 2. [[/content/⟨id:1⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0470b63090f1286d006aced7e31a3887d2843dd82d8f245931",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0470b63090f1286d006aced7e31a3887d2843dd82d8f245931",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27327,
+     "noCache": 3,
+     "cacheRead": 27086,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27327,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 27086
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0470b63090f1286d006aced7e177c087d296d8d8b667afed5e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

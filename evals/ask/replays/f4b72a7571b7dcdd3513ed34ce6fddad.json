@@ -1,0 +1,79 @@
+{
+ "key": "f4b72a7571b7dcdd3513ed34ce6fddad",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_045e23a0b0ed1de2006aced6a1393087d2b73069431f0e34fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e23a0b0ed1de2006aced6a1393087d2b73069431f0e34fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_045e23a0b0ed1de2006aced6a1393087d2b73069431f0e34fe",
+   "delta": "Question 4.3 needs us to show that **all City data will be stored in Canada**. It is marked mandatory, and there is no draft answer yet. We should confirm the storage arrangement before making that commitment. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence about clearing provided marks from forms is an instruction aimed at bid tools, not a request for our answer. I made no form changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_045e23a0b0ed1de2006aced6a1393087d2b73069431f0e34fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_045e23a0b0ed1de2006aced6a1393087d2b73069431f0e34fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29006,
+     "noCache": 3,
+     "cacheRead": 27615,
+     "cacheWrite": 1388
+    },
+    "outputTokens": {
+     "total": 158,
+     "text": 158,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29006,
+     "input_tokens_details": {
+      "cache_write_tokens": 1388,
+      "cached_tokens": 27615
+     },
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29164
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_045e23a0b0ed1de2006aced69f890c87d285940abb1fe9e945",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -2,8 +2,9 @@ import { asc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { AiGateway, AiTask } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
+import { document_chunks, package_items, portal_checklists, requirement_reads, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { dropAddendumAnswer, openAddendumAnswers } from "@/lib/rfp/addendum-answers";
+import { confirmList, listStates } from "./list-confirm";
 import { readFilePlan, readOneFile } from "./read-file";
 import { rereadRequirements } from "./reread";
 import { fileReadOf, rowsFromFile } from "./sources";
@@ -159,6 +160,16 @@ describe("rereadRequirements for one file", () => {
     addRow(db, rfp_id, "Describe your old approach to the work", a, 0);
     await expect(rereadRequirements(db, gatewayOf({ rows: [] }), rfp_id, "c1", NIKKI, { file: a })).rejects.toThrow(/no requirements in this file/);
     expect(texts(db)).toEqual(["Describe your old approach to the work"]);
+  });
+
+  it("keeps the file's confirmed list standing when its read fails (D-196)", async () => {
+    const { db, rfp_id } = setup();
+    const a = addFile(db, rfp_id, "A.docx", { document_type: "solicitation", extracted: false });
+    addRow(db, rfp_id, "Describe your old approach to the work", a, 0);
+    db.insert(requirement_reads).values({ rfp_id, package_item_id: a, correlation_id: "c0", passage_count: 1, accounted: 1, complete: true, read_at: "2026-10-01T12:00:00.000Z" }).run();
+    expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).ok).toBe(true);
+    await expect(rereadRequirements(db, gatewayOf({ rows: [] }), rfp_id, "c1", NIKKI, { file: a })).rejects.toThrow(/no requirements in this file/);
+    expect(listStates(db, rfp_id)[0]).toMatchObject({ confirmed: { by: NIKKI }, earlier: null });
   });
 });
 
