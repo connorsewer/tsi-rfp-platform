@@ -20,7 +20,7 @@ import { WriterBriefCard } from "@/components/write/writer-brief";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
-import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
+import { CommentOnAnswer, CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
 import { useCommentDraft } from "@/components/write/comment-store";
 import type { ThreadView } from "@/lib/comments/comments";
 import { count as counted } from "@/lib/format/count";
@@ -69,6 +69,7 @@ export function DocumentView({
   draftAll,
   threads = {},
   me = "You",
+  people = [],
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -91,6 +92,8 @@ export function DocumentView({
   threads?: Record<string, ThreadView[]>;
   /** The reader's name, on a comment they just wrote. */
   me?: string;
+  /** Who a comment can be for: everyone on People. */
+  people?: CommentPerson[];
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -221,6 +224,7 @@ export function DocumentView({
                       a={b}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
+                      people={people}
                       print={print}
                       folded={folded}
                       edit={answersHref(b.requirement_id)}
@@ -259,6 +263,7 @@ function Answer({
   a,
   threads,
   me,
+  people,
   print,
   folded,
   edit,
@@ -272,6 +277,7 @@ function Answer({
   a: DocumentAnswer;
   threads: ThreadView[];
   me: string;
+  people: CommentPerson[];
   print: boolean;
   folded: boolean;
   edit: string;
@@ -358,7 +364,7 @@ function Answer({
       {(showMargin || showThreads) && (
         <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
           {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
-          {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} />}
+          {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} people={people} />}
         </div>
       )}
     </div>

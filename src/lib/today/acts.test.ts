@@ -188,6 +188,10 @@ describe("openActs", () => {
     // sign_in_locked needs an account ten wrong passwords locked.
     const locked = db.insert(S.people).values({ name: "Mo Lee" }).returning().get();
     db.insert(S.accounts).values({ person_id: locked.person_id, actor_id: "mo.lee", role: "writer", locked_until: at(1) }).run();
+    // comment_for_you needs an open comment for Nikki that she hasn't answered (D-204).
+    const asked = db.select().from(S.requirements).where(eq(S.requirements.rfp_id, sgiId)).get()!;
+    const thread = crypto.randomUUID();
+    db.insert(S.answer_comments).values({ comment_id: thread, thread_id: thread, rfp_id: sgiId, requirement_id: asked.requirement_id, body: "Nikki, is this still right?", author_id: "neil.carter", author_name: "Neil Carter", for_person_id: NIKKI }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));

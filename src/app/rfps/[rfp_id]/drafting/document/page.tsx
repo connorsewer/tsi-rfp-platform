@@ -26,7 +26,7 @@ import { sectionName } from "@/lib/write/section-name";
 import { monthDayTime } from "@/lib/format/date";
 import { approveQuestionDispatch, draftQuestion, saveEdit } from "../../review/actions";
 import { seesRfpEdits } from "@/lib/shell/who-can";
-import { threadsByQuestion } from "@/lib/comments/comments";
+import { commentPeople, threadsByQuestion } from "@/lib/comments/comments";
 
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
@@ -69,6 +69,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         save={canWrite ? saveEdit.bind(null, rfp_id) : undefined}
         threads={threads}
         me={signed.name}
+        people={canWrite ? commentPeople(db) : []}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
       />

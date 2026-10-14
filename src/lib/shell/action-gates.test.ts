@@ -55,6 +55,7 @@ describe("server action gates", () => {
       "app/r/[token]/actions.ts recordExpertAnswerAction",
       "app/r/[token]/actions.ts recordReviewAction",
       "app/r/[token]/actions.ts recordRouteAnswerAction",
+      "app/r/[token]/actions.ts replyOnLinkAction",
       "app/settings/zone-actions.ts saveMyZoneAction",
       "app/sign-in/actions.ts acceptInviteAction",
       "app/sign-in/actions.ts firstAdminAction",

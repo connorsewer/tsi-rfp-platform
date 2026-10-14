@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { addCommentAction, editCommentAction, reopenCommentAction, replyCommentAction, resolveCommentAction, withdrawCommentAction } from "@/app/rfps/[rfp_id]/drafting/comment-actions";
 import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { OutsideWords } from "@/components/tsi/outside-words";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { Optional } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
@@ -34,7 +36,17 @@ interface Pending {
   key: string;
   quote: string;
   body: string;
+  forName: string | null;
 }
+
+/** Someone a comment can be for: everyone on People, signed in or not (D-204). */
+export interface CommentPerson {
+  id: string;
+  name: string;
+}
+
+/** The picker's "nobody" choice; the Select has no empty value of its own. */
+const NO_ONE = "none";
 
 /**
  * An answer's threads: open ones in the order their words come, the form when it is open on this
@@ -47,6 +59,7 @@ export function CommentThreads({
   threads,
   canWrite,
   me,
+  people = [],
   className,
 }: {
   rfpId: string;
@@ -56,6 +69,8 @@ export function CommentThreads({
   canWrite: boolean;
   /** The reader's name, for what they just wrote while it is held. */
   me: string;
+  /** Who "For" offers: everyone on People. */
+  people?: CommentPerson[];
   className?: string;
 }) {
   const draft = useCommentDraft();
@@ -63,9 +78,9 @@ export function CommentThreads({
   const [pending, setPending] = useState<Pending[]>([]);
   const [showResolved, setShowResolved] = useState(false);
   // Undo gives the form back with its words, on the same words of the answer.
-  const [restored, setRestored] = useState<string>("");
-  useRestore<{ draft: CommentDraft; body: string }>(newKey(requirementId), (d) => {
-    setRestored(d.body);
+  const [restored, setRestored] = useState<{ body: string; forId: string }>({ body: "", forId: NO_ONE });
+  useRestore<{ draft: CommentDraft; body: string; forId: string }>(newKey(requirementId), (d) => {
+    setRestored({ body: d.body, forId: d.forId });
     openCommentForm(d.draft);
   });
   const drafting = draft?.requirementId === requirementId ? draft : null;
@@ -87,7 +102,7 @@ export function CommentThreads({
       {waiting.map((p) => (
         <div key={p.key} className="flex flex-col gap-1 rounded-sm border border-border bg-surface p-2 text-meta">
           <span className="text-secondary-text">
-            <span className="font-semibold text-foreground">{me}</span> · now
+            <span className="font-semibold text-foreground">{me}</span> · now{p.forName ? ` · for ${p.forName}` : ""}
           </span>
           {p.quote && <span className="line-clamp-2 text-tertiary">On “{p.quote}”</span>}
           <p className="text-table whitespace-pre-line text-pretty">{p.body}</p>
@@ -99,8 +114,9 @@ export function CommentThreads({
           label={label}
           draft={drafting}
           initial={restored}
+          people={people}
           onHeld={(p) => {
-            setRestored("");
+            setRestored({ body: "", forId: NO_ONE });
             setPending([p]);
           }}
           heldKey={newKey(requirementId)}
@@ -129,10 +145,27 @@ export function CommentOnAnswer({ requirementId, responseItemId }: { requirement
   );
 }
 
-function Composer({ rfpId, label, draft, initial, onHeld, heldKey }: { rfpId: string; label: string; draft: CommentDraft; initial: string; onHeld: (p: Pending) => void; heldKey: string }) {
+function Composer({
+  rfpId,
+  label,
+  draft,
+  initial,
+  people,
+  onHeld,
+  heldKey,
+}: {
+  rfpId: string;
+  label: string;
+  draft: CommentDraft;
+  initial: { body: string; forId: string };
+  people: CommentPerson[];
+  onHeld: (p: Pending) => void;
+  heldKey: string;
+}) {
   const { hold } = useUndo();
   const router = useRouter();
-  const [body, setBody] = useState(initial);
+  const [body, setBody] = useState(initial.body);
+  const [forId, setForId] = useState(initial.forId);
   const box = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   // The box takes focus when the form opens, so the person writes straight away.
@@ -141,15 +174,17 @@ function Composer({ rfpId, label, draft, initial, onHeld, heldKey }: { rfpId: st
   const submit = () => {
     const words = body.trim();
     const key = heldKey;
-    onHeld({ key, quote: draft.quote, body: words });
+    const person = people.find((p) => p.id === forId) ?? null;
+    onHeld({ key, quote: draft.quote, body: words, forName: person?.name ?? null });
     closeCommentForm();
     setBody("");
+    setForId(NO_ONE);
     hold({
       key,
-      message: `Commented on ${label}`,
-      data: { draft, body: words },
+      message: person ? `Commented on ${label} for ${person.name}` : `Commented on ${label}`,
+      data: { draft, body: words, forId: person?.id ?? NO_ONE },
       commit: async () => {
-        const r = await addCommentAction(rfpId, draft.requirementId, draft.responseItemId, draft.quote || null, words);
+        const r = await addCommentAction(rfpId, draft.requirementId, draft.responseItemId, draft.quote || null, words, person?.id ?? null);
         if (r.ok) router.refresh();
         return { ok: r.ok, message: r.message };
       },
@@ -171,6 +206,20 @@ function Composer({ rfpId, label, draft, initial, onHeld, heldKey }: { rfpId: st
         {draft.quote ? `On “${draft.quote}”` : `On the whole of ${label}`}
       </label>
       <Textarea ref={box} id={id} rows={3} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-16 text-table" />
+      {people.length > 0 && (
+        <div className="flex items-center gap-2">
+          <label htmlFor={`${id}-for`} className="shrink-0 text-secondary-text">
+            For <Optional />
+          </label>
+          <ChoiceSelect
+            id={`${id}-for`}
+            value={forId}
+            onValueChange={setForId}
+            className="h-8 min-w-0 text-meta"
+            options={[{ value: NO_ONE, label: "No one in particular" }, ...people.map((p) => ({ value: p.id, label: p.name }))]}
+          />
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={() => closeCommentForm()}>
           Cancel
@@ -266,7 +315,19 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
         <div key={c.comment_id} className={cn("flex flex-col gap-0.5", i > 0 && "ml-2.5 border-l border-border pl-2")}>
           <span className="text-secondary-text">
             <span className="font-semibold text-foreground">{c.author}</span> · {c.via === "word" ? `from a Word file, ${c.when}` : c.via === "review_link" ? `from a review link, ${c.when}` : c.when}
-            {i === 0 && t.for_name ? ` · for ${t.for_name}` : ""}
+            {i === 0 && t.for_me ? (
+              <>
+                {" · "}
+                <span className="inline-flex items-center gap-1 text-foreground">
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity" />
+                  for you
+                </span>
+              </>
+            ) : i === 0 && t.for_name ? (
+              ` · for ${t.for_name}`
+            ) : (
+              ""
+            )}
             {c.edited ? " · edited" : ""}
           </span>
           {editing !== null && editing === c.comment_id ? (
