@@ -5,6 +5,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { refusal, type RefusalKey } from "@/lib/actions/refusals";
 import type { ActionRefusal } from "@/lib/actions/refusal";
 import { isHeading, inDocumentOrder } from "./outline";
+import { scansOf } from "@/lib/ingest/passages/store";
 import { textOpenByFile } from "./text-check";
 
 /**
@@ -27,6 +28,9 @@ export interface FileListState {
   unread: number;
   /** Rows the second read didn't reach. */
   read_once: number;
+  /** Scanned pages not yet read, and scanned pages that couldn't be (parsing step 4); named in the refusal. */
+  scan_pending: number[];
+  pages_not_read: number[];
   /** The file's live rows, headings left out, and the questions among them. */
   rows: number;
   questions: number;
@@ -97,6 +101,7 @@ export function listStates(db: Db, rfp_id: string): FileListState[] {
   const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
   const fileOf = fileOfRows(db, rfp_id, rows);
   const textOpen = textOpenByFile(db, rfp_id);
+  const scans = scansOf(db, [...latest.keys()]);
   const count = (file: string, pick: (r: (typeof rows)[number]) => boolean) => rows.filter((r) => fileOf.get(r.requirement_id) === file && pick(r)).length;
 
   return [...latest.values()]
@@ -112,6 +117,8 @@ export function listStates(db: Db, rfp_id: string): FileListState[] {
         complete: r.complete,
         unread: r.unaccounted_ids.length,
         read_once: r.by_kind.read_once ?? 0,
+        scan_pending: scans.get(r.package_item_id)?.pending ?? [],
+        pages_not_read: (scans.get(r.package_item_id)?.not_read ?? []).map((n) => n.page),
         rows: count(r.package_item_id, () => true),
         questions: count(r.package_item_id, (x) => x.kind === "question"),
         to_confirm: count(r.package_item_id, (x) => !!x.second_read_kind),
@@ -131,7 +138,7 @@ export function confirmRefusal(state: FileListState | undefined): ActionRefusal 
     return null;
   })();
   if (key) return refusal(key);
-  if (!state!.complete) return refusal("list_not_whole", { unread: state!.unread, read_once: state!.read_once });
+  if (!state!.complete) return refusal("list_not_whole", { unread: state!.unread, read_once: state!.read_once, pending: state!.scan_pending, pages_not_read: state!.pages_not_read });
   if (state!.to_confirm > 0) return refusal("list_kinds_open", { count: state!.to_confirm });
   if (state!.text_open > 0) return refusal("list_text_open", { count: state!.text_open });
   return null;

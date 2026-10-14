@@ -4,11 +4,15 @@ import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { drain } from "@/lib/chain/queue";
-import { document_chunks, jobs, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { drain, startWorker } from "@/lib/chain/queue";
+import { document_chunks, document_passages, jobs, package_items, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "../extract-text";
-import { OCR_KIND } from "./ocr-job";
-import { passagesOf, readPassages } from "./store";
+import { extractionRefusal } from "@/lib/extract/run";
+import { rereadRefusal } from "@/lib/extract/reread";
+import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
+import { textOpenRows } from "@/lib/extract/text-check";
+import { OCR_KIND, scanReadWaiting } from "./ocr-job";
+import { layoutReaderOf, passagesOf, readPassages } from "./store";
 import { buildPdf, renderPdfPage, SCAN_PROFILE } from "./scan-fixtures";
 
 /** A scanned PDF through Add files' own read: pending first, then the background job, then whole. */
@@ -52,6 +56,7 @@ describe("scanned pages in Add files", () => {
   it("holds the file as not whole, queues the read, and finishes it in the background", async () => {
     vi.stubEnv("SCAN_READ", "on");
     const { db, item } = setup();
+    startWorker(db, createExtractStubGateway(), { recover: false });
     const r = await extractText(db, item.package_item_id, { correlation_id: "c1" });
     expect(r.passages.scans.pending).toEqual([1, 2]);
     expect(r.passages.complete).toBe(false);
@@ -61,7 +66,7 @@ describe("scanned pages in Add files", () => {
 
     await drain(db);
     expect(jobsOf(db)[0]).toMatchObject({ status: "succeeded" });
-    expect(String(jobsOf(db)[0].progress_message)).toMatch(/^Read 2 scanned pages \(about \d+% sure\)\.$/);
+    expect(String(jobsOf(db)[0].progress_message)).toMatch(/^Read 2 scanned pages \(about \d+% sure\)\./);
 
     const cov = await readPassages(db, item.package_item_id); // Read again: uses what the engine found, never starts it
     expect(cov).toMatchObject({ status: "read", complete: true });
@@ -84,3 +89,61 @@ describe("scanned pages in Add files", () => {
     await drain(db);
   }, 180_000);
 });
+
+describe("what the scanned pages' words open (parsing step 4)", () => {
+  /** A file read once already (a row from its typed page), so the job's close reads the file again. */
+  function readBefore(scanPdf: string) {
+    const { db, rfp, item } = setup();
+    db.update(package_items).set({ storage_reference: scanPdf, document_type: "solicitation" }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: item.package_item_id, locator_type: "page", locator_value: "page 1", captured_by: "t" }).returning().get().source_reference_id;
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your approach to the project.", normalized_requirement: "describe your approach to the project.", category: "experience", kind: "question", source_reference_ids: [ref], created_at: "2026-10-01T12:00:00.000Z" }).run();
+    return { db, rfp, item };
+  }
+
+  it("keeps every passage id when the engine's name joins the reader's", () => {
+    expect(layoutReaderOf("pdfjs-layout@1+tesseract-7.0.0-eng-best")).toBe("pdfjs-layout@1");
+    expect(layoutReaderOf("pdfjs-layout@1")).toBe("pdfjs-layout@1");
+    expect(layoutReaderOf(null)).toBe("");
+  });
+
+  it("makes the RFP's reads wait for the pages, then reads the file: rows from the scanned pages exist, marked, and wait for a words check", async () => {
+    vi.stubEnv("SCAN_READ", "on");
+    const page = await renderPdfPage(FAU, 5, { degrade: SCAN_PROFILE });
+    const mixed = path.join(dir, "mixed.pdf");
+    fs.writeFileSync(mixed, buildPdf([{ text: { str: "Describe your approach to the project and the people who will do the work." } }, { image: page }]));
+    const { db, rfp, item } = readBefore(mixed);
+    startWorker(db, createExtractStubGateway(), { recover: false });
+
+    const first = await extractText(db, item.package_item_id, { correlation_id: "m1" });
+    expect(first.passages.scans.pending).toEqual([2]);
+    const before = passagesOf(db, item.package_item_id).map((p) => p.passage_id);
+    expect(before.length).toBeGreaterThan(0);
+    // The chain's reads wait while the pages are being read, and the sentence names the file.
+    expect(scanReadWaiting(db, rfp.rfp_id)).toMatch(/scanned pages of scan\.pdf are still being read/);
+    expect(rereadRefusal(db, rfp.rfp_id)).toMatch(/still being read/);
+    expect(extractionRefusal(db, rfp.rfp_id)).toMatch(/still being read/);
+    expect(scanReadWaiting(db, rfp.rfp_id, "another-file")).toBeNull();
+
+    await drain(db);
+    const [job] = jobsOf(db);
+    expect(job).toMatchObject({ status: "succeeded" });
+    expect(String(job.progress_message)).toContain("Read scan.pdf again");
+    expect(scanReadWaiting(db, rfp.rfp_id)).toBeNull();
+
+    // The typed page's passages kept their ids; the scanned page's passages were added beside them.
+    const after = passagesOf(db, item.package_item_id);
+    const ids = new Set(after.map((p) => p.passage_id));
+    for (const id of before) expect(ids.has(id), id).toBe(true);
+    expect(after.length).toBeGreaterThan(before.length);
+    const scanned = after.filter((p) => (p.style as { ocr?: unknown }).ocr);
+    expect(scanned.length).toBeGreaterThan(0);
+
+    // Rows from the scanned pages exist and cite those passages, so the gate and the side-by-side find them.
+    const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
+    const cited = rows.filter((r) => r.passage_ids?.some((id) => scanned.some((p) => p.passage_id === id)));
+    expect(cited.length).toBeGreaterThan(0);
+    for (const r of rows) for (const id of r.passage_ids ?? []) expect(db.select().from(document_passages).where(eq(document_passages.passage_id, id)).get(), id).toBeTruthy();
+    expect([...textOpenRows(db, rfp.rfp_id).keys()].sort()).toEqual(cited.map((r) => r.requirement_id).sort());
+  }, 240_000);
+});
+

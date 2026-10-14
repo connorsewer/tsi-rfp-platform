@@ -201,13 +201,22 @@ export const REFUSALS = {
   // ------------------------------------------------------------------ confirming a file's requirements list (parsing step 3, D-196)
   list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
   list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
-  list_not_whole: (a: { unread: number; read_once: number }) => ({
-    code: "invalid_input",
-    did: "The list wasn't confirmed",
-    // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
-    why: a.unread || !a.read_once ? "some of the file is still unread" : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it`,
-    next: "Read it again to finish, then confirm.",
-  }),
+  list_not_whole: (a: { unread: number; read_once: number; /** Scanned pages still waiting to be read (parsing step 4). */ pending?: number[]; /** Scanned pages that couldn't be read, named on Files. */ pages_not_read?: number[] }) => {
+    const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.join(", ")}`);
+    const pending = a.pending ?? [];
+    const named = a.pages_not_read?.length ? ` (${pages(a.pages_not_read)} couldn't be read from the scan)` : "";
+    return {
+      code: "invalid_input",
+      did: "The list wasn't confirmed",
+      // Rows read once are refused like unread passages: the second read never checked them (design audit, step 3).
+      why: pending.length
+        ? `${pages(pending)} of the file ${pending.length === 1 ? "is" : "are"} a scanned page still being read${named}`
+        : a.unread || !a.read_once
+          ? `some of the file is still unread${named}`
+          : `the second read never checked ${a.read_once === 1 ? "1 row" : `${a.read_once} rows`} of it${named}`,
+      next: pending.length ? "Wait for the scanned pages to finish, then confirm." : "Read it again to finish, then confirm.",
+    };
+  },
   list_kinds_open: (a: { count: number }) => ({
     code: "invalid_input",
     did: "The list wasn't confirmed",

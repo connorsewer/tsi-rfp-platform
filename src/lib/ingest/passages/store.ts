@@ -37,9 +37,12 @@ export interface FileCoverage {
 const BATCH = 500;
 
 /**
- * A passage's id: from the file, the reader and the words (and which copy of those words it is),
+ * A passage's id: from the file, the layout reader and the words (and which copy of those words it is),
  * so reading an unchanged file again keeps every id, and a later step's links to them hold.
  */
+/** The layout reader alone: "pdfjs-layout@1+tesseract-…" is the same passages as "pdfjs-layout@1" once the engine has read the scanned pages, so reading them never renames every id. */
+export const layoutReaderOf = (reader: string | null | undefined): string => (reader ?? "").split("+")[0];
+
 function passageId(package_item_id: string, reader: string, text: string, nth: number): string {
   const h = sha256Hex(`${package_item_id}\u0000${reader}\u0000${nth}\u0000${text}`);
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
@@ -125,7 +128,7 @@ export async function readPassages(db: Db, package_item_id: string, opts: { read
     const nth = seen.get(p.text) ?? 0;
     seen.set(p.text, nth + 1);
     return {
-      passage_id: passageId(package_item_id, row.reader ?? "", p.text, nth),
+      passage_id: passageId(package_item_id, layoutReaderOf(row.reader), p.text, nth),
       package_item_id,
       rfp_id: item.rfp_id,
       ordinal,

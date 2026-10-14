@@ -9,6 +9,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
@@ -35,10 +36,13 @@ export interface RereadResult {
 }
 
 /** Why the requirements can't be read again now, or null. */
-export function rereadRefusal(db: Db, rfp_id: string): string | null {
+export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   if (isClosed(rfp.s)) return "This RFP is closed, so its package isn't read again.";
+  // Scanned pages not read yet (parsing step 4): a read now would write rows from the passages as they stand. One file's read waits for that file's pages only.
+  const scanning = scanReadWaiting(db, rfp_id, file);
+  if (scanning) return scanning;
   if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) return "Nothing has been read yet. Read the files on Files first.";
   return null;
 }
@@ -85,7 +89,7 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
  * are replaced; every other row, from other files or worked on, stays as it is.
  */
 export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string } = {}): Promise<RereadResult> {
-  const refusal = rereadRefusal(db, rfp_id);
+  const refusal = rereadRefusal(db, rfp_id, opts.file);
   if (refusal) throw new Error(refusal);
 
   // The files' text first, so the reader sees what the current text readers make of them.
@@ -95,6 +99,9 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
     .where(and(eq(package_items.rfp_id, rfp_id), isNotNull(package_items.text_extracted_at), ...(opts.file ? [eq(package_items.package_item_id, opts.file)] : [])))
     .all();
   for (const f of files) await extractText(db, f.id, { correlation_id, actor_type: "system" });
+  // The text read may have put scanned pages in line (their words weren't kept): the rows wait for them, never read from the passages as they stand.
+  const scanning = scanReadWaiting(db, rfp_id, opts.file);
+  if (scanning) throw new Error(scanning);
 
   const touched = touchedRequirementIds(db, rfp_id);
   // Every row, removed ones too, in the order the RFP read before.

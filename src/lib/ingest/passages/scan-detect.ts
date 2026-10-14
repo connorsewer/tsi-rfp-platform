@@ -29,7 +29,7 @@ export const SCAN_RULES = {
 } as const;
 
 /** Fonts a scanner or OCR program writes its hidden layer in. Narrow on purpose: a false alarm costs a person a confirm. */
-const OCR_FONT = /glyphless|abbyy|omnipage|readiris|scansoft|tesseract|adobe ?(sans|serif) ?mm/i;
+const OCR_FONT = /glyphless|abbyy|omnipage|readiris|scansoft|tesseract/i;
 
 export type PageKind =
   /** Real text, drawn to be read. */
