@@ -31,6 +31,8 @@ export function FileLists({
   canReread,
   checking,
   onCheck,
+  only,
+  onEveryFile,
   gated,
 }: {
   rfpId: string;
@@ -40,9 +42,12 @@ export function FileLists({
   /** Who a confirm records as, until the signed-in name is known. */
   actorName: string;
   canReread: boolean;
-  /** The list shows only the rows the two reads differ on ("differ"), or the scanned rows whose words wait on a check ("words"). */
-  checking: "differ" | "words" | null;
-  onCheck: (mode: "differ" | "words") => void;
+  /** The list shows only one file's rows the two reads differ on ("differ"), or its scanned rows whose words wait on a check ("words"). No file: every file's. */
+  checking: { mode: "differ" | "words"; file: string | null } | null;
+  onCheck: (mode: "differ" | "words", file: string) => void;
+  /** The one file the list is narrowed to, and the way back to every file's rows. */
+  only: string | null;
+  onEveryFile: () => void;
   /** Draft waits on confirmed lists on this RFP (D-196). */
   gated: boolean;
 }) {
@@ -52,6 +57,8 @@ export function FileLists({
     <ul aria-label="Requirements by file" className="mt-1 flex flex-col gap-2.5 text-table">
       {reads.map((r) => {
         const unread = r.passages - r.accounted;
+        // What the list shows for this file: its "to confirm" turns into the way back to all of its rows.
+        const mine = checking && (checking.file ?? r.package_item_id) === r.package_item_id ? checking.mode : null;
         const coverage = r.complete ? "read whole" : r.message ? r.message : unread ? `${unread.toLocaleString()} of ${count(r.passages, "passage")} not read yet` : "not read whole";
         // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
         const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
@@ -69,24 +76,29 @@ export function FileLists({
               <span className="text-muted-foreground tabular-nums">{count(r.rows, "row")}</span>
               <span className={r.complete ? "text-muted-foreground" : "text-attention"}>· {coverage}</span>
               {r.read_once > 0 && <span className="text-attention">· {count(r.read_once, "row")} read once, not checked by the second read</span>}
-              {(r.to_confirm > 0 || checking === "differ") && (
+              {(r.to_confirm > 0 || mine === "differ") && (
                 <button
                   type="button"
-                  aria-pressed={checking === "differ"}
-                  onClick={() => onCheck("differ")}
+                  aria-pressed={mine === "differ"}
+                  onClick={() => onCheck("differ", r.package_item_id)}
                   className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
                 >
-                  {checking === "differ" ? "Show every row" : `${r.to_confirm} to confirm kind`}
+                  {mine === "differ" ? "Show every row" : `${r.to_confirm} to confirm kind`}
                 </button>
               )}
-              {r.scan && (r.scan.words_open > 0 || checking === "words") && (
+              {r.scan && (r.scan.words_open > 0 || mine === "words") && (
                 <button
                   type="button"
-                  aria-pressed={checking === "words"}
-                  onClick={() => onCheck("words")}
+                  aria-pressed={mine === "words"}
+                  onClick={() => onCheck("words", r.package_item_id)}
                   className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
                 >
-                  {checking === "words" ? "Show every row" : `${r.scan.words_open} to confirm words`}
+                  {mine === "words" ? "Show every row" : `${r.scan.words_open} to confirm words`}
+                </button>
+              )}
+              {only === r.package_item_id && !mine && (
+                <button type="button" onClick={onEveryFile} className="rounded-xs font-semibold underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring">
+                  Show every file
                 </button>
               )}
             </div>
