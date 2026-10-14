@@ -17,6 +17,8 @@ import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
+import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
+import { removable } from "./gate-mark";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
@@ -78,11 +80,35 @@ export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string 
   };
 }
 
-export function editPreview(db: Db, i: Fields & { rfp_id: string; requirement_id: string }): Preview {
+/** D-209: what a correction does to the row's details, in the card's words. */
+function detailChanges(set: DetailColumns, moved: Array<keyof DetailColumns>): string[] {
+  const n = (v: number) => v.toLocaleString("en-US");
+  return moved.map((k) => {
+    switch (k) {
+      case "category":
+        return `put it under ${label(set.category!).toLowerCase()}`;
+      case "response_type":
+        return `make its answer ${label(set.response_type!).toLowerCase()}`;
+      case "character_limit":
+        return set.character_limit ? `limit it to ${n(set.character_limit)} characters` : "take its character limit off";
+      case "page_limit":
+        return set.page_limit ? `limit it to ${n(set.page_limit)} ${set.page_limit === 1 ? "page" : "pages"}` : "take its page limit off";
+      case "evaluation_weight":
+        return set.evaluation_weight !== null && set.evaluation_weight !== undefined ? `weight it ${n(set.evaluation_weight)}` : "take its weight off";
+      case "answer_slot":
+        return set.answer_slot ? `fill ${set.answer_slot.sheet}, cell ${set.answer_slot.cell}` : "take its answer cell off";
+    }
+  });
+}
+
+export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: string; requirement_id: string }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   const bad = checkInput(i);
   if (bad) return nope(bad);
+  const details = detailColumns(i, r);
+  if (!details.ok) return nope(details.message);
+  const moved = changedDetails(details.set, r);
   const level = levelFor(i.kind, i.heading_level) ?? null;
   const next = { text: i.text.trim(), label: i.label?.trim().slice(0, 80) || null, mandatory: i.mandatory_level, kind: i.kind, level };
   const before = { text: r.requirement_text, label: r.source_label, mandatory: r.mandatory_level, kind: r.kind, level: r.heading_level };
@@ -91,6 +117,7 @@ export function editPreview(db: Db, i: Fields & { rfp_id: string; requirement_id
     next.label !== before.label && (next.label ? `number it ${next.label}` : "take its number off"),
     next.mandatory !== before.mandatory && `mark it ${next.mandatory}`,
     (next.kind !== before.kind || next.level !== before.level) && `mark it ${kindWords(next.kind, next.level)}`,
+    ...detailChanges(details.set, moved),
   ].filter((c): c is string => !!c);
   if (!changes.length) return nope("Nothing changed: it already reads that way.");
   if (r.kind === "question" && next.kind !== "question") {
@@ -99,7 +126,7 @@ export function editPreview(db: Db, i: Fields & { rfp_id: string; requirement_id
   }
   return {
     says: `Correct ${named(r)}: ${changes.join(", ")}`,
-    shows: { before, after: next },
+    shows: { before: { ...before, ...Object.fromEntries(moved.map((k) => [k, detailsOf(r)[k]])) }, after: { ...next, ...Object.fromEntries(moved.map((k) => [k, details.set[k]])) } },
     versions: rowVersion(r),
     from: "buyer_file",
   };
@@ -324,3 +351,55 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
   };
 }
 
+
+/** D-209: making a question or an instruction a gate by hand. */
+export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string; gate_category?: string | null }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  if (!r) return nope(NO_ROW);
+  if (r.kind !== "question" && r.kind !== "instruction") return nope("Only a question or an instruction can be a gate. Mark its kind first.");
+  if (db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get()) return nope(`${named(r)} is already a gate. Record its disposition on the gate.`);
+  const category = i.gate_category?.trim() || r.category;
+  if (category !== r.category && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
+  return {
+    says: `Make ${named(r)} a ${label(category).toLowerCase()} gate, open until someone records its disposition`,
+    shows: { requirement: named(r), gate: label(category) },
+    versions: rowVersion(r),
+    from: "buyer_file",
+  };
+}
+
+const gateWithRow = (db: Db, rfp_id: string, gate_id: string) => {
+  const g = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, gate_id)).get();
+  const r = g && g.rfp_id === rfp_id ? rowOf(db, rfp_id, g.requirement_id) : undefined;
+  return g && r ? { g, r } : null;
+};
+const gateVersion = (g: typeof requirement_gates.$inferSelect) => ({ [`requirement_gates:${g.gate_id}`]: digest(g.gate_category, g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes) });
+
+/** D-209: taking a gate a person made off again. */
+export function gateUnmarkPreview(db: Db, i: { rfp_id: string; gate_id: string }): Preview {
+  const found = gateWithRow(db, i.rfp_id, i.gate_id);
+  if (!found) return nope(NO_GATE);
+  const why = removable(db, found.g);
+  if (why) return nope(why);
+  return {
+    says: `Take ${named(found.r)} off the gates`,
+    shows: { requirement: named(found.r), gate: label(found.g.gate_category) },
+    versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
+    from: "buyer_file",
+  };
+}
+
+/** D-209: a gate's category. */
+export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string; gate_category: string }): Preview {
+  const found = gateWithRow(db, i.rfp_id, i.gate_id);
+  if (!found) return nope(NO_GATE);
+  const category = i.gate_category.trim();
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
+  if (category === found.g.gate_category) return nope(`Nothing changed: it's already a ${label(category).toLowerCase()} gate.`);
+  return {
+    says: `Make ${named(found.r)}'s gate a ${label(category).toLowerCase()} gate`,
+    shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
+    versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
+    from: "buyer_file",
+  };
+}

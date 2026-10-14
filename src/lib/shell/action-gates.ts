@@ -234,7 +234,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     changeKindsAction: ["writer"],
     clearArtifactAction: ["writer"],
     editRequirementAction: ["writer"],
+    gateCategoryAction: ["writer"],
     joinWithNextAction: ["writer"],
+    markGateAction: ["writer"],
     confirmListAction: ["writer"],
     confirmWordsAction: ["writer"],
     markArtifactProvidedAction: ["writer"],
@@ -244,6 +246,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     removeArtifactAction: ["writer"],
     removeRequirementAction: ["writer"],
     rereadAction: ["writer"],
+    unmarkGateAction: ["writer"],
   },
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],

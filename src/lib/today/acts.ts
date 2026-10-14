@@ -1557,6 +1557,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.owner_assigned": "Named a library item's owner",
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question owner",
+  "requirement_gate.added": "Made a requirement a gate",
+  "requirement_gate.removed": "Took a requirement off the gates",
   "person.away_set": "Marked someone away or back",
   "domain_owner.named": "Named an owner or backup in the expert directory",
   "package_item.addendum_checked": "Checked what an addendum changes",

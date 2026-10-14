@@ -14,7 +14,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { MANDATORY_LEVEL } from "@/lib/domain/enums";
+import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
+import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
 import { FormError } from "@/components/tsi/form-error";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
@@ -56,7 +57,23 @@ export interface RequirementDraft {
   kind: string;
   /** "1" to "4" for a heading; ignored for any other kind. */
   heading_level: string;
+  /** D-209: the reader's details, given only when correcting a row. Numbers as typed; blank clears one. */
+  details?: RequirementDetailsDraft;
 }
+
+export interface RequirementDetailsDraft {
+  category: string;
+  response_type: string;
+  character_limit: string;
+  page_limit: string;
+  evaluation_weight: string;
+  answer_sheet: string;
+  answer_cell: string;
+}
+
+/** The categories as a picker lists them, with the row's own kept when the reader gave one off the list. */
+export const categoryOptions = (current?: string) => [...new Set([...(current ? [current] : []), ...REQUIREMENT_CATEGORIES])].map((v) => ({ value: v, label: label(v) }));
+const RESPONSE_OPTIONS = RESPONSE_TYPE.map((v) => ({ value: v, label: label(v) }));
 
 const BLANK: RequirementDraft = { text: "", label: "", mandatory_level: "mandatory", kind: "question", heading_level: "1" };
 /** D-174: what "Add below" starts from, since a missing heading is the usual reason. */
@@ -73,9 +90,11 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
   const [open, setOpen] = useState(false);
   const [v, setV] = useState<RequirementDraft>(start);
   const { pending, error, setError, run } = useAct(rfpId);
-  const set = (k: keyof RequirementDraft) => (x: string) => setV((s) => ({ ...s, [k]: x }));
+  const set = (k: Exclude<keyof RequirementDraft, "details">) => (x: string) => setV((s) => ({ ...s, [k]: x }));
+  const setDetail = (k: keyof RequirementDetailsDraft) => (x: string) => setV((s) => ({ ...s, details: { ...s.details!, [k]: x } }));
   const heading = v.kind === "heading";
   const noun = heading ? "heading" : "question";
+  const details = editing && !heading ? v.details : undefined;
 
   return (
     <>
@@ -99,7 +118,8 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
             onSubmit={(e) => {
               e.preventDefault();
               if (pending) return;
-              run(save, { ...v, ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false));
+              const { details: d, ...words } = v;
+              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false));
             }}
           >
             <DialogHeader>
@@ -132,6 +152,37 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
                 <ChoiceSelect value={v.kind} onValueChange={set("kind")} options={KIND_OPTIONS} />
               </FormField>
             </div>
+            {details && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label="Category" hint="Routes its owner and its gate.">
+                    <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
+                  </FormField>
+                  <FormField label="Answer type">
+                    <ChoiceSelect value={details.response_type} onValueChange={setDetail("response_type")} options={RESPONSE_OPTIONS} />
+                  </FormField>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <FormField label="Character limit" optional>
+                    <Input value={details.character_limit} onChange={(e) => setDetail("character_limit")(e.target.value)} inputMode="numeric" autoComplete="off" />
+                  </FormField>
+                  <FormField label="Page limit" optional>
+                    <Input value={details.page_limit} onChange={(e) => setDetail("page_limit")(e.target.value)} inputMode="decimal" autoComplete="off" />
+                  </FormField>
+                  <FormField label="Evaluation weight" optional hint="0 to 100.">
+                    <Input value={details.evaluation_weight} onChange={(e) => setDetail("evaluation_weight")(e.target.value)} inputMode="decimal" autoComplete="off" />
+                  </FormField>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
+                  <FormField label="Answer sheet" optional hint="For a response spreadsheet: the sheet its answer fills.">
+                    <Input value={details.answer_sheet} onChange={(e) => setDetail("answer_sheet")(e.target.value)} autoComplete="off" />
+                  </FormField>
+                  <FormField label="Cell" optional hint="Like B12.">
+                    <Input value={details.answer_cell} onChange={(e) => setDetail("answer_cell")(e.target.value)} autoComplete="off" className="font-mono" />
+                  </FormField>
+                </div>
+              </>
+            )}
             {error && (
               <FormError>
                 {error}
@@ -360,5 +411,130 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/**
+ * D-209: "Make this a gate", on a question or an instruction. The gate starts open, with no suggestion, and is
+ * decided on its own form like any other.
+ */
+export function MakeGate({ rfpId, requirementId, name, category, mark }: { rfpId: string; requirementId: string; name: string; category: string; mark: Act }) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState(category);
+  const { pending, error, setError, run } = useAct(rfpId);
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          setPicked(category);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Make a gate
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pending) return;
+              run(mark, { requirement_id: requirementId, gate_category: picked }, () => setOpen(false));
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Make {name} a gate</DialogTitle>
+              <DialogDescription>A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.</DialogDescription>
+            </DialogHeader>
+            <FormField label="Category">
+              <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(category)} />
+            </FormField>
+            {error && <FormError>{error}</FormError>}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <SubmitButton missing={null} pending={pending} keys={null} primary={false}>
+                Make it a gate
+              </SubmitButton>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** D-209: a gate's category, changed from the gate's own panel. */
+export function GateCategory({ rfpId, gateId, category, change }: { rfpId: string; gateId: string; category: string; change: Act }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const pick = (value: string) => {
+    if (pending || value === category) return;
+    const fd = new FormData();
+    fd.set("gate_id", gateId);
+    fd.set("gate_category", value);
+    start(async () => {
+      const r = await change(rfpId, fd);
+      if (!r.ok) return void toast.error(r.message);
+      toast(r.message);
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} aria-label={`Gate category: ${label(category)}. Change it`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
+        {label(category)} gate
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-48 overflow-y-auto">
+        {categoryOptions(category).map((o) => (
+          <DropdownMenuItem key={o.value} onClick={() => pick(o.value)}>
+            {o.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** D-209: a gate a person made, taken off while nobody has decided it. */
+export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; gateId: string; name: string; unmark: Act }) {
+  const [open, setOpen] = useState(false);
+  const { pending, error, setError, run } = useAct(rfpId);
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="text-muted-foreground"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Take off the gates
+      </Button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Take {name} off the gates?</AlertDialogTitle>
+            <AlertDialogDescription>It stays on the list as a requirement. The record keeps that it was a gate.</AlertDialogDescription>
+          </AlertDialogHeader>
+          {error && <FormError>{error}</FormError>}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep the gate</AlertDialogCancel>
+            <Button pending={pending} onClick={() => run(unmark, { gate_id: gateId }, () => setOpen(false))}>
+              Take it off
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
