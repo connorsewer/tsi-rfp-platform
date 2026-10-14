@@ -8,7 +8,9 @@ import { content_items, people, requirements, response_items, review_requests } 
 import { emailLink, linkNote, type EmailOutcome } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
+import { monthDay } from "@/lib/format/date";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import { makeExpertRequest } from "./expert-desk";
 import { createReviewRequest, revokeReviewRequest } from "./review-links";
 
 /**
@@ -126,7 +128,7 @@ function createPreview(db: Db, i: { rfp_id: string; response_item_id: string; re
   const who = personName(db, i.reviewer_person_id);
   if (!who) return nope("Choose a reviewer from the roster.");
   return {
-    says: `Make a review link for ${who} to ${found.named}'s answer, version ${found.answer.version}, ${delivery(db)}`,
+    says: `Send ${found.named}'s answer, version ${found.answer.version}, to ${who} for review on their link for this RFP, ${delivery(db)}`,
     shows: { question: found.named, version: found.answer.version, reviewer: who },
     versions: { [`response_items:${found.answer.response_item_id}`]: digest(found.answer.version, found.answer.status) },
   };
@@ -141,7 +143,7 @@ function withdrawPreview(db: Db, i: { rfp_id: string; review_id: string }): Prev
   const row = openLink(db, i.rfp_id, i.review_id);
   if (!row) return nope("Only an open link on this RFP can be withdrawn.");
   const who = personName(db, row.reviewer_person_id);
-  return { says: `Withdraw ${who ? `${who}'s` : "the"} review link so it no longer opens`, versions: { [`review_requests:${row.review_id}`]: row.status } };
+  return { says: `Withdraw this review from ${who ? `${who}'s` : "the"} link so it no longer opens`, versions: { [`review_requests:${row.review_id}`]: row.status } };
 }
 
 export const LINK_ACTIONS = {
@@ -252,7 +254,7 @@ export const LINK_ACTIONS = {
   review_link_create: defineAction({
     name: "review_link_create",
     title: "Make a review link for an answer",
-    describe: "Makes a review link to one answer version for one reviewer, emailed when email is on; the reviewer answers through it with no account.",
+    describe: "Puts one answer version on the reviewer's one link for the RFP, made and shown once if they have none; the reviewer needs no account.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -270,7 +272,7 @@ export const LINK_ACTIONS = {
     run: async (i, { db, principal }): Promise<LinkResult> => {
       if (!answerOf(db, i.rfp_id, i.response_item_id)) return { ok: false, message: "No such answer on this RFP." };
       const due = endOfDayOrNull(i.due_at);
-      const result = createReviewRequest(db, {
+      const result = makeExpertRequest(db, {
         target_type: "response_item",
         target_id: i.response_item_id,
         reviewer_person_id: i.reviewer_person_id,
@@ -280,8 +282,11 @@ export const LINK_ACTIONS = {
       });
       if (!result.ok) return { ok: false, message: result.message };
       const r = result.request;
-      const mailed = await emailLink(db, { kind: "answer_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], rfp_id: r.rfp_id, due_at: r.due_at, expires_at: r.expires_at, topic: r.requested_action });
-      return { ok: true, message: `Link made. ${linkNote(mailed, "Nothing was sent.")}`, path: result.path, expires_at: r.expires_at, emailed_to: mailed.sent ? mailed.to : null };
+      const who = personName(db, r.reviewer_person_id) ?? "them";
+      // D-212: they already have a link on this RFP, so the answer is on it. Nothing new to hand over.
+      if (!result.path) return { ok: true, message: `On ${who}'s link for this RFP now, which works until ${monthDay(result.desk.expires_at)}. Tell them it's there, or make a new link.`, expires_at: result.desk.expires_at, emailed_to: null };
+      const mailed = await emailLink(db, { kind: "answer_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], rfp_id: r.rfp_id, due_at: r.due_at, expires_at: result.desk.expires_at, topic: r.requested_action });
+      return { ok: true, message: `Link made. ${result.replaced ? `${who}'s earlier link for this RFP stopped working. ` : ""}${linkNote(mailed, "Nothing was sent.")}`, path: result.path, expires_at: result.desk.expires_at, emailed_to: mailed.sent ? mailed.to : null };
     },
   }),
 
@@ -289,7 +294,7 @@ export const LINK_ACTIONS = {
   review_link_withdraw: defineAction({
     name: "review_link_withdraw",
     title: "Withdraw a review link",
-    describe: "Withdraws one open review link on the RFP so it no longer opens; the request stays on the record.",
+    describe: "Withdraws one open review or expert question from its link so it no longer opens; the request stays on the record.",
     class: "confirm",
     who: "writer",
     undo: "none",

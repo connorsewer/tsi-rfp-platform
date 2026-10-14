@@ -83,7 +83,7 @@ The three roles. A viewer reads; a writer works on RFPs; a super admin also runs
 The capability, named on the server, for the platform's own controls: AI models and provider keys, backups, the page script policy, CRM write-back, agent key lanes and wake addresses (D-183). Held by a signed-in super admin on `OPERATOR_EMAILS`, or by every super admin while that is unset (`operator()` in `src/lib/shell/me.ts`, `src/lib/shell/operator.ts`). Ask never takes these acts.
 
 **Expert**:
-A person at TSI who answers a question in their area, often through a review link.
+A person at TSI who answers a question in their area, often through their expert link: one link per person per RFP that lists everything routed to them on it (D-212).
 _Avoid_: SME (on screen)
 
 **Owner**:

@@ -34,6 +34,8 @@ export interface SmeRow {
   /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
   routing: "primary" | "backup" | "fallback" | "unassigned";
   dispatch: { by: string; at: string } | null;
+  /** D-212. The question is on its expert's link now (`on`), and that expert has a link on this RFP at all (`has`). */
+  link: { on: boolean; has: boolean };
   /** Ask drafted it in a conversation that read text from outside TSI, so the approval says so. */
   marked?: true;
   answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;

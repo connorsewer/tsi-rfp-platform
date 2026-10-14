@@ -105,6 +105,8 @@ const EVENT_LABEL: Record<string, string> = {
   "buyer_question.suggestion_dropped": "Suggested question for the buyer dropped",
   "buyer_question.addendum_answer_dropped": "Answer found in an addendum dropped",
   "review_request.created": "Review link created",
+  "expert_desk.created": "Expert link made for an RFP",
+  "expert_desk.replaced": "Expert link replaced",
   "review_request.revoked": "Review link withdrawn",
   "review_request.recorded": "Review recorded",
   "email.sent": "Emailed",

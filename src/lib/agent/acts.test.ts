@@ -494,6 +494,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       review_link_withdraw: { ...any, review_id: "r-1" },
       answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
+      sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
       buyer_answer_record: { ...any, buyer_question_id: "bq-1", answer: "Yes.", package_item_id: null, send_back: false },

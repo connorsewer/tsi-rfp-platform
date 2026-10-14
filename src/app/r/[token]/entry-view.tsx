@@ -33,6 +33,30 @@ export interface PacketNav {
   packet: string;
   entries: PacketEntry[];
   index: number;
+  /** D-212: opened from an expert's one link, which lists their questions for the RFP and grows as more arrive. */
+  expert?: boolean;
+}
+
+const entryPath = (nav: PacketNav, e: PacketEntry) => e.path ?? packetEntryPath(nav.packet, e.index);
+
+/** The next entry still waiting, after this one and then from the top. */
+function nextOpen(nav: PacketNav | undefined) {
+  if (!nav) return undefined;
+  const open = (e: PacketEntry) => e.link.state === "open" && !e.link.superseded;
+  return nav.entries.find((e) => e.index > nav.index && open(e)) ?? nav.entries.find((e) => open(e) && e.index !== nav.index);
+}
+
+/** After recording, the next waiting entry is one tap away; at the end, the count says so. */
+function NextEntry({ nav, next }: { nav: PacketNav; next: PacketEntry | undefined }) {
+  if (nav.entries.length < 2) return null;
+  return next ? (
+    <a href={entryPath(nav, next)} className="inline-flex min-h-11 max-w-full items-center gap-1 self-start rounded-sm bg-primary px-4 text-body font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
+      <span className="truncate">Next: {next.title}</span>
+      <span className="shrink-0">({next.index} of {nav.entries.length})</span>
+    </a>
+  ) : (
+    <p className="text-body">{nav.expert ? "That was the last one waiting." : `That was the last one. All ${nav.entries.length} are done.`}</p>
+  );
 }
 
 /** Back to the packet's list, with how many are done. */
@@ -40,10 +64,10 @@ export interface PacketNav {
  * D-133. An expert's first touch: what this link is and what happens after they reply, in one
  * line under the ask, so nobody wonders whether the buyer sees it or whether they need an account.
  */
-function FirstTouch({ who, kind }: { who: string; kind: "review" | "question" }) {
+function FirstTouch({ who, kind, list }: { who: string; kind: "review" | "question"; list?: boolean }) {
   return (
     <p className="text-meta text-pretty text-tertiary">
-      {kind === "review" ? "Read the answer and its sources, then record what you think." : "Answer in your own words; a sentence or two is plenty."} No account is needed. Only {who} sees your reply, nothing here reaches the buyer, and the link closes once you&rsquo;ve replied.
+      {kind === "review" ? "Read the answer and its sources, then record what you think." : "Answer in your own words; a sentence or two is plenty."} No account is needed. Only {who} sees your reply, nothing here reaches the buyer, and {list ? "this one closes" : "the link closes"} once you&rsquo;ve replied.
     </p>
   );
 }
@@ -52,7 +76,7 @@ function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   const done = nav.entries.filter((e) => e.link.state === "completed").length;
   return (
     <a href={`/r/${nav.packet}`} className={cn(LINK_INLINE, "self-start text-body")}>
-      Back to your {recheck ? "recheck packet" : "review list"} ({done} of {nav.entries.length} done)
+      Back to {nav.expert ? "your questions" : recheck ? "your recheck packet" : "your review list"} ({done} of {nav.entries.length} done)
     </a>
   );
 }
@@ -67,7 +91,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   const { request } = link;
   if (request.target_type === "intake_event") return <IntakeRouteView db={db} token={token} request={request} state={link.state} />;
   if (request.target_type === "go_no_go_summary") return <GoNoGoLinkView db={db} link={link} />;
-  if (request.target_type === "sme_question" && (link.state === "open" || link.state === "completed")) return <ExpertQuestion db={db} token={token} request={request} done={link.state === "completed"} />;
+  if (request.target_type === "sme_question" && (link.state === "open" || link.state === "completed")) return <ExpertQuestion db={db} token={token} request={request} done={link.state === "completed"} nav={nav} />;
   const packet = reviewPacketFor(db, request);
   const reviewer = packet.reviewer?.name ?? "the named reviewer";
   const back = nav ? <BackToList nav={nav} recheck={!!request.requested_action?.startsWith(RECHECK_ASK)} /> : null;
@@ -101,9 +125,8 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   const canReply = link.state === "open";
   const flaggedNow = !!answer?.flags.some((f) => f.verdict === "blocked" || f.verdict === "red");
 
-  const entries = nav?.entries ?? [];
   // After recording, the next open entry in the packet is one tap away.
-  const next = nav ? (entries.find((e) => e.index > nav.index && e.link.state === "open" && !e.link.superseded) ?? entries.find((e) => e.link.state === "open" && !e.link.superseded && e.index !== nav.index)) : undefined;
+  const next = nextOpen(nav);
 
   return (
     <Frame>
@@ -116,15 +139,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             You recorded &ldquo;{REVIEWER_ACTION_LABEL[request.action as ReviewerAction] ?? "Reviewed"}&rdquo; on {formatDateTime(request.completed_at)}.
             {request.conditions ? ` Conditions: ${request.conditions}.` : ""} If you need to change it, ask {firstName(requester)} for a new link.
           </p>
-          {nav && entries.length > 1 &&
-            (next ? (
-              <a href={packetEntryPath(nav.packet, next.index)} className="inline-flex min-h-11 max-w-full items-center gap-1 self-start rounded-sm bg-primary px-4 text-body font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
-                <span className="truncate">Next: {next.title}</span>
-                <span className="shrink-0">({next.index} of {entries.length})</span>
-              </a>
-            ) : (
-              <p className="text-body">That was the last one. All {entries.length} are done.</p>
-            ))}
+          {nav && <NextEntry nav={nav} next={next} />}
         </section>
       )}
       {back}
@@ -138,7 +153,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           {packet.rfp?.submission_deadline ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
-        {link.state !== "completed" && <FirstTouch who={firstName(requester)} kind="review" />}
+        {link.state !== "completed" && <FirstTouch who={firstName(requester)} kind="review" list={nav?.expert} />}
       </header>
 
       {request.requested_action && (
@@ -295,15 +310,17 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
  * An expert's question link: the ask first, then the buyer's question and the answer
  * so far for context, then one field for their answer. Recording spends the link.
  */
-function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; request: ReviewRequestRow; done: boolean }) {
+function ExpertQuestion({ db, token, request, done, nav }: { db: Db; token: string; request: ReviewRequestRow; done: boolean; nav?: PacketNav }) {
   const p = expertQuestionFor(db, request);
   const requester = actorName(request.requested_by);
   const who = firstName(p.reviewer?.name ?? "there");
   const overdue = !done && isPast(request.due_at);
   const threads = threadsOnLink(db, request);
+  const back = nav ? <BackToList nav={nav} recheck={false} /> : null;
   if (!p.question) {
     return (
       <Frame>
+        {back}
         <Notice title="The question behind this link is gone.">Ask {firstName(requester)} for a new link.</Notice>
       </Frame>
     );
@@ -317,10 +334,12 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           </h2>
           {p.question.answer_text && <p className="text-body whitespace-pre-line text-pretty text-muted-foreground">&ldquo;{p.question.answer_text}&rdquo;</p>}
           <p className="text-body text-muted-foreground">
-            Recorded {formatDateTime(request.completed_at)}. If you need to add something, ask {firstName(requester)} for a new link.
+            Recorded {formatDateTime(request.completed_at)}. If you need to add something, ask {firstName(requester)}{nav ? "" : " for a new link"}.
           </p>
+          {nav && <NextEntry nav={nav} next={nextOpen(nav)} />}
         </section>
       )}
+      {back}
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
           {requester} at TSI has a question for you{request.due_at ? `, by ${weekdayMonthDay(request.due_at)}` : ""}
@@ -332,7 +351,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           </p>
         )}
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
-        {!done && <FirstTouch who={firstName(requester)} kind="question" />}
+        {!done && <FirstTouch who={firstName(requester)} kind="question" list={nav?.expert} />}
       </header>
 
       <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">

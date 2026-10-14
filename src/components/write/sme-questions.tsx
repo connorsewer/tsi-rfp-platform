@@ -137,8 +137,9 @@ export function ApproveDispatch({
             {" "}(<PendingApproval approver={due.approver} href="/policy#sme.default_question_due_days" className="align-baseline" />)
           </>
         )}{" "}
-        and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device.{" "}
-        {emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}
+        {row.link.has
+          ? `and puts it on ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they already have. It doesn\u2019t send anything.`
+          : `and makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they can answer from on any device. ${emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}`}
       </p>
       {row.marked && <p className={HELP}>Ask drafted this in a conversation that read text from outside TSI, so read it before you approve.</p>}
       <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
@@ -346,7 +347,7 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
           ? "They go on People with this name and email, with no sign-in."
           : row.status === "pending_dispatch_approval"
           ? "The question stays as written and waits for your approval."
-          : "The link already made was for the earlier expert and stops working. Make a new one for them."}
+          : "A link already made was for the earlier expert and stops working. If they have a link for this RFP, it goes on that."}
       </p>
       <div className="flex items-center gap-2">
         <SubmitButton missing={missing} pending={pending || adding} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
@@ -608,14 +609,16 @@ export function SmeQuestions({
                                   const fd = new FormData();
                                   fd.set("sme_question_id", open.id);
                                   const r = await approve(rfpId, fd);
-                                  if (!r.ok || !r.path) return void toast.error(r.message);
-                                  setMade({ id: open.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
+                                  if (!r.ok) return void toast.error(r.message);
+                                  if (r.path) setMade({ id: open.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
+                                  else toast.success(r.message);
                                   router.refresh();
                                 })
                               }
                             >
-                              Make a link for {firstName(open.person.name)}
+                              {open.link.on ? "Make a new link" : open.link.has ? `Put it on ${firstName(open.person.name)}\u2019s link` : `Make a link for ${firstName(open.person.name)}`}
                             </Button>
+                            {open.link.on && <p className="mt-1 text-meta text-muted-foreground">It&rsquo;s on {firstName(open.person.name)}&rsquo;s link for this RFP. A new link replaces the one they have.</p>}
                           </div>
                         )
                       )}
