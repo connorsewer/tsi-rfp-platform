@@ -268,7 +268,7 @@ export function RequirementsView({
           />
           {p.filter !== "artifacts" && (
             <>
-              {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-197: the rule is its tooltip, not a sentence beside it. */}
+              {/* A5-03: Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
               <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               {data.coverage?.at && (

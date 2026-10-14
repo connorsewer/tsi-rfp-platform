@@ -38,7 +38,7 @@ const TAB =
  * writer's lens reads as background (lensFor: Triage and Plan once drafting starts) folds to its
  * marker, named in its title, still one click away; on screen it opens out again.
  *
- * D-197 (DESIGN.md rule 4): the bar never clips a label. Where the stages would overflow their pane
+ * D-198 (DESIGN.md rule 4): the bar never clips a label. Where the stages would overflow their pane
  * (beside Ask, on a phone), every stage but the one on screen folds the same way, Overview and
  * Activity to their icons, and an edge fade shows while anything is still out of view.
  */

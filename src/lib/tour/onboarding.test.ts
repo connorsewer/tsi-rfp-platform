@@ -48,7 +48,7 @@ describe("getting started, per person", () => {
     expect(hintFor("/rfps/abc/drafting/registry", [])).toBeNull();
   });
 
-  it("shows no hint inside an RFP, and offers that view's tour card instead (D-197)", () => {
+  it("shows no hint inside an RFP, and offers that view's tour card instead (D-198)", () => {
     expect(hintFor("/rfps/abc/plan", [])).toBeNull();
     expect(hintFor("/rfps/abc/drafting", [])).toBeNull();
     expect(stageGuideFor("/rfps/abc/plan")).toMatchObject({ chapter: "flow", step: 7 });

@@ -63,12 +63,12 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
         type="button"
         onClick={() => void setParam("1")}
         data-tour="rfp"
-        className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-xs text-table whitespace-nowrap outline-none hover:text-foreground focus-visible:focus-ring"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
-        <span className="text-muted-foreground max-sm:hidden">{summary}</span>
-        {/* D-197 (DESIGN.md rule 3): no dot or count here; the stage bar's line is the one "your move", and the drawer lists what needs you. */}
+        <span className="text-muted-foreground @max-3xl:hidden">{summary}</span>
+        {/* D-198 (DESIGN.md rule 3): no dot or count here; the stage bar's line is the one "your move", and the drawer lists what needs you. */}
       </button></Tip>
       <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
         <SheetContent

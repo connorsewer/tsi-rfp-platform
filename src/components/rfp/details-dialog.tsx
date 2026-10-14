@@ -95,7 +95,7 @@ export function RfpDetailsDialog({
   /** Who can be a proposal writer. */
   roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   save: Act;
-  /** Controlled, with no trigger of its own: the RFP's More menu opens it (D-197). */
+  /** Controlled, with no trigger of its own: the RFP's More menu opens it (D-198). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {

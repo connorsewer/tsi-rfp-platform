@@ -58,7 +58,7 @@ describe("right dock", () => {
   });
 });
 
-describe("the rail beside the dock (D-197, DESIGN.md rule 5)", () => {
+describe("the rail beside the dock (D-198, DESIGN.md rule 5)", () => {
   it("folds while the dock would leave the page under 640 px", () => {
     // 1,280 with the dock at 560 left the page 495 px beside an expanded rail.
     expect(railFolds({ windowPx: 1280, dockPx: 560, docked: true, full: false })).toBe(true);

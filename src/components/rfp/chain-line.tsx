@@ -122,7 +122,7 @@ export function ChainLine({
   );
 }
 
-/** D-197 (DESIGN.md rule 3): the line is hidden on the page whose act it names, where that act is already in view. */
+/** D-198 (DESIGN.md rule 3): the line is hidden on the page whose act it names, where that act is already in view. */
 function names(href: string, pathname: string) {
   return href.split(/[?#]/)[0] === pathname;
 }

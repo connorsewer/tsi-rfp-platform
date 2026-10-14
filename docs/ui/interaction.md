@@ -25,7 +25,7 @@ Inside one layer, the binding mounted last wins. A binding returns `false` to pa
 
 ### What each key means
 
-A key means one thing across the app. Page-specific letters exist only where the page has an act of its own, and each is named in its control's tooltip ("Draft this answer · D") and listed in `?`. A `kbd` hint is drawn only on the top bar's Search and Ask, the screen's one primary submit (`⌘↵`) and the `?` sheet; one control per screen shows `⌘↵` (DESIGN.md rule 11, D-197).
+A key means one thing across the app. Page-specific letters exist only where the page has an act of its own, and each is named in its control's tooltip ("Draft this answer · D") and listed in `?`. A `kbd` hint is drawn only on the top bar's Search and Ask, the screen's one primary submit (`⌘↵`) and the `?` sheet; one control per screen shows `⌘↵` (DESIGN.md rule 11, D-198).
 
 | Key | Means | Where |
 |---|---|---|
@@ -62,7 +62,7 @@ Digits: a page that uses digits for its own choices or citations shadows the sta
 ## 2. Feedback
 
 - **A button that is working keeps its label and focus.** `<Button pending>` shows the Spinner before the label, sets `aria-busy`, ignores clicks, and stays focusable. It never turns into "Saving…", and never drops focus by becoming disabled.
-- **A submit is never disabled for missing input.** It stays live. At rest it stands alone. Pressed early (a click or `⌘↵`), the form isn't sent: one line under the button says what's missing as a `FormError`, the field is marked `aria-invalid` and takes focus, and the line clears once the input is complete (DESIGN.md rule 9, D-197). No resting "needs a reason" line: beside an untouched form it reads as an error.
+- **A submit is never disabled for missing input.** It stays live. At rest it stands alone. Pressed early (a click or `⌘↵`), the form isn't sent: one line under the button says what's missing as a `FormError`, the field is marked `aria-invalid` and takes focus, and the line clears once the input is complete (DESIGN.md rule 9, D-198). No resting "needs a reason" line: beside an untouched form it reads as an error.
 - **Waiting for the server shows where the wait is.** Moving between answers with `J`/`K` marks the row as loading at once and dims the answer pane until the next one lands.
 - **Required is the default; only optional fields say so.** A label reads "Note (optional)" in the muted tone (`<Optional />`); nothing is marked "(required)", because an early press lands on the missing field and says what it needs.
 - **Leaving with unsaved words asks in the app's own dialog** (Keep editing, Discard), never the browser's. Only a reload or closing the tab falls back to the browser.

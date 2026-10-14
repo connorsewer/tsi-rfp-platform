@@ -24,7 +24,7 @@ export interface OwnerFormProps {
   roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
   compact?: boolean;
-  /** No trigger of its own: `?assign=1` opens it (the RFP frame's, D-197, reached from Who's on it, the More menu and Today). */
+  /** No trigger of its own: `?assign=1` opens it (the RFP frame's, D-198, reached from Who's on it, the More menu and Today). */
   bare?: boolean;
   /** Controlled, with no trigger of its own (the portfolio's row menu and O key open it). */
   open?: boolean;

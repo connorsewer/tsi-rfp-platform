@@ -2,7 +2,7 @@ import type { ChapterKey } from "./steps";
 
 /**
  * D-131. The first time someone opens one of these place pages, one quiet line says what the page
- * is for, with "Show me" to open that page's tour card. D-197: seeing it once retires it for that
+ * is for, with "Show me" to open that page's tour card. D-198: seeing it once retires it for that
  * person, as closing it or following it does. The words are short on purpose; the card has the rest.
  */
 export interface PageHint {
@@ -30,7 +30,7 @@ export const PAGE_HINTS: PageHint[] = [
 ];
 
 /**
- * DESIGN.md rule 1 (D-197): pages inside an RFP show no hint. The RFP's More menu offers "How this
+ * DESIGN.md rule 1 (D-198): pages inside an RFP show no hint. The RFP's More menu offers "How this
  * stage works" instead, which opens the same tour card a stage's hint used to point at.
  */
 export interface StageGuide {

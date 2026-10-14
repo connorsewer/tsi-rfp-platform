@@ -158,7 +158,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const [covered, setCovered] = useState(false);
   const router = useRouter();
-  // D-197 (DESIGN.md rule 5): the window's width, measured after mount, says whether the dock leaves the page room for the rail.
+  // D-198 (DESIGN.md rule 5): the window's width, measured after mount, says whether the dock leaves the page room for the rail.
   const [windowPx, setWindowPx] = useState<number | null>(null);
   useEffect(() => {
     const measure = () => setWindowPx(window.innerWidth);

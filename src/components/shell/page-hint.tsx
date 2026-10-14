@@ -15,7 +15,7 @@ import { TextLink } from "@/components/tsi/text-link";
  * opens that page's tour card and retires that line. Audit 6 P4: closing a line retires every page's
  * line, so someone who knows the app closes one, not five.
  *
- * D-197 (DESIGN.md rule 1): the line retires on its own once seen, a second after it first shows, so a
+ * D-198 (DESIGN.md rule 1): the line retires on its own once seen, a second after it first shows, so a
  * bounce doesn't count and the next visit is clean. It sits under the title row (PageHeader), never
  * as a banner above it, and never inside an RFP: there the More menu has "How this stage works".
  */

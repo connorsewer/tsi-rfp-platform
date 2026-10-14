@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * M6 (D-197). "Skip to content" goes to the page's work: inside an RFP that is the stage's own region
+ * M6 (D-198). "Skip to content" goes to the page's work: inside an RFP that is the stage's own region
  * (`#work`, under the header and the stage bar), so a keyboard skips the frame's thirty tab stops;
  * everywhere else it is `<main>`. Without script it is a plain link to `#main`.
  */

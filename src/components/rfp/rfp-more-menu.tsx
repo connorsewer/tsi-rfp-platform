@@ -45,7 +45,7 @@ export type RfpDetailsEdit = Pick<React.ComponentProps<typeof RfpDetailsDialog>,
  * Audit A5-15. Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
  * three levels down in the details dialog. Shown only to people whose act will work.
  *
- * D-197 (DESIGN.md rules 1 and 2): the header's name row holds the name, the tier, this menu and Export, so the acts
+ * D-198 (DESIGN.md rules 1 and 2): the header's name row holds the name, the tier, this menu and Export, so the acts
  * that sat beside the name live here too: "How this stage works" (the tour card a stage's hint pointed at), who's on
  * it (`?assign=1`, the frame's one Assign dialog) and Edit RFP details (the pencil that was).
  */

@@ -37,7 +37,7 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 }
 
 /**
- * WO-UI-04 (shell.md RFP rows), D-197 (DESIGN.md rule 2). Two rows at every width. The name row: the
+ * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2). Two rows at every width. The name row: the
  * name, the tier, the More menu (How this stage works, who's on it, Edit RFP details, Close) and Export.
  * The facts line: due, owner, decision and The RFP, on one line that never wraps; below @xl it keeps due
  * and The RFP. No counts and no inline acts: approvals live on Overview and in Review, the owner is a
@@ -144,8 +144,8 @@ export function RfpHeader({
       </div>
       {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
-      {/* D-197: one line that never wraps. The decision gives way first, by truncating; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
-      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      {/* D-198: one line that never wraps. The facts truncate before The RFP, which is never cut; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
+      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:not(:last-child)]:shrink [&>*:not(:last-child)]:min-w-0">
         {closed ? (
           <Fact term="Closed">
             <span className="tabular-nums text-foreground">
@@ -156,9 +156,9 @@ export function RfpHeader({
         ) : (
         <Fact term="Due">
           {rfp.submission_deadline ? (
-            <span className="tabular-nums">
+            <span className="min-w-0 truncate tabular-nums">
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
-              {tsiAt && <span className="text-muted-foreground"> ({tsiAt})</span>}
+              {tsiAt && <span className="text-muted-foreground @max-xl:hidden"> ({tsiAt})</span>}
               {due && <span className="text-muted-foreground"> · {due}</span>}
             </span>
           ) : (
@@ -170,7 +170,7 @@ export function RfpHeader({
         )}
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="@max-xl:hidden">
-          <span className={owner ? "text-foreground" : "text-muted-foreground"}>{owner ?? "Unassigned"}</span>
+          <span className={cn("min-w-0 truncate", owner ? "text-foreground" : "text-muted-foreground")}>{owner ?? "Unassigned"}</span>
         </Fact>
         {/* Phones keep the facts that ask something of you; the Decide tab carries the decision. */}
         <Fact term="Decision" className="@max-xl:hidden">
