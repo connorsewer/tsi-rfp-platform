@@ -145,7 +145,7 @@ export function RfpHeader({
       {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
       {/* D-198: one line that never wraps. The facts truncate before The RFP, which is never cut; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
-      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:not(:last-child)]:shrink [&>*:not(:last-child)]:min-w-0">
+      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(odd):not(:last-child)]:shrink [&>*:nth-child(odd):not(:last-child)]:min-w-0">
         {closed ? (
           <Fact term="Closed">
             <span className="tabular-nums text-foreground">
@@ -158,7 +158,7 @@ export function RfpHeader({
           {rfp.submission_deadline ? (
             <span className="min-w-0 truncate tabular-nums">
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
-              {tsiAt && <span className="text-muted-foreground @max-xl:hidden"> ({tsiAt})</span>}
+              {tsiAt && <span className="text-muted-foreground @max-3xl:hidden"> ({tsiAt})</span>}
               {due && <span className="text-muted-foreground"> · {due}</span>}
             </span>
           ) : (
