@@ -1,0 +1,79 @@
+{
+ "key": "1daffbb84ec9585e6e7db23153bbc8f9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027824b08b518b3f006acfa142c3b087d296f0ccaa6f122c1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027824b08b518b3f006acfa142c3b087d296f0ccaa6f122c1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027824b08b518b3f006acfa142c3b087d296f0ccaa6f122c1a",
+   "delta": "This entry has no last-checked date recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027824b08b518b3f006acfa142c3b087d296f0ccaa6f122c1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027824b08b518b3f006acfa142c3b087d296f0ccaa6f122c1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27124,
+     "noCache": 3,
+     "cacheRead": 26759,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27124,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cached_tokens": 26759
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27164
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027824b08b518b3f006acfa141699487d290d7757eca169883",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

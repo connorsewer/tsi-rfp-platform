@@ -1,0 +1,79 @@
+{
+ "key": "a929888007b58d106d3aa8aad29a773d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c8798253b44f10006acfa8bdbaa887d297ec0a707bd82da2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c8798253b44f10006acfa8bdbaa887d297ec0a707bd82da2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c8798253b44f10006acfa8bdbaa887d297ec0a707bd82da2",
+   "delta": "In section 1, all three answers use “TSI.” The first two are approved; you can edit their words on Answers: [company history](/rfps/⟨id:1⟩/drafting?requirement=⟨id:3⟩) and [serving locations](/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩). [[⟨id:3⟩]][[⟨id:4⟩]]\n\nFor the third answer, I proposed replacing “TSI” with “Transworld Systems.” The proposed words wait for you to review; the answer has not changed. [[⟨id:5⟩]][[⟨id:36⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c8798253b44f10006acfa8bdbaa887d297ec0a707bd82da2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c8798253b44f10006acfa8bdbaa887d297ec0a707bd82da2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 38799,
+     "noCache": 3,
+     "cacheRead": 38559,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 287,
+     "text": 287,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 38799,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 38559
+     },
+     "output_tokens": 287,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 39086
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c8798253b44f10006acfa8b9773487d298d2aa258b00d52f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

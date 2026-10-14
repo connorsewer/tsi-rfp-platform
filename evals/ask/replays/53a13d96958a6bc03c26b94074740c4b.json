@@ -1,0 +1,79 @@
+{
+ "key": "53a13d96958a6bc03c26b94074740c4b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05c3b1530116075e006acfab2f249c87d28a2de69b2c624350",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3b1530116075e006acfab2f249c87d28a2de69b2c624350",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05c3b1530116075e006acfab2f249c87d28a2de69b2c624350",
+   "delta": "Press the card to approve the 8 clean answers under your name, each on its own record. Nothing has been approved yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05c3b1530116075e006acfab2f249c87d28a2de69b2c624350",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3b1530116075e006acfab2f249c87d28a2de69b2c624350",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29505,
+     "noCache": 3,
+     "cacheRead": 29322,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29505,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 29322
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29569
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05c3b1530116075e006acfab2d11f087d2b2602f2b8572a2ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

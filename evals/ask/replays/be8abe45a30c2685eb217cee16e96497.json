@@ -1,0 +1,79 @@
+{
+ "key": "be8abe45a30c2685eb217cee16e96497",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c7c792d85a1deb006acfa9e05eb887d2994f618fbe898f19",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c7c792d85a1deb006acfa9e05eb887d2994f618fbe898f19",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c7c792d85a1deb006acfa9e05eb887d2994f618fbe898f19",
+   "delta": "You’re now the owner of #12, the health system patient accounts question. [[⟨id:5⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c7c792d85a1deb006acfa9e05eb887d2994f618fbe898f19",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c7c792d85a1deb006acfa9e05eb887d2994f618fbe898f19",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29749,
+     "noCache": 3,
+     "cacheRead": 29495,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29749,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 29495
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29806
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c7c792d85a1deb006acfa9deb30c87d294d3881993a858d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

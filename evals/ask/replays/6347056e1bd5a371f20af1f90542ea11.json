@@ -1,0 +1,79 @@
+{
+ "key": "6347056e1bd5a371f20af1f90542ea11",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0401e952433cac4d006acfa86aad4c87d289a4a4dd366bc23d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0401e952433cac4d006acfa86aad4c87d289a4a4dd366bc23d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0401e952433cac4d006acfa86aad4c87d289a4a4dd366bc23d",
+   "delta": "I proposed a one-sentence version of the encryption answer that retains how data is protected in transit and at rest. The proposed words are waiting for you to review; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0401e952433cac4d006acfa86aad4c87d289a4a4dd366bc23d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0401e952433cac4d006acfa86aad4c87d289a4a4dd366bc23d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29577,
+     "noCache": 3,
+     "cacheRead": 29327,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29577,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cached_tokens": 29327
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29643
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0401e952433cac4d006acfa8691ccc87d28da913e09b4059a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

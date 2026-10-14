@@ -1,0 +1,73 @@
+{
+ "key": "856d14cd872f1bc968f4048c294c4e0a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01cd511d1f788239006acfa74739c887d2a0ff4b8a488473e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01cd511d1f788239006acfa74739c887d2a0ff4b8a488473e8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01cd511d1f788239006acfa74739c887d2a0ff4b8a488473e8",
+   "delta": "**2026 year to date, HCRCM’s win rate is 0%:** no wins and one decided loss, the Lakeview Medical Center self-pay RFP. [[/insights]][[/rfps/⟨id:8⟩]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nThere’s no 2026 win rate to report for other lines of business because Insights shows no other wins or losses this year. The second loss in its overall total was recorded in 2023. [[/insights]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01cd511d1f788239006acfa74739c887d2a0ff4b8a488473e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01cd511d1f788239006acfa74739c887d2a0ff4b8a488473e8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8967,
+     "noCache": 3,
+     "cacheRead": 8585,
+     "cacheWrite": 379
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 177,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8967,
+     "input_tokens_details": {
+      "cache_write_tokens": 379,
+      "cached_tokens": 8585
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9144
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01cd511d1f788239006acfa746841c87d2bc9d4a28b7fc16b2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

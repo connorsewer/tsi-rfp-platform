@@ -1,0 +1,73 @@
+{
+ "key": "780a1cbb3cdd628495a5223f2cb49895",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c643008d582b15006acfa72765f487d2aadd6a396eb82785",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c643008d582b15006acfa72765f487d2aadd6a396eb82785",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c643008d582b15006acfa72765f487d2aadd6a396eb82785",
+   "delta": "Addendum 2 makes four changes:\n\n- Questions close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Proof of a Saskatchewan collection agency licence is required **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c643008d582b15006acfa72765f487d2aadd6a396eb82785",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c643008d582b15006acfa72765f487d2aadd6a396eb82785",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5647,
+     "noCache": 3,
+     "cacheRead": 5106,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 189,
+     "text": 189,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5647,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 5106
+     },
+     "output_tokens": 189,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5836
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c643008d582b15006acfa726b42087d2ab20fc79d7d0b7dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
