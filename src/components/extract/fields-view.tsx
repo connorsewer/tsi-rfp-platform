@@ -210,9 +210,9 @@ export function FieldsView({
             })}
             {missing > 0 && !missingOpen && (
               <TableFullRow colSpan={columns + 1}>
-                  {/* DESIGN.md Empty states: the sentence ends in its act. */}
+                  {/* DESIGN.md Empty states: the sentence ends in its act. Change 17: the count and the act, not the list of names. */}
                   <p className="text-table text-pretty text-muted-foreground">
-                    {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}.{" "}
+                    {missing === 1 ? "1 field" : `${missing} fields`} not in the package ·{" "}
                     <button type="button" onClick={() => setShowMissing(true)} className={LINK_INLINE}>
                       Fill them in
                     </button>

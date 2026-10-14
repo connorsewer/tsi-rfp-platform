@@ -65,12 +65,13 @@ async function open(page: Page, url: string) {
 
 /**
  * Every face the page declares loaded (a weight first used late would swap in after the read), and
- * every table measured: until it has, a full-width row counts a dropped column (table.tsx).
+ * every table measured: until it has, a full-width row counts a dropped column (table.tsx). A track
+ * or chip row likewise measures whether it fits before it is read (sub-nav.tsx, facet-chips.tsx).
  */
 async function settle(page: Page) {
   for (let tries = 0; ; tries++) {
     try {
-      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured])'));
+      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured]), [data-slot="fit"]:not([data-measured])'));
       await page.evaluate(async () => {
         await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));
         await document.fonts.ready;
@@ -152,4 +153,21 @@ test("Today's Ask field at the narrowest panes", async ({ browser }) => {
     }
     await context.close();
   }
+});
+
+// A missing record renders the not-found page by a rewrite (proxy.ts); its shell must hydrate under the address in the bar, Ask's query included.
+test("a dead address with Ask open hydrates without an error", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await context.addCookies([{ name: "tsi_ev_width", value: "560", url: E2E.baseURL }]);
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && !/status of 404/.test(m.text()) && errors.push(m.text()));
+  const response = await page.goto("/content/00000000-0000-4000-8000-000000000000?ask=new");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "There’s nothing at this address" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close Ask" })).toBeVisible();
+  await settle(page);
+  await context.close();
+  expect(errors, "errors on the not-found page").toEqual([]);
 });

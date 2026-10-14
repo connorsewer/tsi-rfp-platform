@@ -3,6 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
@@ -35,6 +36,7 @@ import { SUMMARY_MIN_ANSWERS } from "@/lib/draft/summary";
 import { maybeLinkReworded } from "@/lib/write/reworded";
 import type { AnswerNote } from "@/lib/write/answer-notes";
 import { answersPage } from "@/lib/write/answers-page";
+import { matchesFilter } from "@/lib/write/answer-filters";
 import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
@@ -106,20 +108,13 @@ export default async function WriteAnswersPage({
     // The link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = page.hasReadFiles;
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-title-sm font-semibold">No questions yet</p>
-        <p className="mt-1 text-table text-muted-foreground">
-          Extraction fills this list with every requirement it reads as a
-          question.
-        </p>
-        <TextLink
-          inline
-          href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
-          className="mt-3 inline-block text-table"
-        >
-          {attested ? "Open Requirements" : "Add the package files to extract questions"}
-        </TextLink>
-      </div>
+      // Rule 14: one sentence and one act, left-aligned.
+      <EmptyState
+        variant="panel"
+        className="px-4 @xl:px-6"
+        title="No questions yet. Extraction fills this list with every requirement it reads as a question."
+        action={<TextLink href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}>{attested ? "Open Requirements" : "Add the package files to extract questions"}</TextLink>}
+      />
     );
   }
 
@@ -135,7 +130,9 @@ export default async function WriteAnswersPage({
   const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
 
-  const tail = `${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
+  // The list's filter can fold into a select, so the exception a person must see stays on the count line.
+  const flagged = rows.filter((row) => matchesFilter(row, "flagged")).length;
+  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`

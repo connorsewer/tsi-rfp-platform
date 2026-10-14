@@ -246,55 +246,67 @@ export function RequirementsView({
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
-        <p className="text-table text-muted-foreground tabular-nums">
-          {/* Counts a reader acts on, in plain words. */}
-          {f.requirements} requirements · {f.questions} to answer ·{" "}
-          {/* What a gate is sits on the count itself rather than a paragraph under it. */}
-          <Tooltip>
-            <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
-              {f.unresolved === 0 ? `${f.gates} gates` : f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-sm text-meta">
-              A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
-            </TooltipContent>
-          </Tooltip>
-        </p>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-table text-muted-foreground tabular-nums">
+          <span>
+            {/* Counts a reader acts on, in plain words. */}
+            {f.requirements} requirements · {f.questions} to answer ·{" "}
+            {/* What a gate is sits on the count itself rather than a paragraph under it. */}
+            <Tooltip>
+              <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
+                {f.unresolved === 0 ? `${f.gates} gates` : f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-sm text-meta">
+                A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
+              </TooltipContent>
+            </Tooltip>
+          </span>
+          {f.questions > 0 && (
+            <>
+              <span aria-hidden>·</span>
+              <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />
+            </>
+          )}
+        </div>
         {/* One line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
         <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={p.check} onCheck={(mode) => void setP({ check: p.check === mode ? null : mode, filter: null })} gated={gated} />
-        {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <Segmented
-            label="Show"
-            value={p.filter}
-            onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
-            options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
-          />
+        {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
+            and the acts. A track that won't fit its row becomes a select. */}
+        <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
+          <div className="flex min-w-0 flex-nowrap items-center gap-2 @3xl/page:contents">
+            <Segmented
+              label="Show"
+              value={p.filter}
+              onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
+              options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
+            />
+            {p.filter !== "artifacts" && (
+              <>
+                {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
+                <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
+                <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                {data.coverage?.at && (
+                  <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
+                )}
+              </>
+            )}
+          </div>
           {p.filter !== "artifacts" && (
-            <>
-              {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
-              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
-              <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-              {data.coverage?.at && (
-                <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
-              )}
-              {/* Find and Add question travel together, so a narrow page wraps them as one, still at the right. */}
-              <span className="ml-auto flex min-w-0 items-center gap-2">
-                <label className="flex h-(--control-h) w-[280px] min-w-0 shrink items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
-                  <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
-                  <span className="sr-only">Find a requirement</span>
-                  <input
-                    ref={findRef}
-                    value={p.q}
-                    onChange={(e) => void setP({ q: e.target.value || null })}
-                    onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-                    placeholder="Find by label or text"
-                    className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
-                  />
-                </label>
-                {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
-                {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
-              </span>
-            </>
+            <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
+              <label data-shrink className="flex h-(--control-h) min-w-36 flex-1 items-center gap-2 rounded-sm @3xl/page:ml-auto @3xl/page:w-[280px] @3xl/page:flex-none @3xl/page:shrink border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
+                <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
+                <span className="sr-only">Find a requirement</span>
+                <input
+                  ref={findRef}
+                  value={p.q}
+                  onChange={(e) => void setP({ q: e.target.value || null })}
+                  onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
+                  placeholder="Find by label or text"
+                  className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
+                />
+              </label>
+              {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
+              {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
+            </div>
           )}
         </div>
       </div>

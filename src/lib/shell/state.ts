@@ -95,7 +95,8 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
   const started = me ? onboardingFor(db, me.actorId) : FRESH;
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
   const itemId = /^\/content\/([0-9a-f-]{36})/.exec(path)?.[1] ?? null;
-  const rfp = rfpId ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
+  // D-132: a practice RFP this person can't see names nothing here, as its page answers 404.
+  const rfp = rfpId && !hiddenRfp(db, rfpId, me?.actorId ?? null) ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
   const item = itemId ? db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, itemId)).get() : undefined;
   // D-067: on an RFP page the stage bar says what that RFP's jobs are doing; the tray keeps the rest.
   const running = db

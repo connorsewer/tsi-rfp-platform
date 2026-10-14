@@ -143,9 +143,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           >
             Download the proposal
           </Button>
-          <p className="text-meta text-pretty text-muted-foreground">
-            {fileName}. Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.
-          </p>
+          <p className="text-meta text-pretty text-muted-foreground">{fileName}</p>
+          {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
+          <details className="group">
+            <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
+            <p className="pt-1 text-meta text-pretty text-muted-foreground">Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.</p>
+          </details>
         </div>
       )}
     </>
@@ -159,7 +162,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
       }}
     >
       <StageColumns rail={rail} railLabel="What the proposal holds and the download">
-        <div className="border-t border-border">
+        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
+        <div>
           <Section n={1} id="proposal-look" title="Template and look">
             <div className="flex flex-col gap-1.5">
               <label htmlFor={ids.template} className="text-table">

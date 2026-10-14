@@ -41,7 +41,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       </div>
       {ov.measures.length > 0 && (
         <div {...settle(i++)}>
-          <Measures measures={ov.measures} spend={ov.spend.parts} />
+          <Measures measures={ov.measures} spend={ov.spend.parts} closed={ov.closed} />
         </div>
       )}
       {ov.run && (

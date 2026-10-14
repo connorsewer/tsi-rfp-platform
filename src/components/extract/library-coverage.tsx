@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
 /**
- * D-069. One line under the requirement counts: how many questions the library
- * already answers with an approved entry, and the rest as filters.
+ * D-069. How many questions the library already answers with an approved entry, and
+ * the rest as filters. Rule 16: it ends the count line rather than adding a band under it.
  */
 export function LibraryCoverage({
   rfpId,
@@ -40,21 +40,24 @@ export function LibraryCoverage({
 
   if (coverage?.running) {
     return (
-      <p role="status" className="mt-1 text-meta text-activity">
+      <span role="status" className="text-activity">
         Reading the library against each question.
-      </p>
+      </span>
     );
   }
   if (!coverage?.at) {
     return (
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
-        <span>Library coverage for these questions hasn&apos;t been checked yet.</span>
+      <span>
+        Library coverage not checked yet.
         {read && (
-          <button type="button" disabled={pending} onClick={run} className={LINK}>
-            Check library coverage
-          </button>
+          <>
+            {" "}
+            <button type="button" disabled={pending} onClick={run} className={LINK}>
+              Check library coverage
+            </button>
+          </>
         )}
-      </p>
+      </span>
     );
   }
   const c = coverage.counts;
@@ -67,7 +70,7 @@ export function LibraryCoverage({
     ] as Array<[CoverageLevel, string]>
   ).filter(([l]) => c[l] > 0);
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
       <Meter value={c.approved} max={total} label="Questions with an approved library answer" valueText={`${c.approved} of ${total} questions have an approved library answer`} />
       {rest.map(([level, words]) => (
         <button key={level} type="button" onClick={() => onPick(level)} className={LINK}>
@@ -79,7 +82,7 @@ export function LibraryCoverage({
           Check library coverage
         </button>
       )}
-    </div>
+    </span>
   );
 }
 

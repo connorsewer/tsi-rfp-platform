@@ -39,8 +39,7 @@ export default async function SuggestedOwnersPage() {
         // With an empty SME map "every entry has an owner" was true only because the map covered nothing.
         <EmptyState
           variant="panel"
-          title="No suggestions right now"
-          body={
+          title={
             uncovered.length > 0
               ? "No topic below has an expert on the list yet, so there is nobody to suggest. Add people to the expert list, or assign an entry on its own page."
               : "Every entry the expert map covers has an owner. An entry can also be assigned on its own page."

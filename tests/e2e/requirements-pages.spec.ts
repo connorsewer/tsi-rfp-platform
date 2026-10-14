@@ -85,7 +85,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await requirements(page);
   const drafting = url.replace(/requirements$/, "drafting");
   await page.goto(drafting);
-  await expect(page.getByText("Drafting waits on the requirements list.")).toBeVisible();
+  await expect(page.getByText("Drafting waits on the requirements list.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Draft this answer" })).toHaveCount(0);
 
   await page.goto(url);

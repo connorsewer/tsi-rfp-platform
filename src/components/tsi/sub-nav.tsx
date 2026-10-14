@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { cn } from "@/lib/utils";
 
 /**
@@ -76,9 +78,16 @@ export interface SegmentedOption<V extends string> {
   disabled?: boolean;
   /** An accessible name when the label is an icon or a short form (CS3-18). */
   name?: string;
+  /** What the select says for this choice when the track becomes one, where the count lives inside `label`. */
+  selectLabel?: string;
 }
 
-/** A choice between views of the same data, in place. Arrow keys move between segments. */
+/**
+ * A choice between views of the same data, in place. Arrow keys move between segments.
+ * DESIGN.md rule 16: the track fits on one line in its row; where it wouldn't, it renders as a
+ * select that names the current choice and its count. The track's own width is kept from when it
+ * last showed, so the row widening again brings it back.
+ */
 export function Segmented<V extends string>({
   options,
   value,
@@ -95,8 +104,87 @@ export function Segmented<V extends string>({
   /** Segments share the track's width, for a control that fills its column (CS3-18). */
   wide?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const natural = useRef(0);
+  const [fits, setFits] = useState(true);
+  const [measured, setMeasured] = useState(false);
+  useLayoutEffect(() => {
+    const row = rowOf(box.current);
+    if (!row) return setMeasured(true);
+    const check = () => {
+      const track = box.current?.querySelector<HTMLElement>("[data-track]");
+      if (track) natural.current = track.scrollWidth;
+      setFits(natural.current + beside(row, box.current!) <= row.clientWidth + 1);
+      setMeasured(true);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(row);
+    // A segment grows without the row moving when its words change width (the page font arriving).
+    box.current?.querySelectorAll<HTMLElement>("[data-track] > *").forEach((segment) => ro.observe(segment));
+    return () => ro.disconnect();
+  }, [options.length, fits]);
+  const word = (o: SegmentedOption<V>) => o.name ?? (typeof o.label === "string" ? o.label : o.value);
+
+  return (
+    <div ref={box} data-slot="fit" data-measured={measured || undefined} className="contents">
+      {fits ? <Track options={options} value={value} onValueChange={onValueChange} label={label} className={className} wide={wide} /> : (
+        <ChoiceSelect
+          aria-label={label}
+          value={value}
+          onValueChange={(v) => onValueChange(v as V)}
+          options={options.map((o) => ({ value: o.value, label: o.selectLabel ?? (o.count != null ? `${word(o)} · ${o.count}` : word(o)) }))}
+          className="w-fit max-w-full min-w-40"
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * In a one-line toolbar (a flex row that doesn't wrap), the room its other controls need: their
+ * widths, a shrinking control (`data-shrink`, like Find) at its min width, and the gaps between them.
+ */
+function beside(row: HTMLElement, self: HTMLElement): number {
+  const style = getComputedStyle(row);
+  if (!style.display.includes("flex") || style.flexWrap !== "nowrap") return 0;
+  const others = laidOut(row, self).filter((c) => c.getClientRects().length > 0);
+  const gap = parseFloat(style.columnGap) || 0;
+  return others.reduce((sum, c) => sum + (c.dataset.shrink !== undefined ? parseFloat(getComputedStyle(c).minWidth) || 0 : c.offsetWidth) + gap, 0);
+}
+
+const flat = (el: Element | null) => !!el && el instanceof HTMLElement && getComputedStyle(el).display === "contents";
+
+/** The box the track is laid out in: the nearest parent that isn't `display: contents`. */
+function rowOf(el: HTMLElement | null): HTMLElement | null {
+  let row = el?.parentElement ?? null;
+  while (row && flat(row)) row = row.parentElement;
+  return row;
+}
+
+/** A row's laid-out children, looking through `display: contents` wrappers (a group that is one row wide and two narrow). */
+function laidOut(row: HTMLElement, self: HTMLElement): HTMLElement[] {
+  return [...row.children].flatMap((c) => (c === self || !(c instanceof HTMLElement) ? [] : flat(c) ? laidOut(c, self) : [c]));
+}
+
+function Track<V extends string>({
+  options,
+  value,
+  onValueChange,
+  label,
+  className,
+  wide,
+}: {
+  options: SegmentedOption<V>[];
+  value: V;
+  onValueChange: (value: V) => void;
+  label: string;
+  className?: string;
+  wide?: boolean;
+}) {
   return (
     <ToggleGroup
+      data-track
       aria-label={label}
       value={[value]}
       onValueChange={(next) => {
