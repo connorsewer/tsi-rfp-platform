@@ -1739,7 +1739,7 @@ export const ask_parts = sqliteTable(
 );
 
 /**
- * Every RFP a conversation's turns read or changed, so Conversations can list "This
+ * D-188. Every RFP a conversation's turns read or changed, so Conversations can list "This
  * RFP". Written from saved parts only, in the same transaction, once per RFP; never a practice RFP.
  * Deleting the conversation or the RFP takes its rows.
  */

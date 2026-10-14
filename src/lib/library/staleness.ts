@@ -3,7 +3,7 @@ import { policy } from "@/config/policy";
 import { plainText } from "@/lib/text/rich";
 
 /**
- * One out-of-date question, asked with this month's date, for the library,
+ * D-063. One out-of-date question, asked with this month's date, for the library,
  * rechecks and drafting alike. It is the draft-time read D-034 checked live on 16 passages
  * (stale ones 0.99 to 1.00, current ones 0.01 to 0.78, "founded in 1970" 0.23); the tagging
  * pass's own question, which read the founding year at 0.81, is retired.

@@ -11,7 +11,7 @@ import { currentMe } from "@/lib/shell/me";
 export const dynamic = "force-dynamic";
 
 /**
- * Conversations. GET lists one view of the person's own conversations (`view`, with
+ * D-188: Conversations. GET lists one view of the person's own conversations (`view`, with
  * `rfp` for This RFP and `before` for older ones) or searches them (`q`). PATCH renames, pins or
  * shares one (D-190), DELETE deletes one. Everyone signed in, viewers too: these are their own words, not the app's
  * records. Anyone else's conversation reads as `conversation_missing`. The proxy has already

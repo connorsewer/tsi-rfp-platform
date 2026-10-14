@@ -9,7 +9,7 @@ import { shareConversation } from "./conversations";
 import { pagesRead, sharedFor, sharedPart, sharedRead } from "./shared";
 import { ASKED_AS, endTurn, forgetConversations, openConversation, prune, saveStep, startTurn, type Part } from "./store";
 
-// Who may read a shared conversation, and what their copy carries.
+// D-190: who may read a shared conversation, and what their copy carries.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "c" };
 const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };

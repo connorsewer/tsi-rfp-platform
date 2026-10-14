@@ -684,7 +684,7 @@ function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: Shown
 }
 
 /**
- * In a teammate's shared conversation the composer's place says whose it is and that
+ * D-190: in a teammate's shared conversation the composer's place says whose it is and that
  * it reads only, with one way on: a new conversation of the reader's own on this page, carrying
  * nothing from this one.
  */

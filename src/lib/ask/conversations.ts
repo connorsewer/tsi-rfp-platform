@@ -11,7 +11,7 @@ import { touchedPractice } from "./shared";
 import { writingTurns } from "./undo";
 
 /**
- * The person's own conversations, for Conversations: a view of them (this RFP's,
+ * D-188. The person's own conversations, for Conversations: a view of them (this RFP's,
  * pinned, recent), a search over their titles and the questions asked in them, and the three things
  * a person does to one of their own (rename, pin, delete). Nobody reads or changes anyone else's: a
  * conversation that isn't theirs reads as `conversation_missing`, exactly as opening it does.

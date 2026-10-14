@@ -57,7 +57,7 @@ export interface View {
   /** The lists Ask may show as a table (`ask_show`, lib/ask/blocks.ts), by their key in what `read` returns. */
   lists?: Readonly<Record<string, ViewList>>;
   /**
-   * What it shows depends on the reader's role (a super admin sees more, a viewer
+   * D-190: what it shows depends on the reader's role (a super admin sees more, a viewer
    * less), so a shared conversation that read it opens only to readers at or above the role it
    * was read under (`sharedFor`). Every view whose `read` looks at the role says so (shared.test.ts).
    */

@@ -1,7 +1,7 @@
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 
 /**
- * Text nobody at TSI wrote, by where it came from (`says`; `short`
+ * D-122. Text nobody at TSI wrote, by where it came from (`says`; `short`
  * after a table's column name, "Question, buyer's words"). Anything a
  * tool or a view returns from one of these goes through `outside()`, which labels it and takes out
  * planted lines; saving a step that carries one marks the conversation for good (`store.ts`), and

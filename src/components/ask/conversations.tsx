@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import type { ConversationItem, ConversationView } from "@/lib/ask/conversations";
 
 /**
- * Conversations, where the History button opens. A search over the person's own
+ * D-188: Conversations, where the History button opens. A search over the person's own
  * conversations (titles and the questions in them), three views (This RFP on an RFP's pages,
  * Pinned, Recent) and, on each row, Rename, Pin, Share (D-190) and Delete. It adds no live region (the panel keeps
  * its one), no tablist (the views are a Segmented control) and no disabled control: a delete that

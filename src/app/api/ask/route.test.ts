@@ -227,7 +227,7 @@ describe("/api/ask", () => {
     vi.stubEnv("ASK_ACTS", "");
   });
 
-  // A teammate's shared conversation reads read only, and nothing in it is the reader's to write.
+  // D-190: a teammate's shared conversation reads read only, and nothing in it is the reader's to write.
   it("reads a teammate's shared conversation read only, and refuses every write into it", async () => {
     const db = getDb();
     db.insert(S.people).values({ person_id: "p-wyn", name: "Wyn Okafor" }).run();

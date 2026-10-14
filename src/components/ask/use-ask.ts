@@ -115,7 +115,7 @@ export interface AskSnapshot {
   undo: Record<string, TurnUndo>;
   /** Why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
   missing: string | null;
-  /** A conversation a teammate shared, read only: who shared it. Null for the person's own. */
+  /** D-190: a conversation a teammate shared, read only: who shared it. Null for the person's own. */
   shared: { by: string } | null;
 }
 

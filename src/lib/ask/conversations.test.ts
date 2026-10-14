@@ -12,7 +12,7 @@ import { NOT_FOUND } from "./items";
 import { endTurn, openConversation, prune, saveStep, startTurn, type Part } from "./store";
 import { stillWriting } from "./undo";
 
-// Which RFPs a conversation touched, and the person's own list of conversations.
+// D-188: which RFPs a conversation touched, and the person's own list of conversations.
 
 const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
 const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };

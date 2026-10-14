@@ -20,7 +20,7 @@ export const metadata = { title: "Draft an answer · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
+ * D-065: docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
  * Not a Library tab. A search of the entries opens it with "Draft an answer

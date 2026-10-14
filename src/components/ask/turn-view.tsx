@@ -220,7 +220,7 @@ export const TurnView = memo(function TurnView({
   /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
   answered: string | null;
   actions: TurnActions;
-  /** A teammate's shared conversation, read only, and who shared it. Nothing in it is the reader's to press. */
+  /** D-190: a teammate's shared conversation, read only, and who shared it. Nothing in it is the reader's to press. */
   sharedBy?: string | null;
 }) {
   const zone = useZone();

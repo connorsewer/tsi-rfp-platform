@@ -5,7 +5,7 @@ import { content_items, people, sme_questions } from "@/lib/domain/schema";
 import type { SearchHit } from "./search";
 
 /**
- * An expert's recorded reply about a question is a source
+ * D-114. An expert's recorded reply about a question is a source
  * for that question's draft before anyone files it to the library: it is frozen into the
  * snapshot with the library entries, the drafter may cite it, and the citation check reads the
  * claims against it. It stays an unreviewed source (the trust check says so), is never a library

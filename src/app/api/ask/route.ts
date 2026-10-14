@@ -154,7 +154,7 @@ export async function GET(request: NextRequest) {
   const limit = Limit.safeParse(query.get("limit") ?? undefined);
   if (!limit.success) return NextResponse.json(refusal("request_shape", { says: `A limit is a number of turns from 1 to ${MAX_TURNS}.` }), { status: 400 });
   const loaded = loadConversation(db, principal, id, { before: query.get("before"), limit: limit.data });
-  // A teammate's conversation they shared reads read only, if this person could see everything it read.
+  // D-190: a teammate's conversation they shared reads read only, if this person could see everything it read.
   const shared = loaded ? null : sharedFor(db, principal, id);
   if (shared) return NextResponse.json({ ok: true, role: principal.role, acts: false, spend, ...sharedRead(db, principal, shared, { before: query.get("before"), limit: limit.data }) });
   // A conversation that isn't this person's, or a wrong link, says so, with what the panel says around it (their role, what Ask may do, their allowance, their conversations).

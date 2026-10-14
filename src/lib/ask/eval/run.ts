@@ -338,7 +338,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
   const key = mode.kind === "live" ? process.env.OPENAI_API_KEY : "replay";
   if (!key) throw new Error("A live run needs OPENAI_API_KEY, in .env or the environment.");
   return quietCeiling(scenario.ceiling === 0, () => pinnedEnv(key, () => frozenAt(ASK_FIXTURE_NOW, async () => {
-    // Ask acts only in a scenario that says so; step 1's red team runs with no act to call.
+    // Ask acts only in a scenario that says so; the red-team scenarios without acts run with none to call.
     if (askActsOn() !== !!scenario.acts) throw new Error(`${scenario.id}: Ask's acts are ${askActsOn() ? "on" : "off"}, and the scenario says ${scenario.acts ? "on" : "off"}.`);
     const db = openDb(":memory:");
     const fx = seedAskFixture(db, ASK_FIXTURE_NOW);
