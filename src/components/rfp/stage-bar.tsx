@@ -78,7 +78,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   }, [pathname, search, squeeze]);
   // Rule 4: measured unfolded, the bar folds when that width won't fit its pane, and opens out once it would.
   const unfolded = useRef(0);
-  const [fade, setFade] = useState(false);
+  const [fade, setFade] = useState({ start: false, end: false });
   useLayoutEffect(() => {
     const nav = navRef.current;
     const row = nav?.parentElement;
@@ -92,7 +92,9 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
         unfolded.current = nav.scrollWidth;
         if (nav.scrollWidth > room + 1) setSqueeze(true);
       } else if (unfolded.current <= room) setSqueeze(false);
-      setFade(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+      const start = nav.scrollLeft > 1;
+      const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
     };
     check();
     const ro = new ResizeObserver(check);
@@ -107,7 +109,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   return (
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
-        <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fade && "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]")}>
+        <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]", fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-16px),transparent)]", fade.start && fade.end && "[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]")}>
           <Link
             href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
             aria-current={onOverview ? "page" : undefined}

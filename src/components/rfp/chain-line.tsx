@@ -124,6 +124,8 @@ export function ChainLine({
 
 /** D-198 (DESIGN.md rule 3): the line is hidden on the page whose act it names, where that act is already in view. */
 function names(href: string, pathname: string) {
+  // `?assign=1` on the RFP itself is who's on it, which Plan & assign shows as Who's on it.
+  if (/^\/rfps\/[^/?#]+\?(?:.*&)?assign=1/.test(href)) return /^\/rfps\/[^/]+\/plan$/.test(pathname);
   return href.split(/[?#]/)[0] === pathname;
 }
 

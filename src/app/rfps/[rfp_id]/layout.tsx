@@ -83,7 +83,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
       {/* M6 (D-198): "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
-      <div id="work" tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
+      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
       </div>
     </div>

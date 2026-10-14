@@ -144,8 +144,8 @@ export function RfpHeader({
       </div>
       {/* Audit 6 P1: the facts fold away while the work scrolls; hidden, they leave the tab order too. */}
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
-      {/* D-198: one line that never wraps. The facts truncate before The RFP, which is never cut; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
-      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(odd):not(:last-child)]:shrink [&>*:nth-child(odd):not(:last-child)]:min-w-0">
+      {/* D-198: one line that never wraps. The deadline, its zone and its countdown stay whole; the decision gives way by truncating; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
+      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:shrink [&>*:nth-child(3)]:min-w-0">
         {closed ? (
           <Fact term="Closed">
             <span className="tabular-nums text-foreground">
@@ -156,7 +156,7 @@ export function RfpHeader({
         ) : (
         <Fact term="Due">
           {rfp.submission_deadline ? (
-            <span className="min-w-0 truncate tabular-nums">
+            <span className="tabular-nums">
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
               {tsiAt && <span className="text-muted-foreground @max-3xl:hidden"> ({tsiAt})</span>}
               {due && <span className="text-muted-foreground"> · {due}</span>}
@@ -181,8 +181,9 @@ export function RfpHeader({
               title={`${label(decision.decision)}, recorded by ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `. The system suggested ${label(decision.system_recommendation).toLowerCase()}.` : ""}`}
             >
               <span className="text-foreground">{label(decision.decision)}</span>
-              <span className="text-muted-foreground"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
-              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground">, against the suggestion</span>}
+              {/* Narrower than @3xl the word stands alone; the title carries who and the suggestion. */}
+              <span className="text-muted-foreground @max-3xl:hidden"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground @max-3xl:hidden">, against the suggestion</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not yet recorded</span>

@@ -4,7 +4,7 @@ import { findBreaks, type Break } from "./overflow";
 
 /**
  * Every page at the narrowest pane it gets: Ask docked at its widest beside it (a 1,280 px window,
- * rail open, dock at 560 px, about 495 px of page; the live page beside Ask at full size is 480),
+ * dock at 560 px, the rail folded by DESIGN.md rule 5, about 668 px of page; the live page beside Ask at full size is 480),
  * and a phone. Nothing may scroll sideways, paint over its neighbour or lose its words at an edge
  * (overflow.ts says what counts). The fixture carries worst-case rows for this (seed-worst-case.ts):
  * buyers' long names, deadlines on the longest zone names, a long person's name.

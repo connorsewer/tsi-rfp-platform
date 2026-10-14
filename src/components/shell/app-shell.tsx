@@ -325,7 +325,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   if (!docked && railHeld !== null) setRailHeld(null);
   const railCollapsed = docked && railHeld !== null ? railHeld : collapsed || autoFold;
   useEffect(() => {
-    fold.current = { auto: autoFold && !collapsed, shown: railCollapsed };
+    fold.current = { auto: autoFold, shown: railCollapsed };
   }, [autoFold, collapsed, railCollapsed]);
   const panel = (
     <DockProvider open={docked} showEvidence={showEvidence}>
