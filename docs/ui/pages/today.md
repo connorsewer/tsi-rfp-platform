@@ -65,6 +65,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | Queue | Group headings | plain | | | Sentence case with count |
 | Queue | QueueItem | `QueueItem` on `item` | custom | act | Icon per kind (Lucide), title 13/500, object line 12 secondary, due at right (bold when today), `VerdictRollup` where counts exist (unverified count dashed when the verdicts are suggestions) |
 | Queue foot | Key hints | `kbd` | shadcn | | J K move, ↵ open, ⌘↵ record, ? all keys |
+| Queue foot | Ask field | `AskFoot` (`components/today/ask-foot.tsx`) | custom | | One line under the queue's scroller, so no act moves: "Ask about today's work" as its name and placeholder, and Send. Enter or Send opens Ask in the dock on Today and sends the words as the person's turn; Send on an empty field puts the person in it. No key hint and no ghost; J and K stand down while it has focus, and ⌘↵ there never records the open act |
 | Detail | Header: act title, RFP name, deadline, stage pill | `PageHeader`, `StatePill` | custom | | "Open Package › Fields" ghost link top right |
 | Detail | Why this is here | plain box on `surface-subtle` | | act.evidenceSummary | For confirm_fields: what extraction read (D-012 trim), from `extraction.requirements_recorded` event metadata |
 | Detail | Act form | the existing form component per `formKind` | existing | existing server actions | Restyled with DESIGN.md tokens; server actions unchanged |
@@ -81,6 +82,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | Error | Detail pane error block with Retry; queue stays usable |
 | Partial data | Missing deadline: due column says "No deadline" and the act sorts into Anytime |
 | Permission-limited | Viewer without act rights sees the queue read-only; action bar reads "Nikki Parker records this" |
+| Ask open or off | The Ask field isn't drawn while Ask is open (the screen keeps one composer) or while Ask is off; it is hidden, never greyed |
 | Act recorded | Item crossfades out of the list (180 ms, none with reduced motion), a toast says "Confirmed 3 fields as Nikki Parker" with Undo when the action supports it, selection moves to the next item |
 
 ## Keyboard

@@ -72,6 +72,41 @@ test("Ask opens and closes", async ({ page }, testInfo) => {
   await expect(close).toBeHidden();
 });
 
+test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
+  // The message never reaches the server, so no model runs: it answers as a turn that couldn't start, and the words come back to Ask's composer.
+  const sent: Array<{ message?: string; context?: { path?: string } }> = [];
+  await page.route("**/api/ask", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ status: 503, json: { message: "Ask couldn't start that. Send it again." } });
+  });
+  await visit(page, "/today");
+  const field = page.getByRole("textbox", { name: "Ask about today's work" });
+  const close = page.getByRole("button", { name: "Close Ask" });
+  // Pressed again until the page has hydrated and takes it.
+  await expect(async () => {
+    if (!(await close.isVisible())) {
+      await field.fill("What needs me first?");
+      await field.press("Enter");
+    }
+    await expect(close).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  // One composer on the screen: the field isn't drawn while Ask is open.
+  await expect(field).toHaveCount(0);
+  await expect.poll(() => sent).toEqual([expect.objectContaining({ message: "What needs me first?", context: expect.objectContaining({ path: "/today" }) })]);
+  await expect(page.getByRole("combobox", { name: "Your question" })).toHaveValue("What needs me first?");
+  // The press is sent once: Ask carried to RFPs and closed there, Back brings Today's entry, and Ask with it, without a second turn.
+  await page.locator('nav a[href="/rfps"]').first().click();
+  await expect(page).toHaveURL(/\/rfps\?ask=/);
+  await close.click();
+  await page.goBack();
+  await expect(page.getByRole("combobox", { name: "Your question" })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect(sent).toHaveLength(1);
+  await close.click();
+  await expect(field).toBeVisible();
+});
+
 test.describe("a review link, signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

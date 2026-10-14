@@ -20,6 +20,8 @@ const Launch = createContext<AskLaunch | null>(null);
 export const AskLaunchProvider = Launch.Provider;
 /** Whether Ask is on here: R2's Add to Ask shows only then. */
 export const useAskOn = () => useContext(Launch) !== null;
+/** Ask's launch for a page control, such as Today's Ask field: whether it is open, or null while Ask is off. */
+export const useAskLaunch = () => useContext(Launch);
 
 /**
  * Ask UI, the top bar: the Ask button beside the search. It does what ⌘J does: opens Ask, brings it

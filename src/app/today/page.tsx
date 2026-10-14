@@ -43,6 +43,8 @@ import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { Tip } from "@/components/tsi/tip";
 import { ActQueue, DoneQueue, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
+import { AskFoot } from "@/components/today/ask-foot";
+import { askOn } from "@/lib/ask/flag";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
@@ -621,6 +623,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           )}
           {view !== "done" && <OrderRule />}
         </div>
+        {/* Under the scroller, so no act moves: the first act sits where it did. */}
+        {askOn() && <AskFoot />}
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
         {picked && (
