@@ -39,7 +39,8 @@ export interface PortfolioRow {
   /** What a queued or running job on this RFP says it's doing. */
   job: string | null;
   priority: PriorityLevel;
-  schedule: RiskLevel;
+  /** Null when there's nothing to say: sent or closed, or no deadline and nothing late (`riskLevel`). */
+  schedule: RiskLevel | null;
   handoff: HandoffCard;
 }
 
@@ -132,7 +133,7 @@ const CSV_COLUMNS: Array<[string, (r: PortfolioRow) => unknown]> = [
   ["Owner", (r) => r.owner_name ?? "Unassigned"],
   ["Lead", (r) => r.lead_name ?? "Unassigned"],
   ["State", (r) => label(r.lifecycle_state)],
-  ["Schedule", (r) => SCHEDULE_WORD[r.schedule]],
+  ["Schedule", (r) => (r.schedule ? SCHEDULE_WORD[r.schedule] : null)],
   ["Tier", (r) => (r.support_tier ? label(r.support_tier) : "None")],
   ["Deadline", (r) => r.submission_deadline],
   ["Timezone", (r) => r.submission_timezone],

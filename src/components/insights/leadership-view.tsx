@@ -139,7 +139,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
       <TableBody>
         {rows.map((r) => {
           const late = r.days < 0;
-          const risky = late || r.schedule !== "green";
+          const schedule = r.schedule;
           return (
             <TableRow key={r.rfp_id}>
               <TableCell className="max-w-0">
@@ -166,16 +166,16 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                 )}
               </TableCell>
               <TableCell>
-                {risky ? (
-                  <Tip plain text={late ? "The deadline has passed." : RISK_EXPLAIN[r.schedule]}><span className="inline-flex items-center gap-1 text-meta">
+                {late || (schedule && schedule !== "green") ? (
+                  <Tip plain text={late || !schedule ? "The deadline has passed." : RISK_EXPLAIN[schedule]}><span className="inline-flex items-center gap-1 text-meta">
                     <ClockAlert aria-hidden className="size-3 shrink-0" />
-                    {late ? "Overdue" : SCHEDULE_WORD[r.schedule]}
+                    {late || !schedule ? "Overdue" : SCHEDULE_WORD[schedule]}
                   </span></Tip>
-                ) : (
-                  <Tip plain text={RISK_EXPLAIN[r.schedule]}><span className="text-meta text-muted-foreground">
-                    {SCHEDULE_WORD[r.schedule]}
+                ) : schedule ? (
+                  <Tip plain text={RISK_EXPLAIN[schedule]}><span className="text-meta text-muted-foreground">
+                    {SCHEDULE_WORD[schedule]}
                   </span></Tip>
-                )}
+                ) : null}
               </TableCell>
             </TableRow>
           );
