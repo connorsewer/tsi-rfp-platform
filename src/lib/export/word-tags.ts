@@ -144,8 +144,42 @@ export const PLACEHOLDER = "Write the answer here.";
 const placeholder = (pr: string) =>
   `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent><w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:color w:val="8A94A3"/></w:rPr><w:t>${PLACEHOLDER}</w:t></w:r></w:p></w:sdtContent></w:sdt>`;
 
-export async function wrapControls(docx: Buffer): Promise<Buffer> {
+/**
+ * D-204: each comment's paragraph id set to its key (comments/word.ts), on its last paragraph as
+ * Word reads it, and the thread links in commentsExtended.xml moved to match. Comments without a
+ * key (the app's notes) keep what the package gave them.
+ */
+async function keyComments(zip: JSZip, keys: ReadonlyMap<number, string>): Promise<void> {
+  const comments = zip.file("word/comments.xml");
+  if (!keys.size || !comments) return;
+  const moved = new Map<string, string>();
+  let xml = await comments.async("string");
+  xml = xml.replace(/<w:comment\b([^>]*)>([\s\S]*?)<\/w:comment>/g, (whole, attrs: string, inner: string) => {
+    const id = Number(/w:id="(\d+)"/.exec(attrs)?.[1]);
+    const key = keys.get(id);
+    if (key === undefined) return whole;
+    const last = inner.lastIndexOf("<w:p");
+    const open = /^<w:p(?=[\s>/])([^>]*)>/.exec(inner.slice(last));
+    if (last < 0 || !open) return whole;
+    const old = /w14:paraId="([0-9A-F]{8})"/i.exec(open[1])?.[1];
+    if (old) moved.set(old.toUpperCase(), key);
+    const rest = open[1].replace(/\s*w14:(?:paraId|textId)="[^"]*"/g, "");
+    return `<w:comment${attrs}>${inner.slice(0, last)}<w:p${rest} w14:paraId="${key}" w14:textId="${key}">${inner.slice(last + open[0].length)}</w:comment>`;
+  });
+  zip.file("word/comments.xml", xml);
+  const ext = zip.file("word/commentsExtended.xml");
+  if (ext && moved.size) {
+    const linked = (await ext.async("string")).replace(/(w15:paraId(?:Parent)?=")([0-9A-Fa-f]{8})"/g, (whole, lead: string, id: string) => {
+      const key = moved.get(id.toUpperCase());
+      return key ? `${lead}${key}"` : whole;
+    });
+    zip.file("word/commentsExtended.xml", linked);
+  }
+}
+
+export async function wrapControls(docx: Buffer, commentKeys: ReadonlyMap<number, string> = new Map()): Promise<Buffer> {
   const zip = await JSZip.loadAsync(docx);
+  await keyComments(zip, commentKeys);
   const file = zip.file("word/document.xml");
   if (!file) throw new Error("wrapControls: no word/document.xml");
   let xml = await file.async("string");

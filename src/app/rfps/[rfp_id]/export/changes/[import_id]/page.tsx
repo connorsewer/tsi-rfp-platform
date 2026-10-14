@@ -13,6 +13,7 @@ import { eq, inArray } from "drizzle-orm";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { appWords, readWordExtras, type WordExtras } from "@/lib/export/word-extras";
 import { count } from "@/lib/format/count";
+import { fromWordLine } from "@/lib/comments/word";
 
 export const metadata = { title: "Changes from Word · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   const view = changesView(db, import_id);
   if (!view || view.import.rfp_id !== rfp_id) notFound();
   const extras = await alsoInFile(view.import.file_path, rfp_id);
+  // D-204: the file's comments are on their threads now, so here they are a count, not a list.
+  const fromWord = fromWordLine(view.import.summary.comments);
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
       <div className="flex flex-col gap-0.5">
@@ -37,27 +40,35 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
           </TextLink>
         </p>
       </div>
+      {fromWord && (
+        <p className="text-table text-pretty text-muted-foreground">
+          {fromWord}.{" "}
+          <TextLink inline href={`/rfps/${rfp_id}/drafting/document`}>
+            Read them on the Document
+          </TextLink>
+        </p>
+      )}
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
-      <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
+      <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
     </div>
   );
 }
 
-/** Writer view W3: the file's Word comments and its words outside the answer boxes, read from the file as uploaded. */
-async function alsoInFile(file_path: string, rfp_id: string): Promise<(WordExtras & { labels: Map<string, string> }) | null> {
+/** Writer view W3: the file's words outside the answer boxes, read from the file as uploaded. */
+async function alsoInFile(file_path: string, rfp_id: string): Promise<(Pick<WordExtras, "loose"> & { labels: Map<string, string> }) | null> {
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const file = path.join(process.cwd(), file_path);
   if (!rfp || !fs.existsSync(file)) return null;
   const extras = await readWordExtras(fs.readFileSync(file), appWords(db, rfp)).catch(() => null);
-  if (!extras || (!extras.comments.length && !extras.loose.length)) return null;
-  const ids = [...extras.comments.map((c) => c.on), ...extras.loose.map((l) => l.after)].filter((x): x is string => !!x);
+  if (!extras?.loose.length) return null;
+  const ids = extras.loose.map((l) => l.after).filter((x): x is string => !!x);
   const rows = ids.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
-  return { ...extras, labels: new Map(rows.map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`])) };
+  return { loose: extras.loose, labels: new Map(rows.map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`])) };
 }
 
-/** Nothing a person wrote in Word is dropped: their comments and loose paragraphs, by the answer they sit at, to work in or leave. */
-function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: WordExtras & { labels: Map<string, string> } }) {
+/** Nothing a person wrote in Word is dropped: their loose paragraphs, by the answer they follow, to work in or leave. */
+function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: Pick<WordExtras, "loose"> & { labels: Map<string, string> } }) {
   const at = (id: string | null) => (id ? extras.labels.get(id) : undefined);
   const answer = (id: string | null, words: string) => {
     const label = at(id);
@@ -69,7 +80,7 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: WordExtras & { l
       <span>Before the first answer</span>
     );
   };
-  const parts = [extras.comments.length ? count(extras.comments.length, "Word comment") : null, extras.loose.length ? `${count(extras.loose.length, "paragraph")} typed outside the answer boxes` : null].filter(Boolean);
+  const parts = [`${count(extras.loose.length, "paragraph")} typed outside the answer boxes`];
   return (
     <section aria-labelledby="also-in-file" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
       <div className="flex flex-col gap-0.5">
@@ -79,14 +90,6 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: WordExtras & { l
         <p className="text-table text-pretty text-muted-foreground">{parts.join(" and ")}. They don&rsquo;t change any answer; they&rsquo;re here so nothing written in Word is lost. Work what matters into its answer.</p>
       </div>
       <ul className="flex flex-col gap-3">
-        {extras.comments.map((c, i) => (
-          <li key={`c${i}`} className="flex flex-col gap-1 border-l-2 border-activity pl-3 text-table">
-            <span className="text-meta text-tertiary">
-              {c.author} commented · {answer(c.on, "on")}
-            </span>
-            <span className="text-pretty whitespace-pre-line">{c.text}</span>
-          </li>
-        ))}
         {extras.loose.map((l, i) => (
           <li key={`l${i}`} className="flex flex-col gap-1 border-l-2 border-border-strong pl-3 text-table">
             <span className="text-meta text-tertiary">Typed outside the boxes · {answer(l.after, "after")}</span>

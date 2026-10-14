@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
+import type { CommentInFile } from "@/lib/comments/word";
 import { parseTag } from "./word-tags";
 
 /**
@@ -11,15 +12,12 @@ import { parseTag } from "./word-tags";
  * reads the boxes; this reads the rest, so nothing a person wrote in Word is dropped silently:
  * their Word comments, each on the answer it was attached to, and paragraphs typed outside the
  * boxes, each after the answer it follows. The file is kept as uploaded, so the review page reads
- * these from it and nothing new is stored.
+ * these from it. D-204: a comment carries its paragraph id, the comment it replies to, whether it
+ * was resolved in Word and the words its range covers, so it lands on the thread it belongs to.
  */
 
-export interface WordComment {
-  author: string;
-  text: string;
-  /** The requirement whose box the comment is on, or follows; null before the first box. */
-  on: string | null;
-}
+/** D-204: a person's comment as the file holds it; comments/word.ts lands it on the threads. */
+export type WordComment = CommentInFile;
 
 export interface LooseWords {
   text: string;
@@ -32,13 +30,23 @@ export interface WordExtras {
   loose: LooseWords[];
 }
 
+/** A file's comments read at most: far past any real copy, and a bound on what one upload can write. */
+export const WORD_COMMENTS_MAX = 1000;
+/** A name as typed in Word, kept to a sensible length. */
+const AUTHOR_MAX = 120;
+
 /** The author the app's own comments carry (word.ts): they went out with the file and aren't news coming back. */
 const APP_AUTHOR = "TSI RFX";
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 type XNode = { nodeType: number; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };
+const W14 = "http://schemas.microsoft.com/office/word/2010/wordml";
+const W15 = "http://schemas.microsoft.com/office/word/2012/wordml";
 const isW = (n: XNode, name: string) => n.nodeType === 1 && n.localName === name && n.namespaceURI === W;
 const attr = (n: XNode, name: string) => n.getAttributeNS?.(W, name) || n.getAttribute?.(`w:${name}`) || "";
+const attrIn = (n: XNode, ns: string, prefix: string, name: string) => (n.getAttributeNS?.(ns, name) || n.getAttribute?.(`${prefix}:${name}`) || "").toUpperCase() || null;
+/** A paragraph id as Word writes one, eight hex digits; anything else in a file is no key at all. */
+const paraId = (v: string | null) => (v && /^[0-9A-F]{8}$/.test(v) ? v : null);
 const kids = (n: XNode) => Array.from(n.childNodes);
 
 /** A node's words as they'd print with tracked changes accepted: deletions out. */
@@ -75,19 +83,47 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
 
   const loose: LooseWords[] = [];
   const anchors = new Map<string, string | null>();
+  /** Comments met outside every box: they belong to the next one (a question line's comment is on the answer under it). */
+  let waiting: string[] = [];
+  /** The words inside a box each open range covers so far. */
+  const open = new Map<string, string>();
+  const ranged = new Map<string, string>();
   let current: string | null = null;
+  const place = (id: string, inBox: string | null) => {
+    if (anchors.has(id)) return;
+    anchors.set(id, inBox);
+    if (!inBox) waiting.push(id);
+  };
   const walk = (n: XNode, inBox: string | null) => {
     for (const c of kids(n)) {
       if (c.nodeType !== 1) continue;
-      if (isW(c, "commentRangeStart") || isW(c, "commentReference")) {
+      if (isW(c, "commentRangeStart")) {
         const id = attr(c, "id");
-        if (!anchors.has(id)) anchors.set(id, inBox ?? current);
+        place(id, inBox);
+        if (inBox) open.set(id, "");
+        continue;
+      }
+      if (isW(c, "commentRangeEnd")) {
+        const id = attr(c, "id");
+        if (open.has(id)) ranged.set(id, open.get(id)!);
+        open.delete(id);
+        continue;
+      }
+      if (isW(c, "commentReference")) {
+        place(attr(c, "id"), inBox);
+        continue;
+      }
+      if (inBox && (isW(c, "t") || isW(c, "tab") || isW(c, "br"))) {
+        const t = isW(c, "t") ? kids(c).map((x) => x.data ?? "").join("") : isW(c, "br") ? "\n" : " ";
+        for (const [id, sofar] of open) open.set(id, sofar + t);
         continue;
       }
       if (isW(c, "sdt")) {
         const target = tagOf(c);
         if (target) {
           current = target;
+          for (const id of waiting) anchors.set(id, target);
+          waiting = [];
           walk(c, target);
           continue;
         }
@@ -97,23 +133,57 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
         if (text && !known(text)) loose.push({ text, after: current });
       }
       walk(c, inBox);
+      if (isW(c, "p") && inBox) for (const [id, sofar] of open) open.set(id, sofar + "\n");
     }
   };
   walk(doc.documentElement, null);
+  // After the last box there is no next one: they belong to the last.
+  for (const id of waiting) anchors.set(id, current);
+
+  // Threads and "done": commentsExtended.xml, by each comment's last paragraph id.
+  const parentOf = new Map<string, string>();
+  const doneKeys = new Set<string>();
+  const extXml = await zip.file("word/commentsExtended.xml")?.async("string");
+  if (extXml) {
+    const all = (n: XNode): XNode[] => kids(n).flatMap((k) => (k.nodeType === 1 ? [k, ...all(k)] : []));
+    for (const e of all(parse(extXml).documentElement)) {
+      if (e.localName !== "commentEx" || e.namespaceURI !== W15) continue;
+      const key = paraId(attrIn(e, W15, "w15", "paraId"));
+      if (!key) continue;
+      const parent = paraId(attrIn(e, W15, "w15", "paraIdParent"));
+      if (parent) parentOf.set(key, parent);
+      if (/^(1|true)$/i.test(attrIn(e, W15, "w15", "done") ?? "")) doneKeys.add(key);
+    }
+  }
 
   const comments: WordComment[] = [];
   const commentsXml = await zip.file("word/comments.xml")?.async("string");
   if (commentsXml) {
     for (const c of kids(parse(commentsXml).documentElement)) {
       if (!isW(c, "comment")) continue;
-      const author = attr(c, "author").trim() || "Someone";
+      if (comments.length >= WORD_COMMENTS_MAX) break;
+      const author = attr(c, "author").replace(/\s+/g, " ").trim().slice(0, AUTHOR_MAX) || "Someone";
       if (author === APP_AUTHOR) continue;
-      const text = kids(c)
-        .filter((p) => isW(p, "p"))
+      const paras = kids(c).filter((p) => isW(p, "p"));
+      const text = paras
         .map((p) => words(p).trim())
         .filter(Boolean)
         .join("\n");
-      if (text) comments.push({ author, text, on: anchors.get(attr(c, "id")) ?? null });
+      if (!text) continue;
+      const last = paras.at(-1);
+      const key = last ? paraId(attrIn(last, W14, "w14", "paraId")) : null;
+      const id = attr(c, "id");
+      const range = ranged.get(id)?.replace(/\s+/g, " ").trim();
+      comments.push({
+        key,
+        parent: key ? (parentOf.get(key) ?? null) : null,
+        done: key ? doneKeys.has(key) : false,
+        author,
+        date: attr(c, "date") || null,
+        text,
+        on: anchors.get(id) ?? null,
+        words: range || null,
+      });
     }
   }
   return { comments, loose };
@@ -135,6 +205,6 @@ export function appWords(db: Db, rfp: { rfp_id: string; rfp_name: string; issuer
     // "3.3.1 · Describe how…": the question's own words after its label.
     const dot = t.indexOf(" · ");
     if (dot >= 0 && exact.has(t.slice(dot + 3))) return true;
-    return /^(Version \d+, |No answer yet: |Working copy, \d{4}-\d{2}-\d{2}\.$|Edit the answers in their boxes|The app's notes on the words are Word comments|Answer \S+$)/.test(t);
+    return /^(Version \d+, |No answer yet: |Working copy, \d{4}-\d{2}-\d{2}\.$|Edit the answers in their boxes|The app's notes on the words are Word comments|Comments from the team are on the words|Answer \S+$)/.test(t);
   };
 }

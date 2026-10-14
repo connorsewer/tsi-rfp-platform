@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
+import type { Db } from "@/lib/domain/db";
 import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -8,7 +9,9 @@ import { allowanceUsedUp } from "@/lib/ask/spend";
 import { decideProposed, pageDecision } from "@/lib/changes/proposed";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { currentResponse } from "@/lib/domain/latest-version";
-import { response_items } from "@/lib/domain/schema";
+import { proposed_changes, response_items } from "@/lib/domain/schema";
+import { resolveThread } from "@/lib/comments/comments";
+import { threadsOnChange } from "@/lib/comments/on-change";
 import { touchedFacts } from "@/lib/facts/fact-home";
 import { touchedEntries } from "@/lib/library/change-home";
 import { restoreVersion } from "@/lib/review/states";
@@ -44,6 +47,13 @@ const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
 /** The app's gateway unless an eval run stores or replays a run's calls; loaded only when a run starts. */
+/** The open threads on the words a pending answer change rewrites, as it would be saved. */
+function settledThreads(db: Db, change_id: string, edited_text: string | undefined): string[] {
+  const c = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
+  if (!c || c.decision !== "pending" || c.target_type !== "response_item") return [];
+  return threadsOnChange(db, c.target_id, c.base_text, edited_text ?? c.edited_text ?? c.proposed_text);
+}
+
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 export const DRAFTING_ACTIONS = {
@@ -302,21 +312,25 @@ export const DRAFTING_ACTIONS = {
     who: "writer",
     undo: "none",
     // The page's fields are picked one by one (`pageDecision`), so nothing else a request carries reaches the record.
-    input: z.object({ rfp_id, change_id: z.string(), decision: z.string(), edited_text: z.unknown().optional().describe("The words as the person edited them, or null for the proposal as written."), seen_version: z.unknown().optional().describe("The version the person saw the proposal against, or null when not known.") }),
+    input: z.object({ rfp_id, change_id: z.string(), decision: z.string(), edited_text: z.unknown().optional().describe("The words as the person edited them, or null for the proposal as written."), seen_version: z.unknown().optional().describe("The version the person saw the proposal against, or null when not known."), resolve: z.unknown().optional().describe("True to also resolve the open comment threads on the words the change rewrites, or null to leave them.") }),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }) => {
       const input = pageDecision(i);
+      // D-204: "Accept and resolve", one press. The threads it settles are read before the words move.
+      const settles = i.resolve === true && input?.decision === "accepted" && principal.via !== "ask" ? settledThreads(db, input.change_id, input.edited_text) : [];
       if (!input) return { ok: false, message: "A change is accepted or rejected." };
       const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
       const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
+      const resolved = settles.filter((thread_id) => resolveThread(db, principal, { rfp_id: i.rfp_id, thread_id }).ok).length;
+      const message = resolved ? `${result.message} Resolved ${resolved === 1 ? "the comment on its words" : `${resolved} comments`}.` : result.message;
       // An accepted answer is a new version: the checks read it, as after any edit.
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);
       const touched = touchedEntries(db, input.change_id, who);
       const facts = touchedFacts(db, input.change_id, who);
-      return { ok: result.ok, message: result.message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
+      return { ok: result.ok, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
     },
   }),
 

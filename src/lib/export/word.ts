@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun, type ICommentOptions } from "docx";
+import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -10,6 +10,8 @@ import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "
 import { labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
+import { findQuote } from "@/lib/comments/anchor";
+import { initialsOf, threadsForWord } from "@/lib/comments/word";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -58,15 +60,14 @@ const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), WO
  * heading it sits under (D-174), Heading 2 when there is none, so the navigation pane and a
  * table of contents nest it there.
  */
-export const heading = (t: string, level = 2, comment?: number) =>
+export const heading = (t: string, level = 2, comments: readonly number[] = []) =>
   new Paragraph({
     heading: wordLevel(level),
     spacing: { before: 360, after: 120 },
-    children:
-      comment === undefined
-        ? [text(t, { size: 24, bold: true, color: DARK })]
-        : [new CommentRangeStart(comment), text(t, { size: 24, bold: true, color: DARK }), new CommentRangeEnd(comment), new TextRun({ children: [new CommentReference(comment)] })],
+    children: [...comments.map((c) => new CommentRangeStart(c)), text(t, { size: 24, bold: true, color: DARK }), ...comments.flatMap(commentEnd)],
   });
+
+const commentEnd = (c: number) => [new CommentRangeEnd(c), new TextRun({ children: [new CommentReference(c)] })];
 
 /** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1 to 4. */
 export const sectionHeading = (t: string, level: number) =>
@@ -76,37 +77,81 @@ export const sectionHeading = (t: string, level: number) =>
     children: [text(t, { size: level === 1 ? 32 : level === 2 ? 28 : 24, bold: true, color: level >= 3 ? BRIGHT : DARK })],
   });
 
+/** D-204: a thread's comments (their ids in the file) on some words of an answer. */
+export interface WordRange {
+  quote: string;
+  ids: number[];
+}
+
 /**
  * One paragraph per blank-line block; a single newline inside a block is a line break.
  * D-060: **bold** and *italic* become real bold and italic runs, and read back as the same
  * marks (upload.ts). Bullets and numbers stay as the typed "• " and "1. ", so a copy that
- * comes back unedited matches its words exactly.
+ * comes back unedited matches its words exactly. D-204: each range whose words are inside one
+ * paragraph carries its comments on those words; `placed` says which ones found their words.
  */
-function bodyParagraphs(body: string): Paragraph[] {
+function bodyParagraphs(body: string, ranges: readonly WordRange[] = []): { paragraphs: Paragraph[]; placed: Set<number> } {
+  const placed = new Set<number>();
   const blocks = xmlSafe(body).split(/\n{2,}/).filter((b) => b.trim());
-  if (!blocks.length) return [new Paragraph({ spacing: { after: 120 }, children: [text("")] })];
-  return blocks.map(
-    (block) =>
-      new Paragraph({
-        spacing: { after: 120 },
-        children: block.split("\n").flatMap((line, i) => {
-          const spans = parseInline(line);
-          return (spans.length ? spans : [{ text: "" }]).map(
-            (s, j) => new TextRun({ text: s.text, font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: i > 0 && j === 0 ? 1 : undefined }),
-          );
-        }),
-      }),
-  );
+  if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
+  const paragraphs = blocks.map((block) => {
+    const lines = block.split("\n").map((line) => {
+      const spans = parseInline(line);
+      return spans.length ? spans : [{ text: "" }];
+    });
+    // The words as Word shows them, where the quotes are found: a line break is one character.
+    const visible = lines.map((spans) => spans.map((s) => s.text).join("")).join("\n");
+    const starts = new Map<number, number[]>();
+    const ends = new Map<number, number[]>();
+    ranges.forEach((r, i) => {
+      if (placed.has(i)) return;
+      const hit = findQuote(visible, r.quote);
+      if (!hit) return;
+      placed.add(i);
+      starts.set(hit.start, [...(starts.get(hit.start) ?? []), ...r.ids]);
+      ends.set(hit.end, [...(ends.get(hit.end) ?? []), ...r.ids]);
+    });
+    const cuts = [...new Set([...starts.keys(), ...ends.keys()])].sort((a, b) => a - b);
+    const children: ParagraphChild[] = [];
+    let at = 0;
+    lines.forEach((spans, i) => {
+      if (i > 0) at++; // the line break
+      let first = i > 0;
+      for (const s of spans) {
+        const from = at;
+        const to = at + s.text.length;
+        const points = [from, ...cuts.filter((c) => c > from && c < to), to];
+        for (let k = 0; k < points.length - 1; k++) {
+          const a = points[k];
+          const b = points[k + 1];
+          for (const id of starts.get(a) ?? []) children.push(new CommentRangeStart(id));
+          children.push(new TextRun({ text: s.text.slice(a - from, b - from), font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: first ? 1 : undefined }));
+          first = false;
+          for (const id of ends.get(b) ?? []) children.push(...commentEnd(id));
+        }
+        at = to;
+      }
+    });
+    return new Paragraph({ spacing: { after: 120 }, children });
+  });
+  return { paragraphs, placed };
 }
 
 /** An item's words inside a tagged content control, so an edited copy can be matched back. */
-export function taggedBody(tag: Parameters<typeof formatTag>[0], alias: string, words: string): Paragraph[] {
+export function taggedBody(tag: Parameters<typeof formatTag>[0], alias: string, words: string, ranges: readonly WordRange[] = []): { paragraphs: Paragraph[]; placed: Set<number> } {
   const marker = (t: string) => new Paragraph({ children: [text(t)] });
-  return [marker(START(formatTag(tag), alias)), ...bodyParagraphs(textForMode(words, tag.mode)), marker(END)];
+  const { paragraphs, placed } = bodyParagraphs(textForMode(words, tag.mode), ranges);
+  return { paragraphs: [marker(START(formatTag(tag), alias)), ...paragraphs, marker(END)], placed };
 }
 
 /** Cover, body and the footer every TSI document carries, packed, with the controls wrapped. */
-export async function brandedDocx(cover: { title: string; subtitle: string; lines: string[] }, body: Paragraph[], comments: ICommentOptions[] = []): Promise<Buffer> {
+export async function brandedDocx(
+  cover: { title: string; subtitle: string; lines: string[] },
+  body: Paragraph[],
+  comments: ICommentOptions[] = [],
+  /** D-204: the paragraph id each comment carries, by its id in the file, so it is known when it comes back. */
+  keys: ReadonlyMap<number, string> = new Map(),
+): Promise<Buffer> {
   const logo = path.join(process.cwd(), "public", "brand", "TSI_Primary_White.png");
   const children: Paragraph[] = [
     // The primary logo is white, so it needs the dark blue behind it.
@@ -141,7 +186,7 @@ export async function brandedDocx(cover: { title: string; subtitle: string; line
       },
     ],
   });
-  return wrapControls(await Packer.toBuffer(doc));
+  return wrapControls(await Packer.toBuffer(doc), keys);
 }
 
 const STATUS_WORDS: Record<string, string> = {
@@ -152,6 +197,9 @@ const STATUS_WORDS: Record<string, string> = {
   approved: "approved",
   final: "final",
 };
+
+/** The cover's line when the team's comments travel (word-extras.ts knows it as the app's own words). */
+export const COMMENTS_LINE = "Comments from the team are on the words they're about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 const day = () => new Date().toISOString().slice(0, 10);
@@ -169,7 +217,7 @@ export async function answersWorkingCopy(
     /** Writer view W3: the Document's margin notes, as a Word comment on each question they belong to. */
     notes?: ReadonlyMap<string, string[]>;
   } = {},
-): Promise<{ buffer: Buffer; file_name: string; count: number; requirement_ids: string[] }> {
+): Promise<{ buffer: Buffer; file_name: string; count: number; requirement_ids: string[]; comments: number }> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
   const latest = latestResponses(db, rfp_id);
@@ -186,20 +234,52 @@ export async function answersWorkingCopy(
   const paths = headingPaths(inDocumentOrder(db, rfp_id));
   const written = new Set<string>();
   const comments: ICommentOptions[] = [];
+  const keys = new Map<number, string>();
+  // D-204: every open thread goes out as Word comments under their authors, on its words in the box.
+  const threads = threadsForWord(db, rfp_id, questions.map((q) => q.requirement_id));
+  let people = 0;
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) body.push(sectionHeading(h.requirement_text, levelOf(h)));
-    // The comment sits on the question, outside the answer's box, so it never becomes part of the words that come back.
+    // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
     const notes = opts.notes?.get(q.requirement_id) ?? [];
-    const comment = notes.length ? comments.push({ id: comments.length, author: "TSI RFX", initials: "TSI", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1 : undefined;
-    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), comment));
+    const onQuestion: number[] = [];
+    if (notes.length) onQuestion.push(comments.push({ id: comments.length, author: "TSI RFX", initials: "TSI", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1);
+    const ranges: WordRange[] = [];
+    const whole: number[][] = [];
+    for (const t of threads.get(q.requirement_id) ?? []) {
+      let root: number | undefined;
+      const ids = t.comments.map((c) => {
+        const id = comments.length;
+        comments.push({
+          id,
+          author: xmlSafe(c.author),
+          initials: initialsOf(c.author),
+          date: c.at,
+          ...(root === undefined ? {} : { parentId: root }),
+          children: xmlSafe(c.body).split("\n").map((line) => new Paragraph({ children: [new TextRun(line)] })),
+        });
+        keys.set(id, c.key);
+        root ??= id;
+        people++;
+        return id;
+      });
+      if (t.quote && answer) ranges.push({ quote: t.quote, ids });
+      else whole.push(ids);
+    }
+    const box = taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? "", ranges);
+    // Words no longer in one paragraph of the box: the thread goes on the question line, as a whole-answer one does.
+    ranges.forEach((r, i) => {
+      if (!box.placed.has(i)) whole.push(r.ids);
+    });
+    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), [...onQuestion, ...whole.flat()]));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
     // The page's own sentence, approved or not; it never says "approved".
     if (answer && untouched.has(answer.response_item_id)) body.push(para(AI_UNTOUCHED_LINE, { size: 17, color: GREY, italics: true, after: 80 }));
-    body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));
+    body.push(...box.paragraphs);
   }
 
   const one = questions.length === 1 ? questions[0] : null;
@@ -210,14 +290,16 @@ export async function answersWorkingCopy(
       lines: [
         `Working copy, ${day()}.`,
         "Edit the answers in their boxes, with Track Changes on if you like. Citations show as [S1]; keep them where they belong. Upload this file back to the RFP to review each change.",
-        ...(comments.length ? ["The app's notes on the words are Word comments on their questions. They stay in this file; fix the words, and the checks run again when it comes back."] : []),
+        ...(comments.some((c) => c.author === "TSI RFX") ? ["The app's notes on the words are Word comments on their questions. They stay in this file; fix the words, and the checks run again when it comes back."] : []),
+        ...(people ? [COMMENTS_LINE] : []),
       ],
     },
     body,
     comments,
+    keys,
   );
   const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(fix(one.source_label) ?? "1")}` : "working copy"} - ${day()}.docx`;
-  return { buffer, file_name, count: questions.length, requirement_ids: questions.map((q) => q.requirement_id) };
+  return { buffer, file_name, count: questions.length, requirement_ids: questions.map((q) => q.requirement_id), comments: people };
 }
 
 /** Library entries at their current version, for editing outside the app. */
@@ -233,7 +315,7 @@ export async function libraryWorkingCopy(db: Db, content_item_ids: string[]): Pr
   for (const item of editable) {
     body.push(heading(item.title));
     body.push(para(`Version ${item.version}, ${item.trust_status.replace(/_/g, " ")}`, { size: 17, color: GREY, italics: true, after: 80 }));
-    body.push(...taggedBody({ target_type: "content_item", target_id: item.content_item_id, version: item.version, mode: "w" }, "Library entry", item.content_text_or_reference));
+    body.push(...taggedBody({ target_type: "content_item", target_id: item.content_item_id, version: item.version, mode: "w" }, "Library entry", item.content_text_or_reference).paragraphs);
   }
   const one = editable.length === 1 ? editable[0] : null;
   const buffer = await brandedDocx(

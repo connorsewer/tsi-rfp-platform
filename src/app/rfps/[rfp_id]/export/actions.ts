@@ -7,6 +7,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument } from "@/lib/export/upload";
 import { appWords, readWordExtras } from "@/lib/export/word-extras";
 import { count } from "@/lib/format/count";
+import { fromWordLine } from "@/lib/comments/word";
 import { acting } from "@/lib/shell/me";
 
 export interface ExportActionResult {
@@ -39,14 +40,16 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   const result = await importEditedDocument(db, { rfp_id, file_name: file.name, buffer, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
-  // Writer view W3: Word comments and words typed outside the boxes come back too, read on the review page.
+  // Writer view W3: words typed outside the boxes are read on the review page. D-204: comments
+  // came back onto their threads in the upload itself.
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const extras = rfp ? await readWordExtras(buffer, appWords(db, rfp)).catch(() => null) : null;
-  const more = [extras?.comments.length ? count(extras.comments.length, "Word comment") : null, extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes` : null].filter(Boolean);
+  const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
+  const comments = fromWordLine(result.comments);
   return {
     ok: true,
-    message: `${summaryLine(result)}${more.length ? `. ${more.join(" and ")} to read` : ""}.`,
-    href: result.changed || more.length ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : undefined,
+    message: [summaryLine(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".",
+    href: result.changed || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
 

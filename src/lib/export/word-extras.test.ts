@@ -35,7 +35,7 @@ describe("what else a working copy brings back", () => {
     const copy = await answersWorkingCopy(db, rfp.rfp_id, { notes: new Map([[q1.requirement_id, ["No source backs this."]]]) });
     const extras = await readWordExtras(await annotate(copy.buffer), appWords(db, rfp));
     // The app's own note went out with the file; it isn't news coming back.
-    expect(extras.comments).toEqual([{ author: "Neil Ortiz", text: "Say which algorithm.", on: q1.requirement_id }]);
+    expect(extras.comments).toEqual([{ key: null, parent: null, done: false, author: "Neil Ortiz", date: null, text: "Say which algorithm.", on: q1.requirement_id, words: null }]);
     expect(extras.loose).toEqual([{ text: "Note for Nikki: mention the Hartford migration.", after: q1.requirement_id }]);
   });
 

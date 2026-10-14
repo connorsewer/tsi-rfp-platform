@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
+import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 
@@ -38,6 +39,8 @@ export interface ChangeRow {
   blocked: string[];
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
   marked: boolean;
+  /** D-204: open comment threads on the words this change rewrites, which "Accept and resolve" settles in one press. */
+  threads: number;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -97,6 +100,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       current_text,
       blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
       marked: c.provenance?.marked === true,
+      threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,
     };
   });
 }
