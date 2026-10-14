@@ -34,7 +34,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
 
 1. Sign up at railway.com with GitHub. The Hobby plan is $5 a month and includes $5 of usage.
 2. **New Project → Deploy from GitHub repo →** `connorsewer/tsi-rfp-platform`. Railway finds the `Dockerfile`.
-3. Service **Settings → Source → Branch**: the branch carrying this change until it is merged, then `main`.
+3. Service **Settings → Source → Branch**: `main` (the `production` branch once the staging setup below is done, D-104).
 4. Right-click the service → **Attach volume**, mount path `/app/data` (or `railway volume add --mount-path /app/data`).
 5. **Variables:**
 
@@ -42,13 +42,13 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    |---|---|
    | `SITE_PASSWORD` | a password to give Nikki |
    | `ADMIN_PASSWORD` | a second password for super admins only (Nikki, Connor) |
-   | `SIGN_IN` | `on` when the team signs in as themselves (D-089); leave unset until then |
+   | `SIGN_IN` | `on`: each person signs in as themselves (D-089). Live runs with it on |
    | `OPERATOR_EMAILS` | who keeps the platform (G-08, D-183): comma-separated People emails. Only a signed-in super admin on the list changes models, backups, CRM write-back, agent key lanes and wake addresses, or another operator's account. Unset, every super admin does, as before. Set with sign-in off, nobody does. |
-   | `CSP` | `enforce` once a week of reports shows nothing blocked (D-110); leave unset until then |
+   | `CSP` | `enforce` (D-110). Live runs with it enforced. Unset, the policy only reports what it would block; `off` sends none |
    | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
    | `AI_DEFAULT_PROVIDER` | `openai` |
    | `OPENAI_SPEND_CEILING_USD` | leave unset: the ceiling is $20 a week for each writer or super admin (D-178). A number here overrides it |
-   | `TYPESAFE_API_KEY` | optional; the judge falls back to the LLM without it |
+   | `TYPESAFE_API_KEY` | required on a hosted copy: without it reads show "Not checked" (D-159). The LLM judge stands in only off Railway or with `JUDGE_FALLBACK=on` |
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
    | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a refresh token minted with exactly these scopes: `ZohoCRM.modules.ALL,ZohoCRM.settings.fields.READ,ZohoCRM.users.READ,ZohoCRM.org.READ` (records, notes and search in every module the app reads or writes; the RFP module's fields; CRM users for Owner and Proposal Lead; the org name for Test connection). A token missing one fails with OAUTH_SCOPE_MISMATCH: mint a new one and replace `CRM_REFRESH_TOKEN`. Without the three keys Settings › CRM offers only the Excel import |
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
@@ -137,7 +137,7 @@ A script that opens the live database as root says so in one warning line. Files
 
 ## Staging copy (D-104)
 
-Merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
+Planned (D-104): once the one-time setup below is done, merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
 
 ```
 PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixture or a pack, "Staging" marker on every page)
