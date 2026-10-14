@@ -246,15 +246,15 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
                 <TableRow key={r.fact_id} data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
-                  <TableRowHead top className="max-w-0 font-semibold">
+                  <TableRowHead top className="max-w-0">
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>
                     {/* Design audit B14: below 2xl the Value column steps aside, so the number moves under the name. */}
-                    <span className={cn("hidden truncate font-normal tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                    <span className={cn("hidden truncate tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
                     </span>
-                    {r.unit && <span className="block truncate text-meta font-normal text-muted-foreground">{r.unit}</span>}
+                    {r.unit && <span className="block truncate text-meta text-muted-foreground">{r.unit}</span>}
                   </TableRowHead>
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
                     <span className="block truncate" title={r.value_text}>
