@@ -184,7 +184,13 @@ describe("the AI chain (D-067)", () => {
     const at = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
     const stopped = db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "e", status: "failed", error: "The site restarted while this ran. Run it again.", created_at: at(30), finished_at: at(29) }).returning().get();
     expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
+    // Read this file read one file only: the stopped read still says so.
+    db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "f", status: "succeeded", payload: { package_item_id: "one-file" }, created_at: at(20), finished_at: at(15) }).run();
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed?.job_id).toBe(stopped.job_id);
     db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "r", status: "succeeded", created_at: at(10), finished_at: at(5) }).run();
+    expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
+    // A later Read this file doesn't bring it back.
+    db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "g", status: "succeeded", payload: { package_item_id: "one-file" }, created_at: at(4), finished_at: at(3) }).run();
     expect(chainStatus(db, rfp_id, "nikki.parker").failed).toBeNull();
   });
 

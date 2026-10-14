@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs as jobRows } from "@/lib/domain/schema";
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
@@ -60,8 +60,16 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   const raw = new Map(stepJobs(db, rfp_id).map((j) => [j.job_id, j] as const));
   const running = jobs.find((j) => j.status === "running") ?? null;
   // A failure stays until the step runs again (a newer job of its kind) or a person dismisses it. A stopped
-  // extraction is also over once Read the RFP again has finished since: that read the package.
-  const reread = (j: ChainJob) => j.kind === "extraction" && jobs.some((r) => r.kind === "reread" && r.status === "succeeded" && !!r.finishedAt && !!j.finishedAt && r.finishedAt > j.finishedAt);
+  // extraction is also over once Read the RFP again has finished since: that read the package (Read this file reads one file).
+  const reread = (j: ChainJob) =>
+    j.kind === "extraction" &&
+    !!j.finishedAt &&
+    db
+      .select({ payload: jobRows.payload })
+      .from(jobRows)
+      .where(and(eq(jobRows.rfp_id, rfp_id), eq(jobRows.kind, "reread"), eq(jobRows.status, "succeeded"), gt(jobRows.finished_at, j.finishedAt)))
+      .all()
+      .some((r) => !r.payload.package_item_id);
   const failed = jobs.find((j) => j.status === "failed" && raw.get(j.job_id)?.status !== "cancelled" && !raw.get(j.job_id)?.payload.dismissed_at && !reread(j)) ?? null;
   const drafting = draftingLine(db, rfp_id);
   const checking = checkingCount(db, rfp_id);

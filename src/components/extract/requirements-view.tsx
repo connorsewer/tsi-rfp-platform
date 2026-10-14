@@ -234,6 +234,7 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
+  const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
@@ -324,6 +325,21 @@ export function RequirementsView({
           )}
         </div>
       </div>
+
+      {/* Narrowed to one file: said where the list is, since the counts above are the whole RFP's. One press back to everything. */}
+      {narrowed && p.filter !== "artifacts" && (
+        <p aria-live="polite" className="flex shrink-0 flex-wrap items-center gap-x-1 border-t border-border bg-muted/40 px-4 py-1.5 text-table @xl:px-6">
+          <span className="min-w-0 truncate">
+            Showing <b className="font-semibold">{narrowed.name}</b> only
+          </span>
+          <span aria-hidden className="text-muted-foreground">
+            ·
+          </span>
+          <button type="button" onClick={() => void setP({ file: null, check: null })} className={cn(LINK_ALONE, "shrink-0 rounded-xs")}>
+            Show every file
+          </button>
+        </p>
+      )}
 
       {p.filter === "gates" && passes.length > 1 && recordPasses && (
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />

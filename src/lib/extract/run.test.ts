@@ -44,6 +44,10 @@ describe("extractionRefusal", () => {
     const stopped = db.insert(S.jobs).values({ kind: "extraction", rfp_id, correlation_id: "c", status: "failed", error: "The site restarted while this ran. Run it again." }).returning().get();
     expect(extractionUnfinished(db, rfp_id)).toBe(true);
     expect(extractionRefusal(db, rfp_id)).toBeNull();
+    // Read this file reads one file: the rest of the package is still unread.
+    db.insert(S.jobs).values({ kind: "reread", rfp_id, correlation_id: "f", status: "succeeded", payload: { package_item_id: item.package_item_id } }).run();
+    expect(extractionUnfinished(db, rfp_id)).toBe(true);
+    expect(extractionRefusal(db, rfp_id)).toBeNull();
     // Read the RFP again finished since: the package was read whole.
     const reread = db.insert(S.jobs).values({ kind: "reread", rfp_id, correlation_id: "r", status: "succeeded" }).returning().get();
     expect(extractionRefusal(db, rfp_id)).toMatch(/already ran/);
