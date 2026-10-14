@@ -12,6 +12,7 @@ import { decisionHistory } from "./decision";
 import { factorLines, readableLocator } from "./decision-view";
 import { latestTierRecommendation, tierHistory } from "./tier";
 import { teamNotes, type TeamNote } from "./team-notes";
+import { biddingEntity } from "@/lib/rfp/entity";
 
 /**
  * The go/no-go summary (design: project file go-no-go-brief/design.md). One page for a sales or
@@ -78,7 +79,8 @@ export type Headline =
 
 export interface GoNoGoSummary {
   version: typeof GO_NO_GO_VERSION;
-  rfp: { rfp_id: string; name: string; buyer: string; line_of_business: string; rfx_type: string | null; practice: boolean };
+  /** `entity`: D-202, the company that bids (rfp/entity.ts `biddingEntity`); absent on versions made before it. */
+  rfp: { rfp_id: string; name: string; buyer: string; line_of_business: string; entity?: string; rfx_type: string | null; practice: boolean };
   read_at: string;
   package: {
     decision_package_id: string;
@@ -325,7 +327,7 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
 
   return {
     version: GO_NO_GO_VERSION,
-    rfp: { rfp_id: rfp.rfp_id, name: rfp.rfp_name, buyer: rfp.issuer_name, line_of_business: rfp.line_of_business, rfx_type: rfp.rfx_type, practice: i.practice },
+    rfp: { rfp_id: rfp.rfp_id, name: rfp.rfp_name, buyer: rfp.issuer_name, line_of_business: rfp.line_of_business, ...bidderOf(rfp), rfx_type: rfp.rfx_type, practice: i.practice },
     read_at: i.now.toISOString(),
     package: pkg ? { decision_package_id: pkg.decision_package_id, version: pkg.version, generated_at: pkg.generated_at, ai_run_id: pkg.ai_run_id, stale: i.changed_since_package } : null,
     headline,
@@ -375,4 +377,10 @@ export function goNoGoSummary(db: Db, rfp_id: string, now = new Date()): GoNoGoS
 /** A summary can be made once there is something to say: a decision package, or a decision recorded without one (D-169). */
 export function canMakeGoNoGo(db: Db, rfp_id: string): boolean {
   return !!latestPackage(db, rfp_id) || decisionHistory(db, rfp_id).length > 0;
+}
+
+/** D-202. The bidder, named only when it isn't TSI itself. */
+function bidderOf(rfp: { entity: string | null; line_of_business: string }): { entity?: string } {
+  const bidder = biddingEntity(rfp.entity, rfp.line_of_business);
+  return bidder === "TSI" ? {} : { entity: bidder };
 }

@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { lobFilter } from "@/lib/draft/draft";
+import { libraryScope } from "@/lib/draft/library-scope";
 import { rerankWithJudge } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
@@ -83,12 +83,12 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
     .orderBy(requirements.ordinal)
     .all();
   if (!questions.length) throw new Error("There are no questions to read the library against yet.");
-  const lob = lobFilter(rfp.line_of_business, rfp.entity);
+  const { lob, excludeLob, sharedIfNeutral } = libraryScope(rfp);
   const signals = outcomeSignals(db);
 
   const read = await inTurns(questions, opts.width ?? 4, async (q) => {
     // Drafting's retrieval, word for word, so its Jev read is the one drafting reuses.
-    const hits = await findCandidates(db, { gateway, meaning: opts.meaning }, { question: q.text, filters: { lob, usableOnly: true }, rfp_id, correlation_id, signals });
+    const hits = await findCandidates(db, { gateway, meaning: opts.meaning }, { question: q.text, filters: { lob, excludeLob, sharedIfNeutral, usableOnly: true }, rfp_id, correlation_id, signals });
     const ranked = await rerankWithJudge(gateway, q.text, hits, { rfp_id, correlation_id, db, topN: POOL_SIZE });
     const level = coverageLevel(ranked);
     const strong = ranked.filter((h) => h.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(APPROVED.has(b.trust_status)) - Number(APPROVED.has(a.trust_status)));

@@ -782,6 +782,24 @@ export const content_items = sqliteTable(
 );
 
 /**
+ * D-202. Whether a shared (Other) library entry is company-neutral: true of whichever TSI company
+ * bids, so a DebtNext or VetVantage bid may draft from it. One read per entry at its words' hash;
+ * an entry whose words changed has no current read and stays out of those bids until it is read again.
+ */
+export const library_company_reads = sqliteTable("library_company_reads", {
+  content_item_id: text().primaryKey().references(() => content_items.content_item_id),
+  /** The entry's `content_hash` when it was read. */
+  content_hash: text().notNull(),
+  neutral: integer({ mode: "boolean" }).notNull(),
+  /** `names_tsi`: the words name TSI, so no model read was needed. `jev`: Jev's read. */
+  basis: text({ enum: ["names_tsi", "jev"] }).notNull(),
+  /** Jev's probability that the entry holds for every TSI company. Null on a `names_tsi` read. */
+  probability: real(),
+  ai_run_id: text(),
+  read_at: now().notNull(),
+});
+
+/**
  * Append-only history of a library item's words. `content_items` holds the current text;
  * each row here is one version of it, so an old retrieval snapshot's hash still resolves to
  * the text it froze. The first edit writes the imported text as the row it started from.

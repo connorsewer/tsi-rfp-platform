@@ -9,7 +9,7 @@ import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./su
 import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
-import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
+import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import {
   ai_runs,
   pre_decision_work_authorizations,
@@ -22,7 +22,8 @@ import {
 } from "@/lib/domain/schema";
 import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
-import { COMPANY, otherCompanyTags } from "@/lib/rfp/entity";
+import { BRANDED, COMPANY } from "@/lib/rfp/entity";
+import { libraryScope } from "./library-scope";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
 import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
 import { policy } from "@/config/policy";
@@ -81,18 +82,7 @@ export interface DraftResult {
   output_tokens: number;
 }
 
-/** Lines of business whose library answers also serve this one. OTHER, the cross-LOB library, always does. */
-const ADJACENT_LOB: Partial<Record<LineOfBusiness, LineOfBusiness[]>> = {
-  TSI_CANADA: ["ARM"],
-};
-
-/** D-041: an entity that is also a library tag (TSI Canada, DebtNext, VetVantage) brings its own answers in. */
-const ENTITY_TAG: Record<string, LineOfBusiness> = { TSI_CANADA: "TSI_CANADA", DEBTNEXT: "DEBTNEXT", VETVANTAGE: "VETVANTAGE" };
-
-export const lobFilter = (lob: string, entity?: string | null): LineOfBusiness[] => {
-  const tag = entity ? ENTITY_TAG[entity] : undefined;
-  return [...new Set<LineOfBusiness>([lob as LineOfBusiness, ...(tag ? [tag] : []), ...(ADJACENT_LOB[lob as LineOfBusiness] ?? []), "OTHER"])];
-};
+export { lobFilter } from "./library-scope";
 
 export const NO_RELEVANT_SOURCE = "No relevant approved-or-candidate source in the library for this question. It needs an expert.";
 
@@ -228,6 +218,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const refusal = draftingRefusal(db, input.rfp_id) ?? (input.revise || currentResponse(db, input.requirement_id) ? null : listHold(db, input.rfp_id, input.requirement_id));
   if (refusal) return { status: "skipped", reason: refusal, ...empty };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
+  const scope = libraryScope(rfp);
 
   // D-115: a revision keeps the sources its answer was drafted from, so its citations still resolve.
   const revising = input.revise ? currentResponse(db, input.requirement_id) : undefined;
@@ -246,8 +237,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
         requirement_text: requirement.requirement_text,
-        lob: lobFilter(rfp.line_of_business, rfp.entity),
-        excludeLob: otherCompanyTags(rfp.entity, rfp.line_of_business),
+        lob: scope.lob,
+        excludeLob: scope.excludeLob,
+        sharedIfNeutral: scope.sharedIfNeutral,
         correlation_id: input.correlation_id,
       })
     ).snapshot;
@@ -281,8 +273,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       parent_context: parent?.requirement_text ?? null,
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
-      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: rfp.entity, lob: rfp.line_of_business }),
-      bidder: rfp.entity ? COMPANY[rfp.entity] : COMPANY.TSI,
+      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: scope.bidder, lob: rfp.line_of_business }),
+      bidder: COMPANY[scope.bidder],
+      ...(BRANDED.has(scope.bidder) ? { branded_bidder: true as const } : {}),
       ...(rfp.drafting_notes?.trim() ? { drafting_notes: { source_object_type: "drafting_notes", source_object_id: rfp.rfp_id, text: rfp.drafting_notes.trim() } } : {}),
       ...(hasBidContext(context) ? { bid_context: context } : {}),
       ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),

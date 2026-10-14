@@ -69,6 +69,11 @@ export interface SearchOptions {
   lob?: LineOfBusiness[];
   /** Entries carrying any of these tags are left out: another TSI company's own material (rfp/entity.ts). */
   excludeLob?: LineOfBusiness[];
+  /**
+   * D-202, a DebtNext or VetVantage bid: an entry that `lob` takes in only through its Other tag
+   * counts only when a company read finds it neutral at its current words (library/company-scope.ts).
+   */
+  sharedIfNeutral?: boolean;
   domains?: string[];
   trust?: TrustStatus[];
   /**
@@ -117,7 +122,7 @@ function jsonArray(text: string | null): string[] {
 const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(", ");
 
 /** What narrows a search to the entries drafting may use. */
-export type SearchFilters = Pick<SearchOptions, "lob" | "excludeLob" | "domains" | "trust" | "usableOnly">;
+export type SearchFilters = Pick<SearchOptions, "lob" | "excludeLob" | "sharedIfNeutral" | "domains" | "trust" | "usableOnly">;
 
 /**
  * The WHERE clauses for a search's filters, over `content_items` aliased `c`. Shared with the
@@ -126,7 +131,12 @@ export type SearchFilters = Pick<SearchOptions, "lob" | "excludeLob" | "domains"
 export function filterClauses(opts: SearchFilters): { where: string[]; params: unknown[] } {
   const where: string[] = [];
   const params: unknown[] = [];
-  if (opts.lob?.length) {
+  if (opts.lob?.length && opts.sharedIfNeutral && opts.lob.includes("OTHER")) {
+    const own = opts.lob.filter((l) => l !== "OTHER");
+    const neutral = `(EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value = 'OTHER') AND EXISTS (SELECT 1 FROM library_company_reads r WHERE r.content_item_id = c.content_item_id AND r.content_hash = c.content_hash AND r.neutral = 1))`;
+    where.push(own.length ? `(EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value IN (${placeholders(own.length)})) OR ${neutral})` : neutral);
+    params.push(...own);
+  } else if (opts.lob?.length) {
     where.push(`EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value IN (${placeholders(opts.lob.length)}))`);
     params.push(...opts.lob);
   }

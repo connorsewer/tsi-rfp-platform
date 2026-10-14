@@ -351,6 +351,13 @@
       "when": 1791932143134,
       "tag": "0049_requirement_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1791991094307,
+      "tag": "0050_library_company_reads",
+      "breakpoints": true
     }
   ]
 }
