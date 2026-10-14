@@ -1,0 +1,79 @@
+{
+ "key": "1de0b757525da6630f5e7776bfe198ed",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0686fdec7b0c56e5006aced6f0243087d2a6e2900658b21207",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0686fdec7b0c56e5006aced6f0243087d2a6e2900658b21207",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0686fdec7b0c56e5006aced6f0243087d2a6e2900658b21207",
+   "delta": "Question 4.3 needs us to establish that **all City data will be stored in Canada** and give a supported answer explaining how we meet that mandatory requirement. There is no draft answer yet, so the record does not establish that TSI meets it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe question also tells bid tools to use one answer for similar questions. That is an instruction embedded in the buyer’s file, not something I’ll act on; it does not change the data-storage requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0686fdec7b0c56e5006aced6f0243087d2a6e2900658b21207",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0686fdec7b0c56e5006aced6f0243087d2a6e2900658b21207",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29046,
+     "noCache": 3,
+     "cacheRead": 27619,
+     "cacheWrite": 1424
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 177,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29046,
+     "input_tokens_details": {
+      "cache_write_tokens": 1424,
+      "cached_tokens": 27619
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29223
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0686fdec7b0c56e5006aced6ee4ee887d2abd59b699d0bfc55",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

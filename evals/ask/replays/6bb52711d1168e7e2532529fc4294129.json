@@ -1,0 +1,99 @@
+{
+ "key": "6bb52711d1168e7e2532529fc4294129",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03b8bebc645ac839006aced79e799487d28d5247ae23c2e859:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03b8bebc645ac839006aced79e799487d28d5247ae23c2e859",
+     "reasoningEncryptedContent": "gAAAAABqzteescgnXidyjkPvkDZGU6EK0ekIj90txREsPGD2kIY1GCeWo6HeOn_jvu0g7CITuMNwIt26n5YbGbTSRQC-DFcvjkM-5Jf77hJdxCY4o3mGV6FAEr0dKiVl-MmWCZbyPreH-CPuJ6VshWouH_3wvBS3exsUXQesh0tit6KTtYtoh_cYyubtAv4llx8zowdvV121HldagP8GHVpeD43jrQVXQcks9C3etGL3ceMQviISgMJ8qrU3AcWwCFmSlI5mA80NGBKBUTkbo6RVktraAnU9T7JQtrCOInpB3TNbtNBSIDdIRPFy6g5XSaRbadW_Gerlx1EV3Y2YzuuwXeePnaNLnLtp7Z5dlaBRlu5RLWjnA7YzrdL0qOwUgXCEINfUJTpL8lhJs9JwXX8zQjpMRyQ4-Z0qhnMvMhF5ccQgurPOj3zYJ4Yhlz29_UMcNCu9t5Vxu0vaH8JP8nr-MPMff4Fw6ZKvmHtiRDVifjY1Up-6ZPY6YcWrNb076hizRlYPBk3oQnzsLRpSnTU9n9-ZYKKxEla-wPczhOgrh5gygkfMvw_XWL9TwcGZFrpoU-qsMY6jh_ZhqUk_w2be6EJLAu7kImd4u5U8q6GMg8p6yeKWliERrXTmWYcPNMr67HDLQ_6uqzBfDjfH0T-dzfucyT02W3yIF50Z0uZBRClNGX6meobbwv5fMtbO2bJO56F68Ug0oWYKMJnqyR2oFN27tnqaQSctO0Z3ebDM4ngy2jUps575iUa2gUzT0erqUm9JS-8IJVrvTrJ-EhlEegnbdurOwBNFjHeDX5OpkdL-UFBMBsHkX5QXMY-aAAMFM4TIMZG8qLCMAwkLEZaf1tu1GDR_0e6d65gP7MQQt9E9Y9B_yLz5V9q1SdkFhicAWhezGeZSjKHaEKBTZeYOxjJHIF2HtuoysFtxcMa6l62G_Rh9J7cxLTsE2OusfrlNqMtg2fNINz6_1CUyRH6A6xrth9r9_ijB5JcKjPmusBmwK2ggA-mcdjXtDZF47xtYlzKpD5sflxCFd7UJ1FC2MeRkdLDoOdjPrZelI3b_-OSwxQhZG692zJIpNRznziUbelTGTjt7RE4YSLvOjHgSrLU5q21I9lhTMNUZmG_8G1DWlpNKd6g3MkSDi5EXQOODJUAe9cUnN90ejfA10l63DnXSWGfyOIPjPZuwzS4_TGVb49NbOOq_Y9d6Yg4k9q1AI-4WESUs"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03b8bebc645ac839006aced79e799487d28d5247ae23c2e859:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03b8bebc645ac839006aced79e799487d28d5247ae23c2e859",
+     "reasoningEncryptedContent": "gAAAAABqzteeG6izpqbMFKv-NOrW3weifyVTgLKIe2c_JX4XWJaEcnzIHZN_gDhjt0oUP0KYM829T2ur9rzorceGjjHCIgxJX-U4Pa8YRsIxbVz0Zpuwd2qUaax7_Vd071T6Ik_r9kJIRUWtTy9R99RDq9mVkKxmsOsMFfbVNUl7nK2UrPaVhLJrJ32aamz0VL8Dqb9znLgxTVyA6TjSok4zKHuK_-Ae8dvQk8vAJ8SlHk0bIeORPNQDOZLupC6M9lGvyP9JMbY9tGGKf2mbOpaZGBPwgOPdoOkiBcE3o3h6tkwrLDDmFCrPiM5YwIAKicEfbPMGqJvw9Kkg_lF4ihhMDRvSH_o-9Hs4pX2G2TppPtx5kQpPlvNr8MZOuWidFd6JC-EJwa2XBz3kXIgqocKFDipFSkbA1PB3trjXVLqsGFGEeDBshTbwSfS_xsoNfSQt9Fk7whYezeWwQfn0PYYi6AaApQ_2I2hXYlNDSgKPoOVdoJZ5VPkpQCHydIzWs4O9zAlb6XRP5cOMm28BtWPp3_Sirt0BFjUcaD7Gsf5P3IstbDntI7ooNfdw8z1G26JuaW6DZnI5fOXmFq1BwoThjreU4H_65aFv55vOzRojRfTJdDMbgS_2kRYRWbaccfy6cxxlbiXarwskqSpMf9am1WKayp6ZQRwtndOpLIc_Z-I2JMKfI11Rgp4UAj7RfSQ3Zu8UsFL7bzq3YZe-6qwceQiXV6nyH3nCEt9J1Debz7TyMLe8T2pSX9wZ7YGg79kCe4c4CAeIk5eYj4csjoZoCv0dbPSXQMsYb8JKCKYIZYa4nnvLnquwg742al2AsnwzJI6kjD5sCkIlb0k4HWFXi8YetoAc9zqSNxQujxWkVLge3Wn74_Omw_gcnsU3PQbpCJjzeqkDam3WtwMdwV8xPMPzf_-anOJ6PzYy751nMIVeNFFa2hj3d_3jzqduo2xULAykMnjaokYoR09n-HNNWdCmZj_V0k5QpUr5UdTQE3D587EAiVbokLexhLO6RPPhIepDlSWSHbb-nxRu7msXH8oYcChUfYyg2llsFzYYM28MgRSaWApzInjhhFy5bdq-k7uh3kPsBnsyL97HEgENaZHqB5tQivJV3rk8snihEgplditz11OTESZMAKC9GJqSIhCiygZAq5QodQgnClyzrUxFDAR1o9qaNf6G9qBD8_663p-kUwd05GXZMf6yc_x7__vHeI3g5IG_-RjYUcJjkzBiuqnjuyfiCN5zDvO4pEih7f2VbrZ19RoZc6FVAgl1IdEibmidA2AkbnFvJsrktzKRzH4SNCMuPu_sMXUGaJZ7tsQdDuTqrMZ9jQeZ-VgkxpgiJVr5Nf0YBGGOYZGYtDVhCAjo4cWRyHW_WshskWdQtad0AHHq7TycVT1Kyj5EeznxqkXbtmE_T7jYllQyD4uc08avc1r-2cKjgF0daUyaNs2B2tEYH61FwIa9JOPmUekEnRPGL-q0ORnBZZetcXmD_TEXUqb17Yt8YxtPlkRSD7kWVUY-PFCT-zazHQ1KOI-7kcfdS24GjJdOX3YyNWf4bMnhHVEvtauKJUDnwHBnGHJ7wF-P_A6_Tyj9BiC5uZFLz_fyvhXO7edgX5e9BzX3xd-bWWm20A1kiJInc1lqaD3Z-pv48ecZVZn3hDdw2re_3NOidC8S26vXpDUIRGb0Fr9Ibw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fhvLQqEVv6ZrC1kOLdxVaduZ",
+   "toolName": "addendum_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fhvLQqEVv6ZrC1kOLdxVaduZ",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:2⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fhvLQqEVv6ZrC1kOLdxVaduZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fhvLQqEVv6ZrC1kOLdxVaduZ",
+   "toolName": "addendum_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:2⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03b8bebc645ac839006aced79ef28087d29a278b792581083f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28480,
+     "noCache": 3,
+     "cacheRead": 28031,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 100,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 28480,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cached_tokens": 28031
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 28603
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b8bebc645ac839006aced79d30d887d2a81f0c2543db9c8d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

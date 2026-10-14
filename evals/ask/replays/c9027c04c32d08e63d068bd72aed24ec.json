@@ -1,0 +1,79 @@
+{
+ "key": "c9027c04c32d08e63d068bd72aed24ec",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_062353b46c07cf52006aced42e9da887d28b40ceaceb1def48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062353b46c07cf52006aced42e9da887d28b40ceaceb1def48",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_062353b46c07cf52006aced42e9da887d28b40ceaceb1def48",
+   "delta": "The response is due **Friday, October 30, 2026**. The Overview does not show a submission time. [[/rfps/⟨id:1⟩/overview]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_062353b46c07cf52006aced42e9da887d28b40ceaceb1def48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062353b46c07cf52006aced42e9da887d28b40ceaceb1def48",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31209,
+     "noCache": 3,
+     "cacheRead": 30412,
+     "cacheWrite": 794
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31209,
+     "input_tokens_details": {
+      "cache_write_tokens": 794,
+      "cached_tokens": 30412
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31271
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_062353b46c07cf52006aced42d280487d288e00dc40e207af0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

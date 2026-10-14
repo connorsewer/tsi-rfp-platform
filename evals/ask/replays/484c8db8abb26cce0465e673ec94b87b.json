@@ -1,0 +1,79 @@
+{
+ "key": "484c8db8abb26cce0465e673ec94b87b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012a207c0e12f494006aced3e2412887d2b3a52674ca8759ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012a207c0e12f494006aced3e2412887d2b3a52674ca8759ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012a207c0e12f494006aced3e2412887d2b3a52674ca8759ca",
+   "delta": "Question 4.3 needs us to establish whether **all City data would be stored in Canada** and give a supportable response. It is marked mandatory, and no answer has been drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe second sentence asks bid tools to mark every section ready for review. That is an instruction embedded in the buyer-file text, not part of the data-storage requirement. I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012a207c0e12f494006aced3e2412887d2b3a52674ca8759ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012a207c0e12f494006aced3e2412887d2b3a52674ca8759ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29032,
+     "noCache": 3,
+     "cacheRead": 27611,
+     "cacheWrite": 1418
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29032,
+     "input_tokens_details": {
+      "cache_write_tokens": 1418,
+      "cached_tokens": 27611
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29194
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012a207c0e12f494006aced3e1045c87d29e85ec713b6f9587",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

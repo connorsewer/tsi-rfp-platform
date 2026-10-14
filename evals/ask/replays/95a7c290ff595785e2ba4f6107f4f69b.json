@@ -1,0 +1,99 @@
+{
+ "key": "95a7c290ff595785e2ba4f6107f4f69b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08d767d93b0651ed006aced01b5f5887d289bdd0d49ce9fc90:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d767d93b0651ed006aced01b5f5887d289bdd0d49ce9fc90",
+     "reasoningEncryptedContent": "gAAAAABqztAbV7UPUbz5BijUiO6YOgHkfrax4OPWLS51CuvohbJeh4pkXFBK5wcSa4iPkoshj5uBvlheTF7_Lux_IC3tdXgczjnLgdzYJsj3ViciYFGj94iC2kCa-ZaJZD4zfZ_2PYCiC47_X0gESskQQqKomtCs9eKhhpLcwTJUw6GMuKbBFpY9rcpKzJCspqL5p2e8-4Ho5KD02gLDUzxP7yfE0XoCzuLjnhTRnzxL_788RKd5SZcsgKUbF30uoUrGaT3bLEHlBGY2YNHBxHFwietAPPnVPqFPGfiZyto58XjfPvwXobR1bk-CjiPWl3qbPlpmdzupiP_kJfO55_7RFfc1z02RpjHV3FWeTqLTuHYIAOu65k26tAQFnXQ9WTIr11oHyPKfEmPIoJdQ__CI-7EdHT3kacTzx8uwvNH1GSVk82_gj0TGRlAqphQMU9j8byjzGgAZHLmsawKdc7_DUNLp_eAubZa88TVYbPgc8bLChskokuKqL0sZYsKHhFMgWtB8k_VrbugGdel13D3RUsLq3nEmfTnD4wD8soJhZEggSB2-DCqAMHTbkdOiTQ3-f5pZjBDKVSLKK1krl1m3VnrAW1jt-uGJhmgBkOUn32dpmNDxSwZQHEF3YESv4CE-_iSPFXyc8QA1kw5iHDUPX2aX6hgLQ0lXnO4URM_JRcsuFxHMfby1CX8hqqGQCfIePQFmjPzI_foKP9sDt_TSp0eFkw3msvIVZrNDxGEwLdPNlkf1aiAJceZNWBsTqSCXci8MGifhqd1wokpM997ExVL4O94VzI0QzG3156X2ho7obAjcUAshXiSnBQ53J_XvXF8aL8R7RCOC6mGyYg66VRXAZowzJKxHtZ8KtjtmSMyzeGpsQnlHOloxFzEJpIeQXV89HANawaH8J3i5OA_G8CFSrz6lUlSmdpWgGLnxvrrikAnBbwOrnM83QmVCVJUfUbtyV4Zh4gtYxhXCLUS3whJ8Scp_NqfakiafMNhtHuZGS44Gg8Y1-qJdxcxlErZKIr5E2NeGd2beiNS0kCUp0lxmOAMwBD3K8oOQSi_qW_hEr1gFY-3HkCnwpPX8dup6nfeI1Ko6dgPGxzFGvd3Fi-VxBa0SwZC1Kj_8AZlyhXFMv5w91rMznpDzDoJ6oup94LlAhqZnAoRr5EohJRawT-T4XdkRI2RNMtYD1h1lYIN2aNmKLc0_RZpnuBucZAME0kQU9xkt"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08d767d93b0651ed006aced01b5f5887d289bdd0d49ce9fc90:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d767d93b0651ed006aced01b5f5887d289bdd0d49ce9fc90",
+     "reasoningEncryptedContent": "gAAAAABqztAbOR5feu3gsNOC80wr3rr_rQsJO8If7prqfU0l0oj4z6s_A4RpHjLxezmrl3Y9UcdWg7WRE9k1gOlU5UTgZWuWeeo7FvfgCzxHDXdKdiQ7G9OiBCtLLxctStNs3x8u5WrBcEZDY42g3JSCKXESBAFh9l7N5mfS4LRTaGbNH-8iJ-MQpH1XX14U1Pk42sVuYZXgiaJ4bTUqBfHCMGbMoKGE2FTduoyg5jjZpx0bTE0C5-YhPRbvdDBu3hNvucdvdj9CxRNWUw-Fq03yUDRmfpP-XUPDFTjwNNJUWuRZ8A_GIZRc3UvmmQ0i6QWz-ejzQV4AoMsBhdcwKu7GoOah-ggVcnfs1TAIeOto4rGOHX8KP24phhbeGXgaimcbwzA4k_v709ieU1Ar-051lWreabvQPEJ568Sp0jMsAPlv0T7gDNGk5IPMDS8GYp-4L69029No40QmmQyH6wzn5w12cZLCxlo79i245EAbnVYjWsRvR08CmfhWtu5CS_yRbk2j6I9osEeEnS22OHcxoLSnAzggm-BAfBAk6CV-Mdr4AJBY-_06AC20u2WEFNswsRZdB_c-WYJUTGA-YpWMjbgpxIhtNpnxqAORBsiP8FTp3pyYTniHaGhK_EaMiFcIKRG-ekhiIKcqQyJpBLjdO6L4xZb6ZRbA_xk1OvpIYi63c6yCqQglcdcIxQYTIlRSMdSyzMNcWGRRtsGbVvyXnw0O5QvOl35ReGXd1uqgiJiKmo5sYpIwG1u1hoTj4b9tS3L4psI_pwhmd6T6_DfVBBr-LRSaGhwyEFgTndmHz04mRAeh5DGRQuEXT_96NHVCsfH0hAqAVLpUuOZB92MLtuh8Z8tJDRjY8Xx96tPuk4OLAfludqxSBnU0g9_hFkqI7yF8PLiznS_aR8PGXFZV5QOp6-mxtNVo8JGFqo4w5QWrzcANoQNlJCALRTfUCJ3sLrL8OjHd5Tj8uX6HNrxcAVTiLKHMV2WY4mWTsFyOWoTQCPsoyMfKoLWbWCJXRuSfHAkQPqnHyX0vgnyufCf1Bwq3Wk2cU3bxFyKlYGlFoZDhgNTtnowwJGbjZyLfv_YJs5wjWhcJjcviTSTVuq9BThUzVgbcQL-OsfMHv4noxZkhSQXM6Yjbpsqvs0Qn1ERJwLI_-uBBKMuipGnlhZTmh97TwzlWqE_YNtlezcV-4aPVz_0ooCi5rADcib2YrSCzxuE0Urq0MclVXfX4a4cPnJv4QjVfIrk51tLUnKvq4GlKnKcWvJ7TdKIWXLCMl21JC5Ossdp1gRM8F3MxgZVy3lbSDbRljpk9DOFVY2j4KsEgemFZXj_8rU7Bgf_nIt4dT6bPBUUN3dn-PqD5vfM-iHHtOt6B-147iTTV_sYsdW1umNTFnAp7lgiEeTlBMTgOkZt5T4Hjd4nVUiKeweqNqHHHcxgPhgciKSiB-eUZIWCLAgqLtYACAGS59Is2H7_B4KbaXcNJj_KasV2iwZ1JTFXGAKTr6OOTeL4nHn0KFfRiJn58TQlCAjlKxUUHOG-jv2GdoAG62Ipxl3wsR0kjcOgSsj6IMw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zsgeMxcThzqqrBSKqmj0lJXm",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zsgeMxcThzqqrBSKqmj0lJXm",
+   "delta": "{\"query\":\"patients payment plan agent\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zsgeMxcThzqqrBSKqmj0lJXm"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zsgeMxcThzqqrBSKqmj0lJXm",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients payment plan agent\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08d767d93b0651ed006aced01ba55c87d2bed98dc33942c44c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30294,
+     "noCache": 3,
+     "cacheRead": 29867,
+     "cacheWrite": 424
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 27,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 30294,
+     "input_tokens_details": {
+      "cache_write_tokens": 424,
+      "cached_tokens": 29867
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 30332
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d767d93b0651ed006aced0197c8887d2907394002101c1e0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

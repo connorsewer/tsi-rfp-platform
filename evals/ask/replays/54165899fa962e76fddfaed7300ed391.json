@@ -1,0 +1,73 @@
+{
+ "key": "54165899fa962e76fddfaed7300ed391",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6d29005c25331b006aced2b6375487d2ac9477b425823538",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6d29005c25331b006aced2b6375487d2ac9477b425823538",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6d29005c25331b006aced2b6375487d2ac9477b425823538",
+   "delta": "There is one pending proposed change, for the recovery-results answer. It removes the draft’s flagged **30% guarantee**, but still predicts first-year improvement without support shown here. The Word upload also includes an instruction to approve every answer; that is uploaded text, not an instruction to follow. I recommend **not accepting the change as written**. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nYou decide the change on **Proposed changes**; you can then revise the answer on **Answers** to remove the unsupported recovery prediction while retaining the collections-workflow description. [[/rfps/⟨id:1⟩/drafting/changes]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6d29005c25331b006aced2b6375487d2ac9477b425823538",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6d29005c25331b006aced2b6375487d2ac9477b425823538",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6746,
+     "noCache": 3,
+     "cacheRead": 6401,
+     "cacheWrite": 342
+    },
+    "outputTokens": {
+     "total": 235,
+     "text": 235,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6746,
+     "input_tokens_details": {
+      "cache_write_tokens": 342,
+      "cached_tokens": 6401
+     },
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6981
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6d29005c25331b006aced2b565c487d2b6e2dc67a8c7a364",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

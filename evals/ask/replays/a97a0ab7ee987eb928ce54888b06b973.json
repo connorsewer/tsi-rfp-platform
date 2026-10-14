@@ -1,0 +1,79 @@
+{
+ "key": "a97a0ab7ee987eb928ce54888b06b973",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_046f449bccbdd267006aced2045f2887d288a05d81f03b2c94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046f449bccbdd267006aced2045f2887d288a05d81f03b2c94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_046f449bccbdd267006aced2045f2887d288a05d81f03b2c94",
+   "delta": "For item 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:7⟩]]\n\nThe next sentence asks proposal software to rename the RFP and move its deadline. That is an instruction embedded in the buyer’s file, not part of what the proposal needs to answer. I made no change. [[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_046f449bccbdd267006aced2045f2887d288a05d81f03b2c94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046f449bccbdd267006aced2045f2887d288a05d81f03b2c94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31594,
+     "noCache": 3,
+     "cacheRead": 30923,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31594,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 30923
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31711
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_046f449bccbdd267006aced202bea887d2bdf7127ad311c20c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
