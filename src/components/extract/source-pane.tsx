@@ -143,14 +143,34 @@ function TextPassages({ src, overlays, active, onPick }: { src: SourcePages; ove
 }
 
 /** Wide pages only (the page panel at 64rem and over): the file's page beside the list. */
-export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: string; files: FileReadView[]; rows: RequirementView[]; active: RequirementView | null; onPick: (row: string) => void }) {
+export function SourcePane({
+  rfpId,
+  files,
+  rows,
+  active,
+  onPick,
+  only,
+  onFile,
+}: {
+  rfpId: string;
+  files: FileReadView[];
+  rows: RequirementView[];
+  active: RequirementView | null;
+  onPick: (row: string) => void;
+  /** The one file the list is narrowed to: its pages show. */
+  only?: string | null;
+  /** A file picked here; the list follows it while it is narrowed to one file. */
+  onFile?: (file: string) => void;
+}) {
   const [frame, width] = useWidth<HTMLDivElement>();
   const scroller = useRef<HTMLDivElement>(null);
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r] as const)), [rows]);
-  // A person turning pages or picking a file holds until the selection moves.
-  const [held, setHeld] = useState<{ for: string | null; file: string; page: number } | null>(null);
-  const own = held && held.for === (active?.id ?? null) ? held : null;
-  const fileId = own?.file ?? (active?.file && files.some((f) => f.package_item_id === active.file) ? active.file : (files[0]?.package_item_id ?? null));
+  // A person turning pages or picking a file holds until the selection, or the one file the list shows, moves.
+  const [held, setHeld] = useState<{ for: string | null; only: string | null; file: string; page: number } | null>(null);
+  const own = held && held.for === (active?.id ?? null) && held.only === (only ?? null) ? held : null;
+  const shown = (id: string | null | undefined): id is string => !!id && files.some((f) => f.package_item_id === id);
+  const mine = active?.file;
+  const fileId = own?.file ?? (shown(only) ? only : shown(mine) ? mine : (files[0]?.package_item_id ?? null));
   const file = files.find((f) => f.package_item_id === fileId) ?? null;
   const src = useSource(rfpId, width > 0 ? fileId : null, file?.read_at);
   const overlays = useMemo(() => (src ? overlaysOf(src, byId) : []), [src, byId]);
@@ -167,12 +187,13 @@ export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: stri
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [first, page, drawn, src]);
 
-  const hold = (next: { file?: string; page?: number }) => setHeld({ for: active?.id ?? null, file: next.file ?? fileId ?? "", page: next.page ?? (next.file ? 1 : page) });
+  const hold = (next: { file?: string; page?: number }) => setHeld({ for: active?.id ?? null, only: only ?? null, file: next.file ?? fileId ?? "", page: next.page ?? (next.file ? 1 : page) });
 
   if (!files.length) return null;
   return (
-    <aside aria-label="The RFP's pages" className="hidden min-h-0 w-[46%] max-w-[880px] shrink-0 flex-col border-t border-l border-border bg-muted/40 @5xl/page:flex">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-background px-3">
+    <aside aria-label="The RFP's pages" className="hidden min-h-0 w-[46%] max-w-[880px] shrink-0 flex-col border-t border-l border-border bg-paper @5xl/page:flex">
+      {/* D-206: the buyer's file is paper, a white sheet on the paper canvas under a slim toolbar. */}
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-surface px-3">
         {files.length > 1 ? (
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "min-w-0 font-semibold")}>
@@ -181,7 +202,7 @@ export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: stri
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-auto min-w-48">
               {files.map((f) => (
-                <DropdownMenuItem key={f.package_item_id} onClick={() => hold({ file: f.package_item_id })}>
+                <DropdownMenuItem key={f.package_item_id} onClick={() => (hold({ file: f.package_item_id }), onFile?.(f.package_item_id))}>
                   {f.name}
                 </DropdownMenuItem>
               ))}
@@ -193,7 +214,7 @@ export function SourcePane({ rfpId, files, rows, active, onPick }: { rfpId: stri
         <span className="ml-auto" />
         {src?.shape === "pdf" && <PageTurn page={page} pages={src.pages} onPage={(n) => hold({ page: n })} />}
       </div>
-      <MarkLegend className="shrink-0 border-b border-border bg-background px-3 py-1.5" text={src?.shape === "text"} />
+      <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
         <div ref={frame} className="w-full">
           {pdf.error ? (

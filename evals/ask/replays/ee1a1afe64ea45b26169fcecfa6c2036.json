@@ -1,0 +1,79 @@
+{
+ "key": "ee1a1afe64ea45b26169fcecfa6c2036",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0785c34e135a106d006acfdf04c12887d29422f1e779612528",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0785c34e135a106d006acfdf04c12887d29422f1e779612528",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0785c34e135a106d006acfdf04c12887d29422f1e779612528",
+   "delta": "Instruction #41 is still open; the Checklist does not yet show where the response meets the county portal submission requirement. [[⟨id:3⟩]]\n\nFill in and press the confirmation card to record where it is met under your name. Nothing has been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0785c34e135a106d006acfdf04c12887d29422f1e779612528",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0785c34e135a106d006acfdf04c12887d29422f1e779612528",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28380,
+     "noCache": 3,
+     "cacheRead": 28120,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28380,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 28120
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28453
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0785c34e135a106d006acfdf03405887d29adcf773779b8120",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

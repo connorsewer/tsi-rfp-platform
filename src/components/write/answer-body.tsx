@@ -11,6 +11,7 @@ import { byRank, citationOrder, citedIds, clipPieces, mapCitationMarkers, markPh
 import { CitePill } from "@/components/evidence/cite-pill";
 import { citePassage } from "@/components/evidence/cited-passage";
 import { LINK_INLINE } from "@/components/tsi/text-link";
+import { selectThread, useSelectedThread } from "@/components/write/comment-store";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
 
@@ -50,6 +51,7 @@ const MARK_CLASS: Record<MarkTone, string> = {
   contradicts: "underline decoration-gov-contradicts decoration-wavy decoration-1 underline-offset-4",
   blocked: "bg-gov-contradicts-bg shadow-[inset_0_-2px_0_var(--gov-blocked)]",
   unbacked: "underline decoration-gov-unverified decoration-dashed decoration-1 underline-offset-4",
+  comment: "underline decoration-tertiary decoration-dotted decoration-[1.5px] underline-offset-4",
 };
 
 export interface BodyProps {
@@ -57,6 +59,8 @@ export interface BodyProps {
   responseItemId: string;
   sourceSet: Array<{ content_item_id: string; rank: number }> | null;
   flagged: Array<{ phrase: string; tone: MarkTone; detail?: string }>;
+  /** D-204: the words open comment threads are on, each with its thread; pressing them lights the thread. */
+  comments?: Array<{ phrase: string; thread: string }>;
   /** Per cited source, the passage backing the sentences that cite it (answerDetail). */
   passages?: Record<string, string>;
   /** One of many on the page (Draft › Document): no evidence opened on its own and no 1 to 9 keys. */
@@ -68,7 +72,8 @@ export interface BodyProps {
  * phrases carry a mark when the claim appears verbatim. Opens the first cited source
  * in the evidence panel when nothing is open yet, and owns 1 to 9.
  */
-export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages, quiet = false }: BodyProps) {
+export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, comments, passages, quiet = false }: BodyProps) {
+  const flagged = useMemo(() => [...checks, ...(comments ?? []).map((c) => ({ phrase: c.phrase, tone: "comment" as const, thread: c.thread }))], [checks, comments]);
   const [ev, setEv] = useQueryState("ev");
   const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
   const opened = useRef<string | null>(null);
@@ -104,7 +109,11 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages,
 
   const render = (pieces: readonly TextPiece[], key: string) =>
     pieces.map((piece, k) =>
-      piece.mark ? (
+      piece.mark === "comment" && piece.thread ? (
+        <CommentMark key={`${key}-${k}`} thread={piece.thread}>
+          {piece.text}
+        </CommentMark>
+      ) : piece.mark ? (
         <FlagMark key={`${key}-${k}`} tone={piece.mark} detail={piece.detail}>
           {piece.text}
         </FlagMark>
@@ -189,6 +198,20 @@ function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string;
         {plainDetail(detail)}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/** Words a comment is on: a quiet dotted underline, lit in the selection blue with its thread. */
+function CommentMark({ thread, children }: { thread: string; children: React.ReactNode }) {
+  const lit = useSelectedThread() === thread;
+  return (
+    <mark
+      data-comment-thread={thread}
+      onClick={() => selectThread(thread)}
+      className={cn("cursor-pointer rounded-[2px] text-inherit", lit ? "bg-selection underline decoration-activity decoration-dotted decoration-[1.5px] underline-offset-4" : cn("bg-transparent", MARK_CLASS.comment))}
+    >
+      {children}
+    </mark>
   );
 }
 

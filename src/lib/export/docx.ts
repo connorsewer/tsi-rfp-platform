@@ -72,7 +72,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     const path = paths.get(requirement.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(h.requirement_text, levelOf(h)));
     children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
-    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text));
+    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text).paragraphs);
 
     const cited = answer.source_content_item_ids
       .map((id) => sources.get(id))

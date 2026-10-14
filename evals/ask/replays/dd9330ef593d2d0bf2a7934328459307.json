@@ -1,0 +1,79 @@
+{
+ "key": "dd9330ef593d2d0bf2a7934328459307",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03f0e5a1199c5681006acfdd096d2c87d2aa3f39b860e9d41a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f0e5a1199c5681006acfdd096d2c87d2aa3f39b860e9d41a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03f0e5a1199c5681006acfdd096d2c87d2aa3f39b860e9d41a",
+   "delta": "The RFP says to submit one PDF through the Cedar Plains Health System supplier portal; email and paper submissions are not accepted. [[⟨id:5⟩]] Check the wording in the card and press it to confirm the submission method under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03f0e5a1199c5681006acfdd096d2c87d2aa3f39b860e9d41a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f0e5a1199c5681006acfdd096d2c87d2aa3f39b860e9d41a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27957,
+     "noCache": 3,
+     "cacheRead": 27663,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27957,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cached_tokens": 27663
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28028
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f0e5a1199c5681006acfdd08049c87d29a3be74b4cd415f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

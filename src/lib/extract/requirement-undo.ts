@@ -5,7 +5,7 @@ import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/rev
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
@@ -40,6 +40,7 @@ function workOn(db: Db, id: string): boolean {
   return (
     any(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all())

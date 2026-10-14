@@ -237,10 +237,10 @@ function withImages(text: string, item: Item): React.ReactNode[] {
 /** Rendered only when there are sources; the page says "no sources" in its one empty line. */
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   return (
-    <ul className="divide-y divide-border rounded-md border border-border bg-surface">
+    <ul className="divide-y divide-divider">
       {sources.map((s) => (
         <li key={s.source_reference_id}>
-          <Link href={`?ev=ref:${s.source_reference_id}`} scroll={false} className="block px-3.5 py-2.5 hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
+          <Link href={`?ev=ref:${s.source_reference_id}`} scroll={false} className="block px-4 py-2.5 hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
             <div className="flex items-center gap-2 text-table">
               <span className="text-foreground">{label(s.locator_type)}</span>
               <span className="font-mono text-meta text-muted-foreground">{s.locator_value}</span>
@@ -262,7 +262,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
-    <Table fixed frameClassName="rounded-md border border-border bg-surface" aria-label="RFPs that drew on this entry">
+    <Table fixed aria-label="RFPs that drew on this entry">
       <TableHeader>
         <TableRow>
           <TableHead className="w-auto">RFP</TableHead>
@@ -314,15 +314,15 @@ function verdictLine(v: ExpertVerdict): string {
 
 export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: LedgerRow[]; roster: Map<string, string>; verdicts?: ExpertVerdict[] }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col">
       {verdicts.length > 0 && (
         <section aria-labelledby="verdicts-h">
-          <h2 id="verdicts-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+          <h2 id="verdicts-h" className="px-4 pt-3 pb-1 text-meta font-semibold text-muted-foreground">
             From review links
           </h2>
-          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+          <ol className="divide-y divide-divider">
             {verdicts.map((v) => (
-              <li key={v.review_id} className="flex flex-wrap items-baseline gap-x-3 px-3.5 py-3 text-table">
+              <li key={v.review_id} className="flex flex-wrap items-baseline gap-x-3 px-4 py-3 text-table">
                 <span className="min-w-0 flex-1 whitespace-pre-wrap">{verdictLine(v)}</span>
                 {!v.settled && <span className="text-meta text-muted-foreground">Waiting for the owner</span>}
                 <time dateTime={v.at} className="text-meta text-tertiary tabular-nums">
@@ -334,17 +334,17 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
         </section>
       )}
       {ledger.length === 0 ? (
-        <p className="text-table text-muted-foreground">No trust decisions yet. The owner records one, with the expert&apos;s verdict filled in.</p>
+        <p className="px-4 py-3 text-table text-muted-foreground">No trust decisions yet. The owner records one, with the expert&apos;s verdict filled in.</p>
       ) : (
         <section aria-labelledby="ledger-h">
           {verdicts.length > 0 && (
-            <h2 id="ledger-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+            <h2 id="ledger-h" className="border-t border-divider px-4 pt-3 pb-1 text-meta font-semibold text-muted-foreground">
               Trust decisions
             </h2>
           )}
-          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+          <ol className="divide-y divide-divider">
             {ledger.map((l) => (
-              <li key={l.ledger_id} className="px-3.5 py-3">
+              <li key={l.ledger_id} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2 text-table">
                   <TrustChip status={l.from_trust_status} />
                   <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />

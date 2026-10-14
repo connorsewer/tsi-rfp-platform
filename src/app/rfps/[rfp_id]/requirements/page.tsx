@@ -3,9 +3,10 @@ import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { addArtifactAction, addRequirementAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, joinWithNextAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
+import { addArtifactAction, addRequirementAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, joinWithNextAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
+import { people } from "@/lib/domain/schema";
 
 export const metadata = { title: "Requirements · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,8 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   const signed = await me();
   const { rfp_id } = await params;
   const canWrite = await seesRfpEdits(getDb(), rfp_id);
+  // D-205: who an owner can be, as Draft's picker lists them: the signed-in person first.
+  const owners = canWrite ? [{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
   return (
     <RequirementsView
       rfpId={rfp_id}
@@ -28,8 +31,9 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       confirm={canWrite ? confirmListAction : undefined}
       confirmWords={canWrite ? confirmWordsAction : undefined}
       gated={draftHolds(getDb(), rfp_id)}
+      people={owners}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction }}
     />
   );
 }

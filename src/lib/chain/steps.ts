@@ -5,7 +5,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, type JobContext } from "./queue";
-import { extractionRefusal, markPackageReady, runExtraction } from "@/lib/extract/run";
+import { extractionRefusal, extractionUnfinished, markPackageReady, runExtraction } from "@/lib/extract/run";
 import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
 import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
@@ -256,7 +256,8 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
       // Only ever a person's act, and never run twice on its own: it replaces rows.
       return false;
     case "extraction":
-      return extractionRefusal(db, rfp_id) === null && !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get();
+      // A first read stopped part way (a restart, a failure) is finished, not left: its rows are only part of the package.
+      return extractionRefusal(db, rfp_id) === null && (extractionUnfinished(db, rfp_id) || !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get());
     case "coverage":
       return !latestCoverage(db, rfp_id) && !!db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).get();
     case "decision_package":

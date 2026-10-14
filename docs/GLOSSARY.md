@@ -87,7 +87,7 @@ A person at TSI who answers a question in their area, often through a review lin
 _Avoid_: SME (on screen)
 
 **Owner**:
-The person a question, section or library entry belongs to.
+The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
 
 ## Work
 
@@ -119,6 +119,13 @@ A library entry's sibling for one line of business, made from an accepted change
 **Proposed change**:
 A change that waits for a person to accept it, shown as a redline. It can come from Word, the drafting notes, the consistency pass or Ask.
 _Avoid_: suggestion, edit request
+
+**Comment**:
+A short thread on some words of an answer, or on the whole answer, that stays beside it until a person resolves it. Its words are never a source. A comment carries the conversation; a proposed change carries new words.
+_Avoid_: note (a note is the app's own read of the words), annotation
+
+**Resolve**:
+What a person does to a comment thread when it is settled. It says nothing about the answer's words, and only a person does it.
 
 **CRM**:
 TSI's sales system. The app reads it, and writes only its own fields after a person's first write.

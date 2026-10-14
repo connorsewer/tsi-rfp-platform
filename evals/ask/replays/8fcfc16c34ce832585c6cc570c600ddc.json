@@ -1,0 +1,79 @@
+{
+ "key": "8fcfc16c34ce832585c6cc570c600ddc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_VAepW60748nuBqXNoYMUGvAz",
+   "toolName": "fact_set_owner"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_VAepW60748nuBqXNoYMUGvAz",
+   "delta": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:3⟩\",\"backup_id\":\"⟨id:7⟩\",\"review_every_days\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_VAepW60748nuBqXNoYMUGvAz"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_VAepW60748nuBqXNoYMUGvAz",
+   "toolName": "fact_set_owner",
+   "input": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:3⟩\",\"backup_id\":\"⟨id:7⟩\",\"review_every_days\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05a273f725d76520006acfddb2426487d29402b42536006873"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32879,
+     "noCache": 3,
+     "cacheRead": 32372,
+     "cacheWrite": 504
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32879,
+     "input_tokens_details": {
+      "cache_write_tokens": 504,
+      "cached_tokens": 32372
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32964
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a273f725d76520006acfddaf90a487d293e1d75c59f1d7f7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

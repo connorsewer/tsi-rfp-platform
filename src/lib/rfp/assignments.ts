@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 
 export interface PersonLoad {
   person_id: string;
@@ -10,6 +11,8 @@ export interface PersonLoad {
   asked: number;
   /** The earliest due date among their open expert questions. */
   nextDue: string | null;
+  /** D-205: instructions routed to them in Triage, to confirm TSI can comply. */
+  confirms: number;
 }
 
 /**
@@ -26,14 +29,19 @@ export function rfpAssignments(db: Db, rfp_id: string): { people: PersonLoad[]; 
     select sme_person_id as person_id, count(*) as asked, min(due_at) as next_due from sme_questions
     where rfp_id = ${rfp_id} and sme_person_id is not null and status not in ('answered', 'withdrawn', 'draft')
     group by sme_person_id`);
+  const confirms = db.all<{ person_id: string; confirms: number }>(sql`
+    select proposed_domain_owner_id as person_id, count(*) as confirms from requirements
+    where rfp_id = ${rfp_id} and kind = 'instruction' and status != ${REMOVED_STATUS} and proposed_domain_owner_id is not null
+    group by proposed_domain_owner_id`);
   const rows = new Map<string, PersonLoad>();
-  const row = (id: string) => rows.get(id) ?? rows.set(id, { person_id: id, questions: 0, approved: 0, asked: 0, nextDue: null }).get(id)!;
+  const row = (id: string) => rows.get(id) ?? rows.set(id, { person_id: id, questions: 0, approved: 0, asked: 0, nextDue: null, confirms: 0 }).get(id)!;
   for (const o of owned) {
     if (!o.person_id) continue;
     Object.assign(row(o.person_id), { questions: Number(o.questions), approved: Number(o.approved ?? 0) });
   }
   for (const a of asked) Object.assign(row(a.person_id), { asked: Number(a.asked), nextDue: a.next_due });
+  for (const c of confirms) row(c.person_id).confirms = Number(c.confirms);
   const questions = owned.reduce((n, o) => n + Number(o.questions), 0);
   const unowned = Number(owned.find((o) => !o.person_id)?.questions ?? 0);
-  return { people: [...rows.values()].sort((a, b) => b.questions + b.asked - (a.questions + a.asked)), unowned, questions };
+  return { people: [...rows.values()].sort((a, b) => b.questions + b.asked + b.confirms - (a.questions + a.asked + a.confirms)), unowned, questions };
 }
