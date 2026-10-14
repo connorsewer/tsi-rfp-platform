@@ -1,0 +1,149 @@
+import { and, eq, inArray } from "drizzle-orm";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { Db } from "@/lib/domain/db";
+import { document_chunks, jobs, package_items, requirements } from "@/lib/domain/schema";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import { count } from "@/lib/format/count";
+import { type OcrPage, ocrCachePath, readOcrCache } from "./ocr";
+import { scanReadOn } from "./pdf";
+import { readPassages, type FileCoverage } from "./store";
+
+/**
+ * Parsing step 4: a file's scanned pages are read in the background, never inside Add files (a page
+ * takes seconds). The text read records them as pending and queues this; the job reads each picture,
+ * cuts the passages again with the scanned pages in them, and writes the pages' words where Ask's
+ * file read, Show text and search look (`document_chunks`). Two at a time at most (`limit`), so a
+ * heavy file never holds up the rest of the queue.
+ */
+export const OCR_KIND = "ocr";
+
+const live = (db: Db, package_item_id: string) =>
+  db
+    .select({ payload: jobs.payload })
+    .from(jobs)
+    .where(and(eq(jobs.kind, OCR_KIND), inArray(jobs.status, ["queued", "running"])))
+    .all()
+    .some((j) => (j.payload as { package_item_id?: string }).package_item_id === package_item_id);
+
+/**
+ * The sentence that says a file's scanned pages are still being read, or null when none are: for any
+ * step that would read the RFP's requirements from the passages as they stand. With `file`, only that file's pages count.
+ */
+export function scanReadWaiting(db: Db, rfp_id: string, file?: string): string | null {
+  const open = db
+    .select({ payload: jobs.payload })
+    .from(jobs)
+    .where(and(eq(jobs.kind, OCR_KIND), eq(jobs.rfp_id, rfp_id), inArray(jobs.status, ["queued", "running"])))
+    .all()
+    .map((j) => (j.payload as { package_item_id?: string }).package_item_id)
+    .filter((id): id is string => !!id && (!file || id === file));
+  if (!open.length) return null;
+  const names = open.map((id) => {
+    const f = db.select({ a: package_items.original_filename, b: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, id)).get();
+    return f?.a ?? f?.b ?? "a file";
+  });
+  return `The scanned pages of ${[...new Set(names)].join(", ")} are still being read. Read the requirements once that finishes.`;
+}
+
+/** Queues the read of a file's pending scanned pages. Nothing when there are none, the feature is off, or one is already queued. */
+export function queueScanRead(db: Db, coverage: FileCoverage, ctx: { rfp_id: string; package_item_id: string; correlation_id: string }) {
+  const n = coverage.scans.pending.length;
+  if (!scanReadOn() || !n || live(db, ctx.package_item_id)) return null;
+  return enqueue(db, { kind: OCR_KIND, rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, progress_message: `Reading ${count(n, "scanned page")}`, payload: { package_item_id: ctx.package_item_id } });
+}
+
+/** A page's words as the page text Ask and search read: one line to a printed line. */
+export function pageText(page: OcrPage): string {
+  const lines = new Map<number, string[]>();
+  for (const w of page.words) lines.set(w.line, [...(lines.get(w.line) ?? []), w.text]);
+  return [...lines.values()].map((l) => l.join(" ")).join("\n");
+}
+
+/** Writes the scanned pages' words into the file's page text, replacing what those pages had (nothing, or a layer that wasn't words). */
+export function writeScanChunks(db: Db, package_item_id: string, pages: number[]): void {
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!item) return;
+  const cached = readOcrCache(ocrCachePath(item.rfp_id, package_item_id), item.storage_reference);
+  for (const p of pages) {
+    const page = cached.get(p);
+    if (!page) continue;
+    const text = pageText(page);
+    db.update(document_chunks)
+      .set({ text, char_count: text.length })
+      .where(and(eq(document_chunks.package_item_id, package_item_id), eq(document_chunks.locator_value, `page ${p}`)))
+      .run();
+  }
+}
+
+/** The job's closing line: how many pages were read, how sure, and what wasn't read. */
+export function readLine(cov: FileCoverage): string {
+  const s = cov.scans;
+  const parts = [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (about ${s.confidence}% sure)` : ""}`];
+  if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} couldn't be read`);
+  return `${parts.join("; ")}.`;
+}
+
+/** The files whose scanned pages were read while another file's were still being read: their requirements wait for the last one. */
+const deferredFiles = (db: Db, rfp_id: string): Array<{ job_id: string; package_item_id: string; result: Record<string, unknown> }> =>
+  db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.kind, OCR_KIND), eq(jobs.rfp_id, rfp_id), eq(jobs.status, "succeeded")))
+    .all()
+    .filter((j) => (j.result as { read_pending?: boolean } | null)?.read_pending)
+    .map((j) => ({ job_id: j.job_id, package_item_id: (j.payload as { package_item_id: string }).package_item_id, result: j.result as Record<string, unknown> }));
+
+/**
+ * What the scanned pages' words open, once they are in the file's passages: the chain's first read of the
+ * RFP when no requirements exist yet (it waited for this), else the Read this file read of this file, so
+ * the rows from the scanned pages exist and cite the passages the engine made. Never throws: the pages are read either way,
+ * and a read that can't run now says why in the job's line (Read this file again does it).
+ *
+ * One read at a time: this runs inline, not through startStep, so nothing else keeps two of these off the same
+ * RFP's rows. While another scanned-page job of the RFP is live this one only notes that its file is waiting
+ * (`deferred`), and the last job to finish reads every file that waited, one after the other.
+ */
+async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<{ line: string; deferred: boolean }> {
+  try {
+    if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
+    const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
+    const { isJobLive } = await import("@/lib/extract/jobs");
+    if (!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()) {
+      return { line: continueChain(db, gateway, rfp_id, "inventory") ? " The RFP's requirements are being read." : "", deferred: false };
+    }
+    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) return { line: " Read this file again to read its scanned pages' requirements.", deferred: false };
+    const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
+    const lines: string[] = [];
+    // This file, and any that waited for it.
+    const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
+    for (const file of [package_item_id, ...waiting.map((d) => d.package_item_id)]) {
+      const plan = readFilePlan(db, rfp_id, file);
+      if (plan.refusal) lines.push(`Its requirements weren't read from the scanned pages: ${plan.refusal}`);
+      else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+    }
+    for (const d of waiting) db.update(jobs).set({ result: { ...d.result, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
+    return { line: ` ${lines.join(" ")}`, deferred: false };
+  } catch (err) {
+    return { line: ` Its requirements weren't read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
+  }
+}
+
+defineJobKind(OCR_KIND, {
+  limit: 2,
+  run: async ({ db, gateway, job }) => {
+    const package_item_id = (job.payload as { package_item_id?: string }).package_item_id;
+    if (!package_item_id) throw new Error("The scanned-page job has no file.");
+    const cov = await readPassages(db, package_item_id, { ocr: "run" });
+    if (cov.status !== "read") throw new Error(cov.message ?? "The file couldn't be read.");
+    writeScanChunks(db, package_item_id, cov.scans.picture);
+    const message = readLine(cov);
+    // Settled first: the reads below wait while any scanned-page job of the RFP is live, this one included.
+    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, scans: cov.scans }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+    if (job.rfp_id) {
+      const then = await readAfterScan(db, gateway, job.rfp_id, package_item_id, job.correlation_id);
+      if (then.line || then.deferred) db.update(jobs).set({ progress_message: `${message}${then.line}`, result: { message: `${message}${then.line}`, scans: cov.scans, ...(then.deferred ? { read_pending: true } : {}) } }).where(eq(jobs.job_id, job.job_id)).run();
+    }
+  },
+  // A restart cut the run short: start it again. A page the engine itself couldn't read is named, never repeated.
+  again: (_db, job) => job.payload,
+});

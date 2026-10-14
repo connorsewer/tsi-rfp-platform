@@ -20,7 +20,17 @@ import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
 import { useSetMoving } from "./write-split";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+
+/** Change 7: what an empty filter says, once, in the list; the answer pane beside it stays blank. */
+const EMPTY_FILTER: Record<AnswerFilter, string> = {
+  all: "No questions yet.",
+  mine: "Nothing waiting on you.",
+  todraft: "Every question has a draft.",
+  review: "Nothing waiting for approval.",
+  flagged: "No flagged answers.",
+  approved: "No approved answers yet.",
+};
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
@@ -194,9 +204,8 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
             onChange={(e) => void setQ(e.target.value || null)}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setQ(null))}
             placeholder="Filter by label or words"
-            className="h-control w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
+            className="h-control w-full rounded-sm border border-border-strong bg-surface pr-2 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
-          <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 @max-2xl:hidden pointer-coarse:hidden">/</kbd>
         </label>
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. In words they wrap: four as two rows of two, five or six as two rows of three.
@@ -231,7 +240,22 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
       </div>
       <div ref={scrollRef} onKeyDown={rowKeys} className="relative min-h-0 flex-1 overflow-y-auto">
         {entries.length === 0 ? (
-          <p className="px-4 py-6 text-table text-muted-foreground">Nothing matches. Clear the filter to see every question.</p>
+          q ? (
+            <p className="px-4 py-6 text-table text-muted-foreground">Nothing matches. Clear the filter to see every question.</p>
+          ) : (
+            <p className="px-4 py-6 text-table text-pretty text-muted-foreground">
+              {EMPTY_FILTER[filter]}
+              {counts.todraft > 0 && filter !== "todraft" && (
+                <>
+                  {" "}
+                  {counts.todraft === 1 ? "1 question still needs" : `${counts.todraft} questions still need`} a draft.{" "}
+                  <TextLink inline href={`${basePath}?filter=todraft`}>
+                    Show them
+                  </TextLink>
+                </>
+              )}
+            </p>
+          )
         ) : virtual ? (
           <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
             {virtualizer.getVirtualItems().map((v) => (

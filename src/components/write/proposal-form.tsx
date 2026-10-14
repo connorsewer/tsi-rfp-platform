@@ -50,7 +50,8 @@ function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string;
     value: fields[k] ?? "",
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
-    className: cn("data-missing:border-dashed data-missing:border-border-strong", area && "min-h-16"),
+    // Rule 13: a dashed edge is a suggestion; an empty field keeps its solid border.
+    className: cn(area && "min-h-16"),
   };
   return (
     <div className="flex flex-col gap-1.5">

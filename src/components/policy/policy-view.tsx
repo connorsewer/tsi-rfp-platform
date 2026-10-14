@@ -39,6 +39,9 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
   const pending = rows.filter((r) => r.status === "pending_approval").length;
   // Exceptions only: when every value waits on approval, say it once, not on every row.
   const allPending = pending === rows.length;
+  // Rule 7 (change 13): the column's norm is said once, in the count line; only the rows that differ are marked.
+  // Connor 14 Oct: rows stay grouped by area, with who approves as a column, not as 32-row approver runs.
+  const normPending = pending * 2 > rows.length;
 
   const toggle = (path: string) =>
     setOpen((s) => {
@@ -100,6 +103,8 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
               {rows.length} values · {approvers.length} approvers ·{" "}
               {allPending ? (
                 <PendingApproval className="align-baseline text-table" title="Every value is a proposal until its approver signs off." />
+              ) : normPending ? (
+                <PendingApproval subject={`${pending} of ${rows.length}`} className="align-baseline text-table" title="A value is a proposal until its approver signs off. Approved values are marked." />
               ) : (
                 `${pending} pending approval`
               )}
@@ -123,7 +128,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
             <TableHead className="w-auto">Value</TableHead>
             {/* Design audit B14: who can act is the last thing a narrow pane drops. */}
             <TableHead className="w-[260px] @max-2xl:w-[32%]">
-              {allPending ? "Approver" : "Status"}
+              Approver
             </TableHead>
             <TableHead hide="4xl" className="w-[210px]">
               Used on
@@ -177,12 +182,18 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
                           <TableCell top>
-                            {allPending ? (
-                              r.approver
-                            ) : r.status === "pending_approval" ? (
-                              <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} className="@max-2xl:whitespace-normal" />
+                            {r.status === "pending_approval" ? (
+                              normPending ? (
+                                r.approver
+                              ) : (
+                                <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} className="@max-2xl:whitespace-normal" />
+                              )
+                            ) : normPending ? (
+                              <>
+                                <span className="font-semibold">Approved</span> <span className="text-muted-foreground">by {r.approved?.by ?? r.approver}</span>
+                              </>
                             ) : (
-                              <span className="text-meta">Approved by {r.approved?.by ?? r.approver}</span>
+                              r.approved?.by ?? r.approver
                             )}
                           </TableCell>
                           <TableCell top hide="4xl" className="text-muted-foreground">

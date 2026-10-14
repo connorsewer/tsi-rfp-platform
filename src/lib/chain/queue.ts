@@ -40,6 +40,8 @@ export interface JobKind {
    * runs twice: paid work a person started is closed, not repeated.
    */
   again?(db: Db, job: JobRow): Record<string, unknown> | null;
+  /** The most runs of this kind one process works on at once, so a heavy kind can't take every slot. */
+  limit?: number;
 }
 
 const KINDS = new Map<string, JobKind>();
@@ -196,7 +198,7 @@ function tick(w: Worker): void {
   if (kinds.length) w.db.update(jobs).set({ heartbeat_at: now }).where(and(eq(jobs.status, "queued"), inArray(jobs.kind, kinds), w.since ? gte(jobs.created_at, w.since) : undefined)).run();
   interruptStale(w.db, iso(Date.now() - STALE_MS), { exclude: new Set(w.active.keys()), since: w.since });
   while (w.active.size < CAPACITY) {
-    const job = claimNext(w.db, kinds, { since: w.since });
+    const job = claimNext(w.db, claimable(w, kinds), { since: w.since });
     if (!job) break;
     const def = KINDS.get(job.kind)!;
     const local = w.local.get(job.job_id);
@@ -205,6 +207,17 @@ function tick(w: Worker): void {
       await def.run({ db: w.db, gateway, job, deps: local?.deps });
     });
   }
+}
+
+/** The kinds with room under their own limit: a kind that has all its runs going waits its turn without holding up the rest. */
+function claimable(w: Worker, kinds: readonly string[]): string[] {
+  if (!kinds.some((k) => KINDS.get(k)?.limit !== undefined)) return [...kinds];
+  const running = w.active.size ? w.db.select({ kind: jobs.kind }).from(jobs).where(inArray(jobs.job_id, [...w.active.keys()])).all() : [];
+  const count = (k: string) => running.filter((r) => r.kind === k).length;
+  return kinds.filter((k) => {
+    const limit = KINDS.get(k)?.limit;
+    return limit === undefined || count(k) < limit;
+  });
 }
 
 function safeTick(w: Worker): void {

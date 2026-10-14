@@ -1,6 +1,6 @@
 import path from "node:path";
 import { docxReader, textReader, xlsxReader } from "./office";
-import { pdfReader } from "./pdf";
+import { pdfReader, type PdfReaderOptions } from "./pdf";
 import type { LayoutReader } from "./types";
 
 const PDF = "application/pdf";
@@ -11,8 +11,8 @@ const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
  * The reader for a file's type: the one place that decides which reader takes the seat. The types
  * follow `extractText`'s, so every file that gets page text gets passages too.
  */
-export function readerForMime(mime: string): LayoutReader | null {
-  if (mime === PDF) return pdfReader();
+export function readerForMime(mime: string, pdf: PdfReaderOptions = {}): LayoutReader | null {
+  if (mime === PDF) return pdfReader(pdf);
   if (mime === DOCX || mime === "application/msword") return docxReader();
   if (mime === XLSX || mime === "application/vnd.ms-excel") return xlsxReader();
   if (mime === "text/plain") return textReader();

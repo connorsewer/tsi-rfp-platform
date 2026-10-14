@@ -138,16 +138,18 @@ export function ReviewLinkForm({
       }}
     >
       {!wrong && flagged ? (
-        // P3 (audit U3-43): with a flagged claim above, the big button isn't Approve; approving stays one quiet step away.
+        // P3 (audit U3-43): with a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <p className="text-body text-muted-foreground">Our checks flagged a claim above. Tell us what to change, or approve it if the claim is right.</p>
-          <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
+          {/* Change 15: two equal acts, full width at 44 px and one type size; approving over a flag still says why. */}
+          <Button type="button" className="h-11 w-full text-body" onClick={() => setWrong(true)}>
             Something&rsquo;s wrong
           </Button>
-          <Button type="button" variant="outline" className="h-11 w-full sm:w-auto sm:self-start" pending={pending} onClick={() => submit("approve_accurate")}>
-            The claim is right: approve as written
+          <Button type="button" variant="outline" className="h-11 w-full flex-col gap-0 text-body leading-5" pending={pending} onClick={() => submit("approve_accurate")}>
+            Approve as written
+            <span className="text-meta leading-4 font-normal text-muted-foreground">The claim is right</span>
           </Button>
         </div>
       ) : !wrong ? (
@@ -162,9 +164,10 @@ export function ReviewLinkForm({
           </button>
         </div>
       ) : (
+        // Rule 5: 1 to 5 still pick an outcome; the ? sheet names them, so the rows carry no key chips.
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-2 text-title-sm font-semibold">What&rsquo;s wrong?</legend>
-          {order.map(([value, text], i) => (
+          {order.map(([value, text]) => (
             <label
               key={value}
               className={cn(
@@ -174,7 +177,6 @@ export function ReviewLinkForm({
             >
               <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${CHOICE_INPUT}`} />
               <span className="flex-1">{text}</span>
-              <KbdHint>{String(i + 1)}</KbdHint>
             </label>
           ))}
           <button

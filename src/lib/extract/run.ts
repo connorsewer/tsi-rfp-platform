@@ -10,6 +10,7 @@ import { sortRequiredForms, unsortedForms, type SortResult } from "./required-fo
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
 
 /**
@@ -48,6 +49,9 @@ export function hasReadFiles(db: Db, rfp_id: string): boolean {
 export function extractionRefusal(db: Db, rfp_id: string): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
+  // Scanned pages not read yet: the words would be read from the passages as they stand (parsing step 4).
+  const scanning = scanReadWaiting(db, rfp_id);
+  if (scanning) return scanning;
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
   // D-151: the package is read as soon as its files are in; no attestation first.
   if (rfp.lifecycle_state === "package_acquisition") return hasReadFiles(db, rfp_id) ? null : "Extraction starts once the package files are in and read.";
