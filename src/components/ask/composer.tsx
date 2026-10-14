@@ -16,6 +16,7 @@ import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueIt
 import { caretAtEdge, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
 import type { Pin } from "./open-ask";
+import { PinLink } from "./pin-chip";
 import { KIND_WORD } from "./tray";
 import { workflowsMatching, type WorkflowRow } from "./workflows";
 
@@ -167,9 +168,8 @@ export function Composer({
       <div className="flex flex-wrap gap-1.5">
         {page && <Chip>{page}</Chip>}
         {pins.map((pin) => (
-          <Chip key={`${pin.kind}:${pin.id}`} onRemove={() => onUnpin(pin)} label={`Remove ${pin.label}`}>
-            <span className="text-tertiary">{KIND_WORD[pin.kind]} · </span>
-            {pin.label}
+          <Chip key={`${pin.kind}:${pin.id}`} onRemove={() => onUnpin(pin)} label={`Remove ${KIND_WORD[pin.kind]} · ${pin.label}`}>
+            <PinLink pin={pin} />
           </Chip>
         ))}
         {attached.selection && (
