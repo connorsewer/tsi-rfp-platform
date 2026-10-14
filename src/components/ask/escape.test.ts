@@ -10,7 +10,7 @@ describe("Esc in Ask", () => {
     expect(escapeDoes({ ...idle, running: true, full: true, draft: "my words" })).toBe("stop");
   });
 
-  it("puts away a block opened wide after stopping, before leaving full size (R9: stop, wide, dock, close)", () => {
+  it("puts away a block opened wide after stopping, before leaving full size (stop, wide, dock, close)", () => {
     expect(escapeDoes({ ...idle, running: true, wide: true, full: true })).toBe("stop");
     expect(escapeDoes({ ...idle, wide: true, full: true, draft: "my words" })).toBe("wide");
     expect(escapeDoes({ ...idle, wide: true })).toBe("wide");

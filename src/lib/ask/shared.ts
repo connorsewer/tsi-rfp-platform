@@ -37,7 +37,7 @@ const pathnameOf = (path: string) => new URL(path, "http://app.local").pathname.
 
 type Read = { path: string; asked_as: (typeof ACCOUNT_ROLE)[number] | null };
 
-/** Every page the conversation's turns were asked from, pinned or read, with the role its turn was asked under (null on turns from before R8b). */
+/** Every page the conversation's turns were asked from, pinned or read, with the role its turn was asked under (null on turns that kept none). */
 export function pagesRead(turns: readonly LoadedTurn[]): Read[] {
   const out: Read[] = [];
   for (const turn of turns) {
@@ -57,7 +57,7 @@ export function pagesRead(turns: readonly LoadedTurn[]): Read[] {
 
 const rfpOfHref = (href: string | undefined) => (href ? /^\/rfps\/([^/?#]+)/.exec(href)?.[1] : undefined);
 
-/** Every RFP the conversation touched: its own, the ones R8 linked, and any a page it read, a record it pinned, a result it saw or a record it cited names. */
+/** Every RFP the conversation touched: its own, the ones linked to it, and any a page it read, a record it pinned, a result it saw or a record it cited names. */
 function rfpsTouched(db: Db, conversation: Conversation, turns: readonly LoadedTurn[], reads: readonly Read[], cited: Record<string, Source>): Set<string> {
   const out = new Set<string>();
   for (const s of Object.values(cited)) {
@@ -98,7 +98,7 @@ export function sharedFor(db: Db, reader: Principal, conversation_id: string): S
   }
   for (const { path, asked_as } of reads) {
     if (!viewAt(pathnameOf(path))?.view.roleShaped) continue;
-    // A turn from before R8b kept no role: only a super admin, who sees everything any role does, reads past it.
+    // A turn that kept no role: only a super admin, who sees everything any role does, reads past it.
     if (RANK[reader.role] < (asked_as ? RANK[asked_as] : RANK.super_admin)) return null;
   }
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, conversation.person_id)).get()?.name;

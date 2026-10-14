@@ -16,7 +16,7 @@ const HOLDS = [
 ] as const;
 
 /**
- * D-194 3e (design audit C10, C11): on a gate that reads unmet for lack of TSI evidence, one link
+ * D-194 3e: on a gate that reads unmet for lack of TSI evidence, one link
  * standing alone opens a short form. What holds it is asked every time, so a vendor's authorization
  * is never stored as TSI's. The proposer's name sits above the button.
  */

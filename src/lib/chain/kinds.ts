@@ -1,5 +1,5 @@
 /**
- * AI plan 2.6: every kind of background run, loaded together so the worker started at boot can
+ * Every kind of background run, loaded together so the worker started at boot can
  * run any row it finds. Each module defines its own kind (`defineJobKind`) when it loads.
  */
 import "./steps";

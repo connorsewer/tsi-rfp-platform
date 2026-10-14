@@ -4,7 +4,7 @@ import { outside, type UntrustedSource } from "../untrusted";
 import { defineView } from "../view";
 
 /**
- * G-10b. Settings › System › Activity, opened on `?actor=`, `?family=`, `?rfp=` (an id, or
+ * Settings › System › Activity, opened on `?actor=`, `?family=`, `?rfp=` (an id, or
  * `none`), `?from=`, `?to=` and `?before=` as the page is: how many events match and the newest
  * two hundred, each with its RFP. A super admin's page, so anyone else reads only that. Reasons
  * are marked by where their act came from, as on each RFP's own Activity view.

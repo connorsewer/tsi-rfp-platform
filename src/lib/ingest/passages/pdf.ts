@@ -12,7 +12,7 @@ const WORKER = path.join(process.cwd(), "src/lib/ingest/passages/pdf-runs-worker
 /** Bump when the cutting rules change, so a read says which rules made its passages. */
 export const PDF_LAYOUT_READER = "pdfjs-layout@1";
 
-/** Parsing step 4 is dark until `SCAN_READ=on`: with it off, a PDF is read exactly as before. */
+/** Scanned pages are read only when `SCAN_READ=on`; with it off, a PDF is read for its text layer alone. */
 export const scanReadOn = (): boolean => process.env.SCAN_READ === "on";
 
 export interface PdfReaderOptions {

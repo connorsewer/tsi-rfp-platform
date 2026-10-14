@@ -65,7 +65,7 @@ export const handleMissingAction = serverAction("package_missing_handle", (rfp_i
 /** Undo: the item is back on the Suspected missing list. */
 export const reopenMissingAction = serverAction("package_missing_reopen", (rfp_id: string, formData: FormData) => ({ rfp_id, item: text(formData, "item") }));
 
-/** AE-2: a person corrects the inventory's type, version, Required or Read on one file. */
+/** A person corrects the inventory's type, version, Required or Read on one file. */
 export const correctFile = serverAction("package_file_correct", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   package_item_id: text(formData, "package_item_id"),

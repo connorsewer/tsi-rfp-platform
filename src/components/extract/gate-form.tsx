@@ -15,7 +15,7 @@ import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions"
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
 
-// The choices' words and the suggestion's reach live in lib, so Ask's always-human card offers the same (WO-ask step 3).
+// The choices' words and the suggestion's reach live in lib, so Ask's always-human card offers the same.
 export { differsFromSuggestion } from "@/lib/extract/gate-choices";
 
 /**

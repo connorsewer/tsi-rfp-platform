@@ -42,7 +42,7 @@ export function SuggestedPassesDisclosure({ className, ...props }: Parameters<ty
 }
 
 /**
- * The suggested passes, settled together (Today's gates act and the Gates filter, audit D-09).
+ * The suggested passes, settled together (Today's gates act and the Gates filter).
  * Nothing is checked until the person checks it, and the one rationale they write is recorded
  * on every gate, each as its own decision under their name.
  */

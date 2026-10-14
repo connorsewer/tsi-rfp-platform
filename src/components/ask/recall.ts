@@ -1,7 +1,7 @@
 import type { ShownTurn } from "./use-ask";
 
 /**
- * R5. ↑ in the composer brings back the person's earlier questions in this conversation, newest
+ * ↑ in the composer brings back the person's earlier questions in this conversation, newest
  * first, as a terminal does; ↓ steps forward again, and past the newest gives back the draft there
  * was before ↑. A recalled question is only a draft: it never sends by itself, and it is not an edit
  * of its turn (Edit question is that). Recall never takes a key the caret needs: ↑ only from the

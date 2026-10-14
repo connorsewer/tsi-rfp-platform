@@ -17,7 +17,7 @@ import { rfpLines } from "./lines";
  * buyer's answer, a send-back's reason (which can carry either). An expert's reply and a review
  * link's verdict are the expert's, and an unreviewed import's title among the answer's sources is
  * its document's. All of it comes back marked, except the question lines and section titles a
- * person has reviewed with nothing planted in them (`./lines`, audit B4).
+ * person has reviewed with nothing planted in them (`./lines`).
  */
 async function readAnswers({ db, principal, params, search }: ViewContext, defaultFilter: AnswerFilter) {
   const query = { filter: search.get("filter") ?? undefined, requirement: search.get("requirement") ?? undefined, q: search.get("q") ?? undefined, version: search.get("version") ?? undefined };
@@ -65,7 +65,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
         review_order: x.risk_rank,
       })),
     })),
-    // Audit 2 RF-07: a filter with nothing in it opens no answer.
+    // A filter with nothing in it opens no answer.
     open: p.emptyFilter
       ? null
       : {

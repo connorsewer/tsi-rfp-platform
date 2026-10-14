@@ -1,4 +1,4 @@
-// Reads the words off scanned PDF pages (parsing step 4), in a child process of its own.
+// Reads the words off scanned PDF pages, in a child process of its own.
 // `ocr.ts` starts it, listens to what it sends and ends it: on a page that takes too long, on
 // memory over the limit, or when the file is done. Plain JS on purpose: the child loads this file
 // as is, outside the Next build.

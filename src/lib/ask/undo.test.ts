@@ -165,7 +165,7 @@ const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "w
  */
 /**
  * Two library entries in review, unowned, tagged information security, with the tagging pass's
- * suggestions waiting, and Neil on the expert map for their subject (slice B).
+ * suggestions waiting, and Neil on the expert map for their subject.
  */
 async function libraryEntries(s: Setup) {
   const entry = (content_item_id: string, title: string, body: string) =>
@@ -267,7 +267,7 @@ const CASES: Record<
   rfp_save_details: { input: (s) => ({ rfp_id: s.rfp_id, rfp_name: "WR Berkley RFP 2027", submission_deadline: "2026-11-02T17:00" }), role: "super_admin", pages: () => ["/rfps"] },
   person_set_away: { input: () => ({ person_id: "p-walt", until: "2099-01-15" }), pages: () => ["/people"] },
   directory_name_person: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-walt" }), pages: () => ["/people"] },
-  // Files and checks (slice C). Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
+  // Files and checks. Neil handled the pricing form by hand, earlier: undoing Ask's reopen puts his handling back, note and all.
   package_missing_handle: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, item: "No pricing form came with the RFP.", note: "Asked the buyer." }), pages: PACKAGE_PAGE },
   package_missing_reopen: {
     before: async (s) => {
@@ -280,7 +280,7 @@ const CASES: Record<
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
-  // The Library (slice B): an entry's own acts, the bulk ones over two entries, and the expert map's owners.
+  // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.
   library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
   library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
@@ -357,7 +357,7 @@ function addendumRead(s: Setup) {
   });
 }
 
-/** Files and checks, for slice C's cases. */
+/** Files and checks. */
 function PACKAGE_PAGE(s: Setup) {
   return [`/rfps/${s.rfp_id}/package`];
 }
@@ -390,11 +390,11 @@ const OWN_FILE: Record<string, string> = {
   answer_restore: "draft-undo.test.ts",
   answer_copy_same: "draft-undo.test.ts",
   answer_reuse_last_time: "draft-undo.test.ts",
-  // Version history is append-only, so Undo puts a Save's earlier words back as the next version (slice B).
+  // Version history is append-only, so Undo puts a Save's earlier words back as the next version.
   library_entry_edit: "../library/library-undo.test.ts",
 };
 
-describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back exactly what its act changed)", () => {
+describe("verified reverse: every reverse puts back exactly what its act changed", () => {
   it("has a case for every act Undo this turn reverses, and a reverse for every event those acts write", () => {
     expect([...Object.keys(CASES), ...Object.keys(OWN_FILE)].sort()).toEqual(
       definitions()
@@ -449,7 +449,7 @@ describe("verified reverse (WO-ask step 2: before S2c, every reverse puts back e
   }
 });
 
-describe("Undo this turn on Requirements (S2e-1)", () => {
+describe("Undo this turn on Requirements", () => {
   it("names each change as the page names its row, a join as two", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
@@ -500,7 +500,7 @@ describe("Undo this turn on Requirements (S2e-1)", () => {
   });
 });
 
-describe("Undo this turn on Drafting (S2e-2)", () => {
+describe("Undo this turn on Drafting", () => {
   it("names an owner and the notes as the Draft page does", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
@@ -537,7 +537,7 @@ describe("Undo this turn on Drafting (S2e-2)", () => {
   });
 });
 
-describe("Undo this turn on Q&A and Expert questions (conversion slice A)", () => {
+describe("Undo this turn on Q&A and Expert questions", () => {
   const questions = (s: Setup) => s.db.select().from(S.buyer_questions).all();
 
   it("names each change as Q&A does, and takes back a question added and reworded in one turn, leaving no row", async () => {
@@ -713,7 +713,7 @@ describe("undoTurn", () => {
     expect(events(s.db).filter((e) => e.metadata.undoes_turn)).toEqual([]);
   });
 
-  it("names every part of one change, oldest first: a rename and a new due date read as one line (#385 L2)", async () => {
+  it("names every part of one change, oldest first: a rename and a new due date read as one line", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_edit_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, title: "Draft the security section", due: "2026-10-20" });
@@ -765,7 +765,7 @@ describe("undoTurn", () => {
     expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "stale_card" });
   });
 
-  it("withdraws the answer words the turn proposed that still wait, and lists accepted ones as staying (S2b)", async () => {
+  it("withdraws the answer words the turn proposed that still wait, and lists accepted ones as staying", async () => {
     const s = setup();
     const { turn_id } = turnOf(s.db, s.rfp_id);
     const question = (label: string) => s.db.select().from(S.requirements).where(eq(S.requirements.source_label, label)).get()!.requirement_id;
@@ -866,7 +866,7 @@ describe("undoTurn", () => {
   });
 });
 
-describe("what reads an undone change (oversight on S2c)", () => {
+describe("what reads an undone change", () => {
   it("Activity keeps the pair in view and says plainly what was undone; Done today drops both", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
@@ -926,7 +926,7 @@ describe("what a failed turn left behind", () => {
   });
 });
 
-describe("Undo this turn on Draft › Proposal and the registry (S2e-3)", () => {
+describe("Undo this turn on Draft › Proposal and the registry", () => {
   const saves = (db: Db) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposal.settings_saved")).all();
   const steward = (db: Db) => db.select().from(S.fact_stewardship).where(eq(S.fact_stewardship.fact_id, "app-uptime")).get();
 
@@ -1007,7 +1007,7 @@ describe("what Undo calls a question", () => {
 });
 
 describe("the background runs still writing for a turn", () => {
-  it("reads the same for a page of turns at once as for each alone (R10, Conversations' Delete)", () => {
+  it("reads the same for a page of turns at once as for each alone (Conversations' Delete)", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const now = new Date().toISOString();
@@ -1027,7 +1027,7 @@ describe("the background runs still writing for a turn", () => {
   });
 });
 
-describe("Undo this turn on an RFP's header and the expert directory (conversion slice D)", () => {
+describe("Undo this turn on an RFP's header and the expert directory", () => {
   const rfpRow = (s: Setup) => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).get()!;
 
   it("leaves an RFP's owners someone changed since, as they left them", async () => {
@@ -1098,7 +1098,7 @@ describe("Undo this turn on an RFP's header and the expert directory (conversion
   });
 });
 
-describe("Undo this turn on Files and checks (slice C)", () => {
+describe("Undo this turn on Files and checks", () => {
   const NEIL_HANDLES = (s: Setup) => run(s.db, "package_missing_handle", NEIL, { rfp_id: s.rfp_id, item: "Pricing form", note: "Found it." });
 
   it("leaves an item someone handled or reopened since, as they left it", async () => {

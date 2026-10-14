@@ -418,7 +418,7 @@ describe("delivery (D-103)", () => {
     });
   });
 
-  it("stores the secret and token sealed under SECRETS_KEY, and still signs with them (G-32c)", async () => {
+  it("stores the secret and token sealed under SECRETS_KEY, and still signs with them", async () => {
     const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
     const { db, key } = setup();
     const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, sealedEnv);
@@ -442,7 +442,7 @@ describe("delivery (D-103)", () => {
     expect(lost).toMatchObject({ ok: false, error: expect.stringMatching(/SECRETS_KEY isn't set.*Paste the routine's token again/) });
   });
 
-  it("seals a secret stored before SECRETS_KEY on its first read, and turns the address off when the key is gone (G-32c)", async () => {
+  it("seals a secret stored before SECRETS_KEY on its first read, and turns the address off when the key is gone", async () => {
     const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
     const { db, key } = setup();
     const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, env);
@@ -462,7 +462,7 @@ describe("delivery (D-103)", () => {
     expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY isn't set/) });
   });
 
-  it("signs with a secret the first version sealed, then seals it again for its own address (G-32c)", async () => {
+  it("signs with a secret the first version sealed, then seals it again for its own address", async () => {
     const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
     const { db, key } = setup();
     const hook = setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, env);
@@ -482,7 +482,7 @@ describe("delivery (D-103)", () => {
     expect(db.select().from(S.agent_hooks).get()!.secret.startsWith("enc:v2:")).toBe(true);
   });
 
-  it("doesn't sign with a sealed secret copied from another key's address (G-32c)", async () => {
+  it("doesn't sign with a sealed secret copied from another key's address", async () => {
     const sealedEnv = { ...env, SECRETS_KEY: "k".repeat(44) };
     const { db, key } = setup();
     const other = createAgentKey(db, { name: "other-claude", on_behalf_of: "nikki.parker", lanes: ["propose", "ask"], daily_cap_usd: 1, days: 7, created_by: "nikki.parker" });
@@ -499,7 +499,7 @@ describe("delivery (D-103)", () => {
     expect(calls.filter((c) => c.url.endsWith("/wake"))).toHaveLength(0);
   });
 
-  it("saving a routine address again after SECRETS_KEY changed mints a new secret, and it fires (G-32c)", async () => {
+  it("saving a routine address again after SECRETS_KEY changed mints a new secret, and it fires", async () => {
     const keyA = { ...env, SECRETS_KEY: "a".repeat(44) };
     const keyB = { ...env, SECRETS_KEY: "b".repeat(44) };
     const { db, key } = setup();

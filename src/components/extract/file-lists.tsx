@@ -18,9 +18,9 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 
 /**
- * Parsing step 3 (D-196). One line per file the requirements come from, above the list: how many
+ * D-196. One line per file the requirements come from, above the list: how many
  * rows, whether the file was read whole, the rows whose kind waits on a person, and who confirmed
- * the list. Replaces step 2's status line. A writer's confirm button is always live; a list that
+ * the list. A writer's confirm button is always live; a list that
  * can't be confirmed yet says what comes first beside it, and refuses if pressed (interaction.md).
  */
 export function FileLists({
@@ -112,7 +112,7 @@ export function FileLists({
 }
 
 /**
- * Parsing step 4 (design C6): how a file's scanned pages were read, one muted line under the file's own. A page that gave no words folds
+ * How a file's scanned pages were read, one muted line under the file's own. A page that gave no words folds
  * under it with something to press (a clearer copy goes in on Files). While the pages are read the job tray's spinner is the only one.
  */
 function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable<FileReadView["scan"]>; canReread: boolean }) {

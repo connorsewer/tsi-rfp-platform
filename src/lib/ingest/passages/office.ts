@@ -9,7 +9,7 @@ import { leadingLabel } from "./labels";
 import { countChars, type LayoutReader, type Passage, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
 
 /**
- * Passage readers for Word, Excel and text files (parsing step 1). These files already say where
+ * Passage readers for Word, Excel and text files. These files already say where
  * their paragraphs, list items and rows are, so the cut follows the file; labels still come only
  * from the words typed in it.
  */
@@ -33,8 +33,6 @@ function passage(shape: PassageShape, text: string, locator: string, anchor: Pas
   const kind = shape === "paragraph" && found ? "list_item" : shape;
   return { shape: kind, text, label, body_start, page: null, page_end: null, locator, anchor: [anchor], style, chars: countChars(text) };
 }
-
-// ------------------------------------------------------------------ Word
 
 export const DOCX_READER = "docx-blocks@1";
 
@@ -154,8 +152,6 @@ export function docxXmlPassages(xml: string): PassageRead {
   return read(out, countChars(wordRunsToText(body)), DOCX_READER);
 }
 
-// ------------------------------------------------------------------ Excel
-
 export const XLSX_READER = "xlsx-rows@1";
 
 /** One passage per row with text, cells in column order with a tab between; formulas as their text, never evaluated. */
@@ -197,8 +193,6 @@ export function xlsxReader(): LayoutReader {
 
 const ID_CELL = /^([A-Za-z]{1,4}[-.]?)?\d{1,3}(\.\d{1,3}){0,5}[a-z]?[.)]?$/;
 
-// ------------------------------------------------------------------ text
-
 export const TEXT_READER = "text-lines@1";
 
 /** Paragraphs split at blank lines; a line that opens with a number or bullet starts an item. */
@@ -228,8 +222,6 @@ export function textPassages(raw: string): PassageRead {
   flush();
   return read(out, countChars(raw), TEXT_READER);
 }
-
-// ------------------------------------------------------------- page text
 
 export const PAGE_TEXT_READER = "page-text-lines@1";
 

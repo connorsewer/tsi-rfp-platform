@@ -1,6 +1,6 @@
 /**
- * R4b (DESIGN.md Ask, "Something true within half a second"). A turn's first step is the page the
- * person is on, read as them before the model runs (turn.ts `readFirst`). Its part is `page_read`'s
+ * A turn's first step is the page the person is on (DESIGN.md Ask, "Something true within half a second"),
+ * read as them before the model runs (turn.ts `readFirst`). Its part is `page_read`'s
  * own and carries this mark, which is never sent to the model: the panel names that page until the
  * model's first step shows, and the evals read that Ask didn't choose it.
  */

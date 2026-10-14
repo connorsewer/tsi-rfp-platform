@@ -41,7 +41,7 @@ describe("Ask's markdown", () => {
     expect(inline("Nothing [[made-up]] here", none)).toEqual([{ t: "text", v: "Nothing  here" }]);
   });
 
-  it("draws every marked id for the panel, a record's id in lower case, in the order a reader meets them (audit B4)", () => {
+  it("draws every marked id for the panel, a record's id in lower case, in the order a reader meets them", () => {
     const upper = ID.toUpperCase();
     expect(inline(`Due Friday [[${upper}]][[/rfps/x/plan]][[made-up]].`, "all")).toEqual([
       { t: "text", v: "Due Friday " },

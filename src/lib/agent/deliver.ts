@@ -36,8 +36,6 @@ export interface PostResult {
 
 export type Poster = (url: string, headers: Record<string, string>, body: string, allowPrivate: boolean) => Promise<PostResult>;
 
-// ---------------------------------------------------------------- addresses
-
 function ipv4Private(ip: string): boolean {
   const [a, b] = ip.split(".").map(Number);
   return (
@@ -110,8 +108,6 @@ export const postJson: Poster = (url, headers, body, allowPrivate) =>
     req.end(body);
   });
 
-// ---------------------------------------------------------------- bodies
-
 export function sign(secret: string, timestamp: string, body: string): string {
   return "v1=" + createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
 }
@@ -159,8 +155,6 @@ function requestFor(hook: HookRow, delivery: Pick<DeliveryRow, "delivery_id" | "
     body,
   };
 }
-
-// ---------------------------------------------------------------- the pass
 
 /**
  * Posts what's due, oldest first, up to a batch. A 2xx sends it. A 4xx other than 408 or 429

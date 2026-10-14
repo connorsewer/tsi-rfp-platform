@@ -5,7 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 
 /**
- * WO-ask (the spend hover) and `spend_mine`. AI spend, not Ask spend: the allowance
+ * The spend hover and `spend_mine`. AI spend, not Ask spend: the allowance
  * counts everything the person starts, Draft all included (D-182). This week runs from Monday
  * 00:00 TSI time (D-158), or from a later reset; a turn is counted by its correlation id.
  */
@@ -17,7 +17,6 @@ const round = (usd: number) => Math.round(usd * 10_000) / 10_000;
 const counted = (where: SQL | undefined) => and(where, ne(ai_runs.status, "refused_ceiling"), sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`);
 
 export interface MySpend {
-  /** When this week's count started. */
   since: string;
   /** When the allowance starts again: next Monday 00:00 TSI time. */
   resets_at: string;
@@ -39,7 +38,7 @@ export async function spendOf(db: Db, actor_id: string, now: Date = new Date()):
 }
 
 /**
- * D-182 (fork 5): whether a person's week is used up, read before a background run they
+ * D-182: whether a person's week is used up, read before a background run they
  * start is queued, so a run that could only stop at its first model call is refused up front.
  */
 export async function allowanceUsedUp(db: Db, actor_id: string, now: Date = new Date()): Promise<boolean> {

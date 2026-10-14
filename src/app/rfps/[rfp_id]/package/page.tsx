@@ -53,7 +53,7 @@ function fileList(files: { original_filename: string; note: string | null }[]): 
 
 
 /**
- * docs/ui/pages/package.md Files (WO-UI-23). Completeness and the attestation on the left,
+ * docs/ui/pages/package.md Files. Completeness and the attestation on the left,
  * the file table on the right; a file's text opens in the evidence panel.
  */
 export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
@@ -127,7 +127,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             {!canEdit ? (
               <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
             ) : items.length === 0 ? (
-              // A5-14, design C1: nothing to check until the files are in; a line, never a disabled button.
+              // Nothing to check until the files are in; a line, never a disabled button.
               <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
             ) : (
               <div>
@@ -222,7 +222,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             actions={
               <>
                 {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} />}
-                {/* A5-26: a viewer gets neither. A5-05, A5-14: the first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
+                {/* A viewer gets neither. The first read says what follows it; after it, the one "Read the RFP again". With no files, neither. */}
                 {canEdit &&
                   items.length > 0 &&
                   (firstRead ? (

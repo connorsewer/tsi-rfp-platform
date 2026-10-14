@@ -63,7 +63,7 @@ const BLANK: RequirementDraft = { text: "", label: "", mandatory_level: "mandato
 const BLANK_HEADING: RequirementDraft = { ...BLANK, kind: "heading" };
 
 /**
- * AE-2. Add the question extraction missed, or correct one it got wrong, in a small dialog.
+ * Add the question extraction missed, or correct one it got wrong, in a small dialog.
  * With `requirementId` it edits that row; with `below`, it adds one just under that row
  * (D-174: a heading the extraction missed); with neither, it adds one at the end.
  */
@@ -153,7 +153,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
 }
 
 /**
- * AE-2. Take a question off the list. The confirmation says what happens; the server
+ * Take a question off the list. The confirmation says what happens; the server
  * refuses, in a sentence, when a draft, an expert question or a gate still needs it.
  */
 export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemoved }: { rfpId: string; requirementId: string; name: string; remove: Act; onRemoved: () => void }) {
@@ -254,7 +254,7 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join }: { rfpId
   );
 }
 
-/** AE-2. A form or attachment the instructions name that extraction missed, added by name. */
+/** A form or attachment the instructions name that extraction missed, added by name. */
 export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   const [name, setName] = useState("");
   const { pending, error, run } = useAct(rfpId);

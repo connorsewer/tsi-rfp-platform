@@ -53,7 +53,7 @@ export function CardWording({
   );
 }
 
-/** Past about six lines in the panel, a source's words are clamped there, with "Show all" (design review). */
+/** Past about six lines in the panel, a source's words are clamped there, with "Show all". */
 const longWords = (words: string) => words.length > 320 || words.split("\n").length > 6;
 
 /** One place the wording came from: "From <file>, page 3" with a link to it, then its words. */

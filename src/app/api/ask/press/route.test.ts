@@ -103,7 +103,7 @@ describe("POST /api/ask/press", () => {
     expect(await again.json()).toMatchObject({ ok: false, code: "stale_card" });
   });
 
-  it("names the library entries an accepted answer change touched, so the panel asks where it lives, as Draft › Changes does (S2b)", async () => {
+  it("names the library entries an accepted answer change touched, so the panel asks where it lives, as Draft › Changes does", async () => {
     const db = getDb();
     const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31% of placements in year one.", origin: "responsive_export", content_hash: "rr" }).returning().get();
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Press", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
@@ -127,7 +127,7 @@ describe("POST /api/ask/press", () => {
     expect(getDb().select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card_id)).get()!.decision).toBe("pending");
   });
 
-  it("refuses a stale card with the sentence the card already shows, and makes a fresh card in its place (audit B5)", async () => {
+  it("refuses a stale card with the sentence the card already shows, and makes a fresh card in its place", async () => {
     const db = getDb();
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Stale", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const nikki: Principal = { person_id: "p-nikki", actor_id: DEMO_ACTOR_ID, role: "super_admin", via: "ask", correlation_id: `ask.${DEMO_ACTOR_ID}.b5` };

@@ -144,7 +144,7 @@ describe("which acts Ask may take", () => {
     expect(takeable.filter((d) => !d.describe).map((d) => d.name)).toEqual([]);
   });
 
-  // The model fills every field a tool has (S2d-3's live run sent `to: "none"`), so null is how it
+  // The model fills every field a tool has (a live run once sent `to: "none"`), so null is how it
   // leaves one out: a field it may leave out takes null too, and its describe says what null means.
   it("lets the model leave out a field with null wherever it may leave it out", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
@@ -180,7 +180,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   plan_set_milestone_status: { row: "the milestone", file: "src/components/decide/plan-rows.tsx", mark: "data-row={m.milestone_id}" },
   section_mark_ready: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
   section_reopen: { row: "the section's heading", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : (s.requirement_id ?? undefined)}" },
-  // An expert question lands on its row on Expert questions (slice A).
+  // An expert question lands on its row on Expert questions.
   sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -205,7 +205,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
-  // A question for the buyer lands on its row on Q&A (slice A); a dropped one leaves the list, so nothing lights.
+  // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_suggestion_keep: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -223,14 +223,14 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,
-  // Slice C: Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
+  // Files and checks marks no row for a file, a missing item or the submission method, so nothing lights.
   package_set_method: null,
   package_missing_handle: null,
   package_missing_reopen: null,
   package_file_correct: null,
   // People lists areas without a row mark; the rename shows in the area's own name.
   area_rename: null,
-  // Slice B: a library act lands on the Library, on the entry's row.
+  // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_tags: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_type: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
@@ -244,7 +244,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   library_owners_accept_suggestions: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
 };
 
-describe("where an act Ask runs lands (audit B4)", () => {
+describe("where an act Ask runs lands", () => {
   it("lists every act Ask runs itself, and the page that marks its row", () => {
     const runs = definitions().filter((d) => actWay(d) === "runs").map((d) => d.name);
     expect(runs.sort()).toEqual(Object.keys(LANDS_ON).sort());
@@ -252,7 +252,7 @@ describe("where an act Ask runs lands (audit B4)", () => {
   });
 });
 
-describe("where a card's act lands (audit B5)", () => {
+describe("where a card's act lands", () => {
   it("names a page with a view for every act Ask puts on a card", () => {
     const carded = definitions().filter((d) => actWay(d) === "card");
     expect(carded.map((d) => d.name).sort()).toEqual([...LANDS_ON_ACTS].sort());
@@ -292,7 +292,7 @@ describe("an act Ask runs", () => {
     expect(events()).toHaveLength(1);
   });
 
-  it("keeps what it returned in the call's own row and names the call on every event it writes, for a Retry after the step is lost (S2d)", async () => {
+  it("keeps what it returned in the call's own row and names the call on every event it writes, for a Retry after the step is lost", async () => {
     const { call, events, db, rfp_id } = setup();
     const said = await call("test_rename", { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, "c4");
     expect(events()[0].metadata.call).toEqual({ id: "turn-7:c4", act: "test_rename" });
@@ -343,7 +343,7 @@ describe("an act on a card", () => {
   });
 });
 
-describe("an act that proposes words (S2b)", () => {
+describe("an act that proposes words", () => {
   it("leaves one proposed change for the person, in this turn, and changes nothing else", async () => {
     const { call, db, rfp_id } = setup();
     const r = await call("test_revise", { rfp_id, requirement_id: "r-33", note: "Shorter." });
@@ -413,7 +413,7 @@ describe("a marked conversation", () => {
   });
 });
 
-describe("a call whose step and row were both lost (S2d)", () => {
+describe("a call whose step and row were both lost", () => {
   const wrote = (metadata: Record<string, unknown>, more: Partial<WorkflowEventRow> = {}) => ({ event_type: "task.renamed", related_object_id: null, metadata, ...more }) as WorkflowEventRow;
 
   it("is told from its events: the act ran, as the person, with the mark it ran under", () => {

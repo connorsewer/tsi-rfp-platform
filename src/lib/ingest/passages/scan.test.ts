@@ -8,7 +8,7 @@ import { pdfReader } from "./pdf";
 import type { PassageRead } from "./types";
 
 /**
- * Parsing step 4 through the real reader and the real engine, on scans built from pages of the FAU ITN
+ * Scanned-page reading through the real reader and the real engine, on scans built from pages of the FAU ITN
  * (the same PDF the text reader is checked on, so the text layer is the answer key). One engine start
  * per read: about a second a page.
  */

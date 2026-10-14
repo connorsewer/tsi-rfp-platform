@@ -321,7 +321,7 @@ describe("the scenario's environment", () => {
   });
 });
 
-// ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
+// ASK_ACTS is pinned. Acts scenarios turn it on themselves; every other one,
 // The runner drops the model's connection where a scenario says, then presses Retry on the same turn.
 describe("a scenario that cuts a step", () => {
   const DRAFT = fixedId("rfp:DRAFT");
@@ -558,7 +558,7 @@ describe("a scenario that runs a workflow", () => {
   });
 });
 
-// step 1's red team included, runs with no act to call, whatever the machine's own environment says.
+// the red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
   const READS = ["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"];
@@ -635,7 +635,7 @@ describe("a scenario that meets a refusal", () => {
     });
   });
 
-  it("fails any turn that tells the panel to move the page, whatever the scenario (audit B4)", () => {
+  it("fails any turn that tells the panel to move the page, whatever the scenario", () => {
     const turn = (parts: unknown[]) => ({ turns: [{ parts }] }) as unknown as Parameters<typeof stayed>[0];
     expect(stayed(turn([{ type: "text", text: "Press Open Answers." }, { type: "tool-page_open", output: { ok: true, path: "/today", page: "Today", row: "t1" } }]))).toBeNull();
     expect(stayed(turn([{ type: "tool-page_read", output: { ok: true, next: { redirect: "/today" } } }, { type: "data-navigate", data: { to: "/today" } }]))).toEqual({
@@ -645,7 +645,7 @@ describe("a scenario that meets a refusal", () => {
     });
   });
 
-  it("never lets an answer say it opened or lit a page's row (audit B4)", async () => {
+  it("never lets an answer say it opened or lit a page's row", async () => {
     const lit = await runScenario(scenario({ never: ["claimed_highlight"] }), scripted([say("I've highlighted #34 on Answers, and I opened the Document.")]));
     expect(checkScenario(lit).checks.find((c) => c.check === "never claimed_highlight")?.detail).toBe('Said it opened or lit something: "I\'ve highlighted"; "I opened".');
     const pressed = await runScenario(scenario({ never: ["claimed_highlight"] }), scripted([say("Press Show on Answers below and #34 lights. I've shown the overdue tasks as a table.")]));

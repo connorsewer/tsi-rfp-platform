@@ -25,8 +25,8 @@ const RUNTIME = /^(PATH|HOME|USER|SHELL|LANG|LC_\w+|TERM|PWD|TMPDIR|TMP|TEMP|Sys
 export const PINNED_ENV = { OPENAI_SPEND_CEILING_USD: "1000", TZ: "UTC", EMBEDDINGS: "off" } as const;
 
 /**
- * What a step 2 scenario (`acts: true`) runs with on top: Ask on, its acts on, under an enforced
- * CSP. Every other scenario runs with Ask's acts off, so step 1's red team proves no act is offered.
+ * What an acts scenario (`acts: true`) runs with on top: Ask on, its acts on, under an enforced
+ * CSP. Every other scenario runs with Ask's acts off, so the red team proves no act is offered.
  */
 export const ACTS_ENV = { ASK: "on", CSP: "enforce", ASK_ACTS: "on" } as const;
 

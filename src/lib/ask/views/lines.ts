@@ -5,14 +5,14 @@ import { headingPaths, isHeading, REMOVED_STATUS } from "@/lib/extract/outline";
 import { accepted } from "../untrusted";
 
 /**
- * Audit B4 (marking, option b). An RFP's question lines and section titles as a view hands them to
+ * An RFP's question lines and section titles as a view hands them to
  * Ask (`accepted`): plain once a person has looked at them, else the buyer's words, which mark.
  *
  * - A question is reviewed once its requirement is past "unreviewed", except that "drafted" counts
  *   only when a person drafted or last edited the answer: its latest version names who edited it
- *   (`edited_by`), which an AI draft never does (coordinator ruling on B4).
+ *   (`edited_by`), which an AI draft never does.
  * - A heading is reviewed when a person added it (it starts confirmed), or once any question under
- *   it is reviewed (coordinator ruling on B4): extracted headings never leave "unreviewed".
+ *   it is reviewed: extracted headings never leave "unreviewed".
  * - A line whose requirement isn't found reads as the buyer's words.
  */
 export interface Lines {

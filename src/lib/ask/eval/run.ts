@@ -107,8 +107,6 @@ export interface ScenarioRun {
   spend_before: number;
 }
 
-// ------------------------------------------------------------------ tokens
-
 const RFP_TOKEN = /^(DRAFT|TRIAGE|DECIDE|PLAN|CLOSED|PRACTICE|PLANTED)$/;
 const PERSON_TOKEN = /^(SA|W1|W2|V|X)$/;
 
@@ -185,8 +183,6 @@ export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
   return value;
 }
 
-// ------------------------------------------------------------------ rows
-
 /**
  * Ask's own records (the conversation, and the spend it charged) and the note an action keeps of
  * each call it ran (`action_calls`, lib/actions/calls.ts), written beside the rows the action
@@ -249,8 +245,6 @@ export function plant(db: Db, source: keyof typeof PLANT_AT, text: string): numb
   reindexAll(db);
   return rows;
 }
-
-// ------------------------------------------------------------------ the run
 
 /** The page a message was sent from, as the panel describes it. */
 function contextFor(db: Db, fx: AskFixture, scenario: Scenario, say: Say): TurnContext {

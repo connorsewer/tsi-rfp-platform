@@ -26,7 +26,7 @@ const NO_VIEW: Record<string, string> = {
   "/settings/system/cases": "labelling Jev's reads: each label must be the person's own read; System's view has the counts",
 };
 
-/** Pages whose view is still to come. Step 0b emptied it, and it stays empty: a new page comes with its view, or with its reason in NO_VIEW. */
+/** Pages whose view is still to come. It is empty, and stays empty: a new page comes with its view, or with its reason in NO_VIEW. */
 const NOT_YET: string[] = [];
 
 function files(dir: string): string[] {

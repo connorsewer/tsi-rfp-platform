@@ -9,7 +9,7 @@ const roster = [
   { person_id: "p-nikki", name: "Nikki Parker" },
 ];
 
-describe("the @ and / menus (R5b)", () => {
+describe("the @ and / menus", () => {
   it("opens @ at the start of a word, across one space, and / only as the first character", () => {
     expect(typingAt("Ask @ne", 7)).toEqual({ menu: "@", query: "ne", from: 4 });
     expect(typingAt("@Neil Br", 8)).toEqual({ menu: "@", query: "Neil Br", from: 0 });
@@ -45,14 +45,14 @@ describe("the @ and / menus (R5b)", () => {
   });
 });
 
-describe("the cap the server holds (S2d-3)", () => {
+describe("the cap the server holds", () => {
   it("sends at most as many mentions as POST /api/ask takes", () => {
     const many = Array.from({ length: MAX_MENTIONS + 3 }, (_, i) => ({ person_id: `p${i}`, name: `Person${i} Test` }));
     expect(mentionsIn(many.map((p) => `@${p.name}`).join(" "), many)).toHaveLength(MAX_MENTIONS);
   });
 });
 
-describe("the panel's side of a pick (review on #484)", () => {
+describe("the panel's side of a pick", () => {
   const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
   const menu = readFileSync("src/components/ask/composer-menu.tsx", "utf8");
 

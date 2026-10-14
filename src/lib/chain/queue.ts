@@ -9,7 +9,7 @@ import { jobs } from "@/lib/domain/schema";
 import { failJobIfOpen, type JobRow } from "@/lib/extract/jobs";
 
 /**
- * AI plan 2.6: one small durable queue for every background run. A run is a `jobs` row first
+ * One small durable queue for every background run. A run is a `jobs` row first
  * (kind, payload, status) and a promise second. One worker loop per process claims queued rows
  * (one UPDATE, so two workers never take the same row), runs them a few at a time, vouches for
  * each with a heartbeat while it runs, and decides what happens when one ends:
@@ -77,8 +77,6 @@ function retryLine(message: string, delay: number): string {
   const first = message.split(/(?<=\.)\s/)[0];
   return `${first} Trying again in ${delay >= 60_000 ? `${Math.round(delay / 60_000)} ${delay >= 120_000 ? "minutes" : "minute"}` : `${Math.round(delay / 1000)} seconds`}.`;
 }
-
-// ------------------------------------------------------------------ rows
 
 /**
  * Takes the oldest queued row of a kind this worker knows whose wait is over, and marks it
@@ -157,8 +155,6 @@ export function interruptStale(db: Db, before: string, opts: { exclude?: Readonl
   }
   return out;
 }
-
-// ---------------------------------------------------------------- worker
 
 interface Worker {
   db: Db;

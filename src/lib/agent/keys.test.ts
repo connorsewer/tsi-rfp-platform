@@ -12,7 +12,7 @@ const base = { name: "Connor Claude", on_behalf_of: "nikki.parker", lanes: ["pro
 const aiRun = { task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok" as const };
 
 describe("agent keys (D-079)", () => {
-  describe("who governs a key (G-04)", () => {
+  describe("who governs a key", () => {
     it("lets only a super admin grant lanes above read", () => {
       expect(lanesProblem(["propose", "ask"], false)).toBe(LANES_NEED_SUPER_ADMIN);
       expect(lanesProblem(["work"], false)).toBe(LANES_NEED_SUPER_ADMIN);
@@ -28,7 +28,7 @@ describe("agent keys (D-079)", () => {
       expect(mayRevoke(row, { actor_id: "nikki.parker", super_admin: true })).toBe(true);
     });
 
-    it("tells a super admin who granted a writer's key its lanes, and which keys act for someone with no sign-in (#395 L2, L3)", () => {
+    it("tells a super admin who granted a writer's key its lanes, and which keys act for someone with no sign-in (L3)", () => {
       const { db, maya, actor, made } = withMaya("super_admin");
       db.insert(S.people).values({ name: "Nikki Parker", email: "nikki.parker@tsico.com" }).run();
       // Maya made her own key as a super admin: nothing to say.

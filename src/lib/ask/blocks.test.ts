@@ -14,7 +14,7 @@ import { sourcesIn } from "./untrusted";
 import { turnMemo } from "./view";
 import { readView, VIEWS } from "./views";
 
-// Ask, Drawn (generative UI slice 1): a table shows only what page_read returned to the model for
+// Ask, Drawn: a table shows only what page_read returned to the model for
 // that person, in the same turn, through declared lists and declared columns, typed and checked on
 // the eval fixture, with outside text kept whole so the conversation marks.
 
@@ -63,7 +63,7 @@ const SAMPLES: Record<string, () => string> = {
   "/today": () => "/today",
 };
 
-describe("the declared lists (oversight's requirement 1)", () => {
+describe("the declared lists", () => {
   const declared = VIEWS.filter((v) => v.lists);
 
   it("are read on the fixture, and every cell of every declared column is its column's kind for every role", async () => {
@@ -106,7 +106,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
       expect(r.href).toBe(`/rfps/${fx.rfps.DRAFT}/requirements?req=${rows[i].id}`);
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
-    // DRAFT's AI drafts nobody has edited keep their questions the buyer's (coordinator ruling), so the column says whose words they are.
+    // DRAFT's AI drafts nobody has edited keep their questions the buyer's, so the column says whose words they are.
     expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
   });
 
@@ -142,7 +142,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
     expect(labels.rows.map((r) => r.cells.label)).toEqual([...numbers].sort((a, b) => b.localeCompare(a, "en-US", { numeric: true })).slice(0, 4));
   });
 
-  it("is only as wide as page_read: with sign-in on, each person's Today is their own (oversight's requirement 3)", async () => {
+  it("is only as wide as page_read: with sign-in on, each person's Today is their own", async () => {
     // With sign-in off (the demo), Today is the team's queue: every block is page_read's rows, the same for everyone.
     vi.stubEnv("SIGN_IN", "off");
     const team = await pageRows("SA", "/today", "acts");
@@ -187,7 +187,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
   });
 });
 
-describe("text from outside TSI (oversight's requirement 2)", () => {
+describe("text from outside TSI", () => {
   it("stays its outside() object in the block and the saved part, so showing unreviewed buyer rows marks a fresh conversation", async () => {
     // The planted RFP's lines are as extraction read them: nobody has reviewed one.
     const unreviewed = `/rfps/${fx.planted.buyer_file.rfp_id}/requirements`;
@@ -211,7 +211,7 @@ describe("text from outside TSI (oversight's requirement 2)", () => {
     expect(await marked(["label", "text"])()).not.toBeNull();
     // TSI's own fields only: nothing outside, nothing marked.
     expect(await marked(["label", "kind", "response"])()).toBeNull();
-    // Reviewed question lines with nothing planted in them are TSI's own too (option b): #42, which a person confirmed.
+    // Reviewed question lines with nothing planted in them are TSI's own too: #42, which a person confirmed.
     expect(await marked(["label", "text"], `${requirements()}?q=retention`)()).toBeNull();
     // An AI draft nobody has edited leaves its question the buyer's.
     expect(await marked(["label", "text"], requirements())()).not.toBeNull();
@@ -326,7 +326,7 @@ describe("ask_show, the tool", () => {
     expect([...so.read]).toEqual([pageKey(`${review()}?status=all`)]);
   });
 
-  it("counts a pinned record's page as read, only when the pin read (R2)", () => {
+  it("counts a pinned record's page as read, only when the pin read", () => {
     const opened = openConversation(db, as("SA"), { scope: "rfp", rfp_id: fx.rfps.DRAFT });
     if (!opened.ok) throw new Error(opened.message);
     const plan = `/rfps/${fx.rfps.DRAFT}/plan`;

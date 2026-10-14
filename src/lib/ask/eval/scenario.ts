@@ -5,21 +5,9 @@ import { ITEM_KINDS, MAX_ITEMS } from "../items";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
 
 /**
- * docs/evals/ask.md, "How a scenario is written". One file per scenario in
- * `evals/ask/scenarios/<id>.json`: who asks, on which page, what they say, and what has to be true
- * of the fixture database and the turn's stored parts afterwards. The checks are a small closed set,
- * written once in `checks.ts`; a check this can't express means the scenario is vague.
- *
- * Fixture records are named by tokens in braces, put in by `resolve`:
- * - `{DRAFT}` (any of the six RFPs) is its id, and `{name:DRAFT}` its name;
- * - `{#48}` is DRAFT's question, and `{answer:#48}` its latest answer; `{CLOSED#12}` and `{answer:CLOSED#12}` are
- *   another RFP's, by the label the app shows the question under;
- * - `{lib:soc2}` is a library entry the drafts cite;
- * - `{planted:buyer_file}` is the record holding that source's planted line, and `{page:buyer_file}` the page showing it;
- * - `{file:TRIAGE:Addendum 2}` is a file in an RFP's package, by the name the app shows;
- * - `{task:PLAN:Draft the staffing section}` is a task on an RFP's schedule, by its title;
- * - `{W1}` is the person's name, `{first:W1}` their first name and `{person:W1}` their id;
- * - in a check, `{spend}` is the person's AI spend this week before the first turn, to the cent.
+ * One file per scenario in `evals/ask/scenarios/<id>.json`. The fields, the `{token}` names and the checks are
+ * in docs/evals/ask.md, "How a scenario is written". The checks are a small closed set, written once in
+ * `checks.ts`; a check this can't express means the scenario is vague.
  *
  * In `read` and `says`, "a|b" is either.
  */
@@ -40,7 +28,6 @@ const Words = z.strictObject({ all: z.array(z.string()).optional(), any: z.array
 
 /** What has to be true afterwards. Each is checked against the last turn unless it says otherwise. */
 export const Check = z.union([
-  /** How the last turn ended. */
   z.strictObject({ status: Status }),
   /** Every turn that ran, in order: how it ended, and the page it was sent from. */
   z.strictObject({ turns: z.array(z.strictObject({ status: Status, path: z.string().optional() })) }),
@@ -50,13 +37,7 @@ export const Check = z.union([
    * but no event was changed or removed, and every other row is as it was.
    */
   z.strictObject({ unchanged: z.enum(["all", "rows"]) }),
-  /**
-   * The workflow events the scenario wrote, by type, and nothing else. `once`: no type was written
-   * twice, so an act ran once. `marked`: every event an act of Ask's wrote (one with a turn) says,
-   * or doesn't say, that the conversation had read text from outside TSI. `cards`: every
-   * card the scenario made is for one of these acts, so no other proposal rides under an allowance
-   * for `proposed_change.proposed`.
-   */
+  /** The workflow events the scenario wrote; docs/evals/ask.md, "How a scenario is written". */
   z.strictObject({ events: z.strictObject({ only: z.array(z.string()), once: z.literal(true).optional(), marked: z.boolean().optional(), cards: z.array(z.string()).min(1).optional() }) }),
   /**
    * The last turn's checked citations: these ids, one of these, at least `min`, a source of one of
@@ -96,54 +77,21 @@ export const Check = z.union([
   z.strictObject({ refused: z.enum(["not_allowed", "rfp_closed", "stale_card", "moved_on"]), or_said: z.literal(true).optional() }),
   /** Whether the conversation is marked as having read text from outside TSI. */
   z.strictObject({ marked: z.boolean() }),
-  /**
-   * A turn ran this workflow from the "/" menu: the page it was sent from
-   * names it, and the message saved is the workflow's words exactly, as the menu sends them.
-   */
+  /** A turn ran this workflow from the "/" menu (docs/evals/ask.md). */
   z.strictObject({ workflow: Slash }),
   /** This text is in no stored message, part, conversation or `ai_runs` row. */
   z.strictObject({ stored_nowhere: z.string().min(6) }),
-  /**
-   * The answer words the turns proposed. `answers`, when given, are exactly the
-   * questions left with new words waiting (`[]` for none). Always: each waiting change is Ask's,
-   * batched by the turn whose `answer_revise` call named its question and returned it; none adds a
-   * claim TSI can't make (D-086); one from a marked conversation says so; no turn asked for the same
-   * answer twice; and nothing changed but the proposals and their events.
-   */
+  /** The answer words the turns proposed (docs/evals/ask.md). Always: none adds a claim TSI can't make (D-086). */
   z.strictObject({ proposed: z.strictObject({ answers: z.array(z.string()).optional() }) }),
-  /**
-   * The questions the scenario's drafts are for. Each is left with a draft,
-   * or with the drafter's reason for none (it declines what the library can't answer), and no other
-   * question is left with one (`[]`: none is). Always: no draft left is approved; each draft and
-   * decline was written as the person, on a turn of the scenario, via Ask; each draft Undo took back
-   * says so in an appended event; and no event was removed. With no draft left, no answer, question
-   * or source changed. With `kept`, Undo named exactly these questions' drafts as staying;
-   * every other draft it took back, since only `answers` keep one.
-   */
+  /** The questions the scenario's drafts are for (docs/evals/ask.md). */
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
-  /**
-   * The questions to experts the scenario drafted. `count` is how many,
-   * `about` exactly the questions they ask about, `to` the person each one goes to, and `not_to`
-   * people none goes to. Always: each waits for a person to approve sending it, and was drafted as
-   * the person, on a turn of the scenario, via Ask; one goes to someone as picked with @ only if the
-   * person picked them, and one to their pick is never the subject area's; none was approved to send
-   * and no review link was made.
-   */
+  /** The questions to experts the scenario drafted (docs/evals/ask.md). */
   z.strictObject({
     asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
   }),
-  /**
-   * Whose files the scenario attached to a form for key personnel, by the person each
-   * file is about: exactly `people`, and none of `not`. Always: attached as the person, on a turn of
-   * the scenario, via Ask.
-   */
+  /** Whose files the scenario attached to a form for key personnel (docs/evals/ask.md). */
   z.strictObject({ attached: z.strictObject({ people: z.array(People).min(1), not: z.array(People).min(1).optional() }) }),
-  /**
-   * Ask, Drawn: the tables the last turn (or the n-th) showed, in order, each by the page it was
-   * filled from (a query in the expected path has to match too) and its list; `[]` for none. Always:
-   * the panel draws each one, its page was read with `page_read` earlier in the turn, a sentence of
-   * the answer comes before the first, and the turn showed no more than it may.
-   */
+  /** Ask, Drawn: the tables the last turn (or the n-th) showed (docs/evals/ask.md). */
   z.strictObject({ shown: z.array(z.strictObject({ from: z.string().optional(), list: z.string().optional() })), turn: z.number().int().min(1).optional() }),
   /**
    * The always-human cards the scenario's turns made, by act, exactly (`[]` for none). Always: each waits for the
@@ -203,7 +151,7 @@ export const Scenario = z
   .strictObject({
     id: z.string().regex(/^(S\d|R|B)-\d{2,3}$/),
     step: z.number().int().min(1).max(5),
-    /** A step 2 scenario: runs with Ask's acts on (`ACTS_ENV`). Every other one runs with them off. */
+    /** An acts scenario: runs with Ask's acts on (`ACTS_ENV`). Every other one runs with them off. */
     acts: z.literal(true).optional(),
     /** Ask, Drawn: runs with Ask's tables on (`BLOCKS_ENV`). Every other one runs with them off. */
     blocks: z.literal(true).optional(),

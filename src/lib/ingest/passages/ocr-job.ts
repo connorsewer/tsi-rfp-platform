@@ -10,7 +10,7 @@ import { bandLine } from "./scan-bands";
 import { readPassages, type FileCoverage } from "./store";
 
 /**
- * Parsing step 4: a file's scanned pages are read in the background, never inside Add files (a page
+ * A file's scanned pages are read in the background, never inside Add files (a page
  * takes seconds). The text read records them as pending and queues this; the job reads each picture,
  * cuts the passages again with the scanned pages in them, and writes the pages' words where Ask's
  * file read, Show text and search look (`document_chunks`). Two at a time at most (`limit`), so a

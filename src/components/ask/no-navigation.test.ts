@@ -95,7 +95,7 @@ function routerCalls(file: string): Call[] {
   return calls;
 }
 
-describe("Ask's panel moves the page only from a press (audit B4)", () => {
+describe("Ask's panel moves the page only from a press", () => {
   const files = readdirSync(DIR).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
   const calls = files.flatMap(routerCalls);
 

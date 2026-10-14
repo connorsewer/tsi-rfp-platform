@@ -2,8 +2,8 @@ import { bareMarker, leadingLabel } from "./labels";
 import { countChars, type Passage, type PassageShape, type PassageSpan } from "./types";
 
 /**
- * Cuts a PDF's text into passages from where each piece sits on the page and what font it's in
- * (parsing step 1). Pure: it takes the text runs pdf.js reports and returns passages, so it is
+ * Cuts a PDF's text into passages from where each piece sits on the page and what font it's in.
+ * Pure: it takes the text runs pdf.js reports and returns passages, so it is
  * tested without a PDF and any reader that reports runs can use it.
  *
  * What it keeps that page text loses: a list number drawn as its own object (Bonfire draws every

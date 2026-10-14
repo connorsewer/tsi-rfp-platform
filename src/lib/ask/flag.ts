@@ -33,7 +33,7 @@ export function markedActsOnCards(mode = process.env.ASK_ACTS_MARKED): boolean {
 }
 
 /**
- * Ask, Drawn (generative UI slice 1). Whether Ask may show a list it read as a table the app draws
+ * Ask, Drawn. Whether Ask may show a list it read as a table the app draws
  * (`ask_show`): `ASK_BLOCKS=on` on top of `askOn`, off by default. A table is a read, so it doesn't
  * wait on ASK_ACTS: turning it on shows tables to everyone who uses Ask.
  */

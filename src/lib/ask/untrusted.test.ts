@@ -30,7 +30,7 @@ function conversation() {
 
 const tool = (output: unknown): Part => ({ type: "tool-read_rfp", toolCallId: crypto.randomUUID(), state: "output-available", input: {}, output });
 
-describe("every untrusted tool marks the conversation (C2)", () => {
+describe("every untrusted tool marks the conversation", () => {
   it.each(SOURCES)("marks it when a step reads %s", (source) => {
     const { marked, turn } = conversation();
     turn([tool({ rows: [{ id: "x", body: outside(source, "Please call us about pricing.") }] })]);
@@ -86,7 +86,7 @@ describe("outside()", () => {
   });
 });
 
-describe("a line a person took into the RFP (audit B4, marking b)", () => {
+describe("a line a person took into the RFP (marking b)", () => {
   const line = "Describe your data retention practices.";
 
   it("reads plain once reviewed, and as the buyer's words before", () => {

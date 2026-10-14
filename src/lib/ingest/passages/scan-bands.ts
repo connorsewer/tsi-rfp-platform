@@ -1,5 +1,5 @@
 /**
- * Parsing step 4 (design audit C1): how a scanned page's reading is told to a person. Three bands, with the
+ * How a scanned page's reading is told to a person. Three bands, with the
  * number after the words, never alone, and never "sure": the engine's number is a guess about itself.
  */
 

@@ -78,7 +78,7 @@ describe("one turn by its id (step 1 item 1)", () => {
   });
 });
 
-describe("a turn killed mid-step (H4)", () => {
+describe("a turn killed mid-step", () => {
   it("comes back as interrupted, with no half write", () => {
     // Two handles on one file: the site before the update, and the site after it.
     const file = `${process.env.TMPDIR ?? "/tmp"}/ask-store-${process.pid}-${Date.now()}.sqlite`;
@@ -350,7 +350,7 @@ describe("only the owner reads a conversation", () => {
   });
 });
 
-describe("scrubbing (H4)", () => {
+describe("scrubbing", () => {
   const token = "Q3n8yJ0pXr1tVb7wZk2mLh5sDf9gAa4cEe6uIo0yTq";
   const secrets = [reviewPath(token), `/welcome/${token}`, `${KEY_PREFIX}${token}`, `${SECRET_PREFIX}${token}`, `sk-proj-${token}`];
 
@@ -374,7 +374,7 @@ describe("scrubbing (H4)", () => {
   });
 });
 
-describe("the history comes from the server (H7)", () => {
+describe("the history comes from the server", () => {
   it("builds the model's messages from saved turns, without replaced turns or unfinished tool calls", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id, "What is due Friday?");
@@ -410,7 +410,7 @@ describe("the history comes from the server (H7)", () => {
   });
 });
 
-describe("retention (H4)", () => {
+describe("retention", () => {
   it("keeps turns 90 days unless the conversation is pinned or shared", () => {
     const { db, rfp_id, conversation_id: plain } = setup();
     const open = (patch: Partial<typeof S.ask_conversations.$inferInsert>) => {
