@@ -326,7 +326,6 @@ function refusalOf(result: unknown): ActionRefusal {
   return said ? refuse("invalid_input", said) : refusal("card_bad_input");
 }
 
-
 /**
  * Who a press runs as. The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask
  * ran does, and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask
