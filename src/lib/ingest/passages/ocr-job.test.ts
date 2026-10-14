@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,6 +15,20 @@ import { textOpenRows } from "@/lib/extract/text-check";
 import { OCR_KIND, scanReadWaiting } from "./ocr-job";
 import { layoutReaderOf, passagesOf, readPassages } from "./store";
 import { buildPdf, renderPdfPage, SCAN_PROFILE } from "./scan-fixtures";
+
+// The engine's answer for the same bytes and pages is the same, so a file read again by a later test reuses the first run's words (scan.test.ts runs the real engine on every path).
+vi.mock("./ocr", async (original) => {
+  const real = await original<typeof import("./ocr")>();
+  const memo = new Map<string, ReturnType<typeof real.ocrPdfPages>>();
+  return {
+    ...real,
+    ocrPdfPages: (file: string, pages: number[], opts?: Parameters<typeof real.ocrPdfPages>[2]) => {
+      const key = `${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}:${pages.join(",")}`;
+      if (!memo.has(key)) memo.set(key, real.ocrPdfPages(file, pages, opts));
+      return memo.get(key)!;
+    },
+  };
+});
 
 /** A scanned PDF through Add files' own read: pending first, then the background job, then whole. */
 const FAU = path.join(process.cwd(), "evals/passages/fau-itn-0008/FAU 2027-ITN-0008-AK.pdf");
@@ -151,16 +166,20 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     const page = await renderPdfPage(FAU, 5, { degrade: SCAN_PROFILE });
     const two = path.join(dir, "two.pdf");
     fs.writeFileSync(two, buildPdf([{ text: { str: "Describe your approach to the project and the people who will do the work." } }, { image: page }]));
+    // A different file, so its read is a real run that ends after the first file's (whose words an earlier test already has).
+    const other = path.join(dir, "other.pdf");
+    fs.writeFileSync(other, buildPdf([{ text: { str: "Describe your approach to the project and the people who will do the work." } }, { image: await renderPdfPage(FAU, 6, { degrade: SCAN_PROFILE }) }]));
     const { db, rfp, item } = readBefore(two);
     const second = db
       .insert(package_items)
-      .values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", original_filename: "scan-2.pdf", normalized_display_name: "Scan 2", captured_by: "t.one", storage_reference: two, mime_type: "application/pdf", document_type: "solicitation" })
+      .values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", original_filename: "scan-2.pdf", normalized_display_name: "Scan 2", captured_by: "t.one", storage_reference: other, mime_type: "application/pdf", document_type: "solicitation" })
       .returning()
       .get();
     const gateway = createExtractStubGateway();
     startWorker(db, gateway, { recover: false });
-    await extractText(db, item.package_item_id, { correlation_id: "d1" });
+    // The slow file first, so the quick one finishes while it is still being read.
     await extractText(db, second.package_item_id, { correlation_id: "d2" });
+    await extractText(db, item.package_item_id, { correlation_id: "d1" });
     await drain(db);
 
     const done = jobsOf(db);
