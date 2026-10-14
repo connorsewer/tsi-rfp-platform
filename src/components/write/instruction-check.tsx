@@ -55,7 +55,7 @@ export function InstructionCheck({ rfpId, state, check }: { rfpId: string; state
           <span>
             {state.none.length
               ? `${state.none.length} of ${open} ${state.none.length === 1 ? "has" : "have"} no place in the response yet.`
-              : `Every one of ${open} has a place in the response${Object.values(state.suggested).some((p) => p.draft) ? ", some in drafts" : ""}.`}
+              : `${state.open === 1 ? "The 1 mandatory instruction has" : `All ${state.open} mandatory instructions have`} a place found in the response${Object.values(state.suggested).some((p) => p.draft) ? ", some in drafts" : ""}. Nobody has confirmed ${state.open === 1 ? "it" : "them"} yet.`}
           </span>{" "}
           {press("Check again")} <TextLink href={`/rfps/${rfpId}/submission`}>Open the compliance matrix</TextLink>
         </>

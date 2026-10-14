@@ -310,7 +310,7 @@ function Answer({
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
-        {!print && <LeadInNote rows={a.lead_in} />}
+        {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           <span className="min-w-0 text-pretty">{a.question}</span>
