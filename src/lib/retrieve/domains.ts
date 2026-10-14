@@ -50,8 +50,8 @@ export const splitCollections = (raw: string) =>
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * Jev audit step 5. A keyword matches at the start of a word, never inside one: "rate" no longer
- * tags "accurate" as pricing, nor "api" "capital", nor "tax" "syntax". A short keyword (four
+ * Jev audit step 5. A keyword matches at the start of a word, never inside one: "rate" does not
+ * tag "accurate" as pricing, nor "api" "capital", nor "tax" "syntax". A short keyword (four
  * letters or fewer) must be the whole word, plural allowed, so "fee" doesn't tag "feedback";
  * a longer one still matches its forms ("recruit" in "recruiting", "indemnif" in "indemnify").
  */

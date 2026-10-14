@@ -125,7 +125,7 @@ function strip(text: string): string {
   return t;
 }
 
-/** TSI Canada is a small operation that bids debt collection only (Connor, 25 Sep): a Canadian notice is kept only on the collections search. */
+/** TSI Canada is a small operation that bids debt collection only: a Canadian notice is kept only on the collections search. */
 const CANADA_SEARCHES: ReadonlySet<LineOfBusiness> = new Set(["ARM"]);
 
 /** The search a notice matches best, or null when it isn't TSI's kind of work. */

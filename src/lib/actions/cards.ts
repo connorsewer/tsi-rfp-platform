@@ -56,7 +56,7 @@ export type Pressed = {
   target?: { target_type: string; target_id: string };
   card_id?: string;
   link?: { path: string; expires_at: string | null };
-  /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone (review H1). */
+  /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone. */
   links?: PressedLink[];
 };
 /** One of several links a press made, shown once in the maker's browser and stored nowhere. `label` names its record or its owner. */
@@ -161,7 +161,7 @@ const sameVersions = (a: Record<string, number | string> | null, b: Record<strin
  * WO-ask step 3 (2c, review H2a): the words an always-human card's wording came from, read from the record: the act's own
  * (its preview's `quotes`), then the record Ask named (`source`, or "message" for the person's message on the card's turn).
  * Null when Ask named one that holds no words, or one of a practice RFP the card's maker can't see. Read the same way, as the
- * maker, when the card is made, drawn and pressed, so the words beside Ask's wording can't drift between them (review addition 1).
+ * maker, when the card is made, drawn and pressed, so the words beside Ask's wording can't drift between them.
  */
 function quotesOf(db: Db, drawn: ActionPreview, source: string | null, turn_id: string | undefined, maker: string): SourceQuote[] | null {
   const own = [...(drawn.quotes ?? [])];
@@ -214,7 +214,7 @@ export async function mintCard<S extends z.ZodType>(
     const input = checked.input as Record<string, unknown>;
     const drawn = await preview(checked.input, { db, principal });
     if (isActionRefusal(drawn)) return drawn;
-    // 2c (review H2a): words that are the record go on the card only beside the words they came from, read from the record.
+    // 2c: words that are the record go on the card only beside the words they came from, read from the record.
     const source = def.wording ? (opts.source ?? null) : null;
     const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
@@ -222,7 +222,7 @@ export async function mintCard<S extends z.ZodType>(
       proposed_change_id: randomUUID(),
       action: def.name,
       action_input: input,
-      // Where the sentence's words came from when nobody at TSI wrote them, so the card can say so (oversight L2 on #384).
+      // Where the sentence's words came from when nobody at TSI wrote them, so the card can say so.
       preview: { says: drawn.says, shows: drawn.shows ?? null, ...(drawn.from ? { from: drawn.from } : {}), ...(quotes ? { quotes, source } : {}) },
       versions_read: drawn.versions,
       created_by: principal.actor_id,
@@ -254,8 +254,7 @@ const byName = (name: string): ActionDef | undefined => (Object.hasOwn(REGISTRY,
 
 /**
  * A person on a card, by name: from the roster when they have an account (whatever their id looks
- * like), else a `first.last` id read as a name (AGENTS.md), else `otherwise`, never an id
- * (oversight low on #435).
+ * like), else a `first.last` id read as a name (AGENTS.md), else `otherwise`, never an id.
  */
 function nameOf(db: Db, actor_id: string, otherwise: string): string {
   const named = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get()?.name;
@@ -381,7 +380,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (!agent && !mine) return refusal("card_not_mine", { owner: makerOf(db, card.created_by) });
   // A fresh card goes on the maker's turn, in the old one's place: only the maker makes one (audit B5).
   if (body.decision === "fresh" && !mine) return refusal("card_fresh_theirs", { owner: makerOf(db, card.created_by) });
-  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does (oversight L1 on #381),
+  // The maker presses on the card's turn, so every event the press writes names that turn, as an act Ask ran does,
   // and a card from a conversation that read outside text says so on what it writes, whoever presses it. A card Ask made is Ask's
   // whatever surface presses it, so its press always runs via Ask (WO-ask step 3, review H1); an outside agent's keeps D-189's record.
   const turned: Principal = agent ? { ...principal, correlation_id: `agent-request-${agent.request_id}` } : { ...principal, via: "ask", correlation_id: card.batch_id, turn_id: card.batch_id };
@@ -399,7 +398,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
       .set({ decision, decided_by: principal.actor_id, decided_at: new Date().toISOString() })
       .where(and(eq(proposed_changes.proposed_change_id, card.proposed_change_id), eq(proposed_changes.decision, "pending")))
       .run().changes === 1;
-  // A press that lost the race to another says what the card became, read again: dismissed or pressed (oversight low on #435).
+  // A press that lost the race to another says what the card became, read again: dismissed or pressed.
   const lost = () => refusal("card_decided", { decision: db.select({ d: proposed_changes.decision }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, card.proposed_change_id)).get()?.d ?? "accepted" });
   const record = (decision: "accepted" | "rejected", metadata: Record<string, unknown> = {}) =>
     chargeTo(chargeOf(on), () => appendEvent(db, on, {
@@ -491,8 +490,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   const before = db.select({ at: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.at ?? 0;
   let result: unknown;
   try {
-    // A link the act makes comes back for the card's maker, a person, as at its button, and for nobody else (review H1).
-    // 2c (review H2b): words that are the record name the card they were pressed on, its source, and what the person changed.
+    // A link the act makes comes back for the card's maker, a person, as at its button, and for nobody else.
+    // 2c: words that are the record name the card they were pressed on, its source, and what the person changed.
     const wording = confirm && def.wording ? { card: card.proposed_change_id, source: storedWording(card.preview).source, edited: changed.filter((k) => def.wording!.some((f) => f.name === k)) } : null;
     const as: Principal = { ...on, ...(from ? { rationale_from: from } : {}), ...(wording ? { wording } : {}) };
     result = await runAction(def, as, edited, { db, ...(gateway ? { gateway } : {}), ...(mine ? { forPerson: true as const } : {}) });

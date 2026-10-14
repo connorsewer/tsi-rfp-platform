@@ -12,8 +12,8 @@ import { fixtureRegistryRows } from "@/lib/retrieve/import/facts-registry";
 
 /**
  * The UI fixture (`scripts/seed-ui-fixture.ts`), as a function the Ask fixture builds on. It reads
- * the prototype snapshot (`docs/ui/prototypes/data.js`, extracted read-only from the demo db on
- * 2026-09-22, relative to the working directory) so the UI can render where Nikki's files and the
+ * the prototype snapshot (`docs/ui/prototypes/data.js`, extracted read-only from the demo db,
+ * relative to the working directory) so the UI can render where Nikki's files and the
  * 3,520-item library aren't available: a cloud session, CI, a fresh clone. Nothing calls a model.
  *
  * What it holds: the 3 demo RFPs, Saskatchewan at drafting with 84 requirements, 33 unresolved

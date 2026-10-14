@@ -3,7 +3,7 @@ import { tableHtml } from "../../src/lib/agent/table-view";
 import { checkA11y } from "./axe";
 
 /**
- * D-192 (review H9). The MCP Apps view show_table is drawn with, in Chromium, framed as a host
+ * D-192. The MCP Apps view show_table is drawn with, in Chromium, framed as a host
  * frames it: sandboxed with scripts and nothing else. This page plays the host, answers
  * ui/initialize with a hostile theme, and checks what the view draws, refuses and sends.
  */

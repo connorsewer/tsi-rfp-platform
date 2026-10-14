@@ -25,7 +25,7 @@ import { pageList, PAGES_PLACEHOLDER, pagesSection } from "../manual";
  * replayed the same way, beside the turn's steps.
  *
  * D-184. The manual's page list, compiled from the views, is left out of the key and its hash kept
- * beside the step (`pages`). A page added to the app no longer moves every stored step: a step
+ * beside the step (`pages`). A page added to the app does not move any stored step: a step
  * recorded under another page list still replays, and the run names its scenario as recorded under
  * an older page list. Everything else in the manual stays in the key.
  */
@@ -148,7 +148,7 @@ const saidPart = (part: LanguageModelV4Content) => (part.type === "text" || part
 
 /**
  * A step that says nothing and shows no sign it reached the model: no tokens counted, or a finish
- * reason of "other" or "error". That is a dropped call, not an answer (R-81 on #545), so it isn't
+ * reason of "other" or "error". That is a dropped call, not an answer (R-81), so it isn't
  * stored: stored, it would replay as a silent turn on every run. The step reads as not stored
  * until a live run records it again.
  */

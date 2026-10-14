@@ -60,7 +60,7 @@ export interface RfpDetailsValues {
   questions_deadline: string;
   /** The CRM's RFP Type (set-aside M15); blank when nobody said. */
   rfx_type: string;
-  /** AE-2: the fields that used to come only from the CRM. Choice fields hold the enum value. */
+  /** AE-2: the fields the CRM supplies. Choice fields hold the enum value. */
   account_type: string;
   /** Dollars as a plain number ("1200000"), blank when unknown. */
   estimated_annual_value: string;

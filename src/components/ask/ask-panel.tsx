@@ -53,7 +53,7 @@ const BUSY = note("busy_answering");
  * your conversations on the left, the column, and, widest, the live page beside them as the canvas,
  * where a table opened wide lies over the page until Back. Its keys live in the keymap's "ask" layer (resolve.ts): while
  * focus is in the panel, the page's keys stand down. One polite live region says each finished
- * paragraph once and how every turn ended (review finding 3).
+ * paragraph once and how every turn ended.
  */
 
 /** The page the person is on, without the dock's own state. */
@@ -210,7 +210,7 @@ export function AskPanel({
     { layer: "ask", within: panel, group: "Ask" },
   );
 
-  // Review finding 4: a turn that ends with focus in the panel, and focus lost (the stop button gone, a choice disabled), hands it to the composer.
+  // A turn that ends with focus in the panel, and focus lost (the stop button gone, a choice disabled), hands it to the composer.
   const inside = useRef(false);
   useEffect(() => {
     const away = (e: PointerEvent) => {
@@ -228,9 +228,9 @@ export function AskPanel({
     if (ended && inside.current && lost) composer.current?.focus({ preventScroll: true });
   }, [running]);
 
-  // Review finding 3: one polite live region for the panel. Each turn seen running says its finished paragraphs once, then how it ended.
+  // One polite live region for the panel. Each turn seen running says its finished paragraphs once, then how it ended.
   // What a turn has said is kept by its words, not a count: when the saved turn replaces the streamed one its
-  // paragraphs can split differently, and a count would say one again or skip one (oversight L2).
+  // paragraphs can split differently, and a count would say one again or skip one.
   const live = useRef<HTMLDivElement>(null);
   const said = useRef(new Map<string, Map<string, number>>());
   useEffect(() => {
@@ -308,7 +308,7 @@ export function AskPanel({
   /** Sends a message now, or queues it behind the running turn; false when it can't go yet and stays in the field. */
   const dispatch = (message: string, context: TurnContext, mentions: Mention[]): boolean => {
     if (running) {
-      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal).
+      // One message waits at a time: the field keeps the next words while "Queued" shows the first (IX-05: a state, never a refusal; D-199).
       if (queued) {
         composer.current?.focus();
         return false;
@@ -325,7 +325,7 @@ export function AskPanel({
 
   const submit = () => {
     const message = draft.trim();
-    // IX-05: Send on an empty field is live and puts the person in the field; it needs no sentence.
+    // IX-05, D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
     if (!message) return composer.current?.focus();
     // R5b: only the people picked from "@" whose names are still in the words (S2d-3 resolves them again).
     if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;
@@ -347,7 +347,7 @@ export function AskPanel({
     setPinNote(null);
   };
 
-  // Review finding 2: the same actions every render, so a finished turn doesn't draw again while another streams.
+  // The same actions every render, so a finished turn doesn't draw again while another streams.
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
   const { press, undoTurn, decideChange } = ask;
   const pressCard = useCallback(

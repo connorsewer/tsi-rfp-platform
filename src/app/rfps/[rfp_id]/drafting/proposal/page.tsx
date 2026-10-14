@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * D-177. Draft › Proposal: the full package in Nikki's branded template, open from the moment Plan
- * & assign is done so the team works on the real document while they write (Connor, 8 Oct). The
+ * & assign is done so the team works on the real document while they write. The
  * still-to-fill list is read from a real fill of the template, so it lists exactly what the file
  * would still show as a [bracket].
  */

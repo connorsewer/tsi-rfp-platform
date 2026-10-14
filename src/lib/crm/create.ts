@@ -13,7 +13,7 @@ import { recordEvent } from "@/lib/domain/events";
 
 /**
  * D-180. An RFP converted from Intake gets its CRM record from the app, so nobody types it in
- * twice and nothing converted goes missing from the CRM (Connor, 8 Oct: "on convert").
+ * twice and nothing converted goes missing from the CRM.
  *
  * A person always sees the record first and presses Create: the account and contact it hangs
  * on, every field it gets, and who owns it. Nothing is created on a timer. The CRM's RFP layout

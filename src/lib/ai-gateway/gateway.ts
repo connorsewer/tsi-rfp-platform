@@ -41,7 +41,7 @@ const MODEL_CALL_TIMEOUT_MS = 120_000;
 /**
  * Per tier for task calls. Requirement decomposition on gpt-6-luna measured 396 s for one call
  * (19k output tokens); extraction runs detached, so a long limit stalls no tab. Reasoning calls run
- * inside a request (gpt-6-sol: decision package 27 s, plan 19 s, draft 7 s on 2026-09-22).
+ * inside a request (gpt-6-sol: decision package 27 s, plan 19 s, draft 7 s).
  */
 const TIER_TIMEOUT_MS: Record<ModelTier, number> = { fast: 600_000, reasoning: 180_000 };
 /** One retry on a transient provider error, not the SDK's default two: a stalled tab costs more than a lost call. */

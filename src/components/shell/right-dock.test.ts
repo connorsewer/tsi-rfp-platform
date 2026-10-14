@@ -9,7 +9,6 @@ describe("right dock", () => {
     expect(shownTab([], "evidence")).toBe(null);
   });
 
-  // Review finding 1: a citation in Ask opened Evidence behind it.
   it("puts the tab opened last in front", () => {
     // A citation clicked in Ask: Evidence comes forward, and again for another source.
     expect(frontTab({ ev: null, ask: "c-1" }, { ev: "e-1", ask: "c-1" }, "ask")).toBe("evidence");

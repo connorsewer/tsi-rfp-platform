@@ -24,7 +24,7 @@ export type OwnerScope =
   /** A section as the Answers list groups it ("Section 4"). */
   | { kind: "section"; section: string }
   | { kind: "unassigned" }
-  /** Every question, owned or not: one writer takes the whole RFP (Nikki, 8 Oct). */
+  /** Every question, owned or not: one writer takes the whole RFP. */
   | { kind: "all" };
 
 export type AssignOwnersResult =

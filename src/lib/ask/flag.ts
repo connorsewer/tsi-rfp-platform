@@ -24,7 +24,7 @@ export function askActsOn(acts = process.env.ASK_ACTS, ask = process.env.ASK, cs
 export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (principal.role === "writer" || principal.role === "super_admin");
 
 /**
- * WO-ask step 2, oversight's decision B. In a conversation that read text from outside TSI (marked),
+ * WO-ask step 2, decision B. In a conversation that read text from outside TSI (marked),
  * Ask's acts still run, each event saying so. `ASK_ACTS_MARKED=cards`, off by default, is the
  * fallback: there, every act goes on a card the person presses instead.
  */

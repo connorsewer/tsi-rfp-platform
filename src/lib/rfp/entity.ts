@@ -31,8 +31,7 @@ export const COMPANY: Record<Entity, string> = { TSI: "TSI (Transworld Systems I
 export const TSI_COMPANIES = Object.values(COMPANY);
 
 /**
- * The sister companies whose own material stays out of another company's bid (Nikki, WR Berkley,
- * 8 Oct: a DebtNext answer drew on TSI Canada): the library tag each carries, and the names it goes by.
+ * The sister companies whose own material stays out of another company's bid: the library tag each carries, and the names it goes by.
  */
 const SISTERS: ReadonlyArray<{ entity: Entity; tag: LineOfBusiness; name: RegExp }> = [
   { entity: "TSI_CANADA", tag: "TSI_CANADA", name: /\bTSI[- ]Canada\b|\bTransworld Systems Canada\b/i },

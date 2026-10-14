@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/fix-library-facts.ts [--apply] [--out report.md] [--actor "Connor Laughlin"]`
  *
- * Connor, 2026-09-24: TSI holds neither ISO 27001 nor HITRUST, and SOC 2 is a report. Rewrites
+ * TSI holds neither ISO 27001 nor HITRUST, and SOC 2 is a report. Rewrites
  * the library answers that say otherwise (src/lib/library/fact-fix.ts). Without `--apply` it only
  * prints every change, before and after, and writes nothing. With `--apply` each change is the
  * answer's next version (editContentItem), so it is on the answer's history and can be undone;

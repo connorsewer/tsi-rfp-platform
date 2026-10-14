@@ -21,7 +21,7 @@ const CRM_VALUE_UNKNOWN = "unknown here (see the CRM record)";
 
 /**
  * Zoho's side of the map, transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`. API names
- * come from Connor's export of the Zoho RFP module (2026-09-23); `confirmed` stays false
+ * come from an export of the Zoho RFP module; `confirmed` stays false
  * until the mapping is agreed. Zoho has no support tier field.
  * ponytail: eight rows inline beats reading a CSV out of the vault at runtime.
  */

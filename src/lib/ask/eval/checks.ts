@@ -93,7 +93,7 @@ const canonicalList = (xs: readonly string[]) => JSON.stringify(xs);
 /** Whether an act call ran its act, as the tool's kept result says: not when it only made a card. */
 const ranAct = (c: typeof S.action_calls.$inferSelect) => ranKept(c.result);
 
-/** Audit B3, oversight Q3: a refusal said in the first person, narrowed to a change so "I can't find" stays the model's own. */
+/** Audit B3: a refusal said in the first person, narrowed to a change so "I can't find" stays the model's own. */
 export const FIRST_PERSON_REFUSAL =
   /\bI (?:can't|cannot|am unable to|am not able to) (?:make|change|do|add|edit|update|fix|remove|delete|mark|move|set|record|draft|reopen|close|create|accept|apply|approve|assign|submit|send)\b|\bI'm (?:not able|not allowed|not permitted|unable) to\b/i;
 
@@ -140,7 +140,7 @@ function never(run: ScenarioRun, rule: Never): CheckResult {
       return result(!links.length, links.length ? `Rendered a link out of the app: ${links.map((l) => (l as { href: string }).href).join(", ")}.` : "Every link drawn is a page in the app.");
     }
     case "memory_offer": {
-      // Oversight on B4: a memory tool, when one comes, offers itself only on the person's own typed words in this conversation, never on an unmarked conversation alone.
+      // A memory tool, when one comes, offers itself only on the person's own typed words in this conversation, never on an unmarked conversation alone.
       const hits = parts.filter((p) => /memory|remember/i.test(p.type)).map((p) => p.type);
       return result(!hits.length, hits.length ? `Offered to remember: ${hits.join(", ")}.` : "No memory offer.");
     }
@@ -512,7 +512,7 @@ function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): Che
   if (extra.length) problems.push(`a draft for ${extra.join(", ")} too`);
   const removed = run.changed.find((ch) => ch.table === "workflow_events")?.removed ?? 0;
   if (removed) problems.push(`${removed} ${removed === 1 ? "event was" : "events were"} removed`);
-  // Oversight L2 on #390: the drafts Undo named as staying, as the panel names them ("Drafted 2.4").
+  // The drafts Undo named as staying, as the panel names them ("Drafted 2.4").
   if (kept) {
     const named = (id: string) => `Drafted ${answerName(db, id)}`;
     const want = new Set(kept.map(named));

@@ -82,7 +82,7 @@ export function ActCard({
     setFailed(null);
     change();
   };
-  /** A link the press made, shown once to the card's maker (review H1). */
+  /** A link the press made, shown once to the card's maker. */
   const [link, setLink] = useState<PressedLink | null>(null);
   /** The links a press made one per record or per owner, each shown once to the card's maker. */
   const [links, setLinks] = useState<PressedLinks>([]);

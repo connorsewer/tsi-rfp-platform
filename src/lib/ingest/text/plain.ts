@@ -4,8 +4,7 @@ import type { ExtractedChunk } from "./types";
 const MAX = 1500;
 
 /**
- * A plain-text notice or solicitation (end-to-end run, 2026-09-24: a .txt package file was
- * stored with no text). Paragraphs are grouped into chunks of about 1,500 characters; each
+ * A plain-text notice or solicitation. Paragraphs are grouped into chunks of about 1,500 characters; each
  * chunk's locator is the number of its first paragraph.
  */
 export async function extractPlainText(file: string): Promise<{ chunks: ExtractedChunk[] }> {

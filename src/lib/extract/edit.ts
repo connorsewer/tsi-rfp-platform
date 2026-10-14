@@ -87,7 +87,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   let shifted_from: number | null = null;
   let label = cleanLabel(input.label);
   const rows = input.after ? [] : inDocumentOrder(db, input.rfp_id);
-  // With no row picked, the number places it (Nikki, 8 Oct: "#70" added by hand dropped to the bottom).
+  // With no row picked, the number places it.
   const at = input.after ? null : positionFor(rows, input.label);
   const heading = input.kind === "heading";
   const place = input.after ? { after: input.after } : at === null ? placeForLabel(rows, input.label) : heading || at === rows.length ? (at > 0 ? { after: rows[at - 1].requirement_id } : { first: true as const }) : null;
@@ -203,8 +203,7 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
 export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate", heading: "Heading" };
 
 /**
- * Several requirements' kind at once (WR Berkley, 6 Oct: a capability list read as 50-odd
- * Instructions, one Edit each). Each change is its own `requirement.edited` event, as one Edit
+ * Several requirements' kind at once in one call, not one Edit each. Each change is its own `requirement.edited` event, as one Edit
  * would make, so a re-read keeps them. A question with a draft or an expert question stays a
  * question, and the message says how many.
  */
@@ -289,7 +288,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
 }
 
 /**
- * D-174. One question the extraction split in two (WR Berkley #63 and #64): the row below's
+ * D-174. One question the extraction split in two: the row below's
  * words go on the end of this one and that row is removed, as Edit then Remove would do, under
  * one correlation id. `next_id` is the row the person sees below, so the join is exactly what
  * they confirmed. Refused for a heading, or when a draft, an expert question or a gate hangs

@@ -42,11 +42,11 @@ export const STAGES: Stage[] = [
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
       { path: "drafting", label: "Answers" },
-      // Writer view W1: the whole proposal as one page in the buyer's reading order (Connor, 8 Oct).
+      // Writer view W1: the whole proposal as one page in the buyer's reading order.
       { path: "drafting/document", label: "Document" },
       { path: "drafting/library", label: "Library used" },
       { path: "drafting/registry", label: "Facts registry" },
-      // D-177: the whole package in Nikki's branded template, from the day drafting starts (Connor, 8 Oct).
+      // D-177: the whole package in Nikki's branded template, from the day drafting starts.
       { path: "drafting/proposal", label: "Proposal" },
     ],
   },
@@ -57,7 +57,7 @@ export const STAGES: Stage[] = [
     sub: [
       // Audit A5-12: its own view of the answers waiting for approval, so a filter change keeps Review lit.
       { path: "review/approve", label: "To approve" },
-      // P1 (audit U3-20): one row for Review; the questions/packets switch used to be a second sub-nav on the page.
+      // P1 (audit U3-20): one row for Review.
       { path: "review", label: "Expert questions" },
       { path: "review?view=packets", label: "Reviewer packets" },
       // D-102: what TSI asked the buyer and what came back, beside the addenda, checked at Review (audit A5-01).
@@ -223,7 +223,7 @@ export interface Lens {
 }
 
 /**
- * Writer view (Connor, 8 Oct): role decides where you land and what reads as background. It never hides a view.
+ * Writer view: role decides where you land and what reads as background. It never hides a view.
  * A writer lands on the Document once the RFP has questions and is in Draft or Review; before then, and for
  * super admins and viewers, the landing is the stage the RFP is in.
  */
