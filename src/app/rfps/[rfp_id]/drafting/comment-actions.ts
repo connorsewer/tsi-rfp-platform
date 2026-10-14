@@ -10,7 +10,14 @@ import { serverAction } from "@/lib/actions/server";
 
 export const addCommentAction = serverAction(
   "comment_add",
-  (rfp_id: string, requirement_id: string, response_item_id: string | null, quote: string | null, body: string) => ({ rfp_id, requirement_id, response_item_id, quote, body }),
+  (rfp_id: string, requirement_id: string, response_item_id: string | null, quote: string | null, body: string, for_person_id: string | null = null) => ({
+    rfp_id,
+    requirement_id,
+    response_item_id,
+    quote,
+    body,
+    for_person_id,
+  }),
 );
 
 export const replyCommentAction = serverAction("comment_reply", (rfp_id: string, thread_id: string, body: string) => ({ rfp_id, thread_id, body }));

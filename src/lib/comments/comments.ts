@@ -36,7 +36,7 @@ function bodyOf(raw: string): string | Said {
 }
 
 /** What the question is called on its pages: "3.3.1". */
-function labelOf(db: Db, rfp_id: string, requirement_id: string): string {
+export function labelOf(db: Db, rfp_id: string, requirement_id: string): string {
   const r = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
   return r ? (labelFixer(db, rfp_id)(r.label) ?? `#${r.ordinal + 1}`) : "the answer";
 }
@@ -62,10 +62,13 @@ const threadRows = (db: Db, thread_id: string): Row[] => db.select().from(answer
 export function addComment(
   db: Db,
   principal: Principal,
-  input: { rfp_id: string; requirement_id: string; response_item_id?: string | null; quote?: string | null; body: string },
+  input: { rfp_id: string; requirement_id: string; response_item_id?: string | null; quote?: string | null; body: string; for_person_id?: string | null },
 ): Said {
   const body = bodyOf(input.body);
   if (typeof body !== "string") return body;
+  // "For" offers everyone on People, signed in or not: an expert reads it on their review link.
+  const forPerson = input.for_person_id ? db.select({ id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, input.for_person_id)).get() : null;
+  if (input.for_person_id && !forPerson) return no("That person isn't on People any more. Choose someone else.");
   const q = db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, input.rfp_id), eq(requirements.requirement_id, input.requirement_id))).get();
   if (!q) return no("That question isn't on this RFP any more.");
   const quote = (input.quote ?? "").replace(/\s+/g, " ").trim().slice(0, QUOTE_MAX);
@@ -105,6 +108,7 @@ export function addComment(
         author_id: principal.actor_id,
         author_name: nameOf(t, principal),
         via: principal.via === "ask" ? "ask" : "app",
+        for_person_id: forPerson?.id ?? null,
       })
       .run();
     appendEvent(t, principal, {
@@ -112,10 +116,10 @@ export function addComment(
       event_type: "comment.added",
       related_object_type: "answer_comment",
       related_object_id: comment_id,
-      metadata: { requirement_id: input.requirement_id, label, on_words: quote !== "", anchor_version: anchor.version, chars: body.length },
+      metadata: { requirement_id: input.requirement_id, label, on_words: quote !== "", anchor_version: anchor.version, chars: body.length, ...(forPerson ? { for_person_id: forPerson.id } : {}) },
     });
   });
-  return { ok: true, message: `Commented on ${label}.`, comment_id };
+  return { ok: true, message: forPerson ? `Commented on ${label} for ${forPerson.name}.` : `Commented on ${label}.`, comment_id };
 }
 
 /** A reply at the end of a thread. A reply is new work, so a resolved thread opens again. */
@@ -281,6 +285,8 @@ export interface ThreadView {
   /** The words went away: "Was on “within 30 days”, changed in version 4." */
   was: string | null;
   for_name: string | null;
+  /** It asks something of the person reading: their move, in the blue that means so. */
+  for_me: boolean;
   resolved: { by: string; when: string; note: string | null } | null;
   comments: CommentView[];
 }
@@ -335,6 +341,7 @@ export function threadsByQuestion(db: Db, rfp_id: string, viewer: readonly strin
       at: found ? found.start : null,
       was: root.anchor_quote && !found ? wasLine(versions.get(root.requirement_id) ?? [], root.anchor_quote, root.anchor_version) : null,
       for_name: root.for_person_id ? (roster.get(root.for_person_id) ?? null) : null,
+      for_me: !!root.for_person_id && viewer.includes(root.for_person_id),
       resolved:
         root.state === "resolved" && root.resolved_at
           ? { by: root.resolved_by ? actorName(root.resolved_by, roster) : "Someone", when: monthDayTime(root.resolved_at), note: root.resolved_note }
@@ -375,4 +382,72 @@ export function openCounts(db: Db, rfp_id: string): Map<string, number> {
     .groupBy(answer_comments.requirement_id)
     .all();
   return new Map(rows.map((r) => [r.id, r.n] as const));
+}
+
+/** An open thread that asks something of a person and waits on them: its latest word isn't theirs. */
+export interface ForYou {
+  thread_id: string;
+  rfp_id: string;
+  requirement_id: string;
+  /** Who asked, as People has them, or the name typed in Word. */
+  asked_by: string;
+  body: string;
+  created_at: string;
+}
+
+/**
+ * D-204: the open threads for a person (`ids`: their People row and sign-in id) whose last comment
+ * isn't theirs. A reply from them, or a resolve, takes the thread off their Today and out of Needs me.
+ */
+export function threadsForYou(db: Db, ids: readonly string[], opts: { rfp_ids?: readonly string[] } = {}): ForYou[] {
+  if (!ids.length || (opts.rfp_ids && !opts.rfp_ids.length)) return [];
+  const roots = db
+    .select()
+    .from(answer_comments)
+    .where(
+      and(
+        inArray(answer_comments.for_person_id, [...ids]),
+        sql`${answer_comments.comment_id} = ${answer_comments.thread_id}`,
+        eq(answer_comments.state, "open"),
+        isNull(answer_comments.withdrawn_at),
+        ...(opts.rfp_ids ? [inArray(answer_comments.rfp_id, [...opts.rfp_ids])] : []),
+      ),
+    )
+    .orderBy(asc(answer_comments.created_at))
+    .all();
+  if (!roots.length) return [];
+  const last = new Map<string, Row>();
+  for (const r of db
+    .select()
+    .from(answer_comments)
+    .where(and(inArray(answer_comments.thread_id, roots.map((r) => r.thread_id)), isNull(answer_comments.withdrawn_at)))
+    .orderBy(asc(answer_comments.ordinal))
+    .all())
+    last.set(r.thread_id, r);
+  const roster = peopleNames(db);
+  return roots
+    .filter((r) => {
+      const l = last.get(r.thread_id) ?? r;
+      // A reply typed in Word carries only the name: theirs when it is the name People has for them.
+      const theirs = l.author_id ? ids.includes(l.author_id) : l.via === "word" && l.author_name.trim() === roster.get(r.for_person_id ?? "");
+      return !theirs;
+    })
+    .map((r) => ({
+      thread_id: r.thread_id,
+      rfp_id: r.rfp_id,
+      requirement_id: r.requirement_id,
+      asked_by: (r.via === "app" || r.via === "ask") && r.author_id ? actorName(r.author_id, roster) : r.author_name,
+      body: r.body,
+      created_at: r.created_at,
+    }));
+}
+
+/** Who "For" offers on a comment: everyone on People, signed in or not, by name, but the writer (`me`: their ids). */
+export function commentPeople(db: Db, me: readonly string[] = []): Array<{ id: string; name: string }> {
+  return db
+    .select({ id: people.person_id, name: people.name })
+    .from(people)
+    .orderBy(asc(people.name))
+    .all()
+    .filter((p) => !me.includes(p.id));
 }

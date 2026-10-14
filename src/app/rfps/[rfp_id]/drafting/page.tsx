@@ -21,7 +21,7 @@ import { AnswerBody } from "@/components/write/answer-body";
 import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
-import { openCounts, threadsByQuestion } from "@/lib/comments/comments";
+import { commentPeople, openCounts, threadsByQuestion, threadsForYou } from "@/lib/comments/comments";
 import { count } from "@/lib/format/count";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
@@ -139,7 +139,8 @@ export default async function WriteAnswersPage({
   // D-204: open comment threads by question, for the list's Comments filter and the count line.
   const openComments = openCounts(db, rfp_id);
   const openTotal = [...openComments.values()].reduce((n, c) => n + c, 0);
-  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
+  const forYou = threadsForYou(db, [signed.personId, signed.actorId], { rfp_ids: [rfp_id] });
+  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
@@ -328,6 +329,7 @@ export default async function WriteAnswersPage({
           <AnswerList
           rows={rows}
           comments={Object.fromEntries(openComments)}
+          forYou={[...new Set(forYou.map((t) => t.requirement_id))]}
           selectedId={selectedId}
           basePath={basePath}
           header={
@@ -427,6 +429,7 @@ export default async function WriteAnswersPage({
                               : actorName(r.owner_id, rosterNames)
                             : null
                         }
+                        ownerId={r.owner_id}
                         people={owners}
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
@@ -460,7 +463,7 @@ export default async function WriteAnswersPage({
                           <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />
                         </span>
                       )}
-                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} />
+                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []} />
                     </div>
                   )}
                 </header>
