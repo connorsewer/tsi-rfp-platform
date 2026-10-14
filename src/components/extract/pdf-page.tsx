@@ -61,14 +61,15 @@ export interface Overlay {
 
 /**
  * How each kind reads on the page, in its identity hue (D-206: Question violet, Instruction cyan,
- * Boilerplate and Heading slate, as on the table), each with its own edge so the marks still part in
- * grayscale. On the white page the light theme's values hold whatever the theme. Blue is kept for the
- * selected passage; amber is the kind a person confirms. Passages not in the list stay untinted.
+ * Boilerplate and Heading slate, as on the table), each with its own edge (solid, underline, dashed,
+ * left bar) so the marks still part in grayscale. On the white page the light theme's values hold
+ * whatever the theme. Blue is kept for the selected passage; amber is the kind a person confirms.
+ * Passages not in the list stay untinted.
  */
 export const MARK_CLASS: Record<PassageMark, string> = {
   question: "bg-[oklch(0.62_0.13_290/0.16)] outline-1 outline-solid outline-[oklch(0.47_0.13_290/0.75)]",
-  instruction: "bg-[oklch(0.62_0.11_225/0.16)]",
-  boilerplate: "outline-1 outline-dashed outline-[oklch(0.47_0.03_257/0.6)]",
+  instruction: "bg-[oklch(0.62_0.11_225/0.16)] shadow-[inset_0_-1.5px_0_oklch(0.47_0.09_225)]",
+  boilerplate: "outline-1 outline-dashed outline-[oklch(0.47_0.03_257/0.75)]",
   heading: "shadow-[inset_3px_0_0_oklch(0.47_0.03_257)]",
   confirm: "bg-[oklch(0.85_0.09_80/0.45)] outline-[1.5px] outline-solid outline-[oklch(0.62_0.13_75)]",
   unlisted: "",
@@ -78,7 +79,7 @@ export const MARK_CLASS: Record<PassageMark, string> = {
 /** The same marks on a file without pages, drawn on the app's own surface, so in the theme's tints. */
 export const TEXT_MARK_CLASS: Record<PassageMark, string> = {
   question: "bg-id-violet-bg outline-1 outline-solid outline-id-violet-dot",
-  instruction: "bg-id-cyan-bg",
+  instruction: "bg-id-cyan-bg shadow-[inset_0_-1.5px_0_var(--id-cyan-dot)]",
   boilerplate: "outline-1 outline-dashed outline-id-slate-dot",
   heading: "shadow-[inset_3px_0_0_var(--id-slate-dot)]",
   confirm: "bg-gov-unverified-bg outline-[1.5px] outline-solid outline-gov-unverified-border",

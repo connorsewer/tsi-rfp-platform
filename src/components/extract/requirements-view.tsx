@@ -237,9 +237,10 @@ export function RequirementsView({
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
-  const usual = useMemo(() => ({ mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
+  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
+    kind: data.rows.some((r) => r.kind !== usual.kind),
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
@@ -359,9 +360,11 @@ export function RequirementsView({
               )}
               <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
-              <TableHead hide="2xl" className="w-[124px]">
-                Kind
-              </TableHead>
+              {varies.kind && (
+                <TableHead hide="2xl" className="w-[124px]">
+                  Kind
+                </TableHead>
+              )}
               {varies.mandatory && (
                 <TableHead hide="2xl" className="w-[104px]">
                   How required
@@ -434,10 +437,12 @@ export function RequirementsView({
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
-                  {/* D-206: the kind as its identity tag, the same hue as its mark on the file. */}
-                  <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                    <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
-                  </TableCell>
+                  {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
+                  {varies.kind && (
+                    <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
+                      <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+                    </TableCell>
+                  )}
                   {varies.mandatory && (
                     <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
                       {r.kind === "heading" ? null : label(r.mandatory)}

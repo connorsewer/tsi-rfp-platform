@@ -1,6 +1,7 @@
 import { Card } from "@/components/tsi/card";
 
-export type DetailSection = { id: string; title: string; count?: number; body: React.ReactNode };
+/** `flush`: the body is rows or a table that runs to the card's edges, split by `divider`. */
+export type DetailSection = { id: string; title: string; count?: number; body: React.ReactNode; flush?: boolean };
 
 /**
  * The entry reads as one page. The answer comes first, then only the
@@ -27,15 +28,15 @@ export function DetailPage({
         <div className="flex min-w-0 flex-col gap-card-gap">
           <div>{content}</div>
           {sections.map((s) => (
-            <Card key={s.id} id={`${s.id}-h`} title={s.title} meta={s.count ? s.count : undefined} bodyClassName="p-4">
+            <Card key={s.id} id={`${s.id}-h`} title={s.title} meta={s.count ? s.count : undefined} bodyClassName={s.flush ? undefined : "p-4"}>
               {s.body}
             </Card>
           ))}
           {empty && <p className="text-table text-muted-foreground">{empty}</p>}
         </div>
         {side && (
-          <Card as="div" className="bg-surface-subtle" bodyClassName="flex flex-col p-4">
-            <aside aria-label="About this entry">{side}</aside>
+          <Card id="about-h" title="About this entry" className="bg-surface-subtle" bodyClassName="flex flex-col p-4">
+            {side}
           </Card>
         )}
       </div>
