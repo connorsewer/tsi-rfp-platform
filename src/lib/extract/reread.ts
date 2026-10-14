@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -63,6 +63,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   );
   add(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all());
   add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
+  // A comment on the question, withdrawn ones too (D-204): one can sit on a question nothing is drafted for yet.
+  add(db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(eq(answer_comments.rfp_id, rfp_id)).all());
   add(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, rfp_id)).all());
   add(
     db

@@ -48,6 +48,7 @@ describe("a comment on an answer's words", () => {
 
   it("is refused for words the version doesn't hold, and for an empty or overlong body", () => {
     expect(addComment(db, nikki, { rfp_id, requirement_id, response_item_id: item1, quote: "within 90 days", body: "Hm" })).toMatchObject({ ok: false });
+    expect(addComment(db, nikki, { rfp_id, requirement_id, response_item_id: item1, quote: "T", body: "Hm" })).toEqual({ ok: false, message: "Select a few more words to comment on." });
     expect(addComment(db, nikki, { rfp_id, requirement_id, response_item_id: item1, quote: null, body: "   " })).toEqual({ ok: false, message: "Write the comment first." });
     expect(addComment(db, nikki, { rfp_id, requirement_id, body: "x".repeat(2001) })).toMatchObject({ ok: false });
     expect(addComment(db, nikki, { rfp_id, requirement_id, quote: "within 30 days", body: "Which version?" })).toMatchObject({ ok: false });

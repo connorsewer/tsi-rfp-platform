@@ -9,7 +9,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { stripMarkers } from "@/lib/write/citations";
-import { findQuote } from "./anchor";
+import { findQuote, quoteKey } from "./anchor";
 import { COMMENT_MAX, QUOTE_MAX } from "./limits";
 
 /**
@@ -79,6 +79,7 @@ export function addComment(
     if (!item) return no("That version of the answer isn't here any more. Open the page again.");
     anchor = { version: item.version, start: null };
     if (quote) {
+      if (quoteKey(quote).length < 2) return no("Select a few more words to comment on.");
       const found = findQuote(item.text, quote);
       if (!found) return no("Those words aren't in the answer any more. Select them again.");
       anchor.start = found.start;
@@ -323,7 +324,7 @@ export function threadsByQuestion(db: Db, rfp_id: string, viewer: readonly strin
     // A withdrawn root takes its thread with it; it had no replies when it went.
     if (!root) continue;
     const latest = versions.get(root.requirement_id)?.at(-1) ?? null;
-    const found = root.anchor_quote && latest ? findQuote(latest.text, root.anchor_quote, root.anchor_version === latest.version ? root.anchor_start : null) : null;
+    const found = root.anchor_quote && latest ? findQuote(latest.text, root.anchor_quote, root.anchor_start) : null;
     const comments = list.sort((a, b) => a.ordinal - b.ordinal);
     const last = comments.at(-1)!;
     const view: ThreadView = {
