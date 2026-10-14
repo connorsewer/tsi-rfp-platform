@@ -30,6 +30,20 @@ export const isEntity = (v: string): v is Entity => (ENTITY as readonly string[]
 export const COMPANY: Record<Entity, string> = { TSI: "TSI (Transworld Systems Inc.)", TSI_CANADA: "TSI Canada", DEBTNEXT: "DebtNext", UAS: "UAS", VETVANTAGE: "VetVantage" };
 export const TSI_COMPANIES = Object.values(COMPANY);
 
+/** D-202. The TSI companies that bid under their own brand and sell something other than TSI's services. */
+export const BRANDED: ReadonlySet<Entity> = new Set<Entity>(["DEBTNEXT", "VETVANTAGE"]);
+
+/**
+ * D-202. The company that bids. The entity, except that an RFP left on TSI whose line is DebtNext or
+ * VetVantage bids as that company: the CRM's entity is often left at its default.
+ */
+export function biddingEntity(entity: string | null | undefined, lob: string | null | undefined): Entity {
+  const own = entity && isEntity(entity) ? entity : "TSI";
+  if (own !== "TSI") return own;
+  const byLine = entityForLine(lob);
+  return BRANDED.has(byLine) ? byLine : own;
+}
+
 /**
  * The sister companies whose own material stays out of another company's bid: the library tag each carries, and the names it goes by.
  */

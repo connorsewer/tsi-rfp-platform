@@ -41,6 +41,7 @@ export function ListActs({
   clean,
   approveClean,
   review = false,
+  scope = null,
 }: {
   rfpId: string;
   actorId: string;
@@ -61,6 +62,8 @@ export function ListActs({
   approveClean: Run;
   /** Change 7: Review › To approve. Its one act is approving the clean answers; drafting stays on Draft. */
   review?: boolean;
+  /** D-202: "Drafts from DebtNext and shared entries." on a DebtNext or VetVantage bid. */
+  scope?: string | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -161,6 +164,7 @@ export function ListActs({
       <p className="text-pretty text-meta text-tertiary">
         {status}
       </p>
+      {scope && !running && remaining > 0 && <p className="text-pretty text-meta text-tertiary">{scope}</p>}
       {cleanDialog}
     </div>
   );

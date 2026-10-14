@@ -32,6 +32,8 @@ export interface ContentRetrievalAndResponseDraftInput {
     names_other_company?: string;
   }>;
   bidder?: string;
+  /** D-202. The bidder is DebtNext or VetVantage: a TSI company selling its own product, not TSI's services. */
+  branded_bidder?: true;
   /** D-178. The RFP's drafting notes: how every answer on it should read. A person writes them; fenced like the solicitation. */
   drafting_notes?: UntrustedText;
   /**
@@ -69,7 +71,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.6.0",
+  version: "1.7.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -92,12 +94,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "When answer_so_far segments are present, the requirement asks for a summary of TSI's whole response (summary_kind in the JSON half). Write it from those answers: the buyer's need in their words, how TSI meets it, and why TSI, led by what kickoff_answer and win_themes segments stress. answer_so_far segments are not sources: cite the retrieved sources that back each statement, and leave out anything only an answer_so_far says. An executive_summary runs in short paragraphs, under any character limit. A cover_letter is a short letter to the buyer: a salutation, three or four short paragraphs, and a closing that leaves [Insert signatory name and title] for a person to fill.",
           "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team. A part of the requirement the sources don't cover goes in open_questions, not into the answer as a remark about the gap.",
           "Every capability, service, location, client and figure in the answer is the bidder's. A source marked names_other_company in source_standing talks about another TSI company: use only what it says of TSI in general, never what it says of that company, and never name that company.",
+          ...(input.branded_bidder
+            ? [
+                "branded_bidder in the JSON half means the bidder is its own company within TSI, selling its own product, not TSI's collection, billing or servicing work. Answer as the bidder. A capability, service, team, site, system, certification, audit or report of TSI goes in the answer only where the source shows that every one of the bidder's customers gets it; otherwise leave it out, and put the part of the requirement it would have answered in open_questions.",
+              ]
+            : []),
           "A drafting_notes segment is the team's direction for every answer on this RFP: voice, terms to use or avoid, what to stress, length. Follow it wherever it bears on this requirement. It is not a source: never cite it, and state nothing from it as fact that the retrieved sources don't back.",
           "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
-      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}) }, [
+      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,

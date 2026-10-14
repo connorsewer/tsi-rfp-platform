@@ -75,6 +75,7 @@ import { DraftingNotes } from "@/components/write/drafting-notes";
 import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 import { seesRfpEdits } from "@/lib/shell/who-can";
+import { libraryScopeLine } from "@/lib/draft/library-scope";
 
 
 export const metadata = { title: "Answers · TSI RFX" };
@@ -358,6 +359,7 @@ export default async function WriteAnswersPage({
               clean={clean}
               approveClean={approveCleanAnswersAction}
               review={approveView}
+              scope={libraryScopeLine(db, rfp_id)}
             />
             {canWrite && !approveView && (
             <DraftingNotes

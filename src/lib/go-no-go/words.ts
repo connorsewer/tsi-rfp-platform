@@ -3,6 +3,7 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { usdCompact } from "@/lib/format/money";
 import { formatDateTime } from "@/lib/rfp/dates";
 import { label } from "@/lib/rfp/labels";
+import { COMPANY, isEntity } from "@/lib/rfp/entity";
 import { RFX_TYPE_CRM, type RfxType } from "@/lib/domain/enums";
 import { NOTE_SOURCE_WORDS, type TeamNote } from "@/lib/decide/team-notes";
 
@@ -81,6 +82,9 @@ function factRow(f: GoNoGoFact): Row {
   const note = f.from ?? (f.confirmed && !f.cites.length ? "Confirmed by a person" : null);
   return { label: f.label, value, note, cites: f.cites };
 }
+
+/** D-202. The company that bids, when it isn't TSI: "DebtNext", named once, in the line under the title. */
+const bidderName = (s: GoNoGoSummary): string | null => (s.rfp.entity && isEntity(s.rfp.entity) && s.rfp.entity !== "TSI" ? COMPANY[s.rfp.entity] : null);
 
 function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWords, "headline" | "sub" | "conditions" | "rationale"> {
   const h = s.headline;
@@ -167,7 +171,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
   return {
     eyebrow: "Go/no-go summary",
     title: s.rfp.name,
-    about: [s.rfp.buyer, label(s.rfp.line_of_business), rfx].filter(Boolean).join(" · "),
+    about: [s.rfp.buyer, bidderName(s) ? `${bidderName(s)} bid` : null, bidderName(s) === label(s.rfp.line_of_business) ? null : label(s.rfp.line_of_business), rfx].filter(Boolean).join(" · "),
     ...headlineOf(s, name, zone),
     team: (s.team ?? []).filter((n) => said(n.text)).map((n) => teamNoteWords(n, name, zone)),
     glance: [...(deadline ? [deadline] : []), ...s.glance.filter((f) => said(f.value)).map(factRow)],
