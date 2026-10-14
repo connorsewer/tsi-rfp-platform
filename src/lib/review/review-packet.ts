@@ -1,3 +1,4 @@
+import { expertQuestionText } from "@/lib/governance/expert-text";
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
@@ -65,7 +66,7 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
   return {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
-    question: question && { subject: question.subject, body: question.body, answer_text: question.answer_text, answered_at: question.answered_at },
+    question: question && { subject: expertQuestionText(question.subject), body: expertQuestionText(question.body), answer_text: question.answer_text, answered_at: question.answered_at },
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,
   };

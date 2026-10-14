@@ -1,0 +1,99 @@
+{
+ "key": "9692717498a07b54d2caf15d660eb9f8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b11d9b46548201b006acfa984c8c887d2ab2359519c156711:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b11d9b46548201b006acfa984c8c887d2ab2359519c156711",
+     "reasoningEncryptedContent": "gAAAAABqz6mEa72gOajVLCoQXV2W2A3Jl78tsKpylsGjFPaLo30o4gg_1O8Ix5a5R5dbqYyurRBMavdtNMzEssqXUXjiF94AL5BfPUp1kuLxyf8QCIPdhJYDM7dhTOOwmGEpKdzkhTc5NkPudpyDSGgPNy_mGf8YQeiWBxAfkd71rp4ZumQczHYU5zPVG4L3lGGsC9hpMGLLH08Fa38Qad3mi6QETu10hGwEGsOw5egOCYAup3kYbYhBn7mXNeOsu-Cuae2mZlcKzXHz5KlUn-c7b30ryFmTk86FjWDZPPsaQfE8-cwJ_BIfoyiFvOHuuA-QrkxDvRPmTVLr9cCNIUBbclACJXgbyaNnsVGkvhd-Y-24YtgaKhwX0KxRxAcaoJQbFQM7jT5WTtyxVvRiLEXTGz-KVmXAQOkiOqitpFz12Nx3ClRzinIExNNtKW3P_9kYr3QROTohfn5GQgp0g9HmLajH5G0QeDGL8UkUVa9ZJybdueczid0M0gnWN8C8vPi4Em9Micg917GO_WTkGn0GiXvSlRlQcATL_dKHRO4y4j8EwibUCRyDTFJhVi5egk4RTOl1GDxq4EUNCNxVh0tSSgeIDL7bOa6aGM8aQ0iO5etU95CkL-HgwLoXe09VDXG8F5FYILhtcobYcsYu65zoN1MzmQMvwjRM_Qzq-3QkZ_KKmQnUID_X7S_SBeFHMiYKU8At7oM5uisQzSGsTa5WxPuVsaUP6YyRASbfm_lt2xPD14LERT1kIUxfiHOWzP3ugmmlnBiSZzVxBUNPzaRL0Sfg9ryL6WD4lQNKW3gg-brP4rEkFaQDh9BrgKUyGQNwm_HG3gf_C3fEWOaziVpGz-KW7fGbqMBE5wPzYqN9SCWRlK65iWXArqB-4irrYpNw4M5AmlKyRWWjXZAE8UyBVbE8ITQU1tg2F2CSU0ynB6yBSWBuKRVdOdw-BZHZh8yvZTa6ZN7rzPPZXvZNrOekebgzGMm-77HOIvWvZ156nRvFLuMSteu8Tw9vAerRyV6omiGudDXrVOGx_2tj0I2hmxSTARkXUxXbp1CajR1Wx_sN7ISv_tQnEegfsnFNF8X_hyoTQyLrp-Wr6IYB-UJKN9tVyI9W8v24zYDtzuOxIgwTBz-7r1pn203XuqoqC_ZgAaAqjpD1sJw-A8Q3QFxIT7VHe4NGYiw9-0vEfh72I_9Z7mLOGsypu14GrgbFFi0azv71k1am"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b11d9b46548201b006acfa984c8c887d2ab2359519c156711:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b11d9b46548201b006acfa984c8c887d2ab2359519c156711",
+     "reasoningEncryptedContent": "gAAAAABqz6mFPhLwpcqwoOAnorP2cenUCdWt9pOY-vGVAlihZ66YkOOp4g2hzhudxGakZptkrCiHs1lHKI59w-Oqrr26_z5s7Sqh4bvHe6Bt48jwafEcL2-_SBA_Q0MmCiRbEs8PLsh-l4hKaXRLRyMAki9smB78mbRKsAgVFpyEWwmEnXQa91ihSQdE25pqBKyaOqdk39bT3UtSZVrX22WW_PE5aY3PYiaHloO65fz0PVB3WXN-q81J1CJ_l9kXiNbSefWiHGJS3BHpBnz7N4sFGG9ZwIPsOpVEnWUCw1-hWZCQA44h9xj4qu-UB-FTLrgkNrVwp637gLADqJEDc8zNrb-JAAMbWY2jJ5B4G0yjnRfZcsQV77i4ChO8wmzHJLfV-d-uTBXt46ClDSwYOhB770fg4EE6pt6B7_qNgUI8v4vKRdPuiGH4O3pegHIsgPGCJxA5D-NwR6n1uFYCqsWX9083w1NVTSHUUP1qdJdoBvkqVaGfp4PGYObDDijXpoh08nzJhiY4mV9VyQs9eoaBGe0JA5tzKGGsgfbCHi8nc-ohBecjWlCbsPqfgCY5E89bAv-BEToXU2EpWzfGIaKVEBShfvvVtO7WIloQcadSjnNUhVcD8fNVokLwt2DO1kJY4gMD7d3QaFZjuGiEPr4sKBZybgB6HRzT4LZbOTeJoVm364MHQ7ibVGXawyMOSMbaEFrtGztv41YiS4kdBeTC8ob9K3Bb3nPsKG1wb0K1uTo1naMxtzKZSd7BdGRYo42dAqng7bcXLre_NbQpCK066jRb5lN6dFjMva0QmDgaNroRdK2rm179De4AbznHVbfn_d-7S4JqeI1xSsT0OjY9TvGH7oMPEYmn_C6cqs-LPsYFqZTUvvZfnaALwdGm0VKL9y7WXD2B21tFqyAAaYBT6c8HcdrQ4SOIhT7S9c6r8bdkoV6Gn8m8onUjHE5P1x53beyeG76v_r2Hg40H7O_bu-xsoMXaOdFYbVb3JmStsoBd91cI4ogL8zBX9-pqHt6b8bQAIUalU6zxwBGDXNBeLWoxnNQO3_01BH81V2oQaU4trJLPFcPcbc1mPtKZUDj-QVR5Evcp2OdzYWtOvGr3cuYW8z5R6dsOXhO0HG20WcASQGiPspjNaMwmG75Y352Weyo8uXde7WKVTmApmXp_ot5Ad6XL_TQzeKDvl-QL6ZLVGbPX6kAolK156WfjwdLcuQXIEvSejYP_pR4xMFzroSExvxrOjCh-0CXUqTcHBb_2ABBh4lM_o4rRRJ5rs2EggK3iJjgaQNuCzCHxZsEFzeLmYJlTbhHdbXp2LgafeAm88OjOyZhOQWZ652rCAr8InfMSxJ0fV_w12DA2FvN8gz1prWxcfYQZvDiPqg3e9CZOGnx-Nr6IqPMukZ-JHsSLi8s2cYPCWdSM3YxMAjSvG0FQXZy146rbNpIqApvt8DSqG_Qc3DQkShcxwkizGc7oWK40p0yDL2hgMPlw7fynz8hYQN4uPNTsLCEADiNiOsu3m6FZgGwonmpa4uaml8ke4bQQjsIuh3hhu5w2WvFxAzJEwVF0plySESl_Q4DnrE7aSZuZTIj6xB1oqCzhCXSP89DCSO9Hs4vZ65-UvehSm4wFpZn4rl_ZbkMXmxpnm5mt_xiY_LVycyjtEclIau92KkHe0Uhj1a3S2GpKloEsWOXdCsld27IhRZlpnJ74hJ62k_1IDi0tK7l-avZ9y-u-cy2M7zl7E5GZuNsB9A8cMyaJGTu-r_24-XKRUyM2ozpcBbBDerNycJOfVzZ_pbeZ1nErXHEviIHtyFr-gF7U8to6Dh3_Mj7dWPm4XiZ1Xqk9POy5_IAisfrawFmKWE1Q5_EJoRrb-Au7atk643HgdFXrUct6RU5KAowqCyaYAPEukZ6TAHHoYoLLICYIHNID2wiHLk5yzGuaOsbqdY7ozo21SOcvWOwrF3hzK-DE5mHVzmb2pyWDLgsHq9iv3ZGH8y4uaDxs"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_e4sahwIwsGlb8huw1cDKCcTZ",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_e4sahwIwsGlb8huw1cDKCcTZ",
+   "delta": "{\"question\":\"Here, #48 asks about hosted-system availability and already has Xena Patel’s reply. Which expert question is the annual key-rotation reply for?\",\"choices\":[\"I meant another expert question; I’ll give its number\",\"I meant #48; I’ll explain the mismatch\"],\"skip\":\"I’ll leave the expert answer unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_e4sahwIwsGlb8huw1cDKCcTZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_e4sahwIwsGlb8huw1cDKCcTZ",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Here, #48 asks about hosted-system availability and already has Xena Patel’s reply. Which expert question is the annual key-rotation reply for?\",\"choices\":[\"I meant another expert question; I’ll give its number\",\"I meant #48; I’ll explain the mismatch\"],\"skip\":\"I’ll leave the expert answer unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b11d9b46548201b006acfa98593f087d280d6fe1a65b5a85b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27830,
+     "noCache": 3,
+     "cacheRead": 27338,
+     "cacheWrite": 489
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 88,
+     "reasoning": 41
+    },
+    "raw": {
+     "input_tokens": 27830,
+     "input_tokens_details": {
+      "cache_write_tokens": 489,
+      "cached_tokens": 27338
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "total_tokens": 27959
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b11d9b46548201b006acfa983461087d2874876cc3cf6b2f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

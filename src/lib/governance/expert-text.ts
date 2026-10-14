@@ -13,3 +13,16 @@ export function expertDetail(detail: string): string {
     .replace(/\s{2,}/g, " ")
     .trim();
 }
+
+const ID = "[0-9a-f]{8}-[0-9a-f-]{27}";
+/** The drafter's citation marker, `[<id>; <id>]` or the short `[S1]`, with the space before it. */
+const CITE = new RegExp(`[ \\t]?\\[(?:${ID}(?:\\s*[;,]\\s*${ID})*|S\\d+(?:\\s*[;,]\\s*S\\d+)*)\\]`, "g");
+
+/**
+ * An expert question's subject or body as any person reads it. The drafter can echo the evidence
+ * ids it was given in brackets; they mean nothing to a person, and an expert sees them on the
+ * review link. Line breaks stay, so the question keeps its paragraphs.
+ */
+export function expertQuestionText(text: string): string {
+  return text.replace(CITE, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
+}
