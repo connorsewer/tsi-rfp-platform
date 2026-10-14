@@ -249,9 +249,10 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
   if (turn.status === "running") {
     const now = liveVerb(turn.parts);
     return (
-      <p className="flex items-center gap-2 text-meta text-tertiary">
+      // A word space between the verb and "· 1s", as in the folded line; the dot keeps its 8 px.
+      <p className="flex items-center gap-1 text-meta text-tertiary">
         {/* The sweep is the line's one pulse; under reduced motion or forced colours it stops and the still dot says Ask is at work. */}
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
+        <span aria-hidden className="mr-1 size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
         <span key={now} className="min-w-0 motion-safe:animate-morph">
           <Shimmer className="block truncate">{now}</Shimmer>
         </span>
