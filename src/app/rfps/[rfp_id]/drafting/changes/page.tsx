@@ -31,7 +31,7 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
           <TextLink href={`/rfps/${rfp_id}/drafting`} className="w-fit text-table">
             Back to Draft
           </TextLink>
-          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
+          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
         </>
       )}
     </div>
