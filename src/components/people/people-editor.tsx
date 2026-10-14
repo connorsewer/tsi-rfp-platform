@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { isErased } from "@/lib/shell/people";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
 import { TextLink } from "@/components/tsi/text-link";
@@ -346,7 +347,7 @@ export function PersonDialog({
   const [open, setOpen] = useState(false);
   const [confirmLeft, setConfirmLeft] = useState(false);
   const [confirmErase, setConfirmErase] = useState(false);
-  const erased = p.name.startsWith("Former colleague ") && !p.email;
+  const erased = isErased(p);
   const [v, setV] = useState(p);
   const { pending, busy, run } = useAct();
   const text = (k: keyof PersonDraft) => ({ value: (v[k] as string | null) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });

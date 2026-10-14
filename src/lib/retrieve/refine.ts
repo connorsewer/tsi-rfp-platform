@@ -10,6 +10,11 @@ import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 import { APPROVED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { candidatePairs, jaccard, normalize, shingles, wordCount } from "./refine-similarity";
+import { contradictsQuestion, interchangeableQuestion, numbersDiffer, qualityFlags, type QualityFlag } from "./refine-checks";
+
+export { candidatePairs, jaccard, normalize, shingles } from "./refine-similarity";
+export { interchangeableQuestion, numbersDiffer, qualityFlags, type QualityFlag } from "./refine-checks";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -84,8 +89,6 @@ const APPROVED = new Set<string>(APPROVED_TRUST);
 const JUDGE_CHARS = 3_000;
 const MAX_VARIANT_QUESTIONS = 25;
 
-export type QualityFlag = "empty" | "pointer_only" | "placeholder";
-
 export interface RefineState {
   /** The text these marks were computed from; a re-import drops them when it changes. */
   content_hash: string;
@@ -135,121 +138,6 @@ export interface RefineReport {
   };
 }
 
-export function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/&amp;/g, "&")
-    .replace(/[^a-z0-9%$&]+/g, " ")
-    .trim();
-}
-
-/**
- * Word pairs. Pairs rather than triples because one changed word in a 40-word answer already
- * drops trigram similarity to about 0.5, below where a rewording should still reach Jev.
- * A text shorter than `k` words is one shingle.
- */
-export function shingles(text: string, k = 2): Set<string> {
-  const words = normalize(text).split(" ").filter(Boolean);
-  const out = new Set<string>();
-  if (words.length < k) {
-    if (words.length) out.add(words.join(" "));
-    return out;
-  }
-  for (let i = 0; i + k <= words.length; i++) out.add(words.slice(i, i + k).join(" "));
-  return out;
-}
-
-const wordCount = (text: string) => normalize(text).split(" ").filter(Boolean).length;
-
-export function jaccard(a: Set<string>, b: Set<string>): number {
-  if (!a.size || !b.size) return 0;
-  const [small, large] = a.size < b.size ? [a, b] : [b, a];
-  let both = 0;
-  for (const s of small) if (large.has(s)) both++;
-  return both / (a.size + b.size - both);
-}
-
-function fnv(s: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
-  return h >>> 0;
-}
-
-const BANDS = 25;
-const ROWS = 4;
-const SEEDS = Array.from({ length: BANDS * ROWS }, (_, i) => [fnv(`a${i}`) | 1, fnv(`b${i}`)] as const);
-
-function minhash(set: Set<string>): number[] {
-  const sig = new Array<number>(SEEDS.length).fill(0xffffffff);
-  for (const s of set) {
-    const h = fnv(s);
-    for (let i = 0; i < SEEDS.length; i++) {
-      const v = (Math.imul(h, SEEDS[i][0]) + SEEDS[i][1]) >>> 0;
-      if (v < sig[i]) sig[i] = v;
-    }
-  }
-  return sig;
-}
-
-/**
- * Candidate pairs by locality-sensitive hashing: 25 bands of 4 rows catch pairs from about 0.45
- * similarity up, without comparing every pair (3,500 answers would be six million).
- */
-export function candidatePairs(sets: Map<string, Set<string>>): Array<[string, string]> {
-  const buckets = new Map<string, string[]>();
-  for (const [id, set] of sets) {
-    if (!set.size) continue;
-    const sig = minhash(set);
-    for (let b = 0; b < BANDS; b++) {
-      const key = `${b}:${sig.slice(b * ROWS, b * ROWS + ROWS).join(",")}`;
-      const bucket = buckets.get(key);
-      if (bucket) bucket.push(id);
-      else buckets.set(key, [id]);
-    }
-  }
-  const pairs = new Set<string>();
-  for (const ids of buckets.values()) {
-    if (ids.length < 2 || ids.length > 200) continue; // a 200-wide bucket is boilerplate, not a duplicate
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.add(ids[i] < ids[j] ? `${ids[i]}|${ids[j]}` : `${ids[j]}|${ids[i]}`);
-  }
-  return [...pairs].map((p) => p.split("|") as [string, string]);
-}
-
-const POINTER = /^(please\s+)?(see|refer to|reference|as per)\b|\bsee (the )?(attached|attachment|exhibit|appendix|response to)\b|^(n\/?a|not applicable|none)\.?$/i;
-const PLACEHOLDER = /\[[^\]\n]{2,40}\]|<<[^>\n]+>>|\{\{[^}\n]+\}\}|\bX{3,}\b|\bTBD\b/;
-
-/** An answer that is only an attachment's file name ("TSI COI 2025.pdf;"): the file is not in the library. */
-const ATTACHMENT_ONLY = /^(?:[^\n;]{1,150}\.(?:pdf|docx?|xlsx?|pptx?|csv|zip|msg|txt)\s*[;,]?\s*)+$/i;
-/** Markers the import writes on purpose (D-045): a picture's place and the client's name. Not placeholders. */
-const IMPORT_MARKERS = /\[image(?: \d+)?\]|\[ClientName\]/gi;
-
-export function qualityFlags(body: string): QualityFlag[] {
-  const t = body.trim();
-  if (!t) return ["empty"];
-  const out: QualityFlag[] = [];
-  if (t.length < 160 && (POINTER.test(t) || ATTACHMENT_ONLY.test(t))) out.push("pointer_only");
-  if (PLACEHOLDER.test(t.replace(IMPORT_MARKERS, ""))) out.push("placeholder");
-  return out;
-}
-
-export function interchangeableQuestion(): JudgeQuestion {
-  return {
-    kind: "noul",
-    id: "interchangeable",
-    question:
-      "These are two answers from TSI's RFP answer library. Could answer B be given in place of answer A, for the same question, without changing any fact, figure, name, date, line of business, scope or commitment TSI states?",
-  };
-}
-
-function contradictsQuestion(): JudgeQuestion {
-  return {
-    kind: "noul",
-    id: "contradicts",
-    question:
-      "These two answers from TSI's RFP answer library respond to the same question. Do they state different facts for it (a different number, date, name, yes or no, certification or scope), so that at most one of them can be current?",
-  };
-}
-
 interface Item {
   id: string;
   title: string;
@@ -264,20 +152,6 @@ interface Item {
   edited: boolean;
   /** Responsive's last update, else its created date: which text is newer. */
   updated: string;
-}
-
-/** Figures an answer states ("20 offices", "$1.5B", "99.5%"), normalized. Years count: a changed year is a changed fact. */
-function numbersIn(text: string): Set<string> {
-  return new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, "").replace(/\.0+$/, "")));
-}
-
-/** D-047: both answers state figures and the figures differ. */
-export function numbersDiffer(a: string, b: string): boolean {
-  const x = numbersIn(a);
-  const y = numbersIn(b);
-  if (!x.size || !y.size || x.size !== y.size) return x.size > 0 && y.size > 0;
-  for (const n of x) if (!y.has(n)) return true;
-  return false;
 }
 
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
