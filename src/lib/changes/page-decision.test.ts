@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import * as S from "@/lib/domain/schema";
 
-// Oversight M1 on #387: a page's decision reaches `decideProposed` field by field, so nothing else a request carries lands on the record.
+// A page's decision reaches `decideProposed` field by field, so nothing else a request carries lands on the record.
 const jar = vi.hoisted(() => ({ cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name in jar.cookies ? { name, value: jar.cookies[name] } : undefined) }),

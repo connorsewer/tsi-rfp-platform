@@ -4,8 +4,7 @@ import type { Act, ActKind } from "@/lib/today/acts";
  * R5b: the ghost next move in Ask's composer, one sentence the person can take with Tab. Until
  * WO-ask step 4's next-moves rules exist, it comes from this person's open acts on the page's RFP
  * (Today's own list), never from a model. Each sentence is the app's, says "this RFP", and asks Ask
- * to read; the acts on the always-human list, and those only a person takes on their page, have none
- * (oversight's six conditions, /mnt/project-files/ask-next-level/ghost-conditions.md).
+ * to read; the acts on the always-human list, and those only a person takes on their page, have none.
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",

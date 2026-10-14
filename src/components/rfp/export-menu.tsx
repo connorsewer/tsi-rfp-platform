@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
- * D-178 (Nikki, 8 Oct: "export the entire draft"). One Export in the RFP header from Draft on,
+ * D-178. One Export in the RFP header from Draft on,
  * whatever page is open: every question with its answer as it stands (blank ones included) or the
  * approved answers in Word, the branded proposal, and the Export page for everything else. The Word
  * copies show only to someone the Word routes serve (`word`, lib/export/takes-word.ts).

@@ -1,7 +1,7 @@
 import type { Role } from "@/lib/auth/accounts";
 
 /**
- * Oversight L1 on #390: who may take an RFP's words away as a Word file (the working copy, the
+ * Who may take an RFP's words away as a Word file (the working copy, the
  * approved answers, the branded proposal). The Draft page gives them, so its acts' rule holds
  * them: a writer or a super admin (`writer()`, lib/shell/me.ts). A viewer reads every answer on the
  * page. A download is a write too: it records an export, and any export keeps Draft all's drafts

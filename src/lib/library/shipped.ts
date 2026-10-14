@@ -21,7 +21,7 @@ import { recordEvent } from "@/lib/domain/events";
  * Nothing here changes an entry. A rewording is only marked; the Inbox offers it to a person.
  */
 
-/** Nikki's team stopped editing in Responsive in July 2026 (Connor, 2026-10-01). Later "updated" dates there are not edits. */
+/** Nikki's team stopped editing in Responsive in July 2026. Later "updated" dates there are not edits. */
 export const RESPONSIVE_FROZEN_ON = "2026-06-30";
 
 /** When an entry's words were last really written (YYYY-MM-DD). */

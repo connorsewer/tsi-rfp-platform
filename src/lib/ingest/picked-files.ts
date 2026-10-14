@@ -2,7 +2,7 @@ import { formatBytes } from "./upload-limits";
 
 /**
  * Client-safe: what a file control holds between picks. The browser's own input replaces its list
- * on every pick, so a second pick used to drop the first (Nikki's RFP never left the browser).
+ * on every pick, so a second pick would drop the first.
  * The shared FilePicker keeps the list here and writes it back into the input before the form posts.
  */
 type Picked = Pick<File, "name" | "size" | "lastModified">;

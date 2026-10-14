@@ -318,8 +318,7 @@ function cutAfter(tool: string, cut: { done: boolean }): LanguageModelMiddleware
 
 /**
  * A `ceiling: 0` scenario meets the spend check on purpose, and the model library prints the stop it
- * throws; that print is noise in the run's output, so it is dropped for that scenario only (oversight
- * low on #435). Every other error still prints.
+ * throws; that print is noise in the run's output, so it is dropped for that scenario only. Every other error still prints.
  */
 async function quietCeiling<T>(on: boolean, fn: () => Promise<T>): Promise<T> {
   if (!on) return fn();
@@ -464,7 +463,7 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       after.push(`Pressed ${action}: ${pressed.message}`);
       await drain(db);
     }
-    // Oversight L2 on #390: the person edits a draft on the page before Undo, as anyone might.
+    // The person edits a draft on the page before Undo, as anyone might.
     for (const key of scenario.touch ?? []) {
       if (refused || missing.length) break;
       const requirement_id = resolve(db, fx, key);

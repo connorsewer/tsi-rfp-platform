@@ -7,7 +7,7 @@ import { recordEvent } from "@/lib/domain/events";
 /**
  * D-141 (CE-1). A library answer can be marked restricted: a client reference with named
  * contacts, an answer carrying TSI's tax, licence or registration numbers, or a reference that
- * names a competitor. Connor's call (2026-09-25): drafts may still use one where the drafter
+ * names a competitor. Drafts may still use one where the drafter
  * judges it fits the question, but every draft that cites one says so, on the answer and in its
  * checks, so the reviewer sees it before it goes out. The marker lives in `metadata.restricted`
  * (no migration); a person sets or lifts it on the entry, and an import keeps it.

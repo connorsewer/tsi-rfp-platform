@@ -182,6 +182,10 @@ None of these reads the new code. Whoever reviews the bump reads the changelog a
 |---|---|---|---|
 | `@shadcn/react` | MIT (Copyright (c) 2023 shadcn) | Ask's transcript scrolling (R6, `./message-scroller`) | No dependencies; imports only `react`; no install scripts |
 | `autocannon` (dev only) | MIT | The load run (G-30, `scripts/load/run.mjs`) | Pinned to 8.0.0; nothing in `src` imports it, so it is never in the app bundle (the image copies `node_modules` whole); no install scripts |
+| `tesseract.js` | Apache-2.0 | Reading scanned PDF pages (parsing step 4, `src/lib/ingest/passages/ocr-child.mjs`) | Pinned to 7.0.0. Runs in a child process of its own, ended after every file. Started with `workerPath`, `corePath` and `langPath` pointing into `node_modules`, `cacheMethod: "none"`: it never downloads anything (a test runs it with the network taken away). Its one install script is `opencollective-postinstall || true`, which prints a donation line and nothing under CI (listed in `install-scripts.test.ts`). Its other dependencies (`bmp-js`, `idb-keyval`, `is-url`, `node-fetch`, `regenerator-runtime`, `wasm-feature-detect`, `zlibjs`) are MIT or Apache-2.0 |
+| `tesseract.js-core` | Apache-2.0 | The engine's WebAssembly, for `tesseract.js` | Pinned to 7.0.0. The Dockerfile keeps only the four SIMD builds `tesseract.js` picks between (`simd` and `relaxedsimd`, plain and LSTM; about 13 MB of 44) and fails the build if any doesn't load. 7.0.0 loads the plain pair today (its Node loader is handed a boolean where it tests for an engine mode); the LSTM pair is kept for a release that fixes that |
+| `@tesseract.js-data/eng` | MIT (the data inside is Tesseract's `tessdata_best`, Apache-2.0) | English words for the engine | Pinned to 1.0.0; about 3 MB, read from `node_modules` (the `4.0.0_best_int` folder); no code |
+| `@napi-rs/canvas` | MIT | Drawing a scanned page to a picture for the engine (and the test scans) | Pinned to 1.0.9. Already in `node_modules` as pdf.js's optional dependency; now named so a bump is reviewed. No install scripts (its prebuilt binary arrives as an optional package per platform) |
 
 ## Later: Vercel
 

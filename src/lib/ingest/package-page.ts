@@ -45,7 +45,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const unread = !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get();
   const firstRead = unread || changes.since_inventory.length > 0;
   const reading = isJobLive(latestStepJob(db, rfp_id, "inventory"));
-  // Nikki, 9 Oct: which files requirements are read from, rows still there from a file no longer read,
+  // Which files requirements are read from, rows still there from a file no longer read,
   // and files marked Read since the last read. The last two wait on Read the RFP again.
   const sources = requirementFilesOf(items);
   const readsRequirements = new Set(filesToRead(sources));

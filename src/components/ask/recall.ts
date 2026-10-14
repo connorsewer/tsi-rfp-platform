@@ -22,7 +22,7 @@ export interface Recalled {
  * a question asked twice in a row kept once. Only turns: a message waiting as "Next" was never sent.
  */
 export function askedBefore(turns: readonly Pick<ShownTurn, "question" | "turn_id" | "replaces_turn_id">[]): string[] {
-  // An edited question's old wording isn't one to step back to: ↑ walks the questions as they stand (review note on #448).
+  // An edited question's old wording isn't one to step back to: ↑ walks the questions as they stand.
   const replaced = new Set(turns.map((t) => t.replaces_turn_id).filter(Boolean));
   const out: string[] = [];
   for (const { question, turn_id } of turns) {

@@ -202,7 +202,7 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   support_tier: text({ enum: E.SUPPORT_TIER }),
   work_started_before_decision: integer({ mode: "boolean" }).notNull().default(false),
   risk_summary: text(),
-  /** D-178. How every answer on this RFP should read (Nikki, 8 Oct): drafting and revising follow it. */
+  /** D-178. How every answer on this RFP should read: drafting and revising follow it. */
   drafting_notes: text(),
   /** Command center fields (BR-020). */
   next_action: text(),
@@ -231,7 +231,7 @@ export const package_items = sqliteTable(
     supersedes_package_item_id: text(),
     required_for_response: integer({ mode: "boolean" }).notNull().default(false),
     /**
-     * Whether requirements are read from this file (Nikki, 9 Oct: FAU's Q&A was read as its questions).
+     * Whether requirements are read from this file.
      * Null: the app decides from the file's type (`lib/extract/sources.ts`). True or false: a person chose.
      */
     requirements_source: integer({ mode: "boolean" }),
@@ -780,7 +780,7 @@ export const content_items = sqliteTable(
     origin: text().notNull(),
     /** Row number, file path, or article id in the origin. */
     origin_ref: text(),
-    /** Responsive usage count (review O1: the gold signal). */
+    /** Responsive usage count (the gold signal). */
     usage_count: integer(),
     last_used_at: text(),
     owner_id: text(),

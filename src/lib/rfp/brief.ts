@@ -71,7 +71,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   };
 }
 
-/** P1 (beauty pass): the record's own number and status lead the CRM section, since the header no longer carries them. */
+/** P1 (beauty pass): the record's own number and status lead the CRM section, since the header does not carry them. */
 function crmWithRecord(db: Db, rfp_id: string): CrmFact[] {
   const line = crmLine(db, rfp_id);
   if (!line) return [];

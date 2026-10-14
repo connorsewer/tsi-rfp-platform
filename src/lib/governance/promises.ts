@@ -21,7 +21,7 @@ const PROMISE_QUESTION = "Does the cited source text support this commitment as 
 
 /**
  * Jev audit step 8. What yes and no mean, written out. Measured on 12 commitments against one
- * source (live Jev, 2026-09-27): without them, "TSI will answer calls in 42 seconds on average"
+ * source (live Jev): without them, "TSI will answer calls in 42 seconds on average"
  * read 0.87 against a source saying it did so in 2024, a past result turned into a promise; with
  * them it reads 0.56. Commitments the source does state read 0.78 to 0.95; ones that go further
  * 0.01 to 0.56. Splitting it into "the source states it" and "the draft goes further" separated

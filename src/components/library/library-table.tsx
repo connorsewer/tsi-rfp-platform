@@ -53,7 +53,6 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   lob: { w: "w-[84px]", hide: "3xl" },
   used: { w: "w-[56px]", numeric: true },
   // Chosen columns drop one by one as the frame narrows, so the title always keeps ~200 px or more.
-  // They all used to drop only below 36rem, so a phone on its side with every column on squeezed the title to nothing.
   owner: { w: "w-[120px]", hide: "xl" },
   lastUsed: { w: "w-[92px]", hide: "4xl", td: "tabular-nums" },
   lastReviewed: { w: "w-[108px]", hide: "5xl", td: "tabular-nums" },

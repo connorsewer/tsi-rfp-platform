@@ -8,9 +8,10 @@ import { monthDay } from "@/lib/format/date";
 import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { portalExpected } from "./portal-expected";
 
 /**
- * D-151. The portal checks, by the stage whose work they belong to (Nikki, 29 Sep): what was in the
+ * D-151. The portal checks, by the stage whose work they belong to: what was in the
  * portal at Triage, the questionnaire and upload sections at Draft, Q&A, addenda and the portal's
  * own limits at Review, the instructions and the whole package at Submit. Each stage's checks gate
  * that stage's human act. Every confirmation is a new `portal_checklists` row that carries the
@@ -77,13 +78,7 @@ export const STAGE_CHECKS: Record<CheckStage, readonly StageCheckDef[]> = {
   ],
 };
 
-/**
- * Whether the portal checks apply. Only a method the RFP names without a portal turns them off:
- * nothing recorded yet, a portal or a mix of ways all keep them.
- */
-export function portalExpected(methods: readonly string[]): boolean {
-  return methods.length === 0 || methods.includes("portal") || methods.includes("mixed");
-}
+export { portalExpected };
 
 export type ChecklistRow = typeof portal_checklists.$inferSelect;
 
@@ -258,8 +253,7 @@ function stageCheckViews(status: StageStatus, name: (actorId: string | null) => 
 }
 
 /**
- * How the RFP is submitted, said once where the checks ask (Nikki, 8 Oct: an email submission
- * still showed the portal checks, because the files hadn't said). Email or hard copy turns the
+ * How the RFP is submitted, said once where the checks ask. Email or hard copy turns the
  * portal checks off; the RFP header's details can change it later.
  */
 export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: string; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {

@@ -66,7 +66,7 @@ function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; ve
   };
 }
 
-/** Connor, 2026-09-24: Approve requires the checks to have run on these exact words. Why it can't yet, or null once they have. */
+/** Approve requires the checks to have run on these exact words. Why it can't yet, or null once they have. */
 function uncheckedOf(db: Db, response_item_id: string): string | null {
   if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
   return isChecking(db, response_item_id)
@@ -200,7 +200,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       if (typeof found === "string") return { ok: false, message: found };
       const r = editResponse(db, { response_item_id: found.a.response_item_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
-      // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
+      // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved as version ${r.response_item.version}. Checking the new words now.` };
     },

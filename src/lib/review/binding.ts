@@ -51,10 +51,9 @@ const DOMAINS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
 const NO_SUBJECT = "none";
 
 /**
- * Jev audit step 9. The drafter used to name the reviews an answer needs in its own words, and an
- * expert's packet only found the answer when those words happened to contain their subject area.
- * Jev now picks the area from the same list the experts are mapped to, in the same request.
- * Measured before adding it (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
+ * Jev audit step 9. Jev picks the subject area from the same list the experts are mapped to, in
+ * the same request, so an expert's packet finds the answer by its area.
+ * Measured (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
  * the third question, and every pick was the right area.
  */
 const REVIEW_SUBJECT_QUESTION: JudgeQuestion = {

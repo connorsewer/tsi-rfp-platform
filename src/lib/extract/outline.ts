@@ -3,8 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 
 /**
- * D-174. The RFP's own outline: headings at four levels (three in D-174; Nikki asked for a fourth, 8 Oct), in the order the RFP reads, so the
- * response can be organized the way the buyer wrote it (Nikki, WR Berkley, 7 Oct).
+ * D-174. The RFP's own outline: headings at four levels (D-178), in the order the RFP reads, so the
+ * response can be organized the way the buyer wrote it.
  *
  * Document order is `ordinal`, then the order rows were written. A heading a person inserts
  * takes the ordinal of the row above it and so lands just after that row, without renumbering
@@ -91,7 +91,7 @@ const compareNumbers = (a: number[], b: number[]) => {
 };
 
 /**
- * Where a row added with a number goes (Nikki, 8 Oct: "#70" added by hand dropped to the bottom):
+ * Where a row added with a number goes:
  * after the last numbered row whose number comes before it, so "70" lands between #69 and today's
  * #70. `{ first: true }` when every numbered row comes after it; null when the label has no number
  * or no row has one, and the row goes at the end. Rows in document order. Pure.

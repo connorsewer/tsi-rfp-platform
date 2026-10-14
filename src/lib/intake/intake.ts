@@ -335,8 +335,7 @@ const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d
 
 /**
  * The read's evidence, checked against this message. The model also sees the other intake
- * subjects (for duplicates) and has cited one of them as this message's evidence (end-to-end
- * run, 2026-09-24): a citation pointing at another intake is dropped. Evidence the text says
+ * subjects (for duplicates) and has cited one of them as this message's evidence: a citation pointing at another intake is dropped. Evidence the text says
  * word for word is `verbatim` and shows as a quote; the model often paraphrases, and that shows
  * as a paraphrase, never inside quote marks. A quote may skip words with an ellipsis; each piece
  * must be there. Wrapping quote marks are removed, since the page adds its own.

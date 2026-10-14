@@ -21,7 +21,7 @@ export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } 
  * counts what it would remove; only a category whose policy value a super admin has approved
  * on /policy removes anything. The event record, people, accounts and the library are never
  * purged here (erasure is G-11b, an always-human act). Ask's own 90 days runs here too, so it
- * no longer waits for someone to start a turn.
+ * does not wait for someone to start a turn.
  */
 
 const RETENTION_KIND = "retention_purge";

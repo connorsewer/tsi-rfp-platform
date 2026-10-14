@@ -178,7 +178,7 @@ export const policy = {
       "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
     ),
     /**
-     * D-178 and D-182 (Connor, 8 Oct). Each working writer and super admin sign-in has this much a
+     * D-178 and D-182. Each working writer and super admin sign-in has this much a
      * week, the providers added together, for work they start. OpenAI's pool grows with it: this
      * much times the sign-ins. The env ceiling, when set, still overrides the pool.
      */

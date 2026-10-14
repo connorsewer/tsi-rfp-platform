@@ -83,7 +83,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
-  // Oversight L1 on #390: the Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
+  // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // Design audit B8: a closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);

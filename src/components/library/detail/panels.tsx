@@ -258,7 +258,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
 
 /**
  * The RFPs in this tool that drew on the entry. Use before this tool (the Responsive count) is
- * said once, in the header and the side column (LI-08: it used to appear three times).
+ * said once, in the header and the side column (LI-08).
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (

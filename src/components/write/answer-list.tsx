@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
@@ -106,16 +106,15 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
   // instead of waiting on a server render. A record or a finished job refreshes the page, which
   // drops these, so nothing stale shows.
   const ids = useMemo(() => entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : [])), [entries]);
+  const prefetch = useEffectEvent((id: string) => router.prefetch(href(id), { kind: "full" as PrefetchKind }));
   useEffect(() => {
     if (moving || !shownId) return;
     const at = ids.indexOf(shownId);
     const t = window.setTimeout(() => {
-      for (const id of [ids[at + 1], ids[at - 1]]) if (id) router.prefetch(href(id), { kind: "full" as PrefetchKind });
+      for (const id of [ids[at + 1], ids[at - 1]]) if (id) prefetch(id);
     }, 300);
     return () => window.clearTimeout(t);
-    // href reads filter and q, which ids already follows.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moving, shownId, ids, router]);
+  }, [moving, shownId, ids]);
 
   // "/" focuses the filter; J and K walk the visible rows (write-answers.md Keyboard).
   const step = (by: 1 | -1) => {

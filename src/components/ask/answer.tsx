@@ -21,7 +21,7 @@ import { land, landAfter, rowOf } from "./land";
  * pills hold their places and numbers, and press nothing until the turn is read back.
  *
  * A press, and only a press, moves anything, and Ask stays open: a source with words to show opens
- * in Evidence (brought to the front even when it already shows that source, review finding 1); a
+ * in Evidence (brought to the front even when it already shows that source); a
  * source whose row is on this page lights there; any other goes to its page and its row lights there.
  */
 
@@ -191,7 +191,7 @@ export function sentences(text: string): string[] {
 }
 
 /**
- * Live text a sentence to a span (review finding 5). Only a new span mounts, so each sentence
+ * Live text a sentence to a span. Only a new span mounts, so each sentence
  * settles in place once and the ones before it stay still.
  */
 function Sentences({ text }: { text: string }) {

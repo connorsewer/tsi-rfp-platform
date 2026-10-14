@@ -3,7 +3,7 @@
  *
  * UI work tool, not part of the app. Builds a small database from the
  * prototype snapshot (`docs/ui/prototypes/data.js`, extracted read-only from the
- * demo db on 2026-09-22) so the UI can render where Nikki's files and the
+ * demo db) so the UI can render where Nikki's files and the
  * 3,520-item library aren't available (a cloud session, CI, a fresh clone).
  *
  * It refuses the live demo db. It wipes the target file first. Nothing calls a model.

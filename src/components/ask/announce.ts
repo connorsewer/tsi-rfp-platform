@@ -7,7 +7,7 @@ import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
 
 /**
- * WO-ask step 1, review finding 3. What a turn says in words, for the panel's one polite live
+ * WO-ask step 1. What a turn says in words, for the panel's one polite live
  * region and for the line under a turn that ended: a screen reader hears each finished paragraph
  * once, as it finishes, and then how the turn ended, every ending included. Pure, so it's tested
  * without a browser.

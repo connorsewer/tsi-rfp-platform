@@ -16,7 +16,7 @@ import { readView, VIEWS } from "./views";
  * practice RFPs and outside marking need no rule of their own; an item the person can't see, a
  * forged id and one on another RFP all read as `NOT_FOUND`. Select-only: no turn, event, spend or
  * conversation mark. Only a few named fields leave the server, shaped here per kind, and they pass
- * through the same `scrub` as a turn, so no review-link token or key rides in one (overnight O1).
+ * through the same `scrub` as a turn, so no review-link token or key rides in one.
  */
 
 /** A line under the record's name: words, a planned day, or a deadline in its own zone. Dates are formatted in the panel, in the person's zone. */
@@ -85,7 +85,7 @@ function shape(item: AskItem, row: Row): { fields: PreviewField[]; words?: Previ
   }
 }
 
-/** One pinned record's preview, read as the person. A kind not on an RFP that names one, or an RFP pin naming another RFP, is not found (overnight O2). */
+/** One pinned record's preview, read as the person. A kind not on an RFP that names one, or an RFP pin naming another RFP, is not found. */
 export async function previewItem(db: Db, person: Principal, item: AskItem): Promise<ItemPreview> {
   const elsewhere = (item.kind === "library" && !!item.rfp_id) || (item.kind === "rfp" && !!item.rfp_id && item.rfp_id !== item.id);
   if (elsewhere) return { found: false, says: NOT_FOUND };

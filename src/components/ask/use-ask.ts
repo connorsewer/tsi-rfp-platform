@@ -32,7 +32,7 @@ export type TurnStatus = (typeof ASK_TURN_STATUS)[number];
 
 export interface ShownTurn {
   turn_id: string;
-  /** Set when this panel sends the turn and kept when its id arrives and its saved copy replaces it, so it stays one item on screen (review on #459). */
+  /** Set when this panel sends the turn and kept when its id arrives and its saved copy replaces it, so it stays one item on screen. */
   key?: string;
   status: TurnStatus;
   note: string | null;
@@ -197,8 +197,8 @@ function chunks(body: ReadableStream<Uint8Array>, onMeter: (m: Meter) => void): 
 }
 
 /**
- * Review finding 2: a turn streams many chunks a second, and each one used to render the whole
- * conversation. This gathers what they change into one update a frame, the latest of each field
+ * A turn streams many chunks a second, so this gathers what they change into one update a frame,
+ * the latest of each field
  * winning; `flush` applies whatever waits at once, as the stream ends.
  */
 export function perFrame<T extends object>(

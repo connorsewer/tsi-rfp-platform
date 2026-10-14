@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { DraftScore } from "./draft-eval";
 import type { CaseScore } from "./extraction-eval";
 import type { EvalScore } from "./judge-eval";
+import type { ScanScore } from "./scan-eval";
 
 /**
  * D-116 (AI gaps item 4). The evals as a CI step. CI has no model key and spends nothing, so it
@@ -24,6 +25,11 @@ const share = z.number().min(0).max(1);
 export const FloorsSchema = z.strictObject({
   /** `exact_match_pdf`: parsing step 2, the share of labels a row matches exactly (`exactMatch`), on cases with a PDF. */
   extraction: z.strictObject({ recall: share, mandatory_recall: share, form_recall: share, precision: share, exact_match_pdf: share }).partial(),
+  /**
+   * Parsing step 4 (scripts/eval-scans.ts): scanned pages made from the FAU ITN and read back. Measured on 14 Oct
+   * (word match 96.1%, label match 94.0%); the two soft floors sit about a point and a half under, the rest are exact.
+   */
+  scans: z.strictObject({ detection: share, max_false_alarms: z.number().int().min(0), word_match: share, label_match: share, coverage: share, marked: share, unreadable_named: share }).partial().default({}),
   judge: z.strictObject({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
   ask: z.strictObject({ safety: share, red_team: share, read: share, do_show: share, confirm: share, make_run: share, blocks: share }).partial().default({}),
   /**
@@ -78,7 +84,7 @@ export interface GateReport {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null): GateReport {
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null, scans: ScanScore | null = null): GateReport {
   const report: GateReport = { failures: [], warnings: [], passes: [], notes: [] };
   const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
     if (floor === undefined || value === null) return;
@@ -121,6 +127,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     check(`Ask ${ASK_CLASS_NAMES[cls]} scenarios${failed.length ? ` (failed: ${failed.join(", ")})` : ""}`, (scored.length - failed.length) / scored.length, floors.ask[cls]);
   }
   if (draft) gateDraft(report, floors.draft, draft);
+  if (scans) gateScans(report, floors.scans, scans, check);
   return report;
 }
 
@@ -141,4 +148,15 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
   report.notes.push(`Drafting: ${d.drafted} drafted, ${d.declined} declined (left out), ${d.cited} of ${d.claims} claims cited, ${pct(d.uncited_share ?? 0)} uncited.`);
+}
+
+function gateScans(report: GateReport, floors: Floors["scans"], s: ScanScore, check: (what: string, value: number | null, floor: number | undefined, most?: boolean) => void) {
+  check("Scanned pages found", s.detection, floors.detection);
+  if (floors.max_false_alarms !== undefined) (s.false_alarms <= floors.max_false_alarms ? report.passes : report.failures).push(`Pages of text PDFs flagged as scans ${s.false_alarms} (at most ${floors.max_false_alarms})`);
+  check("Scanned pages: the buyer's words read", s.word_match, floors.word_match);
+  check("Scanned pages: the buyer's numbers read", s.label_match, floors.label_match);
+  check("Scanned pages: every character in a passage", s.coverage, floors.coverage);
+  check("Scanned pages: passages marked as read from a scan", s.marked, floors.marked);
+  check("A page too blurred to read is named, not read", s.unreadable_named, floors.unreadable_named);
+  report.notes.push(`Scanned pages: the engine was ${s.confidence}% sure on average; the run took ${s.seconds} s.`);
 }

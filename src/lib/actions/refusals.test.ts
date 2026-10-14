@@ -6,7 +6,7 @@ import { isActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, note, NOTES, refusal, REFUSALS, sentence, type RefusalKey } from "./refusals";
 
 // Audit B3: every refusal and every failed-turn note is an app sentence in one shape: what didn't
-// happen, why, and who can or what to do next. Oversight on the design: nothing in it names the
+// happen, why, and who can or what to do next. Nothing in it names the
 // provider, a dollar figure or a path, and what fills it is the app's own.
 
 /** One filling for each entry, typed so a new entry can't go untested. */
@@ -52,8 +52,10 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_source_gone: [],
   list_no_read: [],
   list_confirmed: [],
-  list_not_whole: [{ unread: 0, read_once: 3 }],
+  list_not_whole: [{ unread: 0, read_once: 3, pending: [2, 3], pages_not_read: [5] }],
   list_kinds_open: [{ count: 3 }],
+  list_text_open: [{ count: 3 }],
+  text_not_checked: [{ file: "Scan.pdf" }],
   list_not_confirmed: [{ file: "FAU 2027-ITN-0008-AK.pdf" }],
   drafter_stopped: [{ scope: "person" }],
   run_over_allowance: [],

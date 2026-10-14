@@ -114,7 +114,7 @@ export function ListActs({
       </div>
     );
 
-  // Connor 2026-10-08 (Nikki's call): Draft all is a button again, not an override in More (AG-S4).
+  // Draft all is a button, not an override in More (AG-S4).
   // While a run goes the button is Stop; otherwise Draft all and Approve clean, whichever apply.
   const primary = running ? (
     <Button size="sm" variant="outline" pending={pending} onClick={() => call(() => stop(rfpId))}>

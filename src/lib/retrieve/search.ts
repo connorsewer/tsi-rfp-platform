@@ -8,7 +8,7 @@ import { snippetText } from "@/lib/text/rich";
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
  * lexical first, filtered by LOB and tags. LOB / domain / trust filters run
  * first as a subquery on `content_items`, then bm25 blended with a usage prior
- * ranks what is left (review O1: usage count is the gold signal; A15: as a pure
+ * ranks what is left (usage count is the gold signal; A15: as a pure
  * tie-break it never fired).
  */
 

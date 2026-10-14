@@ -894,7 +894,7 @@ describe("what reads an undone change (oversight on S2c)", () => {
   });
 });
 
-// WO-ask step 2 (S2d, oversight 1f): a failed turn's note says only what is true of what it left.
+// WO-ask step 2 (S2d): a failed turn's note says only what is true of what it left.
 describe("what a failed turn left behind", () => {
   it("says nothing was changed only when it wrote nothing, and names what Undo can still take back", async () => {
     const s = setup();

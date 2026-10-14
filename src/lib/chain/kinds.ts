@@ -13,5 +13,6 @@ import "@/lib/rfp/buyer-suggestions";
 import "@/lib/export/compliance-suggest";
 import "@/lib/evals/label-store";
 import "@/lib/retention/purge";
+import "@/lib/ingest/passages/ocr-job";
 
 export { startWorker } from "./queue";

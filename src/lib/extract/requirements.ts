@@ -17,7 +17,7 @@ import { withoutReversed } from "@/lib/actions/reverse";
 import { count } from "@/lib/format/count";
 
 /**
- * WO-extract item 4, rebuilt for parsing step 2 (plan of 13 Oct, "the app owns the words"). Each file
+ * WO-extract item 4, parsing step 2 ("the app owns the words"). Each file
  * read for requirements is cut into passages by code (step 1); AI-TASK-036 says what each passage is,
  * by id, and the app copies the row's words and the buyer's number from the passage, so they are the
  * RFP's own. Every passage is accounted for: a row, page furniture, or listed as not read yet, never
@@ -194,7 +194,7 @@ export async function decomposeRequirements(
 
     // The second read, on its own: which passages the response must answer. It reads every passage the
     // reader didn't mark as page furniture, so one the first read called furniture or a heading still
-    // becomes a row when the second read calls it a question (overnight review, #576).
+    // becomes a row when the second read calls it a question.
     const second = new Map<string, string>();
     let toCheck = candidates.filter((p) => classes.has(shortId(p)));
     const checkFailed = new Set<string>();
