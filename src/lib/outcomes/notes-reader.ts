@@ -12,8 +12,7 @@ import { AWARD_WORDS_MAX, BIDDERS_MAX, debriefAnswers } from "./outcomes";
 
 /**
  * D-118 (AI gaps item 7). The award or regret notice arrives by mail and the debrief call's notes
- * sit in someone's notebook; both used to be retyped into Debrief, or not at all, so few outcomes
- * carried a winner, a reason or a mark. A person pastes either into Debrief, one fast call reads
+ * sit in someone's notebook; both would otherwise be retyped into Debrief, or not at all. A person pastes either into Debrief, one fast call reads
  * it, and the outcome form, the debrief form and the answers' marks open filled in. Nothing is
  * recorded until the person records it, and the CRM check (BR-010) still decides what counts.
  *

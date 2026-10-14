@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { like } from "drizzle-orm";
 
-// Oversight on #393: the filled workbook carries every approved answer, so it follows the Word copies' rule.
+// The filled workbook carries every approved answer, so it follows the Word copies' rule.
 const jar = vi.hoisted(() => ({ cookies: {} as Record<string, string> }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (jar.cookies[name] ? { value: jar.cookies[name] } : undefined) }),

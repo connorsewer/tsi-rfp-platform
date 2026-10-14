@@ -62,7 +62,7 @@ describe("shared contracts", () => {
     const entries = policyEntries();
     expect(entries.length).toBeGreaterThan(5);
     const settled = entries.filter((e) => e.entry.status !== "pending_approval");
-    // D-137: Connor approved the Jev daily cap on 25 Sep. D-178: and $20 of OpenAI a person a week on 8 Oct.
+    // D-137: the Jev daily cap is approved. D-178: and $20 of OpenAI a person a week.
     expect(settled.map((e) => e.path)).toEqual(["spend.per_user_usd", "spend.jev_daily_calls"]);
     expect(settled.every((e) => e.entry.approved_by && e.entry.approved_at)).toBe(true);
   });

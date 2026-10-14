@@ -146,7 +146,7 @@ export function entryQuote(entry: { content_item_id: string; title: string; word
   return words ? { words, label: entry.title, detail: "Library", href: `/content/${entry.content_item_id}`, ref: { source_object_type: "content_item", source_object_id: entry.content_item_id, locator_type: "whole_document", locator_value: "body" } } : null;
 }
 
-/** The words a pressed card showed beside its wording, as it stored them: what a record the press writes cites (review addition 4). */
+/** The words a pressed card showed beside its wording, as it stored them: what a record the press writes cites. */
 export function cardQuotes(db: Db, card_id: string): SourceQuote[] {
   const preview = db.select({ preview: proposed_changes.preview }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, card_id)).get()?.preview;
   return Array.isArray(preview?.quotes) ? (preview.quotes as SourceQuote[]) : [];

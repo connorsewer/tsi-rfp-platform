@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-034 drafting_consistency_editor (D-178, Nikki 8 Oct). Reasoning tier. AI-TASK-016 reads
+ * AI-TASK-034 drafting_consistency_editor (D-178). Reasoning tier. AI-TASK-016 reads
  * the approved response at final QA and only lists problems. This reads the answers still being
  * drafted and proposes the small edits that make them agree: one figure, one term, one voice, the
  * bidder's own name. Each edit is a find-and-replace on the answer's own words, so a person reads

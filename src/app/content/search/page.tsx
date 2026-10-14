@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
  * Audit A-01 (D-065), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
- * Audit 2 P4: no longer a Library tab. A search of the entries opens it with "Draft an answer
+ * Audit 2 P4: not a Library tab. A search of the entries opens it with "Draft an answer
  * from these", and with no question it says what it does and offers questions to start from.
  */
 export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {

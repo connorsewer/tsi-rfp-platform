@@ -5,8 +5,7 @@ import { pickedKey } from "@/lib/ingest/picked-files";
 import { readForRequirementsByDefault, REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 
 /**
- * Add files: "Read for requirements" on each picked file's row (Nikki, 9 Oct: FAU's Q&A file was read
- * as its questions). Requirements are read only from the ticked files; the rest stay with the RFP.
+ * Add files: "Read for requirements" on each picked file's row. Requirements are read only from the ticked files; the rest stay with the RFP.
  *
  * The ticks are kept by `pickedKey`, so a file keeps its box through more picks and removes, and a
  * file that isn't in the map shows its default. Each row sends one hidden value from inside the

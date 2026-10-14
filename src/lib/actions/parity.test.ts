@@ -8,8 +8,7 @@ import { REGISTRY } from "./registry";
 
 /**
  * D-181: parity is a build rule. Every exported server action serves a definition (`serverAction("name", …)`),
- * or has a line in ASK_EXCLUDED with its reason. There is no "not yet" any more: the baseline the
- * actions from before step 0a waited on emptied with the conversion waves (12 Oct) and is gone.
+ * or has a line in ASK_EXCLUDED with its reason. There is no "not yet" baseline.
  */
 
 const defined = new Set(Object.keys(REGISTRY));

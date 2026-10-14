@@ -39,7 +39,7 @@ describe("the panel", () => {
     expect(settled("Nothing whole yet")).toBe("");
   });
 
-  // Review finding 5: each settled sentence is its own span, so only the new one fades in.
+  // Each settled sentence is its own span, so only the new one fades in.
   it("breaks live text into the sentences that settle in one by one", () => {
     expect(sentences("Two are due. The third? Yes: Dana has it.")).toEqual(["Two are due. ", "The third? ", "Yes: ", "Dana has it."]);
     expect(sentences("Due at 1:30 on Friday.")).toEqual(["Due at 1:30 on Friday."]);
@@ -49,7 +49,7 @@ describe("the panel", () => {
     expect(sentences("A. B.").slice(0, 1)).toEqual(sentences("A. B. C.").slice(0, 1));
   });
 
-  // Review finding 2: a stream's chunks land once a frame, not once a chunk.
+  // A stream's chunks land once a frame, not once a chunk.
   it("gathers a frame's changes into one update, the latest of each winning", () => {
     const applied: Array<{ parts?: number; meter?: number }> = [];
     const frames: Array<() => void> = [];

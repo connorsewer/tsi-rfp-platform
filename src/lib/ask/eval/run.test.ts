@@ -321,7 +321,7 @@ describe("the scenario's environment", () => {
   });
 });
 
-// WO-ask step 2, oversight: ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
+// WO-ask step 2: ASK_ACTS is pinned. Step 2 scenarios turn it on themselves; every other one,
 // WO-ask step 2 (S2d, S2-09): the runner drops the model's connection where a scenario says, then presses Retry on the same turn.
 describe("a scenario that cuts a step", () => {
   const DRAFT = fixedId("rfp:DRAFT");

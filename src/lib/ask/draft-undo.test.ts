@@ -215,7 +215,7 @@ describe("a question asked twice", () => {
     await drain(s.db);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
-    // Where the copy came from is its `source`, so how the press arrived (`via`) no longer writes over it (S2e, fork 3).
+    // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it (S2e, fork 3).
     expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "source", "version", "via"]);
     expect(copy.metadata).toMatchObject({ source: "same_question", via: "button" });
   });
@@ -251,7 +251,7 @@ describe("Undo this turn after Draft all", () => {
     expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: 3 } });
   });
 
-  // Each way a draft can be touched after the run keeps that draft, and only that one (oversight's S2d-2 requirement 3).
+  // Each way a draft can be touched after the run keeps that draft, and only that one.
   const TOUCHES: Record<string, { touch: (s: Setup, answer: typeof S.response_items.$inferSelect) => void | Promise<void>; why: string }> = {
     "a newer version": { touch: (s, a) => void editResponse(s.db, { response_item_id: a.response_item_id, response_text: "Neil's words.", actor_id: "neil.brooks" }), why: "A newer version was saved since, so it stays." },
     "words changed in place": { touch: (s, a) => void s.db.update(S.response_items).set({ response_text: "Changed in place." }).where(eq(S.response_items.response_item_id, a.response_item_id)).run(), why: "Its words changed since, so it stays." },

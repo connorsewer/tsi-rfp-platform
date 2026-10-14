@@ -26,7 +26,7 @@
  *
  * Modified for TSI RFX (see NOTICE in this folder): the app's `cn` and Base UI `Button`; the log
  * keeps its role but is never a live region, since the panel's one polite region already says each
- * finished paragraph once (review finding 3); the jump back to the latest fades and rises over the
+ * finished paragraph once; the jump back to the latest fades and rises over the
  * app's motion tokens with ease-out both ways (no slide or scale under reduced motion), uses the
  * button radius rather than a pill, and names itself in the app's words.
  */
@@ -50,7 +50,7 @@ function MessageScrollerViewport({ className, ...props }: React.ComponentProps<t
   return (
     <MessageScrollerPrimitive.Viewport
       data-slot="message-scroller-viewport"
-      // Upstream's scrollbar-thumb/track-transparent aren't utilities here and Tailwind drops them silently: the scrollbar-color they stand for, written out (review on #459).
+      // Upstream's scrollbar-thumb/track-transparent aren't utilities here and Tailwind drops them silently: the scrollbar-color they stand for, written out.
       className={cn(
         "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:[scrollbar-color:transparent_transparent] data-pending-scroll:invisible",
         className,

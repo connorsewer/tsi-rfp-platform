@@ -14,7 +14,7 @@ const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim(
 const isYear = (m: string) => /^(?:19|20)\d{2}\b(?![,.]\d)/.test(m);
 /**
  * "5,623 US", "7,679 FT", "2,277 global collectors": a part of the workforce, not the company's
- * headcount (10,000+ worldwide, Connor 2026-09-24). Rule 3: these reds were the bulk of the headcount flags.
+ * headcount (10,000+ worldwide). Rule 3: these reds were the bulk of the headcount flags.
  */
 const SCOPE = /\b(?:US|U\.S\.|domestic(?:ally)?|international(?:ly)?|offshore|onshore|nearshore|Canada|Canadian|India|Philippines|FT|PT|full[\s-]?time|part[\s-]?time|collectors?|agents?|representatives?|reps|seats?|locations?|offices?|sites?|centers?|centres?|attorneys?|managers?|supervisors?)\b/i;
 /** The words right around the number in the sentence the flag quotes, so a scope elsewhere in it doesn't count. */

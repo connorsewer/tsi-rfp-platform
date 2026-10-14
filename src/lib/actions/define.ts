@@ -35,7 +35,7 @@ export interface ActionContext {
   /** The gateway a proposing act's model calls go through: the app's, unless an eval run stores or replays them. */
   gateway?: AiGateway;
   /**
-   * WO-ask step 3 (review H1): the person who made a card pressed it, so a link the act makes may come back to their browser,
+   * WO-ask step 3: the person who made a card pressed it, so a link the act makes may come back to their browser,
    * as at the act's button. Set only by `press`; read through `seesLink`, never from `via`.
    */
   forPerson?: true;
@@ -244,7 +244,7 @@ export type PersonForm = (typeof PERSON_FORMS)[number];
 /**
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
  * `closedOk`. So do making the go/no-go summary and sharing or withdrawing its link: a no pursue closes the RFP, and
- * the summary of that call is still worth reading (D-181, amended 9 Oct).
+ * the summary of that call is still worth reading (D-181).
  */
 export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
 

@@ -14,7 +14,7 @@ import { sectionName } from "./section-name";
 export { sectionName };
 
 /**
- * Writer view W1 (Connor, 8 Oct): the hand-off is a section. A writer marks a top heading and
+ * Writer view W1: the hand-off is a section. A writer marks a top heading and
  * everything under it ready ("Mark 3.3 ready"), and Nikki reviews it once. Readiness is the
  * record's own: the latest `section.marked_ready` or `section.reopened` on the heading decides
  * it, and no answer's status changes. The event carries the answer versions it was marked on.

@@ -1,5 +1,5 @@
 /**
- * WR Berkley, 8 Oct: a draft opened "The supplied records identify the dependencies below", a note
+ * A draft that opens "The supplied records identify the dependencies below" is a note
  * to the team, not words for the buyer. The drafter is told not to (AI-TASK-009); this catches the
  * ones that slip through, for the reviewer. Pure.
  */

@@ -26,7 +26,7 @@ export default async function proxy(request: NextRequest) {
     return refuse({ status: 429, message: "Too many wrong passwords. Wait a few minutes, then try again.", retryAfter: counters.failedSignIns.retryAfter(address) });
   }
   if (signInOn()) {
-    // D-089. Each person signs in; the site password is no longer asked for.
+    // D-089. Each person signs in; the site password is not asked for.
     // Open paths aren't a record's page, so they need no person (and don't slide a session).
     const open = openWithoutSession(pathname);
     const person = open ? null : sessionPerson(db, request.cookies.get(SESSION_COOKIE)?.value);

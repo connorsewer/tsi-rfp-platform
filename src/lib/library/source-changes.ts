@@ -18,8 +18,6 @@ import { peopleNames } from "@/lib/people/roster";
  * W-03): its evidence is out of circulation, so only a redraft from current sources clears it.
  */
 
-/** Trust states that take an entry out of circulation. Mirrors OUT_OF_CIRCULATION in draft/library-used. */
-
 /** RFPs past the point where an answer can still change. */
 const SETTLED: RfpLifecycleState[] = states(DONE_STATES);
 

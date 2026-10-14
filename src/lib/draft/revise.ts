@@ -10,8 +10,8 @@ import { clip as clipTo } from "@/lib/text/clip";
 
 /**
  * AI gaps item 2 (D-115). Revise with a note. A send-back reason, an expert's reply, the
- * buyer's answer to a question about it, or the character limit each used to leave a person to
- * rewrite the answer by hand, and Redraft started from scratch, losing their edits. A revision
+ * buyer's answer to a question about it, or the character limit is applied by a revision, not by
+ * hand and not by a Redraft from scratch that loses the person's edits. A revision
  * writes the next version of the answer as it stands, changing what the notes ask: same
  * sources, same citations where they still hold, the usual checks after. Every earlier version
  * stays, the review is the Accept, and Undo puts the previous words back as a new version.

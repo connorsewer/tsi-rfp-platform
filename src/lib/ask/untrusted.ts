@@ -45,7 +45,7 @@ export function outside(source: UntrustedSource, text: string | null | undefined
 export const typed = (text: string | null | undefined): Outside | null => outside("buyer_file", text);
 
 /**
- * Audit B4 (marking, option b, with oversight's guards). TSI's own section titles and question
+ * Audit B4 (marking, option b). TSI's own section titles and question
  * lines: a model read them out of the buyer's file and a person took them into the RFP. A line a
  * person has reviewed (`views/lines.ts` says when) comes back as plain text, and doesn't mark the
  * conversation, but only when taking out planted lines removed nothing. Any other line

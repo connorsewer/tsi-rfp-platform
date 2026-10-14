@@ -71,7 +71,7 @@ export function leadingLabel(text: string): LeadingLabel | null {
 
 /**
  * `text` is nothing but a list marker: a "1." or "•" a PDF draws as its own object. Bonfire exports
- * draw every item number this way, after the page's prose, at the height of its item (FAU, 13 Oct).
+ * draw every item number this way, after the page's prose, at the height of its item.
  */
 export function bareMarker(text: string): LeadingLabel | null {
   const t = text.trim();

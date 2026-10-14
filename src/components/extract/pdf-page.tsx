@@ -1,7 +1,7 @@
 "use client";
 
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PassageMark } from "@/lib/extract/source-pages";
 import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
@@ -153,14 +153,18 @@ export function PdfPage({
   const cropKey = crop?.join(",") ?? "";
   const key = `${page}|${width}|${cropKey}`;
 
+  const drawn = useEffectEvent(() => onDrawn?.());
+
   useEffect(() => {
     if (width <= 0) return;
+    // The crop by value: a new array with the same box doesn't draw the page again.
+    const box = cropKey ? (cropKey.split(",").map(Number) as [number, number, number, number]) : null;
     let live = true;
     let task: { cancel: () => void } | null = null;
     void doc.getPage(page).then(async (pg) => {
       if (!live || !canvas.current) return;
       const unit = pg.getViewport({ scale: 1 });
-      const scale = crop ? Math.max(MIN_CROP_SCALE, Math.min(MAX_CROP_SCALE, width / (crop[2] - crop[0] + 2 * CROP_PAD))) : width / unit.width;
+      const scale = box ? Math.max(MIN_CROP_SCALE, Math.min(MAX_CROP_SCALE, width / (box[2] - box[0] + 2 * CROP_PAD))) : width / unit.width;
       const vp = pg.getViewport({ scale });
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const c = canvas.current;
@@ -171,16 +175,14 @@ export function PdfPage({
       const { AnnotationMode } = await pdfjs();
       const t = pg.render({ canvas: c, viewport: vp, transform: dpr === 1 ? undefined : [dpr, 0, 0, dpr, 0, 0], annotationMode: AnnotationMode.DISABLE });
       task = t;
-      setView({ vp, key: `${page}|${width}|${crop?.join(",") ?? ""}` });
-      onDrawn?.();
+      setView({ vp, key: `${page}|${width}|${cropKey}` });
+      drawn();
       await t.promise.catch(() => undefined);
     });
     return () => {
       live = false;
       task?.cancel();
     };
-    // `crop` is compared by value through cropKey.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc, page, width, cropKey]);
 
   const vp = view?.key === key ? view.vp : null;

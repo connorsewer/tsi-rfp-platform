@@ -27,7 +27,7 @@ import { agentActsOn } from "./switch";
  * - an act that proposes words runs too (its words wait on Draft › Changes), on the propose lane;
  * - anything else a person may press goes on a card in the key's person's Today, on the propose
  *   lane: a do act that can't be taken back, every show act, and on a key without work any do act.
- *   A key never runs what can't be taken back (D-181's rule for Ask, 9 Oct, for keys too);
+ *   A key never runs what can't be taken back (D-181's rule for Ask, for keys too);
  * - confirm and line acts have no door. A person does them on their page; an agent asks with
  *   ask_person.
  *

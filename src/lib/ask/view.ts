@@ -80,7 +80,7 @@ export interface ListColumn {
 }
 
 /**
- * A list in a view that a block may show (Ask, Drawn; oversight's requirement 1): its rows are the
+ * A list in a view that a block may show (Ask, Drawn): its rows are the
  * array at its key in the view's data, read from the same `readView` result `page_read` returns, and
  * a block shows only these columns. `filters` are the search keys the page itself reads for the
  * list; a block's page may carry no other. A key that names a person (an owner, a person, an actor)

@@ -1,14 +1,13 @@
 /**
  * D-181: parity is a build rule. Every exported server action serves a definition, so Ask, the
  * page and an outside agent run the same act, or it is left out here with the reason; `parity.test.ts`
- * holds the tree to both. The "not yet" baseline the actions from before WO-ask step 0a waited on
- * emptied with the conversion waves (12 Oct) and is gone: a new action is defined or excluded.
+ * holds the tree to both. A new action is defined or excluded; there is no "not yet" baseline.
  */
 
 /** G-08: the platform's own controls are the operator's, by hand, never Ask's or an agent's. */
 const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
 
-/** Ask's conversion, wave 0 (12 Oct): the reasons the baseline's left-out actions share. */
+/** The reasons the left-out actions share. */
 const ADMIN = "an account, key or setting a super admin changes by hand on its own page, never an AI act (G-07a, G-11b)";
 const DELETE = "deleting is a super admin typing its name, and nothing that can't be taken back is an AI act (D-145, D-181)";
 const TOUR = "the tour is a person's own walk through the app";
@@ -19,7 +18,7 @@ const PREVIEW = "the preview the page shows before its own button; an act's card
 const FILE = "takes a file the person picks on their computer; Ask has no file to hand over";
 
 /**
- * Never an act of Ask's: session mechanics a person does with their own hands, the operator's controls, and (wave 0, 12 Oct) the
+ * Never an act of Ask's: session mechanics a person does with their own hands, the operator's controls, and the
  * admin settings, deletes, tour, outside reviewer's page, labelling, reads, previews and file pickers. Keyed as the scan keys them.
  */
 export const ASK_EXCLUDED: Record<string, string> = {

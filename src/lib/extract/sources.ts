@@ -5,7 +5,7 @@ import { isSpreadsheet } from "./context";
 import { REMOVED_STATUS } from "./outline";
 
 /**
- * Which files requirements are read from (Nikki, 9 Oct: FAU's Q&A file was read as its questions).
+ * Which files requirements are read from.
  * A person can say per file (`package_items.requirements_source`); a file nobody chose for is read
  * when the inventory typed it a questionnaire or solicitation, or it's a spreadsheet. When no file
  * qualifies, the files nobody chose for are read, never one a person marked Not read. A Reference

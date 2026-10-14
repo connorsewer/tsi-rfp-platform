@@ -506,7 +506,7 @@ export interface WinRate {
 
 /**
  * Portfolio-wide results from each RFP's latest outcome. The rate counts only settled outcomes
- * (`countedOutcomes`, Connor 2026-09-25, audit M7), the same rule similar bids and the radar use.
+ * (`countedOutcomes`, audit M7), the same rule similar bids and the radar use.
  * D-132: practice RFPs stay out (`latestOutcomes`).
  */
 export function winRate(db: Db): WinRate {

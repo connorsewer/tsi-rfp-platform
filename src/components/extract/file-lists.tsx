@@ -98,7 +98,7 @@ export function FileLists({
   );
 }
 
-/** Passages left out of the list, folded, so none leaves it unseen (overnight review, #576). */
+/** Passages left out of the list, folded, so none leaves it unseen. */
 function Passages({ summary, items, more }: { summary: string; items: FileReadView["furniture"]; more: number }) {
   return (
     <details className="group text-meta text-muted-foreground">

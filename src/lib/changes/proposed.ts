@@ -156,7 +156,7 @@ export interface Decider {
 export const OWNER_DECIDES = "This change was sent to the entry's owner. They, or a super admin, accept it.";
 
 /**
- * Writer view W2 (Connor, 8 Oct): a change a writer sent from an answer to a library entry is the
+ * Writer view W2: a change a writer sent from an answer to a library entry is the
  * entry owner's to accept, or a super admin's; the writer who sent it only asked. Every other change
  * is anyone's who can write. An entry with no owner is anyone's. The rule lives here so every path
  * that decides a change (the library page, an RFP's review, Ask's press) holds it the same way.
@@ -187,7 +187,7 @@ export type DecisionInput = { change_id: string; decision: "accepted" | "rejecte
 /**
  * The fields a page's decision may carry into `decideProposed`, picked one by one and checked: a
  * server action's types aren't enforced at runtime, so anything else a request carries (the note
- * an undo writes, `undoes_turn`) never reaches the record (oversight M1 on #387). Null when the
+ * an undo writes, `undoes_turn`) never reaches the record. Null when the
  * decision isn't one.
  */
 export function pageDecision(input: unknown): DecisionInput | null {
