@@ -4,6 +4,7 @@ import { requirementsView, type ArtifactView, type CitationRef, type Requirement
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside, typed } from "../untrusted";
+import { rowScanMark } from "../scan-mark";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
@@ -29,6 +30,7 @@ function row(r: RequirementView, lines: Lines) {
     library: r.library?.level ?? null,
     // D-205: who writes a question, or who confirms TSI can comply with an instruction (owner_assign_rows).
     owner: r.owner?.name ?? null,
+    ...(r.scan && { scan: rowScanMark(r.scan) }),
   };
 }
 
@@ -48,6 +50,8 @@ function opened(r: RequirementView, lines: Lines) {
     answer_slot: r.slot,
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
+    // The words the engine doubted, as it read them: the page has the buyer's.
+    ...(r.scan && { scan: rowScanMark(r.scan), ...(r.scan.doubtful.length > 0 && { doubted: r.scan.doubtful.map((d) => outside("buyer_file", d.word)) }) }),
     sources: r.citations.map(cite),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g

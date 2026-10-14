@@ -1,0 +1,79 @@
+{
+ "key": "80d36f92ff59c148e15ddb057a0de9a4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_087b6177fa353593006acfaaec80d887d28f7f2c340f221bc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087b6177fa353593006acfaaec80d887d28f7f2c340f221bc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_087b6177fa353593006acfaaec80d887d28f7f2c340f221bc5",
+   "delta": "Press the card to add “RFP 26-114 Claims recovery services for Harbor County” to Intake as a sales forward from Harbor County Purchasing, with bids@harbor.example.gov as the sender address. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_087b6177fa353593006acfaaec80d887d28f7f2c340f221bc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087b6177fa353593006acfaaec80d887d28f7f2c340f221bc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27955,
+     "noCache": 3,
+     "cacheRead": 27711,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27955,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 27711
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28008
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_087b6177fa353593006acfaaeb144c87d28317ac5db940ed19",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

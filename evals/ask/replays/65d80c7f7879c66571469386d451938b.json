@@ -1,0 +1,79 @@
+{
+ "key": "65d80c7f7879c66571469386d451938b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0986673631264de3006acfab93fb2887d28f9851e58e389a10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0986673631264de3006acfab93fb2887d28f9851e58e389a10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0986673631264de3006acfab93fb2887d28f9851e58e389a10",
+   "delta": "The card will record Dani’s reply to the MFA question when you review and press it. It has **not been recorded yet**, so I can’t confirm completion. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0986673631264de3006acfab93fb2887d28f9851e58e389a10",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0986673631264de3006acfab93fb2887d28f9851e58e389a10",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27639,
+     "noCache": 3,
+     "cacheRead": 27362,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27639,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cached_tokens": 27362
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27702
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0986673631264de3006acfab928a6c87d2ba6d44a59508efbf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

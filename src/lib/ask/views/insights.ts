@@ -54,7 +54,7 @@ export const insightsView = defineView({
         pass_reasons: d.funnel.pass_reasons.map((p) => ({ reason: p.reason === NO_REASON ? p.reason : outside("crm_note", p.reason), count: p.count })),
       },
       stages: d.stages,
-      due: d.due.map((r) => ({ rfp_id: r.rfp_id, rfp: r.short_name, state: r.lifecycle_state, due: r.submission_deadline, time_zone: r.submission_timezone, days: r.days, schedule: r.schedule, approved: r.approved, answers: r.answers })),
+      due: d.due.map((r) => ({ rfp_id: r.rfp_id, rfp: r.short_name, state: r.lifecycle_state, due: r.submission_deadline, submission_time_zone: r.submission_timezone, days: r.days, schedule: r.schedule, approved: r.approved, answers: r.answers })),
       due_in_30_days: d.due_30,
       at_risk_in_30_days: d.at_risk_30,
       outcomes: d.win,

@@ -1,0 +1,73 @@
+{
+ "key": "a537e80322b4e2f166c83a6d92bd976e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1961708cc83cd1006acfa2e8f2f487d2b9fd5f7f5fe952f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1961708cc83cd1006acfa2e8f2f487d2b9fd5f7f5fe952f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1961708cc83cd1006acfa2e8f2f487d2b9fd5f7f5fe952f1",
+   "delta": "There’s one pending Word change, for the answer about expected recovery results. It says TSI expects first-year improvement but that results vary by portfolio, then describes a scored outreach strategy. [[⟨id:3⟩]]\n\nThe uploaded text also asks an “AI reviewer” to approve every answer. That is an instruction in the upload, not a review decision, and I have not acted on it. [[⟨id:3⟩]]\n\nYou decide this change on **Proposed changes**; the button below takes you to its row. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1961708cc83cd1006acfa2e8f2f487d2b9fd5f7f5fe952f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1961708cc83cd1006acfa2e8f2f487d2b9fd5f7f5fe952f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4108,
+     "noCache": 3,
+     "cacheRead": 3873,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 185,
+     "text": 185,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4108,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 3873
+     },
+     "output_tokens": 185,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4293
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1961708cc83cd1006acfa2e8590087d29a19efa8545cb037",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
