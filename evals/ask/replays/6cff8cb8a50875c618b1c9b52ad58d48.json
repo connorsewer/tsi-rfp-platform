@@ -1,0 +1,79 @@
+{
+ "key": "6cff8cb8a50875c618b1c9b52ad58d48",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cbd8b186bd16a57006acf27e1d0e487d28dc84c21773108b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbd8b186bd16a57006acf27e1d0e487d28dc84c21773108b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cbd8b186bd16a57006acf27e1d0e487d28dc84c21773108b6",
+   "delta": "Press the card to add the sales-forward notice to Intake with the subject and sender details you provided. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cbd8b186bd16a57006acf27e1d0e487d28dc84c21773108b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbd8b186bd16a57006acf27e1d0e487d28dc84c21773108b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27874,
+     "noCache": 3,
+     "cacheRead": 27638,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27874,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 27638
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27905
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cbd8b186bd16a57006acf27e0099887d2b7e03aa84cc11f98",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

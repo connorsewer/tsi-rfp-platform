@@ -1,0 +1,93 @@
+{
+ "key": "1e097ce899fd12264f848ef6dd432c41",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a41ce746d6d926c006acf319a493087d2af7880a0319000a8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a41ce746d6d926c006acf319a493087d2af7880a0319000a8",
+     "reasoningEncryptedContent": "gAAAAABqzzGajecNhrTNwNNY-VBWKvv6xI5MFjmzURRqXDE6A2hOnVXLhKYg-5qHNJnOM8hM-sXu6yDD14wZ_OWc_mwfO0hDLbic-0hpSVI7xJOO0XYCVI46b3Q1LS8qUAzWgHQptyHguLZGG0hMnBtausW-6aFm2UQhExOR7c8a9PBQDflBQlH3tfkaTh2J5QANweZj6k0qhq92oS0kJ-QwbWHa-h1wVHI_76CAIYTJI3Lhqa1oGZXJB7l5aA_c-qvjzuMPp0Yi9ygDjDOULdUdvXQ9ZLKNhcjU3WXQqpIrP804t-NYCmBFrpyQ-XrxLZa8qegdliX2xEnCTgfmN1odbdsB2xkB-iqhB6z3N9o5i0NfjE65XuDbXJkzAnrMOy2GDqpTdat2YQCq6vV2uaSc5xHlTotyefjm_hoLZa-b0Lh6WvQ9m2soNaIDh4D1MgOW-lQQCYKA-stT6rZcuPuS_HLoyoxqcI4sw-LsCePmb-IwwxAxtgNoiwIPzNghSp8u-geNS-TjsS-8FmJvvsbm7ZP8P1sZOEZyfIWg3p40N1zYjxvJCatD2nMRTQzqjkEVkD_BAA8v63JrywZUjdQqWv4wGfzpjbrzFsx5lzoEllf_uZuKHdrrdB8C4jpcJtZ9Oj0kWzhG187I5vcpoNERTLPGhyRMFQK8U9itGWMzRgfZ8Ajpah08p6VOvaa-0dKaj9TUwREDgTUAgwqA9RXYRqt1fVRjEr9hmd8ZNUdfi1_Dd15XVVsu8mpIwyBrE9FPy-dMXActp3i1-jpsXdC9MQ5iBLs3wjYevSIPiLwHOlColZhVQp89H4cJEbfG3r3Ipjj85BNDX-rkYcV0FklP7F0RXW_7TnFvBHU3ecwczlbCqL6cd5_73bd9OOmH_eBpiWySlIojKgSSaUhZeZ2dt6nZQ4rIRZzcY2QOttZqJFXAdeuOH0MD44TzwLTzVbHTqxE4miEoTC1dVrza1lGSNiiswueq-el_7w2M-VPAd0fOUU4yuufW95B2-UbZpGE-hbOyCK9cYSvE9z5cWGAcBocWHr3qWj4D4-vHBbfYUnnIukZHx_KcC1xc6R2FTe4aT9gZPPcs1ePTOEt3DSEZTjAhp9maF9E45T6ng5QGe5XGA1VJFrox1SdsHWyXEFpsLnUfQRYqgChqY8LNX9HPeJAwW7ttVoqxkoOWeWnZX964-kuKXEbATwTMM6Dn14rUgrEyj3q2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a41ce746d6d926c006acf319a493087d2af7880a0319000a8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a41ce746d6d926c006acf319a493087d2af7880a0319000a8",
+     "reasoningEncryptedContent": "gAAAAABqzzGbFVycjZoE8Rgey2Z2zXfjw4pam45rQIFN9b30ltBSHAC5O9IqWsqwe97-ETmdNngDIDIjZFb5pSKe4ZkyX1G52aifPhbDzPnq8JZX__bVMJbEbL_n9lmbT9iIr75DxqqCaVJ3kYGhnXSdRLgnfage7oRp-lLb1hH27srjdIZ0XkJf_V4qdr7UcPtvjbIC2BdN___j24Cj87XEI5dmihw4lYuP62kTNJBrom-FZo2zOZtOwuQaTb7osDdm9zI6OS5pV1jABjPGHtJXLvSKXzNntaBm1qOKa8wKCXGrRyJGFWo7lJ_xWRS9FfDzCiRoCJ_8fz05ZD2o6FKklCJ84cmNYf7DlVsdWTkbCt86-un5FinJTIYdrmLCLtJgF-90O07eEViSv8T7aJ8vgtkRuheOEI1edm0Z-YablJ9tVJSFBdzwoofnXUVwyQ2BXyPJFpI27SQTj9xzTdMJuFBHzlTbXzEkk6yIpiQgrFkB4Uy71IBbyw3nfD80Jmpi8o9xzdZTcydfpZAGhmiDQEqjpknAX0GX0MUgV_YBAGB_bkPiU2bEUzYMzCbwKbbdlaF3s0pGbOfBwaoP_lr5UlJElj4WnLl05_0QePLT-IWpV-7wteAxLh9TdhZ6fpbL4cFc8xpjxDESAPP8rEXTJr92uUnXEaFMzYDEsjwo3ET-20ec1MvLZ0VbmGPIdnWKkBdo375ffghdjKRj-ktugPhViCH2Lg7OuOhqToEEJol5DzSob-KDVVhYeRKerkythh_NdQ5sjcwRUJX5Hvu5l_kDP-Il_Y38batV4kndkhsKt_teD8L8VFYmWje9fl0cYT0eFauiOl8Vf1NAPr-ss0002ZQHp6R0H-bXX7-oOBsRm100tuoyw406lNPu-KQvFgARpbgWKZgwZZjXGHqs9bgkLFcylDatJwu1Pcm7cnTuDpIjmKCehs_087qH5qNTy0FCRji0K7sRgjqmIkuZagCvUO_vxrxxdPw9u9h0l3rIvFZyj4_vq_w8fou04dELmwxP0hsP45LQdFqs2DvwJZ8F_XdZl4A4EkT7aCOQkmaGH2_P7tOJ0AJxrJ8TUMG-tGbQEbGJXpS7anJzCyHu7fsqqemFh_CuxDpiwvJqSxKt7W3AuJshoz7GCewvGPjZRcbZSa8EzZ60lhaZ_F8zU5PyTDscgjORsC_0zZFTMmSYtqebRHY0RVKs7PaMuGRH4IwglbkpHyh3E9XL-SLEnM7-I9DK12-nsAn9JciwuNBJK2GppZHI2f9heprefHXml7mscofEaEWtcfMHIVtjlfiImqrHY3WU7sAAkph5PI4hfBUwYMcnFp0fmDzLt_riUAwxYBT9ob3Qi63GsJKoxU8jS7WmI3hykcRYe-po5KSanlr6viZj5JQDYpxyRS2WoD5v0bNgf8LK2PVYGCviV3LIJOBY3sP9OTYsVfnsAu10inRQFHdUuj7t_R8V3xv0IvpTl8X5SLWwwKFMDUXuzJYSEOVY7NWxmlHCrmxfAqXAhLIcDIZzfVsoBGeLuzB0UYe4dv4LZWO7QBG8rZEs5zTrMOjkDTiIFFRYtZoRfp1Z7U9wel-FI11dHdttYrPd1kHkxqbt4nNxwuF-3dwGRzTmM98zF5J4pZ686ON9gZbBJb3jqxAdKcMjLLNzqkOP4Uxvj47GusDqfy4pXVfgbeUfPCrE3pe-StUbC_-jQvTX9kpacO4sCIhpl4j4fjBn40NIqAPLQK8QrIPQNOlCRj39uwJi02cJ_h7VCMpTEuNgjuOeo6y-eHPqTWpSRVY8yJCVXnYQ1ekRKpE6P3QiquSCUpUtbrdQkKp7MHrDi1a70NHQDCM4p6oYkjzhg406TvBpOw064hTInCLXVTjI7x_lwRpOOnXeM5Qrid4-VvWiZzSGsfy6hfnYj4QO31EllbFd7EZ36NhBD83T-U6V6B5wCWMqMy3f7fwXOLqm-V4aifgdjeHp6t_7QXVIFggIVEwhul1K032vcRuZoAUk3AJoKt6jFX56PHRUS9NCmw0eMXyqIXsnutsVuZXYsW5KHoikTWR3N5N4b86XfuJQOgeXYO0PmmHcZm8Lon6lZRGAoIyOASvwmPbCFmEOi0JWjLoAlCro9Av_c8Dm9NJFghGPt3NMZfZKJu5KwyoIkA80o5qGpItCgDK2EBxh1m_IyNtuUakyHe3ne9w4Hm0gPUWmzecTn7YJc7Hny-yIxkNJIuiEyk247Op9Ab7gEQfRyyjR9_wiT8Or3_OVTwv-4IX9fRZFIyVstvgZsJDaxXuRn6GqYDbBJyXpzbaG82W8wnsI2rkrcQEX6j50KPuMLmrAN-BH5p8SliYnCRmDYxiAckHgCD08tP2DY0Zn81C5mzTXzEpPW8yeV9KHR5bLYrLaJNPoXQZ2rrDnmfDwoBGZUXT4JPKTGHoQ1sg4LPLGFvyvKpjQD0os445KoXmkT0P8vl2j2-MxD8NuaHrUXsDRUV1-w4kUyjlnCPnfvnw7cq5rpD-fPJWecU7RsG1ga6xXbCn3JaCZgpB-JIgfpFFYfSCx_KWayYefBRFnsD7SEgGuLyz6q7zoWRc1QY9eoCH9vW65TAUyFlHT-7N69bBPXIlzXYM="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a41ce746d6d926c006acf319b512487d289bc3cb6bb80aa75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a41ce746d6d926c006acf319b512487d289bc3cb6bb80aa75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a41ce746d6d926c006acf319b512487d289bc3cb6bb80aa75",
+   "delta": "**SGI 26-26 is a white-glove collections bid in Draft, due October 22 through Euna Procurement.** Nikki Parker recorded a pursue decision despite the system’s recommendation for more diligence. [[/rfps/⟨id:3⟩/overview]]\n\n- **Progress:** One of 83 answers is approved; 82 still need drafts. All 83 questions are unowned, and no RFP owner or lead is assigned. First drafts are planned for October 9. [[/rfps/⟨id:3⟩/drafting]][[/rfps/⟨id:3⟩/plan]]\n- **Eligibility risk:** All 33 gates remain undecided. The decision package singled out Canadian data residency and a Saskatchewan collection agency licence for diligence. [[/rfps/⟨id:3⟩/requirements]][[⟨id:29⟩]]\n- **Answer risk:** Approved answer 4.01 is still flagged because it says TSI has 4,900 employees and is HITRUST certified; the HITRUST claim is marked blocked, despite an approval note saying it would be removed before submission. [[⟨id:78⟩]]\n- **Waiting:** Danielle (Dani) Smathers has an overdue, unanswered question about MFA coverage and service-account exceptions. The Overview also flags two buyer answers in Addendum 3 as not yet recorded. [[⟨id:28⟩]][[/rfps/⟨id:3⟩/overview]]\n\nThe immediate priorities are to assign ownership, settle the gates, and recheck answer 4.01 before export. [[/rfps/⟨id:3⟩/plan]][[/rfps/⟨id:3⟩/requirements]][[⟨id:78⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a41ce746d6d926c006acf319b512487d289bc3cb6bb80aa75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a41ce746d6d926c006acf319b512487d289bc3cb6bb80aa75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20683,
+     "noCache": 3,
+     "cacheRead": 10430,
+     "cacheWrite": 10250
+    },
+    "outputTokens": {
+     "total": 615,
+     "text": 527,
+     "reasoning": 88
+    },
+    "raw": {
+     "input_tokens": 20683,
+     "input_tokens_details": {
+      "cache_write_tokens": 10250,
+      "cached_tokens": 10430
+     },
+     "output_tokens": 615,
+     "output_tokens_details": {
+      "reasoning_tokens": 88
+     },
+     "total_tokens": 21298
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a41ce746d6d926c006acf3199944887d2ac5b8b2d82a75009",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -157,5 +157,5 @@ function gateScans(report: GateReport, floors: Floors["scans"], s: ScanScore, ch
   check("Scanned pages: every character in a passage", s.coverage, floors.coverage);
   check("Scanned pages: passages marked as read from a scan", s.marked, floors.marked);
   check("A page too blurred to read is named, not read", s.unreadable_named, floors.unreadable_named);
-  report.notes.push(`Scanned pages: the engine was ${s.confidence}% sure on average; the run took ${s.seconds} s.`);
+  report.notes.push(`Scanned pages: the engine read ${s.confidence}% on average; the run took ${s.seconds} s.`);
 }

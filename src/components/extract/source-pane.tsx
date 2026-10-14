@@ -242,6 +242,7 @@ export function PassageCrop({ rfpId, row, files, rows }: { rfpId: string; row: R
           {file.name}
           {page ? `, page ${page}` : ""}
         </span>
+        {row.scan && <span className="shrink-0 font-normal text-muted-foreground">Scanned page</span>}
       </h3>
       {/* A passage wider than the column scrolls sideways in its own box, at a size that reads. */}
       <div ref={frame} className="w-full overflow-x-auto rounded-sm border border-border">

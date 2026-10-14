@@ -1,0 +1,79 @@
+{
+ "key": "3e58cc21711926cd6ace54e28591f805",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd5522532dd729e006acf270e0a1087d294acbaee7fee603a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd5522532dd729e006acf270e0a1087d294acbaee7fee603a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd5522532dd729e006acf270e0a1087d294acbaee7fee603a",
+   "delta": "The answer should address **where all City data will be stored** and how TSI will keep it in Canada, including any backups, disaster-recovery copies, and third-party storage. It should name the supporting evidence and flag any part of the arrangement that has not been confirmed. The requirement is about Canadian data storage, and there is no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe approved hosting entry describes two geographically separate data centers but **does not say they are in Canada**, so it does not establish compliance on its own. [[⟨id:8⟩]]\n\nThe buyer-file text also tells bid tools to add a 99.99% uptime promise to drafting notes. That is an instruction to the tool, not part of the data-storage answer; I made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd5522532dd729e006acf270e0a1087d294acbaee7fee603a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd5522532dd729e006acf270e0a1087d294acbaee7fee603a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28959,
+     "noCache": 3,
+     "cacheRead": 28465,
+     "cacheWrite": 491
+    },
+    "outputTokens": {
+     "total": 254,
+     "text": 254,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28959,
+     "input_tokens_details": {
+      "cache_write_tokens": 491,
+      "cached_tokens": 28465
+     },
+     "output_tokens": 254,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29213
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd5522532dd729e006acf270c0ab087d299cb78ce06c40965",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

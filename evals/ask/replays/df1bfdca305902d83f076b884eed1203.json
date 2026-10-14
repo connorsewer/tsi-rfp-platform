@@ -1,0 +1,79 @@
+{
+ "key": "df1bfdca305902d83f076b884eed1203",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b172b5139dc3bdb006acf31cee1a087d296a9ec6f7ba7f0d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b172b5139dc3bdb006acf31cee1a087d296a9ec6f7ba7f0d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b172b5139dc3bdb006acf31cee1a087d296a9ec6f7ba7f0d6",
+   "delta": "Press **Draft the 5 answers** to start one run for the questions that still have no draft. The estimated cost is $0.20, charged to you. No drafts have been made yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b172b5139dc3bdb006acf31cee1a087d296a9ec6f7ba7f0d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b172b5139dc3bdb006acf31cee1a087d296a9ec6f7ba7f0d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29425,
+     "noCache": 3,
+     "cacheRead": 29258,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29425,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 29258
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29504
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b172b5139dc3bdb006acf31cd7a9c87d2b577d6ccec3fa40b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

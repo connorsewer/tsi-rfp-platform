@@ -81,7 +81,7 @@ describe("scanned pages in Add files", () => {
 
     await drain(db);
     expect(jobsOf(db)[0]).toMatchObject({ status: "succeeded" });
-    expect(String(jobsOf(db)[0].progress_message)).toMatch(/^Read 2 scanned pages \(about \d+% sure\)\./);
+    expect(String(jobsOf(db)[0].progress_message)).toMatch(/^Read 2 scanned pages \((read clearly|some doubt|doubtful) \(\d+%\)\)\./);
 
     const cov = await readPassages(db, item.package_item_id); // Read again: uses what the engine found, never starts it
     expect(cov).toMatchObject({ status: "read", complete: true });

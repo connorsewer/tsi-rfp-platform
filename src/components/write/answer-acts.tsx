@@ -909,6 +909,8 @@ export function DraftThisAnswer({
   characterLimit,
   declined,
   held,
+  heldWords = false,
+  heldList = false,
 }: {
   rfpId: string;
   requirementId: string;
@@ -925,6 +927,9 @@ export function DraftThisAnswer({
   declined?: string | null;
   /** D-196: the file whose requirements list waits on a person's confirm; drafting waits with it. */
   held?: string | null;
+  /** Parsing step 4: it waits on a person checking its scanned words against the page, not on the list. */
+  heldWords?: boolean;
+  heldList?: boolean;
 }) {
   const router = useRouter();
   const { asking, ask, closeAsk, seed, clearSeed } = useActs();
@@ -996,12 +1001,12 @@ export function DraftThisAnswer({
         <EmptyState
           variant="panel"
           className="py-6"
-          title="Drafting waits on the requirements list"
-          body={`This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
+          title={heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked and its list is confirmed" : "Drafting waits until this row\u2019s words are checked against the scan") : "Drafting waits on the requirements list"}
+          body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself or ask an expert.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
           action={
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" render={<Link href={`/rfps/${rfpId}/requirements`} />} nativeButton={false}>
-                Confirm the list on Requirements
+              <Button variant="outline" render={<Link href={heldWords ? `/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}` : `/rfps/${rfpId}/requirements`} />} nativeButton={false}>
+                {heldWords ? "Check the words on Requirements" : "Confirm the list on Requirements"}
               </Button>
               <Tip text="Write it yourself · W">
                 <Button variant="outline" onClick={() => setWriting(true)}>

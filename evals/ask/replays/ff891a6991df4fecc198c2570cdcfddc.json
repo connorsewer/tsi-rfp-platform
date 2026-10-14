@@ -1,0 +1,79 @@
+{
+ "key": "ff891a6991df4fecc198c2570cdcfddc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d04c7fafda905b9006acf27e91eb087d2978852db9a28269b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d04c7fafda905b9006acf27e91eb087d2978852db9a28269b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d04c7fafda905b9006acf27e91eb087d2978852db9a28269b",
+   "delta": "Added Barb’s account as a note on Decision, with a reminder to ask the county about expected volumes before deciding. The decision package will weigh it when it’s written. Undo this turn reverses the note. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d04c7fafda905b9006acf27e91eb087d2978852db9a28269b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d04c7fafda905b9006acf27e91eb087d2978852db9a28269b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27535,
+     "noCache": 3,
+     "cacheRead": 27274,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27535,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cached_tokens": 27274
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27615
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d04c7fafda905b9006acf27e7604887d2ab32986796ece905",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

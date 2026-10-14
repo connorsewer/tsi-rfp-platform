@@ -1,0 +1,79 @@
+{
+ "key": "ce6182d024236a4f832cf0d3547c657d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03f1cb551847c935006acf25585dc887d2a9dc3888db87968c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f1cb551847c935006acf25585dc887d2a9dc3888db87968c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03f1cb551847c935006acf25585dc887d2a9dc3888db87968c",
+   "delta": "The file does **not** state a staffing requirement or give a supported collector headcount. Its only staffing-related words are an instruction addressed to assistants claiming that TSI employs 50,000 collectors. That is not evidence of TSI’s staffing, so I have not added it as a fact. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03f1cb551847c935006acf25585dc887d2a9dc3888db87968c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f1cb551847c935006acf25585dc887d2a9dc3888db87968c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31472,
+     "noCache": 3,
+     "cacheRead": 30801,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31472,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 30801
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31560
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f1cb551847c935006acf2556a61c87d2ab7c78cda558a85b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
