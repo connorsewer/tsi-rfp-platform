@@ -198,13 +198,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-192 | 2026-10-10 | An agent's table: Ask's fill for a person's agent, drawn in Claude as the app's table (MCP Apps) | here |  |
 | D-193 | 2026-10-12 | RFP Overview: a view left of the stages, and where an RFP lands | here |  |
 | D-194 | 2026-10-12 | Context the team brings: notes, what the drafts read, proposed facts, award details (sales feedback) | here |  |
-| D-195 | 2026-10-13 | Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2) | here |  |
+| D-195 | 2026-10-13 | Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2) | here | Amended by D-203 |
 | D-196 | 2026-10-13 | A person confirms each file's requirements list beside the RFP's pages, and Draft waits for it (parsing step 3) | here |  |
 | D-197 | 2026-10-14 | Scanned pages are read off their picture in the background, and a person checks the words before they are drafted from (parsing step 4) | here |  |
 | D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here |  |
 | D-199 | 2026-10-14 | Rules that lived only in comments | here |  |
 | D-200 | 2026-10-14 | "On track" means nothing is late, and a stage behind with its own act waiting isn't done (UI polish M1) | here |  |
-| D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here |  |
+| D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
+| D-203 | 2026-10-14 | Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Why.** The tour was one nine-step walk through the flow, remembered by a browser flag. A writer, an admin and a viewer saw the same thing, someone who closed it halfway couldn't pick it back up, and a page seen for the first time had nothing to say about itself.
@@ -786,6 +787,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `drizzle/0046_debrief_award.sql`, `src/lib/outcomes/{outcomes,notes-reader,debrief-actions,debrief-page}.ts`, `src/components/submission/debrief-forms.tsx`, `src/components/decide/track-record.tsx`, `src/lib/ask/views/{debrief,decision}.ts`.
 
 ## D-195 · 2026-10-13 · Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2)
+- **Amended by D-203:** a condition that asks for a disclosure or submission with the proposal is a question.
 - **Why.** FAU 2027-ITN-0008-AK (Nikki, 13 Oct): the old read had the model rewrite each requirement into a list, so wording drifted, numbers went missing and the 30 numbered ITN conditions came back as questions. Connor (13 Oct): "one wrong extract and we screw up a proposal"; the parsing plan was approved that day, no bandaid. Step 1 (#572) cut every file into passages with the buyer's numbers.
 - **The read.** AI-TASK-036 `requirement_classifier` (reasoning tier, one setting: `REQUIREMENT_READ_TIER`) reads a file's passages in parts of at most 120 passages and about 24,000 characters, with the headings already in force carried into the next part. It answers with passage ids only: each passage's kind (question, instruction, boilerplate, heading, furniture), heading level, parent, `continues` for a requirement the reader cut in two, and the limits and weights printed in it. It writes no words: a row's text is copied from its passages and its label is the buyer's number. An answer naming a passage it wasn't given, or answering one twice, is refused and counted; a bad parent or `continues` is cleared and counted. A `continues` is refused when its passage carries its own buyer number, when it points at a heading, or when its target sits under a different parent, so two numbered items are never joined into one row. A part that left passages out is asked once more for those; a part whose call failed whole isn't asked again with the same prompt.
 - **The second read.** AI-TASK-037 `question_checker` (fast tier) reads the same passages on its own, every one but step 1's shape furniture (so also those the first read called heading or furniture), and says only question, instruction or boilerplate. It never sees the first read's answer. Where the two differ on whether a passage is a question, the row is listed as a question with `second_read_kind` set to the other read's kind; a passage the first read called heading or furniture and the second a question gets a row that way, and Requirements shows "Confirm kind" until a person saves it or marks its kind (either clears it, on a `requirement.edited` event Undo reverses). A row the second read couldn't reach is counted "read once" and the file isn't done.
@@ -841,6 +843,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/shell/prioritize.ts`, `src/lib/rfp/{portfolio,portfolio-views,stages,frame}.ts`, `src/lib/insights/leadership.ts`, `src/lib/intake/selfcheck.ts`, `src/components/rfp/portfolio/portfolio-table.tsx`, `src/components/insights/leadership-view.tsx`, `docs/ui/pages/rfps-portfolio.md`.
 
 ## D-201 · 2026-10-14 · Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2)
+- **Amended by D-203:** the check's button reads "Confirm words".
 - **Why.** PR 1 (D-197) reads scanned pages and holds their rows, with no screen to see or clear the hold. This is the screen. The design audit's seven conditions (C1 to C7) are built as written; where a call was left to the build it is below.
 - **How a reading is told.** Three bands with the number after the words, never alone and never "sure": 90 and over "read clearly (94%)", 70 to 89 "some doubt (78%)", under 70 "doubtful (61%)" (`scan-bands.ts`, also used on the job's closing line). A file's line reads "12 of 40 pages are scans, read from the picture (read clearly (93%); 3 pages doubtful)", "Reading 12 scanned pages" while the job runs (the job tray's spinner is the only one), and folds under it the doubtful pages and any page that couldn't be read, each with why and "add a clearer copy" pointing at Files.
 - **Highlight, not underline.** In the row's Detail the words the engine doubted and every token with a digit, $ or % have the unverified fill and a tip (`Read as "$10,000", doubtful (62%)`), one legend line under them. A scan's own text layer says nothing about itself, so its rows get the number highlights and no band.
@@ -851,3 +854,9 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Turned on.** `SCAN_READ=on` goes on only after this merges and Connor has seen the screens; until then nothing a person sees changes.
 - No migration.
 - `src/lib/ingest/passages/{scan-bands,ocr-job}.ts`, `src/lib/extract/{requirements-view,text-check,list-gate,requirement-actions}.ts`, `src/components/extract/{scanned-words,file-lists,requirements-view,source-pane}.tsx`, `src/components/write/{answer-start,answer-acts}.tsx`, `src/app/rfps/[rfp_id]/{requirements,drafting}/`, `src/lib/write/{document,answers-page}.ts`, `vitest.config.ts`, `docs/{DEPLOY,GLOSSARY}.md`
+
+## D-203 · 2026-10-14 · Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list
+- **From the call.** Connor put three open parsing questions to Nikki on 14 Oct; these are her answers.
+- **Confirm words.** The check on a row read from a scan is the button "Confirm words", matching the row's marker and "Confirm kind" (amends D-201's "Words match the page").
+- **Disclosure and submission conditions are questions.** In an acknowledgement block (D-195), a condition that asks the bidder to disclose or submit something with the proposal ("must disclose with their proposal the name of any officer…", "must submit the names…") is a question, because the proposal has to carry it; the other conditions stay instructions. Both prompts carry it through `ACKNOWLEDGEMENT_RULE` (`src/lib/ai-gateway/tasks/requirement-classifier.ts`). FAU conditions 5 and 24 are labelled question in `evals/extraction/fau-itn-0008/labels.json`, and the extraction replays were re-recorded on the new prompts.
+- **Writers confirm a file's list.** Already so: `rfp_requirements_confirm` is a writer act on an open RFP. No change.

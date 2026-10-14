@@ -52,7 +52,7 @@ One piece of an RFP file, cut by the app, never by a model: a heading, a list it
 _Avoid_: chunk (the page text extraction reads today); "passage" of a library entry (the slices retrieval matches, D-084) is a different thing
 
 **Scanned page**:
-A page of an RFP file that is a picture of a page, with no text or none worth trusting. The app reads its words off the picture, in the background, and says so: "read from a scan", with how clearly ("read clearly (94%)", "some doubt (78%)", "doubtful (61%)", the number always after the words). Words the reader doubted and every number on a scanned page are highlighted, and a person checks the words against the page ("Words match the page") before the question is drafted from. A page that gave no words is named with its number and a clearer copy is asked for; nothing is made up for it.
+A page of an RFP file that is a picture of a page, with no text or none worth trusting. The app reads its words off the picture, in the background, and says so: "read from a scan", with how clearly ("read clearly (94%)", "some doubt (78%)", "doubtful (61%)", the number always after the words). Words the reader doubted and every number on a scanned page are highlighted, and a person checks the words against the page ("Confirm words") before the question is drafted from. A page that gave no words is named with its number and a clearer copy is asked for; nothing is made up for it.
 _Avoid_: OCR (the engine's name, never the product's word); "sure" (the reader's number is a guess about itself)
 
 **Coverage**:

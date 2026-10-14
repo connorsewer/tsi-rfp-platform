@@ -104,7 +104,7 @@ export function WordsCheck({ rfpId, row, confirm }: { rfpId: string; row: Requir
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Button type="button" size="sm" variant="outline" onClick={press}>
-        Words match the page
+        Confirm words
       </Button>
       <span className="text-meta text-muted-foreground">Correcting the words counts as checking them.</span>
     </div>

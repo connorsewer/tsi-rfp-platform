@@ -53,14 +53,14 @@ test("the open row highlights the doubtful words and every number, and the check
   await expect(dock.getByText("Read from a scan: doubtful (62%). Highlighted words: check them against the page; every number is highlighted.")).toBeVisible();
 
   // Pressed, then taken back: nothing is written and the marker stays.
-  await dock.getByRole("button", { name: "Words match the page" }).click();
+  await dock.getByRole("button", { name: "Confirm words" }).click();
   await expect(dock.getByText("Words checked against the page, under your name")).toBeVisible();
   await page.getByRole("button", { name: /^Undo/ }).click();
-  await expect(dock.getByRole("button", { name: "Words match the page" })).toBeVisible();
+  await expect(dock.getByRole("button", { name: "Confirm words" })).toBeVisible();
   await expect(page.getByRole("button", { name: "4 to confirm words" })).toBeVisible();
 
   // Pressed and left, it is written and the count falls.
-  await dock.getByRole("button", { name: "Words match the page" }).click();
+  await dock.getByRole("button", { name: "Confirm words" }).click();
   await expect(page.getByRole("button", { name: "3 to confirm words" })).toBeVisible({ timeout: 20_000 });
 });
 

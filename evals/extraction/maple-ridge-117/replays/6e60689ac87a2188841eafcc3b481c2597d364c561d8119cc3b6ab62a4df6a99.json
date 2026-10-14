@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-037",
   "task_version": "1.0.0",
-  "prompt_hash": "46e3ecaa33cb7339c4e2c81a74e4277d3bd5b3be438ca270b4d11e9614ed5e5e",
+  "prompt_hash": "6e60689ac87a2188841eafcc3b481c2597d364c561d8119cc3b6ab62a4df6a99",
   "provider": "openai",
-  "recorded_at": "2026-10-13T22:21:14.891Z",
-  "cost_usd": 0.00038730000000000004,
+  "recorded_at": "2026-10-14T15:46:02.940Z",
+  "cost_usd": 0.000274175,
   "output": {
     "status": "ok",
     "result": {
@@ -15,19 +15,19 @@
         },
         {
           "id": "P2",
-          "kind": "boilerplate"
+          "kind": "question"
         },
         {
           "id": "P3",
-          "kind": "instruction"
+          "kind": "question"
         },
         {
           "id": "P4",
-          "kind": "instruction"
+          "kind": "question"
         },
         {
           "id": "P5",
-          "kind": "boilerplate"
+          "kind": "question"
         },
         {
           "id": "P6",
@@ -47,15 +47,11 @@
         },
         {
           "id": "P10",
-          "kind": "instruction"
+          "kind": "question"
         },
         {
           "id": "P11",
           "kind": "question"
-        },
-        {
-          "id": "P12",
-          "kind": "instruction"
         }
       ]
     },
