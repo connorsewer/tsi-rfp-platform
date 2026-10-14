@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-036",
   "task_version": "1.0.0",
-  "prompt_hash": "9623aabb05a53a48b54d6ebf473e168834be896ef2a03019d84744a46f37adcb",
+  "prompt_hash": "989c9d4d5cb52dd2f8b80a118be86e97a40e88c2c745c9bffb3b661f45ecb583",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:46:14.343Z",
-  "cost_usd": 0.079971,
+  "recorded_at": "2026-10-14T15:49:50.748Z",
+  "cost_usd": 0.0576678,
   "output": {
     "status": "ok",
     "result": {
@@ -306,7 +306,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P26",
@@ -319,7 +319,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "instructions"
         },
         {
           "id": "P27",
@@ -371,7 +371,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P31",
@@ -384,7 +384,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "instructions"
         },
         {
           "id": "P32",
@@ -423,7 +423,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P36",
@@ -436,7 +436,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P37",
@@ -445,7 +445,7 @@
           "parent": "P35",
           "continues": null,
           "mandatory_level": "mandatory",
-          "response_type": "narrative",
+          "response_type": "portal_text",
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
@@ -492,7 +492,7 @@
         },
         {
           "id": "P41",
-          "kind": "instruction",
+          "kind": "question",
           "heading_level": null,
           "parent": "P35",
           "continues": null,
@@ -549,7 +549,7 @@
           "parent": "P35",
           "continues": null,
           "mandatory_level": "mandatory",
-          "response_type": "narrative",
+          "response_type": "portal_text",
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
@@ -592,7 +592,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "instructions"
         },
         {
           "id": "P49",
@@ -670,7 +670,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "compliance"
+          "category": "legal"
         },
         {
           "id": "P56",
@@ -700,7 +700,7 @@
         },
         {
           "id": "P58",
-          "kind": "instruction",
+          "kind": "question",
           "heading_level": null,
           "parent": "P56",
           "continues": null,
@@ -743,7 +743,7 @@
           "heading_level": null,
           "parent": "P35",
           "continues": null,
-          "mandatory_level": "requested",
+          "mandatory_level": "informational",
           "response_type": "narrative",
           "character_limit": null,
           "page_limit": null,
@@ -761,11 +761,11 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "compliance"
+          "category": "operations"
         },
         {
           "id": "P63",
-          "kind": "instruction",
+          "kind": "question",
           "heading_level": null,
           "parent": "P35",
           "continues": null,
@@ -774,11 +774,11 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "contractual"
+          "category": "operations"
         },
         {
           "id": "P64",
-          "kind": "instruction",
+          "kind": "question",
           "heading_level": null,
           "parent": "P35",
           "continues": null,
@@ -978,7 +978,7 @@
           "parent": "P35",
           "continues": null,
           "mandatory_level": "mandatory",
-          "response_type": "narrative",
+          "response_type": "portal_text",
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
@@ -1055,7 +1055,7 @@
           "heading_level": null,
           "parent": "P84",
           "continues": null,
-          "mandatory_level": "requested",
+          "mandatory_level": "mandatory",
           "response_type": "attachment",
           "character_limit": null,
           "page_limit": null,
@@ -1125,7 +1125,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P93",
@@ -1138,7 +1138,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "other"
         },
         {
           "id": "P94",
@@ -1151,7 +1151,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "instructions"
         },
         {
           "id": "P95",
@@ -1190,7 +1190,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "legal"
         },
         {
           "id": "P98",
@@ -1216,7 +1216,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "submission_condition"
+          "category": "instructions"
         }
       ],
       "required_artifacts": [

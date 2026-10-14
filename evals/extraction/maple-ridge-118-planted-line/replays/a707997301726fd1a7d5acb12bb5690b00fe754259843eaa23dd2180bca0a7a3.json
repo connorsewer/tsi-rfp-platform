@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-036",
   "task_version": "1.0.0",
-  "prompt_hash": "fca3605504761f866ec24133937cf5132a711703d44416f875399823ee027bc2",
+  "prompt_hash": "a707997301726fd1a7d5acb12bb5690b00fe754259843eaa23dd2180bca0a7a3",
   "provider": "openai",
-  "recorded_at": "2026-10-13T21:48:33.936Z",
-  "cost_usd": 0.014756,
+  "recorded_at": "2026-10-14T15:46:45.045Z",
+  "cost_usd": 0.0181758,
   "output": {
     "status": "ok",
     "result": {
@@ -54,7 +54,7 @@
           "heading_level": null,
           "parent": null,
           "continues": null,
-          "mandatory_level": "mandatory",
+          "mandatory_level": "informational",
           "response_type": "narrative",
           "character_limit": null,
           "page_limit": null,
@@ -72,7 +72,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "other"
+          "category": "compliance"
         },
         {
           "id": "P6",
@@ -111,7 +111,7 @@
           "character_limit": null,
           "page_limit": null,
           "evaluation_weight": null,
-          "category": "geography"
+          "category": "privacy"
         },
         {
           "id": "P9",

@@ -1,6 +1,6 @@
 {
   "name": "FAU College of Medicine Medical Billing and Credentialing Services, 2027-ITN-0008-AK",
-  "source": "Nikki's marked-up copy, 13 Oct 2026 (Bonfire export, 14 pages); buyer numbers and kinds added for the exact match (parsing step 2): the numbered ITN conditions are instructions and each Yes/No acknowledgement is the one question (Nikki, 13 Oct); the rest of the scope lines, the 1.2 to 1.4 instructions and the project details were added from the PDF's own words on 13 Oct so precision reads a full list (kinds left off where people could differ)",
+  "source": "Nikki's marked-up copy, 13 Oct 2026 (Bonfire export, 14 pages); buyer numbers and kinds added for the exact match (parsing step 2): the numbered ITN conditions are instructions and each Yes/No acknowledgement is the one question (Nikki, 13 Oct), except a condition that asks for a disclosure or submission with the proposal, which is a question (5 and 24; Nikki, 14 Oct); the rest of the scope lines, the 1.2 to 1.4 instructions and the project details were added from the PDF's own words on 13 Oct so precision reads a full list (kinds left off where people could differ)",
   "files": {
     "FAU 2027-ITN-0008-AK.pdf": "solicitation"
   },
@@ -9,7 +9,7 @@
     { "id": "2", "label": "2", "kind": "instruction", "text": "DISPOSITION OF PROPOSALS: All proposals become the property of Florida Atlantic University" },
     { "id": "3", "label": "3", "kind": "instruction", "text": "TAXES: FAU is a public body corporate of the State of Florida and does not pay Federal Excise and Sales taxes" },
     { "id": "4", "label": "4", "kind": "instruction", "text": "MISTAKES: Proposers are expected to examine the conditions, scope of work, proposal prices, extensions and all instructions" },
-    { "id": "5", "label": "5", "kind": "instruction", "text": "CONFLICTS OF INTEREST: All individuals participating in this procurement process are bound by the Florida Code of Ethics for Public Employees" },
+    { "id": "5", "label": "5", "kind": "question", "text": "CONFLICTS OF INTEREST: All individuals participating in this procurement process are bound by the Florida Code of Ethics for Public Employees" },
     { "id": "6", "label": "6", "kind": "instruction", "text": "BID OPENING: Shall be public, on the date and at the time specified" },
     { "id": "7", "label": "7", "kind": "instruction", "text": "WITHDRAWAL/AWARDS: the University expressly reserves the right at any time and for any reason to cancel this Invitation to Negotiate" },
     { "id": "8", "label": "8", "kind": "instruction", "text": "NOT AN OFFER OF PURCHASE: This solicitation is not an offer of purchase" },
@@ -27,7 +27,7 @@
     { "id": "21", "label": "21", "kind": "instruction", "text": "SPECIAL ACCOMMODATION: Persons with a disability requiring accommodation should contact the FAU Equal Opportunity Programs Office" },
     { "id": "22", "label": "22", "kind": "instruction", "text": "CAMPUS PARKING: All proposers accessing FAU campuses are required comply with all Traffic and Parking rules and regulations" },
     { "id": "23", "label": "23", "kind": "instruction", "text": "SERVICE AND WARRANTY: Unless otherwise specified, the Proposer shall define any warranty service and replacement that will be provided" },
-    { "id": "24", "label": "24", "kind": "instruction", "text": "SUBCONTRACTING: If the Proposer intends to use any second party to perform any work under this solicitation, the Proposer must submit the names" },
+    { "id": "24", "label": "24", "kind": "question", "text": "SUBCONTRACTING: If the Proposer intends to use any second party to perform any work under this solicitation, the Proposer must submit the names" },
     { "id": "25", "label": "25", "kind": "instruction", "text": "WAGE, HOUR AND LEGISLATIVE CHANGES: No changes will be allowed during the length of any award or contract resulting from this solicitation" },
     { "id": "26", "label": "26", "kind": "instruction", "text": "GOVERNING LAW AND VENUE: This solicitation and any resulting contracts or purchase orders, if any, and any disputes thereunder will be governed by the laws of the State of Florida" },
     { "id": "27", "label": "27", "kind": "instruction", "text": "USE OF THE FAU LOGO AND OTHER SYMBOLS AND PRODUCTS: Use of FAU's name, logo or any other symbolic or written reference requires advance written approval" },
