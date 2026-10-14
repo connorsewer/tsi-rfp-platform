@@ -12,9 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-# Reading scanned pages (parsing step 4) loads one of tesseract.js-core's SIMD builds (the newer when the CPU has relaxed SIMD, else the older);
-# the other 36 MB of the package stays out of the image. The build fails here if a file it needs isn't where this expects it.
-RUN cd node_modules/tesseract.js-core && rm -f *.wasm.js tesseract-core.js tesseract-core.wasm *-lstm.* && test -f tesseract-core-simd.js && test -f tesseract-core-simd.wasm && test -f tesseract-core-relaxedsimd.js && test -f tesseract-core-relaxedsimd.wasm
+# Reading scanned pages (parsing step 4) loads one of tesseract.js-core's SIMD builds: relaxed SIMD when the CPU has it, else SIMD.
+# tesseract.js 7.0.0 passes a boolean where its Node loader tests for an engine mode, so it takes the plain build today, not the LSTM one;
+# both pairs stay (about 13 MB of 44) so a release that fixes that still finds its file. The rest stays out of the image.
+# The build fails here if any of the four doesn't load, the way tesseract.js requires them.
+RUN cd node_modules/tesseract.js-core && rm -f *.wasm.js tesseract-core.js tesseract-core.wasm tesseract-core-lstm.* && cd /app && node -e "for (const n of ['simd','relaxedsimd','simd-lstm','relaxedsimd-lstm']) require('tesseract.js-core/tesseract-core-' + n)"
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build && rm -rf .next/cache
