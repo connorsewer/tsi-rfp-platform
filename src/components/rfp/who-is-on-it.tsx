@@ -3,6 +3,7 @@ import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PersonLoad } from "@/lib/rfp/assignments";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * Nikki's assignment stage in one place: the owner, lead and writer, then
@@ -89,7 +90,13 @@ export function WhoIsOnIt({
               <TableHead numeric>Writes</TableHead>
               <TableHead hide="xl">Approved</TableHead>
               {/* D-205: instructions routed in Triage; the column shows once anyone has one. */}
-              {confirming && <TableHead numeric>Confirms</TableHead>}
+              {confirming && (
+                <TableHead numeric>
+                  <Tip plain text="Instructions this person confirms we can comply with">
+                    <span>Confirms</span>
+                  </Tip>
+                </TableHead>
+              )}
               <TableHead>Expert questions waiting</TableHead>
             </TableRow>
           </TableHeader>
