@@ -12,8 +12,10 @@ export interface AskOpening {
   selection?: string;
   /** The questions the person picked, by requirement id. */
   question_ids?: string[];
-  /** A first question, put in the composer for the person to send. Never sent on its own. */
+  /** A first question, put in the composer for the person to send. Never sent on its own: only `send` sends it. */
   prompt?: string;
+  /** The person pressed Send on the page (Today's Ask field), so the prompt goes as their turn rather than waiting in the composer. */
+  send?: true;
   /** Records pinned with "Add to Ask" on a row menu; they join the tray and ride every message until removed. */
   items?: Pin[];
   /** Beside the page, or Ask's full size (`?askv=full`): the dock over the whole content area. Left out, Ask keeps the size it has (the panel when it opens). */
@@ -33,4 +35,17 @@ export const OPEN_ASK = "tsi:ask";
 
 export function openAsk(opening: AskOpening): void {
   window.dispatchEvent(new CustomEvent<AskOpening>(OPEN_ASK, { detail: opening }));
+}
+
+const sent = new WeakSet<AskOpening>();
+
+/**
+ * The words of an opening the person sent from the page, the first time any panel takes it; null
+ * for an opening that waits unsent, and for one already sent. The shell keeps its last opening, so
+ * a panel that mounts again on it (Back, then Forward) must not send the person's press twice.
+ */
+export function toSend(opening: AskOpening | null): string | null {
+  if (!opening?.send || !opening.prompt || sent.has(opening)) return null;
+  sent.add(opening);
+  return opening.prompt;
 }

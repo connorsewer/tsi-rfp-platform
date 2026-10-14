@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { document_chunks, package_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
-import { buildDocumentContext, contextWindows } from "./context";
+import { buildDocumentContext, CONTEXT_WINDOW, contextWindows } from "./context";
 
 function setup() {
   const db = openDb(":memory:");
@@ -117,5 +117,11 @@ describe("contextWindows", () => {
     expect(windows[1].locators[0].locator_value).toBe("page 39"); // overlap of 2
     expect(windows.at(-1)!.locators.at(-1)!.locator_value).toBe("page 100");
     expect(windows[0].untrusted.text).toContain("[page 1] Body of page 1.");
+  });
+});
+
+describe("CONTEXT_WINDOW", () => {
+  it("pins the window sizes the extraction evals were scored on", () => {
+    expect(CONTEXT_WINDOW).toEqual({ pages: 40, rows: 150, overlap: 2, maxChars: 60_000 });
   });
 });

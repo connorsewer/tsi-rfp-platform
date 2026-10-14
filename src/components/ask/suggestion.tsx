@@ -20,7 +20,8 @@
  * shadcn's ScrollArea (Radix), with shadcn's own `scroll-fade-x` (already in the app's CSS) fading an
  * edge only where more suggestions lie past it; a
  * suggestion is a plain button with the app's button radius (`rounded-sm`; `full` is kept for state
- * pills), type scale and focus ring, with no medium weight.
+ * pills), type scale and focus ring, with no medium weight; one longer than the pane wraps its words
+ * rather than run past the edge (Today's name an RFP).
  */
 "use client";
 
@@ -44,7 +45,7 @@ export function Suggestion({ suggestion, onPick, className, ...props }: Omit<Com
       type="button"
       onClick={() => onPick(suggestion)}
       className={cn(
-        "h-7 shrink-0 rounded-sm border border-border px-2.5 text-table whitespace-nowrap text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+        "min-h-7 max-w-full shrink-0 rounded-sm border border-border px-2.5 py-1 text-left text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
         className,
       )}
       {...props}
