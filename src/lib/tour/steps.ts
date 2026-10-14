@@ -105,7 +105,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Who's on it",
-    body: "The header shows when it's due in TSI's time, who owns it and what was decided. Assign or Change beside Owner sets the opportunity owner, the RFP lead and the writer.",
+    body: "The header shows when it's due in TSI's time, who owns it and what was decided. The More menu beside the name changes the opportunity owner, the RFP lead and the writer.",
     anchor: "[data-tour='rfp-header']",
   },
   {
@@ -194,8 +194,8 @@ const PRACTICE: TourStep[] = [
   {
     path: "/rfps/{rfp}/plan",
     title: "Take the lead",
-    body: "Someone leads every bid. Use Assign beside Owner at the top of the RFP and make yourself the RFP lead.",
-    anchor: "[data-tour='rfp-header']",
+    body: "Someone leads every bid. Use Set owner, lead and writer in Who's on it and make yourself the RFP lead.",
+    anchor: "[data-tour='who']",
     task: { key: "lead", label: "Make yourself the lead" },
   },
   {

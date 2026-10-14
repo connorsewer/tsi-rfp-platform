@@ -34,6 +34,7 @@ import { teamZone } from "@/lib/time/zone";
 import { askBlocksOn, askOn } from "@/lib/ask/flag";
 import { InsightsAddProvider } from "@/components/insights/add-provider";
 import "./globals.css";
+import { SkipLink } from "@/components/shell/skip-link";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
@@ -91,12 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
       {theme}
       <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
-        <a
-          href="#main"
-          className="sr-only outline-none focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground focus-visible:focus-ring"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         <KeymapProvider>
           <ZoneProvider zone={await viewerZone()} team={teamZone()}>
           <UndoProvider>

@@ -17,8 +17,8 @@ describe("the workspace (R9)", () => {
     expect(shell).not.toMatch(/transition-\[?width|transition-all/);
   });
 
-  it("hides the page's tip at full size", () => {
-    expect(shell).toMatch(/\{!full && \(\s*<Suspense>\s*<PageHint \/>/);
+  it("puts no page tip over the workspace: the tip lives in the page's own title row (D-198), which full size covers", () => {
+    expect(shell).not.toMatch(/<PageHint/);
   });
 
   it("shows the column in place of the History button, never both, and never in the sheet", () => {
