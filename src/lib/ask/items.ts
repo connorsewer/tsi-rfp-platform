@@ -1,5 +1,6 @@
 import { isActionRefusal, type ActionRefusal } from "@/lib/actions/refusal";
 import { REFUSALS, sentence } from "@/lib/actions/refusals";
+import { itemPath } from "./item-path";
 import { fit } from "./tools";
 import type { ViewRead } from "./views";
 
@@ -37,17 +38,6 @@ export type ReadItem = { kind: ItemKind; id: string; rfp_id: string | null; path
 
 type Read = (path: string) => Promise<ViewRead | ActionRefusal>;
 
-const enc = encodeURIComponent;
-
-/** The page each kind is read on. */
-function pathOf(item: AskItem): string {
-  if (item.kind === "rfp") return `/rfps/${enc(item.id)}`;
-  if (item.kind === "library") return `/content/${enc(item.id)}`;
-  const rfp = enc(item.rfp_id ?? "");
-  if (item.kind === "finding") return `/rfps/${rfp}/overview`;
-  return item.kind === "question" ? `/rfps/${rfp}/drafting?requirement=${enc(item.id)}` : `/rfps/${rfp}/plan`;
-}
-
 type Row = Record<string, unknown>;
 const text = (v: unknown): string | null => (typeof v === "string" ? v : v && typeof v === "object" && typeof (v as { text?: unknown }).text === "string" ? (v as { text: string }).text : null);
 
@@ -81,6 +71,20 @@ function rowOf(item: AskItem, data: unknown): { row: unknown; label: string | nu
   }
 }
 
+/** Kinds that live on an RFP, read on one of its pages. */
+const onRfp = (kind: ItemKind) => kind !== "rfp" && kind !== "library";
+
+/**
+ * One pin read through its page's view: the page as read and the record's own row on it, or no row
+ * when the view didn't return it (the person can't see it, it isn't there, or it isn't on that RFP).
+ */
+export async function readItem(read: Read, item: AskItem): Promise<{ path: string; page: ViewRead | null; found: { row: unknown; label: string | null } | null }> {
+  const path = itemPath(item);
+  const got = onRfp(item.kind) && !item.rfp_id ? null : await read(path);
+  const page = got && !isActionRefusal(got) ? got : null;
+  return { path, page, found: page ? rowOf(item, page.data) : null };
+}
+
 /**
  * Each pin, at most `MAX_ITEMS` and each once, read through its page's view as the person when the
  * message is sent, and saved with it: a resumed turn reads the pins as they were, never again.
@@ -92,12 +96,9 @@ export async function readItems(read: Read, items: readonly AskItem[] = []): Pro
     const key = `${item.kind}:${item.id}`;
     if (seen.has(key) || out.length >= MAX_ITEMS) continue;
     seen.add(key);
-    const path = pathOf(item);
-    const onRfp = item.kind !== "rfp" && item.kind !== "library";
-    const got = onRfp && !item.rfp_id ? null : await read(path);
-    const found = got && !isActionRefusal(got) ? rowOf(item, got.data) : null;
-    const base = { kind: item.kind, id: item.id, rfp_id: onRfp ? (item.rfp_id ?? null) : item.kind === "rfp" ? item.id : null, path };
-    out.push(found && got && !isActionRefusal(got) ? { ...base, title: got.title, label: found.label, data: fit(found.row, ITEM_CHARS) } : { ...base, title: null, label: null, says: NOT_FOUND });
+    const { path, page, found } = await readItem(read, item);
+    const base = { kind: item.kind, id: item.id, rfp_id: onRfp(item.kind) ? (item.rfp_id ?? null) : item.kind === "rfp" ? item.id : null, path };
+    out.push(found && page ? { ...base, title: page.title, label: found.label, data: fit(found.row, ITEM_CHARS) } : { ...base, title: null, label: null, says: NOT_FOUND });
   }
   return out;
 }
