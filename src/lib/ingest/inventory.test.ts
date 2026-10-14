@@ -136,7 +136,7 @@ describe("runInventory", () => {
     expect(result.ignored_filenames).toEqual([]);
   });
 
-  describe("a file the model calls reference (Jev audit step 5)", () => {
+  describe("a file the model calls reference", () => {
     function referenceGateway(read: number | null): AiGateway {
       return {
         async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>): Promise<AiRunResult<TOutput>> {

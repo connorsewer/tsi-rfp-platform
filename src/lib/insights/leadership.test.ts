@@ -123,7 +123,7 @@ describe("leadershipInsights", () => {
     expect(r.win).toMatchObject({ won: 2, lost: 1, other: 1 });
   });
 
-  it("counts only settled outcomes in the win rate and the quarters (audit M7)", () => {
+  it("counts only settled outcomes in the win rate and the quarters", () => {
     const db = openDb(":memory:");
     const a = rfp(db, "A", "won_closed");
     const b = rfp(db, "B", "awaiting_outcome");

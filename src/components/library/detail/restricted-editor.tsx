@@ -23,7 +23,6 @@ export function RestrictedEditor({
   save,
 }: {
   restricted: boolean;
-  /** The reasons on the entry now. */
   reasons: string[];
   options: Array<{ value: string; label: string }>;
   save: (input: { restricted: boolean; reasons?: string[] }) => Promise<Result>;

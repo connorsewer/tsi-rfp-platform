@@ -28,7 +28,7 @@ function seed(): { db: Db; ids: string[] } {
   return { db, ids };
 }
 
-describe("Search and ask (audit A-01)", () => {
+describe("Search and ask", () => {
   it("ranks the matches by Jev's read and says how well each answers", async () => {
     const { db } = seed();
     const asked: JudgeQuestion[][] = [];

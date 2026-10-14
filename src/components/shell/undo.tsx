@@ -105,7 +105,6 @@ interface Api {
   store: UndoStore;
   hold: <D>(held: Held<D>) => void;
   offer: (r: Reversible) => void;
-  /** Writes every held act now. */
   flush: () => Promise<void>;
 }
 
@@ -260,7 +259,6 @@ export function useUndo(): Pick<Api, "hold" | "offer" | "flush"> {
   return useContext(UndoContext) ?? noop;
 }
 
-/** The keys held now. */
 export function useHeldKeys(): string[] {
   const { store } = useContext(UndoContext) ?? noop;
   return useSyncExternalStore(store.subscribe, store.heldKeys, () => EMPTY);
@@ -285,7 +283,6 @@ export function useRestore<D>(key: string | null, apply: (data: D) => void) {
   }, [store, key]);
 }
 
-/** Hides a row while its act is held. */
 export function HideWhileHeld({ id, children }: { id: string; children: React.ReactNode }) {
   return useHeld(id) ? null : children;
 }

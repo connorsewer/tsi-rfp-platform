@@ -52,7 +52,7 @@ describe("judge (typesafe score mapping)", () => {
   });
 });
 
-describe("jevCalibrated (backlog M11)", () => {
+describe("jevCalibrated", () => {
   const qs = [
     { kind: "noul" as const, id: "supports", question: "Supported?" },
     { kind: "choice" as const, id: "domain", question: "Which area?", options: ["legal", "security"] },

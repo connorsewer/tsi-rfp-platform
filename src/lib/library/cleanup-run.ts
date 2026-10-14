@@ -44,7 +44,6 @@ export interface CleanupStatus {
   in_use: number;
   /** Read by the tagging pass at their current words. */
   tagged: number;
-  /** Tagged once, but the words changed since. */
   changed: number;
   /** Never tagged. */
   untagged: number;
@@ -105,7 +104,6 @@ const live: CleanupDeps = {
   enrich: { judge: (state, questions, opts, d) => judge(state, questions, opts, d), summarize: (input, opts, d) => generate(libraryItemSummarizerTask, input, opts, d) },
 };
 
-/** The run itself, awaited. Returns the line the job ends on. */
 export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: string, say: (m: string) => void = () => {}): Promise<string> {
   say("Checking for duplicates and answers that disagree");
   const refine = await refineLibrary(db, deps.refine, { maxJudgeCalls: CLEANUP_CAP.refine_jev, concurrency: 8, correlation_id });

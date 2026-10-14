@@ -41,7 +41,7 @@ const ROW = {
 };
 const PROPOSAL = { target_id: proposed_changes.target_id, proposed_text: proposed_changes.proposed_text, edited_text: proposed_changes.edited_text };
 
-/** The current versions, of the rows given, whose words are the drafter's. Pure. */
+/** The current versions, of the rows given, whose words are the drafter's. */
 function untouched(rows: readonly Row[], proposals: readonly Proposal[]): Set<string> {
   const ai = new Map<string, Set<string>>();
   const add = (requirement_id: string, text: string) => {

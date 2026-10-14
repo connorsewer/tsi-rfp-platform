@@ -161,7 +161,7 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(calls[0].recipient).toContain("Addressed to Maria Lopez");
   });
 
-  it("refuses a `to` the person didn't pick on this turn, before any model call (R-44)", async () => {
+  it("refuses a `to` the person didn't pick on this turn, before any model call", async () => {
     const { db, rfp_id, requirement_id } = setup();
     // Picked on an earlier turn, not this one.
     turnOf(db, rfp_id, [{ person_id: "p-joel" }]);

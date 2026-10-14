@@ -74,7 +74,7 @@ describe("where each instruction is met, suggested (D-121)", () => {
     expect(state.open).toBe(2);
   });
 
-  it("keeps a place only when Jev reads it as meeting the instruction, and a quote only when the answer says it (Jev audit step 9)", async () => {
+  it("keeps a place only when Jev reads it as meeting the instruction, and a quote only when the answer says it", async () => {
     const { db, rfp, keep, insure } = seed();
     const seen: { judged?: Array<Record<string, unknown>> } = {};
     const p = await suggestPlacements(

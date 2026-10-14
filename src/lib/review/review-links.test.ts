@@ -131,7 +131,7 @@ describe("review links (D-018)", () => {
     expect(db.select().from(review_requests).get()!.edited_text).toBe("We enforce MFA.");
   });
 
-  it("holds an entry out of drafting when an expert says TSI can't support it, until its owner decides (H9)", () => {
+  it("holds an entry out of drafting when an expert says TSI can't support it, until its owner decides", () => {
     const { db, dani } = seed();
     const item = db
       .insert(content_items)
@@ -158,7 +158,7 @@ describe("review links (D-018)", () => {
     expect(row).toMatchObject({ reviewer: "Danielle (Dani) Smathers", department: "Client Audits", status: "open", shownStatus: "expired" });
   });
 
-  it("carries a drafted question: the expert's answer lands on the question under their name, once (audit E-01)", () => {
+  it("carries a drafted question: the expert's answer lands on the question under their name, once", () => {
     const { db, rfp, answer, dani } = seed();
     const q = db
       .insert(sme_questions)

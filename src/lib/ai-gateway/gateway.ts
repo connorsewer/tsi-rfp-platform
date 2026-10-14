@@ -36,7 +36,6 @@ export class GenerateError extends Error {
   }
 }
 
-/** How long one judge-fallback call may take before it is abandoned. */
 const MODEL_CALL_TIMEOUT_MS = 120_000;
 /**
  * Per tier for task calls. Requirement decomposition on gpt-6-luna measured 396 s for one call

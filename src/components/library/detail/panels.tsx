@@ -649,7 +649,6 @@ export function SideFacts({
   item: Item;
   roster: Map<string, string>;
   owner?: React.ReactNode;
-  /** The tag editor. */
   tags?: React.ReactNode;
   /** The policy's recheck cadence for the entry's topics, and its next date. */
   cadence?: { months: number; due: string | null; overdue: boolean };

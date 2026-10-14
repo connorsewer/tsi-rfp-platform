@@ -11,7 +11,7 @@ import { deleteRfp } from "@/lib/rfp/delete";
 
 const ev = (n: number, extra: Partial<Parameters<typeof recordEvent>[1]> = {}) => ({ correlation_id: `c${n}`, event_type: "rfp.created" as const, actor_type: "user" as const, actor_id: "nikki.parker", ...extra });
 
-describe("the event chain (G-10a)", () => {
+describe("the event chain", () => {
   it("links every event to the one before it, one at a time or in a batch", () => {
     const db = openDb(":memory:");
     const a = recordEvent(db, ev(1, { metadata: { b: 2, a: [1, { y: null, x: "z" }] } }));

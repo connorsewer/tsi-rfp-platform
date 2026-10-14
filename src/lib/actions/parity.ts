@@ -7,7 +7,6 @@
 /** The platform's own controls are the operator's, by hand, never Ask's or an agent's. */
 const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
 
-/** The reasons the left-out actions share. */
 const ADMIN = "an account, key or setting a super admin changes by hand on its own page, never an AI act (G-07a, G-11b)";
 const DELETE = "deleting is a super admin typing its name, and nothing that can't be taken back is an AI act (D-145, D-181)";
 const TOUR = "the tour is a person's own walk through the app";

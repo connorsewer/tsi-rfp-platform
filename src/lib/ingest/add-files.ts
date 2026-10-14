@@ -163,8 +163,6 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   };
 }
 
-// ------------------------------------------------------------------ view
-
 export interface UninventoriedFile {
   package_item_id: string;
   original_filename: string;

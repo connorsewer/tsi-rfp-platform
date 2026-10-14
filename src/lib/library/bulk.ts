@@ -57,8 +57,6 @@ function check(ids: string[], actor_id: string): string | null {
   return null;
 }
 
-// ------------------------------------------------------------------ owner
-
 export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string | null; actor_id: string; reason?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
@@ -74,8 +72,6 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
   if (!changed) return { ok: false, message: owner ? `${person!.name} already owns ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear." };
   return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} owns` : "Owner cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that owner")}` };
 }
-
-// ------------------------------------------------------------------ topics and line of business
 
 export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?: string[]; remove?: string[]; actor_id: string; reason?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
@@ -128,8 +124,6 @@ function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
   for (const r of rows) indexContentItem(db, { content_item_id: r.content_item_id, title: r.title, body: r.content_text_or_reference, tags: tagText(metadataTagText(r.metadata), r.line_of_business_tags, r.domain_tags) });
 }
 
-// ------------------------------------------------------------------ next review date
-
 /** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
 export const reviewDateIso = (day: string) => `${day}T12:00:00.000Z`;
 
@@ -166,8 +160,6 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
   if (!changed) return { ok: false, message: "Nothing changed: every entry already has that date." };
   return { ok: true, batch_id, changed, skipped, message: `${next ? "Next review date set" : "Next review date cleared"} on ${entries(changed)}.${skippedText(skipped, "already had it")}` };
 }
-
-// ------------------------------------------------------------------ trust decisions
 
 /**
  * Why an entry can't be approved in bulk, else null. Each is something a check found that a
@@ -230,8 +222,6 @@ export function bulkTrustDecision(
     message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on their own page.` : ""}`,
   };
 }
-
-// ------------------------------------------------------------------ undo
 
 const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set", "content.trust_status_changed"] as const;
 export const undoId = (batch_id: string) => `${batch_id}:undo`;

@@ -40,8 +40,6 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
   }
 }
 
-// ------------------------------------------------------------ mammoth path
-
 async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
   // Strip active content (05_AI/04 control 5): never fetch external files, never
   // embed image bytes — we only need text.
@@ -156,8 +154,6 @@ function* matchAll(s: string, re: RegExp) {
   yield* s.matchAll(re);
 }
 
-// ------------------------------------------------------- raw XML fallback
-
 /**
  * `word/document.xml` uses the same nesting hazard as HTML (a `w:tbl` can sit
  * inside a table cell), so it gets the same depth-tracked walker.
@@ -197,7 +193,6 @@ export function wordRunsToText(xml: string): string {
   return parts.join("").trim();
 }
 
-// ------------------------------------------------- minimal zip reader
 // No new dependency. DOCX is a plain (non-zip64, non-encrypted) zip archive;
 // this reads just the one entry we need via the central directory.
 // ponytail: no zip64 support — fine for the office documents this module handles.

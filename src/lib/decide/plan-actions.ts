@@ -192,7 +192,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** A person moves a plan task along. */
   plan_set_task_status: defineAction({
     name: "plan_set_task_status",
     title: "Set a task's status",
@@ -282,7 +281,6 @@ export const PLAN_ACTIONS = {
     },
   }),
 
-  /** A person moves a milestone along. */
   plan_set_milestone_status: defineAction({
     name: "plan_set_milestone_status",
     title: "Set a milestone's status",

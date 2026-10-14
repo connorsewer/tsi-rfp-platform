@@ -19,7 +19,6 @@ export interface LibraryUsed {
 }
 
 export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
-  // The current version per requirement: the highest one.
   const all = db
     .select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id, version: response_items.version, cites: response_items.source_content_item_ids, snapshot: response_items.retrieval_snapshot_id })
     .from(response_items)

@@ -56,7 +56,7 @@ function turnOf(s: Setup): { turn_id: string; asAsk: Principal } {
 const run = (s: Setup, name: keyof typeof REGISTRY, principal: Principal, input: Record<string, unknown>) => runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db: s.db });
 
 describe("Requirements' acts", () => {
-  it("say so when a press would change nothing, rather than writing an event that changes nothing (B3)", async () => {
+  it("say so when a press would change nothing, rather than writing an event that changes nothing", async () => {
     const s = setup();
     const same = { rfp_id: s.rfp_id, requirement_id: s.question.requirement_id, text: s.question.requirement_text, label: "2.1", mandatory_level: "mandatory", kind: "question", heading_level: null };
     expect(await run(s, "requirement_edit", atPage, same)).toEqual({ ok: false, message: "Nothing changed: it already reads that way." });

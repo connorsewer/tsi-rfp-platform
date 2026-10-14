@@ -13,16 +13,13 @@ import { fieldLabel } from "@/lib/today/fields";
  * D-031. Each field the extractor reports as found is read back by Jev against the passage it
  * cites, with the citation check's own question (spike-tuned, not reworded). The passage is the
  * stored chunk at that locator, not the extractor's excerpt, so an invented quote can't vouch
- * for itself. Checked live before building: a right deadline read supports at 1.00, the
- * questions deadline passed off as the submission deadline contradicts at 0.96, a wrong time
- * zone supports at only 0.75, and a field the passage never mentions says nothing at 1.00.
+ * for itself.
  *
  * Advisory like the reranker: with no judge, the extractor's own numbers stand.
  */
 
 /** Citations read per field. The extractor rarely gives more than two for a found field. */
 const MAX_CITATIONS = 2;
-/** Characters of the cited chunk the judge reads. */
 const PASSAGE_CHARS = 2_000;
 
 const question: JudgeQuestion = {
@@ -41,9 +38,7 @@ export interface FieldToCheck {
 }
 
 export interface FieldRead {
-  /** Best "supports" probability across the field's citations. */
   supports: number;
-  /** Highest "contradicts" probability across them. */
   contradicts: number;
   calibrated: boolean;
   /**

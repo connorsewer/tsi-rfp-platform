@@ -100,7 +100,6 @@ const DUE_RE = new RegExp(
 );
 const QUESTIONS_RE = new RegExp(String.raw`questions?[^.]{0,60}?(?:deadline|due|no\s+later\s+than|by)[^.]{0,40}?(${MONTH_DATE})`, "gi");
 
-/** Text of one file, in reading order. */
 function fileText(db: Db, package_item_id: string): string {
   return db
     .select({ text: document_chunks.text })

@@ -13,7 +13,7 @@ export const isListedForm = (a: Sorted) => !a.merged_into && a.kind !== "require
 /** Due in the submission itself. An unsorted row counts, to stay safe. */
 export const isDueWithBid = (a: Sorted) => isListedForm(a) && (a.timing == null || a.timing === "with_bid");
 
-/** "only if bidding an alternate brand": the condition lowercased at the front, after "only". Pure. */
+/** "only if bidding an alternate brand": the condition lowercased at the front, after "only". */
 export const onlyWhen = (condition: string | null) => {
   const c = condition?.trim();
   if (!c) return "only in some cases";
@@ -22,10 +22,10 @@ export const onlyWhen = (condition: string | null) => {
   return /^(if|when|where|for|unless|once|after|before|upon|on)\b/.test(lower) ? `only ${lower}` : `only if ${lower}`;
 };
 
-/** D-167: what a sorted row is called. Kind "document" is an exhibit. Pure. */
+/** D-167: what a sorted row is called. Kind "document" is an exhibit. */
 const kindWord = (kind: RequiredFormKind | null) => (kind === "document" ? "Exhibit" : kind === "form" ? "Form" : null);
 
-/** What it is and when it is due: "Form · With the bid", "Exhibit · Only if bidding an alternate brand". Null while not sorted. Pure. */
+/** What it is and when it is due: "Form · With the bid", "Exhibit · Only if bidding an alternate brand". Null while not sorted. */
 export function whenDue(a: { kind: RequiredFormKind | null; timing: RequiredFormTiming | null; condition: string | null }): string | null {
   if (a.kind === "requirement") return "A requirement, not a form";
   const due = a.timing === "with_bid" ? "With the bid" : a.timing === "on_award" ? "On award" : a.timing === "only_if" ? `O${onlyWhen(a.condition).slice(1)}` : null;

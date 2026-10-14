@@ -123,8 +123,6 @@ export function transition(db: Db, input: TransitionInput): void {
   });
 }
 
-// ------------------------------------------------- what the decision rests on
-
 export interface RequirementCounts {
   total: number;
   by_kind: Record<string, number>;
@@ -239,8 +237,6 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
   };
 }
 
-// ------------------------------------------------------- prompt input strings
-
 /**
  * These summaries are the trusted half of the prompt: names, counts, states,
  * ids. Anything that came out of the RFP document (field values, requirement
@@ -309,8 +305,6 @@ export function capacitySnapshot(inputs: DecisionInputs): string {
   const open = inputs.gates.filter((g) => g.final_disposition === "unresolved").length;
   return `No capacity system is connected, so treat team capacity as unknown. ${open} of ${inputs.gates.length} gates are still unresolved.`;
 }
-
-// ------------------------------------------------------------ package lookup
 
 /** Latest package version for the RFP, or null when none has been generated. */
 export function latestPackage(db: Db, rfp_id: string): DecisionPackageRow | null {

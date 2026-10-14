@@ -62,7 +62,7 @@ describe("assessGates", () => {
   });
 });
 
-describe("assessGates: a gate the assessor shrugged at (Jev audit step 5)", () => {
+describe("assessGates: a gate the assessor shrugged at", () => {
   async function written(read: { choice: string; p: number } | null) {
     const { db, rfp_id } = setup();
     const id = addRequirement(db, rfp_id, { text: "The proponent must hold a Texas collection agency license.", category: "licensing" });

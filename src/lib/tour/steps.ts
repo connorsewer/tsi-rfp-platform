@@ -506,7 +506,6 @@ export function stepStart(key: ChapterKey, step: number, rfpId: string | null): 
 /** Practice walks the person's own practice RFP, which they start on purpose; every other chapter can be walked straight away. */
 export const walksSample = (c: TourChapter) => c.key !== "practice";
 
-/** The chapters offered to a role, in order. */
 export function chaptersFor(role: Role): TourChapter[] {
   return TOUR_CHAPTERS.filter((c) => c.roles.includes(role));
 }

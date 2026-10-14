@@ -232,7 +232,6 @@ export interface ActionBarProps {
   rfpId: string;
   responseItemId: string;
   requirementId: string;
-  /** The question's label ("3.02"), for the Undo toast. */
   label?: string;
   version: number;
   latestVersion: number;
@@ -891,7 +890,6 @@ export function AskExpertSheet({
   );
 }
 
-/** The question the declined block asks for the writer. */
 const DECLINED_ASK = "The library has nothing that answers this question. What should our answer say?";
 
 /**

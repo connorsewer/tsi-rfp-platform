@@ -42,7 +42,7 @@ describe("policy values (D-090)", () => {
     expect(policy.governance.blocked_certification_claims.value.length).toBe(3);
   });
 
-  it("changes the Word export's sentence (G-28), within its length", () => {
+  it("changes the Word export's sentence, within its length", () => {
     expect(editorFor("export.ai_unedited_line")).toEqual({ kind: "text", max: 300 });
     expect(policyProblem("export.ai_unedited_line", "  ")).toMatch(/Write the sentence/);
     expect(policyProblem("export.ai_unedited_line", "x".repeat(301))).toMatch(/300 characters/);

@@ -28,7 +28,6 @@ import { refusal as refusal_ } from "@/lib/actions/refusals";
  * draft: it still goes through checks and an owner's approval. What's left to draft is new.
  */
 
-/** States that mean the RFP went out the door. */
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
 const APPROVED = new Set(["approved", "final"]);
 const REUSED_ACTION = "reused_from_last_bid";
@@ -103,8 +102,6 @@ export function lastBidPhrase(b: LastBid): string {
   const how = b.outcome && b.outcome !== "unknown" ? `, ${b.outcome.replace(/_/g, " ")}` : "";
   return `${b.year}${how}`;
 }
-
-// ------------------------------------------------------------------ matching questions
 
 /** A question's words for matching, stop words dropped. Build once when one question meets many. */
 export const questionWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !QUESTION_STOP_WORDS.has(w)));

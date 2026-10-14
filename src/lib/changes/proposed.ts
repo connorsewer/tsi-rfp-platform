@@ -27,7 +27,6 @@ import { recordEvent } from "@/lib/domain/events";
 
 export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
 export type ProposedChange = typeof proposed_changes.$inferSelect;
-/** A change to an answer's or an entry's words. */
 export type TextChange = ProposedChange & { target_type: "response_item" | "content_item"; action: null };
 
 const textOnly = isNull(proposed_changes.action);
@@ -181,7 +180,6 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
-/** A person's decision on one change, as a page sends it. */
 export type DecisionInput = { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number };
 
 /**
@@ -201,7 +199,6 @@ export function pageDecision(input: unknown): DecisionInput | null {
   };
 }
 
-/** The refusal for words that add blocked claims, naming them. */
 const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 

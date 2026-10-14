@@ -34,7 +34,6 @@ function rfxType(method: string): RfxType | null {
   return null;
 }
 
-/** One City Record row as a notice. Pure. */
 function cityRecordNotice(r: CityRecordRow): PortalNotice {
   return {
     source: "nyc_city_record",

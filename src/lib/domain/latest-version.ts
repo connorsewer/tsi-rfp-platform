@@ -23,8 +23,6 @@ export function currentResponse(db: Db, requirement_id: string): ResponseItem | 
   return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
 }
 
-// ------------------------------------------------------------ one row per version
-
 /**
  * The plain refusal when someone else saved first. The stale-version guard says it before a
  * write; a write that loses the race on `response_items_req_version_idx` says it after.

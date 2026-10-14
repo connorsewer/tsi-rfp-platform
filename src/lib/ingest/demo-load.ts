@@ -154,11 +154,9 @@ interface BlankAppendixEResult {
 }
 
 /**
- * Appendix E carries TSI's submitted answers. Using the shared
- * header-aware layout (text/xlsx.ts), clear the narrative answer column and the
- * yes/no column on every question row, record the originals keyed `sheet!cell`,
- * and write the blanked workbook to the fixed demo paths. Headers, ids, questions,
- * business-benefit text and the cover tab stay untouched.
+ * Appendix E carries TSI's submitted answers. Blanks the narrative answer and yes/no columns
+ * on every question row (the header-aware layout of text/xlsx.ts) and records the originals
+ * keyed `sheet!cell`; headers, ids, questions, business-benefit text and the cover tab stay.
  */
 async function blankAppendixE(dir: string, filename: string): Promise<BlankAppendixEResult> {
   const srcPath = path.join(dir, filename);

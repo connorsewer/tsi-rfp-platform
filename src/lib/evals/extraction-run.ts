@@ -108,7 +108,6 @@ async function caseDb(c: LoadedCase): Promise<{ db: Db; rfp_id: string }> {
   return { db, rfp_id };
 }
 
-/** What the extractor wrote for the case, as rows to score. */
 function extractedItems(db: Db, rfp_id: string): ExtractedItem[] {
   const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const arts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
@@ -226,7 +225,6 @@ export interface CaseRun {
   windows_not_run: number;
 }
 
-/** Runs one case through extraction with the given gateway (a replay gateway, or the stub). */
 export async function runCase(loaded: LoadedCase, gatewayFor: (db: Db) => AiGateway, ledger?: ReplayLedger): Promise<CaseRun> {
   const { db, rfp_id } = await caseDb(loaded);
   const before = ledger ? ledger.missing + ledger.over_cap : 0;

@@ -54,7 +54,6 @@ const reverseFactOwner: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** The registry event Undo this turn can reverse. */
 export const REGISTRY_REVERSERS = {
   "fact.owner_set": reverseFactOwner,
 } satisfies Record<string, Reverser>;

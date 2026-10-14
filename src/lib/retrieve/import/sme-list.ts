@@ -41,7 +41,6 @@ const DOMAIN_KEYWORDS: Record<string, string[]> = {
   training: ["training", "coaching", "onboarding"],
 };
 
-/** Domains whose keywords appear in the text, in taxonomy order. */
 export function domainsFor(text: string): string[] {
   const t = text.toLowerCase();
   return Object.entries(DOMAIN_KEYWORDS)

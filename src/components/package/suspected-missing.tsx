@@ -72,7 +72,6 @@ export function MissingHandled({ rfpId, item, handle }: { rfpId: string; item: s
   );
 }
 
-/** Undo: the item goes back on the list. */
 export function MissingUndo({ rfpId, item, reopen }: { rfpId: string; item: string; reopen: Act }) {
   const { pending, run } = useAct(rfpId, reopen);
   return (

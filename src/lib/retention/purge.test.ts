@@ -59,7 +59,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("the retention purge (G-11a)", () => {
+describe("the retention purge", () => {
   it("only counts while every value is pending approval", () => {
     const { db, dataDir } = seed();
     const r = purge(db, { now: NOW, dataDir });

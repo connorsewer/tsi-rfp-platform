@@ -73,7 +73,6 @@ export function keepKickoffDrafts(raw: Partial<KickoffDrafts> | null | undefined
   return drafts.problem || drafts.pain_points || drafts.solution || drafts.verbiage.length ? drafts : null;
 }
 
-/** The drafts the latest plan made, or null. */
 export function latestKickoffDrafts(db: Db, rfp_id: string): KickoffDrafts | null {
   const m = db
     .select({ metadata: workflow_events.metadata })

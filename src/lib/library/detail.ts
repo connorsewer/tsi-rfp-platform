@@ -36,7 +36,6 @@ export interface ContentDetail {
   usage: UsageRow[];
   /** person_id to name, for owner and approver ids that are uuids. */
   roster: Map<string, string>;
-  /** Everyone who can own an item, by name. */
   people: Array<{ id: string; name: string; department: string | null }>;
   /** Conditions from `usage_conditions`, else from the latest "approve with conditions" note. */
   conditions: string | null;

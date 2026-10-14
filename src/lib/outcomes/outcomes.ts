@@ -294,8 +294,6 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
     });
 }
 
-// ---------------------------------------------------------------- feeding forward
-
 /** The one rule for which outcomes count lives beside the search prior that reads it (signals.ts). */
 export { countedOutcomes, type CountedOutcome };
 

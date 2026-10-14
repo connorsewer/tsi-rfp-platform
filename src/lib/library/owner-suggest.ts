@@ -119,7 +119,6 @@ export interface OwnerSuggestions {
   uncovered: Record<string, number>;
 }
 
-/** Every unowned entry's suggestion, grouped by the person, most entries first. */
 export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
   const cover = cachedCover(db, now);
   const subjects = subjectDomains(db);

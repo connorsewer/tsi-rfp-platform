@@ -20,7 +20,6 @@ export function FitLine({ fit, className }: { fit: FitText | null; className?: s
   );
 }
 
-/** The table-cell form: the closest group's count on one line, the whole read on hover. */
 export function FitCell({ fit, className }: { fit: FitText | null; className?: string }) {
   if (!fit) return null;
   return (

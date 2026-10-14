@@ -43,9 +43,8 @@ export interface BindingRead {
 
 /**
  * Coverage and commits-TSI read the same requirement and draft, so they are one
- * request with two questions. Measured before switching (12 requirement and draft pairs, live Jev):
- * each answer read together landed within 0.06 of its read alone, most within 0.02. The draft is
- * clipped at 12,000 characters for both, far inside Jev's context.
+ * request with two questions. The draft is clipped at 12,000 characters for both, far inside
+ * Jev's context.
  */
 const DOMAINS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
 const NO_SUBJECT = "none";
@@ -53,8 +52,6 @@ const NO_SUBJECT = "none";
 /**
  * Jev picks the subject area from the same list the experts are mapped to, in
  * the same request, so an expert's packet finds the answer by its area.
- * Measured (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
- * the third question, and every pick was the right area.
  */
 const REVIEW_SUBJECT_QUESTION: JudgeQuestion = {
   kind: "choice",

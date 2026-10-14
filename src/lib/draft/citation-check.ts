@@ -123,7 +123,6 @@ export async function checkCitations(
   const opts = { rfp_id: item.rfp_id, correlation_id };
 
   type Read = { sentence: string; source_id: string; verdict: GovernanceFlag["verdict"]; flag: GovernanceFlag };
-  // The pairs and the coverage read are independent judge calls, so they run side by side.
   const [reads, { coverage, binding, review }, stale] = await Promise.all([
     mapLimit(pairs, JUDGE_CONCURRENCY, async ({ sentence, source_id, text, overlap }): Promise<Read> => {
       const where = titleById.get(source_id) ?? source_id;

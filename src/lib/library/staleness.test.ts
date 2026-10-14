@@ -10,7 +10,7 @@ import { outOfDateRead, stalenessOf, staleQuestion, staleText } from "./stalenes
 
 const SEPT = new Date("2026-09-24T12:00:00Z");
 
-describe("the one out-of-date question (audit A-05)", () => {
+describe("the one out-of-date question", () => {
   it("carries this month's date, and the line moves with the year", () => {
     const q = staleQuestion(SEPT);
     expect(q.question).toBe("As of September 2026, is this library text current or likely stale?");
@@ -79,7 +79,7 @@ describe("readStaleness", () => {
   });
 });
 
-describe("judge cache (audit A-07)", () => {
+describe("judge cache", () => {
   it("answers from a stored TypeSafe read of the same state and questions, without a call", async () => {
     const db = openDb(":memory:");
     const state = { text: "Headcount\nTSI employs 4,900 people." };

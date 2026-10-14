@@ -160,7 +160,6 @@ export function BarRow({
   );
 }
 
-/** The list around BarRows. */
 export const BarList = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <ul aria-label={label} className="-mx-2 flex flex-col">
     {children}

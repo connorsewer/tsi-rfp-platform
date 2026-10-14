@@ -63,7 +63,6 @@ export const dayLabel = (day: string): string => fmt(day, { weekday: "short", mo
 /** "Monday, October 19, 2026", what a screen reader hears on a day in the grid. */
 export const dayName = (day: string): string => fmt(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
-/** Today in the given zone, as a calendar day. */
 export function todayIn(zone: string, now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }

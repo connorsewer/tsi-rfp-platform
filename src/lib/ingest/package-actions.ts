@@ -61,8 +61,6 @@ function afterTriage(db: Db, id: string): { href?: string; next: string } {
   return { next: "" };
 }
 
-// ------------------------------------------------------------------ suspected missing
-
 /**
  * The item a caller names, from the list it is on. The page sends the reader's own words; Ask reads
  * the usual kinds in fixed words (`plainMissing`), so either names it. Two items behind one fixed
@@ -105,8 +103,6 @@ function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boo
 }
 
 const missingSays = (item: string) => plainMissing(item)?.line ?? quoted(item);
-
-// ------------------------------------------------------------------ a file's details
 
 const fileRow = (db: Db, i: { rfp_id: string; package_item_id: string }) => {
   const row = db.select().from(package_items).where(eq(package_items.package_item_id, i.package_item_id)).get();
@@ -152,8 +148,6 @@ function correctPreview(db: Db, i: Correction): Preview {
   };
 }
 
-// ------------------------------------------------------------------ reading the files, an addendum
-
 function inventoryPreview(db: Db, i: { rfp_id: string }): Preview {
   const files = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, i.rfp_id)).all();
   if (!files.length) return nope("This RFP has no files to read yet. Add them on Files and checks.");
@@ -195,8 +189,6 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
   };
 }
 
-// ------------------------------------------------------------------ the Triage attestation
-
 /**
  * The Triage attestation on Ask's always-human card, offered as Files and checks offers it, once the RFP
  * has files, first or again (a new row beside the earlier ones). Every field is the person's and the card fills none in. The
@@ -228,7 +220,6 @@ function attestPreview(db: Db, i: { rfp_id: string }): Preview {
   };
 }
 
-/** Each check a stage has, for the schema's words. */
 const checkKeys = (["draft", "review", "submit"] as const).flatMap((s) => STAGE_CHECKS[s].map((c) => c.key));
 
 /**

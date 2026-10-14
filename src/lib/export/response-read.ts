@@ -125,7 +125,6 @@ export interface ResponseRead {
   failed: string | null;
 }
 
-/** What the final QA step shows. */
 export function responseRead(db: Db, rfp_id: string): ResponseRead {
   const answers = approvedAnswers(db, rfp_id);
   const last = lastRead(db, rfp_id);

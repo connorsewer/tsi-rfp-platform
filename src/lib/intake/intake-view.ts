@@ -30,7 +30,6 @@ export interface IntakeListRow {
   state: string;
   converted: { id: string; name: string } | null;
   review_outcome: string | null;
-  /** Who a routed item went to. */
   routed_to: string | null;
   /** Waiting on a person: human review required and nothing recorded yet. */
   mine: boolean;
@@ -244,7 +243,7 @@ function lineOfRead(m: ClassifiedMeta): string | null {
   return [m?.jev_read?.line_of_business?.label, m?.written_read?.recommended_line_of_business].find((l): l is string => !!l && lines.includes(l)) ?? null;
 }
 
-/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. Pure. */
+/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. */
 export function issuerFromSender(sender: string): string {
   return sender.replace(/^\s*(purchasing|procurement|contracts?|bids?|solicitations?|sourcing|supply chain|finance)(\s+(department|dept\.?|office|services|division|team))?\s*[,:|\u2013\u2014-]\s*/i, "").trim() || sender;
 }

@@ -88,7 +88,6 @@ function assign(db: Db, principal: Principal, i: { rfp_id: string; owner_id?: st
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 export const OWNER_ACTIONS = {
-  /** The owner picker on the selected answer. */
   owner_assign: defineAction({
     name: "owner_assign",
     title: "Assign a question's owner",

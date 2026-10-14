@@ -184,7 +184,7 @@ describe("assignTaskOwner (D-066)", () => {
   });
 });
 
-describe("setTaskStatus (audit M5)", () => {
+describe("setTaskStatus", () => {
   it("moves a task along, stamps done, clears it when reopened, and records each change", () => {
     const { db, rfp_id } = setup();
     const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();

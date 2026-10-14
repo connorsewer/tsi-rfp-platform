@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { domainTagsFor } from "./domains";
 
-describe("domainTagsFor (Jev audit step 5: words, not letters inside words)", () => {
+describe("domainTagsFor (words, not letters inside words)", () => {
   it("no longer tags a keyword found inside another word", () => {
     expect(domainTagsFor("", "Is your data accurate and kept separate?")).toEqual([]);
     expect(domainTagsFor("", "Describe your capital plan")).toEqual([]);

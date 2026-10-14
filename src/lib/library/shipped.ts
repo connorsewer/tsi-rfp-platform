@@ -44,18 +44,14 @@ export function lastAppEdits(db: Db, ids?: readonly string[]): Map<string, strin
   return new Map(rows.map((r) => [r.id, r.at]));
 }
 
-// ------------------------------------------------------------- evidence
-
 export interface ShippedEvidence {
   /** Distinct bids it went out in: shipped proposals that repeat or reword it, and RFPs in the app that cited it. */
   bids: number;
-  /** Of those, bids TSI won. */
   won: number;
   /** When it last went out (YYYY-MM-DD). */
   last_shipped: string | null;
 }
 
-/** Shipped evidence for each entry that has any. */
 export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
   const won = new Set(
     db
@@ -102,8 +98,6 @@ export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
   }
   return out;
 }
-
-// ------------------------------------------------------------- matching
 
 /** Word five-grams: long enough that two answers sharing many of them share wording, not just topic. */
 const K = 5;
@@ -157,8 +151,6 @@ export function matchKind(share: number, shippedOn: string, entryAsOf: string): 
   return "new";
 }
 
-// ------------------------------------------------------------- the bid
-
 /** How far a bid's date may sit from the CRM record's submission date and still be that bid. */
 const BID_DATE_WINDOW_DAYS = 120;
 const days = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / 86_400_000;
@@ -189,8 +181,6 @@ export function matchBid(db: Db, buyer: string, shippedOn: string): string | nul
     .sort((a, b) => days(a.at, shippedOn) - days(b.at, shippedOn));
   return rows[0]?.id ?? null;
 }
-
-// ------------------------------------------------------------- import
 
 export interface ShippedPiece {
   bid_key: string;

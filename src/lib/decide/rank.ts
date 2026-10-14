@@ -1,7 +1,7 @@
 /**
  * WO-decide item 2. Weighted re-rank of the judge's dimension scores.
  *
- * Pure. No model call, no database, no clock — the UI sliders call this on every
+ * No model call, no database, no clock — the UI sliders call this on every
  * drag and the self-check calls it with two weight sets. The judge scored the
  * package once (plan §5d); changing what leadership cares about must not cost
  * another run.

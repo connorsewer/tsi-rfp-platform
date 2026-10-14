@@ -8,9 +8,7 @@ import { ai_runs, document_chunks, package_items, required_artifacts, source_ref
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
 /**
- * D-150. Nikki's West Virginia list: eleven "required forms", all "Not provided", with the
- * pricing page twice, a performance improvement plan that is a promise rather than a form, and
- * bonds due only on award. Each form is sorted once: what it is (form, document, or a
+ * D-150. Each form is sorted once: what it is (form, document, or a
  * requirement that is no file), when it is due (with the bid, on award, only if), and which
  * earlier one it repeats. Obvious repeats merge by name first, with no model; AI-TASK-033
  * reads the rest with the passages they came from. A merged row keeps its id and its history
@@ -36,7 +34,7 @@ const FILLER = new Set(
   "completed complete completion filled form forms signed sign signature executed notarized dated original copy copies full fully in and or the of with for to by if being be is are as on all any each its their your please provide provided include included attach attached submit submitted required requested bidder bidders vendor vendors offeror respondent proposer".split(" "),
 );
 
-/** The words that name the form, filler dropped: "Completed Exhibit A Pricing Page" -> exhibit a pricing page. Pure. */
+/** The words that name the form, filler dropped: "Completed Exhibit A Pricing Page" -> exhibit a pricing page. */
 export function formWords(name: string): Set<string> {
   const words = name
     .toLowerCase()
@@ -49,7 +47,7 @@ export function formWords(name: string): Set<string> {
 
 /**
  * The same form by name alone: one name's words are all in the other's, and there are at
- * least two of them, so "Addendum" alone never swallows "Addendum Acknowledgment Form". Pure.
+ * least two of them, so "Addendum" alone never swallows "Addendum Acknowledgment Form".
  */
 export function sameFormByName(a: string, b: string): boolean {
   const x = formWords(a);
@@ -70,7 +68,7 @@ type Mergeable = Pick<Row, "required_artifact_id" | "provided" | "merged_into">;
 
 /**
  * Which of two rows for the same form stays: the provided one, else the earlier. Null when
- * both are provided (two files a person attached are never folded into one). Pure.
+ * both are provided (two files a person attached are never folded into one).
  */
 export function mergeOrder<T extends Mergeable>(earlier: T, later: T): Merge | null {
   if (earlier.provided && later.provided) return null;
@@ -80,7 +78,7 @@ export function mergeOrder<T extends Mergeable>(earlier: T, later: T): Merge | n
 
 /**
  * The name pass before the model: each live row that repeats an earlier live one by name,
- * where at least one of the two isn't sorted yet (a sorted pair was already read). Pure.
+ * where at least one of the two isn't sorted yet (a sorted pair was already read).
  */
 export function preMerges<T extends Mergeable & Pick<Row, "name" | "timing">>(rows: T[]): Merge[] {
   const live = rows.filter((r) => !r.merged_into);
@@ -202,7 +200,7 @@ function excerptsFor(db: Db, forms: Array<{ ref: string; row: Row }>): Untrusted
   });
 }
 
-/** Up to about 900 characters of the page around the quote; the quote alone when the page doesn't hold it. Pure. */
+/** Up to about 900 characters of the page around the quote; the quote alone when the page doesn't hold it. */
 export function around(page: string | null, quote: string): string {
   const flat = (s: string) => s.replace(/\s+/g, " ").trim();
   if (!page) return flat(quote).slice(0, 900);
@@ -238,7 +236,7 @@ export function unsortedForms(db: Db, rfp_id: string): Row[] {
 /** The AI-TASK-033 version that reads a form apart from an exhibit (D-167). */
 const KIND_RULE_VERSION = "1.1.0";
 
-/** "1.0.0" is before "1.1.0". Pure. */
+/** "1.0.0" is before "1.1.0". */
 export function versionBefore(a: string, b: string): boolean {
   const x = a.split(".").map(Number);
   const y = b.split(".").map(Number);

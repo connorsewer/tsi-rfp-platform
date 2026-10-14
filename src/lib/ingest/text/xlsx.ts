@@ -40,7 +40,6 @@ export async function extractXlsxText(filePath: string): Promise<XlsxExtractionR
 
 export interface QuestionnaireLayout {
   sheet: string;
-  /** 1-based row holding the column headers. */
   header_row: number;
   header: string[];
   id_column: number | null;

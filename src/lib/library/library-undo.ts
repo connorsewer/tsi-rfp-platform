@@ -266,7 +266,6 @@ const reverseSave: Reverser = (db, e, by) => {
 };
 reverseSave.takes = (e) => !!(e.metadata as Saved | null)?.entry_save;
 
-/** Each library event Undo this turn can reverse, by type. */
 export const LIBRARY_REVERSERS = {
   "content.owner_assigned": reverseOwner,
   "content.retagged": reverseRetag,

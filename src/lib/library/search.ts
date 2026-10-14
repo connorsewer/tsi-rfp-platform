@@ -51,7 +51,6 @@ export function searchLibrary(db: Db, q: string, opts: { limit?: number; snippet
   return hits;
 }
 
-/** The search box's payload: every match, with snippets for the first batch. */
 export function librarySearch(db: Db, q: string): LibrarySearch {
   return { q, hits: searchLibrary(db, q), limit: SEARCH_LIMIT };
 }

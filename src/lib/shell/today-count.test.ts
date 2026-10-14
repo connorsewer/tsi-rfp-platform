@@ -35,7 +35,7 @@ function assignOwner(db: ReturnType<typeof openDb>, rfp_id: string) {
     .run();
 }
 
-describe("todayCount (audit N3)", () => {
+describe("todayCount", () => {
   // Counted from each test's start (mockClear would drop the wrapped implementation).
   let base = 0;
   const calls = () => openActs.mock.calls.length;

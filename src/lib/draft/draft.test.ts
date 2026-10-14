@@ -90,7 +90,6 @@ interface StubScript {
   review?: { domain: string; probability: number };
   /** The judge's commits-TSI read (D-044). Without it there is no read. */
   binding?: number;
-  /** The model declines every draft. */
   decline?: boolean;
   /** Called on each generate, e.g. to press Stop mid-run. */
   onGenerate?: (n: number) => void;
@@ -426,7 +425,7 @@ describe("checkCitations", () => {
     expect(row.status).toBe("needs_domain_review");
   });
 
-  it("A-04: one failed read marks that sentence Not checked and keeps the rest", async () => {
+  it("one failed read marks that sentence Not checked and keeps the rest", async () => {
     const { db, rfp_id, requirement_id, content_ids } = seed();
     const drafted = await draftResponse(
       db,
@@ -489,7 +488,7 @@ describe("checkCitations", () => {
     expect(row.required_domain_reviews).toContain("information_security");
   });
 
-  it("adds the subject area Jev picks to the reviews, once, and only at or above the line (Jev audit step 9)", async () => {
+  it("adds the subject area Jev picks to the reviews, once, and only at or above the line", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const id = drafted.response_item!.response_item_id;
@@ -629,7 +628,7 @@ describe("draftAll", () => {
     expect(job.error).toContain("spend limit");
   });
 
-  it("W-04: keeps each decline and skips it next run, without the reason code", async () => {
+  it("keeps each decline and skips it next run, without the reason code", async () => {
     const { db, rfp_id } = seedQueue();
     const first = await draftAll(db, stubGateway({ decline: true }), rfp_id, "c1");
     expect(first.drafted).toBe(0);
@@ -642,7 +641,7 @@ describe("draftAll", () => {
     expect(again.generateCalls).toHaveLength(0);
   });
 
-  it("W-04: Stop ends the run between drafts and keeps what it drafted", async () => {
+  it("Stop ends the run between drafts and keeps what it drafted", async () => {
     const { db, rfp_id } = seedQueue();
     const job_id = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c1", status: "running", started_at: new Date().toISOString() }).returning().get().job_id;
     const result = await draftAll(db, stubGateway({ onGenerate: (n) => n === 2 && stopDrafting(db, rfp_id) }), rfp_id, "c1", { job_id });

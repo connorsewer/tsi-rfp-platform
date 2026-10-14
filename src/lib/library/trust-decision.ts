@@ -14,9 +14,7 @@ export type TrustChoice = (typeof TRUST_CHOICES)[number];
 
 export interface TrustChoiceSpec {
   to: TrustStatus;
-  /** The radio label (content-detail.md copy). */
   label: string;
-  /** The submit button: a verb and an object. */
   act: string;
   /** Past tense for the toast: "<past> as Nikki Parker". */
   past: string;

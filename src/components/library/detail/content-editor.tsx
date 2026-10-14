@@ -69,7 +69,6 @@ export function ContentEditor({
   saveAndApprove?: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
   /** What the Copy answer toast says the entry may be used for. */
   copy?: { trustStatus: string; conditions: string | null };
-  /** A Word copy of this entry that can be edited and uploaded back to the Library. */
   wordHref?: string;
   /** Send this version to an expert by review link, from More; the sheet is held here so it outlives the menu. */
   review?: { people: ReviewPeople; create: CreateReviewLink };

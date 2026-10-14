@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CitePill } from "./cite-pill";
 
-describe("CitePill (design audit IX-05)", () => {
+describe("CitePill", () => {
   it("draws an inert pill as a span with its words, never a disabled button", () => {
     const html = renderToStaticMarkup(createElement(CitePill, { label: "Healthcare RFP 2024", inert: true } as ComponentProps<typeof CitePill>, "2"));
     expect(html).not.toContain("<button");

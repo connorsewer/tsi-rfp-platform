@@ -55,7 +55,6 @@ export interface RunDetail {
   events_href: string | null;
 }
 
-/** One run in the Activity list under its kind of work. */
 export interface AiRunRow {
   ai_run_id: string;
   at: string;

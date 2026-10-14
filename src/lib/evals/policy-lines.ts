@@ -148,7 +148,6 @@ export function readsFromJudgeEval(reads: EvalRead[]): LabeledRead[] {
 
 const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
-/** The report as markdown: one row per line, then what is not yet measured. */
 export function linesMarkdown(reports: LineReport[], opts: { target: number; sources: string[]; generated_at: string }): string {
   const measured = reports.filter((r) => r.reads > 0);
   const waiting = reports.filter((r) => r.reads === 0);

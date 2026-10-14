@@ -41,7 +41,6 @@ export function shareGoNoGo(db: Db, input: { rfp_id: string; person_id: string; 
   return { ok: true, path: made.path, review_id: made.request.review_id, to_name: person.name, expires_at: made.request.expires_at, sequence: version.sequence };
 }
 
-/** Withdraws one of this RFP's summary links. */
 export function unshareGoNoGo(db: Db, input: { rfp_id: string; review_id: string; actor_id: string; now?: Date }): { ok: boolean; message: string } {
   const row = db.select().from(review_requests).where(eq(review_requests.review_id, input.review_id)).get();
   if (!row || row.target_type !== "go_no_go_summary" || row.target_id !== input.rfp_id) return { ok: false, message: "That isn't a link to this RFP's summary." };

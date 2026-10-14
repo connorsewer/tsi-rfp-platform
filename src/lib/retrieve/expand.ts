@@ -57,7 +57,6 @@ export async function expandQuery(
   }
 }
 
-/** The words the search adds to the question, capped. */
 export function expansionText(terms: string[]): string {
   return terms.join(" ").slice(0, MAX_EXPANSION_CHARS);
 }

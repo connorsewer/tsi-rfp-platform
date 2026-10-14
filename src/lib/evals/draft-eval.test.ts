@@ -43,7 +43,7 @@ const model: AiGateway["generate"] = async (task, input) => {
   };
 };
 
-describe("the drafting eval (G-26)", () => {
+describe("the drafting eval", () => {
   it("scores the model's own citations and catches a blocked claim end to end, then replays the same", { timeout: 60_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "draft-eval-"));
     const missing = scoreDraft(await runDraftEval(c, (db) => draftReplay({ db, ledger: newLedger(), dir })));

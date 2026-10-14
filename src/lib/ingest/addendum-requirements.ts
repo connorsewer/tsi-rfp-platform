@@ -21,7 +21,6 @@ import { labelFixer } from "@/lib/rfp/source-label";
 export const READ_EVENT = "package_item.addendum_requirements_read";
 
 export interface ProposedRequirement {
-  /** Stable within the read: the requirement's same-key. */
   key: string;
   source_label: string | null;
   requirement_text: string;

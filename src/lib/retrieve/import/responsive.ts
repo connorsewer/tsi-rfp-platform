@@ -112,7 +112,6 @@ async function* readResponsiveFile(file: string): AsyncGenerator<ResponsiveRecor
   for (const sheet of workbook.worksheets) yield* recordsFromRows(rowsOf(sheet));
 }
 
-/** Streams the three files in order. */
 export async function* readResponsive(files: string[]): AsyncGenerator<ResponsiveRecord> {
   for (const file of files) yield* readResponsiveFile(file);
 }

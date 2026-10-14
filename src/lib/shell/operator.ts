@@ -84,7 +84,6 @@ export function personOnList(db: Db | Tx, input: { person_id?: string | null; em
   return listedEmail(personEmail(db, input.person_id), list);
 }
 
-/** A People row's email, or null. */
 export function personEmail(db: Db | Tx, person_id: string): string | null {
   return db.select({ email: people.email }).from(people).where(sql`${people.person_id} = ${person_id}`).get()?.email ?? null;
 }

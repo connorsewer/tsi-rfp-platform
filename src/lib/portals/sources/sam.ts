@@ -48,7 +48,7 @@ const titleCase = (s: string) =>
     .replace(/^./, (m) => m.toUpperCase())
     .replace(/\(([a-z0-9]+)\)/gi, (m) => m.toUpperCase());
 
-/** "VETERANS AFFAIRS, DEPARTMENT OF.VETERANS AFFAIRS, DEPARTMENT OF.244-NETWORK CONTRACT OFFICE 4" -> the department and the office. Pure. */
+/** "VETERANS AFFAIRS, DEPARTMENT OF.VETERANS AFFAIRS, DEPARTMENT OF.244-NETWORK CONTRACT OFFICE 4" -> the department and the office. */
 export function samBuyer(path: string | null | undefined): { buyer: string; office: string | null } {
   const parts = (path ?? "").split(".").map((p) => p.trim()).filter(Boolean);
   if (!parts.length) return { buyer: "A federal agency", office: null };
@@ -64,7 +64,6 @@ function rfxType(type: string): RfxType | null {
   return /sources sought/i.test(type) ? "sources_sought" : null;
 }
 
-/** One API row as a notice. Pure. */
 export function samNotice(o: SamOpportunity): PortalNotice {
   const { buyer, office } = samBuyer(o.fullParentPathName);
   const contact = o.pointOfContact?.find((c) => c.type === "primary") ?? o.pointOfContact?.[0] ?? null;

@@ -21,7 +21,6 @@ export const moveFormAction = serverAction("plan_move_form", (rfp_id: string, re
   kind: kind === "form" ? "form" : "document",
 }));
 
-/** "Confirm tier and plan", one act. */
 export const submitTierAndPlan = serverAction("plan_confirm", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   tier: String(formData.get("tier") ?? ""),
@@ -48,7 +47,6 @@ export const submitKickoffQuestions = serverAction("plan_set_kickoff_questions",
 
 export const submitTaskOwner = serverAction("plan_assign_task", (rfp_id: string, task_id: string, owner_id: string | null) => ({ rfp_id, task_id, owner_id }));
 
-/** A person moves a plan task along. */
 export const submitTaskStatus = serverAction("plan_set_task_status", (rfp_id: string, task_id: string, status: string) => ({ rfp_id, task_id, status }));
 
 /** A person adds a task the model didn't plan. */
@@ -63,5 +61,4 @@ export const submitTaskRemoval = serverAction("plan_remove_task", (rfp_id: strin
 /** A milestone renamed or re-dated in place on the timeline. */
 export const submitMilestoneEdit = serverAction("plan_edit_milestone", (rfp_id: string, milestone_id: string, title: string, date: string) => ({ rfp_id, milestone_id, title, date }));
 
-/** A person moves a milestone along. */
 export const submitMilestoneStatus = serverAction("plan_set_milestone_status", (rfp_id: string, milestone_id: string, status: string) => ({ rfp_id, milestone_id, status }));

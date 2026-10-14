@@ -62,7 +62,6 @@ export function RfpMoreMenu({
 }: {
   rfpId: string;
   rfpName: string;
-  /** Null when the viewer can't edit the RFP's details. */
   details?: RfpDetailsEdit | null;
   /** Offer "Change owner, lead or writer": a writer on an open RFP. */
   assign?: boolean;

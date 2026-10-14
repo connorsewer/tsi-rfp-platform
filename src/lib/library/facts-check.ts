@@ -27,7 +27,6 @@ export interface FactsCheckMark {
   flags: GovernanceFlag[];
   /** Numbers the registry doesn't hold, or that no registry fact's words sit next to. Counted only. */
   unregistered: number;
-  /** FACTS_CHECK_RULES when this was read. */
   rules?: number;
   /** D-085: every figure the read matched to a registry fact, agreeing ones too (fact-links.ts). */
   links?: FactLink[];

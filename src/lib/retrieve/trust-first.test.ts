@@ -109,7 +109,7 @@ describe("Trusted answers first (D-077)", () => {
     expect(json.source_standing[0]).toEqual({ id: "e", standing: "approved", written_for_this_requirement: true });
   });
 
-  it("carries an entry's conditions and one-client mark to the drafter (audit L-05, M12)", () => {
+  it("carries an entry's conditions and one-client mark to the drafter", () => {
     const db = openDb(":memory:");
     const add = (title: string, body: string, extra: Partial<typeof content_items.$inferInsert> = {}) =>
       db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), origin: "responsive_export", ...extra }).returning().get();

@@ -1,7 +1,7 @@
 /**
  * A draft that opens "The supplied records identify the dependencies below" is a note
  * to the team, not words for the buyer. The drafter is told not to (AI-TASK-009); this catches the
- * ones that slip through, for the reviewer. Pure.
+ * ones that slip through, for the reviewer.
  */
 const META = /\b(?:(?:the|these|those) (?:supplied|provided|retrieved|available|cited) (?:records?|sources?|materials?|documents?|content|excerpts?)|(?:the|these) (?:sources?|records|excerpts) (?:provided|supplied|identify|indicate|show|state|do not|don't|does not|doesn't)|(?:not|isn't|is not) (?:stated|specified|covered|addressed|described) in the (?:sources?|records|materials?|library)|(?:the|our) (?:content )?library)\b/gi;
 

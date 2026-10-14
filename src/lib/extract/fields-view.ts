@@ -21,7 +21,6 @@ export interface FieldView {
   citations: CitationRef[];
 }
 
-/** Status order: what needs a person first. */
 const ORDER = ["conflicting", "ambiguous", "missing", "found", "human_confirmed", "not_applicable"];
 
 export function fieldsView(db: Db, rfp_id: string): FieldView[] {

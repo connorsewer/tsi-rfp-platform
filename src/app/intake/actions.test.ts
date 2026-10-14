@@ -20,7 +20,7 @@ const form = (fields: Record<string, string>) => {
   return fd;
 };
 
-describe("routing an intake item to someone new (G-08)", () => {
+describe("routing an intake item to someone new", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
     vi.stubEnv("SIGN_IN", "on");

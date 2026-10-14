@@ -51,7 +51,6 @@ export interface GovernanceChipProps {
   icon?: GovIcon;
   /** A system suggestion, not a person's decision: dashed edge, white fill, the word "suggested". */
   suggested?: boolean;
-  /** The person who decided, rendered after the label. */
   by?: string | null;
   className?: string;
   title?: string;
@@ -63,7 +62,6 @@ export interface GovernanceChipProps {
  */
 const QUIET = { other: "font-normal text-muted-foreground", blocked: "font-normal" } as const;
 
-/** DESIGN.md "Governance chip (one component, every page)". */
 export function GovernanceChip({ family, label, icon, suggested, by, className, title }: GovernanceChipProps) {
   return (
     <Tip plain text={title}><span

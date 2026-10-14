@@ -15,8 +15,6 @@ const uuid = () => text().$defaultFn(() => crypto.randomUUID());
 const now = () => text().$defaultFn(() => new Date().toISOString());
 const json = <T>() => text({ mode: "json" }).$type<T>();
 
-// ------------------------------------------------------------------ people
-
 export const people = sqliteTable("people", {
   person_id: uuid().primaryKey(),
   name: text().notNull(),
@@ -130,8 +128,6 @@ export const domain_owners = sqliteTable("domain_owners", {
   effective_to: text(),
 });
 
-// ------------------------------------------------------------------ intake
-
 export const intake_events = sqliteTable("intake_events", {
   intake_event_id: uuid().primaryKey(),
   received_datetime: now().notNull(),
@@ -160,8 +156,6 @@ export const intake_events = sqliteTable("intake_events", {
   created_at: now().notNull(),
   updated_at: now().notNull(),
 });
-
-// --------------------------------------------------------------------- rfp
 
 export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   rfp_id: uuid().primaryKey(),
@@ -341,8 +335,6 @@ export const portal_checklists = sqliteTable("portal_checklists", {
   new_updates_found: integer({ mode: "boolean" }).notNull().default(false),
 });
 
-// ------------------------------------------------------------ provenance
-
 export const source_references = sqliteTable(
   "source_references",
   {
@@ -458,8 +450,6 @@ export const retrieval_snapshots = sqliteTable("retrieval_snapshots", {
   >().notNull(),
   created_at: now().notNull(),
 });
-
-// ------------------------------------------------------------ extraction
 
 export const extracted_fields = sqliteTable(
   "extracted_fields",
@@ -632,8 +622,6 @@ export const requirement_gates = sqliteTable(
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
 );
 
-// -------------------------------------------------------------- decision
-
 export const triage_decision_packages = sqliteTable(
   "triage_decision_packages",
   {
@@ -712,8 +700,6 @@ export const support_tier_assignments = sqliteTable("support_tier_assignments", 
   ai_run_id: text(),
 });
 
-// ------------------------------------------------------------------ plan
-
 export const project_milestones = sqliteTable(
   "project_milestones",
   {
@@ -759,8 +745,6 @@ export const tasks = sqliteTable(
   },
   (t) => [index("tasks_rfp_idx").on(t.rfp_id, t.due_at)],
 );
-
-// --------------------------------------------------------------- content
 
 export const content_items = sqliteTable(
   "content_items",
@@ -953,8 +937,6 @@ export const fact_requests = sqliteTable(
   },
   (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
 );
-
-// -------------------------------------------------------------- response
 
 export type GovernanceFlag = {
   kind: "number_check" | "d3_certification" | "trust_status" | "promise_expansion" | "citation_check" | "restricted_source";
@@ -1151,8 +1133,6 @@ export const review_requests = sqliteTable(
   (t) => [index("review_requests_target_idx").on(t.target_type, t.target_id), index("review_requests_rfp_idx").on(t.rfp_id)],
 );
 
-// ------------------------------------------------------- document round-trip
-
 /**
  * An edited Word document brought back in. Each answer or library entry in an exported
  * document carries its id and version in a content control tag; the upload reads them back
@@ -1274,8 +1254,6 @@ export const proposed_changes = sqliteTable(
   },
   (t) => [index("proposed_changes_batch_idx").on(t.batch_id), index("proposed_changes_target_idx").on(t.target_id, t.decision)],
 );
-
-// ------------------------------------------------------------ submission
 
 export const submission_authorizations = sqliteTable("submission_authorizations", {
   submission_authorization_id: uuid().primaryKey(),
@@ -1433,8 +1411,6 @@ export const shipped_answers = sqliteTable(
   ],
 );
 
-// ---------------------------------------------------------------- events
-
 /** Append-only (plan §5b rule 6). Never update or delete a row. */
 export const workflow_events = sqliteTable(
   "workflow_events",
@@ -1480,8 +1456,6 @@ export const declared_change = sqliteTable("declared_change", {
   reason: text().primaryKey(),
   set_at: now().notNull(),
 });
-
-// ------------------------------------------------------------ jobs, settings
 
 export const jobs = sqliteTable(
   "jobs",
@@ -1648,8 +1622,6 @@ export const agent_deliveries = sqliteTable(
   },
   (t) => [index("agent_deliveries_due_idx").on(t.status, t.next_attempt_at)],
 );
-
-// ------------------------------------------------------------------- ask
 
 /**
  * The turns between one person and Ask, filed under an RFP, Across RFPs

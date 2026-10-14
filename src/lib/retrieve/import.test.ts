@@ -17,8 +17,6 @@ import { demoOverlayRows, fixtureRegistryRows, parseFactsRegistry, readFactsRegi
 import { importAll, kbContentType, kbTrustStatus, lobTagsFor } from "./import";
 import { effectiveFacts } from "@/lib/governance/numbers";
 
-// ------------------------------------------------------------- library doc
-
 const p = (style: string | null, text: string, drawing = false) =>
   `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}` +
   `<w:r>${drawing ? "<w:drawing/>" : ""}<w:t>${text}</w:t></w:r></w:p>`;
@@ -167,8 +165,6 @@ describe("library-doc parser, layout the review found lost (D-055)", () => {
   });
 });
 
-// -------------------------------------------------------------- responsive
-
 describe("responsive reader", () => {
   it("maps identically whatever order the columns are in", () => {
     // exceljs row.values is 1-based, so index 0 is a hole.
@@ -194,8 +190,6 @@ describe("responsive reader", () => {
     expect(b).toEqual(expected);
   });
 });
-
-// ---------------------------------------------------------- facts registry
 
 const REGISTRY_MD = `# Canonical facts
 
@@ -236,8 +230,6 @@ describe("facts-registry parser", () => {
   });
 });
 
-// ------------------------------------------------------------ trust status
-
 describe("trust status mapping", () => {
   it("maps KB governance and proof status, and never to approved_trusted", () => {
     expect(kbTrustStatus("external-safe", "verified")).toBe("review_needed");
@@ -264,8 +256,6 @@ describe("trust status mapping", () => {
     expect(lobTagsFor("TSI Canada\nInformation Security", "").sort()).toEqual(["OTHER", "TSI_CANADA"]);
   });
 });
-
-// --------------------------------------------------------- importAll (e2e)
 
 async function fixtures(dir: string, address = "500 Virginia Drive") {
   const responsive = path.join(dir, "responsive.xlsx");

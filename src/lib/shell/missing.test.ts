@@ -21,7 +21,7 @@ function files(dir: string, name: string): string[] {
 /** A file's route with each dynamic segment filled in, as a request would name it. */
 const routeOf = (file: string) => "/" + relative(app, file).split(sep).slice(0, -1).map((s) => (s.startsWith("[") ? "x-1" : s)).join("/");
 
-describe("a record that was never there (design audit B17)", () => {
+describe("a record that was never there", () => {
   it("names the record a page path is for", () => {
     expect(recordOf("/rfps/r-1/drafting/document")).toEqual({ family: "rfp", id: "r-1" });
     expect(recordOf("/intake/i-1")).toEqual({ family: "intake", id: "i-1" });

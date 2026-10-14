@@ -27,7 +27,6 @@ export function FormField({
   children,
 }: {
   label: React.ReactNode;
-  /** Adds the one "(optional)" marker after the label. */
   optional?: boolean;
   hint?: React.ReactNode;
   error?: string | null;

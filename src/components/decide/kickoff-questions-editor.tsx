@@ -18,7 +18,6 @@ interface Draft {
   /** The question's id, or null for one added here. */
   id: string | null;
   text: string;
-  /** A key for React that survives reordering. */
   key: string;
 }
 

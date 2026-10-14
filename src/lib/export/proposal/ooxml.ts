@@ -153,8 +153,6 @@ export function xmlChars(t: string): string {
     .toWellFormed();
 }
 
-// ------------------------------------------------------------------ prototypes
-
 /**
  * A paragraph's look, taken from the template's own sample of it: its paragraph properties and
  * the formatting of its first run. New paragraphs made from it match the sample exactly, direct

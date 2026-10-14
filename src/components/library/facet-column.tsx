@@ -93,7 +93,6 @@ type FacetProps = {
   selected: Partial<Record<FacetKey, string[]>>;
   onToggle: (facet: FacetKey, value: string) => void;
   onClear: (facet: FacetKey) => void;
-  /** Person id to name, for the Owner facet. */
   names?: Record<string, string>;
 };
 

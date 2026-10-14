@@ -34,7 +34,7 @@ function readsByType(row: Pick<FileRow, "document_type" | "original_filename" | 
   return DECOMPOSE_TYPES.includes(row.document_type) || isSpreadsheet(row.original_filename ?? row.normalized_display_name);
 }
 
-/** Pure: which of an RFP's files requirements are read from. */
+/** Which of an RFP's files requirements are read from. */
 export function requirementFilesOf(rows: FileRow[]): RequirementFiles {
   const replaced = new Set(rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x));
   const live = rows.filter((r) => !replaced.has(r.package_item_id) && r.version_status !== "reference");

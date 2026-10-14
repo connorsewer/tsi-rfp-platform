@@ -32,7 +32,6 @@ const TAB_ON = "border-foreground text-foreground";
 export interface SubNavItem {
   href: string;
   label: React.ReactNode;
-  /** A count shown after the label, e.g. open items. */
   count?: number | null;
   active?: boolean;
 }

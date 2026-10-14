@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Insights waits in its own shape, four figures over two charts, not a table. */
 export default function InsightsLoading() {
   return (
     <div className="flex w-full max-w-wide flex-col gap-8" aria-busy="true" aria-label="Loading insights">

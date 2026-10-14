@@ -24,7 +24,6 @@ import { GoNoGoLinkView } from "./go-no-go-view";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-/** A link that matched a request. */
 export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
 
 /** Where an entry sits in its packet, when it was opened from the packet's own link (D-125). */

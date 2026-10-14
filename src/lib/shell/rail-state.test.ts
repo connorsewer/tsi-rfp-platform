@@ -28,7 +28,7 @@ describe("the rail's rows in ShellState", () => {
     expect(shellState(db, "/today", NIKKI.actorId, undefined, NIKKI).railRfps.map((r) => r.name)).toEqual(["Denver Health"]);
   });
 
-  it("reads no conversations while Ask is off (H5)", () => {
+  it("reads no conversations while Ask is off", () => {
     vi.stubEnv("ASK", "");
     const { db, convo } = setup();
     convo("Pricing language", "2026-10-12T10:00:00.000Z");

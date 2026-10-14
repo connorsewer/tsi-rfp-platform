@@ -10,7 +10,6 @@ import { recordEvent } from "@/lib/domain/events";
 import { isBackground } from "./file-roles";
 
 export interface AddPackageItemFile {
-  /** Provide one of `path` or `buffer`. */
   path?: string;
   buffer?: Buffer;
   original_filename: string;

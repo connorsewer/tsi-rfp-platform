@@ -225,8 +225,8 @@ export async function importEditedDocument(
   let unknown = read.unknownTags;
   let unchanged = 0;
   const proposals: Proposal[] = [];
-  // The same file uploaded twice, or a second copy with the same edit, listed every change
-  // again. Words an earlier upload already proposed for the same item count as unchanged.
+  // Words an earlier upload already proposed for the same item count as unchanged, so the same
+  // file uploaded twice doesn't list every change again.
   const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
   for (const item of read.items) {
     if (item.tag.target_type === "response_item") {

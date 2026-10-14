@@ -75,7 +75,7 @@ beforeEach(() => {
   runs = 0;
 });
 
-describe("mintCard (H2)", () => {
+describe("mintCard", () => {
   it("stores the act, its input, its preview, the versions it read and a seal, on the turn", async () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
@@ -131,7 +131,7 @@ describe("mintCard (H2)", () => {
   });
 });
 
-describe("a typed change stays out of the text lists (H1)", () => {
+describe("a typed change stays out of the text lists", () => {
   it("never shows as an answer's redline, and is never accepted as words", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
@@ -144,7 +144,7 @@ describe("a typed change stays out of the text lists (H1)", () => {
   });
 });
 
-describe("press (H2)", () => {
+describe("press", () => {
   it("runs the act for the person who asked for the card, on the card's turn, via Ask", async () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
@@ -462,7 +462,7 @@ describe("cardViews", () => {
   });
 });
 
-describe("a card's states (audit B5)", () => {
+describe("a card's states", () => {
   const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none", lasting: "The task keeps its new name." });
   /** The act whose task can go: its preview then can't be drawn, and says so in its own sentence. */
   let gone = false;

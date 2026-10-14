@@ -40,7 +40,6 @@ export interface FillDefaultsResult {
   to_writer: number;
   /** Questions that already had an owner, left as they were. */
   already_assigned: number;
-  /** Assigned count per domain. */
   by_domain: Record<string, number>;
   /** Of `assigned`, how many were placed by Jev's subject read rather than the keyword table. */
   judged: number;

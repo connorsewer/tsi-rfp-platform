@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copyAnswer, fillIns, splitFillIns } from "./copy-answer";
 
-describe("copying an answer (audit L-12)", () => {
+describe("copying an answer", () => {
   it("copies the words without formatting marks and says how it may be used", () => {
     const c = copyAnswer({ body: "**TSI** serves [ClientName] from *three* sites.", trust_status: "approved_with_conditions", conditions: "Canada only." });
     expect(c.text).toBe("TSI serves [ClientName] from three sites.");

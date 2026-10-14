@@ -132,7 +132,6 @@ function adoptPreview(db: Db, i: { key: string; label: string; value_text: strin
 }
 
 export const REGISTRY_ACTIONS = {
-  /** The owner says the value still holds today. */
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",

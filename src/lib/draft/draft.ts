@@ -238,8 +238,6 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const basis = summaryBasis(db, input.rfp_id, requirement);
   const kind = summaryKind(requirement);
   if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
-
-  // Phase 1.
   const snapshot =
     kept ??
     (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
@@ -267,7 +265,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     };
   }
 
-  // Phase 2: the frozen set and nothing else.
+  // The frozen set and nothing else.
   const parent = requirement.parent_requirement_id
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
     : undefined;

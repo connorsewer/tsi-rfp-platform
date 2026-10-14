@@ -123,7 +123,7 @@ describe("Ask's view of the Overview", () => {
   });
 });
 
-describe("Ask about this (C8)", () => {
+describe("Ask about this", () => {
   it("pins a finding that reads through the Overview's view as the person, and reads as none once handled", async () => {
     const { db, rfp } = setup("drafting");
     const q = question(db, rfp.rfp_id, 1);

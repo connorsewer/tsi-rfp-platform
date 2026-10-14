@@ -44,7 +44,7 @@ describe("serverAction", () => {
     expect(jar.refreshed).toEqual([`/rfps/${rfp_id}`]);
   });
 
-  it("refuses a closed RFP from the button too (C3)", async () => {
+  it("refuses a closed RFP from the button too", async () => {
     const rfp_id = rfp("won_closed");
     const r = await addTask(rfp_id, "Book the courier", "2026-11-18");
     expect(r).toMatchObject({ ok: false, code: "rfp_closed" });

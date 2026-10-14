@@ -17,7 +17,6 @@ export interface CrmUpdate {
   fields: Record<string, string>;
 }
 
-/** The CRM's answer for one record of an update. */
 export interface CrmUpdateAnswer {
   id: string;
   ok: boolean;
@@ -41,7 +40,7 @@ export interface CrmAdapter {
   updateRfps(updates: readonly CrmUpdate[]): Promise<CrmUpdateAnswer[]>;
   /** D-180. Accounts whose name or fields carry these words, best first. */
   findAccounts?(words: string): Promise<CrmPick[]>;
-  /** D-180. The contacts on one account. */
+  /** D-180. */
   accountContacts?(account_id: string): Promise<CrmPick[]>;
   /** D-180. Contacts with this email, on any account. */
   findContacts?(email: string): Promise<CrmPick[]>;
@@ -77,8 +76,6 @@ export interface CrmUser {
 }
 
 export interface CrmCheck {
-  /** The CRM organization's name. */
   org: string;
-  /** The user the connection acts as. */
   user: string | null;
 }

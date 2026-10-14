@@ -8,7 +8,6 @@ import { signInOn } from "@/lib/shell/actor";
 import { reader } from "@/lib/shell/me";
 import { clientAddress, counters } from "@/lib/shell/request-guard";
 
-/** What the password form shows after a try. */
 export interface PasswordState {
   ok: boolean;
   message: string | null;

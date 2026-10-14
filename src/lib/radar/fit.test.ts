@@ -97,7 +97,6 @@ describe("readFit (opportunity radar)", () => {
   });
 });
 
-// ------------------------------------------------------------------ against the database
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 

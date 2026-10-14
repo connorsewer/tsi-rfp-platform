@@ -25,7 +25,7 @@ function seed(status: "pending_dispatch_approval" | "awaiting_response" | "answe
 const question = (db: Db, id: string) => db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()!;
 const eventsOf = (db: Db, type: string) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type as never)).all();
 
-describe("Expert question due date (AE-2)", () => {
+describe("Expert question due date", () => {
   it("moves the due date before the link is made, to the end of the picked day", () => {
     const { db, q } = seed();
     const r = setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-30", actor_id: "nikki.parker", now: T0 });

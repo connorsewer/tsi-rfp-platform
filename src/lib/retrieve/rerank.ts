@@ -93,12 +93,10 @@ export interface RerankOptions {
   topN?: number;
   /** D-077: entries written as an answer to this very requirement. */
   own?: Set<string>;
-  /** Overrides RERANK_MODE (the retrieval test compares modes). */
   mode?: RerankMode;
 }
 
 export interface RerankedHit extends SearchHit {
-  /** 1-based position after reranking. */
   rank: number;
   /** Judge score on SCORE_SCALE, or null when the judge did not run. */
   score: number | null;

@@ -12,7 +12,6 @@ import { systemPrompt, userPrompt } from "./shared";
  */
 export interface DraftingConsistencyEditorInput {
   buyer: string;
-  /** The TSI company bidding. */
   bidder: string;
   /** Every TSI company, so a wrong one is recognized. */
   tsi_companies: string[];

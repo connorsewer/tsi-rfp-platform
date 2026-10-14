@@ -24,7 +24,6 @@ export interface ReviewQueue {
   view: ReviewView;
   rows: LibraryRow[];
   counts: Record<ReviewView, number>;
-  /** Shipped evidence for the entries that have any. */
   evidence: Map<string, ShippedEvidence>;
 }
 

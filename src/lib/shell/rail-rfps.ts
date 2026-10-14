@@ -21,7 +21,6 @@ export interface RailRfp {
   waiting: boolean;
 }
 
-/** At most this many rows show. */
 export const RAIL_RFPS = 5;
 
 /** The rank of an RFP's earliest act of the person's. `waiting` acts wait on someone else and don't count. */

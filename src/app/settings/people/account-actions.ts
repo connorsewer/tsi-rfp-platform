@@ -20,7 +20,6 @@ import { erasePerson, type EraseBlocker } from "@/lib/people/erase";
 export interface AccountActionResult {
   ok: boolean;
   message: string;
-  /** The one-time link, shown once. */
   link?: string;
   admin?: true;
   /** The open work that stops an erasure, each with where to hand it over. */

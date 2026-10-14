@@ -135,8 +135,6 @@ export interface RefineReport {
   };
 }
 
-// ------------------------------------------------------------ similarity
-
 export function normalize(text: string): string {
   return text
     .toLowerCase()
@@ -217,8 +215,6 @@ export function candidatePairs(sets: Map<string, Set<string>>): Array<[string, s
   return [...pairs].map((p) => p.split("|") as [string, string]);
 }
 
-// --------------------------------------------------------------- quality
-
 const POINTER = /^(please\s+)?(see|refer to|reference|as per)\b|\bsee (the )?(attached|attachment|exhibit|appendix|response to)\b|^(n\/?a|not applicable|none)\.?$/i;
 const PLACEHOLDER = /\[[^\]\n]{2,40}\]|<<[^>\n]+>>|\{\{[^}\n]+\}\}|\bX{3,}\b|\bTBD\b/;
 
@@ -235,8 +231,6 @@ export function qualityFlags(body: string): QualityFlag[] {
   if (PLACEHOLDER.test(t.replace(IMPORT_MARKERS, ""))) out.push("placeholder");
   return out;
 }
-
-// ------------------------------------------------------------ judge calls
 
 export function interchangeableQuestion(): JudgeQuestion {
   return {
@@ -255,8 +249,6 @@ function contradictsQuestion(): JudgeQuestion {
       "These two answers from TSI's RFP answer library respond to the same question. Do they state different facts for it (a different number, date, name, yes or no, certification or scope), so that at most one of them can be current?",
   };
 }
-
-// ------------------------------------------------------------------- run
 
 interface Item {
   id: string;
@@ -371,7 +363,6 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   report.considered = items.length;
   const byId = new Map(items.map((i) => [i.id, i]));
 
-  // 1. Quality.
   const flags = new Map<string, QualityFlag[]>();
   for (const it of items) {
     const f = qualityFlags(it.body);
@@ -380,14 +371,12 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   }
   const comparable = items.filter((i) => !flags.get(i.id)!.some((f) => f === "empty" || f === "pointer_only"));
 
-  // 2. Candidate pairs on answers and on questions.
   const answerSets = new Map(comparable.map((i) => [i.id, shingles(i.body)]));
   const questionSets = new Map(comparable.map((i) => [i.id, shingles(i.title)]));
   const pairs = new Map<string, [string, string]>();
   for (const p of [...candidatePairs(answerSets), ...candidatePairs(questionSets)]) pairs.set(p.join("|"), p);
   say(`${comparable.length} answers compared, ${pairs.size} candidate pairs`);
 
-  // 3. Classify each pair; queue the ones only Jev can decide.
   const cache = new Map<string, Map<string, Verdict>>(); // item id -> its refine_judged, updated in place
   const cacheOf = (it: Item) => {
     let c = cache.get(it.id);
@@ -438,7 +427,6 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     }
   }
 
-  // 4. Jev, most-used pairs first, within the cap.
   queue.sort((x, y) => y.a.usage + y.b.usage - (x.a.usage + x.b.usage));
   if (deps && queue.length) {
     say(`${queue.length} pairs for Jev (cap ${maxJudge})`);
@@ -480,7 +468,6 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   }
   report.undecided = queue.filter((j) => !cached(j.kind, j.a, j.b)).length;
 
-  // 5. Clusters: union-find over the folds.
   const parent = new Map<string, string>();
   const find = (x: string): string => {
     const p = parent.get(x) ?? x;
@@ -537,7 +524,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     if (report.examples.conflicts.length < 25) report.examples.conflicts.push({ a: k.a.title.slice(0, 90), b: k.b.title.slice(0, 90), probability: k.probability });
   }
 
-  // 6. Write: take back what the last run added, add what this run found.
+  // Write: take back what the last run added, add what this run found.
   ensureFts(db);
   const write = rawClient(db).transaction(() => {
     for (const it of [...items, ...outside]) {

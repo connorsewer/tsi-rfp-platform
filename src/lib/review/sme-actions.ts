@@ -349,7 +349,6 @@ export const SME_ACTIONS = {
 
 const NO_SME_QUESTION = "That expert question isn't on this RFP. Read Expert questions again for its id.";
 
-/** One of this RFP's expert questions. */
 const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
   db
     .select()

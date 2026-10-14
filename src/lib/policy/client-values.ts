@@ -26,7 +26,6 @@ export function clientPolicyValue(key: ClientPolicyKey): ClientPolicyValue {
   return { value: e.value, status: e.status, approver: e.approver };
 }
 
-/** A plain snapshot for the layout to hand down. */
 export function clientPolicy(): ClientPolicy {
   return Object.fromEntries((Object.keys(CLIENT_POLICY) as ClientPolicyKey[]).map((k) => [k, clientPolicyValue(k)])) as ClientPolicy;
 }

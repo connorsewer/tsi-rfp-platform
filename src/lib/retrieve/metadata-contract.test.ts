@@ -12,7 +12,7 @@ function sources(dir: string): string[] {
   });
 }
 
-describe("retrieval metadata contract (audit R3)", () => {
+describe("retrieval metadata contract", () => {
   it("every JSON-path read of a retrieval key uses a listed path, so a typo can't turn a filter off", () => {
     const listed = new Set<string>(RETRIEVAL_METADATA_PATHS);
     const roots = RETRIEVAL_METADATA_ROOTS.join("|");

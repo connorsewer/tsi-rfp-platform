@@ -148,7 +148,7 @@ async function main() {
   let seq = lastSequence(db, rfp_id);
   let cost = 0;
 
-  // 1. The decision package, with the judge's dimension scores.
+  // The decision package, with the judge's dimension scores.
   console.log("\n1. Decision package (AI-TASK-006 + judge score questions)");
   const pkg = await generateDecisionPackage(db, gateway, rfp_id, correlation_id);
   cost += pkg.cost_usd;
@@ -164,7 +164,7 @@ async function main() {
   console.log(`  missing information: ${p.missing_information.length} item(s) | assumptions: ${p.material_assumptions.length}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // 2. Re-rank under two weight sets. No model call.
+  // Re-rank under two weight sets. No model call.
   console.log("\n2. Re-rank (pure, no model call)");
   const equal = policy.decision.dimension_weights.value;
   const eligibilityLed = { eligibility: 3, attractiveness: 1, delivery_feasibility: 1 };
@@ -173,7 +173,7 @@ async function main() {
     console.log(`  ${name}: ${ranked.recommendation}${ranked.weighted_score === null ? "" : ` at ${ranked.weighted_score.toFixed(2)} of 5`} — ${ranked.explanation}`);
   }
 
-  // 3. Pre-decision work: 8 hours, authorized by a person.
+  // Pre-decision work: 8 hours, authorized by a person.
   console.log("\n3. Pre-decision work authorization");
   const auth = authorizePreDecisionWork(db, { rfp_id, authorized_by: ACTOR, effort_cap_hours: 8, correlation_id });
   console.log(`  ${auth.authorization.effort_cap_hours} hours to ${auth.authorization.decision_due_at}, escalates to ${auth.authorization.escalation_owner_id} | cap is ${policy.decision.pre_decision_effort_cap_hours.status}`);
@@ -181,7 +181,7 @@ async function main() {
   console.log(`  prohibited: ${auth.authorization.prohibited_task_types.join(", ")}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // 4. The pursue decision, overriding the package.
+  // The pursue decision, overriding the package.
   console.log("\n4. Bid decision (a person, a rationale, the recommendation kept)");
   const decision = recordBidDecision(db, {
     rfp_id,
@@ -198,7 +198,7 @@ async function main() {
   console.log(`  ${decision.previous_state} -> ${decision.new_state}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // 5. Tier: White Glove over a Standard recommendation.
+  // Tier: White Glove over a Standard recommendation.
   console.log("\n5. Support tier (AI-TASK-007 recommends, a person assigns)");
   const rec = await recommendTier(db, gateway, rfp_id, correlation_id);
   cost += rec.cost_usd;
@@ -214,7 +214,7 @@ async function main() {
   console.log(`  ${tier.previous_state} -> ${tier.new_state}`);
   seq = printEvents(db, rfp_id, seq, "events:");
 
-  // 6. Plan, back-planned from the deadline, then approved.
+  // Plan, back-planned from the deadline, then approved.
   console.log("\n6. Project plan (AI-TASK-008, back-planned) and approval");
   const plan = await generatePlan(db, gateway, rfp_id, correlation_id);
   cost += plan.cost_usd;
