@@ -86,6 +86,8 @@ export function RfpDetailsDialog({
   entities,
   roster,
   save,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   values: RfpDetailsValues;
   lines: readonly string[];
@@ -93,10 +95,25 @@ export function RfpDetailsDialog({
   /** Who can be a proposal writer. */
   roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   save: Act;
+  /** Controlled, with no trigger of its own: the RFP's More menu opens it (D-197). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : ownOpen;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOwnOpen(next));
   const [v, setV] = useState(values);
   const [error, setError] = useState<string | null>(null);
+  // Opened from outside, it starts on the RFP as it is now, as the pencil's press does.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open && controlled) {
+      setV(values);
+      setError(null);
+    }
+  }
   const [pending, start] = useTransition();
   const router = useRouter();
   const act = (fn: Act, fd: FormData, done: () => void) => {
@@ -119,7 +136,7 @@ export function RfpDetailsDialog({
 
   return (
     <>
-      <Tip text={"Edit name, issuer, dates, line, entity and deal details"}><Button
+      {!controlled && <Tip text={"Edit name, issuer, dates, line, entity and deal details"}><Button
         type="button"
         size="icon-sm"
         variant="ghost"
@@ -132,7 +149,7 @@ export function RfpDetailsDialog({
         }}
       >
         <Pencil aria-hidden />
-      </Button></Tip>
+      </Button></Tip>}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <form

@@ -104,7 +104,7 @@ export function ChainLine({
         {fix}
       </>
     );
-  } else if (status.waiting) {
+  } else if (status.waiting && !names(status.waiting.href, pathname)) {
     body = (
       <span className="truncate" title={`Waiting on you: ${status.waiting.title}`}>
         <span className="text-muted-foreground">Waiting on you: </span>
@@ -120,6 +120,11 @@ export function ChainLine({
       {body}
     </p>
   );
+}
+
+/** D-197 (DESIGN.md rule 3): the line is hidden on the page whose act it names, where that act is already in view. */
+function names(href: string, pathname: string) {
+  return href.split(/[?#]/)[0] === pathname;
 }
 
 /**

@@ -1,9 +1,9 @@
 import type { ChapterKey } from "./steps";
 
 /**
- * D-131. The first time someone opens one of these pages, one quiet line says what the page is
- * for, with "Show me" to open that page's tour card. Closing it or following it retires it for
- * that person. The words are short on purpose; the card has the rest.
+ * D-131. The first time someone opens one of these place pages, one quiet line says what the page
+ * is for, with "Show me" to open that page's tour card. D-197: seeing it once retires it for that
+ * person, as closing it or following it does. The words are short on purpose; the card has the rest.
  */
 export interface PageHint {
   id: string;
@@ -17,18 +17,6 @@ export interface PageHint {
 export const PAGE_HINTS: PageHint[] = [
   { id: "intake", match: /^\/intake$/, text: "Intake: new RFP emails and portal notices. A person decides what each becomes.", chapter: "intake", step: 0 },
   { id: "rfps", match: /^\/rfps$/, text: "Every bid, at one of six stages.", chapter: "flow", step: 0 },
-  { id: "files", match: /^\/rfps\/([^/]+)\/package$/, text: "Triage starts here: check the files and the portal, then confirm the Triage checks.", chapter: "flow", step: 3 },
-  { id: "requirements", match: /^\/rfps\/([^/]+)\/requirements$/, text: "Every line the AI pulled from the RFP. Only questions go to Draft.", chapter: "flow", step: 4 },
-  { id: "fields", match: /^\/rfps\/([^/]+)\/extraction$/, text: "The facts the AI read. Confirm a value and it feeds the header, Today and the CRM.", chapter: "flow", step: 5 },
-  { id: "triage", match: /^\/rfps\/([^/]+)\/decision$/, text: "Decision: the AI suggests pursue or pass and a tier. You make the call.", chapter: "flow", step: 6 },
-  { id: "plan", match: /^\/rfps\/([^/]+)\/plan$/, text: "Plan & assign: confirm the tier and plan, and who's on it.", chapter: "flow", step: 7 },
-  { id: "proposed-changes", match: /^\/rfps\/([^/]+)\/drafting\/changes$/, text: "Proposed changes: read each one, edit it if you like, then accept or reject it. Nothing changes until you accept.", chapter: "flow", step: 8 },
-  { id: "qa", match: /^\/rfps\/([^/]+)\/qa$/, text: "Q&A: questions to the buyer and their answers. Nothing sends from here: send them the way the RFP asks, then mark them sent.", chapter: "flow", step: 3 },
-  { id: "draft", match: /^\/rfps\/([^/]+)\/drafting$/, text: "Draft: every answer is written from the library and cites its sources.", chapter: "flow", step: 8 },
-  { id: "review", match: /^\/rfps\/([^/]+)\/review\/approve$/, text: "Review: drafts waiting for sign-off, with checks on what their sources don't support.", chapter: "flow", step: 9 },
-  { id: "final-qa", match: /^\/rfps\/([^/]+)\/review\/final-qa$/, text: "Final QA: the last read of the whole response before it's authorized.", chapter: "flow", step: 10 },
-  { id: "submit", match: /^\/rfps\/([^/]+)\/submission$/, text: "Submit: the export, authorization and receipt in one checklist.", chapter: "flow", step: 11 },
-  { id: "debrief", match: /^\/rfps\/([^/]+)\/submission\/debrief$/, text: "Debrief: record the outcome, and the library learns what won.", chapter: "flow", step: 12 },
   { id: "library", match: /^\/content$/, text: "The library: every approved answer, and where each one came from.", chapter: "library", step: 0 },
   { id: "library-review", match: /^\/content\/review$/, text: "Answers due a recheck. Keep, edit or retire each one.", chapter: "library", step: 2 },
   { id: "library-inbox", match: /^\/content\/inbox$/, text: "Answers approved on bids that the library doesn't have yet.", chapter: "library", step: 3 },
@@ -40,6 +28,39 @@ export const PAGE_HINTS: PageHint[] = [
   { id: "settings-people", match: /^\/settings\/people$/, text: "Subject areas and who answers them. Marking someone away sends their questions to the backup until they're back.", chapter: "people", step: 0 },
   { id: "settings", match: /^\/settings$/, text: "The team, roles and sign-in. Policy, CRM, Agents and System sit beside it.", chapter: "admin", step: 0 },
 ];
+
+/**
+ * DESIGN.md rule 1 (D-197): pages inside an RFP show no hint. The RFP's More menu offers "How this
+ * stage works" instead, which opens the same tour card a stage's hint used to point at.
+ */
+export interface StageGuide {
+  id: string;
+  /** Matches the pathname; group 1 is the RFP id. */
+  match: RegExp;
+  chapter: ChapterKey;
+  step: number;
+}
+
+export const STAGE_GUIDES: StageGuide[] = [
+  { id: "files", match: /^\/rfps\/([^/]+)\/package$/, chapter: "flow", step: 3 },
+  { id: "requirements", match: /^\/rfps\/([^/]+)\/requirements$/, chapter: "flow", step: 4 },
+  { id: "fields", match: /^\/rfps\/([^/]+)\/extraction$/, chapter: "flow", step: 5 },
+  { id: "triage", match: /^\/rfps\/([^/]+)\/decision$/, chapter: "flow", step: 6 },
+  { id: "plan", match: /^\/rfps\/([^/]+)\/plan$/, chapter: "flow", step: 7 },
+  { id: "proposed-changes", match: /^\/rfps\/([^/]+)\/drafting\/changes$/, chapter: "flow", step: 8 },
+  { id: "qa", match: /^\/rfps\/([^/]+)\/qa$/, chapter: "flow", step: 3 },
+  { id: "draft", match: /^\/rfps\/([^/]+)\/drafting$/, chapter: "flow", step: 8 },
+  { id: "review", match: /^\/rfps\/([^/]+)\/review\/approve$/, chapter: "flow", step: 9 },
+  { id: "final-qa", match: /^\/rfps\/([^/]+)\/review\/final-qa$/, chapter: "flow", step: 10 },
+  { id: "submit", match: /^\/rfps\/([^/]+)\/submission$/, chapter: "flow", step: 11 },
+  { id: "debrief", match: /^\/rfps\/([^/]+)\/submission\/debrief$/, chapter: "flow", step: 12 },
+];
+
+/** The tour card that teaches the RFP view on this path, else its parent view's ("drafting/registry" is Draft's). */
+export function stageGuideFor(pathname: string): StageGuide | null {
+  const find = (path: string) => STAGE_GUIDES.find((g) => g.match.test(path)) ?? null;
+  return find(pathname) ?? (/^\/rfps\/[^/]+\/[^/]+\/./.test(pathname) ? find(pathname.replace(/\/[^/]+$/, "")) : null);
+}
 
 /** The hint for a page, with the RFP it's on, if the person hasn't retired it. */
 export function hintFor(pathname: string, seen: string[]): { hint: PageHint; rfpId: string | null } | null {

@@ -2,7 +2,7 @@
 
 import { Compass, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { hintSeenAction, hintsOffAction } from "@/app/onboarding-actions";
 import { TOUR_PARAM } from "@/lib/tour/steps";
 import { cn } from "@/lib/utils";
@@ -11,21 +11,28 @@ import { Tip } from "@/components/tsi/tip";
 import { TextLink } from "@/components/tsi/text-link";
 
 /**
- * D-131. The first time someone opens a page, one line says what it's for. "Show me" opens that
- * page's tour card and retires that line. Audit 6 P4: closing a line retires every page's line,
- * so someone who knows the app closes one, not five.
+ * D-131. The first time someone opens a place's landing page, one line says what it's for. "Show me"
+ * opens that page's tour card and retires that line. Audit 6 P4: closing a line retires every page's
+ * line, so someone who knows the app closes one, not five.
  *
- * DESIGN.md Page frame (audit C5): the line sits under the title row, inside the page, never as a
- * banner above the header. PageHeader and the RFP header place it with `under`; the app shell's
- * older mount above the page renders nothing and goes in that file's next window.
+ * D-197 (DESIGN.md rule 1): the line retires on its own once seen, a second after it first shows, so a
+ * bounce doesn't count and the next visit is clean. It sits under the title row (PageHeader), never
+ * as a banner above it, and never inside an RFP: there the More menu has "How this stage works".
  */
-export function PageHint({ under = false, className }: { under?: boolean; className?: string }) {
+export function PageHint({ className }: { className?: string }) {
   const shell = useOptionalShellState();
   const touring = useSearchParams().has(TOUR_PARAM);
   const [closed, setClosed] = useState<string[]>([]);
   const [off, setOff] = useState(false);
   const hint = shell?.onboarding.hint;
-  if (!under || !hint || touring || off || closed.includes(hint.id)) return null;
+  const id = hint && !touring && !off && !closed.includes(hint.id) ? hint.id : null;
+  // Seen once is seen: marked on the server, still drawn for the rest of this visit.
+  useEffect(() => {
+    if (!id) return;
+    const t = setTimeout(() => void hintSeenAction(id), 1000);
+    return () => clearTimeout(t);
+  }, [id]);
+  if (!id || !hint) return null;
   const retire = () => {
     setClosed((xs) => [...xs, hint.id]);
     void hintSeenAction(hint.id);

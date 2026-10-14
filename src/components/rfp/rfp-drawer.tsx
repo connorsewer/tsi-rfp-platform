@@ -68,12 +68,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
         <span className="text-muted-foreground max-sm:hidden">{summary}</span>
-        {brief.confirm.length > 0 && (
-          <span className="inline-flex items-center gap-1 text-muted-foreground">
-            ·<span aria-hidden className="size-1.5 rounded-full bg-activity" />
-            {brief.confirm.length} need{brief.confirm.length === 1 ? "s" : ""} you
-          </span>
-        )}
+        {/* D-197 (DESIGN.md rule 3): no dot or count here; the stage bar's line is the one "your move", and the drawer lists what needs you. */}
       </button></Tip>
       <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
         <SheetContent

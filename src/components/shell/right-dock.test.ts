@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dockKey, evidenceCloseFocus, evidenceKey, frontTab, shownTab } from "./right-dock";
+import { dockKey, evidenceCloseFocus, evidenceKey, frontTab, railFolds, shownTab } from "./right-dock";
 
 describe("right dock", () => {
   it("shows the tab asked for while it is open, else the first open one", () => {
@@ -55,5 +55,20 @@ describe("right dock", () => {
     expect(dockKey({ open: true, inDock: true, back: true })).toBe("back");
     // Focus started in the dock: the first press does nothing.
     expect(dockKey({ open: true, inDock: true, back: false })).toBe("none");
+  });
+});
+
+describe("the rail beside the dock (D-197, DESIGN.md rule 5)", () => {
+  it("folds while the dock would leave the page under 640 px", () => {
+    // 1,280 with the dock at 560 left the page 495 px beside an expanded rail.
+    expect(railFolds({ windowPx: 1280, dockPx: 560, docked: true, full: false })).toBe(true);
+    expect(railFolds({ windowPx: 1440, dockPx: 400, docked: true, full: false })).toBe(false);
+    expect(railFolds({ windowPx: 1440, dockPx: 560, docked: true, full: false })).toBe(false);
+    expect(railFolds({ windowPx: 1366, dockPx: 560, docked: true, full: false })).toBe(true);
+  });
+
+  it("leaves the rail alone with the dock closed or at full size", () => {
+    expect(railFolds({ windowPx: 1280, dockPx: 560, docked: false, full: false })).toBe(false);
+    expect(railFolds({ windowPx: 1280, dockPx: 560, docked: true, full: true })).toBe(false);
   });
 });

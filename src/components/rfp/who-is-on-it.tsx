@@ -33,14 +33,14 @@ export function WhoIsOnIt({
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   return (
-    <section aria-labelledby="who-h" className="flex flex-col gap-3">
+    <section aria-labelledby="who-h" data-tour="who" className="flex flex-col gap-3">
       <SectionHeading
         id="who-h"
         title="Who's on it"
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
         actions={
           <>
-            {/* Audit 6 P5: one way to set the three roles, the header's Assign dialog; the cells only say who. */}
+            {/* Audit 6 P5: one way to set the three roles, the RFP frame's Assign dialog (`?assign=1`); the cells only say who. */}
             {canChange && (
             <TextLink href="?assign=1" scroll={false} className="text-table">
               {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}

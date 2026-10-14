@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { FRESH, forgetTourPlace, markHintSeen, markTourAt, markTourEnded, markWelcomed, onboardingFor, resetOnboarding } from "./onboarding";
-import { hintFor } from "./hints";
+import { hintFor, stageGuideFor } from "./hints";
 
 const db = () => openDb(":memory:");
 
@@ -33,9 +33,9 @@ describe("getting started, per person", () => {
   it("retires page hints one at a time, and starts over on request", () => {
     const d = db();
     markWelcomed(d, "a");
-    markHintSeen(d, "a", "draft");
-    expect(hintFor("/rfps/abc/drafting", onboardingFor(d, "a").hintsSeen)).toBeNull();
-    expect(hintFor("/rfps/abc/plan", onboardingFor(d, "a").hintsSeen)).toMatchObject({ hint: { id: "plan" }, rfpId: "abc" });
+    markHintSeen(d, "a", "library");
+    expect(hintFor("/content", onboardingFor(d, "a").hintsSeen)).toBeNull();
+    expect(hintFor("/content/review", onboardingFor(d, "a").hintsSeen)).toMatchObject({ hint: { id: "library-review" }, rfpId: null });
     markTourAt(d, "a", "library.1");
     forgetTourPlace(d, "a");
     expect(onboardingFor(d, "a").tourAt).toBeNull();
@@ -46,5 +46,13 @@ describe("getting started, per person", () => {
   it("has no hint for a page it doesn't know", () => {
     expect(hintFor("/today", [])).toBeNull();
     expect(hintFor("/rfps/abc/drafting/registry", [])).toBeNull();
+  });
+
+  it("shows no hint inside an RFP, and offers that view's tour card instead (D-197)", () => {
+    expect(hintFor("/rfps/abc/plan", [])).toBeNull();
+    expect(hintFor("/rfps/abc/drafting", [])).toBeNull();
+    expect(stageGuideFor("/rfps/abc/plan")).toMatchObject({ chapter: "flow", step: 7 });
+    expect(stageGuideFor("/rfps/abc/drafting/registry")).toMatchObject({ id: "draft" });
+    expect(stageGuideFor("/rfps/abc/overview")).toBeNull();
   });
 });

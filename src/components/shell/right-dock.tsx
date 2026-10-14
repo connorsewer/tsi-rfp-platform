@@ -42,6 +42,18 @@ export function DockProvider({ open, showEvidence, children }: Dock & { children
   return <DockContext.Provider value={dock}>{children}</DockContext.Provider>;
 }
 
+/** The rail's widths (rail.tsx) and the narrowest the page may get beside the dock before the rail gives way. */
+export const RAIL_PX = { expanded: 224, folded: 52 } as const;
+export const PAGE_FLOOR_PX = 640;
+
+/**
+ * D-197 (DESIGN.md rule 5): while the dock sits beside the page and would leave it under 640 px, an
+ * expanded rail folds to 52. At full size the dock covers the page, so the rail stays as it was.
+ */
+export function railFolds({ windowPx, dockPx, docked, full }: { windowPx: number; dockPx: number; docked: boolean; full: boolean }): boolean {
+  return docked && !full && windowPx - RAIL_PX.expanded - dockPx < PAGE_FLOOR_PX;
+}
+
 /** The tab to show: the one asked for when it is open, else the first open one. */
 export function shownTab(tabs: readonly Pick<DockTab, "id">[], active: DockTabId | null): DockTabId | null {
   return tabs.find((t) => t.id === active)?.id ?? tabs[0]?.id ?? null;

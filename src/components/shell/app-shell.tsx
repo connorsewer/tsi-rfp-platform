@@ -25,9 +25,8 @@ import { useAskAway } from "./away";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import { firstDock, nextDock, placeOf, type DockSeen, type Traversal } from "./keep-dock";
-import { DockProvider, dockKey, evidenceCloseFocus, evidenceKey, frontTab, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
+import { DockProvider, dockKey, evidenceCloseFocus, evidenceKey, frontTab, railFolds, RightDock, shownTab, type DockState, type DockTab, type DockTabId } from "./right-dock";
 import { GuideDialog } from "./guide-dialog";
-import { PageHint } from "./page-hint";
 import { workspaceAt } from "@/lib/shell/workspace";
 import type { ShellState } from "@/lib/shell/state";
 import { SectionTabs } from "./section-tabs";
@@ -159,14 +158,24 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const [covered, setCovered] = useState(false);
   const router = useRouter();
-  // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages.
-  const railCollapsed = collapsed;
+  // D-197 (DESIGN.md rule 5): the window's width, measured after mount, says whether the dock leaves the page room for the rail.
+  const [windowPx, setWindowPx] = useState<number | null>(null);
+  useEffect(() => {
+    const measure = () => setWindowPx(window.innerWidth);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  // A fold or unfold the person makes while the rail is folded for the dock: it holds until the dock closes.
+  const [railHeld, setRailHeld] = useState<boolean | null>(null);
+  const fold = useRef({ auto: false, shown: false });
 
   useEffect(() => {
     if (ev) lastEv.current = ev;
   }, [ev]);
 
   const toggleCollapsed = useCallback(() => {
+    if (fold.current.auto) return setRailHeld(!fold.current.shown);
     setCollapsed((c) => {
       setPref(PREF_COOKIES.rail, c ? "expanded" : "collapsed");
       return !c;
@@ -310,6 +319,14 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} /> }] : []),
   ];
   const docked = tabs.length > 0;
+  // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages;
+  // rule 5 folds it while the dock would squeeze the page under 640 px, and lets it out when the dock closes.
+  const autoFold = roomy && windowPx !== null && railFolds({ windowPx, dockPx: width, docked, full });
+  if (!docked && railHeld !== null) setRailHeld(null);
+  const railCollapsed = docked && railHeld !== null ? railHeld : collapsed || autoFold;
+  useEffect(() => {
+    fold.current = { auto: autoFold && !collapsed, shown: railCollapsed };
+  }, [autoFold, collapsed, railCollapsed]);
   const panel = (
     <DockProvider open={docked} showEvidence={showEvidence}>
       <RightDock tabs={tabs} active={activeTab} onActivate={setActiveTab} compact={full} />
@@ -482,12 +499,6 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           <AskLaunchProvider value={launch}>{topBar}</AskLaunchProvider>
         </div>
         <SectionTabs />
-        {/* R9: full size is a workspace, and the page's tip waits until it's back. */}
-        {!full && (
-          <Suspense>
-            <PageHint />
-          </Suspense>
-        )}
         <div ref={content} className="relative min-h-0 flex-1">
           {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. At Ask's full size the dock lies over it, and the page waits, inert, its own layers kept under the dock.
               R9, widest: the dock lies over the left 948 px only (conversations and the column; set by its insets, as the panel's own inline width is auto) and the page, moved over by a margin so no panel size changes, stays live beside it as the canvas. */}

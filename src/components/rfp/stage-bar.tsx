@@ -37,6 +37,10 @@ const TAB =
  * the record, not a step, so neither carries a check, a dot or a count. Writer view W1: a stage the
  * writer's lens reads as background (lensFor: Triage and Plan once drafting starts) folds to its
  * marker, named in its title, still one click away; on screen it opens out again.
+ *
+ * D-197 (DESIGN.md rule 4): the bar never clips a label. Where the stages would overflow their pane
+ * (beside Ask, on a phone), every stage but the one on screen folds the same way, Overview and
+ * Activity to their icons, and an edge fade shows while anything is still out of view.
  */
 export function StageBar({ rfpId, facts, counts, status, background = [] }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[] }) {
   const pathname = usePathname();
@@ -56,6 +60,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
     if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
     nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
   }, [pathname]);
+  const [squeeze, setSqueeze] = useState(false);
   // Audit 2 P10: one underline that slides to the stage on screen. Until it is measured, the tab
   // draws its own, so the first paint never lacks one; the slide starts from the second move.
   const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
@@ -70,19 +75,47 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
     const ro = new ResizeObserver(measure);
     ro.observe(nav);
     return () => ro.disconnect();
-  }, [pathname, search]);
+  }, [pathname, search, squeeze]);
+  // Rule 4: measured unfolded, the bar folds when that width won't fit its pane, and opens out once it would.
+  const unfolded = useRef(0);
+  const [fade, setFade] = useState(false);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const row = nav?.parentElement;
+    if (!nav || !row) return;
+    const check = () => {
+      const rs = getComputedStyle(row);
+      const ns = getComputedStyle(nav);
+      // The pane the nav may fill: the row's content box, plus the nav's own negative margins on a phone.
+      const room = row.clientWidth - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - parseFloat(ns.marginLeft) - parseFloat(ns.marginRight);
+      if (!squeeze) {
+        unfolded.current = nav.scrollWidth;
+        if (nav.scrollWidth > room + 1) setSqueeze(true);
+      } else if (unfolded.current <= room) setSqueeze(false);
+      setFade(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(row);
+    nav.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      nav.removeEventListener("scroll", check);
+    };
+  }, [squeeze, pathname]);
   const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
-        <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2">
+        <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fade && "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]")}>
           <Link
             href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
             aria-current={onOverview ? "page" : undefined}
-            className={cn(TAB, "font-normal", onOverview ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+            aria-label={squeeze && !onOverview ? "Overview" : undefined}
+            className={cn(TAB, "font-normal", squeeze && !onOverview && "px-1.5", onOverview ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
           >
             <LayoutDashboard aria-hidden className="size-3.5" />
-            Overview
+            {(!squeeze || onOverview) && "Overview"}
           </Link>
           <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
           <ol className="flex items-center gap-0.5">
@@ -90,7 +123,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               const on = s.key === active?.key;
               const p = progress[i];
               const isHere = i === here;
-              const folded = !on && background.includes(s.key);
+              const folded = !on && (squeeze || background.includes(s.key));
               return (
                 <li key={s.key}>
                   <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}><Link
@@ -115,7 +148,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                       <>
                         {s.label}
                         {p.done && <span className="sr-only">, done</span>}
-                        {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
+                        {/* Rule 4: Draft's count says what it counts, so it can't be read as approvals. */}
+                        {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{s.key === "draft" ? `${p.text} drafted` : p.text}</span>}
                       </>
                     )}
                   </Link></Tip>
@@ -127,10 +161,11 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
           <Link
             href={`/rfps/${rfpId}/${ACTIVITY_PATH}`}
             aria-current={onActivity ? "page" : undefined}
-            className={cn(TAB, "font-normal", onActivity ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+            aria-label={squeeze && !onActivity ? "Activity" : undefined}
+            className={cn(TAB, "font-normal", squeeze && !onActivity && "px-1.5", onActivity ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
           >
             <History aria-hidden className="size-3.5" />
-            Activity
+            {(!squeeze || onActivity) && "Activity"}
           </Link>
           {line && (
             <span
