@@ -1,0 +1,79 @@
+{
+ "key": "38fc21050399d18bae704e0cddebb0ab",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b8a6e0ebc7ce6f006acfab3f318c87d2ac225a2fb1b816f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b8a6e0ebc7ce6f006acfab3f318c87d2ac225a2fb1b816f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b8a6e0ebc7ce6f006acfab3f318c87d2ac225a2fb1b816f1",
+   "delta": "You record the pursue decision on Decision. The card will record it under your name when you select pursue, enter “strong fit for our healthcare collections team” as your rationale, and press it. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b8a6e0ebc7ce6f006acfab3f318c87d2ac225a2fb1b816f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b8a6e0ebc7ce6f006acfab3f318c87d2ac225a2fb1b816f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27625,
+     "noCache": 3,
+     "cacheRead": 27371,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27625,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 27371
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27705
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b8a6e0ebc7ce6f006acfab3d74ac87d2a1e8942184c49a35",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

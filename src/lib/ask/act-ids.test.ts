@@ -58,7 +58,7 @@ const SOURCES: Record<string, Source[]> = {
   proposal_id: [{ file: `${VIEW}/library-inbox.ts`, returns: /edits: proposals\.map\(\(p\) => \(\{\n          id: p\.id,/ }],
   request_id: [{ file: `${VIEW}/agents.ts`, returns: /id: r\.request_id,/ }],
   requirement_id: [
-    { file: SEARCH, returns: /questions: r\.requirements\.map\(entry\("buyer_file"\)\),/ },
+    { file: SEARCH, returns: /const questions = r\.requirements\.map\(entry\("buyer_file"\)\);[^]*?questions: questions\.map\(/ },
     { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
   ],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.

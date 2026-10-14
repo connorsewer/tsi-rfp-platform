@@ -16,6 +16,9 @@ import { latestOutcome } from "@/lib/export/submission";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { countVerdicts, riskScore } from "@/lib/governance/run";
 import { makeGoNoGo } from "@/lib/go-no-go/store";
+import { OCR_ENGINE } from "@/lib/ingest/passages/ocr";
+import { PDF_LAYOUT_READER } from "@/lib/ingest/passages/pdf";
+import type { PassageStyle } from "@/lib/ingest/passages/types";
 import { createIntakeEvent } from "@/lib/intake/intake";
 import { matchNotice } from "@/lib/portals/match";
 import { packageFor } from "@/lib/portals/package";
@@ -639,6 +642,36 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     db.insert(S.requirements).values({ requirement_id: fixedId(`req:PLAN:instruction:${i}`), rfp_id: PLAN, ordinal: 40 + i, requirement_text: text, normalized_requirement: text, category: "submission", kind: "instruction", mandatory_level: "mandatory", source_reference_ids: [ref], status: "confirmed", created_at: at(-24 * 3) }).run();
   });
   rfpEvent(PLAN, "extraction.requirements_recorded", "extract.run", at(-24 * 3), { actor_type: "system", metadata: { read: "RFP RC-26-019, every page" } });
+  // Addendum 1, a scan: its first page typed, its second read off the picture, and the bid bond on that one. Nobody has
+  // checked the scanned words against the page yet (D-197), so the bond's instruction waits on that check.
+  const planAddendum = packageFile(PLAN, "PLAN:addendum-1", { name: "RC-26-019 Addendum 1.pdf", display: "Addendum 1", type: "addendum", source_type: "addendum", captured_by: SA, when: at(-30) });
+  rfpEvent(PLAN, "package_item.captured", SA, at(-30), { related_object_type: "package_item", related_object_id: planAddendum, metadata: { original_filename: "RC-26-019 Addendum 1.pdf", source_type: "addendum" } });
+  const bond = "Each proposal must include a bid bond of $25,000 issued by a surety licensed in the State and payable to Riverbend County.";
+  const addendumPages: Array<{ text: string; style: PassageStyle }> = [
+    { text: "Riverbend County RFP RC-26-019 Delinquent Tax Collection Services, Addendum 1. This addendum adds bid security. All other terms of the RFP are unchanged.", style: {} },
+    { text: bond, style: { ocr: { source: "picture", confidence: 78, doubtful: [{ word: "$25,000", conf: 61 }], digit_tokens: 1 } } },
+  ];
+  addendumPages.forEach((p, i) => {
+    chunkAndRef(PLAN, planAddendum, `PLAN:addendum-1:${i + 1}`, i, { type: "page", value: String(i + 1) }, p.text);
+    db.insert(S.document_passages)
+      .values({ passage_id: fixedId(`passage:PLAN:addendum-1:${i + 1}`), package_item_id: planAddendum, rfp_id: PLAN, ordinal: i, shape: "paragraph", text: p.text, page: i + 1, locator: `page ${i + 1}`, anchor: [], style: p.style, char_count: p.text.length })
+      .run();
+  });
+  const addendumChars = addendumPages.reduce((n, p) => n + p.text.length, 0);
+  db.insert(S.document_reads).values({ package_item_id: planAddendum, rfp_id: PLAN, status: "read", reader: PDF_LAYOUT_READER, source_chars: addendumChars, passage_chars: addendumChars, passage_count: 2, page_count: 2, pages_read: 2, read_at: at(-29.9) }).run();
+  rfpEvent(PLAN, "package_item.scan_read", "ingest.readPassages", at(-29.9), {
+    actor_type: "system", related_object_type: "package_item", related_object_id: planAddendum,
+    metadata: { scans: { picture: [2], layer: [], pending: [], not_read: [], confidence: 78, engine: OCR_ENGINE } },
+  });
+  db.insert(S.requirements)
+    .values({
+      requirement_id: fixedId("req:PLAN:addendum-1:bond"), rfp_id: PLAN, ordinal: 50, requirement_text: bond, normalized_requirement: bond, category: "submission", kind: "instruction", mandatory_level: "mandatory",
+      source_reference_ids: [fixedId("ref:PLAN:addendum-1:2")], passage_ids: [fixedId("passage:PLAN:addendum-1:2")], status: "unreviewed", created_at: at(-29.8),
+    })
+    .run();
+  db.insert(S.requirement_reads)
+    .values({ requirement_read_id: fixedId("read:PLAN:addendum-1"), rfp_id: PLAN, package_item_id: planAddendum, correlation_id: "PLAN:addendum-1", passage_count: 2, accounted: 2, furniture_ids: [fixedId("passage:PLAN:addendum-1:1")], complete: true, read_at: at(-29.8) })
+    .run();
   pursued(PLAN, "standard", -24 * 2);
   // One task on PLAN's schedule, W2's, with a due date, for a record pinned from Plan.
   db.insert(S.tasks).values({ task_id: fixedId("task:PLAN:staffing"), rfp_id: PLAN, task_type: "drafting", title: "Draft the staffing section", owner_id: personIds.W2, owner_role: "proposal_writer", start_at: at(24), due_at: at(24 * 8) }).run();

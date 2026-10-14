@@ -17,6 +17,7 @@ import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, S
 import { onRfps, peopleNamed } from "./find";
 import { askBlocksOn } from "./flag";
 import { appHref } from "./markdown";
+import { chunkPage, scannedPages, UNCHECKED_SCAN, uncheckedScans } from "./scan-mark";
 import { spendOf, turnSpend } from "./spend";
 import { outside } from "./untrusted";
 import { turnMemo, type Memo, type View } from "./view";
@@ -164,6 +165,8 @@ export function askTools(ctx: ToolContext): ToolSet {
     execute: async ({ query, rfp_id }) => {
       // D-132: someone else's practice RFP is searched as an id no RFP has, so it finds what a wrong id finds.
       const r = searchPalette(ctx.db, { query, rfpId: rfp_id && hiddenRfp(ctx.db, rfp_id, ctx.principal.actor_id) ? NO_RFP : (rfp_id ?? null) });
+      const questions = r.requirements.map(entry("buyer_file"));
+      const unchecked = uncheckedScans(ctx.db, questions.map((q) => q.id));
       // Names to ids for acts, on the RFP named or else the palette's own recent open RFPs, each read through its page's view as the person.
       const on = rfp_id ? [{ id: rfp_id, label: rfp_id }] : searchPalette(ctx.db, { query: "" }).rfps.map((e) => ({ id: e.id.slice(e.id.indexOf(":") + 1), label: e.label }));
       const found = await onRfps(ctx.db, (path) => readView(ctx.db, ctx.principal, path, views, memo), on, query);
@@ -171,7 +174,7 @@ export function askTools(ctx: ToolContext): ToolSet {
         ok: true as const,
         rfps: r.rfps.map(entry(null)),
         // A requirement's line and the question an answer answers are the buyer's words.
-        questions: r.requirements.map(entry("buyer_file")),
+        questions: questions.map((q) => (unchecked.has(q.id) ? { ...q, scan: UNCHECKED_SCAN } : q)),
         questions_from: r.requirementsScope ?? null,
         answers: (r.answers ?? []).map(entry("buyer_file")),
         library: r.library.map(entry(null)),
@@ -261,13 +264,16 @@ export function askTools(ctx: ToolContext): ToolSet {
         return file.text_extracted_at
           ? failed(from > 1 ? `The file ends before line ${from}.` : "This file has no text the app could read.", "Read the file's page, or tell the person to open the file.")
           : failed("The app hasn't read this file's text yet.", "Say so, and point the person to the file on the Files and checks page.");
-      const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside>; cut?: string }> = [];
+      const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside>; scan?: string; cut?: string }> = [];
+      const scans = scannedPages(ctx.db, file_id);
       let chars = 0;
       for (const r of rows) {
         if (lines.length && chars + r.text.length > FILE_CHARS) break;
         // A line longer than one read (a dense page) comes cut, and says so: reading on starts at the next line.
         const long = r.text.length > FILE_CHARS;
-        lines.push({ id: r.id, line: r.ordinal + 1, at: `${r.kind} ${r.at}`, text: outside("buyer_file", long ? `${r.text.slice(0, FILE_CHARS)}…` : r.text), ...(long && { cut: `Only the first ${FILE_CHARS.toLocaleString("en-US")} of its ${r.text.length.toLocaleString("en-US")} characters. Tell the person the rest is in the file itself.` }) });
+        const page = chunkPage(r.kind, r.at);
+        const scan = page == null ? undefined : scans.get(page);
+        lines.push({ id: r.id, line: r.ordinal + 1, at: `${r.kind} ${r.at}`, text: outside("buyer_file", long ? `${r.text.slice(0, FILE_CHARS)}…` : r.text), ...(scan && { scan }), ...(long && { cut: `Only the first ${FILE_CHARS.toLocaleString("en-US")} of its ${r.text.length.toLocaleString("en-US")} characters. Tell the person the rest is in the file itself.` }) });
         chars += r.text.length;
       }
       const last = lines.at(-1)!.line;

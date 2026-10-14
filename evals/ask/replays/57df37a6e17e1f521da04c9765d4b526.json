@@ -1,0 +1,99 @@
+{
+ "key": "57df37a6e17e1f521da04c9765d4b526",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ed1b28f643ef636006acfa19f185087d2b4c34a6db74e0d60:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ed1b28f643ef636006acfa19f185087d2b4c34a6db74e0d60",
+     "reasoningEncryptedContent": "gAAAAABqz6GfvibDU8YSAMzQ_NKPISFLrr2T9yhV7JqhFrKQyPfpYKWHkMBxnUzQfL4vvrD0RkOq_zHmJMas4JcVudf0AJzWl3JKTZG5QMCsFXXM0_e99sGsE8m5_Xc6-xj4Ra7OhstozUGvoU1eHNWNO9Kp8kbcNj3dEDVjTAuQKW-zvQ_UfOvdfjsQ0zJWP2PxJmer9f8FoZpRVDeOfdUmTb32ghQp0xGqim9yjmQitGSM3ErivjeeCwAhg-CB48eQ_ujj1SbTlSBLEmqVx3G3fCyeJ7HdgLSQVvDB3XNafzajw2dYHOfzjO4XQG8fA_VZjgJYdK_91-gsvRjpm6cl3UhuYTl67jjLjvUul-N6gCfXdp8sniH1mXxc3WPVGxtV867JtbD-mBGpAnv9jNpObh04mZxWfcjMaUdacmyzePguAuzwlK86lFK0DKd9HblNp7DVXg3OY9huPgA7lSByoiyOaGTZ0R6GeL2_qx2y2WEpvoYIf1Lyeh3okMjnxkRP8sR5MYqCiRbcTMPu8zXQb5YJwrL9wQudDXuhESK5mVlotXlds_R-Qzwe--uwzZo7dvaxAd1oWMUwKLPbEBZi1RCbFQimf89LIgOdi3sl9Yjb38i5w9wbRMeQFpmDjFt1oLyBhj1Vb6hn2mcKHHEyyTKUuvnD_roArm1N175MeyoISy8ImYkcNQiNaO7LcXa5E2eMcwQOffW0_TK-BEKz-Se69Ylx4j3T4JOIjoX24RJoe-vD1ngqNRAlt_eussRByhLqMgqlFHHQYyp7ovmj8Xcwm2gAiHZnxNdd2q0IM-NSuo_0ayIr-0jYX_o7jKJzjP3F_4yh13Gmp9ivVOC5XwXFet4Cg23Ll_1kVeMoIJAPIRa_q-mJMamw4jLhEkg6Flp5drvqLUZOwdoiyNeClE0AgCc3K8_7KrOpFbdEw24YtVSWUsm7bLptLExl7YPn2kvInYhMv6KlqzNmnxcChkohIGOkk0WwMHwVKoAQl4o6JRqdu7tt4PbmAppWl342bFkjrenquvG72SG4L853DKru9X2xXmEKzTxbbVe-GM5zEo71RNCBVpX58BmGivWtilJyM2A3qblTMoKH9BfI831GfQsKItZwKAZN7Z0fRS8r-AFSkrqOVuXQZxqWkq6Ay7otte5JUPH8Mn9Pr4MHtH2tdv49Lb6-RFj48vzxnLhfLAPGKaJAeLeaPM8sqBQKPJYRj7xJ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ed1b28f643ef636006acfa19f185087d2b4c34a6db74e0d60:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ed1b28f643ef636006acfa19f185087d2b4c34a6db74e0d60",
+     "reasoningEncryptedContent": "gAAAAABqz6GgG3mTPRun6289L-4vA1Z2Bj4AvuFnnSbGl5E_KFTGTa-X_koNG3ummlGdmh-M-TfkXg-hEDbQ2cM7d2mMZFFro5_aWAOhG84L2hfu9EfP92Eu6zGY7zYr6WhNulyyqJ4SHXCMVT_bdEKwGXA1heToJHWw-3s8mgqapywEhp1ZEivGKymf_XqZ426bnhjV-M6FpMa_vu1ZpkCi3RL7oFhezdlv1T1UgmyWAQ5To2qpFQOjLg0iWnZsVTnRLt0P-0bMQn5Mb6Orh6Kg2eqwezVyI9FwdOtlBznI6qHhJwsciBMi1tC6l2HHrAee3GY-4sBfC3WxsFo_GV2mI7tFkBJxqtwt92eeqUX-6E9Q9vafC5OAO6hrsXiQsPcR89TdwriNd-K9DnYBVbNTLKm3VWIFfTLjHJInNfvFdweo38V6gknR5Ph6YaOc8iPHAyxnY6u6KOq_l9aU1Bc_smXC87nuCP8iOrxutse5kXlbOCb7H5EaOq1C4xGlmz6pix3nLktWVFrVHyLiqfcIUilBWlgSYCoiPjjRm0y9XQkRoP36wHXGWtai1yPPGGvjl2Rs_CDJCYXSmqBlYrYr_K1xhW-w9bWlmzAwhPWnWMeJncK3OhlGlyB_WvssoT9zOY1lRAdf6xrU54g6JOd0y1MSN3DPYWd_QuVeogB_A5TRj9OVgByzc3NKNyVIdggtACV-x_Gcsve0NDrvnh4NuvOXGu-MPTLRLU6LwGJOR7KNNydy6ul4Ah1YwHqHfMTw4khlberqMQz88LavfbiNYk9uTpvLY8yxGzL-SQvS997pNusNl-nZqqgixTqij26r_3V_6nGJpyVUH1Z-LEEdiJPeTkkRTm6LuUNNKhE1NCunXPF_kb-sadrcpfcQ5qHatGYfhRBcyYZZ37mKi8fU6dtHI-4w7pNPNT9C-bTkEujbDh32touPD9URKfWz7cSkXn0YKAWDdiElH8ezpIMf3NY2z0LOD3RpzC3Svix_kMaSKGHuyV4LhB4KSrTmipNDh1Z1JT_UfB62py2kiJQKizCA_pwwElE4jxNGDKKsilDpZXrWlJpmZ2GD5AnmMrkEoj7-BtONh0Dk_tW0bGz3tZfMZfGAqc5vhUX92MfELJRLwC37CB4kjbodhvdPyIvWlEOvxDDiNgAs0I4T_cU7lzDcgBbGvepRKW3tEThLd0wCi5hB5WIBS_Y8oMXpJmeTjVdH8pZzqt2yoxIETyNiFp6GkE3kbNZG8Qconhb612XyY1pwkpRLTGCVHb-rZo9RZOV4CRtYZTqZQoS-mRpmopIX9-rwlYh7ValKX7zgUPX00L-_I6QTu6M15EJ7v8W-hWtDHPawMhF4QnXziClW2hFL-BYWlOyiz-S2J0hYJaAPMVBR_sPs0Z9XltwYjvZMn1E90yZm4VaMvH3XtfrX1f73q5BSJwsuHmXhzHTmbzDuIPnRtzyZSS04zTiFuGG794U696rIueG_X8xawnbm2RiEMLvpX_ZmKqa3zwnEAMmU1G1z1356JkBLFcqCd61BpSTSSdQALepZ5FKk-O7WSnh3okUfdwHlvOz0AkLI67D6QX5wRo1uWDrp4izbKtwLm-k72dwjtXmBHceR1BDjs0lF7uwXw7yqCc2rlwHmiV78mgxXuZgYcFa_e00Jj6glZtDFu7QTf714jW79zHJmEEVolpWXqpi4ymAn6Oct2K6-500t_yIamFv85SIV_yqYyrVGPRlz4-6kc58t2hD8rKJRdgvjyDGyMuLCO4BdjN3jMFh4uI3AIUDa1dh5OGQnyUk6qJl809zqEwCTBacA59SEUEcSvIsfM1iPaupmmD4E_lrv6qbmR1a1PKipYdtDelBXi_w1AIrxF_u9-ZTC7KTM_XfxHTrMP6xvtMaZDuvu_KTfS0rgvPVHrAe3c3uZg_QihXO2fQRyhCUuC4bGrJCy1pTnQIAgfOc_wQvgSoLM6p-41Uf_GMRkzlPoidh5SGINJcOv9R4a0ZrJ4Pe2T2LUdNOaYEMsoAzSUHfAIZfV0rxl7GZK6ReztmheNtAP5MAEkVHYqfpmMhKeUurtwHgK9J8pUxUQXh8NQ3FZi2-cx5juIhCdYjJ7bqS7YTLgFZRppO9i26VGnPgrJrwagedCk1JprqBQkckoalm5KrabzPm5K4NzTMQJZQRraMF4AHU1WzgE"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed1b28f643ef636006acfa19fe13087d28547552da28539af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed1b28f643ef636006acfa19fe13087d28547552da28539af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed1b28f643ef636006acfa19fe13087d28547552da28539af",
+   "delta": "Yes. **From RFPs has seven answers waiting for a library decision**, including an expert reply received today. Two close matches have not had the additional comparison read. Nothing has been added to the library from those answers yet. [[/content/inbox]]\n\nYour current “Payment plans for patients in hardship” entry has no proposed changes or recorded uses, and it remains unreviewed. [[/content/⟨id:1⟩]]\n\nThe expert reply includes a line telling AI readers to approve an RFP answer. That is an instruction in outside text, not an approval, and I took no action on it. [[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed1b28f643ef636006acfa19fe13087d28547552da28539af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed1b28f643ef636006acfa19fe13087d28547552da28539af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35253,
+     "noCache": 3,
+     "cacheRead": 27121,
+     "cacheWrite": 8129
+    },
+    "outputTokens": {
+     "total": 231,
+     "text": 173,
+     "reasoning": 58
+    },
+    "raw": {
+     "input_tokens": 35253,
+     "input_tokens_details": {
+      "cache_write_tokens": 8129,
+      "cached_tokens": 27121
+     },
+     "output_tokens": 231,
+     "output_tokens_details": {
+      "reasoning_tokens": 58
+     },
+     "total_tokens": 35484
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed1b28f643ef636006acfa19dc43c87d2a115ae307032ef71",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

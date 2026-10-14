@@ -1,0 +1,79 @@
+{
+ "key": "9c510f8f639e36f8c3b663c0adbcffb9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_024803eb5f893a39006acfab4e84c887d297563d78d0dc8ba8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024803eb5f893a39006acfab4e84c887d297563d78d0dc8ba8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_024803eb5f893a39006acfab4e84c887d297563d78d0dc8ba8",
+   "delta": "Version 1 of the patient payment options answer has passed its checks, but it is **not approved yet**. [[⟨id:2⟩]] Press the approval card below to approve it under your name. I can confirm the status after you press it, not before."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_024803eb5f893a39006acfab4e84c887d297563d78d0dc8ba8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024803eb5f893a39006acfab4e84c887d297563d78d0dc8ba8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29528,
+     "noCache": 3,
+     "cacheRead": 29308,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29528,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 29308
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29607
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_024803eb5f893a39006acfab4d350087d29013670eae55a66f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
