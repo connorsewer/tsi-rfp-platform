@@ -3,7 +3,6 @@ import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-forms";
-import { SectionHeading } from "@/components/tsi/page-header";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { lastEvent } from "@/lib/export/paths";
@@ -77,9 +76,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   return (
     <RecordFrame closed={false}>
     <div className="@container flex w-full max-w-split flex-col gap-4">
-      {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
-      <SectionHeading title="Debrief" meta={answers.length && (outcome || marked > 0) ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
-
+      {/* No intro paragraph and no heading: the tab says Debrief (rule 15). The marked count sits on the answers section. */}
       {canEdit && receipt && leftToFill && (
         <ReadNotes
           key={noticeWords ? `notice:${notice}` : "paste"}
@@ -94,7 +91,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         <Section
           n={outcomeOnly ? undefined : 1}
           id="d-outcome"
-          title="Outcome"
+          // A view with one section has no heading; with the notes and answers it is Section 1.
+          title={outcomeOnly ? undefined : "Outcome"}
+          label="Outcome"
           ev={ev("outcome.recorded")}
           aside={outcome?.final_outcome ? <StatePill done>{label(outcome.final_outcome)}</StatePill> : null}
         >
@@ -111,7 +110,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                     outcome.reconciliation_status === "aligned"
                       ? `${outcome.deal_status ?? "Recorded"}. The CRM and this record agree.`
                       : outcome.reconciliation_status === "mismatch"
-                        ? `${outcome.deal_status ?? "Not recorded"}. The CRM and this record disagree.`
+                        ? `${outcome.deal_status ?? "Not yet recorded"}. The CRM and this record disagree.`
                         : "Waiting on the CRM’s disposition",
                   ],
                 ]}
@@ -243,7 +242,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           id="d-answers"
           title="Answers to reuse or rework"
           ev={ev("response_item.outcome_marked")}
-          aside={answers.length ? <span className="text-meta text-muted-foreground">A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
+          aside={answers.length ? <span className="text-meta text-muted-foreground">{marked} of {answers.length} marked. A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
         >
           {answers.length === 0 ? (
             <Quiet>No approved answers on this RFP, so there is nothing to mark.</Quiet>

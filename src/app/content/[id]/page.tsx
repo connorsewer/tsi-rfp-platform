@@ -6,7 +6,7 @@ import { EntryTags } from "@/components/library/detail/entry-tags";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { NotDuplicate } from "@/components/library/detail/not-duplicate";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
-import { ContentEditor, SendEntryForReview } from "@/components/library/detail/content-editor";
+import { ContentEditor } from "@/components/library/detail/content-editor";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
 import { lobLabel, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
@@ -151,12 +151,12 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               saveAndApprove={approved ? saveAndApprove.bind(null, item.content_item_id) : undefined}
               copy={item.origin === "document_library" ? undefined : { trustStatus: item.trust_status, conditions: detail.conditions }}
               wordHref={`/content/${item.content_item_id}/word`}
+              review={canWrite ? { people: detail.people, create: createItemReviewLink.bind(null, item.content_item_id) } : undefined}
               actions={
                 !canWrite ? (
                   <WhoCan action="app/content/[id]/actions.ts saveContentEdit" act="edit, send for review or decide trust" />
                 ) : (
                 <>
-                  <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
                   <TrustDecisionSheet
                     contentItemId={item.content_item_id}
                     title={item.title}

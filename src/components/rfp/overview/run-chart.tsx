@@ -20,6 +20,23 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
   const labelled: Array<{ at: number; label: string }> = [];
   for (const t of [...run.ticks].sort((a, b) => a.at - b.at)) if (!labelled.length || x(t.at) - x(labelled.at(-1)!.at) >= LABEL_ROOM) labelled.push(t);
   const lines = run.total > 0 && (run.drafted.length > 0 || run.approved.length > 0 || run.pace);
+  const sentence = (
+    <p className="text-body text-pretty">
+      <span className="font-semibold">{run.lead}</span>
+      {run.sentence.length > run.lead.length && <> {run.sentence.slice(run.lead.length).trim()}</>}
+    </p>
+  );
+
+  // Change 9: a chart needs two points. Before a plan or any answer, only the sentence says where it stands.
+  if (!lines)
+    return (
+      <section aria-labelledby="ov-run" className="flex flex-col gap-1.5">
+        <h2 id="ov-run" className="text-table font-semibold">
+          {closed ? "How it ran" : "How far along"}
+        </h2>
+        {sentence}
+      </section>
+    );
 
   return (
     <section aria-labelledby="ov-run" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 @xl:p-5">
@@ -103,10 +120,7 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
         )}
       </div>
 
-      <p className="text-body text-pretty">
-        <span className="font-semibold">{run.lead}</span>
-        {run.sentence.length > run.lead.length && <> {run.sentence.slice(run.lead.length).trim()}</>}
-      </p>
+      {sentence}
     </section>
   );
 }

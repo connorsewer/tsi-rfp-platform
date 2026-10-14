@@ -1,4 +1,4 @@
-import { CircleAlert, Inbox } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
@@ -69,7 +69,7 @@ export default async function IntakePage() {
         </p>
       )}
       {rows.length === 0 ? (
-        <EmptyState variant="panel" className="px-4 @xl:px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives." />
+        <EmptyState variant="panel" className="px-4 @xl:px-6" title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives." />
       ) : (
         <IntakeList rows={rows} />
       )}

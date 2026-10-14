@@ -4,7 +4,7 @@ import { getDb, type Db } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
-import { missingRecord } from "@/lib/shell/missing";
+import { askedPath, missingRecord } from "@/lib/shell/missing";
 import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -69,7 +69,11 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   // Past the gates, a page for a record that was never there (or someone else's practice RFP, D-132) renders the not-found page with a real 404,
   // by a rewrite to a path no route matches. The address bar keeps the URL the person asked for.
   const missing = (request.method === "GET" || request.method === "HEAD") && missingRecord(db, pathname, actorId);
-  const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL("/_missing", request.url), init) : NextResponse.next(init));
+  // The address asked for rides along to the not-found page so the shell draws the page the browser shows (shell/address.tsx).
+  const asked = askedPath(db, pathname, request.headers.get("x-asked-path"), missing, actorId);
+  headers.delete("x-asked-path");
+  if (asked) headers.set("x-asked-path", asked);
+  const pass = (init: { request: { headers: Headers } }) => (missing ? NextResponse.rewrite(new URL(`/_missing${request.nextUrl.search}`, request.url), init) : NextResponse.next(init));
   const header = cspHeaderName(cspMode());
   if (!header) return pass({ request: { headers } });
   const nonce = newNonce();

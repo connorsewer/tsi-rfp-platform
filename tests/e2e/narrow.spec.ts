@@ -65,12 +65,13 @@ async function open(page: Page, url: string) {
 
 /**
  * Every face the page declares loaded (a weight first used late would swap in after the read), and
- * every table measured: until it has, a full-width row counts a dropped column (table.tsx).
+ * every table measured: until it has, a full-width row counts a dropped column (table.tsx). A track
+ * or chip row likewise measures whether it fits before it is read (sub-nav.tsx, facet-chips.tsx).
  */
 async function settle(page: Page) {
   for (let tries = 0; ; tries++) {
     try {
-      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured])'));
+      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured]), [data-slot="fit"]:not([data-measured])'));
       await page.evaluate(async () => {
         await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));
         await document.fonts.ready;

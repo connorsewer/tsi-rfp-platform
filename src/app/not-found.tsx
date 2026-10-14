@@ -1,4 +1,5 @@
 import { SearchX } from "lucide-react";
+import { CrumbName } from "@/components/shell/crumb-name";
 import { BackToSection } from "@/components/shell/back-to-section";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame } from "@/components/tsi/page-header";
@@ -8,6 +9,8 @@ export const metadata = { title: "Not found · TSI RFX" };
 export default function NotFound() {
   return (
     <PageFrame width="pane">
+      {/* The top-bar crumb reads "<section> › Not found", as any page names itself. */}
+      <CrumbName name="Not found" />
       <EmptyState
         variant="panel"
         icon={<SearchX aria-hidden />}

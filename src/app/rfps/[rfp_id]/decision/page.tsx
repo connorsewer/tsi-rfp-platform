@@ -157,8 +157,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         ) : (
           <EmptyState
             variant="panel"
-            title="No decision package yet"
-            body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run. Passing on the bid doesn't need one."
+            title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
             action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
           />
         )}
@@ -269,7 +268,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </>
         ) : (
           <>
-            <p className="text-title-sm font-semibold text-muted-foreground">Not recorded yet</p>
+            <p className="text-title-sm font-semibold text-muted-foreground">Not yet recorded</p>
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
