@@ -68,6 +68,9 @@ describe("suspected missing: one row per line", () => {
     expect(plainMissing("Addenda may have been issued")?.line).toBe("An addendum may exist that isn't in the files.");
     expect(plainMissing("Addenda 1 and 2 are referenced but not attached")?.line).toBe("Addenda 1 and 2 aren't in the files.");
     expect(plainMissing("Addenda 1-3 not in the package")?.line).toBe("Addenda 1, 2 and 3 aren't in the files.");
+    expect(plainMissing("Addendum 2 through 4")?.line).toBe("Addenda 2, 3 and 4 aren't in the files.");
+    expect(plainMissing("Addendum 1 to 2027-ITN-0008-AK referenced but not included")?.line).toBe("Addendum 1 isn't in the files.");
+    expect(plainMissing("Addendum 1, 2027 RFP for billing")?.line).toBe("Addendum 1 isn't in the files.");
 
     const { db, rfp_id } = setup();
     inventory(db, rfp_id, ["Addendum #2 not in package", "Addendum 2 referenced but missing", "Addendum 3", "Any addenda issued after posting", "Possible addenda not included"]);

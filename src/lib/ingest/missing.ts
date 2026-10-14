@@ -59,10 +59,15 @@ function addendumNumbers(item: string): number[] {
   const list = /\b(?:addend(?:um|a)|amendments?)\s*(?:no\.?|nos\.?|number|#)?\s*(\d+(?:\s*(?:,|&|and|-|\u2013|through|to)\s*(?:#\s*)?\d+)*)/i.exec(item)?.[1];
   if (!list) return [];
   const out = new Set<number>();
-  for (const [, a, b] of list.matchAll(/(\d+)(?:\s*(?:-|\u2013|through|to)\s*(\d+))?/g)) {
+  // An addendum number is short: "Addendum 1 to 2027-ITN-0008" names addendum 1, not a range to 2027.
+  const short = (d: string) => d.length <= 2;
+  for (const [i, [, a, b]] of [...list.matchAll(/(\d+)(?:\s*(?:-|\u2013|through|to)\s*(\d+))?/g)].entries()) {
+    if (i > 0 && !short(a)) break;
     const from = Number(a);
+    out.add(from);
     const to = b ? Number(b) : from;
-    for (let k = from; k <= Math.min(to, from + 20); k++) out.add(k);
+    if (b && !(short(b) && to > from && to - from <= 9)) break;
+    for (let k = from + 1; k <= to; k++) out.add(k);
   }
   return [...out].sort((x, y) => x - y);
 }
