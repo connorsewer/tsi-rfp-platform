@@ -78,6 +78,7 @@ export const ACTION_GATES: Record<string, GateSet> = {
   "app/onboarding-actions.ts startPracticeAction": ["acting"],
   "app/onboarding-actions.ts tourEndedAction": [],
   "app/onboarding-actions.ts tourSeenAction": [],
+  "app/onboarding-actions.ts welcomeShownAction": [],
   "app/onboarding-actions.ts welcomedAction": [],
   // app/policy/actions.ts
   "app/policy/actions.ts approvePolicyAction": ["superAdmin"],

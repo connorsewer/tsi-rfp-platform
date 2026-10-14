@@ -65,7 +65,8 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       // A CRM-only bid is worked outside the app until its package comes in.
       // A sent or closed RFP's stored next step and blocker were about getting it out: never shown.
       next_action: act ? act.title : isDone(r.lifecycle_state) ? null : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in the CRM" : null)),
-      next_action_due_at: act ? act.dueAt : r.next_action_due_at,
+      // The CRM line has no due date of its own: an old stored one would read as overdue (M1).
+      next_action_due_at: act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
       next_action_href: act?.href ?? null,
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,

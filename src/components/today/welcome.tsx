@@ -4,7 +4,7 @@ import { ArrowRight, BookOpenText, Compass, FlaskConical, X } from "lucide-react
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { forgetTourAction, startPracticeAction, welcomedAction } from "@/app/onboarding-actions";
+import { forgetTourAction, startPracticeAction, welcomeShownAction, welcomedAction } from "@/app/onboarding-actions";
 import { Spinner } from "@/components/ui/spinner";
 import { TOUR_SEEN_KEY } from "@/components/shell/tour-card";
 import { withGuide } from "@/lib/tour/guide";
@@ -29,7 +29,8 @@ function readLegacy(): boolean {
 
 /**
  * D-131. A person's first visit to Today: who they are here, what their role does, and the tour
- * chapters for that role. It stays on top of the queue until they start a chapter or close it.
+ * chapters for that role. It stays on top of the queue until they start a chapter or close it, or
+ * retires on its own once they've recorded an act or seen it on three days (rule 17, TourOffer).
  */
 export function Welcome({
   name,
@@ -56,6 +57,9 @@ export function Welcome({
   };
   // Someone who finished or hid the tour before the account kept it (the old browser flag) is welcomed already.
   const legacy = useSyncExternalStore(noSubscribe, readLegacy, () => false);
+  useEffect(() => {
+    if (!touring) void welcomeShownAction();
+  }, [touring]);
   useEffect(() => {
     if (!legacy) return;
     void welcomedAction();
@@ -149,7 +153,7 @@ export function TourResume({ href, where }: { href: string; where: string }) {
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href}>
-          Pick up the tour
+          Continue the tour
         </TextLink>{" "}
         · {where}
       </span>
@@ -158,6 +162,35 @@ export function TourResume({ href, where }: { href: string; where: string }) {
         onClick={() => {
           setClosed(true);
           void forgetTourAction();
+        }}
+        aria-label="Not now"
+        className="-mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+      >
+        <X aria-hidden className="size-3.5" />
+      </button>
+    </div>
+  );
+}
+
+/** The welcome retired on its own (rule 17): the first tour as one line, until the person starts it or closes the line. */
+export function TourOffer({ title, minutes, href }: { title: string; minutes: number; href: string }) {
+  const [closed, setClosed] = useState(false);
+  if (closed) return null;
+  return (
+    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-table">
+      <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1 text-muted-foreground">
+        <TextLink inline href={href}>
+          Take the tour
+        </TextLink>{" "}
+        · {title}
+      </span>
+      <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{minutes} min</span>
+      <button
+        type="button"
+        onClick={() => {
+          setClosed(true);
+          void welcomedAction();
         }}
         aria-label="Not now"
         className="-mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"

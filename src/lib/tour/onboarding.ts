@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq, notLike } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { onboarding } from "@/lib/domain/schema";
+import { onboarding, workflow_events } from "@/lib/domain/schema";
+import { startOfDayIn, teamZone } from "@/lib/time/zone";
 import { chapter, parseTour, tourValue } from "./steps";
 
 /** D-131. One person's place in getting started, as the shell and Today read it. */
@@ -42,6 +43,31 @@ const add = (xs: string[], x: string) => (xs.includes(x) ? xs : [...xs, x]);
 export function markWelcomed(db: Db, actorId: string, now: Date = new Date()) {
   if (onboardingFor(db, actorId).welcomed) return;
   save(db, actorId, { welcomed_at: now.toISOString() }, now);
+}
+
+const WELCOME_DAY = "welcome-day:";
+
+/** The welcome was on screen today. Kept with the hints seen, one mark per day, until it retires. */
+export function markWelcomeShown(db: Db, actorId: string, now: Date = new Date()) {
+  const state = onboardingFor(db, actorId);
+  const mark = WELCOME_DAY + startOfDayIn(now, teamZone()).toISOString();
+  if (state.welcomed || state.hintsSeen.includes(mark)) return;
+  save(db, actorId, { hints_seen: add(state.hintsSeen, mark) }, now);
+}
+
+/**
+ * DESIGN.md rule 17: the welcome retires on its own once the person has recorded an act or it has
+ * been shown on three days. Unlike closing it, retiring leaves a one-line offer of the tour.
+ */
+export function welcomeRetired(db: Db, actorId: string, state: OnboardingState): boolean {
+  if (state.hintsSeen.filter((h) => h.startsWith(WELCOME_DAY)).length >= 3) return true;
+  return !!db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    // Signing in records an event too; it isn't an act.
+    .where(and(eq(workflow_events.actor_id, actorId), eq(workflow_events.actor_type, "user"), notLike(workflow_events.event_type, "account.%")))
+    .limit(1)
+    .get();
 }
 
 /** A tour card opened: remember it, so "Take the tour" picks up here. It counts as welcomed. */

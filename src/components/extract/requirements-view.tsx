@@ -19,7 +19,6 @@ import { usePaletteActs } from "@/components/shell/palette-context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode, type GovFamily } from "@/components/tsi/governance-map";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -291,7 +290,6 @@ export function RequirementsView({
                     placeholder="Find by label or text"
                     className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
                   />
-                  <KbdHint>/</KbdHint>
                 </label>
                 {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}

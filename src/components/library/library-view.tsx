@@ -340,11 +340,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             else e.currentTarget.blur();
           }
         }}
-        className="h-8 pr-8 pl-8 text-table [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 pr-2 pl-8 text-table [&::-webkit-search-cancel-button]:hidden"
       />
-      <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 @max-xl:hidden">
-        /
-      </kbd>
     </div>
   );
 

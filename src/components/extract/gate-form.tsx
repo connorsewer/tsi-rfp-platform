@@ -1,7 +1,6 @@
 "use client";
 
 import { Recorder } from "@/components/shell/signed-in";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RADIO } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
@@ -123,7 +122,7 @@ export function GateForm({
       <fieldset>
         <legend className="mb-1.5 text-table">Disposition</legend>
         <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-3">
-          {GATE_FINAL_DISPOSITION.map((d, i) => {
+          {GATE_FINAL_DISPOSITION.map((d) => {
             const e = encode("gate_disposition", d);
             return (
               <label
@@ -135,7 +134,6 @@ export function GateForm({
               >
                 <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className={RADIO} />
                 <span className="flex-1 truncate">{e.label}</span>
-                {keys && <KbdHint>{String(i + 1)}</KbdHint>}
               </label>
             );
           })}
