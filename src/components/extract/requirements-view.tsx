@@ -20,6 +20,8 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode, type GovFamily } from "@/components/tsi/governance-map";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { IdentityTag } from "@/components/tsi/identity-tag";
+import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
@@ -73,6 +75,8 @@ const PARAMS = {
   library: parseAsStringLiteral(COVERAGE_LEVELS),
   /** "differ": only the rows the two reads differ on. "words": only the scanned rows whose words wait on a check. */
   check: parseAsStringLiteral(["differ", "words"] as const),
+  /** One file's rows only: the file whose "to confirm" was pressed, or the file picked beside the list while it shows. */
+  file: parseAsString,
   req: parseAsString,
 };
 
@@ -161,9 +165,10 @@ export function RequirementsView({
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
+        (!p.file || r.file === p.file) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.q]);
 
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
@@ -231,6 +236,7 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
+  const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
@@ -267,8 +273,19 @@ export function RequirementsView({
             </>
           )}
         </div>
-        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to the rows the two reads differ on. */}
-        <FileLists rfpId={rfpId} reads={data.reads} confirm={confirm} actorName={actorName} canReread={!!edit} checking={p.check} onCheck={(mode) => void setP({ check: p.check === mode ? null : mode, filter: null })} gated={gated} />
+        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
+        <FileLists
+          rfpId={rfpId}
+          reads={data.reads}
+          confirm={confirm}
+          actorName={actorName}
+          canReread={!!edit}
+          checking={p.check ? { mode: p.check, file: p.file } : null}
+          onCheck={(mode, file) => void setP(p.check === mode && (p.file ?? file) === file ? { check: null } : { check: mode, file, filter: null })}
+          only={p.file}
+          onEveryFile={() => void setP({ file: null, check: null })}
+          gated={gated}
+        />
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
@@ -310,6 +327,21 @@ export function RequirementsView({
           )}
         </div>
       </div>
+
+      {/* Narrowed to one file: said where the list is, since the counts above are the whole RFP's. One press back to everything. */}
+      {narrowed && p.filter !== "artifacts" && (
+        <p aria-live="polite" className="flex shrink-0 flex-wrap items-center gap-x-1 border-t border-border bg-muted/40 px-4 py-1.5 text-table @xl:px-6">
+          <span className="min-w-0 truncate">
+            Showing <b className="font-semibold">{narrowed.name}</b> only
+          </span>
+          <span aria-hidden className="text-muted-foreground">
+            ·
+          </span>
+          <button type="button" onClick={() => void setP({ file: null, check: null })} className={cn(LINK_ALONE, "shrink-0 rounded-xs")}>
+            Show every file
+          </button>
+        </p>
+      )}
 
       {p.filter === "gates" && passes.length > 1 && recordPasses && (
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
@@ -358,9 +390,11 @@ export function RequirementsView({
               )}
               <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
-              <TableHead hide="2xl" className="w-[92px]">
-                Kind
-              </TableHead>
+              {varies.kind && (
+                <TableHead hide="2xl" className="w-[124px]">
+                  Kind
+                </TableHead>
+              )}
               {varies.mandatory && (
                 <TableHead hide="2xl" className="w-[104px]">
                   How required
@@ -433,9 +467,12 @@ export function RequirementsView({
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>
-                  <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", varies.kind && r.kind === usual.kind && "text-tertiary")}>
-                    {kindLabel(r)}
-                  </TableCell>
+                  {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
+                  {varies.kind && (
+                    <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
+                      <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+                    </TableCell>
+                  )}
                   {varies.mandatory && (
                     <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
                       {r.kind === "heading" ? null : label(r.mandatory)}
@@ -460,7 +497,7 @@ export function RequirementsView({
         <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} />
       )}
       </div>
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
       </div>
     </div>
   );
@@ -496,7 +533,7 @@ function Detail({
   const zone = useZone();
   const g = row.gate;
   const heading = row.kind === "heading";
-  const meta = [kindLabel(row), heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  const meta = [heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -513,7 +550,10 @@ function Detail({
         <div className="flex min-w-0 flex-col gap-3">
           {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty" /> : <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
-          <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+            <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
+            {meta.join(" · ")}
+          </p>
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               <p>

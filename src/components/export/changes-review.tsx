@@ -346,12 +346,14 @@ function ChangeCard({
  * `layout="table"` draws each change as one line that opens to read (Ask's panel, for a turn that
  * proposed several). What Accept all couldn't accept is listed once it finishes, with why.
  */
+/** `framed`: the list draws its own bordered box; false where it already sits in a card (D-206: no card in a card). */
 export function ChangesReview({
   rows,
   decide,
   place,
   placeFact,
   layout = "list",
+  framed = true,
   resolves = false,
 }: {
   rows: ChangeRow[];
@@ -359,6 +361,7 @@ export function ChangesReview({
   place?: Place;
   placeFact?: PlaceFact;
   layout?: "list" | "table";
+  framed?: boolean;
   /** D-204: `decide` takes `resolve`, so a change on words an open thread is on offers "Accept and resolve". */
   resolves?: boolean;
 }) {
@@ -467,7 +470,7 @@ export function ChangesReview({
         </div>
       ))}
       {rows.length > 0 && (
-        <ul className="rounded-md border border-border bg-surface px-4">
+        <ul className={cn(framed && "rounded-md border border-border bg-surface px-4")}>
           {rows.map((row) => (
             <ChangeCard
               key={row.change_id}
