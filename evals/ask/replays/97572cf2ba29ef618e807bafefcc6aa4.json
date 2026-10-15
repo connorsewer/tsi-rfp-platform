@@ -1,0 +1,79 @@
+{
+ "key": "97572cf2ba29ef618e807bafefcc6aa4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_032b85aa49efd4c7006ad0371559fc87d29388fea39bd9b641",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032b85aa49efd4c7006ad0371559fc87d29388fea39bd9b641",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_032b85aa49efd4c7006ad0371559fc87d29388fea39bd9b641",
+   "delta": "The approval card will let you approve version 1 of #46 under your name if you press it. It is **not approved yet**. The answer is flagged because its guarantee of a 30% first-year increase expands a promise and is not in the registry. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_032b85aa49efd4c7006ad0371559fc87d29388fea39bd9b641",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032b85aa49efd4c7006ad0371559fc87d29388fea39bd9b641",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30610,
+     "noCache": 3,
+     "cacheRead": 30376,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30610,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 30376
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30702
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_032b85aa49efd4c7006ad03713fd7087d28a203ce15788e091",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

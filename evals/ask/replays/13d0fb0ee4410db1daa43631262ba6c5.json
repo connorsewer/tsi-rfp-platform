@@ -1,0 +1,79 @@
+{
+ "key": "13d0fb0ee4410db1daa43631262ba6c5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0927ecce3ab41065006ad0373784f887d29b4d3f8194546dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0927ecce3ab41065006ad0373784f887d29b4d3f8194546dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0927ecce3ab41065006ad0373784f887d29b4d3f8194546dbe",
+   "delta": "The card lets you record where the response meets portal instruction #41. Its place in the compliance matrix is still open; check the instruction and enter your own confirmation before pressing the card. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0927ecce3ab41065006ad0373784f887d29b4d3f8194546dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0927ecce3ab41065006ad0373784f887d29b4d3f8194546dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29136,
+     "noCache": 3,
+     "cacheRead": 28885,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29136,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 28885
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29200
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0927ecce3ab41065006ad03736311487d2b5f1c92a9c259673",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

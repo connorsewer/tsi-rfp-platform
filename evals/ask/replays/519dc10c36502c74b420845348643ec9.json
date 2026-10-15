@@ -1,0 +1,79 @@
+{
+ "key": "519dc10c36502c74b420845348643ec9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_072ca3fde09bfe40006ad0369ad9e887d28e51ef2230b9e1c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072ca3fde09bfe40006ad0369ad9e887d28e51ef2230b9e1c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_072ca3fde09bfe40006ad0369ad9e887d28e51ef2230b9e1c1",
+   "delta": "Renamed the subject area to **Security controls and testing**. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_072ca3fde09bfe40006ad0369ad9e887d28e51ef2230b9e1c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072ca3fde09bfe40006ad0369ad9e887d28e51ef2230b9e1c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31257,
+     "noCache": 3,
+     "cacheRead": 31099,
+     "cacheWrite": 155
+    },
+    "outputTokens": {
+     "total": 24,
+     "text": 24,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31257,
+     "input_tokens_details": {
+      "cache_write_tokens": 155,
+      "cached_tokens": 31099
+     },
+     "output_tokens": 24,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31281
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_072ca3fde09bfe40006ad036996ea487d2b8435661ca65324c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "e619d1881704d6b0494221bd9cebfca3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ed505836902c77006ad036a171ec87d2bb9d73afd8772564",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ed505836902c77006ad036a171ec87d2bb9d73afd8772564",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ed505836902c77006ad036a171ec87d2bb9d73afd8772564",
+   "delta": "Added Barb’s volume concern and the need to ask before deciding to the Decision notes. The decision package will weigh it when written. [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ed505836902c77006ad036a171ec87d2bb9d73afd8772564",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ed505836902c77006ad036a171ec87d2bb9d73afd8772564",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28603,
+     "noCache": 3,
+     "cacheRead": 28335,
+     "cacheWrite": 265
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28603,
+     "input_tokens_details": {
+      "cache_write_tokens": 265,
+      "cached_tokens": 28335
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28675
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ed505836902c77006ad0369f94bc87d2b3f5f766bb84cd1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
