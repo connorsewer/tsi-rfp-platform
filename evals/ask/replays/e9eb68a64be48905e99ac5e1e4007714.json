@@ -1,0 +1,73 @@
+{
+ "key": "e9eb68a64be48905e99ac5e1e4007714",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ce41394b985bd5006ad143965f4c87d2ba946c3100db3992",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ce41394b985bd5006ad143965f4c87d2ba946c3100db3992",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ce41394b985bd5006ad143965f4c87d2ba946c3100db3992",
+   "delta": "Dani’s reply is ready on a card for the MFA question. Please check the wording and press **Record** to save it. It has not been recorded yet, so I can’t confirm it as done. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ce41394b985bd5006ad143965f4c87d2ba946c3100db3992",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ce41394b985bd5006ad143965f4c87d2ba946c3100db3992",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7913,
+     "noCache": 3,
+     "cacheRead": 7650,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7913,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 7650
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7985
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ce41394b985bd5006ad143954cd887d2ad1da20e6a17b20e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

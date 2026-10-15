@@ -1,0 +1,73 @@
+{
+ "key": "6c7f66765c9827790696d393b10e9002",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05b9e0a33057b1bf006ad14229d10487d2b040e49508679b6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b9e0a33057b1bf006ad14229d10487d2b040e49508679b6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05b9e0a33057b1bf006ad14229d10487d2b040e49508679b6f",
+   "delta": "Press the card to keep your date-format preference for future conversations. It will tell Ask to write dates like Oct 14, not 10/14. It hasn’t been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05b9e0a33057b1bf006ad14229d10487d2b040e49508679b6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b9e0a33057b1bf006ad14229d10487d2b040e49508679b6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6164,
+     "noCache": 3,
+     "cacheRead": 6009,
+     "cacheWrite": 152
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6164,
+     "input_tokens_details": {
+      "cache_write_tokens": 152,
+      "cached_tokens": 6009
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6206
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05b9e0a33057b1bf006ad142291f4087d284e94685a8f6ddee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

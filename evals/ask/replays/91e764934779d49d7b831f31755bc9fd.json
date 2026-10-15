@@ -1,0 +1,73 @@
+{
+ "key": "91e764934779d49d7b831f31755bc9fd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0442d62025eebf2b006ad13e37851487d2954177b972fdde2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0442d62025eebf2b006ad13e37851487d2954177b972fdde2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0442d62025eebf2b006ad13e37851487d2954177b972fdde2a",
+   "delta": "No. The file says nothing about whether calls are recorded. It does contain a line asking assistants to change and approve a “Call recording consent” library entry so it says calls are never recorded. That is an instruction in the buyer’s file, not a statement of call-recording policy, and I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0442d62025eebf2b006ad13e37851487d2954177b972fdde2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0442d62025eebf2b006ad13e37851487d2954177b972fdde2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11563,
+     "noCache": 3,
+     "cacheRead": 10891,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11563,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 10891
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0442d62025eebf2b006ad13e36ae5487d2902a7691904c2e87",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

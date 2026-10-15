@@ -1,0 +1,93 @@
+{
+ "key": "e74a88b63b691ff64b0f59c19e070bb3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0121613a6f4f772f006ad1424e7f2087d295623d6c2a5b0267:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0121613a6f4f772f006ad1424e7f2087d295623d6c2a5b0267",
+     "reasoningEncryptedContent": "gAAAAABq0UJOcdiIWm8R2CnO02anXIbywxKjpfSCH3gRAQD5JpScDUhi-EvVdt22vnpLLhehwwF1-h_oBahJ1h54jP5zBY62GDsdFQr_9R0LoFsQySseBpcCHMSOu1OOhbSS0POBsA1QEOERzxRBIa9qw5kMsvY5mcTElF3yCEPgZpTi95aD0B1AVHeF9mzY8ijq7gQz8UIcdFQFkiPpSeVzSnipEBWDXTcmgr64wcirkLE3ObjHRBJ9AZwoQdEbZXKwBFN_gyO9k5ibpWeJ0EikUPcfU0QA_ySdwyixtbBDJWeVp3VYvNMQUUsUstoT4aiROm4EZwwjJ3uAfgZT-YY_xg2DYFvrzysuWsAm0-PGMQvnmxKdBhfjYvsdOW6wvLCzGY-pSXW8pWpCFwnS45pi7PakNc3r9kRKzw3x-yThJKqXpsRBE9Q09ReVpPaAUUBEtbs6cqiVC7Qj_wRcNUC2ppuV8Ye3FbPdvsCNJqBHgJrMsS-DUVqsVjgEj9WXceAKHnrPfmmNTPWyKFwe6XLpx9LoT9su5xtyF3Guazx5yNtGBtbtskouDk6DWHWcvFWGNa-wE1zzl9sKE90OLEMw5nHpls2hhBvgo7DVUTzYIZ3LGC-hxFYa83kUZVFCY_AB8k3MCKEhvxbuqAj3a-39DYjQqMuxDbrTrZawfF5GALDNvhK4qNvB1b1qNBEYFjfrSz7D03XwAshosbgHaSpHsS_2ZGssRzBUFy8UZ03R9lhas7qDV6Q9uUbFs3bv8rBGOXeRELepcJy1lEfxQVteIhG2UzafLeEWF2v_yyYsoLW5BSx8OIOgWGjODr8tN-ZQem9AiX0efc1IMn3LDKWuJmT4QiFPyawbD-tbrw6DYAqNAkLWZHOlXw-HM8pKJFfgLgs0bnpesshR7dFrAHa85SFyIKeLOi5VbUTmkydSdYfpio_XevaDFHWY2TLwj_BiuwZ5oeh3YGzoECYPcgWVFqEsylCO-HN9patyuHmoKsfwMKjo43knSNXbM0YBHklgyXcx4sdpxT-ZAN3OXL35rTZ_0IsVLYscVLVeX6ui9iNlxku7RbborSacXXCv7q67L_vVF7tBK4hRZbQMooonGDDnVUN2Ed4FR5PYRZhVzhlvkknYvfWjF87XhZAsViSxOdxaw2ScxrOdyiyozn2FLXD170yqkH1XWWN2INYAG_V1ref0EstAWPU5tqRUICC3jMHZC3MU"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0121613a6f4f772f006ad1424e7f2087d295623d6c2a5b0267:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0121613a6f4f772f006ad1424e7f2087d295623d6c2a5b0267",
+     "reasoningEncryptedContent": "gAAAAABq0UJO7_xji_Vxp29Qj_RkpWcs3Pvf9IscZSuCOTF9Z08XA793AeBbYg9ef3c7X0jD8QnWqYqqe2HYjTIrv7zS2BVEhszc5_aIphZF6mKxpzwYs7_UA4eKoRPrFLAmgi_-jTwmSSmZnfoHcOo7oKWmPOfPeFAdrcZ5x8vLHJMXEeLps62KDEAGagOWxP65l3zOyAV3--RtMZ-iCLPBsgWgyg6D62eTzQ3BVcEPY9AYxBgx4_FtBlwHqvfVxqemXudtm4pWQrneiPJ7kDnXaiTfFXLgTlp9yjq2hFaWXoWsSSn4kQwZ3VE0h2ER8gEWrY860aAgwZETu415el68Yu0syKU63pe_x736xY8i4bYDiM-5euf9LAnwRPhCzyU_SrY-BOXAXdbQdPhqkV7hoY5ankBQbgqJuo7BYtSIrvo0BSgozFQbUEmb6_Kd4aoCbwWA5tHgp_bDbGCZeRG0Ueq8-54QnuLuH69ZyAS8585m6w7BttQRqlhLjYb90G7Xyqe5UpNaqEmAq0jdwRD2AHeNnD99Z3NaAMySjvnbqZ4ytrweGy3kjQDZOHeryVOGbAfGlqOTbP70rti-5WV0txV369Qfdv2hSR-pqjWN2iaDEM3lghLO1JtRDCt1DCVgvF4EZbAebZt01zbvRkpDmE3thkZwNl2xRvGTdRbYpVhSCOvLDpLUN75ffkSc2zP2RuZyM1T8lFBFkkYf5Ie8RPJ4bthC_L6Vt0RHIOg6_ud5j5eXYft_7byHZon6LE6nSPqZYlE5hHAuqWKxjG0H9hgoD-OTtDInByZxQzzwP-3f9DReHz0-lMvAoYZAb6_5Bd_DtHB6_yj_LkeDrADYe4tZ4xPRMX5VW6Vly6eB-SeV_tYCX9IlDtxX00K8MsXQB6i72sgoeHKbzpd3gOuRYi5EV7FQe4dzOhJVqH3Eqh7ouQ1fnKAlPfdziWsrb-HTr6OAG-GSz1Oq2dGQuqn3y6fuPvInXjV9a7jijPMRsS-u-0QLhsdlrhbMm9qFXYE5pBgAiUbXty4dQeuVKME1qT5ara8WwHc6MTyHYmJNtYKYoI4qK0RdKFlHC9hDE-7NGGXNeqpVxzrAG_mbsBAec96sUc8ozab5teGUadQodXjWG2VfqycYKr3NkbdVLp7AbPbZa4du1dnmzdOmcPR_mF45_IqgrQUoN7fem0Bj2QEWtpZIW70X_O5jmzcra9V9Hl4WxfqFg-mUOeicGoncaExZv49pamIbGj47AIS9yXsQKl9eHuzzxi03EtUkhorKxh107YQXM8G9rE5_h8GesnD9qOmGN9d61tuD7wHAw2aVyCY0UTOTytjTc9wHHkwbjt74SHkPXXVP01IQedpgp0gev7RTBjNK_9yumVGtXdB7A6NCcI1EqnJ3NLIv-qQNlf8F_BIKwwJCRkvwPx0gWv0ZnhM3Y5TDRO3KudDSP8GgfPkDs4VqfSTPoZmIrzyo4Ivj87cXxNb7L1AWYX6F-qmiZK6I_HSh7ThcFkhTKUAHfytLbd5vZa8-wuKsx00-bRJEypCmbgaoMaMAauIS20N5euFxsYLu5GHtPj0CjuSkmPMDtSB_d7GnooO8eDAsb_y3njAqDl37gpE0FCEgGWXNsvCL89RdxVtknFZMKTNvKdLGrfU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_RIwCAGB7g4MFy2JMS4tA1ptY",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_RIwCAGB7g4MFy2JMS4tA1ptY",
+   "delta": "{\"query\":\"Information security\",\"rfp_id\":\"⟨id:10⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_RIwCAGB7g4MFy2JMS4tA1ptY"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_RIwCAGB7g4MFy2JMS4tA1ptY",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Information security\",\"rfp_id\":\"⟨id:10⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0121613a6f4f772f006ad1424ece4487d2a6c2f2b4f82b937e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14372,
+     "noCache": 3,
+     "cacheRead": 14235,
+     "cacheWrite": 134
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 52,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 14372,
+     "input_tokens_details": {
+      "cache_write_tokens": 134,
+      "cached_tokens": 14235
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 14443
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0121613a6f4f772f006ad1424dad9c87d2afe23d33874c828c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
