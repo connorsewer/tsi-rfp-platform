@@ -87,7 +87,7 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
         {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
         <span className="min-w-0">
           <span className={cn("block text-table font-medium", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
-          <span className="mt-px block truncate text-meta leading-4 text-muted-foreground" title={act.objectLabel}>
+          <span className="mt-px block text-meta leading-4 text-pretty text-muted-foreground">
             {act.objectLabel}
           </span>
         </span>
@@ -139,7 +139,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
               <span aria-hidden className="size-[26px]" />
               <span className="min-w-0">
                 <span className="block text-table font-medium text-foreground">{d.title}</span>
-                <span className="mt-px block truncate text-meta leading-4 text-muted-foreground">{d.objectLabel || "No RFP"}</span>
+                <span className="mt-px block text-meta leading-4 text-pretty text-muted-foreground">{d.objectLabel || "No RFP"}</span>
               </span>
               <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
                 {timeOfDay(d.at)}

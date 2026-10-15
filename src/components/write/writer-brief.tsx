@@ -33,7 +33,9 @@ export function WriterBriefCard({
       {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
     </>
   );
-  const factLines = facts.map((f) => (
+  // In the card, the page's own header already names the client and the due date: the body keeps who TSI bids as and the owner.
+  const cardFacts = [brief.bid_as && `Bid as ${brief.bid_as}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
+  const lines = (list: string[]) => list.map((f) => (
     <span key={f} className="text-pretty text-tertiary">
       {f}
     </span>
@@ -88,7 +90,7 @@ export function WriterBriefCard({
   if (!bare)
     return (
       <Card id="brief-card-h" title="The brief" meta={assigned} className={className} bodyClassName="flex flex-col gap-3 p-4 text-meta">
-        {factLines.length > 0 && <div className="flex flex-col gap-0.5">{factLines}</div>}
+        {cardFacts.length > 0 && <div className="flex flex-col gap-0.5">{lines(cardFacts)}</div>}
         {body}
       </Card>
     );
@@ -99,7 +101,7 @@ export function WriterBriefCard({
           The brief
         </h2>
         {assigned && <span className="text-pretty text-secondary-text">{assigned}</span>}
-        {factLines}
+        {lines(facts)}
       </div>
       {body}
     </section>

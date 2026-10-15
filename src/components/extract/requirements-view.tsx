@@ -307,7 +307,7 @@ export function RequirementsView({
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
-          <div className="flex min-w-0 flex-nowrap items-center gap-2 @3xl/page:contents">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
             <Segmented
               label="Show"
               className="shrink-0"
