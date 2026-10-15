@@ -1,0 +1,79 @@
+{
+ "key": "e6c1247daa3b87615d5c73d5feaa2660",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_087a81335608a2e9006ad070d0c07c87d29445fb65bd40f1a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087a81335608a2e9006ad070d0c07c87d29445fb65bd40f1a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_087a81335608a2e9006ad070d0c07c87d29445fb65bd40f1a2",
+   "delta": "None of the library entries currently has an assigned owner. [[/content]] Xena Patel is the **suggested owner** for the 41 information-security entries, but that assignment has not been accepted. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_087a81335608a2e9006ad070d0c07c87d29445fb65bd40f1a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087a81335608a2e9006ad070d0c07c87d29445fb65bd40f1a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 36332,
+     "noCache": 3,
+     "cacheRead": 36199,
+     "cacheWrite": 130
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 36332,
+     "input_tokens_details": {
+      "cache_write_tokens": 130,
+      "cached_tokens": 36199
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 36383
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_087a81335608a2e9006ad070ced7bc87d299454fd92c4d3c8c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

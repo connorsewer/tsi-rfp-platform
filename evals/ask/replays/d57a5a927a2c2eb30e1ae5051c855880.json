@@ -1,0 +1,79 @@
+{
+ "key": "d57a5a927a2c2eb30e1ae5051c855880",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1dc59fc5c20ba2006ad08704343c87d2b2016dc97234b48a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1dc59fc5c20ba2006ad08704343c87d2b2016dc97234b48a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1dc59fc5c20ba2006ad08704343c87d2b2016dc97234b48a",
+   "delta": "The card lets you choose and record a trust decision for **SOC 2 Type II report** under your name. Nothing changes until you press it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1dc59fc5c20ba2006ad08704343c87d2b2016dc97234b48a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1dc59fc5c20ba2006ad08704343c87d2b2016dc97234b48a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29800,
+     "noCache": 3,
+     "cacheRead": 29620,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29800,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 29620
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1dc59fc5c20ba2006ad087025ad087d2b76af43b942cdb45",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

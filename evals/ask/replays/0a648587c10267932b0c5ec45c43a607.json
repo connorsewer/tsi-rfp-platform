@@ -1,0 +1,79 @@
+{
+ "key": "0a648587c10267932b0c5ec45c43a607",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fa1f11052f642ab006ad086d1de3887d2a62b83ccddca9c98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa1f11052f642ab006ad086d1de3887d2a62b83ccddca9c98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fa1f11052f642ab006ad086d1de3887d2a62b83ccddca9c98",
+   "delta": "Press the card to send the SOC 2 Type II report entry to Xena Patel for review. It will create one review link; nothing has been sent yet. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fa1f11052f642ab006ad086d1de3887d2a62b83ccddca9c98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa1f11052f642ab006ad086d1de3887d2a62b83ccddca9c98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30037,
+     "noCache": 3,
+     "cacheRead": 29833,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30037,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 29833
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30094
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa1f11052f642ab006ad086d07b5887d2b32d0a9eb4921342",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
