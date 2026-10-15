@@ -229,6 +229,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
       columns: header,
       rows: body,
       total: rows.length,
+      noun: { one: list.one, many: list.label.toLowerCase() },
       quoted,
       says: `${title}: ${body.length === rows.length ? `all ${rows.length}` : `${body.length} of ${rows.length}`} ${list.label.toLowerCase()} on ${read.title}.`,
     },

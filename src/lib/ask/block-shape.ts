@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { groupedNumber, plural } from "@/lib/format/count";
 import { appHref } from "./markdown";
 
 /**
@@ -34,6 +35,8 @@ const TableBlock = z.object({
   rows: z.array(z.object({ href: AppLink.nullable(), cells: z.record(z.string(), Cell) })),
   /** Every row the list holds, of which `rows` are the first. */
   total: z.number().int().min(0),
+  /** What one row is and what many are ("requirement", "requirements"), for the band's count. A block kept before it had one counts bare. */
+  noun: z.object({ one: z.string(), many: z.string() }).optional(),
   /** The block's footer line when a cell quotes outside text: where it came from, and any planted lines left out. */
   quoted: z.string().max(200).nullable(),
   /** The block as one plain sentence: drawn instead when the panel can't draw the block. */
@@ -55,3 +58,11 @@ export function blockSays(output: unknown): string | null {
 }
 
 export const isOutsideCell = (cell: Cell): cell is OutsideCell => typeof cell === "object" && cell !== null;
+
+/** The band's count, with what it counts: "12 requirements", "12 of 30 requirements"; a block kept before it named its rows counts bare. */
+export function bandCount(block: Pick<TableBlock, "rows" | "total" | "noun">): string {
+  const shown = block.rows.length;
+  if (!block.noun) return shown === block.total ? `All ${block.total}` : `${shown} of ${block.total}`;
+  const noun = plural(block.total, block.noun.one, block.noun.many);
+  return shown === block.total ? `${groupedNumber(block.total)} ${noun}` : `${groupedNumber(shown)} of ${groupedNumber(block.total)} ${noun}`;
+}
