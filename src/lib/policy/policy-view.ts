@@ -83,7 +83,7 @@ const SETTING: Record<string, string> = {
   "drafting.reworded_accept": "Same-question link line",
   "drafting.addendum_change_accept": "Addendum change line",
   "drafting.promise_red_below": "Unsupported promise line",
-  "library.carry_rfp_approvals": "RFP approvals reach the library",
+  "library.carry_rfp_approvals": "Library gets RFP approvals",
   "library.fold_accept": "Duplicate fold line",
   "library.conflict_accept": "Conflict line",
   "library.family_accept": "Answer family line",
