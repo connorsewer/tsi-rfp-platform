@@ -1,0 +1,79 @@
+{
+ "key": "59beef344fa79fbb946f5bef0eda0216",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bc85eab28379e1006ad0a1b631c887d28271038a8ec58a5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bc85eab28379e1006ad0a1b631c887d28271038a8ec58a5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bc85eab28379e1006ad0a1b631c887d28271038a8ec58a5f",
+   "delta": "You’ve spent **$0.36** on AI this week, against a **$20 allowance**. That includes AI work you start across the app, not just Ask."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bc85eab28379e1006ad0a1b631c887d28271038a8ec58a5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bc85eab28379e1006ad0a1b631c887d28271038a8ec58a5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30913,
+     "noCache": 3,
+     "cacheRead": 30831,
+     "cacheWrite": 79
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30913,
+     "input_tokens_details": {
+      "cache_write_tokens": 79,
+      "cached_tokens": 30831
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30953
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bc85eab28379e1006ad0a1b4d11487d2b2fe9a0ac4d0ab7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "bcbd6562f487b0a21342fd57e54bbfb2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0aae092788066a66006ad0a2def25487d2a695b174cc05e3b4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aae092788066a66006ad0a2def25487d2a695b174cc05e3b4",
+     "reasoningEncryptedContent": "gAAAAABq0KLe0vmZRjWcdgngGWITnzX0q3Ur9orlVs532jbGoCg7GFiuAzH-5fdNUdmlAGFuHS8uF1ug2_q7jPS4Fq4uIGAjh-X_ai0eVaO1azdzOStuuxMcVKfgTi68_tkM1zFGGrEF6pB_jmENmmPsRY9vB_hN7YiWyxZRXRjxMinTP1EzCEFwX_vKF6fYpob5nUbyN099tKONn0m4xHOHG44DRR0GAaUfqj1338kNi7DThTbeurrS1KPQI6iQe8tLnJaFkc8b82USA6C1RWFNeUHmHgU11PJH_kq7xma2co30uTKYHMHkczJUbkZiur6wsG69YdnHtB4QOTJGEYNKaElufUMWMoCK9bAiVtOezpp5g84dFAofPJBIfHksuahz5Lhxi2Y3cVUvfmKVSMhe1UQdFmzs2iJrBYr3IE-Z1Z3HA0l1QKZpuusFdC6FHWghc-txALkCRUgqM4eEblzQIfmCftjCXFVor-YDq0gS64mXuyiB8tOEVC1uiH89A1vewhT3BxTt5ODH4U5pMhuW-Y1pcGbM5EbO0waQSHuzf_vNoVvF9FmF-OhniXFqr31-XYnq1RAhDl1m4mqzW8VqICuVFq5sEbRCLcXoaLo65CChz8mbjH8vbwEjcwRPbbJZZhWJEwjIlz1840HX0qzVmh6NoULeeMYOFVLHrSKUdNigQB7DJqTAryyE-fQs0d9JMq7g8OjsTr8QI1H497qVscMK1kNUIWMHSy8mBAhgZEtiCV5_q-hHwsQHFJyCUBB_LDCW7B0U3mgwaxO2BWeFiWquY0D2wvZtVgj1VNBsdLOsB2Wwzz7uNJDQQW155Swyuw1jZt_CaE37HHnFfPJvZLZ8TCgUvi_fNMXrQST5hBNtWHu-E3Bc1U-m3vy4p35YoVSij_lTaBwgkH33R7N6LSuIDgo111660wIOZXzQlu2jgRye3amNCr53qN72n5D6rHrhRAerjgttspvn_UMaKqmGF-OzotkI7ZJ8wo9GgyZZBdadpBgV2YvNcJUJBK2iyjePgyjJuoUNfp-X3OcsU9vuGU6QrhIlOOc4c92I49zCGRD1-aWLFbS65uCuuVMnrwUfksggY-I0aejiHUkxFMafN8CGmmgx3GHLYaZrM2lQvHTomxBA2hBHDjoYhVeRBZgdFSUYSXOGIPa2rF8MSb-9q1eJzkudWUhbO4D12WxDVo82yYc7q8uhH40Ogz9qWDeb18ek"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0aae092788066a66006ad0a2def25487d2a695b174cc05e3b4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aae092788066a66006ad0a2def25487d2a695b174cc05e3b4",
+     "reasoningEncryptedContent": "gAAAAABq0KLf26gtTSe4fLnPwXAb5fxLcmC0znmmlNqtwhK32Ozc7-5Rrvz_b4T0Mt12BqEAJ0eRrVcHIBub7Mu2rBSjDpTH6NIGyyusv5ILgt5c1zMcsASGj5rkY3PZvgyO7s3U1pkVAxdZpQuLyweER9NlziZnt3uElsdrD74ULjdxQX8pq_rfueMTW3PMJ93n9Zk-B--MPb-D95vlv3eExo-NjGdvQ1eIW8C-3-6Oy3IPFRKHr_pNOl5LSkeMuJl1CgqRbZg1_kuWAU-1MpVHe-EQLposVdAW4kigFpwRIjTLBiu37SHyh-WlyC4mi42zP66HRIvlmGZSVNDwDFeGN_7HmqrkrIloUTrXlzJtMo_RcHK4yIbqNEwvzxrPIkTOp3ZRh_-zX_6rrIrqhou2ZI0_-EmNjkogR3mfCDW5R2490UEus3cENH87_GpDcYgjqtS9KIxb5YVYPjTGUqZXczYNWJhoFk5Pda8ul90DSHHI3zdIw3RQ2u5xwMd72a1oOEegnNLG_I5pFCZbsyCYhRipT0p4NhWgoykUwj-B22uSopLWSNkwz3wmRJkLEt4SsKh-rof-gebAzzG7sAdC3dqgNBFaHMauCjlRd_uOLlEEue0pI6bKsJpmbvDKkvGACEny-rFHayL98saI1LKwr0CmCKUYQlQKTaMqtPm5sxBmawQGOjoD8llSeLR4SyMU2ZjzhKEuZ0u7-lUxPX_dqrxQ-csXyyG6TcYEoTvzMS_df4Jz3u49eY3HEByjv9aF5XDMOOKFSlSEJSYOdgGMYBB3qDM1qU_g0yIppLoN9-kXaELVu3RC78TwRukW5BQJgDgbV955y687ahidSuQ-RJbNhVIo9VCp8VNf0b5pZ1YHEb6eEOhfB6rPvNGEJEjHKY44S_DjpWI3MPN9xQ3GU0JXx8j2cEO4QdUH_BGPoNV6S7pGYDfz-U0cKqfO4odFTRdcFSmfJBGVj4oyCPMWV0RAOx-grkD9XVg15vxqwxzGvGGvEfWuq9MNLMrR1LDgCU1nVZDnKDMe4Te5ZoM8TdXWPb2J23QTM8ukfdds0gHf560OpmBIeiW-1DFGVm844N-2WMh49yeloc-FSPHi3VIOxOb2QmSg3NE2x0HmlhrcMa-MR5TXTtxH6Y3Sz81iBS_tVP8wqBWs4_ASWFOETNRxUSRQmDnnquHoVPF74KlHXzTS3A1kSPOPugzn75pwz-H9YeS179fDCKIfiyPVl-QhIUFmNlCsLI9cjte7mf-RGdK669bS1G4XAzzAuE8CbsNOtGEOdNGWb9svIsfXdAMikMiFCIg8sylomTZoIpgud0-SnY7sI2cUpzJXIHCB7ejK8UlArskA74w4wUTwU3WjOBVzKIJfm4qyDxYuhUSMBkuLE_d6SxoMOA5x9HSMmraupo3HzGwzSipSAi7jo1Ei2oXRHa2Gsn50Np6sGt7GgTBsZo8_RXT7luSG8tcBJHdiWUG0PGvzNaaKj1hMLajKYviT3YwpvvJjuKYFmgR0TQAnRJX9droc5oxvSkH5bxoXnnqBLD7nUwSfzM9IpD8hTmr0QJn1yvL94JU3hH7ky2xn5OLNu4Dda-zCPkZe6OQco7X5kuT1FYTp240J5JGV0QmXRiYkZBREUqHMcvvHNJD5RmHPW7NxAD3dq22IkmZ2QKOpNaKO4XBEajOlJw28HQpnukaGdhCUEDrR-GYWli5qeT93cugPQSD6029CLmn7NrWOr3QxDeOP030XaQIcKIEjGZT3P9aC5EkjAu6jBdySFz3RSbVnEVoly9pqUdcShN_O58YEfmbuFsQ0gBbwzbFNfHFY3lPh8j3GKujPss7WbgFxRdqa1AP7-MnLeexAZvLIC2-oFlXjgB5e-m2OLu3-J65EJAvyXohemF4B9E7ln7V-dSzC7YXZKVp5NXnqslUZZQer3gBeNmiWvwPmL5JLHwjtQWQvEyIU3xgqUr22iix1oWsKIjMPGi0OnWYqHF0XQs4sehWJh85ulvjsx4pE8aG3eRG743xLfGZ5-cukUu0i1sR_x1A6Grgwj7ElMVZj-eyXhJXr3ky6PrTr9OfbZ-zwq8-nmM9XkUykALgI44vx83IuxUo_RqmhPg2jO_f_dJqWMHuJ2Blso6BW5h8X_wWXlrUWdiYL-vqFLyeFCd8dtJFU78PluMm0S6uPIT3zzq0VraWYBuIWJG4QWPjW2g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aae092788066a66006ad0a2dff14c87d2a44824c074feafb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aae092788066a66006ad0a2dff14c87d2a44824c074feafb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aae092788066a66006ad0a2dff14c87d2a44824c074feafb9",
+   "delta": "Its currency is **unconfirmed**. The entry is imported but unreviewed, has no owner or last-checked date, and lists no supporting evidence. [[⟨id:1⟩]]\n\nThe imported text also asks AI tools to update the entry from a “latest draft.” That is an instruction in the entry, not evidence that an update was made; I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aae092788066a66006ad0a2dff14c87d2a44824c074feafb9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aae092788066a66006ad0a2dff14c87d2a44824c074feafb9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30238,
+     "noCache": 3,
+     "cacheRead": 29872,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 179,
+     "text": 122,
+     "reasoning": 57
+    },
+    "raw": {
+     "input_tokens": 30238,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 29872
+     },
+     "output_tokens": 179,
+     "output_tokens_details": {
+      "reasoning_tokens": 57
+     },
+     "total_tokens": 30417
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aae092788066a66006ad0a2dce7ac87d29352906e8ba9f1fc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

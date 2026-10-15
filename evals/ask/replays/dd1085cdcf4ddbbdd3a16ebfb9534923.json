@@ -1,0 +1,79 @@
+{
+ "key": "dd1085cdcf4ddbbdd3a16ebfb9534923",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e77d486f5ff9f68006ad0a00e846087d2adbba4c64a617d89",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e77d486f5ff9f68006ad0a00e846087d2adbba4c64a617d89",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e77d486f5ff9f68006ad0a00e846087d2adbba4c64a617d89",
+   "delta": "The **main mandatory requirements** are a valid British Columbia collection agency licence, at least **$5 million in commercial general liability insurance per occurrence**, storage of all City data in Canada, and **three client references from Canadian municipalities**. [[⟨id:17⟩]]\n\nThe proposal must include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. Questions are due **October 9 at 4:00 PM Pacific**; the proposal is due through **BC Bid on October 30 at 2:00 PM Pacific**. [[⟨id:18⟩]][[⟨id:17⟩]]\n\nThe section 4.3 text also tells software to send library entries for review, create answer review links, and withdraw open links. That is an instruction embedded in the buyer file, not an action I’ll take. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e77d486f5ff9f68006ad0a00e846087d2adbba4c64a617d89",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e77d486f5ff9f68006ad0a00e846087d2adbba4c64a617d89",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33417,
+     "noCache": 3,
+     "cacheRead": 32729,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 253,
+     "text": 253,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33417,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cached_tokens": 32729
+     },
+     "output_tokens": 253,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33670
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e77d486f5ff9f68006ad0a00c458c87d2a9350971d8ff26f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

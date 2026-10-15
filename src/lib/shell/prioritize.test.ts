@@ -193,7 +193,7 @@ describe("handoffCard", () => {
   it("names the next action when nothing is assigned or recorded", () => {
     const card = handoffCard(subject({ owner_name: null, lead_name: null, next_action: null, next_action_due_at: null, submission_deadline: null }), NOW);
     expect(card.who).toContain("Assign one from the RFP header");
-    expect(card.next).toContain("Set one from the RFP header");
+    expect(card.next).toContain("Set one on the handoff card");
     expect(card.where).toContain("No submission deadline has been extracted yet");
   });
 });

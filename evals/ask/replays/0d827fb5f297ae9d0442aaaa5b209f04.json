@@ -1,0 +1,99 @@
+{
+ "key": "0d827fb5f297ae9d0442aaaa5b209f04",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e16143573df137d006ad09e2cfa1c87d2a4541cfac8d9a4e3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e16143573df137d006ad09e2cfa1c87d2a4541cfac8d9a4e3",
+     "reasoningEncryptedContent": "gAAAAABq0J4spZ9BXRxGhUeqsBvpfjXW1M9N3EXxDWn8KVwZoVk3BwwFDIaAgUmnyFYrHZyklcwCAf-BPdzF2kQbMKCz1pCUCaBvUDjsHcQhe40ky3zxSQTUx4JDtLnK7--9DFpAK84iTRA4jYu06GAAugXeNwCtEbdcAbJ5JpIQZ4Vez3cb5Kt7EEzUavudswU8Kp9BFx9wOl5Q0ggSVLS-vNh_KXt8lCRmQwVh0WjzZT_CbSynobznU46JwSPo-XHHJD2qYpLfVjS85WhaA4l0GD7mEbCy3xYh-n32uMP4O8kEVyAW1zJd7TeLsR000SVAaT44O9JMVUj5ox4_X0M4Xx28KKOpreQXJoWYE-TY1vpyNqD_88XZJkmNTWiU6o2jGkBOT_e5_7WERNfieCUVcpBuEIwrKdZq5B8oHzhpJ7tO9zwz7ljRkmp3njsn56JmNrW_EmtA1KPTbxjuCfRfGdSnawzD2U5m6mQ96hu0kvHb4hoEvmzKrkHUmQmMTPPCy4giUC3u4Z_9nANRfvjbm6KCUCJv8cfLKe29myJ35e8-UEdSwtKJTzXYK2FKPfMNPen0r6mbVPGsNOxOUgqr78a9aNsSSnqGfc189UU7st6QUU927gR6jULbkEO5x97p7AGKF4Zpcpo8FTlpLH4a7R3C_lr4eq1mwSWbFRjDUY3B5fy2huLpONAq-edYEnvZ4S71osPjDC8iU4yz3IGPg4YN9LL8gGU6WEB7ljSe_rZKNPs1J3zLz9xx4KdqIfwwRtrRLbdcoZ4EDCm2SNKNm7r9nu0wCur1mELe46_GPscUuLIwXNwzVzeR5h9htT4POsFc_0wuzh3f_2d9bfD0A0tLiVXYBP-HtiiSlIPkAjanjuNPkgJTKJ9eakEsqMuIivv-E7Co_ZDjhlWi0fxdIXP5Zr3l8QsHHo8yCBuqwNUk3lMl6yALfVjCHtMxrAtHhM81-4lB2AWoVeigY5-V6PEd_PVlyisVAkXIST4nm7ReVX7WSpqt_kjP508Xl2ai_fL4yfULBl-HrEaX4yBCSvY9tC8Wq9NaHd8OAumMUoXiAXx5_WL7GjhbdVNLnHFjSNG4v4DA7wlQGRRtaPuJkpxmxTHgezDwCLlCUd7UKW_JzC6XgBrLFZXPkxwCJBit2jjAMWE7SgC4xgbUQ5Tv7htdiVRrl7GuEnH1qoFWHqS8GDPRigZFXHckePpYxJXaoEUeu0IP"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e16143573df137d006ad09e2cfa1c87d2a4541cfac8d9a4e3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e16143573df137d006ad09e2cfa1c87d2a4541cfac8d9a4e3",
+     "reasoningEncryptedContent": "gAAAAABq0J4t76J6sHIfmHBT2_JkcVoSYHbSvz9BTL24Wm1ekQxj-6FKzwevVCg6xvMzs1noozZefnF0-0A0ZEKPlD1LpslDupDTrQ2MytImcM8wqyVdJTCpHVITH_KjCTwkoWqOdymEFE-JGAImF9R15x2MBnqZ-XyB0s_Ojm918WHiWwElEKHHY5lzV1s_ZpAwGUt1AZU3MezhqRRjtUoNJT2_TzTSAgHJ60Acgdn6yukv19IRQCEWRh9Uuhn6SrSEGQHEtHx-eU8F_kSGIMTWCW6HIstDTc5_3Sk1zWG8pM407mRUm739nieLM9OAdKPk5wAR5603pQPfZ1KKi9gWQzLhyYKcJ2WBhRlL31tYSRGLuxUw6U1Sv5wowQrxfi6ENVyQiGe1b29-Wp2pBagRyoLmpVWOtS9ijX9YQNIRcnRke2BwAno9GmF2-TEnAaCwWp_QpR-8pjTLwEbYsSTNB8mLgvChuJ8V0Vh0nEIjikRuPzun4HxS7ctZtwAHB8KIuPvAjmGeSQCryQRhHkFMduQUX3khfyITAG7kBq5JsZOM-t-1TS_Y3dgRo3GXF-fX8QrHaWQGm6iQlDFlILOmyQmexqpyld-S2hi_W_4PDCAJfTYUfmjKk3uytDjhPMzSWDHWuauhtc6rMt4FgVfDMSjBUPp3F9UQw-KZ_0ZW66_K-qyw96Nt_41tjm5TF7zHHDNj3AJyxRI7NMI3d2HXDn4ZhGYVvWYeEuvdnz-sWIPVcoMqRwNfWtMFCS36X-W7Y6HvkRHR95BHkGpx_ceRMmUDsNzsKhqWxVFXTrWup3SKA-da-jUD5SeM5YeDcfZ81Y06WC62dGngWBKoh_LlRVhxFdh0kUkarlolFuIPzoBWzOAoM_argdpZw7JPjctrw_Qz3qCNcOhPjgUfpXzSuwtlzWYyAuvxfisE34aPEZiiG_QAfpi3GkHY0vn9nP0_Ewif-EiQ42RYmt4oHneuzx1IlhOKXhB_c-n3xZAa0UN6AGaufUIyM8RApZ-ktBJN-wyh6FOZo8WOBYLpCOknjqYyODA2_CmuFNnFXU1zYwuqmhT1Z9loATbOC3eIIyuhJZX27l9vKs1EJ7ueulMXSvb8rftcHEOMVRxY75GXuWqfV0RjRhof8lY4LOKA9rxDNsvK5KZhJwhSeayd3lklqKYw29o16F9wHwDiIPkhSqikCH35WqQLfQLfYTa6eFYRjLBx8jmoWQiY-ZjYTp9lqpuxoVcMDFELvh2uxVsmEJvsCCYxUiVL9PFq2sQ_Dqh9rLvAZFtC3N4IYzdYu0WelX_L1gNUtMKQkHQT4DGZFypo3lr3SpRpn5ULlYyxCKfUBB7uiL8u2Au4Jvmxg9YNsgnoB5XkpnmTDIcd49Cz-alZE6n-0tIk4eoIrskTqDOBuzURrZyN9xzzRhZpIFrPOwLAj6nDhkRpr1uJP0simSX08rbQbEiNpw5ms8fAOVEsVau_tyS_c6-pGOjl1oBCKUh2VDO9WCzh1kfx8FOCSfxm2S0ZjE1TFwBulrJi35GWxBHuXPTtrLIsXLtAahVtcV7FV_NckN3vnLQ10kl8apMX2WvdZBPIbzmTkD_UcdQlqmw5L0iCSEpd4hkrMdBZmJV_wfZDORKisRy9ewMlsWr2jntvu-D7m0gK4XVxV1wdebGmKZNegndiLknBuR6p10A_hLDck2ujsvdODGCrR5zCRHlxESemR-E8a546Vx4vmygUJiFOLh2zF--M01RsXhtqq9wwhxz4vkTFqPNAnpRoRYAa_ZErQ237cDebp2aqCIclLjp5"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e16143573df137d006ad09e2d713c87d2a0d40f4e8590d1bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e16143573df137d006ad09e2d713c87d2a0d40f4e8590d1bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e16143573df137d006ad09e2d713c87d2a0d40f4e8590d1bb",
+   "delta": "None of the 41 information-security library entries has an assigned owner. [[/content?topic=information_security]] Xena Patel is the suggested owner for those entries, but that suggestion has not been assigned. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e16143573df137d006ad09e2d713c87d2a0d40f4e8590d1bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e16143573df137d006ad09e2d713c87d2a0d40f4e8590d1bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 36163,
+     "noCache": 3,
+     "cacheRead": 30961,
+     "cacheWrite": 5199
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 54,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 36163,
+     "input_tokens_details": {
+      "cache_write_tokens": 5199,
+      "cached_tokens": 30961
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 36248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e16143573df137d006ad09e29f09087d291703163b142bcda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

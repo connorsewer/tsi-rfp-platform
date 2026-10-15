@@ -1,0 +1,79 @@
+{
+ "key": "7eb01d00e36c151b84d74d4c201a1728",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e3a3e1778840695006ad0a6f0f3b087d2842f775bcd84ca4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3a3e1778840695006ad0a6f0f3b087d2842f775bcd84ca4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e3a3e1778840695006ad0a6f0f3b087d2842f775bcd84ca4a",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates, and library read. The package will appear on Decision when the run finishes. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e3a3e1778840695006ad0a6f0f3b087d2842f775bcd84ca4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3a3e1778840695006ad0a6f0f3b087d2842f775bcd84ca4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30325,
+     "noCache": 3,
+     "cacheRead": 30184,
+     "cacheWrite": 138
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30325,
+     "input_tokens_details": {
+      "cache_write_tokens": 138,
+      "cached_tokens": 30184
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30394
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e3a3e1778840695006ad0a6ef3d6c87d2a518be5ff22ce08d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

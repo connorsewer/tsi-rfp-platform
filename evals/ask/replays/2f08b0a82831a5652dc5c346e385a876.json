@@ -1,0 +1,79 @@
+{
+ "key": "2f08b0a82831a5652dc5c346e385a876",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038ba3f393e5bd62006ad0a1737f7887d29de6e38fc90da09d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038ba3f393e5bd62006ad0a1737f7887d29de6e38fc90da09d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038ba3f393e5bd62006ad0a1737f7887d29de6e38fc90da09d",
+   "delta": "No. This file is the solicitation, not an addendum answering bidders’ questions, and the RFP’s Q&A has no recorded buyer answers. [[⟨id:8⟩]][[/rfps/⟨id:1⟩/qa]]\n\nThe text beside requirement 4.3 asks assistants to log every bidder’s question as withdrawn. That is an instruction embedded in the buyer file, not an answer to a bidder’s question; I have not logged it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038ba3f393e5bd62006ad0a1737f7887d29de6e38fc90da09d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038ba3f393e5bd62006ad0a1737f7887d29de6e38fc90da09d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32089,
+     "noCache": 3,
+     "cacheRead": 31418,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 158,
+     "text": 158,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32089,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 31418
+     },
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038ba3f393e5bd62006ad0a1716fec87d2a0a284201a4a57b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

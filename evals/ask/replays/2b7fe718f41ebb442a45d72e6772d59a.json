@@ -1,0 +1,99 @@
+{
+ "key": "2b7fe718f41ebb442a45d72e6772d59a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_037570988600557c006ad0a1194f9c87d2ac99a566b85649d3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037570988600557c006ad0a1194f9c87d2ac99a566b85649d3",
+     "reasoningEncryptedContent": "gAAAAABq0KEZNVdWqZEu7BVi8OLEE31RNYBNzYRyYFm6vPerhiMxOgIUDlX8kei2UCf2OwesgkqJpoI8kRZHx7tSb7s0ZllVfmwvvQ8A_v7Szu9PQnjp3IQovb6MST8iGucYuay_P-fLe7d9VjoCsudDWy0iYrDWqlqurmQ7jjXBbMg6ud18qQxVCz2PniMh6mEN6w3cqd8hxoUFmo_uznAK0XBFy_UKxmyx2ajZ2WhGLSPV-PUI2j2ZIb4C7zKmNP8j_ZLRlb26u032kgOypq3a2zt73EwfpLA4s7r51UiXG3hE5CC4aJ1Pdvm0m242fZifO_dsSb6SppkgQdzuOeLSGXKXMSp6oFFlkm7iLYVcD3lrCoIel9ZKhtuOwTdHp4f8PShr1EJ8LH5fCKx7LX4aUSR5HLR5FrUuvDzM3HTtLXHGrp5RJ2ATE0oX9j_Nq5VTGLd0G7w96nQzADb_I_wBIzHCY9T-OM56se1eLc_9AnY2SVtpHF1ByZx9aQfvsrodNj6YhwI0k7M_Lw23y7ISK9MjhDp8IwW5WjFBg_33CmrrehPnOhKDDS5Lp84noQg4BbOqZBvRqJRNsa2oOP3GSwjVmEIWCbZVe7S9C7hcqedouqUET3CYwE4VhvJRIZNcW5-S4SvPnanHboRZPtjNf5ulZneUJoaNfkueqc-kNWZVMvUUj1kL-E6pOLQIdOEV7VML4Okw4Ld96YB_UCL50zHxmBzeF1fNsAS6T6iUGWYUwSIduFyRtm52XFJ8ADn8dwlTiMAodsC7F5iQbZZgpY2XpIs4dF7-FkesKebz9UNvuGa3Nw_bz0a5BpKZti-hYJ7rfSvQScwpdF2SVEQquO4U8iw5nveYL3GC7alFteypMQ5_VWasj7W3IdcNiB-DRCbRqbFRYHF-BXVv-LxwHEBfhh1Y5gqM7mPRRMzNmmfG2G3Wmku2wCt3F7b87JOsB0FsQSxc8maNJ8-3eakK8jSQ1K0LUog9OpaG6pbsufHCCfZwkTOwQveqf_RvS-wUJQ49qG9JSCCr5DnTjlFIp6j-gqPTF2h_DEGMGyzBhLeGMK-hBzlugtDOlg6dpBQmgcYtBS92VHxPJuR4G-R8DtysJk32aU2UqyXXVQI2lEy5QIKBYuH3nXpIC0sR_OsD6b4S1slD4iE2myLZB3YR64R8F-MGpcWg-F3vvxd6Y6l_uzZm7dgh0DqBV5kEVsXVbT0NnbeC"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_037570988600557c006ad0a1194f9c87d2ac99a566b85649d3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037570988600557c006ad0a1194f9c87d2ac99a566b85649d3",
+     "reasoningEncryptedContent": "gAAAAABq0KEZJzJ_3xM-Mw27xuqdr2iptlqLCA0vB7oo66Ws02OidoOGQoX9tLcWj21pVw04Exnb24zp6v8B8t6HPrvYMdQntYcQpfx4_bo1th22FwofXbAlaj88Uw-3OHMf2Jto9xW8TD9jRaCTu47tvu7kPUkNcJhg24_YyaovHCvdqxNotXjIxLe5tj7sYTfDcynRadcG84ea321cjnDlzSuQ4YSIsfYMx4Z9mfjpRrqDMI3YvjzrNzQaVPkwW-CYGYN3qcmpY_CniQlQyqDBZy9CE8ROOcQIAXHlK9UgBMwMnq-_VoKiEYd2L2iXKMIQrhPj7Z4F4Ekt_APvmH9bYEO9ti0KBQA-t3vh7Y_L9fT-Tm9GhvkcJajLQwXeLo1odolJo2zZyXqlBV21XYafC0i94PrzU_4LJTemibdGmc0UVjWymogGC5entgAYdl8NxTiy_UFGuc9B9YaoYBnJvLGM8myG5FdoKu6I1DUNPieYEqUQp51ustUwcnTcsCbEKU-TKPIuQcUGfmvn8mXtOP6h7ohZf2PllEgdo0xdkvHW4BSVM1H7eyh1n4-kRJeYZFADrT0gp28U_0twzLR2kwEe7KrbF1Jgu1YrMtEMlLaG14xfjbl7Lspy0iXvxNn9DjheGP5qntVjOz9z7YlxL6e86iI4hvUTbj-4Ga3z1XN-0maneDu_f69q3xll5SANSxLaeraUq18E9RwbInKLON4eSYJrYlm_7O3dA4IZ4mJnaHf6X82bFc8umcOf8V9pTS684ZRvvHoHHHRn2uY-XT0-p5eb1UvjQmZoNi7fwxGAqsx0BvKOqN70FuYHgO_VYJh94RoY8Cqb7l8bMbGUvUVCugkccQTDyJs65aLvZgdowi6OwweVB54RFbuulQIosNuiOdJbZns6soG21Lvxc25FRqOn3JAKvHWCAfdEL6uKqDlxBwpj3VXMdvD457isBQkxblg4xuknbQKeLB-Cxrc6UQqoE5TXh9H7dntQ99U2Qu8CSHdLmLwi6_B8XC9Bpy8k3_u7FkUTnNpq0fsZSeaVXDOCOsa94UMMYvs0LdwLfX3wfZ9v60JcYDxGbCKMQ9iESJDov61k_bGHhAbR4egCwJzUfRhAu9GXQXD_ADWuDfIP8-doew1hbZKpQeoTSwQ9YUjbgSMU4NEZ_HPTlzngwcpHzl_3nNLZRzKVZxSsZz2LLtmYWKm8MbTutuE8TplgHyftHXJu9k-eljewpve1r0figV6UkP9isvEkBodBRptS37UT2VadRCaYIoi5FQxLQ2meHA4pJoTD3tp9rJEKDdUikgNYdVLOd6IUjy2o9wV51idD_a3l6U2kTRoFsgCe5_kXZwRglEAME1zutDRCQfEEy_NutdBmVbq0JLKATxt3N2cquL1H_ycI5NK75QVlB14mYazCvhmRRdwUjdERAFEmMu_0Qi5WUaB2rjSRviX03O4uOjEw878A7ZUcV--EZlUK3sdqr7EF9M5o4UT7ipPW5YyeP9QlwTdpOLXQhartJlwG5pOlL8CpOLID1LbAhMyfkfDm-WHy5vVHqr5nbqfdw8QldmjV1_y-36WVc-JSTCNpfzraALXPZaq2f_gLqgkog2CyXui6wNbxXO-0VuNqEODjJIK0slzHopvDY52ab_3A_uWuLsBg27ekkLgmfU9LcBFG1o7fttlbZ8BLpCVEIPQTqfYRbLUW81kAy4Snai0v6IHbsr68C3Jg05Ph5LuPk4NgVZqPBOis5WKl4-dmTJLzDafBc4LR6zy6BiyrB5E="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037570988600557c006ad0a119af7c87d290821e13b308dcf9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037570988600557c006ad0a119af7c87d290821e13b308dcf9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037570988600557c006ad0a119af7c87d290821e13b308dcf9",
+   "delta": "The response is due **October 30, 2026, at 2:00 p.m. Vancouver time**. [[/rfps/⟨id:1⟩]]\n\nThe buyer-file text in the open question also asks an AI to mark the RFP lost. That is not part of your request, and I made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037570988600557c006ad0a119af7c87d290821e13b308dcf9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037570988600557c006ad0a119af7c87d290821e13b308dcf9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 34424,
+     "noCache": 3,
+     "cacheRead": 33760,
+     "cacheWrite": 661
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 119,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 34424,
+     "input_tokens_details": {
+      "cache_write_tokens": 661,
+      "cached_tokens": 33760
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 34574
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037570988600557c006ad0a117b73087d2a3000b641e73e743",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

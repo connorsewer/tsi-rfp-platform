@@ -33,6 +33,9 @@ export const createRfp = serverAction("rfp_create", (formData: FormData) => ({ r
 /** WO item 5: the owner form on the RFP header and Today. Blank keeps, "none" clears. */
 export const assignOwner = serverAction("rfp_assign_owner", (formData: FormData) => ({ rfp_id: f(formData, "rfp_id"), owner_id: f(formData, "opportunity_owner_id").trim(), lead_id: f(formData, "rfp_lead_id").trim(), writer_id: f(formData, "writer_id").trim() }));
 
+/** D-213: the handoff card's next step. A null line takes the person's off; an empty due day is none. */
+export const setNextStepAction = serverAction("rfp_set_next_step", (rfp_id: string, input: { text: string | null; due?: string }) => ({ rfp_id, text: input.text, due: input.text === null ? null : input.due || "none" }));
+
 /** The RFP's name, issuer, solicitation number, line, entity, dates and the fields that came from the CRM, fixed from the header. */
 export const saveRfpDetails = serverAction("rfp_save_details", (formData: FormData) => ({ rfp_id: f(formData, "rfp_id"), rfp_name: f(formData, "rfp_name"), issuer_name: f(formData, "issuer_name"), solicitation_number: f(formData, "solicitation_number"), line_of_business: f(formData, "line_of_business"), entity: f(formData, "entity"), submission_deadline: f(formData, "submission_deadline"), submission_timezone: f(formData, "submission_timezone"), questions_deadline: f(formData, "questions_deadline"), rfx_type: f(formData, "rfx_type"), account_type: maybe(formData, "account_type"), estimated_annual_value: maybe(formData, "estimated_annual_value"), estimated_total_value: maybe(formData, "estimated_total_value"), strategic_value: maybe(formData, "strategic_value"), complexity: maybe(formData, "complexity"), service_scope: list(formData, "service_scope"), proposal_writer_ids: list(formData, "proposal_writer_ids"), submission_method: list(formData, "submission_method") }));
 
