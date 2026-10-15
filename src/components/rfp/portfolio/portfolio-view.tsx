@@ -19,7 +19,9 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Input } from "@/components/ui/input";
 import { OwnerForm } from "@/components/work/owner-form";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
-import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
+import { setNextStepAction } from "@/app/work/actions";
+import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, isLive, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
@@ -254,7 +256,22 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         </div>
       )}
 
-      <HandoffSheet rfpName={handoff?.rfp_name ?? ""} card={handoff?.handoff ?? null} open={!!handoff} onOpenChange={(o) => !o && setHandoffId(null)} />
+      <HandoffSheet
+        rfpName={handoff?.rfp_name ?? ""}
+        card={handoff?.handoff ?? null}
+        open={!!handoff}
+        onOpenChange={(o) => !o && setHandoffId(null)}
+        next={
+          canWrite && handoff && isLive(handoff)
+            ? {
+                text: handoff.next_step_by ? (handoff.next_action ?? "") : "",
+                due: handoff.next_step_by && handoff.next_action_due_at ? dayInZone(new Date(handoff.next_action_due_at), TSI_ZONE) : "",
+                by: handoff.next_step_by ?? null,
+                save: setNextStepAction.bind(null, handoff.rfp_id),
+              }
+            : null
+        }
+      />
       {owner && (
         <OwnerForm
           key={owner.rfp_id}

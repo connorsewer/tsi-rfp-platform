@@ -29,7 +29,9 @@ import {
   replaceWith,
   saveAndApprove,
   saveContentEdit,
+  setDocumentDetailsAction,
   setEntryRecheckAction,
+  setOneClientAction,
   setRestrictedAction,
   setEntryTagsAction,
   setEntryTypeAction,
@@ -39,6 +41,9 @@ import { SETTABLE_TYPES } from "@/lib/library/entry-acts";
 import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence } from "@/lib/library/review-cadence";
 import { RecheckEditor } from "@/components/library/detail/recheck-editor";
 import { RestrictedEditor } from "@/components/library/detail/restricted-editor";
+import { OneClientEditor } from "@/components/library/detail/one-client-editor";
+import { DocumentDetailsEditor } from "@/components/library/detail/document-details-editor";
+import { oneClientMark, oneClientRead } from "@/lib/library/one-client";
 import { RESTRICTED_OPTIONS, restrictedOf } from "@/lib/library/restricted";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
@@ -59,6 +64,20 @@ function replaceFile(item: typeof content_items.$inferSelect) {
   const m = item.metadata as { doc_type?: unknown; entity?: unknown };
   const doc_type: DocType = (DOC_TYPES as readonly unknown[]).includes(m.doc_type) ? (m.doc_type as DocType) : "document";
   return <AddDocument add={addDocument} trigger="quiet" replaces={{ id: item.content_item_id, title: item.title, doc_type, entity: m.entity === "TSI Canada" ? "TSI Canada" : "TSI" }} />;
+}
+
+/** D-213: a document's date, entity and person, as the importer read them from its file name, corrected in place. */
+function correctDocument(item: typeof content_items.$inferSelect) {
+  const m = item.metadata as { file?: unknown; valid_through?: unknown; entity?: unknown; person?: unknown };
+  if (item.origin !== "document_library" || !m.file || isRetired(item.trust_status)) return undefined;
+  return (
+    <DocumentDetailsEditor
+      validThrough={typeof m.valid_through === "string" ? m.valid_through.slice(0, 10) : ""}
+      entity={m.entity === "TSI Canada" ? "TSI Canada" : "TSI"}
+      person={typeof m.person === "string" ? m.person : ""}
+      save={setDocumentDetailsAction.bind(null, item.content_item_id)}
+    />
+  );
 }
 
 export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
@@ -173,7 +192,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                 )
               }
             >
-              <ContentPanel item={item} replace={canWrite ? replaceFile(item) : undefined} />
+              <ContentPanel item={item} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
             </ContentEditor>
         }
         sections={[
@@ -199,6 +218,11 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                   options={RESTRICTED_OPTIONS}
                   save={setRestrictedAction.bind(null, item.content_item_id)}
                 />
+              ) : undefined
+            }
+            oneClient={
+              canWrite && !retired ? (
+                <OneClientEditor marked={oneClientMark(item.metadata)?.value ?? null} read={oneClientRead(item.metadata, item.content_hash)} save={setOneClientAction.bind(null, item.content_item_id)} />
               ) : undefined
             }
             recheck={

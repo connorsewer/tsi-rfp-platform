@@ -9,7 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
-import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
+import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
@@ -50,7 +50,7 @@ interface Found {
   change: typeof proposed_changes.$inferSelect;
   rfp_id: string;
   lob: string | null;
-  facts: Array<{ fact: typeof facts_registry.$inferSelect; was: string; now: NumberMention }>;
+  facts: Array<{ fact: FactRow; was: string; now: NumberMention }>;
 }
 
 /** The words a new figure leaves for the registry: its unit word goes when the fact keeps the unit apart. */
@@ -108,7 +108,7 @@ function keeps(db: Db, fact_id: string, who: { ids: readonly string[]; role: Rol
   return !!s && [s.owner_id, s.backup_id].some((id) => !!id && who.ids.includes(id));
 }
 
-function updateKind(db: Db, fact: typeof facts_registry.$inferSelect, who: { ids: readonly string[]; role: Role }): TouchedFact["update"] {
+function updateKind(db: Db, fact: FactRow, who: { ids: readonly string[]; role: Role }): TouchedFact["update"] {
   if (!keeps(db, fact.fact_id, who)) return "request";
   return fact.source === APP_SOURCE ? "direct" : "kb";
 }
@@ -329,7 +329,7 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
 
 type Preview = ActionPreview | ActionRefusal;
 const nope = (message: string) => refuse("invalid_input", message);
-const registryVersion = (fact: typeof facts_registry.$inferSelect) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
+const registryVersion = (fact: FactRow) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
 
 /** A card for placing an answer's new figure: kept for this RFP, scoped to its line of business, or the fact's own value. */
 export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }, who: { ids: readonly string[]; role: Role }): Preview {

@@ -7,6 +7,7 @@ import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchFilters } from "./search";
 import { rawClient } from "./fts";
 import { rareSearch } from "./rare";
+import { oneClientSql } from "@/lib/library/one-client";
 
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
@@ -151,7 +152,7 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
   return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals, rare: input.rare });
 }
 
-/** Of these ids, the entries the tagging pass marked as about one client, on their current text (as search.ts reads it). */
+/** Of these ids, the entries written for one client: a person's word, else the tagging pass's read of their current text (as search.ts reads it). */
 export function oneClientIds(db: Db, ids: string[]): Set<string> {
   if (!ids.length) return new Set();
   const client = rawClient(db);
@@ -159,8 +160,7 @@ export function oneClientIds(db: Db, ids: string[]): Set<string> {
     .prepare(
       `SELECT content_item_id FROM content_items
        WHERE content_item_id IN (${ids.map(() => "?").join(", ")})
-         AND json_extract(metadata, '$.enrichment.client_specific') = 1
-         AND json_extract(metadata, '$.enrichment.content_hash') = content_hash`,
+         AND ${oneClientSql()}`,
     )
     .all(...ids) as Array<{ content_item_id: string }>;
   return new Set(rows.map((r) => r.content_item_id));

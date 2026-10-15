@@ -8,11 +8,12 @@ import { content_item_versions, content_items, proposed_changes, retrieval_snaps
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
+import { documentRowFor, sideNow, type DocumentSide } from "./document-details";
 
 /**
  * The reverses of a library entry's field changes, for Undo this turn
  * (`@/lib/actions/reverse`): its owner, topics, line of business, type, next recheck date, cadence,
- * restricted mark, and the words a person saved on its page. Each puts back exactly what the event
+ * restricted mark, one-client mark, a document's details, and the words a person saved on its page. Each puts back exactly what the event
  * says was there, the mark a person's change leaves on a field an import also writes included, and
  * appends the same kind of event with before and after swapped; a Save's words come back as a new version. Each runs only while the entry still
  * holds what the act left; otherwise the change stays, and says so.
@@ -167,6 +168,48 @@ const reverseRestricted: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+const reverseOneClient: Reverser = (db, e, by) => {
+  const item = entryOf(db, e);
+  if (!item) return gone(e);
+  const m = meta(e) as { mark_before?: unknown; mark_after?: unknown };
+  if (!("mark_before" in m) || !("mark_after" in m)) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  const current = item.metadata as Meta;
+  if (canonical(current.one_client ?? null) !== canonical(m.mark_after ?? null)) return changed(e, "Whether it reads as written for one client,");
+  const { one_client: _o, ...rest } = current;
+  const metadata: Meta = m.mark_before ? { ...rest, one_client: m.mark_before } : rest;
+  db.update(content_items).set({ metadata }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "content.one_client_set",
+    previous_state: e.new_state,
+    new_state: e.previous_state,
+    reason: UNDID,
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    metadata: { title: item.title, mark_before: m.mark_after ?? null, mark_after: m.mark_before ?? null, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+const reverseDocumentDetails: Reverser = (db, e, by) => {
+  const item = entryOf(db, e);
+  if (!item) return gone(e);
+  const m = meta(e) as { before?: DocumentSide; after?: DocumentSide; changed?: string[] };
+  if (!m.before || !m.after) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  // Everything the save set, marks included, must still read as it left it.
+  if (canonical(sideNow(item)) !== canonical(m.after)) return changed(e, "The details of");
+  db.update(content_items).set(documentRowFor(item, m.before)).where(eq(content_items.content_item_id, item.content_item_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "content.document_details_set",
+    previous_state: e.new_state,
+    new_state: e.previous_state,
+    reason: UNDID,
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    metadata: { title: item.title, changed: m.changed ?? [], before: m.after, after: m.before, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
 type Saved = {
   version?: unknown;
   entry_save?: { title?: unknown; trust_before?: unknown; metadata_before?: Record<string, unknown> };
@@ -272,5 +315,7 @@ export const LIBRARY_REVERSERS = {
   "content.review_date_set": reverseReviewDate,
   "content.review_cadence_set": reverseCadence,
   "content.restricted_set": reverseRestricted,
+  "content.one_client_set": reverseOneClient,
+  "content.document_details_set": reverseDocumentDetails,
   "content.edited": reverseSave,
 } satisfies Record<string, Reverser>;

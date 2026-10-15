@@ -11,6 +11,8 @@ import { isDone } from "./lifecycle";
 import { QUIET_KINDS } from "@/lib/chain/queue";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { peopleNames } from "@/lib/people/roster";
+import { personNextStep } from "./next-step";
+import { actorName } from "@/lib/shell/people";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
@@ -18,7 +20,7 @@ const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sm
  * rfps-portfolio.md. Every RFP in priority order with what the row needs, in a handful of reads.
  * The next action is the RFP's top open act on Today when `acts` are passed, linked to
  * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
- * it only shows when Today has nothing open for the RFP.
+ * it only shows when Today has nothing open for the RFP; a next step a person set shows over both.
  */
 export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [], viewer: string[] | null = null): PortfolioRow[] {
   // D-132: a practice RFP shows only to the person working it; with no viewer, to nobody.
@@ -45,7 +47,9 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   for (const a of [...acts].sort(compareActs)) if (a.rfpId && !topAct.has(a.rfpId)) topAct.set(a.rfpId, a);
 
   const rows = all.map((r) => {
-    const act = topAct.get(r.rfp_id);
+    // D-213: a person's next step holds over Today's act until they take it off or a stage step writes its own.
+    const mine = isDone(r.lifecycle_state) ? null : personNextStep(r);
+    const act = mine ? undefined : topAct.get(r.rfp_id);
     const base = {
       rfp_id: r.rfp_id,
       rfp_name: r.rfp_name,
@@ -68,6 +72,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       // The CRM line has no due date of its own: an old stored one would read as overdue.
       next_action_due_at: act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
       next_action_href: act?.href ?? null,
+      next_step_by: mine ? actorName(mine.by, names) : null,
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),

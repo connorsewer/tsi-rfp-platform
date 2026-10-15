@@ -294,7 +294,34 @@ const CASES: Record<
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
   library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
   library_owners_accept_suggestions: library({ person_id: "p-neil", content_item_ids: null }, { changes: 2 }),
+  library_entry_set_one_client: library({ content_item_id: "ci-policy", one_client: true }),
+  // A certificate whose date and entity came from its file name: both come back, the review date and trust with them.
+  library_document_set_details: {
+    before: async (s) => certificate(s),
+    input: () => ({ content_item_id: "ci-coi", valid_through: "2027-06-30", entity: "TSI Canada", person: null }),
+    pages: () => ["/content", "/content/ci-coi", "/content/review"],
+  },
+  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), role: "super_admin", pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
 };
+
+/** A certificate of insurance from the document library, dated by its file name. */
+async function certificate(s: Setup) {
+  s.db.insert(S.content_items)
+    .values({
+      content_item_id: "ci-coi",
+      title: "Certificate of insurance",
+      content_type: "certificate",
+      content_text_or_reference: "Certificate of liability insurance.",
+      content_hash: contentHash("Certificate of insurance", "Certificate of liability insurance."),
+      trust_status: "imported_unreviewed",
+      origin: "document_library",
+      next_review_due_at: "2026-12-31",
+      line_of_business_tags: ["OTHER"],
+      metadata: { file: "COI_TSI_2026.pdf", valid_through: "2026-12-31", entity: "TSI", review_due_basis: "valid-through date in the file name" },
+    })
+    .run();
+}
 
 const SMEQ = "smeq-references";
 const BQ = "bq-references";
