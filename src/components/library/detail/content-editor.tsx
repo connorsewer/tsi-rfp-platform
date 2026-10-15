@@ -2,7 +2,7 @@
 
 import { Tip } from "@/components/tsi/tip";
 import { Optional } from "@/components/tsi/form-field";
-import { Ellipsis, FileDown, Pencil, Send } from "lucide-react";
+import { Ellipsis, FileDown, Pencil, Send, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -70,14 +70,17 @@ export function ContentEditor({
   /** What the Copy answer toast says the entry may be used for. */
   copy?: { trustStatus: string; conditions: string | null };
   wordHref?: string;
-  /** Send this version to an expert by review link, from More; the sheet is held here so it outlives the menu. */
-  review?: { people: ReviewPeople; create: CreateReviewLink };
+  /** Send this version to an expert by review link, from More; the sheet is held here so it outlives the menu.
+   * `owner`: the entry's owner when it isn't the person looking, for "Have <owner> confirm" (B6). */
+  review?: { people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null };
   /** The entry's own acts (Record decision) end the same row. */
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
   const [reviewing, setReviewing] = useState(false);
+  // Which way the sheet was opened: the plain send for review, or with the owner already chosen.
+  const [askOwner, setAskOwner] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftBody, setDraftBody] = useState(body);
@@ -186,8 +189,14 @@ export function ContentEditor({
                   </DropdownMenuTrigger>
                 </Tip>
                 <DropdownMenuContent align="end" className="w-auto min-w-44">
+                  {review?.owner && (
+                    <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
+                      <UserCheck aria-hidden />
+                      Have {review.owner.name} confirm…
+                    </DropdownMenuItem>
+                  )}
                   {review && (
-                    <DropdownMenuItem onClick={() => setReviewing(true)}>
+                    <DropdownMenuItem onClick={() => (setAskOwner(false), setReviewing(true))}>
                       <Send aria-hidden />
                       Send for review…
                     </DropdownMenuItem>
@@ -201,7 +210,18 @@ export function ContentEditor({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {review && <ReviewSheet open={reviewing} onOpenChange={setReviewing} version={version} people={review.people} create={review.create} />}
+            {review && (
+              <ReviewSheet
+                // A fresh form for each way in, so the owner's preset never lingers in the plain one.
+                key={askOwner ? "owner" : "any"}
+                open={reviewing}
+                onOpenChange={setReviewing}
+                version={version}
+                people={review.people}
+                create={review.create}
+                owner={askOwner ? review.owner : null}
+              />
+            )}
           </span>
         </div>
       )}
@@ -321,19 +341,24 @@ function History({ lines, current, onRestore }: { lines: VersionLine[]; current:
 type ReviewPeople = Array<{ id: string; name: string; department: string | null }>;
 type CreateReviewLink = (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result & { path?: string; expires_at?: string }>;
 
-/** The review-link sheet, opened from the entry's More menu. */
-function ReviewSheet({ open, onOpenChange, version, people, create }: { open: boolean; onOpenChange: (open: boolean) => void; version: number; people: ReviewPeople; create: CreateReviewLink }) {
+/** What the owner is asked, filled in for them to change. */
+const OWNER_ASK = "Confirm this entry is still right, or edit it.";
+
+/** The review-link sheet, opened from the entry's More menu. With `owner`, the owner is chosen and asked to confirm. */
+function ReviewSheet({ open, onOpenChange, version, people, create, owner }: { open: boolean; onOpenChange: (open: boolean) => void; version: number; people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
-          <SheetTitle>Send for review</SheetTitle>
+          <SheetTitle>{owner ? `Have ${owner.name} confirm` : "Send for review"}</SheetTitle>
           <SheetDescription className="text-table">
-            The expert opens version {version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.
+            {owner
+              ? `${owner.name} opens version ${version} of this entry on any device without a login. Their edit becomes a new version; trust changes when they, as its owner, record a decision.`
+              : `The expert opens version ${version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.`}
           </SheetDescription>
         </SheetHeader>
         <div className="px-5 py-4">
-          <ReviewLinkForm people={people} version={version} create={create} noun="entry" />
+          <ReviewLinkForm people={people} version={version} create={create} noun="entry" preset={owner ? { reviewer: owner.id, ask: OWNER_ASK } : undefined} />
         </div>
       </SheetContent>
     </Sheet>

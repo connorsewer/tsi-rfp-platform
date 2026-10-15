@@ -1,0 +1,73 @@
+{
+ "key": "10629a4309c436d5bb47cff994a07581",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067d082fcecaddca006ad0f2edcdb887d286a18afd89657c04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067d082fcecaddca006ad0f2edcdb887d286a18afd89657c04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067d082fcecaddca006ad0f2edcdb887d286a18afd89657c04",
+   "delta": "Press the card to add **TSI capabilities statement 2026.pdf** to the library as an unreviewed document. It isn’t in the library yet, so I can’t confirm it’s there until you press the card."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067d082fcecaddca006ad0f2edcdb887d286a18afd89657c04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067d082fcecaddca006ad0f2edcdb887d286a18afd89657c04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13511,
+     "noCache": 3,
+     "cacheRead": 13322,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13511,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 13322
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13562
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067d082fcecaddca006ad0f2ecd5fc87d28d8984592301627b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

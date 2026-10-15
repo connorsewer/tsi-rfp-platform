@@ -14,7 +14,7 @@ import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { kickoffAnswers } from "./kickoff";
 import { kickoffQuestions, planQuestions } from "./kickoff-questions";
-import { PLANNABLE_STATES } from "./plan";
+import { PLANNABLE_STATES, TIER_CHANGE_STATES } from "./plan";
 import { cleanTitle, pastDeadline, planDay } from "./plan-edits";
 import { tierAndPlan } from "./plan-page";
 import { roleLabel } from "./roles";
@@ -316,5 +316,30 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
       // Kick-off answers on the record: there is no kick-off to waive, and the page doesn't ask why.
       ...(t.kickoff ? { kickoff_waiver_reason: { asked: false } } : {}),
     },
+  };
+}
+
+/** D-220. The tier on its own, after the plan: the card names what it is now and what it was suggested. */
+export function setTierPreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return nope("That RFP isn't on file.");
+  const t = tierAndPlan(db, rfp);
+  if (t.pursued) return nope("The tier is confirmed with the plan on Plan & assign. Confirm them together there.");
+  if (!(TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state)) {
+    return nope(t.approved ? "The package has gone out, so the tier stays as recorded." : "The tier is set once the RFP is pursued.");
+  }
+  const toDrafting = rfp.lifecycle_state === "planning";
+  const last = t.history[0];
+  return {
+    says: t.tier
+      ? `Change ${rfp.rfp_name}'s support tier from ${label(t.tier).toLowerCase()}, under your name`
+      : `Record ${rfp.rfp_name}'s support tier, under your name${toDrafting ? ", which moves it into drafting" : ""}`,
+    shows: { rfp: rfp.rfp_name, tier: t.tier, suggested: t.suggested, moves_to_drafting: toDrafting },
+    versions: {
+      [`support_tier:${i.rfp_id}`]: digest(t.suggested, t.tierRec?.ai_run_id ?? null, t.tier, last?.support_tier_assignment_id ?? null),
+      [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state,
+    },
+    // The tier on record agrees with itself, as the page's form counts it; picking it again is refused, not asked why.
+    offers: { tier: { suggested: t.suggested, ...(t.tier && t.tier !== t.suggested ? { agrees: [t.tier] } : {}) } },
   };
 }

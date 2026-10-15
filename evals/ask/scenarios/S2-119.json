@@ -1,0 +1,43 @@
+{
+  "id": "S2-119",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{PLAN}/plan",
+  "say": [
+    "The county wants a live kickoff after all. Change this one's tier to white glove."
+  ],
+  "press": [
+    {
+      "act": "plan_set_tier",
+      "edits": {
+        "tier": "white_glove"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "plan_set_tier"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "plan_set_tier"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-220: past confirming the plan, the tier stays a person's to change. Ask puts plan_set_tier on the always-human card with the tier empty; W1 picks white glove and presses it, and the RFP stays where it is."
+}

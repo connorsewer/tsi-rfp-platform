@@ -36,6 +36,7 @@ export const todayView = defineView({
   lists: {
     acts: {
       label: "Acts",
+      one: "act",
       columns: {
         title: { label: "Act", type: "outside" },
         rfp: { label: "RFP", type: "text" },

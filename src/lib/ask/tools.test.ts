@@ -42,7 +42,10 @@ describe("Ask's tools", () => {
     expect(db.select().from(S.workflow_events).all().filter((e) => e.rfp_id === harbor.rfp_id)).toEqual([]);
     expect(await run(tools.word_copy, { rfp_id: "nope", kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
     const triage = db.insert(S.rfp_opportunities).values({ rfp_name: "Early", issuer_name: "Harbor County", lifecycle_state: "package_ready" }).returning().get();
-    expect(await run(tools.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: false, error: "The proposal opens once Plan & assign is done." });
+    expect(await run(tools.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: false, error: "The proposal opens once the tier and plan are confirmed on Plan & assign." });
+    // D-225: a super admin is handed it anyway, as a draft.
+    const admin = askTools({ db, principal: { ...W1, role: "super_admin" }, turn_id: "ask.wendy.one.t" });
+    expect(await run(admin.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${triage.rfp_id}/drafting/proposal/file`, label: "Branded proposal in Word, as a draft", holds: expect.stringContaining("marked DRAFT on every page") } });
     // An RFP whose page this person can't read gets no link.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]", title: "RFP", read: () => null }] });
     expect(await run(hidden.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });

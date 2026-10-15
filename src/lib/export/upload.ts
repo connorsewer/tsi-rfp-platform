@@ -28,6 +28,8 @@ export interface ReadItem {
   text: string;
   /** Authors of tracked insertions and deletions inside the control. */
   authors: string[];
+  /** A picture sits inside the control. Answers hold words only, so it doesn't come back. */
+  picture: boolean;
 }
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -67,6 +69,11 @@ function paragraphText(p: XNode, authors: Set<string>): string {
   };
   walk(p, {});
   return spansToMd(spans);
+}
+
+/** A picture anywhere under a node: a DrawingML drawing or a legacy VML one. */
+function hasPicture(n: XNode): boolean {
+  return children(n).some((c) => c.nodeType === 1 && (isW(c, "drawing") || isW(c, "pict") || hasPicture(c)));
 }
 
 /** Every `w:p` under a node in order, including those inside a table or a nested control. */
@@ -182,7 +189,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
           : controlText(content, authors);
-    items.push({ tag, text: normalizeText(text), authors: [...authors] });
+    items.push({ tag, text: normalizeText(text), authors: [...authors], picture: !!content && hasPicture(content) });
   }
   return { items, unknownTags };
 }
@@ -191,7 +198,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
 export const NO_MARKERS = "No answers from this app were found in that file. Upload a copy that was downloaded from here; a file that was retyped or pasted into a new document loses the markers.";
 
 export type UploadResult =
-  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts }
+  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts; pictures: number }
   | { ok: false; message: string };
 
 const latestAnswer = (db: Db, requirement_id: string) =>
@@ -229,6 +236,8 @@ export async function importEditedDocument(
 
   let unknown = read.unknownTags;
   let unchanged = 0;
+  // Answers of this RFP with a picture in the file: the picture stays behind, so the page says so.
+  let pictures = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -240,6 +249,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      if (item.picture) pictures++;
       const base = item.tag.version
         ? db.select().from(response_items).where(and(eq(response_items.requirement_id, req.requirement_id), eq(response_items.version, item.tag.version))).get()
         : null;
@@ -333,7 +343,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures };
 }
 
 /** One upload with its proposed changes, for the review page. */

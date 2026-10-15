@@ -1,0 +1,73 @@
+{
+ "key": "2a374df0dd6445abc6237d96fc6771b8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059206b1104858e6006ad0f2fbeb8c87d29217c83a7e71e6b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059206b1104858e6006ad0f2fbeb8c87d29217c83a7e71e6b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059206b1104858e6006ad0f2fbeb8c87d29217c83a7e71e6b5",
+   "delta": "Deadline: none for this preference. Add your instruction to Ask’s notes in **Team** to keep it for future conversations. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059206b1104858e6006ad0f2fbeb8c87d29217c83a7e71e6b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059206b1104858e6006ad0f2fbeb8c87d29217c83a7e71e6b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12711,
+     "noCache": 3,
+     "cacheRead": 12650,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 33,
+     "text": 33,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12711,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cached_tokens": 12650
+     },
+     "output_tokens": 33,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12744
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059206b1104858e6006ad0f2fa2c4487d2bbda87569f440ce0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

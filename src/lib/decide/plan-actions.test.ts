@@ -32,6 +32,7 @@ function inputs(ids: { rfp_id: string; task_id: string; milestone_id: string }):
     plan_edit_form: { rfp_id, required_artifact_id: "ra-1", name: "Signed addenda", timing: null, condition: null },
     plan_unmerge_form: { rfp_id, required_artifact_id: "ra-1" },
     plan_confirm: { rfp_id, tier: "standard", override_reason: "", kickoff_waiver_reason: "" },
+    plan_set_tier: { rfp_id, tier: "standard", override_reason: "" },
     plan_save_kickoff_answers: { rfp_id, answers: {}, asked: [] },
     plan_set_kickoff_questions: { questions: [{ id: null, text: "Who is the buyer's decision maker?" }] },
     plan_assign_task: { rfp_id, task_id, owner_id: "p-neil" },
@@ -194,5 +195,73 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     const ev = (type: (typeof workflow_events.$inferSelect)["event_type"]) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).get();
     expect(ev("support_tier.assigned")).toMatchObject({ actor_id: "joanna.neal", metadata: { via: "ask", turn_id: JOANNA.correlation_id, rationale_from: "typed" } });
     expect(ev("kickoff.waived")).toMatchObject({ reason: "Held offline with the team.", metadata: { via: "ask", turn_id: JOANNA.correlation_id } });
+  });
+});
+
+describe("Set the support tier after the plan (D-220)", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.nikki.parker.t1" };
+  const atHerCard: Principal = { ...NIKKI, via: "button", correlation_id: "press-1" };
+  const SET = PLAN_ACTIONS.plan_set_tier as unknown as ActionDef;
+
+  function rfpIn(lifecycle_state: "planning" | "drafting" | "pursue_approved" | "submitted", opts: { suggested?: boolean; tier?: "standard" } = {}) {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "FAU Collections", issuer_name: "Florida Atlantic University", lifecycle_state, support_tier: opts.tier ?? null, submission_deadline: "2026-11-20T22:00:00.000Z" }).returning().get();
+    if (opts.suggested) {
+      db.insert(triage_decision_packages)
+        .values({ rfp_id: rfp.rfp_id, package_completeness_summary: "Attested.", executive_summary: "A university.", gate_summary: {}, attractiveness_summary: {}, delivery_feasibility_summary: {}, risk_summary: {}, recommended_decision: "pursue", recommended_support_tier: "standard", recommendation_confidence: 0.7 })
+        .run();
+    }
+    if (opts.tier) db.insert(support_tier_assignments).values({ rfp_id: rfp.rfp_id, recommended_tier: "standard", assigned_tier: opts.tier, assigned_by: "joanna.neal" }).run();
+    return { db, rfp_id: rfp.rfp_id };
+  }
+  const refusal = async (db: Db, rfp_id: string) => {
+    const p = await SET.preview!({ rfp_id } as never, { db, principal: NIKKI });
+    return isActionRefusal(p) ? p.message : `drew: ${p.says}`;
+  };
+  const stateOf = (db: Db, rfp_id: string) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+
+  it("records a tier on an RFP the CRM brought in planning, with no suggestion on file, and moves it to drafting", async () => {
+    const { db, rfp_id } = rfpIn("planning");
+    expect(await refusal(db, rfp_id)).toBe("drew: Record FAU Collections's support tier, under your name, which moves it into drafting");
+    const made = await mintCard(db, SET, NIKKI, { rfp_id });
+    if (!made.ok) throw new Error(made.message);
+    const r = await press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits: { tier: "white_glove" } });
+    expect(r).toMatchObject({ ok: true, message: "White glove tier recorded. The RFP moves to drafting, and the branded proposal is open." });
+    expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove", next_action: "Draft the responses" });
+    expect(db.select().from(support_tier_assignments).all()).toMatchObject([
+      { assigned_tier: "white_glove", recommended_tier: "white_glove", override_flag: false, assigned_by: "nikki.parker", recommendation_rationale: "No suggestion was on file; the tier is the person's." },
+    ]);
+    const moved = db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.state_changed")).get();
+    expect(moved).toMatchObject({ previous_state: "planning", new_state: "drafting", actor_id: "nikki.parker" });
+  });
+
+  it("changes a recorded tier while drafting, asks why for one other than the suggestion, and leaves the state", async () => {
+    const { db, rfp_id } = rfpIn("drafting", { suggested: true, tier: "standard" });
+    expect(await refusal(db, rfp_id)).toBe("drew: Change FAU Collections's support tier from standard, under your name");
+    const made = await mintCard(db, SET, NIKKI, { rfp_id });
+    if (!made.ok) throw new Error(made.message);
+    const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
+    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
+    const r = await at({ tier: "white_glove", override_reason: "The provost asked for a call." });
+    expect(r).toMatchObject({ ok: true, message: "White glove tier recorded over the suggested standard." });
+    expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove" });
+    expect(db.select().from(support_tier_assignments).all()).toHaveLength(2);
+  });
+
+  it("refuses the tier on record, before the plan is confirmed, and once the package has gone out", async () => {
+    const same = rfpIn("drafting", { suggested: true, tier: "standard" });
+    const r = await runAction(PLAN_ACTIONS.plan_set_tier, { ...NIKKI, via: "button" }, { rfp_id: same.rfp_id, tier: "standard", override_reason: "" }, { db: same.db });
+    expect(r).toMatchObject({ ok: false, message: "The tier is already standard." });
+    const early = rfpIn("pursue_approved", { suggested: true });
+    expect(await refusal(early.db, early.rfp_id)).toBe("The tier is confirmed with the plan on Plan & assign. Confirm them together there.");
+    const gone = rfpIn("submitted", { suggested: true, tier: "standard" });
+    expect(await refusal(gone.db, gone.rfp_id)).toBe("The package has gone out, so the tier stays as recorded.");
   });
 });

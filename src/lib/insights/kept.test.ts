@@ -71,7 +71,7 @@ function testPage() {
     route: "/test/rows",
     title: "Test page",
     read: ({ principal }) => (page.writersOnly && principal.role === "viewer" ? null : { rows: Array.from({ length: page.rows }, (_, i) => ({ label: `Row ${i + 1}` })) }),
-    lists: { rows: { label: "Rows", columns: { label: { label: "Label", type: "text" } }, filters: [] } },
+    lists: { rows: { label: "Rows", one: "row", columns: { label: { label: "Label", type: "text" } }, filters: [] } },
   });
   return { page, views: [...VIEWS, view] as readonly View[] };
 }
