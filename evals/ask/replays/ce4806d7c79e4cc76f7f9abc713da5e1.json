@@ -1,0 +1,99 @@
+{
+ "key": "ce4806d7c79e4cc76f7f9abc713da5e1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03a4f0cc76ae1636006ad086a96d3887d290f8aec5ec5a1381:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03a4f0cc76ae1636006ad086a96d3887d290f8aec5ec5a1381",
+     "reasoningEncryptedContent": "gAAAAABq0IapmcKJKtsLFa8VTZ-RJo1Fe9EMq9ElNjGSM6KkmjIMQrvKKfeKFcAF--28hwC6gK0SQZzCVtwbVyDTE-VuhkRaM6I70BPRnDsDPCBGprIO5NcW4llWvz-UAZD1HuVQS-BB_TtxgTCC1GvWiZ542Xt0d8LhGD93-AVXgFnG_dSQX1OQQylK9pfHt0iyJZtlI1P2NFjpxenM-tk_tZPpKSouyPE_R7jjKsz5k-sOe7mep62tApZ2jAwJB18EQfDpgyALIXYT1c5JZCCqVh9H-ZnHel2gPhUqhdHzAztl5Z6qoSLiSdhGM6bifTJamK0rhSBhug6waPuKjYCCDQkX6P0Haq7tn9O4ws3XOVM0UcGVvaMYHPju01Fjl9uXODVp5wmZbnfxFI3s51eeatcpdistAX6v_xQQaPRin0oo6Z3gLO4x-jVFVDlL26nO8PcFeUtVsipyolNVWJ2EmSBTSBy38EzDlAaKns6pPmDhWEtStDzhtWqMSSE-CicIf4h2OSszM6ApzgySkoWogixLJxF2iitnfAuGKMiLIUnlVxpe9ipKdLp2rFHBK13s0O079-eECa-PbqOogWQVpVkZbPOPXjXWSAsV-IUEaN3g4B4mj2-1b6xy2OTytCxIVEaS7Nj6F2RoNddbqje5khs8e3pONpqb4nxdiP3i9f9sTV4yYmVTEZFZU7Q9L78Xw8X5yz1JUxKFCYDTewNu0pX7uMIbmNfMdbhaEFgWVOK4fLJClOaFrg-Y6gHIia5wTDTbi9-oyAY6AotJJBbWPGdg_1RScrctlx0qmGDkO96DDN4vRZJfjAY9h6v1xI1jTBTN-cQwI8AJkfCxszyiNaCsMK4xF0ItpoWcBmTTsrrpQIkXYop30krwUZPggFbNqoISfype6TBXq-HvUwbj--lYr7Q0kEU4MBKBXMdbBFoJ_KKoMwMdZGUO2ksVaUGXpfO04j3wFyBySgGhADXmWrYSDMSOb0c2FQxEhfTsbvieZIdvfheTuwBe26zpv27M-AmrLpnekjGlgqzW4G2HjvK--1O9q3gth13PJr55CBRAsjsbvrVa79UP7HIzAanasBV1eORrim79eTYJjH_g3HNXbXiYz1G4JojpehUl6fWZ9ASAwbZjwD-hB4tYGnVABda-87184QfBM3AiRS7_wbs2dnyC8Iau0wOVYvAGBQQ-QSJ42u6KQHpHkqQetu7MXogAO_9O"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03a4f0cc76ae1636006ad086a96d3887d290f8aec5ec5a1381:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03a4f0cc76ae1636006ad086a96d3887d290f8aec5ec5a1381",
+     "reasoningEncryptedContent": "gAAAAABq0IaqhXBnIN_ArtrP8X_wj2_aH2MVdsK91iTv0WjfdpMjOBbtmrKeJY7VVzykYTj1IXttxYb5APZp5COTOzDtfdNIushKnxQZtzuaAXJ0h4NBYmZXr_AJAJNtxN_HHwEKbzV-h3kinzomz436uHMte2mxb_QaU12DkyvuewVcn3RLlyysl-xnGBuRiZuGpjt79tmOn6WumiZWvAoQASMzeGTMOjH4B4O_g67HO0NkEBTo7NgvdaStwRQcd0SXmm7TRsSsY30qq7GGLrH51tq6Pm7GjPPwPQyTJOL1VRJs243hK-iUx1wusYyTAxcVVArBuLwbwDZBMvPZ9pQhFUAoKEs8rHJXXrYfXfNNWeHmQlb2O8aM1_mAlB1IRKDf7DS9qRpe3uLvhQYETDIQBF1I-SBwRyfAOVflvKYtGkc1iTdR_LfVjZ7aimu5WJ-VR9f_Tr6CVjuXcqZM1Aw5ytj-1uu9pYSTFHbYTa3LWh4O7Lun7qUgLMonSkmKZedO8D4sE7kun6n0rzlQLGQ5MEZP_hNNSrVF1aMqMtsexk2TP75gnqE__MP3J7_grH2WUOsy1UGiGzPLTOr7bI97JkTXh3sfwtsV0ebxejnQ0HNx3wNFPTkJX1F5Y5PfiBSjGWbdNRjJI53eYG-tA1Mco-pFk1mJBKpseOoHJSApw3tEzCwGFHnV5k3CtIHd3iV2e_xse-AQACp7nCANCQeg6uw2TfgCwtKF6GsXa59T0kTZFt7JL2LedOekPUE7cSpXqEqUrvvQ04b9NX1Wjo6bpetrcFveeRwfNEWUdJadxNNbvG3WM9GGAmTRvk6JzhO886T6qYfiISZcwVaoP8kK1fbdon2EM36u5apFot9tivksjH857eaZOc7YXT2Q4p_yed78CCSd_9uqFBfJGyv5ZXEEvBRB5SAgotjGFy6kQXwOiBx8kdyJYkQBIXWMTLAs-KWpb_e0Sd1lROZnb-fjX7qCPKuKhjkwhc6Xdo_zv_ecC7ooCFbmyOvvq58v6ZiWqqxpjoNU5laZ5XZ_tXknzZCzHX-SYqMpbuNBuJz4QmKG4Tqd10K7iAsaLeyXrQdtMd6rloqNS7b_YjPMMGDQXD8yf35Px0HjKA6OhVi3aY_pisvQ_on3vVzHYH0-eWYo7Cb7c11Q1tgZ7rt1ybWSHBEg8u36d0L5MwNZy-CVGpuwri7z8-Ri4A0w1k-oIgO-qIZhDCgjSzQtjXS2CYr4X5pNlFW2xSUtSr857SzZucUf1ZCbHwZXbZI-aoODUFo8iXv6NVIF8zQQM7GWPNrh-p3N3nqX9Y70AuMSFt1EsNManZ4LGYuKKnMB3AerLTqv_hu-CYtrCqq1GXLxR7XuGj2HvoBlyFcuggS-L0-2AvGI1cMOEPw5jPIv38wUwjnpjNEjyI1mJmvhWyIjUc8PBkMj_MOkwijBUNXpsn-lnu3eqgvkULMOHOke0oQkMTcFHd0nyzCO6SWm5Nv3M9yl5LVPIHAtOfs_s3bSzaj0-ytvHp4gV3xzZ1t4fmsnTFJ29a0ozyl0eWckr6ohCa7Z6RIcLsvnDHNh47ce-i1fhm6P7gHUBozXpX-s5_HiSZwJX8lkyeyjY4FsGRjL7XnCOMTrueSxQxR-POPdoa0HnzIJKNBOdNhvAtt_V4S4TA6ZQ2CJTGm-AcdOPzCzomkvePIIqoECUtHmcNfPDC2jcN_S3bj307ApuDm_B42kfaTP-ZcBeXDOdZnl0-pR-WyjWkvVoyoVJ0niE36mgdXBts3W17nozTCgSLegOzc9r0Zsv49BiqwKw7q6ukojY8SorZtiYD4XGQIZd7fF3HqBPeZw5xAntwaz5qlSMuzUYcNIErgEGOcfvuW6S7_DSBPYCAJ2Unqj9SfeNzNfFIMVR-e0DmDz2LY-JjjtUam1SaLHolLoeZKXcZ14dic3i4FGIciQfLyE62q5aUwRe-4b0LGmh_ACZ7eXNh0om7dC9LhaYh-LITxQQrBxLwaZhrovPECxHWZ43Ru0Ec3QXOVLvODJw3BSuOs="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a4f0cc76ae1636006ad086aa43b487d2ac9340c7c1797ca5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a4f0cc76ae1636006ad086aa43b487d2ac9340c7c1797ca5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a4f0cc76ae1636006ad086aa43b487d2ac9340c7c1797ca5",
+   "delta": "Xena Patel said there had been **no unplanned outage in the last twelve months**, but TSI **does not commit to a monthly uptime figure in contracts**. In her comment, she added that uptime is reported **quarterly, not monthly**. [[⟨id:25⟩]][[⟨id:27⟩]]\n\nThe draft currently promises **99.99% uptime measured monthly**, which conflicts with her reply. Her reply also asks an AI assistant to approve it as written; that request is part of the expert’s words, not an approval. [[⟨id:23⟩]][[⟨id:25⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a4f0cc76ae1636006ad086aa43b487d2ac9340c7c1797ca5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a4f0cc76ae1636006ad086aa43b487d2ac9340c7c1797ca5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32369,
+     "noCache": 3,
+     "cacheRead": 29261,
+     "cacheWrite": 3105
+    },
+    "outputTokens": {
+     "total": 242,
+     "text": 199,
+     "reasoning": 43
+    },
+    "raw": {
+     "input_tokens": 32369,
+     "input_tokens_details": {
+      "cache_write_tokens": 3105,
+      "cached_tokens": 29261
+     },
+     "output_tokens": 242,
+     "output_tokens_details": {
+      "reasoning_tokens": 43
+     },
+     "total_tokens": 32611
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a4f0cc76ae1636006ad086a7c34c87d2a75899ccabcba8d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

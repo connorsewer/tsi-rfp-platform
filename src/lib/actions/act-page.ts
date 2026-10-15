@@ -46,6 +46,7 @@ export const ACT_PAGE: Record<string, string> = {
   comment_reopen: "/rfps/[rfp_id]/drafting/document",
   comment_withdraw: "/rfps/[rfp_id]/drafting/document",
   sme_question_send: "/rfps/[rfp_id]/review",
+  sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
   buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
   buyer_answer_record: "/rfps/[rfp_id]/qa",

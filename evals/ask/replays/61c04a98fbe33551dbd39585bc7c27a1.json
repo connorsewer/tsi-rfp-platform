@@ -1,0 +1,79 @@
+{
+ "key": "61c04a98fbe33551dbd39585bc7c27a1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09c5f24f0f0777c9006ad086b5a96087d2a2ea28feff4fd7ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c5f24f0f0777c9006ad086b5a96087d2a2ea28feff4fd7ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09c5f24f0f0777c9006ad086b5a96087d2a2ea28feff4fd7ec",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create one review link for her; nothing has been sent yet. [[⟨id:29⟩]][[⟨id:31⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09c5f24f0f0777c9006ad086b5a96087d2a2ea28feff4fd7ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c5f24f0f0777c9006ad086b5a96087d2a2ea28feff4fd7ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33494,
+     "noCache": 3,
+     "cacheRead": 33232,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33494,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cached_tokens": 33232
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33581
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09c5f24f0f0777c9006ad086b3d0dc87d2b2fc4883f19857ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

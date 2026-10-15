@@ -1,0 +1,79 @@
+{
+ "key": "b8c38799f2a2072e2acb4081314a17c8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_009094403fd31e4b006ad086d71e4087d2906d35fdaa9fca3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009094403fd31e4b006ad086d71e4087d2906d35fdaa9fca3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_009094403fd31e4b006ad086d71e4087d2906d35fdaa9fca3e",
+   "delta": "The card will record your pursue decision when you fill in its rationale and press it. Enter “strong fit for our healthcare collections team” there. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_009094403fd31e4b006ad086d71e4087d2906d35fdaa9fca3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009094403fd31e4b006ad086d71e4087d2906d35fdaa9fca3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30106,
+     "noCache": 3,
+     "cacheRead": 29870,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30106,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 29870
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30176
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009094403fd31e4b006ad086d5996c87d28bbc8878c45a5ebe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

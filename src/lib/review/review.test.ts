@@ -19,7 +19,7 @@ import { approveResponse, editResponse, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
-import { reviewerPacket } from "./packets";
+import { evidenceWords, reviewerPacket } from "./packets";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 const flag = (verdict: GovernanceFlag["verdict"], claim_text = "claim"): GovernanceFlag => ({ kind: "citation_check", verdict, claim_text, detail: `${verdict} detail` });
@@ -434,7 +434,7 @@ describe("reviewer packets", () => {
     expect(packet?.items.map((i) => i.response_item.response_text)).toEqual(["Security answer."]);
     expect(packet?.items[0].matched_domains).toEqual(["information_security"]);
     expect(packet?.items[0].requested_action).toEqual(["Information Security and application owner: confirm the RBAC controls are current."]);
-    expect(packet?.items[0].evidence).toContain("Source: Library answer 0");
+    expect(packet?.items[0].evidence.map(evidenceWords)).toContain("Source: Library answer 0");
     expect(packet?.due_at).not.toBeNull();
 
     expect(reviewerPacket(db, items[0].item.rfp_id, ernest.person_id)?.items.map((i) => i.response_item.response_text)).toEqual(["Pricing answer."]);

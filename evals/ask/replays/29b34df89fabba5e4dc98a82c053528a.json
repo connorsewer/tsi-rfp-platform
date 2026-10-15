@@ -1,0 +1,79 @@
+{
+ "key": "29b34df89fabba5e4dc98a82c053528a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0236de17cffad496006ad08722c9fc87d2867f337cc5a25061",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0236de17cffad496006ad08722c9fc87d2867f337cc5a25061",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0236de17cffad496006ad08722c9fc87d2867f337cc5a25061",
+   "delta": "The card will record Dani’s emailed words as her answer to the MFA question when you review and press it. It has **not been recorded yet**, so I can’t confirm completion. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0236de17cffad496006ad08722c9fc87d2867f337cc5a25061",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0236de17cffad496006ad08722c9fc87d2867f337cc5a25061",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30132,
+     "noCache": 3,
+     "cacheRead": 29858,
+     "cacheWrite": 271
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30132,
+     "input_tokens_details": {
+      "cache_write_tokens": 271,
+      "cached_tokens": 29858
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30196
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0236de17cffad496006ad08721764087d299a002a79f103452",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

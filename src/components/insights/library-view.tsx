@@ -31,7 +31,13 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
-        <Tile label="Library entries" value={h.total} href="/content" sub={h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"} />
+        {/* B6: the validation pace, "412 reviewed · 38 this week", where the writers' review work is tracked. */}
+        <Tile
+          label="Library entries"
+          value={h.total}
+          href="/content"
+          sub={h.total ? `${fmt(d.reviewed.done)} reviewed · ${fmt(d.reviewed.this_week)} this week` : h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"}
+        />
         <Tile
           label="Approved"
           value={h.total ? h.approved / h.total : null}

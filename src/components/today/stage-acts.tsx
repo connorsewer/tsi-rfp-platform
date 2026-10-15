@@ -23,7 +23,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
-import { encodeFlag } from "@/components/tsi/governance-map";
+import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { readableCitations } from "@/components/write/citations";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
@@ -328,7 +328,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
               return (
                 <li key={i} className="flex flex-wrap items-baseline gap-2">
                   <GovernanceChip family={e.family} label={e.label} icon={e.icon} />
-                  <span className="min-w-0 flex-1 text-pretty">{f.kind === "trust_status" ? f.claim_text : f.detail || f.claim_text}</span>
+                  <span className="min-w-0 flex-1 text-pretty">{f.kind === "trust_status" ? f.claim_text : f.detail ? plainDetail(f.detail) : f.claim_text}</span>
                 </li>
               );
             })}

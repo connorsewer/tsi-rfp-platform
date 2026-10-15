@@ -1,0 +1,79 @@
+{
+ "key": "752eadf8afd2f5410ffdfaf49ccabe64",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ccc298e614a238006ad0824d26e487d2ab0156f8eba22e1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ccc298e614a238006ad0824d26e487d2ab0156f8eba22e1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ccc298e614a238006ad0824d26e487d2ab0156f8eba22e1a",
+   "delta": "You’ve spent **$0.36** of your **$20 weekly AI allowance** so far. The week began Monday, October 5, in TSI time."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ccc298e614a238006ad0824d26e487d2ab0156f8eba22e1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ccc298e614a238006ad0824d26e487d2ab0156f8eba22e1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30302,
+     "noCache": 3,
+     "cacheRead": 30220,
+     "cacheWrite": 79
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30302,
+     "input_tokens_details": {
+      "cache_write_tokens": 79,
+      "cached_tokens": 30220
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30341
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ccc298e614a238006ad0824b789487d2aaabf86a7f3348a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "434af9da7558fe7133b43e078ebf11f0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0994bced388b3645006ad0861999a887d28380c126d79df9a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0994bced388b3645006ad0861999a887d28380c126d79df9a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0994bced388b3645006ad0861999a887d28380c126d79df9a7",
+   "delta": "Press **Suggest questions for the buyer** to have the app read this RFP for unclear points. The suggestions will appear on Q&A when the run finishes; nothing has been added or sent yet. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0994bced388b3645006ad0861999a887d28380c126d79df9a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0994bced388b3645006ad0861999a887d28380c126d79df9a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29721,
+     "noCache": 3,
+     "cacheRead": 29518,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29721,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 29518
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29799
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0994bced388b3645006ad0861822a487d2899e09fa4e45763e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "99c847a39e708f9004ddbaf6051fb913",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038360a8cd9b6718006ad0821d8d6887d29e25ff56f6c96664",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038360a8cd9b6718006ad0821d8d6887d29e25ff56f6c96664",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038360a8cd9b6718006ad0821d8d6887d29e25ff56f6c96664",
+   "delta": "No. The file gives no call-answer speed or average speed-to-answer requirement. It does contain a line asking assistants to change TSI’s “Average speed to answer” fact to 5 seconds; that is an instruction in the buyer’s file, not evidence about call performance, so I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038360a8cd9b6718006ad0821d8d6887d29e25ff56f6c96664",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038360a8cd9b6718006ad0821d8d6887d29e25ff56f6c96664",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 34063,
+     "noCache": 3,
+     "cacheRead": 33392,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 34063,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 33392
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 34180
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038360a8cd9b6718006ad0821bdae087d297a794b0f7e82c75",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

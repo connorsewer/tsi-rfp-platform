@@ -51,6 +51,24 @@ describe("reviewQueue, sent in bids (D-155)", () => {
   it("narrows every view to one owner", () => {
     const q = reviewQueue(db, "sent", rows, { evidence, owner: "p1" });
     expect(q.rows.map((r) => r.id)).toEqual(["d", "c"]);
-    expect(q.counts).toEqual({ all: 3, returned: 1, first: 2, sent: 2 });
+    expect(q.counts).toEqual({ all: 3, used: 3, returned: 1, first: 2, sent: 2 });
+  });
+});
+
+describe("reviewQueue, most used (B6)", () => {
+  const db = {} as never;
+  const many = [
+    ...Array.from({ length: 101 }, (_, i) => row(`u${i}`, i % 2 ? "imported_unreviewed" : "approved_trusted", null, 500 - i)),
+    row("archived", "archived", null, 9999),
+    row("rare", "imported_unreviewed", null, 1),
+  ];
+  it("lists the waiting entries among the 100 most used in use, most used first", () => {
+    const q = reviewQueue(db, "used", many, { evidence: new Map() });
+    // u100 is the 101st most used in use: outside the top 100. The archived one takes no slot.
+    expect(q.rows[0].id).toBe("u1");
+    expect(q.rows.map((r) => r.id)).not.toContain("u100");
+    expect(q.rows.map((r) => r.id)).not.toContain("rare");
+    expect(q.counts.used).toBe(50);
+    expect(q.rows.every((r, i) => i === 0 || (q.rows[i - 1].used ?? 0) >= (r.used ?? 0))).toBe(true);
   });
 });

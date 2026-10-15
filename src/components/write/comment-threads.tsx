@@ -315,7 +315,7 @@ function Thread({ rfpId, label, t, canWrite, me, resolvedNow }: { rfpId: string;
       {shown.map((c, i) => (
         <div key={c.comment_id} className={cn("flex flex-col gap-0.5", i > 0 && "ml-2.5 border-l border-border pl-2")}>
           <span className="text-secondary-text">
-            <span className="font-semibold text-foreground">{c.author}</span> · {c.via === "word" ? `from a Word file, ${c.when}` : c.via === "review_link" ? `from a review link, ${c.when}` : c.when}
+            <span className="font-semibold text-foreground">{c.author}</span> · {c.via === "word" ? `from a Word file, ${c.when}` : c.via === "review_link" ? `from a review link, ${c.when}` : c.via === "ask" ? `via Ask, ${c.when}` : c.when}
             {i === 0 && t.for_me ? (
               <>
                 {" · "}

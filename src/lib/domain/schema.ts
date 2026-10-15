@@ -1204,6 +1204,30 @@ export const review_requests = sqliteTable(
 );
 
 /**
+ * D-212. An expert's one link on one RFP: every question and answer review routed to that person
+ * on the RFP lists on it, however many are routed later. The token is stored only as a hash, like a
+ * review link's. The questions themselves stay `review_requests` rows (their own history, due dates
+ * and answers); the desk is the credential that opens them. A link replaced or withdrawn is `revoked`.
+ */
+export const expert_desks = sqliteTable(
+  "expert_desks",
+  {
+    desk_id: uuid().primaryKey(),
+    token_hash: text().notNull().unique(),
+    rfp_id: text().notNull(),
+    person_id: text().notNull().references(() => people.person_id),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    /** Moves on each time something is routed to the person, so the link stays good while work arrives. */
+    expires_at: text().notNull(),
+    status: text({ enum: ["open", "revoked"] }).notNull().default("open"),
+    revoked_by: text(),
+    revoked_at: text(),
+  },
+  (t) => [index("expert_desks_rfp_person_idx").on(t.rfp_id, t.person_id)],
+);
+
+/**
  * An edited Word document brought back in. Each answer or library entry in an exported
  * document carries its id and version in a content control tag; the upload reads them back
  * and proposes one change per edited item. Nothing changes until a person accepts it.

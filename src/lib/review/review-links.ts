@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { content_items, expert_desks, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
@@ -142,11 +142,44 @@ export type LinkState =
       superseded: { latest_version: number; latest_response_item_id: string } | null;
     };
 
+/**
+ * D-212. An entry opened from an expert's one link per RFP is addressed `<link>~<review_id>`: the
+ * link's token, then the question or answer's own id. Anything holding the link can open exactly the
+ * entries routed to that person on that RFP; the entry's own review_request is what every act records
+ * through, so nothing downstream knows the difference. `~` is not in a token's alphabet.
+ */
+export const ENTRY_SEP = "~";
+export const entryRef = (desk: string, review_id: string) => `${desk}${ENTRY_SEP}${review_id}`;
+
+/** The expert link a token opens, or null. Reads nothing else. */
+export function deskByToken(db: Db, token: string) {
+  if (!token || token.length < 20 || token.includes(ENTRY_SEP)) return null;
+  return db.select().from(expert_desks).where(eq(expert_desks.token_hash, hashToken(token))).get() ?? null;
+}
+
 /** Reads a link without writing: expiry is computed, not stored, so opening a link changes nothing. */
 export function resolveReviewLink(db: Db, token: string, now = new Date()): LinkState {
   if (!token || token.length < 20) return { state: "unknown" };
+  if (token.includes(ENTRY_SEP)) {
+    const [desk_token, review_id, ...rest] = token.split(ENTRY_SEP);
+    const desk = rest.length || !review_id ? null : deskByToken(db, desk_token);
+    if (!desk) return { state: "unknown" };
+    const request = db.select().from(review_requests).where(eq(review_requests.review_id, review_id)).get();
+    // Only what is routed to this person on this RFP, and only the kinds an expert answers.
+    if (!request || request.rfp_id !== desk.rfp_id || request.reviewer_person_id !== desk.person_id || !DESK_TARGETS.includes(request.target_type)) return { state: "unknown" };
+    if (desk.status === "revoked") return { state: "revoked", request: { ...request, status: "revoked" }, superseded: null };
+    // The link's expiry governs: it moves on whenever something new is routed.
+    return linkStateOf(db, request, now, desk.expires_at);
+  }
   const request = db.select().from(review_requests).where(eq(review_requests.token_hash, hashToken(token))).get();
   if (!request) return { state: "unknown" };
+  return linkStateOf(db, request, now);
+}
+
+/** What an expert's one link carries: expert questions, and answers sent for review. */
+export const DESK_TARGETS: string[] = ["sme_question", "response_item"];
+
+function linkStateOf(db: Db, request: ReviewRequestRow, now: Date, expires_at = request.expires_at): Exclude<LinkState, { state: "unknown" }> {
   let superseded: { latest_version: number; latest_response_item_id: string } | null = null;
   if (request.target_type === "response_item") {
     const target = db.select().from(response_items).where(eq(response_items.response_item_id, request.target_id)).get();
@@ -168,7 +201,7 @@ export function resolveReviewLink(db: Db, token: string, now = new Date()): Link
     const item = db.select({ version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
     if (item && item.version > request.version) superseded = { latest_version: item.version, latest_response_item_id: request.target_id };
   }
-  const expired = request.status === "open" && new Date(request.expires_at).getTime() <= now.getTime();
+  const expired = request.status === "open" && new Date(expires_at).getTime() <= now.getTime();
   return { state: expired ? "expired" : request.status, request, superseded };
 }
 

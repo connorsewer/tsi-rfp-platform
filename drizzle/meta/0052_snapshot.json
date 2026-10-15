@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "501a25ce-f021-42a5-8d2f-290fce9f291e",
+  "id": "a94312df-ac7c-48ca-94aa-8a533cfef6fa",
   "prevId": "b1369f62-16df-47c6-ab2f-ae9d72aa8745",
   "tables": {
     "accounts": {
@@ -3226,6 +3226,117 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "expert_desks": {
+      "name": "expert_desks",
+      "columns": {
+        "desk_id": {
+          "name": "desk_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rfp_id": {
+          "name": "rfp_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "revoked_by": {
+          "name": "revoked_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "expert_desks_token_hash_unique": {
+          "name": "expert_desks_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "expert_desks_rfp_person_idx": {
+          "name": "expert_desks_rfp_person_idx",
+          "columns": [
+            "rfp_id",
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "expert_desks_person_id_people_person_id_fk": {
+          "name": "expert_desks_person_id_people_person_id_fk",
+          "tableFrom": "expert_desks",
+          "tableTo": "people",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "person_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "extracted_fields": {
       "name": "extracted_fields",
       "columns": {
@@ -3753,13 +3864,6 @@
         },
         "note": {
           "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "set_in_app": {
-          "name": "set_in_app",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -7293,13 +7397,6 @@
         },
         "next_action_due_at": {
           "name": "next_action_due_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "next_action_set": {
-          "name": "next_action_set",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

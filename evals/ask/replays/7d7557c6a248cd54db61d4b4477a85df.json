@@ -1,0 +1,79 @@
+{
+ "key": "7d7557c6a248cd54db61d4b4477a85df",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e37dff671898f20006ad086ea275887d2b5302d205f9ecd8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e37dff671898f20006ad086ea275887d2b5302d205f9ecd8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e37dff671898f20006ad086ea275887d2b5302d205f9ecd8e",
+   "delta": "The decision card is ready for Denver Health RFP No. 1190 AR Outsourcing. Choose the pursue decision and enter your rationale on the card, then press it to record the decision under your name. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e37dff671898f20006ad086ea275887d2b5302d205f9ecd8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e37dff671898f20006ad086ea275887d2b5302d205f9ecd8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30080,
+     "noCache": 3,
+     "cacheRead": 29856,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30080,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 29856
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30163
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e37dff671898f20006ad086e8ae4887d2affea9083b1c06d0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

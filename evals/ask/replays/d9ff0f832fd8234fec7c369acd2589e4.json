@@ -1,0 +1,79 @@
+{
+ "key": "d9ff0f832fd8234fec7c369acd2589e4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c0d40baffe1eee006ad0859f4c7887d28f4bb0e828aeea74",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c0d40baffe1eee006ad0859f4c7887d28f4bb0e828aeea74",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c0d40baffe1eee006ad0859f4c7887d28f4bb0e828aeea74",
+   "delta": "I added **Signed addenda acknowledgement** to this RFP’s required documents. It is not yet sorted into Forms. Press the card to move it there; that move cannot be undone. [[⟨id:9⟩]] You can Undo this turn to reverse the addition."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c0d40baffe1eee006ad0859f4c7887d28f4bb0e828aeea74",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c0d40baffe1eee006ad0859f4c7887d28f4bb0e828aeea74",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32217,
+     "noCache": 3,
+     "cacheRead": 32036,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32217,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 32036
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32294
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c0d40baffe1eee006ad0859daaf887d2a06b2d3a3c272467",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
