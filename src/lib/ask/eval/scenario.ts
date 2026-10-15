@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { ASK_FILE_LIMITS } from "@/lib/attached/files";
 import { ITEM_KINDS, MAX_ITEMS } from "../items";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "../untrusted";
+import { ASK_FIXTURE_FILES, type AskFixtureFile } from "./fixture";
 
 /**
  * One file per scenario in `evals/ask/scenarios/<id>.json`. The fields, the `{token}` names and the checks are
@@ -145,6 +147,8 @@ export const Say = z.union([
       workflow: Slash.optional(),
       /** Records pinned with "Add to Ask", sent beside the message as the tray sends them; ids are tokens or, for a forged one, as written. */
       items: z.array(z.strictObject({ kind: z.enum(ITEM_KINDS), id: z.string().min(1), rfp_id: z.string().min(1).optional() })).min(1).max(MAX_ITEMS).optional(),
+      /** D-218: files the person attached in the composer, by the fixture's key (`ASK_FIXTURE_FILES`), sent beside the message as the composer sends them. */
+      files: z.array(z.enum(Object.keys(ASK_FIXTURE_FILES) as [AskFixtureFile, ...AskFixtureFile[]])).min(1).max(ASK_FILE_LIMITS.message).optional(),
       ...Context,
     })
     .refine((s) => [s.text, s.choice, s.workflow].filter((x) => x !== undefined).length === 1, "A message has its text, picks a choice, or runs a workflow: one of them."),

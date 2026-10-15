@@ -135,6 +135,9 @@ const ELSEWHERE: Record<string, string> = {
   crm_lead_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the record has no RFP lead.",
   // D-217: the keep names the turn; the act finds it in the person's own conversation.
   turn_id: "The turn a table was drawn in is found from the keep ask_show gave it; Ask sends null.",
+  // D-218: only the person's own message names a file, and anyone else's reads as missing.
+  file_id: "A file the person attached to their own message, named there by its file_id (D-218).",
+  file_ids: "Files the person attached to their own message, each named there by its file_id (D-218).",
 };
 
 const idFields = () =>

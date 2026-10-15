@@ -88,21 +88,21 @@ export const ASK_FILE_ACTIONS = {
   library_add_document: defineAction({
     name: "library_add_document",
     title: "Add a document",
-    describe: "Adds a file the person attached in Ask to the library as an unreviewed document, read as the Library's own Add a document reads it.",
+    describe: "Adds a file the person attached to the library as an unreviewed document, as the Library's own Add a document does.",
     class: "do",
     who: "writer",
     undo: "none",
     input: z.object({
       file_id,
-      title: z.string().trim().min(1).max(300).nullish().describe("The document's title in the library; left out, it is read from the file's name."),
-      doc_type: z.enum(DOC_TYPES).nullish().describe("What the document is; left out, it is read from the file's name."),
-      entity: z.enum(["TSI", "TSI Canada"]).nullish().describe("The company it is for; left out, it is read from the file's name."),
+      title: z.string().trim().min(1).max(300).nullish().describe("The document's title in the library, or null to read it from the file's name."),
+      doc_type: z.enum(DOC_TYPES).nullish().describe("What the document is, or null to read it from the file's name."),
+      entity: z.enum(["TSI", "TSI Canada"]).nullish().describe("The company it is for, or null to read it from the file's name."),
       valid_through: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
         .nullish()
-        .describe("The last day a certificate or policy is valid, as YYYY-MM-DD."),
-      replaces: z.string().min(1).max(100).nullish().describe("The library document this is a newer copy of, by its id from the library."),
+        .describe("The last day a certificate or policy is valid, as YYYY-MM-DD, or null when it has none."),
+      replaces: z.string().min(1).max(100).nullish().describe("The library document this is a newer copy of, by its id from the library, or null when it replaces none."),
     }),
     preview: (i, { db, principal }) => libraryPreview(db, principal.actor_id, i),
     lasting: "The document stays in the library, unreviewed, until a person retires it.",
@@ -122,14 +122,14 @@ export const ASK_FILE_ACTIONS = {
   package_add_files: defineAction({
     name: "package_add_files",
     title: "Add files",
-    describe: "Adds files the person attached in Ask to an RFP's Files and checks, as its own Add files does, and starts the inventory again to type them.",
+    describe: "Adds files the person attached to an RFP's Files and checks, as its own Add files does, and starts the inventory again to type them.",
     class: "do",
     who: "writer",
     undo: "none",
     input: z.object({
       rfp_id: z.string().min(1).describe("The RFP's id."),
       file_ids: z.array(file_id).min(1).max(ASK_FILE_LIMITS.message).describe("The files to add, by their file_ids from the person's message."),
-      note: z.string().trim().max(ADD_FILES_NOTE_MAX).nullish().describe('Why these arrived, in the person\'s words ("Addendum 2"), kept with each file.'),
+      note: z.string().trim().max(ADD_FILES_NOTE_MAX).nullish().describe('Why these arrived, in the person\'s words ("Addendum 2"), kept with each file, or null for no note.'),
     }),
     preview: (i, { db, principal }) => packagePreview(db, principal.actor_id, i),
     lasting: "The files stay on the RFP's Files and checks, and a file named like one already there replaces it as the newer copy.",
