@@ -1,6 +1,6 @@
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
-import { oneClientMark, oneClientRead } from "@/lib/library/one-client";
+import { oneClientMark, oneClientRead } from "@/lib/library/one-client-read";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";

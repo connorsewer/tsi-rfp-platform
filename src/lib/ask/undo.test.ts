@@ -311,7 +311,7 @@ async function certificate(s: Setup) {
     .values({
       content_item_id: "ci-coi",
       title: "Certificate of insurance",
-      content_type: "certificate",
+      content_type: "attachment",
       content_text_or_reference: "Certificate of liability insurance.",
       content_hash: contentHash("Certificate of insurance", "Certificate of liability insurance."),
       trust_status: "imported_unreviewed",
