@@ -80,15 +80,15 @@ function OverdueChip() {
 /**
  * A row's "SGI RFP 26-26 · submission milestone is due Oct 22" line, wrapped part by part on a
  * narrow pane. Each part carries its own leading dot; the box clips the dot of a part that starts
- * a line, so no line ends or starts with a stray "·". Only that dot is clipped and the words wrap,
- * so the narrow-pane check skips the box (`data-overflow-ok`).
+ * a line, so no line ends or starts with a stray "·". The dot hangs in the part's padding, so a
+ * part whose own words wrap starts every line at the box's edge.
  */
 function MetaLine({ text }: { text: string }) {
   return (
-    <span data-overflow-ok className="mt-px block overflow-hidden text-meta leading-4 text-muted-foreground">
+    <span className="mt-px block overflow-hidden text-meta leading-4 text-muted-foreground">
       <span className="-ml-3 flex flex-wrap">
         {text.split(" · ").map((part, i) => (
-          <span key={i} className="min-w-0 text-pretty before:inline-block before:w-3 before:text-center before:content-['·']">
+          <span key={i} className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">
             {part}
           </span>
         ))}
