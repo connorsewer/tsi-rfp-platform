@@ -352,7 +352,7 @@ function ExpertQuestion({ db, token, request, done, nav }: { db: Db; token: stri
             {p.rfp.submission_deadline ? ` · RFP due ${formatDeadlineTime(p.rfp.submission_deadline, p.rfp.submission_timezone)}` : ""}
           </p>
         )}
-        {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {overdue && request.due_at && <p className="text-body text-attention">This was due {weekdayMonthDay(request.due_at)}. The form stays open.</p>}
         {!done && <FirstTouch who={firstName(requester)} kind="question" list={nav?.expert} />}
       </header>
 
