@@ -1,0 +1,79 @@
+{
+ "key": "11506fa013b9f5c6a757f37e15992cd8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb81956e331acf9006ad0a7b4f47887d2aa90f716e6466dfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb81956e331acf9006ad0a7b4f47887d2aa90f716e6466dfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb81956e331acf9006ad0a7b4f47887d2aa90f716e6466dfd",
+   "delta": "The authorization card is ready. If you fill it in and press it, it will record your authorization to start work on the Denver Health RFP before the pursue decision, under a cap in hours. No work is authorized yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb81956e331acf9006ad0a7b4f47887d2aa90f716e6466dfd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb81956e331acf9006ad0a7b4f47887d2aa90f716e6466dfd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30664,
+     "noCache": 3,
+     "cacheRead": 30470,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30664,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 30470
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30745
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb81956e331acf9006ad0a7b396c487d29399a5a60a6952e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

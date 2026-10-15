@@ -29,6 +29,8 @@ const RetrievalMetadata = z
       })
       .loose()
       .optional(),
+    /** D-213: a person's word on whether the answer was written for one client; outranks the read above. */
+    one_client: z.object({ value: z.boolean() }).loose().optional(),
     /** Heavy use in the "used 3+ since" export: any value counts. */
     heavy_use: z.unknown().optional(),
     facts_check: z
@@ -51,6 +53,8 @@ export const RETRIEVAL_METADATA_PATHS = [
   "$.enrichment.client_specific",
   "$.enrichment.out_of_date",
   "$.enrichment.at",
+  "$.one_client",
+  "$.one_client.value",
   "$.heavy_use",
   "$.facts_check",
   "$.facts_check.text_hash",
@@ -59,7 +63,7 @@ export const RETRIEVAL_METADATA_PATHS = [
 ] as const;
 
 /** Top-level keys the contract covers: a `'$.<key>…'` read under one of these must be listed above. */
-export const RETRIEVAL_METADATA_ROOTS = ["refine", "enrichment", "heavy_use", "facts_check"] as const;
+export const RETRIEVAL_METADATA_ROOTS = ["refine", "enrichment", "one_client", "heavy_use", "facts_check"] as const;
 
 /** True when the metadata's retrieval keys have the shapes retrieval expects. */
 export function metadataOnContract(metadata: unknown): boolean {

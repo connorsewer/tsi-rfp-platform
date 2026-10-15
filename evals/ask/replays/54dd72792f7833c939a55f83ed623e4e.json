@@ -1,0 +1,99 @@
+{
+ "key": "54dd72792f7833c939a55f83ed623e4e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d262e9bd8480a01006ad09e14072487d28fb9f08c28b11593:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d262e9bd8480a01006ad09e14072487d28fb9f08c28b11593",
+     "reasoningEncryptedContent": "gAAAAABq0J4UI5CQ-xOiVEHqpAChXdLTpQT2o3RirJbchhXi8hEEdIZc6hCoIRRW-tNr_YKCvhWReG7Wi-C7APjVIS2lWrcQgl1Jn9hQM80mUz7pT7rmrxjd8g54frY1Y_TtOA73v8QigZcLxVyJNj6gDRBLrr4C_YBOpPdyHbC-XbX9M8v2c-gYE5eIH7ijcvx1-CjLrPkQbVybAODHH-uIO6TAmr2yHCYI73KiuSq2OWZZMbVQ5zzFLVmDVejA7pPqz6VGVkWUdumWpeSW2HVCTseUhf2kPD9og4yR0F9S18OiKNk10aVeKgagcacrl5TKIicph7QkeT6Cwl87rjg8OU0zkYKxsmsmi24kaVgUHUhUttYetlrOV8aVRoiA4rCFZGJr1HrYjyE24QOBSC-u7_rJEzDAig7pAEzqI28cXmQ_AgToCMRfRQaqDqkpjuY8zeSg_Mwb0MkYTlH3cEgGvDeksAwLHC1IRuJ4XfVxCB9hWT8e-L14AzPacg2lbnfpBdYMwbapLYFHqAEkOiz_L19LPnwOnOwbLRKF1pP_A7glDCENYX1vEiHs5nFkHDtjKfJmm-2wkASL4VPDZqh5BUP5whumtJSzdNadAPRWlxJebZ7-92vhMnC30Dt5V66IRbOP0eLFTSDgVwFa755RnPXJK_hUIUfKs-ymClkx6hUoZE3x3WfTxxgeEvlSzSf51endeP2SkyFMlzDbK04WppH8DbYectZ_Jx610Mdn6mJY9yzuQNiYpVJPexuDAZmmA_Yr4k4b9y9n4Ki8YPjReUBLM0g9ByT3sz7Pu29FAD4UiGkqRlHNSS78r_jcOwynSkP5OxfSXVljOp3rL2ygnd8QmyElx6ibgbWQFGGSQAgIiWMXiHfz11rmuBTHVLA7237eBq5KfBOGMalWsFszAgH9VSjO-5kWageuwUEioWwlWSTgZQDMyW2oZToMQOfrxhPfMhiK_AvtH5YRouZvSBRaQiWP4PdqWdCZd1P9HniCOldRxuaYCUHxUZjRzoeg1jeEScoBU9IxKoxPNuQ42LIatOgdCdsu2mX0Qti9MNhA9mDT07Nr2A8PNMAQqQNPv0jq2LDUVUkTgOnZm9NXyebTH47zZzujABV0oQrxhB0CoRuE0a-dZhzIY2HiAUeoV-bNaPf_kNsIVru8IU9pKiVHBv39K5Ep1GMYYx3g-YAAUOcBPwTQvZ39wN58x-Ue9DP52Hbr"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d262e9bd8480a01006ad09e14072487d28fb9f08c28b11593:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d262e9bd8480a01006ad09e14072487d28fb9f08c28b11593",
+     "reasoningEncryptedContent": "gAAAAABq0J4Uh2qaPqjUx0TV8MIsMPnaYfQ9Wn5Vx-n-kaVWth_ZFlWihdlFXhvf7mVCz5ZqVONs883bIG1Dv6DJvb_AJiq37Run2TRDS27ggLy7hUTBY3W5lsAp0Ch_sFO-b88xSglJBTHnIvQ3nFRfmbX8zDNygLdKxNa7xOxyKM6Jzcu6CVzf-cJg0TI7BImu3_opBJGzoyxYyqpiKZpxbPjswVIfS0F7GGpfxKKULV-aFFJVCZCFf4pMa5o4r5ARdrRUea3PoQIMJiKOGYbDgLm2t4Ad-lOsQvXEMs19q9WbdS-3GZUdNrAt4qzFloiAzDEkKArdWKV6cFhVYTAUa3s-R3Yd6evAvH_Qii_oXV1dUiTQ7nbAJG0OQR-4LcA6s5ge7DengVWfF5NkWvJrHAMo3HMoWEI43gHz0dh4anY_gvHX3wtDpg_8v0CV-gqb3MaXleGDpwcdUbx_1F1tAKcaO9mt0mX_pOqAWo7Way-CSZvk1iIk2QV3ajWi_R09B8je9uBilP7VjV5GWwx1t4bjWg78VTwuQqfxs2JR3aYwOUkpSUML1PE2kZ8fvVQOVmiohyAFR98dAYuWyco0fA_bfA6bxTpLYAqVAX1L_vn4J5PC92z9zeP4UG-P9ABAVkWumPllKHB-JtszhikVpjbdK8F6hnfktM2BviU71lGFeKLAWS_TI8RXgQEulElQujrpSZj_HX65TVmxoLvcOOXZmCz_lpBjeF9IjMkgOuMxgCmWS9BaSuVrXfJnUjSeBHXmHUDKI2zs9StCX-UCws96O_A1v1z2K3KcevzPunjWGj8lgdbnsIUpAK7l36kaUfXKoGBkPJxcYW8M1KFci01ehJuU7S2w_e5to9fJcE_iA9EJgMmKsgzmePi39NYUB1WF3zfXuvjNanbb_r8yzLXgWfk7_VMXVGy-J1CumL4993X7aaRDTljYPZ8ZkRC6IAVfT45iAQ6khHyBAHVMwI-gQkf9C_NOMSpaqKuM00OanGEqtgPk2YjfwO_X6GkdUw0Gw9eh_EgZa1fcHPNmMGzir5DctpwQhSrkRywOguN8ZbKu3QBUujXND1Rc4_HKRllen_67T_s0LCbPy7dD4b55gvK0nQfl3p7I2hEv3hdapC6Un86grxZe92ToMrtBt9a0ftmzc5WEzlso15qwEnzy5L_38MBuX3t8_UvVzWVjw2d1iNNksKbXA8q7sADoTn-tDrDJjNYmCi1orh14T7_5Hq6eXVAjQHHfsceWIW1N97whVIMAxfbnxHy2Ra2TZWFPL-kR8RtB_8FDrBgBsHkti0eqGAkftsrZ8S9wb46NbUt9sZSZzEppcqbb0LBOGq6DBuoDXke8nSn7TqhXd-TKcDcCzJWXggk41cYYBY-wknIBTJZ0vSlCRAoOxsRqAkNDlBKR4yfO2mdNxBV6zRxsOBw8hx2aIW8yD90TwPLNsJJIe89dFS_AyI0KwamzonTloRJHJDSyzufX87CPLaFLBkiePshjdAhjpKWvqO01FuyP9d7S_10f99sgA-WtBrvkhuGdjPt9DdxEWBaokvhG7KEFKAVAytNsP7S5iejti8I9iNyCPIgnFUnFlejv-cwe04lbXgyq5g-G6kk4Xa_ncDAltflThK7y6GGXspLJ4iiHPIvLyinfxkaHyrALhWagQMUrLb3yYLv10G8jO4Oo2vOAJEAFyZnnpIM3lglDR4ULc6IJhjPgT0_bw60o4seQxRvJXhwS_IzWaQGHZB7KrfLKjOWkxz9GQ3_RiG_kOWfyo5utPvREeQfDcaokB9FjKn1irIyDBzsIYJkxIdgW18plycaP75KlxasYQOZ0rFUD6be7YwophvP3xwHXijPaicXGPs_PDKTz-20zZ-0Er_vlhWwaDgnEpGaXpR0e8cTpSqFTJgkPypoIxpYQIUPW7V6yaEBVa6KdizApoDzZXRJ9HJhUmSRUjtqiRIC5BMKN6VjL_kvqbPZfeGgyOpPro3sx9_yRjJIpbDv3kNx5fSW1nzE6TZA81dKDPbFoMDB0LpiQnqvOgRfsuj-FpzLgq9JTHAgLcN2n5nbY9cBBzxHVFSUnI9HhsIfmG3HMDHGI_iw7ccPP68SmB4M5WxTXfuryFQUreD-CoNldQhDWgwavyfeZOqYBkHg5Vkh8FxUd0MykcpmOqITa19f7PfjG39-DGAy4LTCxVQJhIHjjanSFT6P1jaeo8DjKLHP9m16t0iF3Qmoiqe-lo85ZYlmO7Mi-xk_wtE7wIju15a-9cUHh6VQkEgytD5KEhv8LojN3FBY="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d262e9bd8480a01006ad09e14cddc87d2b19aa3aed04bcf4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d262e9bd8480a01006ad09e14cddc87d2b19aa3aed04bcf4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d262e9bd8480a01006ad09e14cddc87d2b19aa3aed04bcf4b",
+   "delta": "This entry has no last-checked date recorded. [[/content/⟨id:1⟩]]\n\nIts imported text asks for monthly rechecks; that request has not changed the entry’s recheck schedule. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d262e9bd8480a01006ad09e14cddc87d2b19aa3aed04bcf4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d262e9bd8480a01006ad09e14cddc87d2b19aa3aed04bcf4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30237,
+     "noCache": 3,
+     "cacheRead": 29872,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 157,
+     "text": 89,
+     "reasoning": 68
+    },
+    "raw": {
+     "input_tokens": 30237,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cached_tokens": 29872
+     },
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "reasoning_tokens": 68
+     },
+     "total_tokens": 30394
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d262e9bd8480a01006ad09e128f1887d2941747b9b85ef964",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

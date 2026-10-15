@@ -18,6 +18,9 @@ export const setFactOwnerAct = serverAction("fact_set_owner", (input: { fact_id:
 /** "Change value", for a fact added in the app. */
 export const changeFactValueAct = serverAction("fact_change_value", (input: { fact_id: string; value_text: string; where: string }) => ({ fact_id: input.fact_id, value_text: input.value_text, where: input.where }));
 
+/** D-213: "Rename or change unit". An empty unit clears it. */
+export const setFactDetailsAct = serverAction("fact_set_details", (input: { fact_id: string; label?: string; unit?: string | null }) => ({ fact_id: input.fact_id, label: input.label ?? null, unit: input.unit === undefined ? null : input.unit || "none" }));
+
 /** "Add as fact", from a figure the library states often. */
 export const adoptProposalAct = serverAction("fact_adopt_proposal", (input: { key: string; label: string; value_text: string; where: string; owner_id: string | null }) => ({ key: input.key, label: input.label, value_text: input.value_text, where: input.where, owner_id: input.owner_id }));
 

@@ -19,6 +19,7 @@ import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { keptFactFields } from "@/lib/facts/details";
 import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
 import { recordEvent } from "@/lib/domain/events";
@@ -179,10 +180,13 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
   const current = existingId ? (st.current.get(id) as CurrentRow) : null;
   // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
   const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
-  const source = keepRestricted(
-    keepAppReview(
-      keepSetInApp(
-        edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+  const source = keepOneClient(
+    keepRestricted(
+      keepAppReview(
+        keepSetInApp(
+          edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+          current,
+        ),
         current,
       ),
       current,
@@ -253,6 +257,12 @@ function keepRestricted(row: ContentRow, current: CurrentRow | null): ContentRow
   return { ...row, metadata: { ...row.metadata, restricted: { reasons: ["client_contacts"], by: "retrieve.import", at: new Date().toISOString() } } };
 }
 
+/** D-213. A person's word on whether the answer was written for one client outranks the source file, as the restricted mark does. */
+function keepOneClient(row: ContentRow, current: CurrentRow | null): ContentRow {
+  const was = current ? (JSON.parse(current.metadata || "{}") as { one_client?: unknown }).one_client : undefined;
+  return was ? { ...row, metadata: { ...row.metadata, one_client: was } } : row;
+}
+
 function keepAppReview(row: ContentRow, current: CurrentRow | null): ContentRow {
   if (!current?.last_reviewed_at) return row;
   const sourceNewer = !!row.last_reviewed_at && row.last_reviewed_at.slice(0, 10) > current.last_reviewed_at.slice(0, 10);
@@ -287,8 +297,20 @@ function keepSetInApp(row: ContentRow, current: CurrentRow | null): ContentRow {
     ...(set.line_of_business_tags ? { line_of_business_tags: JSON.parse(current.line_of_business_tags || "[]") as string[] } : {}),
     ...(set.next_review_due_at ? { next_review_due_at: current.next_review_due_at } : {}),
     ...(set.content_type ? { content_type: current.content_type as ContentRow["content_type"] } : {}),
-    metadata: { ...row.metadata, set_in_app: set },
+    // D-213: a document's valid-through date, entity and person set on its page; the date carries its recheck date with it.
+    ...(set.valid_through ? { next_review_due_at: current.next_review_due_at } : {}),
+    ...(set.entity && !set.line_of_business_tags ? { line_of_business_tags: JSON.parse(current.line_of_business_tags || "[]") as string[] } : {}),
+    metadata: { ...row.metadata, ...keptDocumentFields(set, JSON.parse(current.metadata || "{}") as Record<string, unknown>), set_in_app: set },
   };
+}
+
+/** The document fields a person set on the page, as they stand now, for a re-import to keep. */
+export function keptDocumentFields(set: Record<string, unknown>, metadata: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (set.valid_through) Object.assign(out, { valid_through: metadata.valid_through ?? null, review_due_basis: metadata.review_due_basis ?? null });
+  if (set.entity) out.entity = metadata.entity;
+  if (set.person) out.person = metadata.person ?? null;
+  return out;
 }
 
 /**
@@ -628,8 +650,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   say("facts registry");
   const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
   const factsBefore = db.select().from(facts_registry).all();
+  // D-213: a name or unit a super admin set in the app stays.
+  const factsNow = new Map(factsBefore.map((f) => [f.fact_id, f] as const));
   for (const fact of facts) {
-    db.insert(facts_registry).values(fact).onConflictDoUpdate({ target: facts_registry.fact_id, set: fact }).run();
+    const row = keptFactFields(fact, factsNow.get(fact.fact_id));
+    db.insert(facts_registry).values(row).onConflictDoUpdate({ target: facts_registry.fact_id, set: row }).run();
   }
   counts.facts_rows = facts.length;
   // D-085: a fact whose value changed is read again in every answer that states it.

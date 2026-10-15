@@ -1,0 +1,168 @@
+{
+ "key": "3b826a23687399dbf28a5b748f82e550",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a67e59f3aaeb689006ad0a02b53d087d28d89b4e1274353e3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a67e59f3aaeb689006ad0a02b53d087d28d89b4e1274353e3",
+     "reasoningEncryptedContent": "gAAAAABq0KArXey1jleKUcl5CMC934AT3riHyElI0PkjsCmcPcscW6w8Zlpfy6fhxxKgjp61LFD0bptbo4nLxDHTIfgyt0OOPMoQIrsU3rI5DQqkC2bZE1cIVeJbBov1uJXPfmoSbL6zRv9HCsx9PR3DasCHf49080bc-uoEuLbsifmUmLbb1J0HCx4qk_An3CBAc6t2EGcqpBNXfnMGE4XnSUzhtNaci7KQ1ESfj9c7KmVds5WbTT-42OhxWVw_VENXh67AOBjE2y0RJA9CsZOoFME4NqiwwH1HFTcQQ9p_-mD6HuFONNYTlgJRd-GyWmQskH4wAxMQrYRRz1m4fH5Q76fX9imu527USSuD_W65xDas893AMI7Z5tY008x4PCYRia4gQ4WtaiBU5HyVWSwsLfYfyEYJHd5-qDrDwxf1bW5kK4yI1ccZMtB1epge20hBOK6kNY93fyRL-pTEYAwRZF7PMRPAYRkHoOsLz2TFw_z7dygpfPy4Wtw51p8NIp9fKd0Ny4R0hGIZZUeGJrhA_eP_4RJgYz_7gmm8-8zLd24t_e7Dypy5CX4eGytFKt1lW0m-GBUKtZztjy-KF-3qeJvMDvu9UObZ-Hsh-B-aCoBc1I44_pZ2pei5pCMpMzM3a138kIhB7WI7woClfXmlXGAxQ5XgSSer_y9pFC2ygXJN7QvliZzcjoriQkOmTImpOgUjmVuMmyiT6dPkKoJnOTasSMac06ePTgp5ylsc2pWjmCDU1SGbbx90sbwNmDQDq1UMA59y73jynW-iTcDnD3CoDIwFru5b8IJU30GpjuPC4z76O-p8aj2V3IiqJncqo0fup5HJ3Sg0x7fxRS39fZ-TQ-bvIdCykVknzFr8iU3JnEJB9-hTmwNH3JF7rUEpGsH7UCSA8453ZSz2FDWiCfZyRQDp2SuNFP6clLtDfWx56b8QkPmn1wKBccYBcrLOiAT4QLpGfaUZvz024N2EyoLK57kVGq2d_w1NpsSL6cyQl-KT3fFu8bM_au-8m5FyNSAm14V7Ntvwa3YQz1fWKoSNT1B8dSJYgHdwsxF5DsrrApwnr6xvVNCQEdVW5vkk4RPkuAMm7Mo5V_4f-5elMHXeE3SsYQsVuHaJBj4ey4h89_CQDj8k7ak7tYAALG-BvfiWjOQcUCQvKof_ydxHiJIo1btJFWZ4dYoanvvkVommPsTks9t0AAsZVJZf8Emn6gqn-d7d"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a67e59f3aaeb689006ad0a02b53d087d28d89b4e1274353e3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a67e59f3aaeb689006ad0a02b53d087d28d89b4e1274353e3",
+     "reasoningEncryptedContent": "gAAAAABq0KAskspe0Un_QqQQBMYe5z2mtb3Bcho-qgMU2WefgoW4YbGU2gspKUzkUkfRM-oWQCBxjmfg2et9dM73PRYKed86ihUwWg56pC9HDvPgjVRNOUHNStIKSSW0W4Y9O-TBoG2janP9wYazJia96wGaRbe_z_xTPo13ufAqXGthaAiDX0TdWddljw75AOwby1el7qgF1zG8aCuX99tvMjNoCfKOG67E7UNuDkPgm8lF1eaBKXRRM2uRlcja506acpYvEzQPIvHXuf5LxmLTri1YYWVWSc2b-UY-pk98pz8qHB8FjmBQKaO_GrkjTnNJwh8h5afO1L35ZbBCIYteaU2o5O1zUFDVU_GQ_3fu6Eth4MzmeoRjuGVxKmMvaat4fM5qlDNXS4pX6uW3m4tNKsMKMn3oYutaVsw5HCrSzuNeBnSofo7Ozu3TtWW88M4dfzF2rIC6JRgRUQ0Bxm7Us1auPLoYjY_T0mYbRlh0EQ_2OKGlnE-EmFHlQC8j1fOEqKOzuy0duE-ytxb6-HqHNN2Ek6EhhB5FKkjkNWkGcxRa1XFAmmgCdIX-2acVHS-_3piUYEq49BILoqMrRm0PXA460khIqBk1QQG8zlVAjSn6oOdB4-MqZH4xo-1GFNq-d1s1BnfMFyDOAtHweC1uQ3bcDBF4V9z4dFHAJHEHtnEzfPCuIWfwnqqY97LT6tXs5DkPkdpuy-5JeAGXNu5AUqvU64z04PPUXd3gJAHSE3meA0Q-u0TVjHXilZqXJJ15vLiRJpn6tltKLwugamKGquGXyho5DivHmUJ_HSnrkktmLOlIYoX9lhHCQ6JIsRUGINhduPkCMevT35z8538SFQzW2wqCy-Oto0SY_nQAx9DuKdIdaV_f1TApCpHz7ySVMIgNEhqxlfuzZXiyLJ8iSyLCozQc7HMzwkFxMxqjov5OKT3pd2rkQdgy1gzSqLkiNCfjVx-rukecz4S-05cVi1TGdzB95Mi5wk6dTXnvYXDbBEwVmicNxx_WMvHrTsBqOZ5YZtldh4-4sZ-5-JRFUIEmyRVp7bKYrqGFUBgEEsDFVI4F5wnbgcSC93XXy_Aki-RvTDko7UwpTe7EJKXycrjwmvHKtsxSBTnxn9m1GYA_HDSceI03XZiNuPKDwMGpgT9nhi-aJUvFVR8YgPXXdaXT2nprLwt7sq2GTu42YTL-3-z578flmwFKjR_jFUlelvgTBchtI3Y3LAp6LBTpGqGca5x9u-UMF03QZmmetaJ4S28bdkwfStEGNF_CBOhMR5JRCor2ciekwQAusS6FTG8M-_LnvczYFe_VMOTJHQK0X6jRyrdMcUqK5zR-miQNOwtfDdcK6i2aObWBgqsTAbeED18GRtd9q8pVpFpJ2CTRud1YTDxNKPc0kg0g_ZO8FrEcNmv1otwglCK1VP-QirM5-ortZkR1oFwGiXSRxVx_CEp2KJ_l05aMWVIm7GsMePjbhiBG8AP9GT3p_h5h7pyzmMoaaMzIUFuRLLTrqPTBp9sa4gy6z11o35vgESQnpVprk_qJKCWbLLdnfcU6vFjABSKAnQfvP5INzc5JDV8Qaq4t7b_oDN3KLie89o3lOQPxu2p-u8ymrjJIERkukUU7UusZfDX-ep7MS3hAi4dW6b8KUJPACUQpwoAxF4lDsej2GNHpvnFu57IqCNimKds4N71oEx_qv2eE3cRr1CW7CJSEI7PWi56h7nPTGMvh_WLPtlhtJFToc5BykKEa36zBYw7OU5ixL2i7Kwp-uC1JS6xEqArzpzGgo1yQ3wvIm4lSLC-6Jse9vJ-8Tm6HZVgAECzpBbVtCnoc9ipgM1LIjVQ7OcGQIUS7KcqwDgDg7vPXQLQs"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_p6fHMUb77W1pMR1GZ5Hwg5EI",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_p6fHMUb77W1pMR1GZ5Hwg5EI",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/requirements\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_p6fHMUb77W1pMR1GZ5Hwg5EI"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_p6fHMUb77W1pMR1GZ5Hwg5EI",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/requirements\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a67e59f3aaeb689006ad0a02cfe4487d2a6d78ec87bd6609d"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6DTe9zl6ECbPOh6lJkAFKMtx",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6DTe9zl6ECbPOh6lJkAFKMtx",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6DTe9zl6ECbPOh6lJkAFKMtx"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6DTe9zl6ECbPOh6lJkAFKMtx",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a67e59f3aaeb689006ad0a02cfe5c87d2a079f14a4c2cd7d7"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fqsUSX92WbY88PXgViOqXHNZ",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fqsUSX92WbY88PXgViOqXHNZ",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/package\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fqsUSX92WbY88PXgViOqXHNZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fqsUSX92WbY88PXgViOqXHNZ",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/package\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a67e59f3aaeb689006ad0a02cfe6487d29d5e1c8fa7d1201e"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_nJjf6pJKNYAKfobNvbgVCfsm",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_nJjf6pJKNYAKfobNvbgVCfsm",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/overview\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_nJjf6pJKNYAKfobNvbgVCfsm"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_nJjf6pJKNYAKfobNvbgVCfsm",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/overview\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a67e59f3aaeb689006ad0a02cfe6c87d288d9104cada4b48f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4488,
+     "noCache": 3,
+     "cacheRead": 3530,
+     "cacheWrite": 955
+    },
+    "outputTokens": {
+     "total": 227,
+     "text": 197,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 4488,
+     "input_tokens_details": {
+      "cache_write_tokens": 955,
+      "cached_tokens": 3530
+     },
+     "output_tokens": 227,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 4715
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a67e59f3aaeb689006ad0a02abf7887d29add6013f7b7bd79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

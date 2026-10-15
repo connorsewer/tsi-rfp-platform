@@ -201,6 +201,12 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
+  /**
+   * D-213. A person's next step, set on the handoff card: the words, who set them and when, and the
+   * stored line they replaced. It holds on the RFP list over Today's top act while `next_action`
+   * still reads these words; the next stage step writes its own and the person's goes.
+   */
+  next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
   blocker: text(),
   created_at: now().notNull(),
   updated_at: now().notNull(),
@@ -913,6 +919,11 @@ export const facts_registry = sqliteTable("facts_registry", {
   governance: text().notNull(),
   as_of: text(),
   note: text(),
+  /**
+   * D-213. The fields a person changed in the app (`label`, `unit`), each with who and when. The KB
+   * import rewrites registry rows and keeps these as they are.
+   */
+  set_in_app: json<Record<string, { by: string; at: string }>>(),
 });
 
 /**

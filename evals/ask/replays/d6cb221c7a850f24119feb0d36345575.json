@@ -1,0 +1,79 @@
+{
+ "key": "d6cb221c7a850f24119feb0d36345575",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0866d71ee77581fd006ad0a5c4378c87d2a400762fc156d8a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0866d71ee77581fd006ad0a5c4378c87d2a400762fc156d8a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0866d71ee77581fd006ad0a5c4378c87d2a400762fc156d8a7",
+   "delta": "The five questions without drafts are estimated to cost $0.20 total; you have $19.64 left in this week’s AI allowance. [[/rfps/⟨id:1⟩/drafting]]\n\nPress the **Draft all** card to start drafting those five answers from the library. It has not run yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0866d71ee77581fd006ad0a5c4378c87d2a400762fc156d8a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0866d71ee77581fd006ad0a5c4378c87d2a400762fc156d8a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33478,
+     "noCache": 3,
+     "cacheRead": 33304,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33478,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 33304
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33568
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0866d71ee77581fd006ad0a5c2a0f487d2872f9b139faff177",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

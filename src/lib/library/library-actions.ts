@@ -30,6 +30,8 @@ import { acceptOwnerSuggestions, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
 import { applyReplace, previewReplace } from "./replace";
 import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
+import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
+import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
 import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
@@ -42,7 +44,8 @@ import { entryVerdict, trustLead } from "./trust-lead";
  * The Library's acts, defined once: an entry's page, the Library's bulk
  * changes, its Inbox, owners and review queue. None belongs to an RFP, so none has a closed check.
  *
- * - An entry's own fields (owner, topics, line of business, type, recheck, restricted mark, words)
+ * - An entry's own fields (owner, topics, line of business, type, recheck, restricted mark, one-client
+ *   mark, a document's date, entity and person, words)
  *   and the bulk changes of owner, tags and review date run, and Undo this turn takes them back
  *   (`./library-undo`).
  * - What can't be taken back goes on a card a person presses: a new entry, a fold undone, the edit
@@ -169,6 +172,42 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
     says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
     shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
     versions: { [`content_items:${item.content_item_id}`]: digest(item.next_review_due_at, item.review_cadence) },
+    ...fromOf([item]),
+  };
+}
+
+function oneClientPreview(db: Db, i: { content_item_id: string; one_client: boolean | null }): Preview {
+  const item = entryOf(db, i.content_item_id);
+  if (!item) return nope(MISSING);
+  const before = oneClientMark(item.metadata);
+  if (i.one_client === null && !before) return nope("It already follows the tagging pass's read.");
+  if (i.one_client !== null && before?.value === i.one_client) return nope(i.one_client ? "It's already marked as written for one client." : "It's already marked as general.");
+  const read = oneClientRead(item.metadata, item.content_hash);
+  return {
+    says:
+      i.one_client === null
+        ? `Take your mark off ${titled(item)}, so it follows the tagging pass's read: ${read ? "written for one client, ranked lower in drafting" : "general"}`
+        : i.one_client
+          ? `Mark ${titled(item)} as written for one client, so drafting ranks it lower and takes only what holds for TSI in general`
+          : `Mark ${titled(item)} as general, so drafting ranks it as usual`,
+    shows: { entry: item.title, read: read ? "written for one client" : "general", before: before ? (before.value ? "one client" : "general") : null, after: i.one_client === null ? null : i.one_client ? "one client" : "general" },
+    versions: { [`content_items:${item.content_item_id}`]: digest((item.metadata as Record<string, unknown>).one_client ?? null) },
+    ...fromOf([item]),
+  };
+}
+
+function documentPreview(db: Db, i: { content_item_id: string; valid_through?: string | null; entity?: string | null; person?: string | null }): Preview {
+  const plan = planDocumentDetails(db, { content_item_id: i.content_item_id, valid_through: keepOrClear(i.valid_through), entity: (i.entity ?? undefined) as DocumentEntity | undefined, person: keepOrClear(i.person) });
+  if (!plan.ok) return nope(plan.message);
+  const { item, before, after } = plan;
+  const parts = plan.changed.map((f) =>
+    f === "valid_through" ? (after.valid_through ? `good through ${new Date(`${after.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}` : "no expiry") : f === "entity" ? `for ${after.entity}` : after.person ? `about ${after.person}` : "about nobody in particular",
+  );
+  const expiry = after.trust_status !== before.trust_status ? (after.trust_status === "stale" ? "; that date has passed, so it reads as expired" : "; it no longer reads as expired") : "";
+  return {
+    says: `Set the document ${titled(item)} to ${parts.join(", ")}${expiry}`,
+    shows: { document: item.title, before: { valid_through: before.valid_through, entity: before.entity, person: before.person }, after: { valid_through: after.valid_through, entity: after.entity, person: after.person } },
+    versions: { [`content_items:${item.content_item_id}`]: digest(before.valid_through, before.entity, before.person, item.trust_status) },
     ...fromOf([item]),
   };
 }
@@ -561,6 +600,58 @@ export const LIBRARY_ACTIONS = {
       if (i.restricted && !reasons.length) return nope("Pick what it holds.");
       return said(setRestricted(db, { content_item_id: i.content_item_id, restricted: i.restricted, reasons, actor_id: principal.actor_id }));
     },
+  }),
+
+  library_entry_set_one_client: defineAction({
+    name: "library_entry_set_one_client",
+    title: "Mark a library entry as general or as written for one client",
+    describe: "Says whether a library entry was written for one client, which drafting ranks lower, over the tagging pass's read, or takes that word off.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      content_item_id,
+      one_client: z.boolean().nullable().describe("true if it was written for one client, false if it's general, null to take the mark off and follow the tagging pass's read."),
+    }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => oneClientPreview(db, i),
+    run: (i, { db, principal }) => said(setOneClient(db, { content_item_id: i.content_item_id, one_client: i.one_client, actor_id: principal.actor_id })),
+  }),
+
+  library_document_set_details: defineAction({
+    name: "library_document_set_details",
+    title: "Correct a library document's entity or person",
+    describe: "Corrects the entity a library document is for, or the person it is about, which the importer read from its file name.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      content_item_id,
+      entity: z.enum(DOCUMENT_ENTITIES).nullish().describe("TSI or TSI Canada, or null to keep it."),
+      person: z.string().nullish().describe(`The person it is about, by name, "${NONE}" for nobody in particular, or null to keep it.`),
+    }),
+    refresh: (i) => entryPages(i.content_item_id),
+    preview: (i, { db }) => documentPreview(db, i),
+    run: (i, { db, principal }) => said(setDocumentDetails(db, { content_item_id: i.content_item_id, entity: i.entity ?? undefined, person: keepOrClear(i.person), actor_id: principal.actor_id })),
+  }),
+
+  /** D-213: a new date can make an expired certificate read as current, so a person presses it. */
+  library_document_set_valid_through: defineAction({
+    name: "library_document_set_valid_through",
+    title: "Set valid-through date",
+    describe: "Sets the date a library document is good through, which the importer read from its file name, and its recheck date with it.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      content_item_id,
+      valid_through: z.string().min(1).describe(`The date it is good through as YYYY-MM-DD, or "${NONE}" for no expiry.`),
+    }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/rfps"],
+    person: [],
+    preview: (i, { db }) => documentPreview(db, i),
+    lasting: "The document reads as good through that date, and current or expired by it, until a person changes it.",
+    run: (i, { db, principal }) => said(setDocumentDetails(db, { content_item_id: i.content_item_id, valid_through: keepOrClear(i.valid_through), actor_id: principal.actor_id })),
   }),
 
   library_entry_edit: defineAction({

@@ -214,6 +214,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -236,6 +237,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
   rfp_assign_owner: null,
   rfp_save_details: null,
+  // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
+  rfp_set_next_step: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
   person_set_away: null,
   directory_name_person: null,
@@ -253,6 +256,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   library_entry_accept_suggestions: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_recheck: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_restricted: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_one_client: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_document_set_details: { row: "the document", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_edit: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_bulk_set_owner: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_bulk_set_tags: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
