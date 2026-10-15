@@ -44,6 +44,8 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         <p>
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged
         </p>
+        {/* A file with no edits says so here, not as a list's lone line under the card. */}
+        {view.rows.length === 0 && <p>Nothing in it changes an answer.</p>}
         {fromWord && (
           <p>
             {fromWord}.{" "}
@@ -54,7 +56,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         )}
       </Card>
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
-      <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
+      {view.rows.length > 0 && <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />}
     </div>
   );
 }

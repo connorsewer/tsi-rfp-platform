@@ -385,6 +385,7 @@ export function BuyerQaView({
   const canWrite = useCanWrite();
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
+  const deadlineWords = deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline";
   const nothing = !fromAddenda.length && !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
   const copy = () =>
     void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
@@ -394,11 +395,6 @@ export function BuyerQaView({
 
   return (
     <div className="flex max-w-split flex-col gap-6">
-      {/* DESIGN.md Page frame: one line of facts; how sending works is the page hint. */}
-      <p className="text-table text-muted-foreground tabular-nums">
-        {deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline"}
-      </p>
-
       {canWrite && fromAddenda.length > 0 && (
         <Card id="qa-from-addenda-h" title="Answers in the addenda" meta={String(fromAddenda.length)}>
           <p className={cn(HELP, "px-4 pt-3")}>Read from the addenda. Record the ones that hold; nothing goes in the log until you do.</p>
@@ -424,7 +420,8 @@ export function BuyerQaView({
       <Card
         id="qa-send-h"
         title={qa.drafts.length ? "To send" : "Ask the buyer"}
-        meta={qa.drafts.length ? String(qa.drafts.length) : undefined}
+        // The deadline is the fact the asking hangs on; how sending works is the page hint.
+        meta={[qa.drafts.length ? String(qa.drafts.length) : null, deadlineWords].filter(Boolean).join(" · ")}
         actions={
           canWrite &&
           qa.drafts.length > 0 && (

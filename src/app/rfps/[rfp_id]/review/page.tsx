@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { notFound } from "next/navigation";
 import { dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -96,7 +97,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         )}
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @2xl:px-6">
           <div className="flex max-w-3xl flex-col gap-6">
-            {reviewers.length === 0 && <p className="text-body text-muted-foreground">No answer has asked for a reviewer yet. Answers name the domain reviews they need as they are drafted.</p>}
+            {reviewers.length === 0 && <EmptyState title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />}
             {packet && (
               <section aria-labelledby="packet-h" className="flex flex-col gap-4">
                 <div>
