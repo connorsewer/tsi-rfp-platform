@@ -141,7 +141,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   );
 
   if (rows.length === 0) {
-    return <p className="px-6 py-8 text-table text-muted-foreground">The registry is empty. Rebuild it from the KB with the import script in the README.</p>;
+    return <p className="px-6 py-8 text-table text-muted-foreground">The registry is empty. Rebuild it from the registry file with the import script in the README.</p>;
   }
 
   const facts = [

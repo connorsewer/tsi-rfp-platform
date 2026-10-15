@@ -190,7 +190,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const value_text = input.value_text.trim();
   if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (fact.source !== APP_SOURCE) return { ok: false, message: "This fact comes from the KB registry file. Change it there, or the next import puts the old value back." };
+  if (fact.source !== APP_SOURCE) return { ok: false, message: "This fact comes from the registry file. Change it there, or the next import puts the old value back." };
   if (!value_text) return { ok: false, message: "Give the new value." };
   if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
