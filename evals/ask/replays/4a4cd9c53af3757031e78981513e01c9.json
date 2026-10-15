@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
  "key": "4a4cd9c53af3757031e78981513e01c9",
-========
- "key": "be54e5a80a7913b972ae4b3293fafd67",
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -18,24 +14,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
    "id": "msg_0a2b0486a72d32bb006ad04af1373487d2acef8fe4d7990f91",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0a2b0486a72d32bb006ad04af1373487d2acef8fe4d7990f91",
-========
-   "id": "msg_00216ecb153d7082006ad05849a0e087d2b534c925d8d3a133",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_00216ecb153d7082006ad05849a0e087d2b534c925d8d3a133",
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
    "id": "msg_0a2b0486a72d32bb006ad04af1373487d2acef8fe4d7990f91",
    "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added a plan task to prepare that approach and timing, due October 12. [[⟨id:32⟩]] Undo this turn reverses it."
   },
@@ -45,17 +33,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0a2b0486a72d32bb006ad04af1373487d2acef8fe4d7990f91",
-========
-   "id": "msg_00216ecb153d7082006ad05849a0e087d2b534c925d8d3a133",
-   "delta": "Walt Brennan is now the owner of the Partner / attorney network fact, with Xena Patel as backup. Undo this turn reverses the change. [[partner-attorney-network]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_00216ecb153d7082006ad05849a0e087d2b534c925d8d3a133",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_00216ecb153d7082006ad05849a0e087d2b534c925d8d3a133",
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
      "phase": "final_answer"
     }
    }
@@ -67,17 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
      "total": 9928,
      "noCache": 3,
      "cacheRead": 9667,
      "cacheWrite": 258
-========
-     "total": 35116,
-     "noCache": 3,
-     "cacheRead": 34940,
-     "cacheWrite": 173
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
     },
     "outputTokens": {
      "total": 100,
@@ -85,36 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
      "input_tokens": 9928,
      "input_tokens_details": {
       "cache_write_tokens": 258,
       "cached_tokens": 9667
-========
-     "input_tokens": 35116,
-     "input_tokens_details": {
-      "cache_write_tokens": 173,
-      "cached_tokens": 34940
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
      },
      "output_tokens": 100,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
      "total_tokens": 10028
-========
-     "total_tokens": 35156
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/4a4cd9c53af3757031e78981513e01c9.json
      "responseId": "resp_0a2b0486a72d32bb006ad04af0812087d2a266d1fe8e05a5f9",
-========
-     "responseId": "resp_00216ecb153d7082006ad05848178087d28358efe6194700ef",
->>>>>>>> origin/main:evals/ask/replays/be54e5a80a7913b972ae4b3293fafd67.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

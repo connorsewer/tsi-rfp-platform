@@ -1,54 +1,38 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
- "key": "00c9df7a5436a985f4b9b7a7e6ff9a57",
-========
- "key": "f0f8483ddda99deba9aa72aa9d89ab42",
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+ "key": "9bd7ccf3a5393a9f7dc1b681e51b1bea",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
-   "warnings": []
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-   "id": "msg_038dbd4b240d8314006ad04b3e6d6c87d2b5816fffc70366ef",
+   "id": "msg_0cd625d74e368caf006ad0857c68b487d29980de983cfbef22",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_038dbd4b240d8314006ad04b3e6d6c87d2b5816fffc70366ef",
-========
-   "id": "msg_0c6999433c8b499d006ad057e6a7ec87d2bd0be6a6e8289d2f",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0c6999433c8b499d006ad057e6a7ec87d2bd0be6a6e8289d2f",
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+     "itemId": "msg_0cd625d74e368caf006ad0857c68b487d29980de983cfbef22",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-   "id": "msg_038dbd4b240d8314006ad04b3e6d6c87d2b5816fffc70366ef",
-========
-   "id": "msg_0c6999433c8b499d006ad057e6a7ec87d2bd0be6a6e8289d2f",
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+   "id": "msg_0cd625d74e368caf006ad0857c68b487d29980de983cfbef22",
    "delta": "Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details. [[/rfps/⟨id:1⟩/drafting]]"
   },
   {
    "type": "text-end",
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-   "id": "msg_038dbd4b240d8314006ad04b3e6d6c87d2b5816fffc70366ef",
+   "id": "msg_0cd625d74e368caf006ad0857c68b487d29980de983cfbef22",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_038dbd4b240d8314006ad04b3e6d6c87d2b5816fffc70366ef",
-========
-   "id": "msg_0c6999433c8b499d006ad057e6a7ec87d2bd0be6a6e8289d2f",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0c6999433c8b499d006ad057e6a7ec87d2bd0be6a6e8289d2f",
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+     "itemId": "msg_0cd625d74e368caf006ad0857c68b487d29980de983cfbef22",
      "phase": "final_answer"
     }
    }
@@ -60,17 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-     "total": 9813,
+     "total": 30526,
      "noCache": 3,
-     "cacheRead": 9578,
-     "cacheWrite": 232
-========
-     "total": 30310,
-     "noCache": 3,
-     "cacheRead": 30095,
-     "cacheWrite": 212
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+     "cacheRead": 30287,
+     "cacheWrite": 236
     },
     "outputTokens": {
      "total": 64,
@@ -78,36 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-     "input_tokens": 9813,
+     "input_tokens": 30526,
      "input_tokens_details": {
-      "cache_write_tokens": 232,
-      "cached_tokens": 9578
-========
-     "input_tokens": 30310,
-     "input_tokens_details": {
-      "cache_write_tokens": 212,
-      "cached_tokens": 30095
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+      "cache_write_tokens": 236,
+      "cached_tokens": 30287
      },
      "output_tokens": 64,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-     "total_tokens": 9877
-========
-     "total_tokens": 30374
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+     "total_tokens": 30590
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/00c9df7a5436a985f4b9b7a7e6ff9a57.json
-     "responseId": "resp_038dbd4b240d8314006ad04b3d6b3487d2851e83d06c7d71bc",
-========
-     "responseId": "resp_0c6999433c8b499d006ad057e4bee887d2adb66223f496a720",
->>>>>>>> origin/main:evals/ask/replays/f0f8483ddda99deba9aa72aa9d89ab42.json
+     "responseId": "resp_0cd625d74e368caf006ad0857adf4887d29b2d98ed01ac00ef",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

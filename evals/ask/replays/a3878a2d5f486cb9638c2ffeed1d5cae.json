@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
  "key": "a3878a2d5f486cb9638c2ffeed1d5cae",
-========
- "key": "e3d582a84b064349caa0189da596e5fb",
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -12,24 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
    "id": "msg_0b929690fea1cc49006ad04a51698c87d28e7cc4b6d74e3fac",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0b929690fea1cc49006ad04a51698c87d28e7cc4b6d74e3fac",
-========
-   "id": "msg_038a75bfebe2ba37006ad056bbd8c887d29ca915d2f1a94337",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_038a75bfebe2ba37006ad056bbd8c887d29ca915d2f1a94337",
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
    "id": "msg_0b929690fea1cc49006ad04a51698c87d28e7cc4b6d74e3fac",
    "delta": "#34 is the last question in **Section 3, Information security**, just below #33. It’s assigned to you and has no answer yet. [[/rfps/⟨id:1⟩/drafting/document]]"
   },
@@ -39,17 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0b929690fea1cc49006ad04a51698c87d28e7cc4b6d74e3fac",
-========
-   "id": "msg_038a75bfebe2ba37006ad056bbd8c887d29ca915d2f1a94337",
-   "delta": "#34 is in **Information security**, section 3, just below #33. It’s assigned to you and has no answer yet. [[/rfps/⟨id:1⟩/drafting/document]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_038a75bfebe2ba37006ad056bbd8c887d29ca915d2f1a94337",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_038a75bfebe2ba37006ad056bbd8c887d29ca915d2f1a94337",
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
      "phase": "final_answer"
     }
    }
@@ -61,49 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 5422,
+     "total": 5263,
      "noCache": 3,
-     "cacheRead": 5257,
+     "cacheRead": 5098,
      "cacheWrite": 162
     },
     "outputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
      "total": 70,
      "text": 70,
-========
-     "total": 67,
-     "text": 67,
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 5422,
+     "input_tokens": 5263,
      "input_tokens_details": {
       "cache_write_tokens": 162,
-      "cached_tokens": 5257
+      "cached_tokens": 5098
      },
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
      "output_tokens": 70,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
      "total_tokens": 5333
-========
-     "output_tokens": 67,
-     "output_tokens_details": {
-      "reasoning_tokens": 0
-     },
-     "total_tokens": 5489
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/a3878a2d5f486cb9638c2ffeed1d5cae.json
      "responseId": "resp_0b929690fea1cc49006ad04a50d9f087d2a50c48d895c598b0",
-========
-     "responseId": "resp_038a75bfebe2ba37006ad056bb519087d2baa31925b9e92421",
->>>>>>>> origin/main:evals/ask/replays/e3d582a84b064349caa0189da596e5fb.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

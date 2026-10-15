@@ -1,57 +1,39 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
- "key": "db36bcb3fe42f25daef12d452eea7351",
-========
- "key": "2569a7762e5e593def3b9680d98b55a4",
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+ "key": "757ae31368b5d056826b83eb1c922926",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
-   "warnings": []
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
   },
   {
    "type": "tool-input-start",
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-   "id": "call_wVFXu33ooZ3X7BjR7f7VBEBV",
-========
-   "id": "call_eC7aHWtomJM8nqFfP8D0Ferp",
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+   "id": "call_uRM9APptQJgJWDhAz8GXGkOI",
    "toolName": "page_read"
   },
   {
    "type": "tool-input-delta",
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-   "id": "call_wVFXu33ooZ3X7BjR7f7VBEBV",
-========
-   "id": "call_eC7aHWtomJM8nqFfP8D0Ferp",
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+   "id": "call_uRM9APptQJgJWDhAz8GXGkOI",
    "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩\"}"
   },
   {
    "type": "tool-input-end",
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-   "id": "call_wVFXu33ooZ3X7BjR7f7VBEBV"
+   "id": "call_uRM9APptQJgJWDhAz8GXGkOI"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_wVFXu33ooZ3X7BjR7f7VBEBV",
-========
-   "id": "call_eC7aHWtomJM8nqFfP8D0Ferp"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_eC7aHWtomJM8nqFfP8D0Ferp",
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+   "toolCallId": "call_uRM9APptQJgJWDhAz8GXGkOI",
    "toolName": "page_read",
    "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?requirement=⟨id:4⟩\"}",
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-     "itemId": "fc_0ca775b95ee6afd5006ad048a84c2c87d2bb660a70022cfac6"
-========
-     "itemId": "fc_0b5eec17bf7324b4006ad05710502087d2ab8a3bde7940e82c"
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+     "itemId": "fc_0dd86af4bce99bb8006ad08318b0e087d2a1daaf7e8c860049"
     }
    }
   },
@@ -62,17 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-     "total": 6605,
+     "total": 30214,
      "noCache": 3,
-     "cacheRead": 6047,
-     "cacheWrite": 555
-========
-     "total": 30096,
-     "noCache": 3,
-     "cacheRead": 29453,
-     "cacheWrite": 640
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+     "cacheRead": 29640,
+     "cacheWrite": 571
     },
     "outputTokens": {
      "total": 78,
@@ -80,36 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-     "input_tokens": 6605,
+     "input_tokens": 30214,
      "input_tokens_details": {
-      "cache_write_tokens": 555,
-      "cached_tokens": 6047
-========
-     "input_tokens": 30096,
-     "input_tokens_details": {
-      "cache_write_tokens": 640,
-      "cached_tokens": 29453
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+      "cache_write_tokens": 571,
+      "cached_tokens": 29640
      },
      "output_tokens": 78,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-     "total_tokens": 6683
-========
-     "total_tokens": 30174
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+     "total_tokens": 30292
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/db36bcb3fe42f25daef12d452eea7351.json
-     "responseId": "resp_0ca775b95ee6afd5006ad048a78b6887d2ac49e54a6b759d21",
-========
-     "responseId": "resp_0b5eec17bf7324b4006ad0570e476c87d2853b46545b31800f",
->>>>>>>> origin/main:evals/ask/replays/2569a7762e5e593def3b9680d98b55a4.json
+     "responseId": "resp_0dd86af4bce99bb8006ad08316a3f487d2b36f3cf34c432baa",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
  "key": "f8a3f66a2bca479628410780a4bb99ba",
-========
- "key": "22d69a2b13fedfa50b86da82be091513",
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -12,43 +8,25 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
    "id": "msg_0a022affb94f8c1d006ad049e1e68887d2b2295c0bbc9d0a02",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0a022affb94f8c1d006ad049e1e68887d2b2295c0bbc9d0a02",
-========
-   "id": "msg_0e65fe12389ffe61006ad05e7f554887d2848615bcd3f2ac90",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0e65fe12389ffe61006ad05e7f554887d2848615bcd3f2ac90",
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
    "id": "msg_0a022affb94f8c1d006ad049e1e68887d2b2295c0bbc9d0a02",
-========
-   "id": "msg_0e65fe12389ffe61006ad05e7f554887d2848615bcd3f2ac90",
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
    "delta": "Addendum 2 makes four changes:\n\n- Questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
   },
   {
    "type": "text-end",
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
    "id": "msg_0a022affb94f8c1d006ad049e1e68887d2b2295c0bbc9d0a02",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0a022affb94f8c1d006ad049e1e68887d2b2295c0bbc9d0a02",
-========
-   "id": "msg_0e65fe12389ffe61006ad05e7f554887d2848615bcd3f2ac90",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_0e65fe12389ffe61006ad05e7f554887d2848615bcd3f2ac90",
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
      "phase": "final_answer"
     }
    }
@@ -60,15 +38,9 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
      "total": 5717,
      "noCache": 3,
      "cacheRead": 5176,
-========
-     "total": 5671,
-     "noCache": 3,
-     "cacheRead": 5130,
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
      "cacheWrite": 538
     },
     "outputTokens": {
@@ -77,36 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
      "input_tokens": 5717,
      "input_tokens_details": {
       "cache_write_tokens": 538,
       "cached_tokens": 5176
-========
-     "input_tokens": 5671,
-     "input_tokens_details": {
-      "cache_write_tokens": 538,
-      "cached_tokens": 5130
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
      },
      "output_tokens": 195,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
      "total_tokens": 5912
-========
-     "total_tokens": 5866
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/f8a3f66a2bca479628410780a4bb99ba.json
      "responseId": "resp_0a022affb94f8c1d006ad049e1570087d2a73e351e61ff81a0",
-========
-     "responseId": "resp_0e65fe12389ffe61006ad05e7ecedc87d2b67d642d83969f6d",
->>>>>>>> origin/main:evals/ask/replays/22d69a2b13fedfa50b86da82be091513.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,57 +1,39 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
- "key": "b3a8886b2eeafa57eff66fd5e7801767",
-========
- "key": "5542977fb9b0ece800800009f58afd30",
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+ "key": "837ee745533d3f3d41eee5409dc78649",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
    "type": "stream-start",
-   "warnings": []
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
   },
   {
    "type": "tool-input-start",
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-   "id": "call_U3KMv9mf5GhExMFwEBc2WJfZ",
-========
-   "id": "call_TbOf7TaIgaG7oWe9S8U70MKH",
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+   "id": "call_Igu3oTHzrn1xIj0cnp5RGlFV",
    "toolName": "fact_set_owner"
   },
   {
    "type": "tool-input-delta",
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-   "id": "call_U3KMv9mf5GhExMFwEBc2WJfZ",
-========
-   "id": "call_TbOf7TaIgaG7oWe9S8U70MKH",
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+   "id": "call_Igu3oTHzrn1xIj0cnp5RGlFV",
    "delta": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:3⟩\",\"backup_id\":\"⟨id:7⟩\",\"review_every_days\":null}"
   },
   {
    "type": "tool-input-end",
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-   "id": "call_U3KMv9mf5GhExMFwEBc2WJfZ"
+   "id": "call_Igu3oTHzrn1xIj0cnp5RGlFV"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_U3KMv9mf5GhExMFwEBc2WJfZ",
-========
-   "id": "call_TbOf7TaIgaG7oWe9S8U70MKH"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_TbOf7TaIgaG7oWe9S8U70MKH",
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+   "toolCallId": "call_Igu3oTHzrn1xIj0cnp5RGlFV",
    "toolName": "fact_set_owner",
    "input": "{\"fact_id\":\"partner-attorney-network\",\"owner_id\":\"⟨id:3⟩\",\"backup_id\":\"⟨id:7⟩\",\"review_every_days\":null}",
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-     "itemId": "fc_0d3dfd3e04df976d006ad04b8ca7e087d29c5fceb0616e259d"
-========
-     "itemId": "fc_009518da531a73a7006ad05847141487d2b5474f94c8df585e"
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+     "itemId": "fc_05cd7693ec656eaf006ad085d4623c87d2a4fec9090b7649c4"
     }
    }
   },
@@ -62,17 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-     "total": 10918,
+     "total": 35149,
      "noCache": 3,
-     "cacheRead": 0,
-     "cacheWrite": 10915
-========
-     "total": 34943,
-     "noCache": 3,
-     "cacheRead": 34450,
-     "cacheWrite": 490
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+     "cacheRead": 34642,
+     "cacheWrite": 504
     },
     "outputTokens": {
      "total": 85,
@@ -80,36 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-     "input_tokens": 10918,
+     "input_tokens": 35149,
      "input_tokens_details": {
-      "cache_write_tokens": 10915,
-      "cached_tokens": 0
-========
-     "input_tokens": 34943,
-     "input_tokens_details": {
-      "cache_write_tokens": 490,
-      "cached_tokens": 34450
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+      "cache_write_tokens": 504,
+      "cached_tokens": 34642
      },
      "output_tokens": 85,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-     "total_tokens": 11003
-========
-     "total_tokens": 35028
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+     "total_tokens": 35234
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/b3a8886b2eeafa57eff66fd5e7801767.json
-     "responseId": "resp_0d3dfd3e04df976d006ad04b8be3a087d285d87a0e37cb0dc4",
-========
-     "responseId": "resp_009518da531a73a7006ad058455fbc87d2b8ea68c1d56cc147",
->>>>>>>> origin/main:evals/ask/replays/5542977fb9b0ece800800009f58afd30.json
+     "responseId": "resp_05cd7693ec656eaf006ad085d1a31087d291107326c87a72ba",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

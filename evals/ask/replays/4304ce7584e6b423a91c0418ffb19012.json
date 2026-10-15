@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
  "key": "4304ce7584e6b423a91c0418ffb19012",
-========
- "key": "d1554a0371928d14c77f376b0cf259ac",
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -12,24 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
    "id": "msg_0d48d594f2b40c98006ad04c2bec3c87d2a10539802a9fc424",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0d48d594f2b40c98006ad04c2bec3c87d2a10539802a9fc424",
-========
-   "id": "msg_023f2d48855156d5006ad05855a38487d2ad829bf34a7da249",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_023f2d48855156d5006ad05855a38487d2ad829bf34a7da249",
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
    "id": "msg_0d48d594f2b40c98006ad04c2bec3c87d2a10539802a9fc424",
    "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create one review link; nothing has been sent yet. [[⟨id:27⟩]][[⟨id:38⟩]]"
   },
@@ -39,17 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0d48d594f2b40c98006ad04c2bec3c87d2a10539802a9fc424",
-========
-   "id": "msg_023f2d48855156d5006ad05855a38487d2ad829bf34a7da249",
-   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It will create one review link; nothing has been sent yet. [[⟨id:16⟩]][[⟨id:21⟩]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_023f2d48855156d5006ad05855a38487d2ad829bf34a7da249",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_023f2d48855156d5006ad05855a38487d2ad829bf34a7da249",
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
      "phase": "final_answer"
     }
    }
@@ -61,17 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
      "total": 15859,
      "noCache": 3,
      "cacheRead": 15643,
      "cacheWrite": 213
-========
-     "total": 31892,
-     "noCache": 3,
-     "cacheRead": 31690,
-     "cacheWrite": 199
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
     },
     "outputTokens": {
      "total": 85,
@@ -79,36 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
      "input_tokens": 15859,
      "input_tokens_details": {
       "cache_write_tokens": 213,
       "cached_tokens": 15643
-========
-     "input_tokens": 31892,
-     "input_tokens_details": {
-      "cache_write_tokens": 199,
-      "cached_tokens": 31690
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
      },
      "output_tokens": 85,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
      "total_tokens": 15944
-========
-     "total_tokens": 31977
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/4304ce7584e6b423a91c0418ffb19012.json
      "responseId": "resp_0d48d594f2b40c98006ad04c2b1c8087d2946d42a8d1ddcfe4",
-========
-     "responseId": "resp_023f2d48855156d5006ad05853f07087d29670d88e03068e7f",
->>>>>>>> origin/main:evals/ask/replays/d1554a0371928d14c77f376b0cf259ac.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
