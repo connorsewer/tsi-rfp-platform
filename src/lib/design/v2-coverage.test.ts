@@ -74,13 +74,18 @@ describe("design v2 coverage", () => {
       strings(text).some(
         (c) => /(?<![\w-])rounded-(md|lg|xl)(?![\w-])/.test(c) && has(c, "border") && !has(c, "border-dashed") && (has(c, "bg-surface") || has(c, "shadow-raised")),
       );
-    // The card itself, and the work panel the cards sit on.
-    const own = new Set(["components/tsi/card.tsx", "components/shell/app-shell.tsx"]);
+    // The card itself, the work panel the cards sit on, and the Document's sheet (paper, not a card).
+    const own = new Set(["components/tsi/card.tsx", "components/shell/app-shell.tsx", "components/tsi/sheet.tsx"]);
     expect(offenders(handBuilt).filter((f) => !own.has(f))).toEqual([...HAND_BUILT_CARDS].sort());
   });
 
   it("has one card component", () => {
     expect(offenders((text) => /(?:function|const)\s+Card\b/.test(text)).filter((f) => f !== "components/tsi/card.tsx")).toEqual([...OWN_CARD_COMPONENTS].sort());
+  });
+
+  it("keeps the Document's sheet to the Document", () => {
+    // The sheet is exempt from the card check above; a second user would make it a card by another name.
+    expect(offenders((text) => /from "@\/components\/tsi\/sheet"/.test(text))).toEqual(["components/write/document-view.tsx"]);
   });
 
   it("puts sections in cards, not straight on the panel", () => {
