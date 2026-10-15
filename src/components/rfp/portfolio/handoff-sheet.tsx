@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,9 +39,10 @@ export interface NextStepEdit {
  * the next step here in their own words when the app's line is wrong.
  */
 export function HandoffSheet({ rfpName, card, open, onOpenChange, next }: { rfpName: string; card: HandoffCard | null; open: boolean; onOpenChange: (open: boolean) => void; next?: NextStepEdit | null }) {
-  const [editing, setEditing] = useState(false);
-  // A new card opens on its sentences, never on the last card's form.
-  useEffect(() => setEditing(false), [rfpName, open]);
+  // The form belongs to the card it was opened on: a new card, or the sheet opening again, shows the sentences.
+  const [editingFor, setEditingFor] = useState<string | null>(null);
+  const editing = open && editingFor === rfpName;
+  const setEditing = (on: boolean) => setEditingFor(on ? rfpName : null);
 
   async function copy() {
     if (!card) return;
@@ -54,7 +55,13 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange, next }: { rfpN
   }
 
   return (
-    <Sheet open={open && !!card} onOpenChange={onOpenChange}>
+    <Sheet
+      open={open && !!card}
+      onOpenChange={(o) => {
+        if (!o) setEditing(false);
+        onOpenChange(o);
+      }}
+    >
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle className="text-balance">{rfpName}</SheetTitle>
