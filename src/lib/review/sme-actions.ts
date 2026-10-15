@@ -15,7 +15,7 @@ import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
-import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
+import { deskLapsed, expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
 import { approveDispatch, draftSmeQuestion, ownedDomains, recordAnswer, routeToOwner, setQuestionDue } from "./sme";
 import { readSmeReply } from "./sme-check";
 
@@ -304,7 +304,8 @@ export const SME_ACTIONS = {
       const about = aboutOf(db, q, q.sme_person_id ?? picked ?? null);
       const how = emailOn(db) ? "emailed" : "shown once to paste";
       const person = q.sme_person_id ?? picked ?? "";
-      const has = !!openDeskFor(db, q.rfp_id, person);
+      const desk = openDeskFor(db, q.rfp_id, person);
+      const has = !!desk && !deskLapsed(desk);
       const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
       const onLink = has ? ", which they already have" : `, ${how}`;
       return {

@@ -152,7 +152,7 @@ describe("one expert link per person per RFP (D-212)", () => {
     expect(left.map((e) => e.title)).toEqual(["Second"]);
   });
 
-  it("closes every item when the link lapses, and routing something new brings it back", () => {
+  it("closes every item when the link lapses, and routing something new makes a fresh link while the old one stays dead", () => {
     const { db, rfp, dana, question, send } = seed();
     const made = send(question(rfp.rfp_id, dana.person_id));
     if (!made.ok) throw new Error(made.message);
@@ -160,8 +160,10 @@ describe("one expert link per person per RFP (D-212)", () => {
     expect(resolveReviewLink(db, entryRef(made.token!, id), days(14)).state).toBe("expired");
     const more = send(question(rfp.rfp_id, dana.person_id, "Later"), days(15));
     if (!more.ok) throw new Error(more.message);
-    expect(more.token).toBeNull();
-    expect(resolveReviewLink(db, entryRef(made.token!, id), days(16)).state).toBe("open");
+    expect(more.token).not.toBeNull();
+    expect(more.replaced).toBe(true);
+    expect(resolveReviewLink(db, entryRef(made.token!, id), days(16)).state).toBe("revoked");
+    expect(resolveReviewLink(db, entryRef(more.token!, id), days(16)).state).toBe("open");
   });
 
   it("moves a question between people's links when it is passed on", () => {

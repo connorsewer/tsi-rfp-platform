@@ -130,7 +130,7 @@ export function makeExpertRequest(
       let token: string | null = null;
       if (!existing) {
         ({ desk, token } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now }));
-      } else if (already) {
+      } else if (already || deskLapsed(existing, now)) {
         db.update(expert_desks).set({ status: "revoked", revoked_by: input.requested_by, revoked_at: now.toISOString() }).where(eq(expert_desks.desk_id, existing.desk_id)).run();
         ({ desk, token } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now, replaces: existing }));
       } else {
@@ -139,7 +139,7 @@ export function makeExpertRequest(
       }
       carryExpiry(db, desk);
       request = db.select().from(review_requests).where(eq(review_requests.review_id, request.review_id)).get()!;
-      return { ok: true as const, request, desk, token, path: token ? reviewPath(token) : null, replaced: already && !!token };
+      return { ok: true as const, request, desk, token, path: token ? reviewPath(token) : null, replaced: !!existing && !!token };
     });
   } catch (err) {
     return { ok: false, message: (err as Error).message };
