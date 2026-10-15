@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { APICallError, InvalidToolInputError, NoSuchToolError, RetryError, ToolLoopAgent, convertToModelMessages, createUIMessageStream, hasToolCall, stepCountIs, type LanguageModel, type StepResult, type StopCondition, type ToolSet, type UIMessage, type UIMessageChunk } from "ai";
+import { notesFor, notesText } from "@/lib/ask-notes/notes";
 import type { Principal } from "@/lib/actions/principal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { ActionRefusal } from "@/lib/actions/refusal";
@@ -366,7 +367,8 @@ async function runTurn(
   // Each run names the manual it ran under and hashes the instructions it was sent.
   const acts = mayAct(principal);
   const blocks = askBlocksOn();
-  const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks });
+  // D-215: the notes people keep for Ask follow the manual, so a note moves neither its version nor the prefix before it.
+  const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks }) + notesText(notesFor(db, principal.actor_id));
   const task_version = manualVersion({ views: opts.views, acts, blocks });
   const prompt_hash = sha256Hex(system);
 

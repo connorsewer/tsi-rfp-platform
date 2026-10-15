@@ -30,6 +30,7 @@ import { LIBRARY_ACTIONS } from "@/lib/library/library-actions";
 import { COMMENT_ACTIONS } from "@/lib/comments/comment-actions";
 import { INSIGHT_ACTIONS } from "@/lib/insights/insight-actions";
 import { ASK_FILE_ACTIONS } from "@/lib/attached/actions";
+import { NOTE_ACTIONS } from "@/lib/ask-notes/actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -72,6 +73,7 @@ export const REGISTRY = {
   ...COMMENT_ACTIONS,
   ...INSIGHT_ACTIONS,
   ...ASK_FILE_ACTIONS,
+  ...NOTE_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

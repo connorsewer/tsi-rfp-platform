@@ -39,6 +39,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/review/final-qa": ["final_qa_sign_off", "final_qa_start", "package_set_method", "response_read_again", "stage_checks_confirm"],
   "/rfps/[rfp_id]/submission": ["instruction_confirm", "package_set_method", "placements_suggest", "stage_checks_confirm", "submission_no_artifacts"],
   "/rfps/[rfp_id]/submission/debrief": ["debrief_edit", "debrief_mark_answer", "debrief_read_notes", "debrief_record", "outcome_record", "outcome_resolve_mismatch"],
+  "/settings": ["ask_note_add", "ask_note_edit", "ask_note_remove"],
   "/settings/crm": ["crm_sync"],
   "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "person_set_away"],
   "/settings/system": ["portal_watch_run"],
