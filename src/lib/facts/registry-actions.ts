@@ -95,7 +95,7 @@ function confirmPreview(db: Db, i: { fact_id: string }): Preview {
 function changePreview(db: Db, i: { fact_id: string; value_text: string; where?: string }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
-  if (fact.source !== APP_SOURCE) return nope("This fact comes from the KB registry file. Change it there, or the next import puts the old value back.");
+  if (fact.source !== APP_SOURCE) return nope("This fact comes from the registry file. Change it there, or the next import puts the old value back.");
   const to = i.value_text.trim();
   if (!to) return nope("Give the new value.");
   if (to === fact.value_text) return nope("That is the value it already has.");

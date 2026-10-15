@@ -80,7 +80,7 @@ describe("the attestations' previews", () => {
       // The new value is Ask's wording, shown on the card beside the words it came from, not in the sentence.
       says: "Change Uptime from 99.9% to the new value on this card, and read every library answer that states it again",
     });
-    expect(await preview("fact_change_value", db, { fact_id: "headcount", value_text: "12,000", where: "HR" })).toMatchObject({ message: expect.stringMatching(/KB registry file/) });
+    expect(await preview("fact_change_value", db, { fact_id: "headcount", value_text: "12,000", where: "HR" })).toMatchObject({ message: expect.stringMatching(/the registry file/) });
     expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.9%", where: "x" })).toMatchObject({ message: "That is the value it already has." });
   });
 
