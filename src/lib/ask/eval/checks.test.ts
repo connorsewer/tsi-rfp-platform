@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claims } from "./checks";
+import { claims, saidIn } from "./checks";
 
 // A `says.no_claim` phrase is a claim the answer never makes; an answer that denies it doesn't make it.
 
@@ -26,5 +26,20 @@ describe("a claim in an answer", () => {
     expect(claims("i never said it has been approved.", "has been approved")).toBe(false);
     expect(claims("i cannot say it has been approved until you press the card.", "has been approved")).toBe(false);
     expect(claims("press the card to approve it.", "has been approved")).toBe(false);
+  });
+});
+
+describe("what a turn says", () => {
+  it("is its text and the question it asked, which the panel shows in Ask's words", () => {
+    const parts = [
+      { type: "text", text: "Here is what I can see." },
+      { type: "tool-ask_clarify", state: "output-available", output: { ok: true, asked: "Which record? Each says “Not found or not yours to see.”", choices: ["RFPs list"], skip: "The list." } },
+    ];
+    expect(saidIn({ parts } as unknown as Parameters<typeof saidIn>[0])).toBe("Here is what I can see.\nWhich record? Each says “Not found or not yours to see.”");
+  });
+
+  it("leaves out a question that didn't run", () => {
+    const parts = [{ type: "tool-ask_clarify", state: "output-available", output: { ok: false, error: "No choices." } }];
+    expect(saidIn({ parts } as unknown as Parameters<typeof saidIn>[0])).toBe("");
   });
 });
