@@ -100,7 +100,7 @@ export function FormEdit({
             )}
             {merged.length > 0 && (
               <div className="grid gap-1.5">
-                <p className="text-meta font-medium">Folded in as repeats</p>
+                <p className="text-table">Folded in as repeats</p>
                 <ul className="flex flex-col text-table">
                   {merged.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-3 border-b border-border py-1 last:border-0">
