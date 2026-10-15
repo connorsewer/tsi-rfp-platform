@@ -419,6 +419,9 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   );
 }
 
+/** "a", "a and b", "a, b and c". */
+const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
 /**
  * D-209: "Make this a gate", on a question or an instruction: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
@@ -432,7 +435,9 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
   const [pending, start] = useTransition();
   const router = useRouter();
   const names = rows.map((r) => r.name);
-  const named = names.length <= 3 ? names.join(", ") : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  const few = names.length <= 3;
+  const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
+  const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
   // A gate is something TSI must comply with, so boilerplate becomes an instruction first, the same as Mark as Instruction.
   const plain = rows.filter((r) => r.kind === "boilerplate");
   const submit = () => {
@@ -464,7 +469,7 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
       }
       router.refresh();
       if (failed.length) return setError(failed.join(" "));
-      toast(made === 1 ? last : `${made} rows are gates now, waiting on a disposition.`);
+      toast(made === 1 ? last : `${made} requirements are gates now, waiting on a disposition.`);
       setOpen(false);
       onDone?.();
     });
@@ -481,7 +486,7 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
           setOpen(true);
         }}
       >
-        Make a gate
+        {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
@@ -494,12 +499,15 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
             }}
           >
             <DialogHeader>
-              <DialogTitle>{rows.length === 1 ? `Make ${named} a gate` : `Make ${rows.length} rows gates`}</DialogTitle>
+              <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {rows.length > 1 && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision.{" "}
-                {plain.length > 0 && (rows.length === 1 ? "It's boilerplate, so it becomes an instruction too. " : `${plain.length === 1 ? "One boilerplate row becomes an instruction" : `${plain.length} boilerplate rows become instructions`} too. `)}
-                Recorded under your name.
+                {!few && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.
               </DialogDescription>
+              {plain.length > 0 && (
+                <p className="text-table text-pretty">
+                  {plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "is" : "are"} Boilerplate.` : `${plain.length} of them are Boilerplate.`} {plain.length === 1 ? "It becomes an instruction first, then a gate." : "They become instructions first, then gates."}
+                </p>
+              )}
             </DialogHeader>
             <FormField label="Category">
               <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(first)} />
