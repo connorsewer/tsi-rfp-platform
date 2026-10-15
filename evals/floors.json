@@ -10,8 +10,8 @@
   },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },
   "ask_latency": {
-    "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Lowered on 14 Oct by the full live re-record after Ask began reading the page before the model runs (R4b): 277 rows in four runs, first step 35 ms and first sentence 4.9 s at the median, the runs' first-sentence medians 4.6 to 5.2 s. First step is held at its target; first sentence sits above the slowest run, and below the 7.3 s measured before R4b. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
+    "note": "Live recordings only (scripts/eval-ask.ts --live); replays serve stored steps at once and skip it. Lowered on 15 Oct by the full live record after a turn was offered its page's acts rather than every act (D-214): 285 turns, first step 27 ms and first sentence 3.1 s at the median, against 4.9 s on 14 Oct (R4b, four runs whose medians spanned 4.6 to 5.2 s). First step is held at its target; first sentence sits about a second above the run, for a run's spread, and below the 4.9 s measured before the diet. Targets: first step 0.5 s, first sentence 3 s (DESIGN.md, Ask).",
     "first_step_p50_ms": 500,
-    "first_sentence_p50_ms": 6000
+    "first_sentence_p50_ms": 4000
   }
 }

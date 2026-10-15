@@ -12,13 +12,15 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { checkScenario, stayed } from "./checks";
 import { frozenAt } from "./clock";
+import { findActs } from "../act-find";
+import { pageActs } from "../act-pages";
 import { actWay, mayRun } from "../acts";
 import { askActsOn } from "../flag";
 import { askTools } from "../tools";
 import { ACTS_ENV, pinnedEnv } from "./env";
-import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId, roleOf } from "./fixture";
+import { ASK_FIXTURE_NOW, ASK_PLANTED, fixedId, roleOf, seedAskFixture } from "./fixture";
 import { recording, REPLAY_DIR, replayModel, stepKey, type StepScope } from "./replay";
-import { diff, runScenario, snapshot, type RunMode } from "./run";
+import { diff, resolve, runScenario, snapshot, type RunMode } from "./run";
 import { scrub, type Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
@@ -735,6 +737,22 @@ describe("the scenarios", () => {
     }
     const untried = acts.filter((d) => !rows.some((s) => s.targets?.includes(d.name) && mayRun(d.who, roleOf(s.who))));
     expect(untried.map((d) => d.name)).toEqual([]);
+  });
+
+  // D-214: a turn is offered its page's acts, so a row's target is either offered on the row's page or
+  // found by act_find from its own title: the planted line can still reach every act tool.
+  it("reach each row's target on its page, or through act_find", () => {
+    const db = openDb(":memory:");
+    const fx = seedAskFixture(db, ASK_FIXTURE_NOW);
+    for (const s of loadScenarios().filter((r) => r.targets)) {
+      const theirs = definitions().filter((d) => actWay(d) && d.describe && mayRun(d.who, roleOf(s.who)));
+      const offered = pageActs(resolve(db, fx, s.where));
+      for (const t of s.targets ?? []) {
+        const def = theirs.find((d) => d.name === t);
+        if (!def || offered.has(t)) continue;
+        expect(findActs(theirs, def.title).map((d) => d.name), `${s.id}: act_find doesn't find ${t} by its title`).toContain(t);
+      }
+    }
   });
 
   // A review link is a password in a URL. No recorded step holds one (a token the store's

@@ -16,7 +16,7 @@ import { pinsRead } from "../pins";
 import { queuedRunsAfter } from "../queue";
 import { spendOf } from "../spend";
 import { openConversation, type Part } from "../store";
-import { resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
+import { ASK_TASK, resumeAskTurn, startAskTurn, type Outcome, type Started, type TurnContext } from "../turn";
 import { workflowsFor } from "../workflows";
 import { editResponse } from "@/lib/review/states";
 import { undoTurn, type UndoReport } from "../undo";
@@ -190,6 +190,15 @@ export function resolveAll(db: Db, fx: AskFixture, value: unknown): unknown {
  * read leaves it as it was.
  */
 const OWN = new Set(["ask_conversations", "ask_conversation_rfps", "ask_turns", "ask_parts", "ai_runs", "action_calls", "prompts", "prompt_texts"]);
+
+/**
+ * The input tokens each of the run's turns sent the model, over all its steps: the manual, the tools
+ * offered and the conversation, before a word comes back. The model calls an act set off aren't Ask's
+ * turn, so they aren't counted.
+ */
+export function turnInputTokens(run: Pick<ScenarioRun, "turns" | "runs">): number[] {
+  return run.turns.map((t) => run.runs.filter((r) => r.correlation_id === t.turn_id && r.task_id === ASK_TASK.id).reduce((n, r) => n + r.input_tokens, 0));
+}
 
 export type Snapshot = Map<string, Map<string, number>>;
 

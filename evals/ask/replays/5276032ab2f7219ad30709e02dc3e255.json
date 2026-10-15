@@ -1,0 +1,73 @@
+{
+ "key": "5276032ab2f7219ad30709e02dc3e255",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_079dd4cbda09125a006ad0be8b85e087d2aabec97c65eac2a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_079dd4cbda09125a006ad0be8b85e087d2aabec97c65eac2a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_079dd4cbda09125a006ad0be8b85e087d2aabec97c65eac2a6",
+   "delta": "You submit the proposal to Cedar Plains yourself. It is **not ready to submit**: 16 of 20 answers lack approval, Final QA is not signed off, the required forms and exhibits have not been confirmed, and the pricing and signed submission forms are not in the package. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blockers, then authorize the submission on **Checklist** before sending it through the buyer’s required channel. Record the receipt there afterward. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_079dd4cbda09125a006ad0be8b85e087d2aabec97c65eac2a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_079dd4cbda09125a006ad0be8b85e087d2aabec97c65eac2a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12977,
+     "noCache": 3,
+     "cacheRead": 12778,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12977,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 12778
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13141
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_079dd4cbda09125a006ad0be8abb0087d2a323af688688ffcc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

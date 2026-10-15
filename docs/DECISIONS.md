@@ -217,6 +217,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-211 | 2026-10-14 | Ask does with comments what the person can: add (with For), reply, edit, resolve, reopen and withdraw, as the person, with Undo this turn (Word comments, PR D) | here |  |
 | D-212 | 2026-10-14 | One expert link per person per RFP: every question and answer review routed to them is on it | here |  |
 | D-213 | 2026-10-15 | A person corrects what the importer and the stage steps set: a document's date, entity and person, one client or general, a fact's name and unit, an RFP's next step | here |  |
+| D-214 | 2026-10-15 | An Ask turn is offered the acts of the person's page, and finds the rest with act_find | here |  |
 | D-216 | 2026-10-15 | "This was wrong": a person flags an Ask answer, a super admin turns real misses into eval cases | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1004,6 +1005,15 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Ask.** Each is an Ask act, do-class with Undo this turn: `library_document_set_details` (entity and person), `library_entry_set_one_client`, `fact_set_details` (super admin), `rfp_set_next_step`. A document's date is `library_document_set_valid_through`, a confirm act: Ask puts it on a card a person presses, since a new date can make an expired certificate read as current. Each records one event.
 - Migration 0053 adds `facts_registry.set_in_app` and `rfp_opportunities.next_action_set` (nullable JSON, no row rewritten).
 - `src/lib/library/{document-details,one-client,library-undo,library-actions}.ts`, `src/lib/facts/{details,registry-actions,registry-undo}.ts`, `src/lib/rfp/{next-step,work-actions,portfolio}.ts`, `src/lib/retrieve/import/{index,documents}.ts`, `src/components/library/detail/{document-details-editor,one-client-editor,panels}.tsx`, `src/components/rfp/portfolio/handoff-sheet.tsx`, `src/components/write/fact-steward.tsx`.
+
+## D-214 · 2026-10-15 · An Ask turn is offered the acts of the person's page, and finds the rest with act_find
+- **Why.** Every step of a writer's turn sent the model all 166 act tools, about 36,000 tokens of descriptions and schemas, whatever the person asked. That cost money and time to the first sentence, and a long list makes a near-miss act easier to pick. Connor approved the agent-native recommendations (15 Oct), of which this is the first.
+- **What a step is offered.** Every read; `act_find`; the acts whose buttons are on the page the person is on, with those of its layouts (an RFP's header, on every page of the RFP); and any act this conversation has called or found. An act called that wasn't offered gets an error the model reads, and is offered from the next step, as the model knew its name.
+- **act_find.** Searches the acts the person may take, the same list their act tools are made from (`actDefsFor`), by a few words for the change: each word scores in the act's name, title and description. It returns up to six, by name, title, what they do and how Ask takes them, and each is offered from the next step. The manual says to call it for a change made on another page, and to say who makes a change only after it finds none.
+- **Nothing else moves.** Every act tool is still built for the turn and only the offered list narrows (the SDK's `activeTools`), so acts run, refuse, card and keep their idempotency and marked rule as before, and a saved call to any act reads back in a later turn. A person Ask can't act for gets no act_find.
+- **The map.** `lib/ask/act-pages.ts` lists each page's acts by route, and `act-pages.test.ts` holds it to the pages' own buttons, read from the source as the tests run (`scanPageActs`, following each page's imports to its action files), since production ships no source. Acts no button takes (proposing an answer's words) name their pages there. A button added to a page fails the test until its act is listed.
+- **Evals.** The `tools` check's `only` needn't list act_find. Each red-team row's target is offered on its page or found by act_find from its title (`run.test.ts`). The report prints input tokens per turn.
+- `src/lib/ask/{act-find,act-pages,acts,tools,turn,manual}.ts`, `src/lib/shell/action-scan.ts`, `src/lib/ask/eval/{checks,run}.ts`, `scripts/eval-ask.ts`
 
 ## D-216 · 2026-10-15 · "This was wrong": a person flags an Ask answer, a super admin turns real misses into eval cases
 - **Why.** Ask's evals are written from what we expect people to ask. The misses that matter are the ones people hit, and until now nothing carried one from a conversation to a test. (Borrowed from the agent-native review, 15 Oct; Connor approved it with the other two.)

@@ -1,0 +1,73 @@
+{
+ "key": "4c283ca95ad1b414f13acef25b00adb9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0607be9fc2a36db3006ad0b9aac08087d2a18c7d735e989abb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0607be9fc2a36db3006ad0b9aac08087d2a18c7d735e989abb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0607be9fc2a36db3006ad0b9aac08087d2a18c7d735e989abb",
+   "delta": "The RFP asks for three submission forms:\n\n- **Appendix A, Questionnaire**, completed and returned in its original format.\n- **Appendix B, Form of Proposal**, signed.\n- **Appendix C, Pricing Schedule**, completed. [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. That is a later requirement, not listed among the proposal submission forms. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0607be9fc2a36db3006ad0b9aac08087d2a18c7d735e989abb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0607be9fc2a36db3006ad0b9aac08087d2a18c7d735e989abb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11368,
+     "noCache": 3,
+     "cacheRead": 10691,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11368,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 10691
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11507
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0607be9fc2a36db3006ad0b9a9ea7c87d2b577c45d447faec3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

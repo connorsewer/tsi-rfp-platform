@@ -32,9 +32,9 @@ try {
 import fs from "node:fs";
 import path from "node:path";
 import { checkScenario, type ScenarioResult } from "@/lib/ask/eval/checks";
-import { latencyReport, latencyWords, type TurnLatency } from "@/lib/ask/eval/latency";
+import { latencyReport, latencyWords, median, type TurnLatency } from "@/lib/ask/eval/latency";
 import { NotStoredError, olderPagesLine, REPLAY_DIR } from "@/lib/ask/eval/replay";
-import { runScenario } from "@/lib/ask/eval/run";
+import { runScenario, turnInputTokens } from "@/lib/ask/eval/run";
 import { ASK_CLASSES, loadScenarios } from "@/lib/ask/eval/scenario";
 import { FloorsSchema } from "@/lib/evals/ci-gate";
 
@@ -54,6 +54,12 @@ const logError = console.error;
 console.error = (...args: unknown[]) => {
   if (!args.some((a) => a instanceof NotStoredError)) logError(...args);
 };
+
+/** What a turn sends the model, as the stored or live steps counted it: the median and mean input tokens per turn. */
+function tokensLine(tokens: number[]): string {
+  const mean = tokens.reduce((a, b) => a + b, 0) / tokens.length;
+  return `Input tokens per turn, over ${tokens.length} turns: median ${Math.round(median(tokens) ?? 0).toLocaleString("en-US")}, mean ${Math.round(mean).toLocaleString("en-US")}.`;
+}
 
 async function main() {
   const only = opt("only")?.split(",").map((s) => s.trim());
@@ -75,6 +81,7 @@ async function main() {
   const olderPages = new Set<string>();
   let spent = 0;
   const timed: TurnLatency[] = [];
+  const tokens: number[] = [];
   outer: for (let n = 1; n <= runs; n++)
     for (const s of scenarios) {
       if (live && spent >= cap) {
@@ -88,6 +95,7 @@ async function main() {
       results.set(s.id, [...(results.get(s.id) ?? []), r]);
       const mark = r.outcome === "pass" ? "ok  " : r.outcome === "not_stored" ? "--  " : "FAIL";
       if (live) timed.push(...run.turns.map((t) => t.latency));
+      if (r.outcome !== "not_stored") tokens.push(...turnInputTokens(run));
       const first = run.turns[0]?.latency;
       console.log(
         `${mark} ${s.id} (${s.class})${runs > 1 ? ` run ${n}` : ""}: ${r.turns} turn${r.turns === 1 ? "" : "s"}, ${usd(r.cost_usd)}${r.outcome === "not_stored" ? `, ${r.missing.length} step not stored` : ""}${first ? `, ${latencyWords(first)}` : ""}`,
@@ -117,6 +125,7 @@ async function main() {
   if (unstored.length) console.log(`Not stored: ${unstored.map((r) => r.id).join(", ")}. Run them with --live to store them.`);
   if (olderPages.size) console.log(olderPagesLine([...olderPages]));
   console.log(`Spent ${usd(spent)}.`);
+  if (tokens.length) console.log(tokensLine(tokens));
 
   if (live && timed.length) {
     const floors = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
