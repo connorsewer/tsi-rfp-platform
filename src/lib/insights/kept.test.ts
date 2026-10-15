@@ -135,7 +135,7 @@ describe("a table kept on Insights (D-191)", () => {
     expect(addedIn(db, as("W1"), d.turn_id)).toEqual({ [d.call]: id });
     expect(said(removeTable(db, as("SA"), id))).toBe(sentence(REFUSALS.insight_missing()));
     expect(row(id)).toBeDefined();
-    expect(removeTable(db, as("W1"), id)).toEqual({ ok: true });
+    expect(removeTable(db, as("W1"), id)).toMatchObject({ ok: true });
     expect(row(id)).toBeUndefined();
     expect(addedIn(db, as("W1"), d.turn_id)).toEqual({});
 

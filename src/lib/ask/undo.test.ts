@@ -469,6 +469,9 @@ const OWN_FILE: Record<string, string> = {
   answer_reuse_last_time: "draft-undo.test.ts",
   // Version history is append-only, so Undo puts a Save's earlier words back as the next version.
   library_entry_edit: "../library/library-undo.test.ts",
+  // A table is kept from a table Ask drew in the person's own turn, on the eval fixture's pages.
+  insights_keep_table: "../insights/kept-undo.test.ts",
+  insights_remove_table: "../insights/kept-undo.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

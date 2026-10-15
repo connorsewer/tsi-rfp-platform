@@ -456,6 +456,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "retention.purged",
   "prompt.read",
   "ask.conversation_shared", "ask.conversation_unshared",
+  "insight_table.kept", "insight_table.removed",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

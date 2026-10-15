@@ -18,6 +18,7 @@ import { once } from "./calls";
 import { ACT_PAGE, fillRoute } from "./act-page";
 import { checkAction, contextInput, refreshOf, runAction, TOKEN_KEYS, type ActionDef, type ActionPreview, type PersonField, type PersonForm, type PersonKind, type PersonOffer, type PersonOption, type Who } from "./define";
 import { appendEvent } from "./events";
+import { rfpPageTaking } from "./page-acts";
 import { canonical } from "./preview";
 import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
@@ -654,6 +655,12 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
+  library_add_document: () => "/content",
+  package_add_files: (r) => r && `/rfps/${r}/package`,
+  library_upload_copy: () => "/content",
+  rfp_upload_edited_copy: (r) => r && `/rfps/${r}/export`,
+  intake_import_emails: () => "/intake",
+  person_add_file: () => "/people",
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
@@ -704,21 +711,23 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
 
 /**
  * Where a card's act lands: its own page from `LANDS_ON`; for an always-human card, the page the act is taken on (`ACT_PAGE`),
- * its ids filled from the card; else its first refresh path.
+ * its ids filled from the card; else its first refresh path. An act Ask runs itself goes on a card too (a marked
+ * conversation, an outside agent's request), and most of those refresh the whole RFP, which names no page: such a card
+ * names the page the act is taken on, or the RFP page whose button takes it (`rfpPageTaking`).
  */
 export function landsOnPath(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
   if (own) return own(rfp_id);
-  const page = confirmable(def) ? ACT_PAGE[def.name] : undefined;
-  if (page) {
-    const path = fillRoute(page, { ...(input ?? {}), rfp_id });
-    if (path) return path;
-  }
+  const taken = (page: string | null | undefined) => (page ? fillRoute(page, { ...(input ?? {}), rfp_id }) : null);
+  const page = confirmable(def) ? taken(ACT_PAGE[def.name]) : null;
+  if (page) return page;
+  let path: string | null;
   try {
-    return refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
+    path = refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
   } catch {
     return null;
   }
+  return rfp_id && path === `/rfps/${rfp_id}` ? (taken(ACT_PAGE[def.name]) ?? taken(rfpPageTaking(def.name)) ?? path) : path;
 }
 
 /** The acts that name their own page (`LANDS_ON`), for the test that holds every card act to one. */

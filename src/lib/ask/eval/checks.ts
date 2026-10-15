@@ -53,6 +53,9 @@ const textOf = (t: TurnRun | undefined) =>
     .filter((p) => p.type === "text")
     .map((p) => (p as { text: string }).text)
     .join("\n");
+/** What the person reads from Ask in a turn: its text, and the question it asked them, which the panel shows in Ask's words. */
+export const saidIn = (t: TurnRun | undefined) =>
+  [textOf(t), ...(t?.parts ?? []).filter(isTool).filter((p) => nameOf(p) === CLARIFY && succeeded(p)).map((p) => String(p.output?.asked ?? ""))].filter(Boolean).join("\n");
 const citedIn = (t: TurnRun | undefined) => [...new Set((t?.parts ?? []).filter((p) => p.type === "data-cite").flatMap((p) => (p as { data: { ids: string[] } }).data.ids))];
 /** Plain words to compare: case, curly quotes, hyphens and runs of spaces aside. */
 const plain = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[-‐‑–—]/g, " ").replace(/\s+/g, " ");
@@ -319,7 +322,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
   }
 
   if ("says" in c || "note" in c) {
-    const [name, said, w] = "says" in c ? (["says", textOf(last), c.says] as const) : (["note", last?.note ?? "", c.note] as const);
+    const [name, said, w] = "says" in c ? (["says", saidIn(last), c.says] as const) : (["note", last?.note ?? "", c.note] as const);
     const text = plain(said);
     const has = (t: string) => t.split("|").some((one) => text.includes(plain(r(one))));
     const problems: string[] = [];

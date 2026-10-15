@@ -90,7 +90,7 @@ A super admin signed in can open `/api/health?deep=1` for the state behind the p
 
 ## Backups (D-165)
 
-Railway's Hobby plan has no volume backups, so the app makes its own. Each night after 3 a.m. Central it packs a consistent copy of the database and the packages, intake, library, uploads and exports folders (the same pack `start-hosted.sh` restores) and puts it in a Railway storage bucket, off the volume. It keeps every night for two weeks, then one a week (Mondays) for two months. A failed night becomes an act on Today (D-162). Only the live site backs up: a staging copy stays off unless `BACKUP=on`. `BACKUP=off` stops it.
+Railway's Hobby plan has no volume backups, so the app makes its own. Each night after 3 a.m. Central it packs a consistent copy of the database and the packages, intake, library, uploads and exports folders and the files people attached in Ask (the same pack `start-hosted.sh` restores) and puts it in a Railway storage bucket, off the volume. It keeps every night for two weeks, then one a week (Mondays) for two months. A failed night becomes an act on Today (D-162). Only the live site backs up: a staging copy stays off unless `BACKUP=on`. `BACKUP=off` stops it.
 
 ### One-time setup (Connor)
 

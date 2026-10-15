@@ -6,6 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { refusal } from "@/lib/actions/refusals";
 import { mayAct } from "@/lib/ask/acts";
 import { turnChanges } from "@/lib/ask/changes";
+import { ASK_FILE_LIMITS } from "@/lib/ask/files";
 import { askOn } from "@/lib/ask/flag";
 import { ITEM_KINDS, MAX_ITEMS } from "@/lib/ask/items";
 import { withKeepalive } from "@/lib/ask/keepalive";
@@ -64,6 +65,8 @@ const Ask = z.object({
   replaces_turn_id: z.string().max(200).nullish(),
   // The people picked from the "@" menu, by id; each resolves on People, and anything else is dropped.
   mentions: z.array(z.object({ person_id: z.string().max(100) })).max(MAX_MENTIONS).optional(),
+  // D-218: files attached in Ask (`POST /api/ask/files`), by id; only the person's own ride on the message.
+  files: z.array(z.string().max(100)).max(ASK_FILE_LIMITS.message).optional(),
 });
 
 /** The most turns one read of a conversation returns when it asks for a window. */
@@ -120,7 +123,7 @@ export async function POST(request: NextRequest) {
     conversation_id = opened.conversation.conversation_id;
   }
 
-  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id, mentions: body.data.mentions });
+  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id, mentions: body.data.mentions, files: body.data.files });
   if (!started.ok) return NextResponse.json(started, { status: started.code === "busy" ? 409 : started.code === "not_allowed" ? 403 : 400 });
 
   return new Response(withKeepalive(started.stream, started.done), {

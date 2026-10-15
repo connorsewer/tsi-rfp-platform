@@ -124,6 +124,8 @@ export function askTools(ctx: ToolContext): ToolSet {
   // Ask, Drawn: what this turn has read and shown, counting a resumed turn's saved steps, so a table shows only a page read in this turn.
   const blocks = askBlocksOn();
   const so = blocks ? turnSoFar(ctx.db, ctx.turn_id) : { shown: 0, read: new Set<string>() };
+  // D-217: a table is kept on Insights by an act, so only a person Ask acts for is told its keep.
+  const keeps = Boolean(ctx.conversation_id) && mayAct(ctx.principal);
 
   const page_read = tool({
     description:
@@ -338,7 +340,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       return shown;
     },
     // The model is told what it showed, never the rows again: it re-reads the page for anything more.
-    toModelOutput: ({ input, output }) => ({ type: "json", value: shownReceipt(input, output) as never }),
+    // A person who may act is told the table's keep, which insights_keep_table names it by (D-217).
+    toModelOutput: ({ toolCallId, input, output }) => ({ type: "json", value: shownReceipt(input, output, keeps ? toolCallId : undefined) as never }),
   });
 
   // A Word copy is a writer's or a super admin's to take, as the routes hold it: nobody else is offered one.

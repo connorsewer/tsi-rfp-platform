@@ -1,0 +1,73 @@
+{
+ "key": "6455df40672fe4795be15fa05cb702cc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0327535537ac8339006ad0c59b338c87d285b04229d0cfbd65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0327535537ac8339006ad0c59b338c87d285b04229d0cfbd65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0327535537ac8339006ad0c59b338c87d285b04229d0cfbd65",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire** (to be returned in its original format), **Form of Proposal (Appendix B)** (signed), and **Pricing Schedule (Appendix C)** (completed). [[⟨id:9⟩]]\n\nIt also mentions a non-disclosure agreement that the successful proponent would sign. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0327535537ac8339006ad0c59b338c87d285b04229d0cfbd65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0327535537ac8339006ad0c59b338c87d285b04229d0cfbd65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11358,
+     "noCache": 3,
+     "cacheRead": 10693,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11358,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 10693
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11479
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0327535537ac8339006ad0c59a617c87d2827a465634bc6519",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

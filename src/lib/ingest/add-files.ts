@@ -62,6 +62,14 @@ export interface AddFilesResult {
 /** A refused request, worded for the person who made it. */
 export class AddFilesError extends Error {}
 
+/** What Files and checks says once files are added: how many, how many replace an earlier copy, and whether the inventory restarted to type them. */
+export function addedLine(added: ReadonlyArray<Pick<AddedFile, "supersedes">>, typing: boolean): string {
+  const replaced = added.filter((a) => a.supersedes).length;
+  const n = added.length;
+  const them = n === 1 ? "it's" : "they're";
+  return `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${them} typed.` : ` Read the files so ${them} typed.`}`;
+}
+
 /** Formats `extractText` can read. Anything else is stored and listed, with no text. */
 export const READABLE = /\.(pdf|docx?|xlsx?|txt)$/i;
 

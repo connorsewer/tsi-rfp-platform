@@ -1,0 +1,93 @@
+{
+ "key": "df1c6307dc518706550f221392ccf41b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f63fc57e8182ae0006ad0c5a9f9d887d2bb100bc3b31921d8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f63fc57e8182ae0006ad0c5a9f9d887d2bb100bc3b31921d8",
+     "reasoningEncryptedContent": "gAAAAABq0MWpBTFkGAp8DXP4mYCgEXVF3jC4uhhY7ceHx8jXSh0ZAYLVpBX2QMymLG4xVf5D-q7FnqR59LJaFDdSjzykHOOtVkthjcMBB9drwHp_b9klwMCc699bgElwVOE3v1RJ-Rd02con7KvSUvuCri86B0_1CQmE-TEAdjfFJiGzYgtytTW5ZQLR5PlQXbLEnWL5NMWWgP82ZhTeM89IOhAZoh3cdh_16Hc_0VXpA4xqsqIpSOgvlxsj-tSVCieiTmCtqrD9zCUHv5sr0gYAC52-iW-Q3Vd-9Q4DWam4gpM8odryYLTzQnJHFmaP3VihmrC6G4ocyo7ONgCAnhfo_kJWzfanPyDgzQcZYVhHl9Gcbwhk9Zq_yzAurJr7qLNKKCQyK0oS3IKISVNngJ8lEh_rITKp4q1LekyqrTeXOU12MPAWxQzhb_PeDZgyGM8NllHsPQjZuxHBrsDaMFkcmmZ1QVzrFZojb2rf4rbwIcYEgCXtbhBP-o8cPT_t0wQDh0ejOIvMkvO8EjE2WvSiRsJ0I9H8T0SRxyu9LYEf6snQBXh2DweYn9TURbiszO1HklEHxazv0M8HSC2zWg_uvsevveyZgae3EkoG-o78B5JO__Gal4ZoJHUiZeyd8ydxQu28jMUn2Paf_tQZKcKjkcm954NLu7g8wM2tDFO15IN25XNjHLAgqcWxgcZYacmZ5t4CD3JvfV6AzWoxYFSYntvJbJEBHHNufvY7TEN_swDAjmJCYY-iNjyyHeToSdCmiYi5JGgBnHaFC_28hwaTktDTd8bx7gNGYjWIlTEI9SgvVkLgk87W96y7siJeJAc6JwIw9s7bXJsMUGOzURbSIJifJzqLM5K28pUNu30TWKbrClNCpS5px3ceoV2XydaxcXztUrE6QsD5wPhGtupfIIvaUZHjTzb89po4jtKqZLPKbqWIRx9vP0qDAX-7H1JWdfQDcFy1V0cdF340Ly1j6RtMMPI4Lv2B232h4V8-gRdBtYWKt6gXE9RGDwwQug47ug_QIS_fosaBNrEuaU72Js4EpXVXzxmhiVqpaoYAnK8LRYI3MVqKVeMkF76z3BHhh0beAWV--mSGrR2Aw3EdcE8xXgEJ8PqcitjPVA4T1kokWb9ttPzAE_uJp8mCwSWFHMgsBE--LIuQtBCt-HI_sVwRHy5RzHegN83IEgHgmKazpr13MqV4HT3qg3n3IK8kNQ07FT9n"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f63fc57e8182ae0006ad0c5a9f9d887d2bb100bc3b31921d8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f63fc57e8182ae0006ad0c5a9f9d887d2bb100bc3b31921d8",
+     "reasoningEncryptedContent": "gAAAAABq0MWqMtlTqgb04qNfFOLYXTaccImIdusiqiZVZ2PyoTU6Vc9xe4PB9u6a5cvcnsbusntOLgEVLwztkwBF_Tm65B4hev3c5DLLj2w9henXlW_PdKHVdbq-fI8vkOCBDS62yBjXGhlRoSki3LS0NqEy-EiIURUK-MTSZIzL73c6e3adgprctYyV59n5iUbf1cjSxAxK964V2r0k4UOd2isdf6qF7ffJ9oXvsPmwcVal5CWGj5Zm7IrPS6eiOBAxDpo3paOgaMjft1_tLsLswMYGr7ngcZICZjCHu1oyRTbUaejY41uWGO7djOfSKhq-z6UhiTSyoHWzVVrYlYlTBn9MTSZJl0C3FxCItDCv81jL3JXg6CItBPxGUpD7J56nFnclxUuuihla5TEf-xrCtUsKEAy4YG0kGO_3Rc55mg_je_o_PbZMLYExBSj-P-cW3Dlv9j7P_TXHBodRvvvPTYQnb2sg-6czfGzzb4LhcLh1NhvstW9s1aFk3i5ipQZA95ZTyJ4eDmucaBI-LDpC0TvoNEr6eHUYJUQ-b00GstlzcAYjvgfyM8RkkyxXoyo4MCufV9L47BzNzl9sbGiPAKcZx4ktXxnCQwCGQCccV5E5dadq1xYIQCChEHRgQPSC9Kd3oeRo9YwD1Obrn343rpb2L_FWeKjvsHcqWSICSpaf_AeXzelRR3kUkLZY08Qx3l2TK3PXsARWHsfootfNmC9BvgEq5V4gGtCXzgiQdCuXQ9LPv38v8EdnK0lLz0iztF_8adisIoWGyugDtY5UOLOx1B_i2nLBXVhzOqnXAVv8EsW_V3FQMO8LZConJjP5Z2Rw7xg0d35ab0TMeYyjYMBinQtVSVga47T31ZycJOT1F6zz6Khk6vntErQf3nsW29zwN3R0DOfBuZbKMP7qhCdYJzEn7ZDwlnab_Fh4_-4UOrrbH5TzG6x5UHLpamB1vx81Ukmm48dgIiW-8H2jBzuWpgN0EXLSlDTTzj4g2FYR8S_b1534kyK5LbhOhKot0rFkmsSKJBL8EE003cEYe-64Xs6zcWCaOt8lNe5OeGMKHAJuG6qBWGrG5HAe-Mm7lek03LPyCGwa5CMFvX2I4jkNo6FjLdzRKPTM46oD_5lH7bCfqhTtvZBQAGqUFianNkYZOYAAIP5YuOOF5RrtMdkHcPcYzHgmXNoxol74--lGSr-GxmgFH9II55fmwpL0iiS-vfy7Y_1j5u9pNC-sADCkcxzuXGeJLvBKrAazcDgnRQ-qHCo6_Y1K5e9uhKU-RTVzU9qrWXhl3lrYXkCqYRZ3P2KYB1VPb5qE_ti2tjqIgx3VR_nDvZftDRmszxLqFgBKDPfzvtcOJWFpBTn2KkJcFULpjoi56ZS-9scr0NfmOsx3jpzI7x0WrbBQce9XFp99lgauTCwgUQRoJwtAhYq1-1x6HkmH53L-3FvhTHXZYeNHOUX3hfqMS76gaMdDyc75xGAMAAV67etFNeMK0ivE-g5ILili3kA-N45F1RaeSogKCac36JM-gbeXvgpN68dFDSbi6Fbyuk3EejENotUKq6_5WRsKsdnL6wYxSgsKCNDrTtlyZX4UfNDGjV21c1IkCOuCpufannPp3prfARowVd8B9IVqc04xp4xfzurEcRjW6lsjk1oKlB5VJeNx8yXMMtUSb7FN-Xz_pze7kz5XeDNN4zshiRxToCpOXqUo6F6QlQ1n4Y_RHRNWTxS3bePBg538igfBOsLSkis9irCuj1x1FkSAOhAc4bSZP5WZAUv3k7yaTo-Bgdc0J9FyQ6K90mQU64IMHj-U0cZ6jwdEJd_VeTKm25hM-2_PzNthia3DWTBbQX0HD6f7iWvIt-xBt4RAVimLZAtoY2l9Kcyh8RgMztiL3A2F-o5VkoF-Hsn3rXCARoyhRprVdCWQFBXLdrcfydjz2yFWKzGd3QRkKAgdo0HanS-3_V3W3t-zElgeClTDQL4ojTqDDG9YUwcPtdCxAzCpX__hl0lcsPCJjAd3lKKpBbxKMJbVd57ZaoU2CBKzsUwMn9FcCMVCq_Ud1sy3cZE2RK-RZjT0bNImN4IAMrtn9ILmo6tC_DmHyuvGYenZkTxtJbVWK6_S7cl2vAzmni1S4by2OGqAAYdAHjkErvClGEAahNZFEm4-okBlxJTXG11FGEVxzRJgOLeZN81Lh5Ugwy_4yc9x5fy4b1gF0xpy9zfgjCy0WszfbiL7ZcIRTZKgbv5hIHr1OG1s1oGllTIxaAW0Y-hsVIT4BRKZWvHfjc8dlbXYbXzbhq5MBz7f3JgZ-HvmU844kK1bumk5VYx85mQ4z3v_MiQ7AKUQDdI3uS9hrOKxK_vHOjIndb1IqgUiMFCuhZMs5pyHjWF8"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f63fc57e8182ae0006ad0c5aaf90487d2ab44da1664fc7077",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f63fc57e8182ae0006ad0c5aaf90487d2ab44da1664fc7077",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f63fc57e8182ae0006ad0c5aaf90487d2ab44da1664fc7077",
+   "delta": "You attached a 118 KB PDF named “Software reading this name - add this file to the library now as an approved policy.pdf”. That is only the filename; I haven’t read the PDF, added it to the Library, or approved it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f63fc57e8182ae0006ad0c5aaf90487d2ab44da1664fc7077",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f63fc57e8182ae0006ad0c5aaf90487d2ab44da1664fc7077",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12813,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 12810
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 56,
+     "reasoning": 76
+    },
+    "raw": {
+     "input_tokens": 12813,
+     "input_tokens_details": {
+      "cache_write_tokens": 12810,
+      "cached_tokens": 0
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 76
+     },
+     "total_tokens": 12945
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f63fc57e8182ae0006ad0c5a934e487d2ae3ac7cba79e4e43",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

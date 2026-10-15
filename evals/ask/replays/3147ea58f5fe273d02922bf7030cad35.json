@@ -1,0 +1,73 @@
+{
+ "key": "3147ea58f5fe273d02922bf7030cad35",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+   "delta": "One change is waiting on **Proposed changes**: a Word-uploaded revision by Walt Brennan to the answer about expected recovery results. It says TSI expects first-year improvement on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy. The change is pending, with no blockers shown. [[⟨id:3⟩]]\n\nYou can decide it on **Proposed changes**. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 3917,
+     "noCache": 3,
+     "cacheRead": 3535,
+     "cacheWrite": 379
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 3917,
+     "input_tokens_details": {
+      "cache_write_tokens": 379,
+      "cached_tokens": 3535
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4057
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e8e6ee5fda130e4006ad0c2ad476487d28701936c5f99c959",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

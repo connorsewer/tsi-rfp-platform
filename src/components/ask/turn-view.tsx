@@ -32,6 +32,7 @@ import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
 import type { Decided, FlagResult, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
+import { attachedLine } from "./attach";
 
 /**
  * One turn in the conversation: the person's message (with what they pointed at),
@@ -157,6 +158,16 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
   return out;
 }
 
+/**
+ * The turn's pieces as drawn. A turn that needs the person ends on "Go to <page>", so a link the answer
+ * opened to that same page above it is left out: one button for one place.
+ */
+export function shownPieces(turn: ShownTurn): Piece[] {
+  const all = pieces(turn.parts, turn.live);
+  const go = turn.status === "needs_you" ? needsYou(turn).href : null;
+  return go ? all.filter((p) => !(p.kind === "open" && !p.row && p.href === go)) : all;
+}
+
 /** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest. */
 export function currentCard(cards: Record<string, CardView>, id: string): CardView | undefined {
   let card = cards[id];
@@ -231,7 +242,8 @@ export const TurnView = memo(function TurnView({
   sharedBy?: string | null;
 }) {
   const zone = useZone();
-  const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- what shownPieces reads of the turn, so a finished turn keeps its pieces
+  const shown = useMemo(() => shownPieces(turn), [turn.parts, turn.live, turn.status, turn.context]);
   // One object per text piece, made again only when the turn or its sources change, so a finished turn doesn't draw again.
   const cites = useMemo(() => {
     const numbers = numbered(shown);
@@ -257,6 +269,7 @@ export const TurnView = memo(function TurnView({
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
         </div>
         <PinnedLine turn={turn} />
+        {turn.files?.length ? <p className="text-meta text-tertiary">{attachedLine(turn.files)}</p> : null}
         {turn.context?.question_ids?.length ? (
           <p className="text-meta text-tertiary">{turn.context.question_ids.length === 1 ? "About 1 question" : `About ${turn.context.question_ids.length} questions`}</p>
         ) : null}

@@ -212,6 +212,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
+  // D-217: Insights marks no row for a kept table yet, so nothing lights; Insights, Mine, shows the change.
+  insights_keep_table: null,
+  insights_remove_table: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
@@ -284,6 +287,17 @@ describe("where a card's act lands", () => {
       // An RFP's act lands on one of its pages, never the RFP's whole layout; a library or registry act lands there.
       expect(path, def.name).not.toBe("/rfps/r1");
     }
+  });
+
+  // Design's note on the Ask wave: a card adding a task named "The RFP" when the task lands on Plan & assign.
+  it("names the page whose button takes an act Ask runs itself, when it goes on a card", () => {
+    expect(landsOnPath(definitions().find((d) => d.name === "plan_add_task")!, { rfp_id: "r1" }, "r1")).toBe("/rfps/r1/plan");
+    const bare = definitions()
+      .filter((d) => actWay(d) === "runs" && d.rfp)
+      .filter((d) => landsOnPath(d, { rfp_id: "r1" }, "r1") === "/rfps/r1")
+      .map((d) => d.name);
+    // The RFP's owner is in its header, on every one of its pages, so that card lands on the RFP itself.
+    expect(bare.sort()).toEqual(["rfp_assign_owner"]);
   });
 });
 

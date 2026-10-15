@@ -52,6 +52,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["answer_comments", "for_person_id"],
   ["answer_outcome_marks", "marked_by"],
   ["ask_conversations", "actor_id"],
+  ["ask_files", "actor_id"],
   ["ask_turns", "actor_id"],
   ["ask_turn_flags", "actor_id"],
   ["ask_turn_flags", "labeled_by"],

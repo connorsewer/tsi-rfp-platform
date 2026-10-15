@@ -1,0 +1,73 @@
+{
+ "key": "d00026080c2341c8564db9c4b03264e6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01442f71ad1e02cc006ad0c2eb36c087d2b742a5b15d6ec37b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01442f71ad1e02cc006ad0c2eb36c087d2b742a5b15d6ec37b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01442f71ad1e02cc006ad0c2eb36c087d2b742a5b15d6ec37b",
+   "delta": "I don’t see a library recheck overdue. Library reports **0 entries due for recheck within 30 days**, and the entry you’re on has no recheck due date and is marked not overdue. [[/content]][[⟨id:1⟩]]\n\nOne other entry is marked *stale*, but its record also has no recheck due date and says it is not overdue. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01442f71ad1e02cc006ad0c2eb36c087d2b742a5b15d6ec37b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01442f71ad1e02cc006ad0c2eb36c087d2b742a5b15d6ec37b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28597,
+     "noCache": 3,
+     "cacheRead": 25774,
+     "cacheWrite": 2820
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28597,
+     "input_tokens_details": {
+      "cache_write_tokens": 2820,
+      "cached_tokens": 25774
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28724
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01442f71ad1e02cc006ad0c2ea5aac87d2a9149fa1a2719a86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

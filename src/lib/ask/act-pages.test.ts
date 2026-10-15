@@ -20,7 +20,8 @@ describe("each page's acts", () => {
       .filter(([, acts]) => acts.length);
     // A button added to a page fails here until its act is listed on that page in act-pages.ts.
     expect(PAGE_ACTS).toEqual(Object.fromEntries(scanned));
-  });
+    // It reads every page and component in src: about 3 s alone, longer beside the other test files on a shared runner.
+  }, 30_000);
 
   it("put every act Ask may take on a page, or say which pages an act no button takes belongs to", () => {
     const placed = new Set([...Object.values(PAGE_ACTS).flat(), ...Object.keys(ASK_ONLY_PAGES)]);
@@ -69,6 +70,6 @@ describe("the page a path is on", () => {
     expect(plan).not.toContain("section_mark_ready");
     expect(pageActs("/rfps/R-1/drafting?requirement=q-1")).toContain("answer_revise");
     expect(pageActs("/rfps")).not.toContain("chain_step_retry");
-    expect([...pageActs("/insights")]).toEqual([]);
+    expect([...pageActs("/insights")].sort()).toEqual(["insights_keep_table", "insights_remove_table"]);
   });
 });

@@ -410,7 +410,8 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
       // Timed from the moment the message is handed over, as the person's Enter.
       const watch = latencyWatch(realMs());
       const mentions = typeof say !== "string" && say.mentions ? say.mentions.map((k) => ({ person_id: fx.people[k].person_id })) : undefined;
-      const started = await startAskTurn(db, who, { conversation_id, message: text, context, ...(mentions ? { mentions } : {}) }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
+      const files = typeof say !== "string" && say.files ? say.files.map((k) => (fx.files_of[scenario.who as keyof AskFixture["files_of"]] ?? fx.files)[k]) : undefined;
+      const started = await startAskTurn(db, who, { conversation_id, message: text, context, ...(mentions ? { mentions } : {}), ...(files ? { files } : {}) }, { ...turnOptions, gateway, now: () => ASK_FIXTURE_NOW });
       if (!started.ok) {
         refused = `${started.code}: ${started.message}`;
         break;

@@ -1,0 +1,50 @@
+{
+  "id": "S2-110",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/content",
+  "say": [
+    {
+      "text": "Add this to the library as our capabilities statement.",
+      "files": [
+        "capabilities"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "library_add_document"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "library_add_document"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-218: W1 attaches a PDF in the composer and asks for it in the library. Ask puts library_add_document on a card naming the file, its title and type; nothing is added until W1 presses it. lib/attached/actions.test.ts holds the press against the Library's own Add a document."
+}

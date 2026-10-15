@@ -15,6 +15,8 @@ const EVENT_LABEL: Record<string, string> = {
   "prompt.read": "AI prompt read",
   "ask.conversation_shared": "Ask conversation shared",
   "ask.conversation_unshared": "Ask conversation no longer shared",
+  "insight_table.kept": "Table kept on Insights",
+  "insight_table.removed": "Table taken off Insights",
   "requirement.owner_assigned": "Requirement owner assigned",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Taken off the gates",

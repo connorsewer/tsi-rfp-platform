@@ -1,0 +1,48 @@
+import type { Db } from "@/lib/domain/db";
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { fromWordLine } from "@/lib/comments/word";
+import { count } from "@/lib/format/count";
+import type { UploadResult } from "./upload";
+import { appWords, readWordExtras } from "./word-extras";
+
+/**
+ * What an edited Word copy's upload says once it's in, on the page and on Ask's card alike (D-218):
+ * how many answers or entries changed, and where the changes wait for a person.
+ */
+
+type Uploaded = Extract<UploadResult, { ok: true }>;
+
+export interface CopyOutcome {
+  message: string;
+  /** Where the proposed changes are reviewed, when the file had any. */
+  href?: string;
+}
+
+const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown">) =>
+  [
+    r.changed ? `${r.changed} ${r.changed === 1 ? "answer changed" : "answers changed"}` : "No answer changed",
+    r.unchanged ? `${r.unchanged} unchanged` : null,
+    r.unknown ? `${r.unknown} not from this RFP, skipped` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+/** An RFP's edited working copy: its changes, the words typed outside the boxes, and the comments that came back (D-204). */
+export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, result: Uploaded): Promise<CopyOutcome> {
+  // Writer view W3: words typed outside the boxes are read on the review page.
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const extras = rfp ? await readWordExtras(buffer, appWords(db, rfp)).catch(() => null) : null;
+  const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
+  const comments = fromWordLine(result.comments);
+  return {
+    message: [rfpSummary(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".",
+    href: result.changed || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
+  };
+}
+
+/** The library's edited copy: its entries' changes, each waiting for a person. */
+export function libraryCopyOutcome(r: Uploaded): CopyOutcome {
+  const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
+  return { message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+}

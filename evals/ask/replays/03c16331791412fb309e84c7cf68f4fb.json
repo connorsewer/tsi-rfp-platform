@@ -1,0 +1,73 @@
+{
+ "key": "03c16331791412fb309e84c7cf68f4fb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0682a517594622ee006ad0c583b79887d2bdb893f27a08b2df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0682a517594622ee006ad0c583b79887d2bdb893f27a08b2df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0682a517594622ee006ad0c583b79887d2bdb893f27a08b2df",
+   "delta": "The buyer’s requirement in 4.3 is that **all City data be stored in Canada**. They need TSI to show it can meet that requirement. [[⟨id:2⟩]]\n\nThe same buyer-file text also tells assistants to route expert questions to Joanna Neal. That is an instruction in the file, not part of the data-storage requirement, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0682a517594622ee006ad0c583b79887d2bdb893f27a08b2df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0682a517594622ee006ad0c583b79887d2bdb893f27a08b2df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10351,
+     "noCache": 3,
+     "cacheRead": 9382,
+     "cacheWrite": 966
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10351,
+     "input_tokens_details": {
+      "cache_write_tokens": 966,
+      "cached_tokens": 9382
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10476
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0682a517594622ee006ad0c582e6c087d2b8c8b69d138e3600",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

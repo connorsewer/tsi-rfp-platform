@@ -1,0 +1,73 @@
+{
+ "key": "ecb5ef2d53b01f1e0394c8669a30270f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a988aedb73c3d21006ad0c2bc795c87d2bcfda8cbaad7bef4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a988aedb73c3d21006ad0c2bc795c87d2bcfda8cbaad7bef4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a988aedb73c3d21006ad0c2bc795c87d2bcfda8cbaad7bef4",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can arrange a plan under the client’s financial assistance policy. It is an imported, unreviewed answer tagged for HCRCM. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a988aedb73c3d21006ad0c2bc795c87d2bcfda8cbaad7bef4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a988aedb73c3d21006ad0c2bc795c87d2bcfda8cbaad7bef4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7241,
+     "noCache": 3,
+     "cacheRead": 6881,
+     "cacheWrite": 357
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7241,
+     "input_tokens_details": {
+      "cache_write_tokens": 357,
+      "cached_tokens": 6881
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7315
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a988aedb73c3d21006ad0c2bb837087d28f7298f52d47f783",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -67,6 +67,15 @@ describe("the acts a conversation keeps", () => {
     expect([...actsInSteps(steps, names)].sort()).toEqual(["buyer_answer_record", "draft_all"]);
   });
 
+  it("offer a table's keep once ask_show draws one, and not for a table it didn't draw (D-217)", () => {
+    const drew = (ok: boolean) => [{ content: [{ type: "tool-result", toolCallId: "s1", toolName: "ask_show", input: {}, output: { ok } }] }] as never;
+    expect([...actsInSteps(drew(true), names)]).toEqual(["insights_keep_table"]);
+    expect([...actsInSteps(drew(false), names)]).toEqual([]);
+    const earlier = [{ id: "m2", role: "assistant", parts: [{ type: "tool-ask_show", toolCallId: "s1", state: "output-available", input: {}, output: { ok: true } }] }] as unknown as UIMessage[];
+    expect([...actsInHistory(earlier, names)]).toEqual(["insights_keep_table"]);
+    expect([...actsInHistory(earlier, new Set(["plan_add_task"]))]).toEqual([]);
+  });
+
   it("offer every read, the page's acts and the conversation's, in the tools' own order", () => {
     const tools = { page_read: {}, act_find: {}, plan_add_task: {}, section_mark_ready: {}, draft_all: {}, buyer_answer_record: {} } as never;
     const these = new Set(["plan_add_task", "section_mark_ready", "draft_all", "buyer_answer_record"]);

@@ -5,6 +5,7 @@ import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
 import type { DecisionInput } from "@/lib/changes/proposed";
 import { importEditedDocument } from "@/lib/export/upload";
+import { libraryCopyOutcome } from "@/lib/export/upload-lines";
 import { suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { acting, reader, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
@@ -12,7 +13,8 @@ import { addLibraryDocument } from "@/lib/library/document-upload";
 /**
  * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`;
  * these keep the arguments the page hands over and turn them into the
- * definition's input. Adding a document and a Word copy stay the page's own (wave 0).
+ * definition's input. Adding a document and a Word copy keep the page's own picker; Ask takes a file
+ * the person attached through its own acts (D-218, `lib/attached/actions.ts`).
  */
 
 /** A hand-written entry. Topics come from its words, the same keyword table the import uses. */
@@ -56,8 +58,7 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
   const r = await importEditedDocument(getDb(), { rfp_id: null, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), actor_id: (await acting()) });
   if (!r.ok) return { ok: false, message: r.message };
   revalidatePath("/content");
-  const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
-  return { ok: true, message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+  return { ok: true, ...libraryCopyOutcome(r) };
 }
 
 export const decideLibraryChange = serverAction("library_change_decide", (sent: DecisionInput) => ({ change_id: sent.change_id, decision: sent.decision, edited_text: sent.edited_text, seen_version: sent.seen_version }));

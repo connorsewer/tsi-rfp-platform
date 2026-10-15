@@ -23,6 +23,7 @@ import { ITEMS_PART, itemsText, readItems, type AskItem, type ReadItem } from ".
 import { pinsRead } from "./pins";
 import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
+import { attachFiles, FILES_PART, filesText, type AttachedFile } from "./files";
 import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, scrub, startTurn, type Busy, type Ended, type Part } from "./store";
 import { offeredTools } from "./act-find";
@@ -81,6 +82,8 @@ export interface TurnRequest {
   replaces_turn_id?: string | null;
   /** The people the person picked from the "@" menu, each resolved on People. A typed name mentions no one. */
   mentions?: ReadonlyArray<{ person_id: string }>;
+  /** D-218: files the person attached in Ask, by id; only their own ride on the message (`attachFiles`). */
+  files?: readonly string[];
 }
 
 export interface TurnOptions {
@@ -232,6 +235,8 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
   const mentioned = resolveMentions(db, req.mentions);
   // What was pinned is read now, as the person, and rides on their message as it read then.
   const pinned = await readItems((path) => readView(db, person, path, opts.views ?? VIEWS), req.context.items);
+  // Files ride on the message only while Ask may act for the person: placing one is an act's.
+  const attached = mayAct(person) ? attachFiles(db, person.actor_id, req.files) : [];
   const started = startTurn(db, person, {
     conversation_id: req.conversation_id,
     message: [
@@ -239,6 +244,7 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
       { type: CONTEXT_PART, data: req.context } as Part,
       ...(mentioned.length ? [{ type: MENTIONS_PART, data: { people: mentioned } } as Part] : []),
       ...(pinned.length ? [{ type: ITEMS_PART, data: { items: pinned } } as Part] : []),
+      ...(attached.length ? [{ type: FILES_PART, data: { files: attached } } as Part] : []),
     ],
     tier,
     context: { ...req.context },
@@ -351,7 +357,9 @@ async function runTurn(
           ? { type: "text", text: mentionsText((part.data as { people: Mention[] }).people) }
           : part.type === ITEMS_PART
             ? { type: "text", text: itemsText((part.data as { items: ReadItem[] }).items) }
-            : undefined,
+            : part.type === FILES_PART
+              ? { type: "text", text: filesText((part.data as { files: AttachedFile[] }).files) }
+              : undefined,
   });
   const rfp_id = req.context.rfp_id ?? null;
 

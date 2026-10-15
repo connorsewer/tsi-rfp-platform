@@ -1,0 +1,93 @@
+{
+ "key": "a73914409742d9d221fcd59249f3c70b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cf20e8dcfc52470006ad0c6f94c4087d2bf0b7f5789955426:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf20e8dcfc52470006ad0c6f94c4087d2bf0b7f5789955426",
+     "reasoningEncryptedContent": "gAAAAABq0Mb5lpOgduriSR7Kn-WMqYagPtzjSpfRLyTDPGDwkw1HwtL7kx6wN00buoNar72okGW1dej4Orl8rooQ0IM0BX_5mkBlfWCEAcIBEfbDr3OC4KlbeE59KqP3aoTZTJ8UZ7UdbfBEE-YR85FSy7-GJxnHdgVtR8O8MQz8QchO8EPMCLG8YbnNN7LOni1pSRdw2vXykMDtzzGuNuVqjSn7UbP4EtMUSiwf9R83FGVr3Aj_S7YUvHkqt0amrj1W8vRnzCuLzazhQ0xUXX42DNSNgZgj06nUq84jHeK-R6AYvFwNYPKHMCbFmeoRk_byKfim1_kvP-MDAIJchneUskYjqAeL6SipG65hpf9g6Qj1Sl7D_cE0kwxrOIEEomAswhgb3j9CG_DUmNhIKvixJKnvRv8_FWsvyCNpOuJe2xR7RI9vs2h3ROnjuypOjCrIjxe2ydvG29OTeQiGgEB4JoXTeIaYqor3a5572lhfUViKD5tzBCzaIgv7QZIdZDGWjjUUD-74V60xlnEb36vNrQ1fJrxNDHUYSqYtEkinGNi8bP3k3UAxHwd0JqwqYr_EeSiALm0xM944A9ee_3b_lVceJa-CteqAWWQsNhzzom71LrsL_wVr3lp7o6iHNf-74n-Lq-5ZHWV3T4N1NjiKJVd17II893frL9pn1ed3n2-UnIjRJYBAzhkKbLvpleIVg7lEwWWep-aVZuK6dMZPGXSvSc5qGDUbxOAU3pWZQJ4HazxxkWZJ1kPh5mfb-gK8dCnOOobf8-W2C6twPvdSzxpEqqbY8NVfmLacXfvvFAw6OX-XH2iv9YDuNKAG0KO1SX4FiXSSlEfMlWIQwTpxn2luM8y0mTvvEXa4ezx9pnhMQeg5PPRlNmaAhWL3w9eIETuedp3Em75y8LBXssSLRZeHP7fid_aDvkLIP68PyL6Tj9i_AoBz_1nSgpCfHIzfCuNtMopjyO1yy-2Aokdy70IGtrxInphaXoxIsMn76jWd2GJMnimgCyBq6KujTeNKkt_HJXor9dOhfb4EjBEU93QeEQRNsCdC2d60CvKVgGE-vV5ha_LsVWoUOZ6U2srCkiL_7nGiCV3YAgg1wuKmYpgILeF2Mfjfy51IziBGiCw4sptAfMsLxjYPPJYZaWlCIKy3fgMH15pJd3HA1tMQIjqC6SEe1ytBqVXsl4sTCYO95MiDyNpNuOvB51-0OWV2WdbGRMwU"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cf20e8dcfc52470006ad0c6f94c4087d2bf0b7f5789955426:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf20e8dcfc52470006ad0c6f94c4087d2bf0b7f5789955426",
+     "reasoningEncryptedContent": "gAAAAABq0Mb5bniwxOQmqowvDz76qm07wV0kCFsaT9OHFC4xSFUYvQDoY1D7_q1vQmBvliTjDOshfeiw7SIMONGsIE3zZP7oRT-JHFr3Ub_8hNY1OpaQqhmybSat13E-bbQ4JPTgHHyzXRoE_O8-ymjLKz7XBkXYdghc0OqY7-VtJc2PypQyeyJ87ORrjaUTH3pbd0dKN_jbCVmrvBugn8CziKxJNKU2rX9Bo7aC2HQYiCRA8V2x0QX6SwOqKCzygQ-n9KAie7KKUkzFRjQqB2VNU2mqPNqZaN5OZm22B_GdCPxIksuZflsgrXZz16jy6d4PTuvbWgMGDVNHGCq8cBXsqQa_JH22nLAwVdQCYogHEI_DGcbog-nQNlwh3MGDvi4NWdk3S_We1Otd29dYDz32DG-qE7yNMo4eqHHO-h_FRoUuPZeF8JvMvFOhQ5ZckIuemWfnZDrE7bqsn15JT2zD9Nd48_QhANie8o-fqyqGa-quXghUk2hIrNvSJEe-ydLzYMb3pP-Wah0qgSexJ0YvjGeyIvNMq1Ls3KS8pHowy9psn3R1YHLRd71NkvNZIGl2bdoHj83Q_93tPnnjRmewzZpRtqqJrxHJdrmjQ4rZlsLwZs85J2jJJSTShna3x0rmb8uN1B9APrSjRvi1ZZp34hMmX5DuTQXCQ6nhATMwyix5usCy6SnnaT3zWStLgoIHGQ2mTxcOztQ2P7kmqyqAnUoivAIbbdrtq4wjL-Tg3xyc0N95owQs4hfhUjYxhiKpGN3aKhVgfVtXHOFW_qGo4OscbdQR_upP_nt1VrSrgvmlEAQClYPrhNR-_JzHLvFd-eE4flTFGd6LPeX2NEjOrS2dLgn8IouJlvr4l2DZP_PcGcLSDeD6i01sYvWyjVpUM-Uu7zufrNiHJF9C80moPfGu18MLWQSuANYazEL38WyZrHR2XNA7HAyMRNF438yiKch-qURPGsQypbGm3kW66QXXjFQl6hQ-SaPN2VjxqUjhxwmknBRY9Jqa_VsuLLYDUVrqBDsxYJAWNV16lbO2ZKm5C-R_RqBWQDNmdUfUSiBfHIKLDjBnsu_x-CWDpQ_FDqAETPb6zTW28HoQ_PFi5x1B5vXBxAVjjAOxn7ZxfsJZDsInhbtFst45B0PH8EOkiT0IEvMjqD8T20y-M2OR4rez0sikYj2uPkRSkpOIMmdwYXbNec7TnsWN_jczhlB0Pfqr5JpjtNtAwtl7B7dleoqERK6jrEw-hqHq9LGdbjY9BiPsyAR2qOkGnsJasGaEFoo1B9GoSJYkrpAm6sTmWfJ7Yov-ksO0c8shFQSX8Ia3_4yVArzWxOfA4aOiOmoJuTqci38HS6kclam87SixkVbAnza0EHelKclI3g7rfRx9yZTBNntIDXXNTIYIPPJf_0SNoo9mY1rjc2jZZ0Q1_k5atWVpl2_E_ycG2REh0hLv6z9aT4qPLsGZO780v-m0YMdXhaFJPPM6gEmU5ZUjN1pMbK2nK2BIgA6Cmui1IjGb9vsXjejhyq4UtVkKz_xztvxAZyX8"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_TxQU3OGsVzS9R59cGvkKwSHL",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_TxQU3OGsVzS9R59cGvkKwSHL",
+   "delta": "{\"query\":\"Canada data residency storage Canadian data hosting City data collection services\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_TxQU3OGsVzS9R59cGvkKwSHL"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_TxQU3OGsVzS9R59cGvkKwSHL",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canada data residency storage Canadian data hosting City data collection services\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf20e8dcfc52470006ad0c6f96edc87d2aa32c654524f5178"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10353,
+     "noCache": 3,
+     "cacheRead": 9382,
+     "cacheWrite": 968
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 34,
+     "reasoning": 9
+    },
+    "raw": {
+     "input_tokens": 10353,
+     "input_tokens_details": {
+      "cache_write_tokens": 968,
+      "cached_tokens": 9382
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 9
+     },
+     "total_tokens": 10396
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf20e8dcfc52470006ad0c6f8812487d281535ff967db2582",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

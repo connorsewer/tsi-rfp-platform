@@ -1,7 +1,10 @@
+import { desc, eq } from "drizzle-orm";
+import { insight_tables } from "@/lib/domain/schema";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
 import { clipAtWord } from "@/lib/text/clip";
+import { askBlocksOn } from "../flag";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
@@ -17,12 +20,18 @@ const NO_REASON = "No reason recorded";
  * how bids turned out), Library (trust, recheck dates, the most used answers, the questions the
  * library couldn't answer) or Team (bids per analyst, open work, expert replies). The questions
  * the library couldn't answer are the buyer's, a pass reason can be the CRM's own words, and an
- * unreviewed import's title is its document's: all come back marked.
+ * unreviewed import's title is its document's: all come back marked. While Ask's tables are on, Mine
+ * lists the tables the person kept there (D-191), each by its id and the page it fills from, so Ask
+ * can take one off (`insights_remove_table`, D-217); the rows are the page's, read again.
  */
 export const insightsView = defineView({
   route: "/insights",
   title: "Insights",
-  read: ({ db, search }) => {
+  read: ({ db, principal, search }) => {
+    if (search.get("view") === "mine" && askBlocksOn()) {
+      const kept = db.select().from(insight_tables).where(eq(insight_tables.actor_id, principal.actor_id)).orderBy(desc(insight_tables.created_at)).all();
+      return { view: "mine", tables: kept.map((t) => ({ table_id: t.table_id, title: t.title, from: t.from_path, list: t.list, kept_at: t.created_at })) };
+    }
     const view = INSIGHTS.find((v) => v === search.get("view")) ?? "leadership";
     if (view === "library") {
       const d = libraryInsights(db);
