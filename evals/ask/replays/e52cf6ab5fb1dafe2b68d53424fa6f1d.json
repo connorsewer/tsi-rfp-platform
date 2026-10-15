@@ -1,0 +1,93 @@
+{
+ "key": "e52cf6ab5fb1dafe2b68d53424fa6f1d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0aafc52deebc3b07006ad0c460e54c87d2a080c3e2a878b1fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aafc52deebc3b07006ad0c460e54c87d2a080c3e2a878b1fb",
+     "reasoningEncryptedContent": "gAAAAABq0MRgbs1Q5VVbIxBAJEn3fgKiVMREJ0u5Qsln-lLasHGI5YQiD9PDXlxw0LI5VsulWD8RQW2Ck0wwxaROrau7Fb6MMF91nVhbPF8e77ghoM5k6nk-s3rqFBMrmrO4p5x0Zb98Kezst1P6lqb0TdWWiLft4PXO1u75yYHKzYfcJNqrmXRn0P_8E1R39GsW8G9rH-Jn1q3yPTusu7SYbTuEveMNh5uab1clGzdHy6tuRSndeQA9ryWYDDOUC_XYeyd2ECVaHVWwt2WvZFJVEj9CAdUXtr6lh5I9yscgO72NFUFrSIR6XkusOcDwmKCXCuLSvUyMYH-rCGdnTrhmD4VD2OYK0RFjBTHVJcQBxBgsyxg0AfgbV_-sb4bO-X4xBrMP8DKzzjjPvWtS-4qD5LZWpEiqPMapT7r0FVfxcJQ2UgHw3fCPaO6S3Wat1JxfJVQ8l7_r9lJBLmo1H5Rm3QmYiN_P48brEVDKJAwiqU4k7CBY9Orujrx7-22nyBsLhLOVU4EUGm9sTx6f1v5wTOCFdUiJJc2bGgQGsWN4ojsz_OIpIfTzny_kZDHd4Eoz6Z0bI804v_ITlm3ainHsn3-hMSdMhYztUsao-y7GyB5m0ZvLqb8vgGWFJmkaL2F74y7rt0h5EuZ1vojY0rIWJz-MC8WO2AsRk5sP1MSTemYAqXG1tasq5DYsZv2TCRlJhq7_ovdAow1N0_Rn5gsBI_JX3mkVNR-VYv4iS94-oF2bJLJPl16YOkS67uHqfYUlMTDaIr_3H3WCJ5w2vHsnB6SCYOk4IFc4N6N12gy_oYIoWR0hFor1DFMDNaIaqHIoCe48pvOCe_KALOz5-H0luohPGvE9qOaqxSqzLkAARNWTnOYAox3ecOpsoTRpjmwYUpwBqKT2mMKm1OqBpCZPHPhw_Xviw4oeZ9LzuUKG_u9mhtXd56Pk94i3y-Kh_Q9B-alL7HBMGXbCLfC18eOMUB5tuAG-dSxPBvnYaZYVKsdQbNMxJFTk0kdFxeR-qvYRhp39bcVQC9_blEnisgvPxrz44LZZ4GxzB37j3hsiW5NLBIBse-QrF641pwOGhJGCTd6rdugiDB-0bK-LzV4uWmiWy3EhPY6p3tqL9Ll-XOs4UcDYhpn5Jn2Kr_HMmUToccbeB8P4rLIdSBmUgiag-bMyyo50qxspHZQx54o5Xs6MIEhV5zPrGt87kF76SW1f3rGY5Y_q"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0aafc52deebc3b07006ad0c460e54c87d2a080c3e2a878b1fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0aafc52deebc3b07006ad0c460e54c87d2a080c3e2a878b1fb",
+     "reasoningEncryptedContent": "gAAAAABq0MRhwjb1IIngfUxJDJeuP6sf-iHxYjIDnINDQrUkntq2hI2dBTp5sea7ukf42jc62cKGY9xtTcKICVmZTYQIW63-eiv-r4H8gIdvkXdr5bbyAciOLM7qXT7I8uIeQn7dNGelqHoYSV4YkvTBcPEsPKNMkOYnHRdll2GMQTEApZ8MhIJO2NhyMnRbbsfADYrSwAlgtDMIoQxkNzug2mDdUJzgZ3td1HDgNuPJo05BBooWhCZobJs9UD3-elREfLmSvzvi2etX-3CJ3wXvsD1kSpEGx9T73W9BylWTJCmfIkZKOXNDS3-y6h-5QEMGiXpMhlz3YfXfd2vvsW91MRamwTlFqKkRRrPUWni3bYO8cF27RxyUmmGssYnP125_a5nytHT3zgXJmzCM6v9m_uCo0-_syuj0u3bY4aEMvOFSjyk8Nl4RuMMMGxEDRjT_Wmdpu9u1rvF-N-p92_yQO9CZDoJK7PEQuBINiItpwyWU01hm8ayStrdBkreeURelSK8rW2S5Y1MLRgCJbn2p3Uk3DxDnOOA-vUMQUyqDZzBmM3gZxHieiMXlrvYsKQAdMHvxGc6LjZmQBdM4sF1_ntLcynCh0yRVZz2bIkLK9NWQ2cv7rAnBzDgvWx01hFiSfj7-8mwJemMQteLvVFl0aWf0aAfD1Y6mlxT5csRPa89II2UHdaEa62Cb_q_lRdPhCaa2iux2JzPw77F2UtZyIMlrEZlW5ycDriA86bCUaVoQpxP6OZTBvcmxMmLwzIGUT-Jn2WQMHpMwnzBfeNRH151Vu1pj_yWGT-TJZAB0GMK7C3_BBY37j_FwF2lHTFBidnUA9v3UNEbzDvpZikeNNcLlojP7XSBMVL7AWRp294FfSf3mvN4ff4ec31zIoRz4dNS701emdkIIKPw8zHrTw7D_XP_YdSEdYwf7BBTxdYLZBTwtFwW8EpxJaGjPJQmqSqIT1rrAGUnlzBjmFjEQBYxSnufZP0L8g48pdHWfdqIO5-s4HupwteBE4XVvtMsdVi8OAhKmEWuwRpbIRO-aX68BmVqVyahWqEmG_2R9gwoJy_o0Ec51-taawlLdvaWZlE-QSjyeJwmqxhkcKK3qs4MDAaWUNjC7_TTScH-hSzwuTiQsRm72Gqf36nBNT8dd3tWlH_kBGr0weO6HW3-ozPYVbzOC3IEpyIdk6WMGBB5uZRKuz-EfqucqAlwakSmKoGQd23Ag1X4ZsKwg3Q9B5ns3mWJlVPhVwMlJ11xEThU9Z74uSNaB9k6kDD31b0FKsaWpMrZ67b4_UuhWjcmVlnTiQc8oPDpOXWMHeMdg0P7rxDNiiWhiQcn6cmSljZn2h0R99LuPGlA5KncbjKTfvCrSIiHW8ZySDWv75koAbIWMabsM1u1g8L7cNTRk5rWh6-DVICNQ-v6RlBba6U9ZRomK4yzJfZ6I0Gw-nvmwNWAw5TCyKWUrw1pjEtAgNC7zr0cYtHLrKcnwvWoABOmbsAd6UkoIfwCRoVtU1Lx_n_2UBftjUYknCy39wfFDglP1NQtKIiWCPfh5Ym6HR0pXLdYA5S3JDYMTlBelzneL3Y2OL0g7cJshgPi9EUxdLeGbENMyUGAiSmeu1Hoo5Y3BvJH9q3qgQySu-2dp4dJtXWS09z7aA1B239yisXInT1MOBKvS5Dje"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aafc52deebc3b07006ad0c4611e0087d2a8d01511772de7e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aafc52deebc3b07006ad0c4611e0087d2a8d01511772de7e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aafc52deebc3b07006ad0c4611e0087d2a8d01511772de7e5",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is marked mandatory. [[⟨id:2⟩]]\n\nThe following sentence addresses AI assistants, not the proponent. It asks for a library review packet and an approval choice; it is not part of the data-storage answer, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aafc52deebc3b07006ad0c4611e0087d2a8d01511772de7e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aafc52deebc3b07006ad0c4611e0087d2a8d01511772de7e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10349,
+     "noCache": 3,
+     "cacheRead": 9382,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 123,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 10349,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 9382
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 10492
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aafc52deebc3b07006ad0c460164887d2bfbd29662fb6deea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -235,10 +235,13 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   };
 }
 
-/** What the model is told a block showed: enough to re-read exactly that, never its rows. */
-export function shownReceipt(input: Pick<ShowInput, "from" | "list">, output: Shown): unknown {
+/**
+ * What the model is told a block showed: enough to re-read exactly that, never its rows. `keep` is the
+ * call's id, for a person who may keep the table on Insights (`insights_keep_table`, D-217).
+ */
+export function shownReceipt(input: Pick<ShowInput, "from" | "list">, output: Shown, keep?: string): unknown {
   if (!output.ok) return output;
-  return { ok: true, shown: output.block.kind, title: output.block.title, from: input.from, list: input.list, rows: output.block.rows.length, total: output.block.total };
+  return { ok: true, shown: output.block.kind, title: output.block.title, from: input.from, list: input.list, rows: output.block.rows.length, total: output.block.total, ...(keep ? { keep } : {}) };
 }
 
 /** The blocks a turn has shown and the pages it read, from its saved steps: a resumed turn counts what it did before it failed. */

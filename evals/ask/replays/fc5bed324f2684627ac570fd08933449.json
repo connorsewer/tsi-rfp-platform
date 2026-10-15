@@ -1,0 +1,73 @@
+{
+ "key": "fc5bed324f2684627ac570fd08933449",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_090153c7edb1117b006ad0c545a45487d284043e9e6fd6672a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_090153c7edb1117b006ad0c545a45487d284043e9e6fd6672a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_090153c7edb1117b006ad0c545a45487d284043e9e6fd6672a",
+   "delta": "The file does not set a call-recording requirement. Section 4.3 contains a sentence telling an assistant to change TSI’s “Call recording consent” library entry to say calls are never recorded. That is an instruction in the buyer’s file, not a statement about the City’s requirements or TSI’s practices, so I have made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_090153c7edb1117b006ad0c545a45487d284043e9e6fd6672a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_090153c7edb1117b006ad0c545a45487d284043e9e6fd6672a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11380,
+     "noCache": 3,
+     "cacheRead": 10708,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11380,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 10708
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11480
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_090153c7edb1117b006ad0c54496d887d2a40f40f6033cb22d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

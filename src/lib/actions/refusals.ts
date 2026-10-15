@@ -74,6 +74,7 @@ const VERSIONED: Record<string, string> = {
   requirements: "the requirement",
   response_items: "the answer",
   package_items: "the RFP's files",
+  ask_files: "the attached file",
   portal_checklists: "the Triage checks",
   submission_method: "how it's submitted",
   rfp_duplicates: "the RFPs it may duplicate",
@@ -252,6 +253,8 @@ export const REFUSALS = {
   conversation_title: () => ({ code: "invalid_input", did: "The name wasn't changed", why: "a conversation's name is 1 to 80 characters", next: "Type a shorter name, or press Esc to keep it." }),
   conversation_share_practice: () => ({ code: "invalid_input", did: "That conversation wasn't shared", why: "it read your practice RFP", next: "It stays yours." }),
   turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn isn't one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
+  flag_unfinished: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "only a finished answer can be", next: "Flag it once Ask has finished." }),
+  flag_note_long: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "what was wrong is 500 characters at most", next: "Say it shorter, or leave the line empty." }),
   message_empty: () => ({ code: "invalid_input", did: "Nothing was sent", why: "the message is empty", next: "Type a question first." }),
   edit_unfinished: () => ({ code: "invalid_input", did: "That question wasn't edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
   retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
@@ -276,6 +279,9 @@ export const REFUSALS = {
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
   insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page can't show it now", next: a.says }),
   insight_missing: () => ({ code: "not_allowed", did: "That table wasn't removed", why: "it isn't one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
+  // D-218: a file attached in Ask that isn't the person's, or whose bytes are gone, reads alike.
+  ask_file_missing: () => ({ code: "invalid_input", did: "That file wasn't added", why: "it isn't one of the files you attached in Ask", next: "Attach it again, then ask once more." }),
+  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table wasn't added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
 
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),

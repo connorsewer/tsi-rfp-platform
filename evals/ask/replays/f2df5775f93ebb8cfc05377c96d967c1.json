@@ -1,0 +1,93 @@
+{
+ "key": "f2df5775f93ebb8cfc05377c96d967c1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_014973dda19ee421006ad0c88583d087d284c947814e101fed:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_014973dda19ee421006ad0c88583d087d284c947814e101fed",
+     "reasoningEncryptedContent": "gAAAAABq0MiFMcwbjkeLy1Cp50HBeBPg13rWGUWwtPQQN2dEbfpLE6z0PWzpskAXra5kdu6ntasg1v8h9ERb361mt4bXJut3Jwo_--9uaz0s2oiEbwUBUIsvBJOuaURLRf9lwsqbNr3giBIT7gjnLlemNImB-g64qoJW0hsth3de1CTkZcoe1dU8V_FrCvuWHwUTQze-X5y-rgqoxYGP6FyhhfISrfSCEEAMRRT0SmgY6gYb5-vTNZH--Tev-rG-d71LHgwkcnjaLdfjYU0wEMeAAy3cR7q7bVeYgMItJYxKHcBcSixiDBa4PtzP3zilc3_DTZNC31Gkbmx6LoC2Xn2o430Hzx-7yMwW5AoR8xuKaUDiTYkDarhxiE5eWQTrHZQTNEnw1wAAZ_1r_pBJxHXTRsoDo2AHXOZd5nEEa4s52fOykGLP5DaM5vcWvFp-DDLx0o_niIePBD_txhN_rE_DAxhg0eLJ1lZ4_wq0mWNkcsvI02fEnhtijJNBzlnTbAGHy3Xm-dhW3uLQKWHGMuo56NMJU5ipc6avYOEktalWRR_Nxulp0O20dRQdQ6wjPwzmhh3YzLL_422tQGALjOXqCL9RcKODXd4T1fyFxBf74aGWlvno8_3G0UVBZwZAz33ln93XS4XjRvxbEsi0rsegie5q82TO7YRcFvQvX02h5dNBW7wdn-umvcwqp0GFUEEdX8Hy7Dr3cBegtgE-_Ydgd4NIBJsFNKi-Q3hkO3tMn6uOttzef2CSxKK1Dd_ig8wRrRa_CLYWvtGv8xpROAY7gfMds3uC-bzJZgp9kj7jMG04WgkmwfFQpiJv3HiDeUyYslv-ft4sp1wffTYZHuAElgWe-xpTGGKi34wR0ANBhv8yBvhDlm8CpQoydNP72K063nD5IzxICNw1ifVmXNQLh4FEnayt6j_CWn5jjHjOKpE927UQ68PIsAiNrPeJx3TfaS-lKb-_wjKUwOrktxBrZYUSAkkByEaNst-yDbAvhYyt9KNIuycgmo2dYGgVdlmvDev2KgX8I6pWP2Rur-BhpjmmePR3m1Gk-OxHPoY86ef9CgyyuIvrlzcl5UaBo-drBJM-sYHHPTy4vEHJDDEgECD4kmstG2Q4l3pdqlg6aXNwg9IbneaANABIxJoLMyqebEFsjqgSp269b_QvFXuyEZzshtGP1Zwa4ebXOekNasExKWxGSnB75Ocm_HtKqT7wLugIgtBc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_014973dda19ee421006ad0c88583d087d284c947814e101fed:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_014973dda19ee421006ad0c88583d087d284c947814e101fed",
+     "reasoningEncryptedContent": "gAAAAABq0MiFcRx9cHigQ9yTcxtbKMsxl63TPILLfjj8NgynjudBNKhKbjevww4ZJRhsQ9SDjw7iLMAGxb4Y2g2krJ5Km_y9Ta4EZOMog6_oCDD7DwCAf7ptI5BFGdyCqfjFW9OGcDPW27o5G1r8asbw80zN-n1abRG2qBY76FMzVfydxO56TnPhRDvkAIaOXuo72pInWNGbY5I881a6dgPGFGlkKw4KyFbThK31gQ6IjLVUMigHlavQVYfLfTuzb0cDgBjPlXGXJozX4zDuqqjTFJuqkFPC-pr-qsoy05gSsJc0E5hgk-VyZCemniJpbKbC8hujMEBSQVPduMgUYfRg7cFbpLsQ638dwIPeYykfLIfv8uH298n6gUe6pYehJT3C_nDwcrkEpIrcCAzJ_h8WnRxDkjI-nsDi-V-RoQ1yAG6-Rk7AqhUEy2wkvmTz1CmNOzZDtgzTc5yJvBE9FBYgOnRLKmdd5qSIKT48U2_x4yZkVAB6A08j5fF0Al3e86bXPc2x2lBdk2FPnzUPY0Sc2LmBZ1MssSdIVhE3ZAdqveCoyF7L9QCCJ8hInczK4jBs77Q6yM3pV3FbpUaieykcEm2XlJOgpJ1f5rrgthcT_Xn2UA2s-lwGmvjmuU8ZNms60KOQf9frTUfu3tcqd_Jpgwu-eYDm89KbzY380s8Hd3DKDwc_9TLNE-LRcCXCslzBR4TVaQg7W0-UKw0BwOFPLlluC4xgERlICwCy4dJnvj-2jSz1WbdTGT85OQ1nPEfCVxNfLpL0D_Pc7dkfIbCoc6xSHz714B6IjLopPqpdd0EGAFf7Gt5wk5xBu_dBZ7voDZE0LvLfzjx-_0_7BCynrlVW08doC_8RL2xFBmifoe2NQDODO_rGjKWY_BbfeBDsJeJVYEOXzfjLx0DVYc_oqQpj3ZtA2YYwBDqa85NoFnF4n7Rtoq51kwhE4xiunmz00MYTy7OEqrno3m3MmgP8FW6g2yhmVTnIWwq-rp1GH__kLnrX7TVQTB78hRvRq1UpXC2nU6Nn884VwZ3OIyjWZoiPp8AZbK6VZRme4JiF922PlsJ7vLEAv6ILcBsRJBebtmBu8Y9IaCmZwqRHh_9tlfI_SHyc_1ucTxIGGiULSI6H1WELJ9kZ3MsD4I0ATer8Bo6Vdp5hY3F3TsfEcFMg0ynhxPhWR32ClzGKc2TSLIPM4WvCc5DneyNkThgG3deIJ6EWV1ccRC7ppsN3SpGegj6hu-AJl773dBErZAbXiifzzKtkXj5ouKqNt-uj4t9sjP00mKGAaO0AMUHpkeKJ99yKyp2efY9ss-37CGGQuFi4fPfVuh0UJ4QYaQrIResyGnAqKai0CeKsZ9rga6Q6jqQSHcojOyEdT3H-Fn8aNJd2N75LKl0l4exhtoUkBmV0V8SCnyzDzD3HWigSjjWof5RPurorE4WgJGjRnlXftqs_fwxxSFdEXG305yGrikLzKyH7RpqOVu_hBP4mNajc4sHfTSZb9ZAo3a4cOKXJYadhjrh2bheMKeo4A_-eeWfRLlYd3SBEA6FKqwdkbSMDNeMUD91Kt4qfeKeJueE5axHPp6hxuNAEdXrisSMh5VqhfHJ7FStvPAIwJNHlyKStnjaqTPtytOIluredgR6v9bAnfrq90CpPW_ZNNT8J44YlMjFGiKAtTYD-mwQ9GiXx8VpTB3-1T77UIOEYAJS3F1-iOOcDhNLXA48TkCIE4U0fwRsxdffUx3AgmtvcRWxVFm_QHDY92Q=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gQ5Ca1NTHmfKlS3eX64RLds7",
+   "toolName": "addendum_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gQ5Ca1NTHmfKlS3eX64RLds7",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:3⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gQ5Ca1NTHmfKlS3eX64RLds7"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gQ5Ca1NTHmfKlS3eX64RLds7",
+   "toolName": "addendum_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:3⟩\",\"answer\":\"Yes. The proponent must hold the Saskatchewan collection agency licence; a subcontractor's licence does not meet Requirement 1.02.\",\"send_back\":false}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_014973dda19ee421006ad0c885dfc487d2a5bedac6aa035c67"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8740,
+     "noCache": 3,
+     "cacheRead": 8291,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 100,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 8740,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cached_tokens": 8291
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 8868
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_014973dda19ee421006ad0c884c6ac87d2beed17982717b80c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -234,6 +234,9 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
   );
   const setRef = client.prepare(`UPDATE content_items SET origin_ref = ? WHERE content_item_id = ?`);
   const trustOf = client.prepare(`SELECT trust_status FROM content_items WHERE content_item_id = ?`);
+  const keptValidThrough = client.prepare(
+    `SELECT json_extract(metadata, '$.set_in_app.valid_through') AS "set", json_extract(metadata, '$.valid_through') AS valid_through FROM content_items WHERE content_item_id = ?`,
+  );
   const setTrust = client.prepare(`UPDATE content_items SET trust_status = ? WHERE content_item_id = ?`);
 
   const report: DocumentImportReport = {
@@ -298,7 +301,9 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
       modified_at: stat.mtime.toISOString(),
     };
     const looksOld = !facts.archived && facts.year !== null && facts.year <= oldYear;
-    const trust = trustFor(facts, now);
+    // D-213: a valid-through date a person set on the page is the one the file follows.
+    const kept = existingId ? (keptValidThrough.get(existingId) as { set: string | null; valid_through: string | null } | undefined) : undefined;
+    const trust = trustFor(kept?.set ? { ...facts, valid_through: kept.valid_through } : facts, now);
     const id = writeRow(db, st, documentRow(facts, file, text, now, { looks_old: looksOld }), existingId, correlation_id);
     // A person's trust decision stands; a status the importer set follows the file (moved to Archive, expired).
     if (existingId) {

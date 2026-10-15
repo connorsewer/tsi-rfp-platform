@@ -31,6 +31,9 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  fact_set_details: "/content/facts",
+  // D-213: a document's date, which can make an expired file read as current.
+  library_document_set_valid_through: "/content/[id]",
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
@@ -64,6 +67,8 @@ export const ACT_PAGE: Record<string, string> = {
   intake_route_link_again: "/intake/[intake_event_id]",
   // A super admin's, so Who does it names the page for a writer.
   person_add: "/people",
+  // D-218: a person's résumé or bio, from a file attached in Ask; People's dialog has its own picker.
+  person_add_file: "/people",
   area_create: "/people",
   area_set_cover: "/people",
   area_rename: "/people",

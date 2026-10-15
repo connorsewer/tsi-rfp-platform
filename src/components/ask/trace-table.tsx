@@ -36,10 +36,13 @@ const NOUN: Record<string, [one: string, many: string]> = {
   ask_clarify: ["question back", "questions back"],
 };
 
-const toolWords = (t: TracedTool) => {
-  const [one, many] = NOUN[t.tool] ?? [t.tool, t.tool];
-  return `${t.calls} ${t.calls === 1 ? one : many}`;
+/** "4 page reads". */
+export const toolCount = (tool: string, calls: number) => {
+  const [one, many] = NOUN[tool] ?? [tool, tool];
+  return `${calls} ${calls === 1 ? one : many}`;
 };
+
+const toolWords = (t: TracedTool) => toolCount(t.tool, t.calls);
 
 /** The page's name, as the app titles it, or its path when no view knows it. */
 function pageName(path: string | null): string | null {

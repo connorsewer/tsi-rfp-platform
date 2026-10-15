@@ -24,3 +24,14 @@ export function resultLines(summary: ImportSummary): MailboxActResult["lines"] {
         : { name: r.name, status: r.status, detail: r.error },
   );
 }
+
+/** One sentence for an import, as Ask's card says it (D-218): how many came in, were already there, or couldn't be read. */
+export function importLine(summary: Pick<ImportSummary, "imported" | "duplicates" | "failed">): string {
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  const parts = [
+    summary.imported ? `Imported ${n(summary.imported, "email", "emails")} into Intake` : "No email was imported",
+    summary.duplicates ? `${n(summary.duplicates, "was", "were")} already there` : null,
+    summary.failed ? `${n(summary.failed, "couldn't", "couldn't")} be read` : null,
+  ].filter(Boolean);
+  return `${parts.join(", ")}.${summary.imported ? " Each is read as it arrives." : ""}`;
+}

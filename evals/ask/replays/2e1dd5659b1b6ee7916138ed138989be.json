@@ -1,0 +1,73 @@
+{
+ "key": "2e1dd5659b1b6ee7916138ed138989be",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af00b0616ee2a77006ad0c6623ee087d2809edee075291af0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af00b0616ee2a77006ad0c6623ee087d2809edee075291af0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af00b0616ee2a77006ad0c6623ee087d2809edee075291af0",
+   "delta": "#42 is **to draft**: it has no answer yet. You, Wyn Okafor, own it. The Cedar Plains RFP is in Draft. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af00b0616ee2a77006ad0c6623ee087d2809edee075291af0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af00b0616ee2a77006ad0c6623ee087d2809edee075291af0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10608,
+     "noCache": 3,
+     "cacheRead": 10361,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10608,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 10361
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10697
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af00b0616ee2a77006ad0c66114ec87d284074bef74933ec2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

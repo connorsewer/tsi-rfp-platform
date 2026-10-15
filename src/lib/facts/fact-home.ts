@@ -9,7 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
-import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
+import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
@@ -50,7 +50,7 @@ interface Found {
   change: typeof proposed_changes.$inferSelect;
   rfp_id: string;
   lob: string | null;
-  facts: Array<{ fact: typeof facts_registry.$inferSelect; was: string; now: NumberMention }>;
+  facts: Array<{ fact: FactRow; was: string; now: NumberMention }>;
 }
 
 /** The words a new figure leaves for the registry: its unit word goes when the fact keeps the unit apart. */
@@ -108,7 +108,7 @@ function keeps(db: Db, fact_id: string, who: { ids: readonly string[]; role: Rol
   return !!s && [s.owner_id, s.backup_id].some((id) => !!id && who.ids.includes(id));
 }
 
-function updateKind(db: Db, fact: typeof facts_registry.$inferSelect, who: { ids: readonly string[]; role: Role }): TouchedFact["update"] {
+function updateKind(db: Db, fact: FactRow, who: { ids: readonly string[]; role: Role }): TouchedFact["update"] {
   if (!keeps(db, fact.fact_id, who)) return "request";
   return fact.source === APP_SOURCE ? "direct" : "kb";
 }
@@ -183,7 +183,7 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
     return r.ok ? { ok: true, message: `${fact.label}: ${r.message}` } : { ok: false, message: r.message };
   }
-  if (kind === "kb") return { ok: false, message: `${fact.label} comes from the KB registry file. Change it there, or the next import puts the old value back.` };
+  if (kind === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
   const open = db
     .select({ id: fact_requests.request_id })
     .from(fact_requests)
@@ -329,7 +329,7 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
 
 type Preview = ActionPreview | ActionRefusal;
 const nope = (message: string) => refuse("invalid_input", message);
-const registryVersion = (fact: typeof facts_registry.$inferSelect) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
+const registryVersion = (fact: FactRow) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
 
 /** A card for placing an answer's new figure: kept for this RFP, scoped to its line of business, or the fact's own value. */
 export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }, who: { ids: readonly string[]; role: Role }): Preview {
@@ -347,7 +347,7 @@ export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: str
     return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
   }
   const kind = updateKind(db, fact, who);
-  if (kind === "kb") return nope(`${fact.label} comes from the KB registry file. Change it there, or the next import puts the old value back.`);
+  if (kind === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
   const steward = stewardOf(db, fact.fact_id);
   const withSteward = { ...versions, [`fact_stewardship:${fact.fact_id}`]: digest(steward?.owner_id ?? null, steward?.backup_id ?? null) };
   if (kind === "direct") return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions: withSteward };
@@ -389,7 +389,7 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   }
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
-  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the KB registry file. Change it there, then close the request.`);
+  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the registry file. Change it there, then close the request.`);
   const asker = actorName(r.requested_by, roster(db));
   return {
     says: input.decision === "apply" ? `Change ${fact.label} from ${fact.value_text} to ${r.value_text} in the registry, as ${asker} asked` : `Close ${asker}'s request to change ${fact.label} to ${r.value_text}, keeping ${fact.value_text}`,

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CardView } from "@/lib/actions/cards";
 import { keepAsk, sentences } from "./answer";
-import { currentCard, pieces, settled } from "./turn-view";
+import { currentCard, pieces, settled, shownPieces } from "./turn-view";
 import { mergeLatest, perFrame, withActs, withTurn } from "./use-ask";
 import { clockFrom, elapsed, liveVerb, seconds, untilNextSecond, verb, type ToolPart } from "./work-line";
 import type { Part, ShownTurn } from "./use-ask";
@@ -142,7 +142,7 @@ describe("the panel", () => {
       wording: null,
       quotes: null,
     };
-    const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
+    const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } }, flags: {} };
     expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
     expect(withActs(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
     expect(withActs(shown, {}).cards).toBe(shown.cards);
@@ -248,6 +248,17 @@ describe("a card in its turn", () => {
     // A fresh card the read didn't bring yet: the old one stays until it does.
     expect(currentCard({ a: view("a", "z") }, "a")?.id).toBe("a");
     expect(currentCard({}, "a")).toBeUndefined();
+  });
+
+  // Design's note on the Ask wave: "Open RFPs" above the answer and "Go to RFPs" under "Ask needs you" were two buttons for one place.
+  it("leaves out the answer's link to the page a turn that needs the person sends them to", () => {
+    const open = (path: string, page: string) => tool("page_open", "output-available", { path }, { ok: true, path, page });
+    const parts = [open("/rfps", "RFPs"), text("Two RFPs have no signer yet.")];
+    const kindsOf = (t: ShownTurn) => shownPieces(t).map((p) => p.kind);
+    expect(kindsOf(turn("t1", { status: "needs_you", parts }))).toEqual(["text"]);
+    // Any other ending keeps it, and so does a link to another page.
+    expect(kindsOf(turn("t1", { status: "done", parts }))).toEqual(["open", "text"]);
+    expect(kindsOf(turn("t1", { status: "needs_you", parts: [open("/rfps", "RFPs"), open("/rfps/r1/plan", "Plan & assign"), text("Pick one.")] }))).toEqual(["open", "text"]);
   });
 
   it("is never red: a stale card is neutral and a refused press is the shared form error", () => {

@@ -102,9 +102,11 @@ describe("Copy on a table block", () => {
 });
 
 describe("the actions row", () => {
-  it("is one named group; Edit is the latest turn's while idle; Ask again only on a turn that changed nothing", () => {
+  it("is one named group; Edit is the latest settled turn's while idle; Ask again only on a turn that changed nothing", () => {
     expect(view).toMatch(/<Actions\s+aria-label="This answer"/);
-    expect(view).toMatch(/const edits = !readOnly && latest && idle;/);
+    expect(view).toMatch(/const edits = !readOnly && !failed && latest && idle;/);
+    // A failed turn's edit is "Edit and retry" in its ending, beside Retry, while the person can act.
+    expect(view).toMatch(/can && \(\s*<>[\s\S]*?Retry[\s\S]*?onClick=\{\(\) => actions\.edit\(turn\)\}>\s*<Pencil aria-hidden \/>\s*Edit and retry/);
     expect(view).toMatch(/const again = !readOnly && !failed && idle && !acted && \(turn\.status === "done" \|\| turn\.status === "stopped"\) && !shown\.some\(\(p\) => p\.kind === "card"\);/);
     expect(view).toMatch(/acted=\{!!undo \|\| !!changes\?\.length\}/);
   });

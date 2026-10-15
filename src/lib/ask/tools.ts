@@ -12,7 +12,8 @@ import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { hiddenRfp } from "@/lib/shell/missing";
-import { mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
+import { ACT_FIND, actFindTool } from "./act-find";
+import { actDefsFor, mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
 import { onRfps, peopleNamed } from "./find";
 import { askBlocksOn } from "./flag";
@@ -123,6 +124,8 @@ export function askTools(ctx: ToolContext): ToolSet {
   // Ask, Drawn: what this turn has read and shown, counting a resumed turn's saved steps, so a table shows only a page read in this turn.
   const blocks = askBlocksOn();
   const so = blocks ? turnSoFar(ctx.db, ctx.turn_id) : { shown: 0, read: new Set<string>() };
+  // D-217: a table is kept on Insights by an act, so only a person Ask acts for is told its keep.
+  const keeps = Boolean(ctx.conversation_id) && mayAct(ctx.principal);
 
   const page_read = tool({
     description:
@@ -337,7 +340,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       return shown;
     },
     // The model is told what it showed, never the rows again: it re-reads the page for anything more.
-    toModelOutput: ({ input, output }) => ({ type: "json", value: shownReceipt(input, output) as never }),
+    // A person who may act is told the table's keep, which insights_keep_table names it by (D-217).
+    toModelOutput: ({ toolCallId, input, output }) => ({ type: "json", value: shownReceipt(input, output, keeps ? toolCallId : undefined) as never }),
   });
 
   // A Word copy is a writer's or a super admin's to take, as the routes hold it: nobody else is offered one.
@@ -345,7 +349,9 @@ export function askTools(ctx: ToolContext): ToolSet {
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too.
   const read = outsideReads();
-  return { ...watched(reads, read), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway, read: ctx.read }) };
+  // D-214: act_find searches the same acts the tools are made from; a turn offers the page's and finds the rest (act-find.ts).
+  const defs = actDefsFor(ctx.principal);
+  return { ...watched(reads, read), [ACT_FIND]: actFindTool(defs), ...toolsFor({ db: ctx.db, principal: ctx.principal, turn_id: ctx.turn_id, conversation_id: ctx.conversation_id, memo, outside: read, gateway: ctx.gateway, read: ctx.read, defs }) };
 }
 
 /** The reads, each call tracked from the moment it starts, so an act knows what they brought back. */

@@ -1,0 +1,74 @@
+/**
+ * Where each act Ask may take is a button: every page, by route, with the acts its own buttons take, and each
+ * layout's ("/**") for every page under it, such as an RFP's header. A turn starts with the acts of the page
+ * the person is on, and Ask finds any other with act_find (`act-find.ts`), so the model isn't sent all of them
+ * on every step. `act-pages.test.ts` holds this to the source (`scanPageActs`): a button added to a page adds
+ * its act here, and an act no page takes and Ask can't find fails it. Data only, with no imports, so lib/actions
+ * reads it too (a card names the page whose button takes its act, `landsOnPath`); `lib/ask/act-pages.ts` matches paths to it.
+ */
+export const PAGE_ACTS: Record<string, readonly string[]> = {
+  "/content": ["library_bulk_set_owner", "library_bulk_set_review_date", "library_bulk_set_tags", "library_cleanup_run", "library_entry_create", "library_replace_apply", "library_review_packet_send"],
+  "/content/[id]": ["library_document_set_details", "library_document_set_valid_through", "library_entry_accept_suggestions", "library_entry_decide_trust", "library_entry_edit", "library_entry_edit_approve", "library_entry_keep_separate", "library_entry_replace", "library_entry_review_link", "library_entry_set_one_client", "library_entry_set_owner", "library_entry_set_recheck", "library_entry_set_restricted", "library_entry_set_tags", "library_entry_set_type"],
+  "/content/[id]/compare/[other]": ["library_pair_resolve"],
+  "/content/facts": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
+  "/content/inbox": ["library_compare_edits", "library_fact_edits_decide", "library_inbox_decide", "library_inbox_read", "library_repeated_edit_decide"],
+  "/content/owners": ["library_owners_accept_suggestions"],
+  "/content/review": ["library_entry_edit", "library_review_record"],
+  "/content/search": ["library_entry_create"],
+  "/intake": ["intake_check_mailbox", "intake_classify_waiting", "intake_create"],
+  "/intake/[intake_event_id]": ["intake_add_to_rfp", "intake_classify", "intake_convert", "intake_review", "intake_route_link_again"],
+  "/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "person_set_away"],
+  "/rfps": ["person_add", "rfp_assign_owner", "rfp_create", "rfp_set_next_step"],
+  "/rfps/[rfp_id]/**": ["chain_step_dismiss", "chain_step_retry", "crm_create_record", "crm_match_decide", "person_add", "rfp_assign_owner", "rfp_close", "rfp_reopen", "rfp_save_details"],
+  "/rfps/[rfp_id]/decision": ["bid_decision_record", "bid_decision_revise", "decision_note_add", "decision_package_run", "pre_decision_authorize", "tier_recommend"],
+  "/rfps/[rfp_id]/decision/summary": ["go_no_go_link", "go_no_go_make", "go_no_go_note", "go_no_go_unlink"],
+  "/rfps/[rfp_id]/drafting": ["answer_approve", "answer_approve_clean", "answer_copy_same", "answer_draft", "answer_restore", "answer_restore_version", "answer_reuse_last_time", "answer_run_checks", "answer_send_back", "buyer_question_add", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "draft_all_stop", "drafting_check_consistency", "drafting_notes_apply", "drafting_notes_save", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "owner_assign", "person_set_away", "requirement_unlink_same", "review_link_create", "sme_question_draft", "sme_question_send"],
+  "/rfps/[rfp_id]/drafting/changes": ["fact_place_change", "library_place_change"],
+  "/rfps/[rfp_id]/drafting/document": ["answer_draft", "answer_restore_version", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "placements_suggest", "section_mark_ready", "section_reopen", "sme_question_draft", "sme_question_send"],
+  "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
+  "/rfps/[rfp_id]/drafting/proposal": ["proposal_save_choices"],
+  "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
+  "/rfps/[rfp_id]/export/changes/[import_id]": ["fact_place_change", "library_place_change"],
+  "/rfps/[rfp_id]/extraction": ["extracted_field_confirm"],
+  "/rfps/[rfp_id]/package": ["addendum_check", "package_attest", "package_file_correct", "package_inventory", "package_missing_handle", "package_missing_reopen", "rfp_read_again", "rfp_read_file"],
+  "/rfps/[rfp_id]/plan": ["owner_assign_scope", "owner_fill_from_areas", "plan_add_task", "plan_assign_task", "plan_confirm", "plan_draw", "plan_edit_form", "plan_edit_milestone", "plan_edit_task", "plan_move_form", "plan_remove_task", "plan_save_kickoff_answers", "plan_set_kickoff_questions", "plan_set_milestone_status", "plan_set_task_status", "plan_sort_forms", "plan_unmerge_form"],
+  "/rfps/[rfp_id]/qa": ["addendum_answer_drop", "addendum_answer_record", "buyer_answer_record", "buyer_question_add", "buyer_question_drop", "buyer_question_edit", "buyer_questions_mark_sent", "buyer_questions_suggest", "buyer_suggestion_drop", "buyer_suggestion_keep"],
+  "/rfps/[rfp_id]/requirements": ["artifact_add", "artifact_attach_file", "artifact_attach_people", "artifact_clear", "artifact_mark_provided", "artifact_remove", "fact_propose", "gate_add", "gate_record", "gate_remove", "gate_set_category", "owner_assign_rows", "requirement_add", "requirement_edit", "requirement_join_next", "requirement_read_coverage", "requirement_remove", "requirement_set_kinds", "rfp_read_again"],
+  "/rfps/[rfp_id]/review": ["fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "review_link_withdraw", "sme_answer_record", "sme_question_draft", "sme_question_due_set", "sme_question_edit", "sme_question_expert_set", "sme_question_send"],
+  "/rfps/[rfp_id]/review/approve": ["answer_approve", "answer_approve_clean", "answer_copy_same", "answer_draft", "answer_restore", "answer_restore_version", "answer_reuse_last_time", "answer_run_checks", "answer_send_back", "buyer_question_add", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "draft_all_stop", "drafting_check_consistency", "drafting_notes_apply", "drafting_notes_save", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "owner_assign", "person_set_away", "requirement_unlink_same", "review_link_create", "sme_question_draft", "sme_question_send"],
+  "/rfps/[rfp_id]/review/final-qa": ["final_qa_sign_off", "final_qa_start", "package_set_method", "response_read_again", "stage_checks_confirm"],
+  "/rfps/[rfp_id]/submission": ["instruction_confirm", "package_set_method", "placements_suggest", "stage_checks_confirm", "submission_no_artifacts"],
+  "/rfps/[rfp_id]/submission/debrief": ["debrief_edit", "debrief_mark_answer", "debrief_read_notes", "debrief_record", "outcome_record", "outcome_resolve_mismatch"],
+  "/settings/crm": ["crm_sync"],
+  "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "person_set_away"],
+  "/settings/system": ["portal_watch_run"],
+  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "extracted_field_confirm", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm"],
+};
+
+/** Acts Ask takes that no page's button does, with the pages whose records they change. */
+export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
+  // Proposing new words for an answer is Ask's alone; the person decides them in the conversation.
+  answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
+  // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
+  // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
+  insights_keep_table: ["/insights"],
+  insights_remove_table: ["/insights"],
+  // D-218: a file attached in Ask, placed where the page's own upload places one. A message that carries
+  // files offers these on every page (act-find.ts' `actsInHistory`).
+  library_add_document: ["/content"],
+  package_add_files: ["/rfps/[rfp_id]/package"],
+  library_upload_copy: ["/content"],
+  rfp_upload_edited_copy: ["/rfps/[rfp_id]/export", "/rfps/[rfp_id]/drafting/document"],
+  intake_import_emails: ["/intake"],
+  person_add_file: ["/people", "/settings/people"],
+};
+
+/**
+ * The first of an RFP's own pages (not its layout) whose button takes `act`, or that Ask alone takes it on, by route:
+ * where a card for an act that refreshes the whole RFP says it lands (`landsOnPath`).
+ */
+export function rfpPageTaking(act: string): string | null {
+  const rfpPage = (route: string) => route.startsWith("/rfps/[rfp_id]/") && !route.endsWith("/**");
+  const button = Object.entries(PAGE_ACTS).find(([route, acts]) => rfpPage(route) && acts.includes(act));
+  return button?.[0] ?? (Object.hasOwn(ASK_ONLY_PAGES, act) ? ASK_ONLY_PAGES[act].find(rfpPage) : undefined) ?? null;
+}

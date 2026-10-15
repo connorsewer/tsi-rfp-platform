@@ -57,7 +57,7 @@ describe("the panel's side of a pick", () => {
   const menu = readFileSync("src/components/ask/composer-menu.tsx", "utf8");
 
   it("forgets picks once the message is sent, and when an edit starts or stops", () => {
-    expect(panel).toMatch(/if \(!dispatch\(message, contextNow\(\), mentionsIn\(message, mentioned\)\)\) return;\s*setDraft\(""\);\s*\/\/[^\n]*\n\s*setMentioned\(\[\]\);/);
+    expect(panel).toMatch(/if \(!dispatch\(message, contextNow\(\), mentionsIn\(message, mentioned\)(?:, outgoing)?\)\) return;\s*setDraft\(""\);\s*\/\/[^\n]*\n\s*setMentioned\(\[\]\);/);
     expect(panel).toMatch(/setEditing\(turn\);\s*setDraft\(turn\.question\);\s*\/\/[^\n]*\n\s*setMentioned\(\[\]\);/);
     expect(panel).toMatch(/setEditing\(null\);\s*setDraft\(""\);\s*setMentioned\(\[\]\);/);
   });

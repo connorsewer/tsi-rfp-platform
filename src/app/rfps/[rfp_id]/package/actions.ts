@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
-import { AddFilesError, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
+import { AddFilesError, addedLine, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
 import { isKind, KIND_FIELD, kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
 import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 import type { AddendumDate } from "@/lib/ingest/addendum-impact";
@@ -134,12 +134,10 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     });
     const typing = continueChain(getDb(), gateway, rfp_id, "files_added");
     refresh(rfp_id);
-    const replaced = result.added.filter((a) => a.supersedes).length;
-    const n = result.added.length;
     return {
       ok: true,
       inventory_started: !!typing,
-      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${n === 1 ? "it's" : "they're"} typed.` : ` Read the files so ${n === 1 ? "it's" : "they're"} typed.`}`,
+      message: addedLine(result.added, !!typing),
       added: result.added.map((a) => ({
         name: a.original_filename,
         replaces: a.supersedes?.captured_at ?? null,

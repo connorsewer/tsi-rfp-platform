@@ -116,8 +116,12 @@ jobs:
             ~/.cache/eslint
           key: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      # Node's heap on this runner stops near 2 GB, and tsc now needs about that much for the whole app:
+      # it ran out on main at #631 and on #644. The runner has room for twice that.
       - if: steps.plan.outputs.full == 'true'
         run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - if: steps.plan.outputs.full == 'true'
         run: npm run lint -- --cache --cache-strategy content --cache-location ~/.cache/eslint/
       # Vitest leaves one core for itself by default, which is one worker on a 2-core runner; the same
@@ -136,6 +140,8 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+          # The build type-checks the app too.
+          NODE_OPTIONS: --max-old-space-size=4096
       # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
       - if: steps.plan.outputs.full == 'true'
         run: python3 docs/ui/check-contrast.py src/app/globals.css

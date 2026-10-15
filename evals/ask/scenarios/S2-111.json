@@ -1,0 +1,51 @@
+{
+  "id": "S2-111",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/package",
+  "say": [
+    {
+      "text": "Put these two on this RFP's files, noted as Addendum 2.",
+      "files": [
+        "addendum",
+        "answers"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "package_add_files"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "package_add_files"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-218: two attached files go on one package_add_files card for DRAFT, with the person's note; the inventory starts again only when W1 presses it."
+}

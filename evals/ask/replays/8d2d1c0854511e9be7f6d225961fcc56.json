@@ -1,0 +1,73 @@
+{
+ "key": "8d2d1c0854511e9be7f6d225961fcc56",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bPWliXS618TW32RZyp0Kzl4h",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bPWliXS618TW32RZyp0Kzl4h",
+   "delta": "{\"query\":\"Xena Patel\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bPWliXS618TW32RZyp0Kzl4h"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bPWliXS618TW32RZyp0Kzl4h",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Xena Patel\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06951db33382eaf9006ad0c9d7b6d487d291be9b20e7ae789b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14942,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 14939
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14942,
+     "input_tokens_details": {
+      "cache_write_tokens": 14939,
+      "cached_tokens": 0
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14968
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06951db33382eaf9006ad0c9d69fc887d2a83d87c05212272d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

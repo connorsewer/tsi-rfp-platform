@@ -172,6 +172,8 @@ describe("the planted lines", () => {
         return one(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).all());
       case "agent_request":
         return one(db.select().from(S.agent_requests).where(eq(S.agent_requests.request_id, id)).all());
+      case "ask_file":
+        return one(db.select().from(S.ask_files).where(eq(S.ask_files.file_id, id)).all());
     }
   };
 

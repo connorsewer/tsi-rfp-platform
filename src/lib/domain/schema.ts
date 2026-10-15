@@ -201,6 +201,12 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
+  /**
+   * D-213. A person's next step, set on the handoff card: the words, who set them and when, and the
+   * stored line they replaced. It holds on the RFP list over Today's top act while `next_action`
+   * still reads these words; the next stage step writes its own and the person's goes.
+   */
+  next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
   blocker: text(),
   created_at: now().notNull(),
   updated_at: now().notNull(),
@@ -913,6 +919,11 @@ export const facts_registry = sqliteTable("facts_registry", {
   governance: text().notNull(),
   as_of: text(),
   note: text(),
+  /**
+   * D-213. The fields a person changed in the app (`label`, `unit`), each with who and when. The KB
+   * import rewrites registry rows and keeps these as they are.
+   */
+  set_in_app: json<Record<string, { by: string; at: string }>>(),
 });
 
 /**
@@ -1795,6 +1806,29 @@ export const ask_parts = sqliteTable(
 );
 
 /**
+ * "This was wrong." A person's flag on one of their own finished turns, with an optional line of what
+ * was wrong. It is the person's choice to show that question and Ask's answer to the people who
+ * tune Ask (a super admin on Settings › System), and nothing else: it is never sent to a model and
+ * never read into a turn. Deleting the turn (the 90 days, the person deleting the conversation)
+ * takes the flag. `label` is a super admin's call once they have looked: a real miss, or fine.
+ */
+export const ask_turn_flags = sqliteTable(
+  "ask_turn_flags",
+  {
+    turn_id: text()
+      .primaryKey()
+      .references(() => ask_turns.turn_id, { onDelete: "cascade" }),
+    actor_id: text().notNull(),
+    note: text(),
+    flagged_at: now().notNull(),
+    label: text({ enum: E.ASK_FLAG_LABEL }),
+    labeled_by: text(),
+    labeled_at: text(),
+  },
+  (t) => [index("ask_turn_flags_flagged_idx").on(t.flagged_at)],
+);
+
+/**
  * D-188. Every RFP a conversation's turns read or changed, so Conversations can list "This
  * RFP". Written from saved parts only, in the same transaction, once per RFP; never a practice RFP.
  * Deleting the conversation or the RFP takes its rows.
@@ -1836,6 +1870,29 @@ export const insight_tables = sqliteTable(
     created_at: now().notNull(),
   },
   (t) => [index("insight_tables_actor_idx").on(t.actor_id, t.created_at), index("insight_tables_rfp_idx").on(t.rfp_id)],
+);
+
+/**
+ * D-218. A file a person attached in Ask, stored once at `data/ask/<file_id>/<file_id><ext>` (`lib/ask/files.ts`).
+ * The name it came with is kept only here, cleaned, and never makes a path. Only its person can name it in
+ * a message or an act; anyone else's id reads as missing. Ask never reads its words: an act its person
+ * presses puts it in the library or a package, held to that page's own limits. Never deleted.
+ */
+export const ask_files = sqliteTable(
+  "ask_files",
+  {
+    file_id: uuid().primaryKey(),
+    actor_id: text().notNull(),
+    name: text().notNull(),
+    /** The extension, lowercased with its dot (".pdf"), or "" for a name without one. */
+    ext: text().notNull(),
+    mime: text().notNull(),
+    size_bytes: integer().notNull(),
+    sha256: text().notNull(),
+    stored_path: text().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("ask_files_actor_idx").on(t.actor_id, t.created_at)],
 );
 
 /**

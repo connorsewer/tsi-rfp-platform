@@ -68,6 +68,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   signed_out: [],
   conversation_missing: [],
   turn_missing: [],
+  flag_unfinished: [],
+  flag_note_long: [],
   message_empty: [],
   edit_unfinished: [],
   retry_not_failed: [],
@@ -100,6 +102,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   insight_full: [{ max: 12 }],
   insight_unshown: [{ says: "Requirements has only 2 questions there, too few for a table." }],
   insight_missing: [],
+  insight_kept: [{ title: "Requirements, Acme Freight" }],
+  ask_file_missing: [],
   insight_not_table: [],
 };
 

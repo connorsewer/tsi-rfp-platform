@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowUp, Square, X } from "lucide-react";
-import { useId, useState, type RefObject } from "react";
+import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { useZone } from "@/components/shell/zone";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { MySpend } from "@/lib/ask/spend";
 import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { fileMeta, type ComposerFile } from "./attach";
 import { ComposerMenu } from "./composer-menu";
 import { SpendRing } from "./context-ring";
 import { insertName, peopleFor, typingAt, type Person } from "./mentions";
@@ -53,6 +54,12 @@ export function Composer({
   pins,
   pinNote,
   onUnpin,
+  files,
+  fileNote,
+  canAttach,
+  onAttach,
+  onRemoveFile,
+  waiting,
   editing,
   editKeepsChanges,
   onStopEditing,
@@ -90,6 +97,16 @@ export function Composer({
   /** Said once in the chip row when a ninth pin made the oldest come off; plain text, no live region. */
   pinNote: string | null;
   onUnpin: (pin: Pin) => void;
+  /** D-218: files attached to the next message, each a chip with its own remove; going up, stored, or not added with the sentence why. */
+  files: readonly ComposerFile[];
+  /** Said once under the chips when a pick held more files than a message carries. */
+  fileNote: string | null;
+  /** Whether the person can attach a file: Ask may act for them. */
+  canAttach: boolean;
+  onAttach: (files: File[]) => void;
+  onRemoveFile: (key: string) => void;
+  /** Send was pressed while a file was still going up: the message goes once it is stored. */
+  waiting: boolean;
   editing: boolean;
   /** The question being edited had an answer that changed things, which editing keeps. */
   editKeepsChanges: boolean;
@@ -112,6 +129,7 @@ export function Composer({
   onWorkflow: (workflow: WorkflowRow) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
   const ghostId = useId();
@@ -182,6 +200,9 @@ export function Composer({
             {attached.question_ids.length === 1 ? "1 question" : `${attached.question_ids.length} questions`}
           </Chip>
         ) : null}
+        {files.map((f) => (
+          <FileChip key={f.key} file={f} onRemove={() => onRemoveFile(f.key)} />
+        ))}
         {editing && (
           <Chip onRemove={onStopEditing} label="Stop editing">
             Editing your question
@@ -189,6 +210,14 @@ export function Composer({
         )}
       </div>
       {pinNote && <p className="text-meta text-tertiary">{pinNote}</p>}
+      {files.map((f) =>
+        f.state === "not_added" ? (
+          <p key={f.key} role="alert" className="text-meta text-muted-foreground">
+            <span className="text-foreground">{f.name}</span>: {f.message}
+          </p>
+        ) : null,
+      )}
+      {fileNote && <p className="text-meta text-tertiary">{fileNote}</p>}
       {editing && editKeepsChanges && <p className="text-meta text-tertiary">Its answer changed things. Editing keeps them; Undo this turn takes them back.</p>}
       <div className="relative">
         {menu && (
@@ -224,9 +253,9 @@ export function Composer({
             setActive(0);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          role="combobox"
+          // A textarea keeps its own textbox role (a combobox role isn't allowed on it); the textbox still names the
+          // open menu and its active row, so a screen reader follows ↑ and ↓ through the list.
           aria-autocomplete="list"
-          aria-expanded={!!(menu || slash)}
           aria-controls={menu || slash ? menuId : undefined}
           aria-activedescendant={(menu || slash) && rows ? `${menuId}-${at}` : undefined}
           onKeyDown={(e) => {
@@ -275,20 +304,46 @@ export function Composer({
           aria-describedby={shown ? ghostId : undefined}
           rows={2}
           maxLength={8_000}
-          className="max-h-48 resize-none rounded-lg pr-11 text-body"
+          className={cn("max-h-48 resize-none rounded-lg text-body", canAttach ? "pr-20" : "pr-11")}
         />
         {shown && (
           <>
             <span id={ghostId} className="sr-only">
               Suggestion: {shown}, Tab to use it
             </span>
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 px-2.5 py-2 pr-11 text-body text-muted-foreground">
+            <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 px-2.5 py-2 text-body text-muted-foreground", canAttach ? "pr-20" : "pr-11")}>
               <span className="line-clamp-2 min-w-0">{shown}</span>
               <button type="button" tabIndex={-1} onClick={() => onGhost(shown)} className="pointer-events-auto mt-0.5 shrink-0 rounded-xs focus-visible:focus-ring">
                 <kbd className="kbd pointer-coarse:hidden">Tab</kbd>
                 <span className="hidden rounded-xs border border-border px-1.5 text-meta pointer-coarse:inline">Use</span>
               </button>
             </div>
+          </>
+        )}
+        {canAttach && (
+          <>
+            {/* The picker is the browser's own; the paperclip is a button, so Enter and Space open it from the keyboard. */}
+            <input
+              ref={picker}
+              type="file"
+              multiple
+              hidden
+              tabIndex={-1}
+              onChange={(e) => {
+                onAttach(Array.from(e.currentTarget.files ?? []));
+                e.currentTarget.value = "";
+              }}
+            />
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button type="button" size="icon-sm" variant="ghost" aria-label="Attach a file" onClick={() => picker.current?.click()} className="absolute right-10 bottom-2 text-muted-foreground">
+                    <Paperclip aria-hidden className="size-4" />
+                  </Button>
+                }
+              />
+              <TooltipContent side="top">Attach a file, or drop it on Ask</TooltipContent>
+            </Tooltip>
           </>
         )}
         {/* Send and Stop share one place and cross-fade; under reduced motion they swap at once. The one not shown is inert. */}
@@ -313,6 +368,11 @@ export function Composer({
           <ArrowUp aria-hidden className="size-4" />
         </Button>
       </div>
+      {waiting && (
+        <p role="status" className="text-meta text-muted-foreground">
+          Sends once the file is uploaded.
+        </p>
+      )}
       {error && (
         // A turn still answering is news, not a failure; anything else on this line is an alert.
         <p role={busy ? "status" : "alert"} className="text-meta text-muted-foreground">
@@ -336,6 +396,24 @@ function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemo
           <X aria-hidden className="size-3" />
         </button>
       )}
+    </span>
+  );
+}
+
+/** A file on the next message: its name, then its size, "Uploading…" while it goes up, or "Not added" with the sentence why under the chips. */
+function FileChip({ file, onRemove }: { file: ComposerFile; onRemove: () => void }) {
+  const notAdded = file.state === "not_added";
+  return (
+    <span
+      aria-busy={file.state === "uploading" || undefined}
+      className={cn("inline-flex max-w-full min-w-0 items-center gap-1 rounded-xs border px-1.5 py-0.5 text-meta text-muted-foreground", notAdded ? "border-dashed border-border-strong" : "border-border")}
+    >
+      <FileText aria-hidden className="size-3 shrink-0" />
+      <span className={cn("min-w-0 truncate", !notAdded && "text-foreground")}>{file.name}</span>
+      <span className="shrink-0 text-tertiary tabular-nums">{notAdded ? "Not added" : fileMeta(file)}</span>
+      <button type="button" aria-label={`Remove ${file.name}`} onClick={onRemove} className="-mr-0.5 inline-grid size-4 shrink-0 place-items-center rounded-xs hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+        <X aria-hidden className="size-3" />
+      </button>
     </span>
   );
 }

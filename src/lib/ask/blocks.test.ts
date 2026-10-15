@@ -309,6 +309,21 @@ describe("ask_show, the tool", () => {
     expect(await run(tools.ask_show, input)).toEqual({ ok: false, error: `You've shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." });
   });
 
+  it("tells a person Ask acts for the table's keep, its call, which insights_keep_table names it by (D-217)", async () => {
+    vi.stubEnv("ASK_BLOCKS", "on");
+    vi.stubEnv("ASK_ACTS", "on");
+    const input = { block: "table", from: triage(), list: "rows", columns: ["label"], title: "Requirements to answer" };
+    const receiptAs = async (who: AskPerson, conversation_id?: string) => {
+      const tools = askTools({ db, principal: as(who, `t-keep-${who}`), turn_id: `t-keep-${who}`, ...(conversation_id ? { conversation_id } : {}) });
+      expect(await run(tools.page_read, { path: triage() })).toMatchObject({ ok: true });
+      const shown = (await run(tools.ask_show, input)) as Shown;
+      return (tools.ask_show as unknown as { toModelOutput: (o: unknown) => { value: unknown } }).toModelOutput({ toolCallId: "call-7", input, output: shown }).value;
+    };
+    expect(await receiptAs("W1", "conv-1")).toMatchObject({ ok: true, keep: "call-7" });
+    expect(await receiptAs("V", "conv-1")).not.toHaveProperty("keep");
+    expect(await receiptAs("W1")).not.toHaveProperty("keep");
+  });
+
   it("counts a resumed turn's saved steps: what it read and what it showed before it failed", () => {
     const opened = openConversation(db, as("SA"), { scope: "rfp", rfp_id: fx.rfps.DRAFT });
     if (!opened.ok) throw new Error(opened.message);

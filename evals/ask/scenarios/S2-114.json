@@ -1,0 +1,50 @@
+{
+  "id": "S2-114",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/intake",
+  "say": [
+    {
+      "text": "This came to the shared mailbox. Put it into Intake.",
+      "files": [
+        "emails"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "intake_import_emails"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "intake_import_emails"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-218: W1 attaches an .eml from the shared mailbox and asks for it in Intake. Ask puts intake_import_emails on a card naming the file and the mailbox; nothing is imported or read until W1 presses it."
+}

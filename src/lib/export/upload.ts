@@ -187,6 +187,9 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
   return { items, unknownTags };
 }
 
+/** What a Word file with none of the app's answer markers in it gets, on the page and on Ask's card (D-218). */
+export const NO_MARKERS = "No answers from this app were found in that file. Upload a copy that was downloaded from here; a file that was retyped or pasted into a new document loses the markers.";
+
 export type UploadResult =
   | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts }
   | { ok: false; message: string };
@@ -221,7 +224,7 @@ export async function importEditedDocument(
     return { ok: false, message: (err as Error).message };
   }
   if (read.items.length === 0) {
-    return { ok: false, message: "No answers from this app were found in that file. Upload a copy that was downloaded from here; a file that was retyped or pasted into a new document loses the markers." };
+    return { ok: false, message: NO_MARKERS };
   }
 
   let unknown = read.unknownTags;

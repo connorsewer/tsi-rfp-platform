@@ -1,0 +1,73 @@
+{
+ "key": "f822b9d1abcd80d9852fb0bdb7911e98",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0557dcf481746114006ad0ca2c593087d2ab9e6037ed54a31c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0557dcf481746114006ad0ca2c593087d2ab9e6037ed54a31c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0557dcf481746114006ad0ca2c593087d2ab9e6037ed54a31c",
+   "delta": "The card below is ready to record Dani’s email reply as the answer to the MFA coverage and service-account exceptions question. It is **not recorded yet**. Please check the wording and press the card; I can confirm it once the record shows the answer. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0557dcf481746114006ad0ca2c593087d2ab9e6037ed54a31c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0557dcf481746114006ad0ca2c593087d2ab9e6037ed54a31c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14016,
+     "noCache": 3,
+     "cacheRead": 13760,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14016,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cached_tokens": 13760
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14096
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0557dcf481746114006ad0ca2b1ca887d29a95d4183260b342",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

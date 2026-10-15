@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, Copy, Download, Pencil, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, Pencil, RotateCcw, ThumbsDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
@@ -13,6 +13,7 @@ import { appHref, citesIn, parseAnswer } from "@/lib/ask/markdown";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
+import type { TurnFlag } from "@/lib/ask/flag-shape";
 import type { TurnUndo } from "@/lib/ask/undo";
 import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
@@ -22,14 +23,16 @@ import { Action, Actions, CopyAction } from "./actions";
 import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./blocks/table-block";
 import { AnswerText, keepAsk, type Cites } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
+import { FlagForm } from "./flag-turn";
 import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
 import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
-import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
+import type { Decided, FlagResult, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
+import { attachedLine } from "./attach";
 
 /**
  * One turn in the conversation: the person's message (with what they pointed at),
@@ -155,6 +158,16 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
   return out;
 }
 
+/**
+ * The turn's pieces as drawn. A turn that needs the person ends on "Go to <page>", so a link the answer
+ * opened to that same page above it is left out: one button for one place.
+ */
+export function shownPieces(turn: ShownTurn): Piece[] {
+  const all = pieces(turn.parts, turn.live);
+  const go = turn.status === "needs_you" ? needsYou(turn).href : null;
+  return go ? all.filter((p) => !(p.kind === "open" && !p.row && p.href === go)) : all;
+}
+
 /** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest. */
 export function currentCard(cards: Record<string, CardView>, id: string): CardView | undefined {
   let card = cards[id];
@@ -182,6 +195,8 @@ export interface TurnActions {
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
+  /** "This was wrong": flags a finished turn with an optional line, or (`"remove"`) takes the flag back. */
+  flag: (turn_id: string, note: string | null | "remove") => Promise<FlagResult>;
   /** Sets a drawn table on full size's canvas, every column shown; `opener` gets focus back when it's put away. */
   wide?: (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => void;
 }
@@ -197,6 +212,7 @@ export const TurnView = memo(function TurnView({
   decideHere,
   readFrom,
   undo,
+  flag,
   answered,
   actions,
   sharedBy,
@@ -217,6 +233,8 @@ export const TurnView = memo(function TurnView({
   readFrom: string | null;
   /** Where this turn's changes stand for Undo this turn; none when it changed nothing Undo takes back. */
   undo: TurnUndo | undefined;
+  /** The person's "This was wrong" flag on this turn, if they made one. */
+  flag?: TurnFlag;
   /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
   answered: string | null;
   actions: TurnActions;
@@ -224,7 +242,8 @@ export const TurnView = memo(function TurnView({
   sharedBy?: string | null;
 }) {
   const zone = useZone();
-  const shown = useMemo(() => pieces(turn.parts, turn.live), [turn.parts, turn.live]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- what shownPieces reads of the turn, so a finished turn keeps its pieces
+  const shown = useMemo(() => shownPieces(turn), [turn.parts, turn.live, turn.status, turn.context]);
   // One object per text piece, made again only when the turn or its sources change, so a finished turn doesn't draw again.
   const cites = useMemo(() => {
     const numbers = numbered(shown);
@@ -250,6 +269,7 @@ export const TurnView = memo(function TurnView({
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
         </div>
         <PinnedLine turn={turn} />
+        {turn.files?.length ? <p className="text-meta text-tertiary">{attachedLine(turn.files)}</p> : null}
         {turn.context?.question_ids?.length ? (
           <p className="text-meta text-tertiary">{turn.context.question_ids.length === 1 ? "About 1 question" : `About ${turn.context.question_ids.length} questions`}</p>
         ) : null}
@@ -285,7 +305,7 @@ export const TurnView = memo(function TurnView({
 
       {used.length > 0 && <Sources list={used} />}
 
-      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} readOnly={!mine} />}
+      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} flag={flag} actions={actions} readOnly={!mine} />}
 
       {!turn.live && <TurnChanges rows={changes ?? NO_ROWS} left={left} decideHere={decideHere} decide={actions.decideChange} />}
 
@@ -361,7 +381,7 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
  * The quiet actions under a settled answer. Copy the answer copies what the turn drew (and
  * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
  * turn that changed nothing once more, from the page it was asked on. A
- * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
+ * failed turn has neither: "Retry" and "Edit and retry" are in its ending, one decision. The latest turn's row always shows; an
  * earlier one's shows on hover or when focus is in the turn, and always on a touch screen, and its
  * buttons stay in the tab order either way.
  */
@@ -372,6 +392,7 @@ function TurnRow({
   latest,
   idle,
   acted,
+  flag,
   actions,
   readOnly = false,
 }: {
@@ -382,21 +403,31 @@ function TurnRow({
   idle: boolean;
   /** The turn changed something, or proposed new words: asking it again could do that twice. */
   acted: boolean;
+  flag: TurnFlag | undefined;
   actions: TurnActions;
   /** A teammate's shared conversation, where only Copy is the reader's. */
   readOnly?: boolean;
 }) {
   const failed = turn.status === "failed";
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
-  const edits = !readOnly && latest && idle;
+  // A failed turn's Edit sits in its ending, beside Retry, as "Edit and retry".
+  const edits = !readOnly && !failed && latest && idle;
   const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
-  if (!copies && !edits && !again) return null;
+  // "This was wrong" is the owner's, on an answer that finished; a flag already made keeps the row showing, so it is never a hidden state.
+  const wrong = !readOnly && (turn.status === "done" || turn.status === "stopped");
+  const [asking, setAsking] = useState(false);
+  const opener = useRef<HTMLDivElement>(null);
+  if (!copies && !edits && !again && !wrong) return null;
   return (
+    <>
     <Actions
       aria-label="This answer"
+      ref={opener}
       className={cn(
         "-ml-1 -mt-1",
         !latest && "opacity-0 transition-opacity duration-(--dur-1) ease-out-ui group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 [@media(hover:none)]:opacity-100",
+        // A flag already made, or the form open, keeps the row showing.
+        (flag || asking) && "opacity-100",
       )}
     >
       {copies && <CopyAction label="Copy the answer" icon={<Copy />} text={() => answerText(shown, sources)} say={actions.say} />}
@@ -410,13 +441,32 @@ function TurnRow({
           <RotateCcw aria-hidden />
         </Action>
       )}
+      {wrong && (
+        <Action label={flag ? "Flagged as wrong. Change or take back" : "This was wrong"} aria-pressed={!!flag} aria-expanded={asking} onClick={() => setAsking((a) => !a)} className={cn(flag && "text-foreground")}>
+          <ThumbsDown aria-hidden className={cn(flag && "fill-current")} />
+        </Action>
+      )}
     </Actions>
+    {wrong && asking && (
+      <FlagForm
+        flag={flag}
+        save={(note) => actions.flag(turn.turn_id, note)}
+        remove={() => actions.flag(turn.turn_id, "remove")}
+        say={actions.say}
+        close={() => {
+          setAsking(false);
+          opener.current?.querySelector<HTMLElement>("[aria-pressed]")?.focus();
+        }}
+      />
+    )}
+    </>
   );
 }
 
+/** How a turn ended. A hairline sets it off from an answer above it; straight under the question (a turn that failed before it said anything) it reads as part of that turn, with no line. */
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground">
+    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground [div:first-child+&]:border-t-0 [div:first-child+&]:pt-0">
       <div className="text-pretty">{children}</div>
       {action && <div className="flex flex-wrap gap-1.5">{action}</div>}
     </div>
@@ -488,11 +538,18 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
       return (
         <Note
           action={
-            can &&
-            turn.retries < MAX_RETRIES && (
-              <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
-                Retry
-              </Button>
+            can && (
+              <>
+                {turn.retries < MAX_RETRIES && (
+                  <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
+                    Retry
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => actions.edit(turn)}>
+                  <Pencil aria-hidden />
+                  Edit and retry
+                </Button>
+              </>
             )
           }
         >

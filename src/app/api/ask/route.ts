@@ -6,6 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { refusal } from "@/lib/actions/refusals";
 import { mayAct } from "@/lib/ask/acts";
 import { turnChanges } from "@/lib/ask/changes";
+import { ASK_FILE_LIMITS } from "@/lib/ask/files";
 import { askOn } from "@/lib/ask/flag";
 import { ITEM_KINDS, MAX_ITEMS } from "@/lib/ask/items";
 import { withKeepalive } from "@/lib/ask/keepalive";
@@ -16,6 +17,7 @@ import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { rfpNameOf } from "@/lib/ask/conversations";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
+import { flagViews, type TurnFlag } from "@/lib/ask/turn-flags";
 import { failedWrote, undoViews, type TurnUndo } from "@/lib/ask/undo";
 import { readWords } from "@/lib/ask/untrusted";
 import { viewAt } from "@/lib/ask/views";
@@ -63,6 +65,8 @@ const Ask = z.object({
   replaces_turn_id: z.string().max(200).nullish(),
   // The people picked from the "@" menu, by id; each resolves on People, and anything else is dropped.
   mentions: z.array(z.object({ person_id: z.string().max(100) })).max(MAX_MENTIONS).optional(),
+  // D-218: files attached in Ask (`POST /api/ask/files`), by id; only the person's own ride on the message.
+  files: z.array(z.string().max(100)).max(ASK_FILE_LIMITS.message).optional(),
 });
 
 /** The most turns one read of a conversation returns when it asks for a window. */
@@ -79,7 +83,7 @@ const pageTitle = (path: string) => viewAt(path)?.view.title ?? null;
 
 /**
  * What these turns did: the act cards they made, the answer words they proposed,
- * where each turn's changes stand for Undo this turn, and, when the conversation read text
+ * where each turn's changes stand for Undo this turn, the person's own "This was wrong" flags, and, when the conversation read text
  * from outside TSI, what it read: a marked conversation's cards say so.
  */
 async function actsOf(
@@ -87,10 +91,10 @@ async function actsOf(
   principal: Principal,
   conversation_id: string,
   turn_ids: string[],
-): Promise<{ cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo> }> {
+): Promise<{ cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo>; flags: Record<string, TurnFlag> }> {
   const cards = await cardViews(db, principal, turn_ids, undefined, pageTitle);
   const read_from = Object.keys(cards).length && isMarked(db, conversation_id) ? readWords(readFromOutside(db, principal, conversation_id)) || null : null;
-  return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
+  return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids), flags: flagViews(db, principal, turn_ids) };
 }
 
 /** What each failed turn left behind, so the sentence under it says what is true. */
@@ -119,7 +123,7 @@ export async function POST(request: NextRequest) {
     conversation_id = opened.conversation.conversation_id;
   }
 
-  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id, mentions: body.data.mentions });
+  const started = await startAskTurn(db, principal, { conversation_id, message: body.data.message, context: body.data.context, replaces_turn_id: body.data.replaces_turn_id, mentions: body.data.mentions, files: body.data.files });
   if (!started.ok) return NextResponse.json(started, { status: started.code === "busy" ? 409 : started.code === "not_allowed" ? 403 : 400 });
 
   return new Response(withKeepalive(started.stream, started.done), {

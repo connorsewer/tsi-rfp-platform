@@ -527,6 +527,12 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       expect(after.metadata.set_in_app).toEqual(set_in_app);
       expect(after.usage_conditions).toBe("Specific for Current Client Only");
 
+      // A person's word that the entry is general (D-213) survives a re-import too.
+      const one_client = { value: false, by: "neil.brooks", at: "2026-10-15T02:00:00.000Z" };
+      db.update(content_items).set({ metadata: { ...after.metadata, one_client } }).where(eq(content_items.origin_ref, "ccc333")).run();
+      await importAll(db, opts);
+      expect(row().metadata.one_client).toEqual(one_client);
+
       // An approval in the app sets the review and recheck dates; a re-import of the older source row keeps them.
       db.update(content_items)
         .set({ last_reviewed_at: "2026-09-24T15:00:00.000Z", next_review_due_at: "2027-03-24", metadata: { ...after.metadata, set_in_app: undefined } })

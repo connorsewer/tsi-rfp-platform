@@ -24,7 +24,7 @@ describe("a teammate's shared conversation", () => {
     expect(turnView).toContain("const can = mine && latest && idle;");
     expect(turnView).toContain("latest={mine && latest}");
     expect(turnView).toContain("readOnly={!mine}");
-    expect(turnView).toContain("const edits = !readOnly && latest && idle;");
+    expect(turnView).toContain("const edits = !readOnly && !failed && latest && idle;");
     expect(turnView).toContain("const again = !readOnly && !failed && idle");
     expect(turnView).toContain("{sharedBy ? <SharedEnding turn={turn} by={sharedBy} /> : <Ending");
     const ending = turnView.slice(turnView.indexOf("function SharedEnding"), turnView.indexOf("function Ending"));

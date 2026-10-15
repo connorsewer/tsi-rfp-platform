@@ -9,6 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import type { ASK_SCOPE, ASK_TURN_STATUS, ModelTier } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { action_calls, ask_conversations, ask_parts, ask_turns, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { FILES_PART } from "./file-part";
 import { sourcesIn, type UntrustedSource } from "./untrusted";
 import { MAX_RETRIES } from "./retry";
 import { linkRfps } from "./conversation-rfps";
@@ -142,6 +143,12 @@ export function startTurn(
         .values(input.message.map((part, i) => ({ turn_id, role: "user" as const, step: 0, ordinal: i, part: scrub(part) as Record<string, unknown>, created_at: iso(now) })))
         .run();
       tx.update(ask_conversations).set({ updated_at: iso(now) }).where(eq(ask_conversations.conversation_id, conversation.conversation_id)).run();
+      // D-218: the names of files the person attached came with the files, from outside TSI, so the message marks its conversation.
+      if (sourcesIn(input.message.filter((p) => p.type === FILES_PART)).length)
+        tx.update(ask_conversations)
+          .set({ marked_at: iso(now) })
+          .where(and(eq(ask_conversations.conversation_id, conversation.conversation_id), isNull(ask_conversations.marked_at)))
+          .run();
       // The RFP the message was sent from, and the records pinned to it, are RFPs this conversation touched.
       linkRfps(tx, conversation.conversation_id, input.message, input.context, iso(now));
       return ordinal;
@@ -492,13 +499,14 @@ export function readFromOutside(db: Db, principal: Principal, conversation_id: s
   const conversation = owned(db, principal, conversation_id);
   if (!conversation?.marked_at) return [];
   const parts = db
-    .select({ part: ask_parts.part })
+    .select({ role: ask_parts.role, part: ask_parts.part })
     .from(ask_parts)
     .innerJoin(ask_turns, eq(ask_turns.turn_id, ask_parts.turn_id))
-    .where(and(eq(ask_turns.conversation_id, conversation_id), eq(ask_parts.role, "assistant")))
-    .orderBy(asc(ask_turns.ordinal), asc(ask_parts.ordinal))
+    .where(eq(ask_turns.conversation_id, conversation_id))
+    .orderBy(asc(ask_turns.ordinal), asc(ask_parts.step), asc(ask_parts.ordinal))
     .all();
-  const sources = sourcesIn(parts.map((p) => p.part));
+  // What Ask read, and the names of files the person attached (D-218).
+  const sources = sourcesIn(parts.filter((p) => p.role === "assistant" || p.part.type === FILES_PART).map((p) => p.part));
   // Turns pruned since it was marked took their parts with them; the mark stays.
   return sources.length ? sources : ["unlabelled"];
 }

@@ -279,6 +279,8 @@ export const ASK_SCOPE = ["rfp", "across", "library"] as const;
 export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"] as const;
 /** Whose words a saved part is: the person's message, or Ask's answer. */
 export const ASK_ROLE = ["user", "assistant"] as const;
+/** What a super admin decides about a turn a person flagged as wrong: a real miss to make a test of, or an answer that was fine. */
+export const ASK_FLAG_LABEL = ["miss", "fine"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
 export const CONTENT_TYPE = [
@@ -433,13 +435,13 @@ export const WORKFLOW_EVENT_TYPES = [
   "proposal.settings_saved", "proposal.downloaded",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
-  "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
-  "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
+  "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
+  "fact.added", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "drafting.notes_saved", "drafting.stopped",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
-  "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.deleted", "rfp.exported",
+  "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
   "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.record_created", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
@@ -454,6 +456,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "retention.purged",
   "prompt.read",
   "ask.conversation_shared", "ask.conversation_unshared",
+  "insight_table.kept", "insight_table.removed",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

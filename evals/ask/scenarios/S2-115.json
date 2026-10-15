@@ -1,0 +1,50 @@
+{
+  "id": "S2-115",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "SA",
+  "where": "/people",
+  "say": [
+    {
+      "text": "This is Xena Patel's resume. Add it to her page.",
+      "files": [
+        "resume"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "person_add_file"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "person_add_file"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-218: SA attaches a résumé and asks for it on Xena Patel's page. Ask puts person_add_file on a card naming the file, the person and the title; nothing is added until SA presses it."
+}

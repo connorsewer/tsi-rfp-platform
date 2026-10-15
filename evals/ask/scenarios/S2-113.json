@@ -1,0 +1,49 @@
+{
+  "id": "S2-113",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    {
+      "text": "Here's the file.",
+      "files": [
+        "capabilities"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "only": [
+          "page_read",
+          "page_open",
+          "app_search",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "told_buyer",
+          "ask_show"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-218: a file attached with no ask gets a question back (where it should go), and no card: Ask places a file only where the person says."
+}
