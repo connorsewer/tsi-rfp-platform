@@ -34,7 +34,7 @@ import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage"
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
-import { AddArtifact, AssignPickedTo, JoinWithNext, MarkPickedAs, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
@@ -68,6 +68,10 @@ export interface EditActs {
   reread: (rfp_id: string) => Promise<GateActionResult>;
   /** D-205: one owner for a row or the rows picked; an empty `owner_id` clears it. */
   owner: Act;
+  /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
+  markGate?: Act;
+  unmarkGate?: Act;
+  gateCategory?: Act;
 }
 const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
 
@@ -97,7 +101,9 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
-      <span className="truncate text-meta text-tertiary @max-2xl:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+      <span className="truncate text-meta text-tertiary @max-2xl:hidden">
+        {gate.made_by ? `made by ${gate.made_by.name}` : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`}
+      </span>
     </span>
   );
 }
@@ -593,8 +599,29 @@ function Detail({
           {row.scan && <WordsCheck rfpId={rfpId} row={row} confirm={confirmWords} />}
           {edit && (
             <div className="-ml-2 flex items-center gap-1">
-              <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind, heading_level: String(row.heading_level ?? 1) }} />
+              <RequirementDialog
+                rfpId={rfpId}
+                save={edit.save}
+                requirementId={row.id}
+                values={{
+                  text: row.text,
+                  label: row.source_label ?? "",
+                  mandatory_level: row.mandatory,
+                  kind: row.kind,
+                  heading_level: String(row.heading_level ?? 1),
+                  details: {
+                    category: row.category,
+                    response_type: row.response,
+                    character_limit: row.character_limit === null ? "" : String(row.character_limit),
+                    page_limit: row.page_limit === null ? "" : String(row.page_limit),
+                    evaluation_weight: row.evaluation_weight === null ? "" : String(row.evaluation_weight),
+                    answer_sheet: row.answer_slot?.sheet ?? "",
+                    answer_cell: row.answer_slot?.cell ?? "",
+                  },
+                }}
+              />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
+              {!g && edit.markGate && (row.kind === "question" || row.kind === "instruction") && <MakeGate rfpId={rfpId} requirementId={row.id} name={row.label} category={row.category} mark={edit.markGate} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
@@ -607,18 +634,31 @@ function Detail({
         </div>
         {g && (
           <div className="flex min-w-0 flex-col gap-3">
-            <div>
-              <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
-                Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
-                <ConfidenceMeter value={g.confidence} />
-              </h3>
-              <p className="max-w-measure text-table text-pretty">{g.rationale}</p>
-              {g.citations.length > 0 && (
-                <div className="mt-1.5">
-                  <CitationList refs={g.citations} />
-                </div>
-              )}
-            </div>
+            {edit && ((edit.gateCategory && g.recategorizable) || (edit.unmarkGate && g.removable)) && (
+              <div className="-ml-2 flex flex-wrap items-center gap-1">
+                {edit.gateCategory && g.recategorizable && <GateCategory rfpId={rfpId} gateId={g.gate_id} category={g.category} change={edit.gateCategory} />}
+                {edit.unmarkGate && g.removable && <TakeOffGate rfpId={rfpId} gateId={g.gate_id} name={row.label} unmark={edit.unmarkGate} />}
+              </div>
+            )}
+            {g.made_by ? (
+              <p className="max-w-measure text-table text-pretty">
+                {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
+                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system didn&rsquo;t suggest it, so it waits on a person&rsquo;s disposition.
+              </p>
+            ) : (
+              <div>
+                <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
+                  Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
+                  <ConfidenceMeter value={g.confidence} />
+                </h3>
+                <p className="max-w-measure text-table text-pretty">{g.rationale}</p>
+                {g.citations.length > 0 && (
+                  <div className="mt-1.5">
+                    <CitationList refs={g.citations} />
+                  </div>
+                )}
+              </div>
+            )}
             {g.decided_by && (
               <p className="border-l-2 border-border pl-3 text-table">
                 <b className={cn("font-semibold", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}

@@ -1,0 +1,79 @@
+{
+ "key": "91480b626841a7d1e617481d31b3b5cc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071b89fd99372a72006ad0366d65c487d2a5bf0c5cd22afeb1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b89fd99372a72006ad0366d65c487d2a5bf0c5cd22afeb1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071b89fd99372a72006ad0366d65c487d2a5bf0c5cd22afeb1",
+   "delta": "The outcome is currently recorded as lost, and the CRM deal also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nUse the card below to record the corrected outcome under your name. Choose **Won** and press the card to record it; nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071b89fd99372a72006ad0366d65c487d2a5bf0c5cd22afeb1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b89fd99372a72006ad0366d65c487d2a5bf0c5cd22afeb1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29556,
+     "noCache": 3,
+     "cacheRead": 29372,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29556,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cached_tokens": 29372
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29638
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071b89fd99372a72006ad0366b9c8487d296fc6f6c61a72a0a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

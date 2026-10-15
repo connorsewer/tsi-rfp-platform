@@ -3,7 +3,7 @@ import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { addArtifactAction, addRequirementAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, joinWithNextAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction } from "./actions";
+import { addArtifactAction, addRequirementAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinWithNextAction, markGateAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
@@ -33,7 +33,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       gated={draftHolds(getDb(), rfp_id)}
       people={owners}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction }}
     />
   );
 }

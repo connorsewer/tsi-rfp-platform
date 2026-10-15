@@ -6,12 +6,14 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
-import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL } from "@/lib/domain/enums";
+import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
+import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement } from "./edit";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
+import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
 import { confirmWords } from "./text-check";
@@ -43,6 +45,17 @@ const fields = {
   mandatory_level: z.string().describe(`How required it is: one of ${MANDATORY_LEVEL.join(", ")}.`),
   kind: z.string().describe(`One of ${KINDS.join(", ")}.`),
   heading_level: z.number().int().nullish().describe("The heading's level, 1 to 4, when kind is heading, or null for any other kind."),
+};
+
+/** D-209: the details a correction may also set; each one left out stays as it is. */
+const details = {
+  category: z.string().nullish().describe(`Its category, one of ${REQUIREMENT_CATEGORIES.join(", ")}, or null to keep the one it has.`),
+  response_type: z.string().nullish().describe(`The kind of answer it takes, one of ${RESPONSE_TYPE.join(", ")}, or null to keep the one it has.`),
+  character_limit: z.number().int().nullish().describe("Its character limit; 0 takes the limit off, or null to keep the one it has."),
+  page_limit: z.number().nullish().describe("Its page limit; 0 takes the limit off, or null to keep the one it has."),
+  evaluation_weight: z.number().nullish().describe("Its evaluation weight, 1 to 100; 0 takes the weight off, or null to keep the one it has."),
+  answer_sheet: z.string().nullish().describe("The sheet its answer fills, with answer_cell; both empty strings take the cell off, or null to keep the one it has."),
+  answer_cell: z.string().nullish().describe("The cell its answer fills, like B12, with answer_sheet; an empty string takes it off, or null to keep the one it has."),
 };
 
 /** The app's gateway unless an eval run stores or replays a run's calls; loaded only when a run starts. */
@@ -77,6 +90,55 @@ export const REQUIREMENT_ACTIONS = {
       if (!result.ok) return { ok: false, message: result.error ?? "Could not record that disposition." };
       return { ok: true, message: "Disposition recorded." };
     },
+  }),
+
+  /** D-209: any question or instruction made a gate by a person, open until someone decides it through gate_record. */
+  gate_add: defineAction({
+    name: "gate_add",
+    title: "Make a requirement a gate",
+    describe: "Makes a question or an instruction a gate, open until a person records its disposition.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      gate_category: z.string().nullish().describe(`The gate's category, one of ${REQUIREMENT_CATEGORIES.join(", ")}, or null for the requirement's own category.`),
+    }),
+    preview: (i, { db }) => P.gateMarkPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => markGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-209: a gate a person made, taken off while nobody has decided it. A gate the system suggested is recorded as not a gate instead. */
+  gate_remove: defineAction({
+    name: "gate_remove",
+    title: "Take a requirement off the gates",
+    describe: "Takes off a gate a person made, while nobody has recorded a disposition on it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, gate_id }),
+    preview: (i, { db }) => P.gateUnmarkPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-209: a gate's category, the system's or a person's. */
+  gate_set_category: defineAction({
+    name: "gate_set_category",
+    title: "Change a gate's category",
+    describe: "Changes the category of a gate, such as insurance, licensing or security.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, gate_id, gate_category: z.string().describe(`One of ${REQUIREMENT_CATEGORIES.join(", ")}.`) }),
+    preview: (i, { db }) => P.gateCategoryPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => setGateCategory(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**
@@ -192,11 +254,11 @@ export const REQUIREMENT_ACTIONS = {
   requirement_edit: defineAction({
     name: "requirement_edit",
     title: "Correct a requirement",
-    describe: "Changes a requirement's words, number, how required it is or its kind.",
+    describe: "Changes a requirement's words, number, how required it is or its kind, and its category, answer type, limits, weight or answer cell.",
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, requirement_id, ...fields }),
+    input: z.object({ rfp_id, requirement_id, ...fields, ...details }),
     preview: (i, { db }) => P.editPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
