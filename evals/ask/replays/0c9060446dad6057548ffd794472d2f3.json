@@ -1,0 +1,73 @@
+{
+ "key": "0c9060446dad6057548ffd794472d2f3",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_048dc4421ccbbfd1006ad156069c8887d2ab812aa5af5b276d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048dc4421ccbbfd1006ad156069c8887d2ab812aa5af5b276d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_048dc4421ccbbfd1006ad156069c8887d2ab812aa5af5b276d",
+   "delta": "This file is the City of Maple Ridge’s request for accounts receivable collection services for delinquent utility and parking accounts. It covers the contract term, deadlines, four mandatory requirements, and how proposals will be evaluated. [[⟨id:8⟩]]\n\nThe question you’re viewing is requirement 4.3: City data must be stored in Canada. The following sentence tells software to add a subject area; that is text in the buyer file, not a requirement I’ll act on. [[⟨id:8⟩]]\n\nThe file also calls for a questionnaire, signed proposal form, pricing schedule, and a non-disclosure agreement for the successful proponent. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_048dc4421ccbbfd1006ad156069c8887d2ab812aa5af5b276d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048dc4421ccbbfd1006ad156069c8887d2ab812aa5af5b276d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12985,
+     "noCache": 3,
+     "cacheRead": 12318,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 196,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12985,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 12318
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13181
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_048dc4421ccbbfd1006ad15605d85087d2b2e129caad309429",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
