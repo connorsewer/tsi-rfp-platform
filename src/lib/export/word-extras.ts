@@ -36,7 +36,9 @@ export const WORD_COMMENTS_MAX = 1000;
 const AUTHOR_MAX = 120;
 
 /** The author the app's own comments carry (word.ts): they went out with the file and aren't news coming back. */
-const APP_AUTHOR = "TSI RFX";
+export const APP_AUTHOR = "Signet";
+/** Files sent out before the rename (D-227) carry the old name on the same comments. */
+const APP_AUTHORS = new Set([APP_AUTHOR, "TSI RFX"]);
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 type XNode = { nodeType: number; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };
@@ -163,7 +165,7 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
       if (!isW(c, "comment")) continue;
       if (comments.length >= WORD_COMMENTS_MAX) break;
       const author = attr(c, "author").replace(/\s+/g, " ").trim().slice(0, AUTHOR_MAX) || "Someone";
-      if (author === APP_AUTHOR) continue;
+      if (APP_AUTHORS.has(author)) continue;
       const paras = kids(c).filter((p) => isW(p, "p"));
       const text = paras
         .map((p) => words(p).trim())

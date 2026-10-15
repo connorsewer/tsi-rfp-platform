@@ -51,8 +51,10 @@ const themeHead = (nonce: string | undefined) => (
 );
 
 export const metadata: Metadata = {
-  title: "TSI RFX",
+  title: "Signet",
   description: "Intake to submission for TSI RFP responses.",
+  // Under /brand so the sign-in proxy lets them through for people not yet signed in (proxy.ts matcher).
+  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/brand/signet-icon.svg", type: "image/svg+xml" }], apple: "/brand/apple-touch-icon.png" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

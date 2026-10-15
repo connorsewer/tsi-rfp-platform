@@ -26,7 +26,7 @@ import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
 
-export const metadata = { title: "Team · Settings · TSI RFX" };
+export const metadata = { title: "Team · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };

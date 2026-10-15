@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
     counters.failedSignIns.hit(address);
     return Response.json(
       { jsonrpc: "2.0", error: { code: -32001, message: "An agent key from Settings › Agents is required, and it must be live." }, id: null },
-      { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="TSI RFX agents"' } },
+      { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="Signet agents"' } },
     );
   }
   // A live key doesn't clear the count: a leaked key mustn't buy more guesses at the site password.

@@ -7,7 +7,7 @@ import { portfolioRows } from "@/lib/rfp/portfolio";
 import { me, myActs, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "RFPs · TSI RFX" };
+export const metadata = { title: "RFPs · Signet" };
 export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/rfps-portfolio.md (WO-UI-22). Every RFP in priority order; leadership lands here. */

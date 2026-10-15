@@ -10,7 +10,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { eq } from "drizzle-orm";
 import { decideRfpChange, placeChangeAction, placeFactAction } from "../actions";
 
-export const metadata = { title: "Proposed changes · TSI RFX" };
+export const metadata = { title: "Proposed changes · Signet" };
 export const dynamic = "force-dynamic";
 
 /** D-178. Every change still waiting on this RFP's answers: from the drafting notes, the consistency pass or a Word copy. */

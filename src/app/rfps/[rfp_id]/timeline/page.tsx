@@ -3,7 +3,7 @@ import { activityView } from "@/lib/activity/activity-view";
 import { getDb } from "@/lib/domain/db";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Activity · TSI RFX" };
+export const metadata = { title: "Activity · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

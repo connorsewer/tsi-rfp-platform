@@ -8,7 +8,7 @@ import { askBuyerAction, dropAddendumAnswerAction, dropSuggestionAction, editBuy
 import { clip } from "@/lib/text/clip";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Q&A · TSI RFX" };
+export const metadata = { title: "Q&A · Signet" };
 export const dynamic = "force-dynamic";
 
 

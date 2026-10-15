@@ -24,7 +24,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { makeGoNoGoAct, noteGoNoGoAct, shareGoNoGoAct, unshareGoNoGoAct } from "./actions";
 import { peopleNames } from "@/lib/people/roster";
 
-export const metadata = { title: "Go/no-go summary · TSI RFX" };
+export const metadata = { title: "Go/no-go summary · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

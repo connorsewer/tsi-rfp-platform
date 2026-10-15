@@ -1,13 +1,13 @@
 "use client";
 
 import { PanelLeft, Rows3, Rows4 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAddress } from "@/components/shell/address";
 import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { SignetMark } from "@/components/brand/signet-mark";
 import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { IconTile } from "@/components/tsi/icon-tile";
@@ -67,12 +67,11 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           className={cn("mb-1 flex h-7 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
         >
           {narrow ? (
-            <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
+            <SignetMark label="Signet, Today" className="size-[18px]" />
           ) : (
             <>
-              <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-11 object-contain dark:hidden" />
-              <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] w-11 object-contain dark:block" />
-              <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
+              <SignetMark className="size-[18px]" />
+              <span className="text-body font-semibold tracking-[-0.03em] text-foreground">Signet</span>
             </>
           )}
         </Link>

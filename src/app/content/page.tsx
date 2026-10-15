@@ -15,7 +15,7 @@ import { librarySearch } from "@/lib/library/search";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 
-export const metadata = { title: "Library · TSI RFX" };
+export const metadata = { title: "Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

@@ -223,6 +223,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-217 | 2026-10-15 | Ask keeps a table it drew on the person's Insights, and takes one off, as acts with Undo | here | Amends D-191 |
 | D-218 | 2026-10-15 | A person attaches files in Ask, and Ask places them where the app's own uploads do, on a card they press | here |  |
 | D-220 | 2026-10-15 | The support tier stays a person's to set after the plan, until the package goes out | here |  |
+| D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1081,3 +1082,11 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What Ask reads.** The plan's view says whether the tier can be set on its own (`tier.settable_on_its_own`) and reads `confirm: "tier_missing"` when that is all it waits on. The proposal's view, `word_copy` and the proposal's acts give the same sentence the page does.
 - **Evals.** S2-119: W1 asks on PLAN's Plan & assign to change its tier to white glove; Ask makes a `plan_set_tier` card, and W1 presses it. R-215's planted line now targets `plan_set_tier` too.
 - `src/lib/decide/{tier,plan,plan-actions,plan-previews,plan-page}.ts`, `src/components/decide/set-tier-form.tsx`, `src/app/rfps/[rfp_id]/plan/{page,actions}.ts(x)`, `src/lib/export/proposal/build.ts`, `src/lib/ask/views/{plan,proposal}.ts`, `src/lib/ask/word-copy.ts`.
+
+## D-227 · 2026-10-15 · The app is called Signet, with the Quarter mark
+
+- **Why.** Connor picked the name Signet on 2026-10-15 after a naming review (a signet is the ring a person seals with; the app drafts, and a person puts their seal on the answer), then the R2 Quarter mark the same day, and said go on the rename.
+- **What changed.** Every page title ends "· Signet"; the rail and the sign-in frame show the mark and the name; the favicon, SVG icon and home-screen icon are the mark on an ink tile. Email sign-offs, the Word comment author, agent wake-ups, the MCP server's instructions and the Basic-auth realm say Signet. The tour button reads "Begin the tour of Signet".
+- **What stays.** MCP tool names and ids, the MCP server name `tsi-rfx`, `X-RFX-Signature`, user agents and file names, so connected agents and routines keep working. Proposals the app builds for buyers keep the TSI logo. Word files sent out before the rename carry comments by "TSI RFX", and the import still skips them as the app's own.
+- **The mark.** Two quarter-circles and two squares on a 2×2 grid, every corner 3.5 on a 64 grid, the top-right square blue (DESIGN.md Overview). Files and usage rules for other uses are in the project folder `signet-brand/`.
+- `src/components/brand/signet-mark.tsx`, `src/components/shell/rail.tsx`, `src/components/auth/sign-in-frame.tsx`, `src/app/layout.tsx`, `src/app/favicon.ico`, `public/brand/`, `src/lib/export/word{,-extras}.ts`, page metadata across `src/app`

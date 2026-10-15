@@ -1,4 +1,6 @@
-# TSI RFX
+# Signet
+
+The app's name since D-227 (it was TSI RFX).
 
 The words the app, its people and its agents use for a bid's life, from a notice in Intake to the debrief. Use them in code, tests, tickets and copy. The `domain-modeling` skill keeps this file current. Decisions live in `docs/DECISIONS.md`.
 

@@ -12,7 +12,7 @@ import { saveProposalAct } from "./actions";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 
-export const metadata = { title: "Proposal · TSI RFX" };
+export const metadata = { title: "Proposal · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

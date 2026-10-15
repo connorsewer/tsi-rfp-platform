@@ -53,7 +53,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
 const ASK_MODE = { off: "Off", reads: "Reads only", acts: "Makes changes" } as const;
 
-export const metadata = { title: "System · Settings · TSI RFX" };
+export const metadata = { title: "System · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
