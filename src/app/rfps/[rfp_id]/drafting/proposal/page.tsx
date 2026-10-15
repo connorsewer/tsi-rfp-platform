@@ -3,7 +3,7 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, placeholderField, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
+import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
 import { me } from "@/lib/shell/me";
@@ -33,8 +33,8 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
         <EmptyState
           variant="panel"
-          title="The branded proposal opens once Plan & assign is done."
-          action={<TextLink href={`/rfps/${rfp_id}/plan`}>Open Plan & assign</TextLink>}
+          title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
+          action={<TextLink href={`/rfps/${rfp_id}/plan${rfp.lifecycle_state === "planning" ? "#tier-h" : "#confirm-h"}`}>Open Plan & assign</TextLink>}
         />
       </PageFrame>
     );

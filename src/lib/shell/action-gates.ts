@@ -217,6 +217,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     submitTaskOwner: ["writer"],
     submitTaskRemoval: ["writer"],
     submitTaskStatus: ["writer"],
+    submitTier: ["writer"],
     submitTierAndPlan: ["writer"],
   },
   "app/rfps/[rfp_id]/qa/actions.ts": {

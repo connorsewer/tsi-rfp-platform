@@ -90,6 +90,6 @@ describe("the short fields on a card", () => {
     const { fields } = proposalSettings(open.db, open.rfp_id).settings;
     expect(await mintCard(open.db, SAVE, ASK, { rfp_id: open.rfp_id, fields: { buyer_name: fields.buyer_name } })).toMatchObject({ ok: false, message: "Those are the proposal's details already." });
     const shut = setup("planning");
-    expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: false, message: "The proposal opens once Plan & assign is done." });
+    expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: false, message: "The proposal opens once the support tier is set on Plan & assign." });
   });
 });

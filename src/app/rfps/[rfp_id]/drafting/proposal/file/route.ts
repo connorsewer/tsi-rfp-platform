@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { docxResponse } from "@/lib/export/download";
-import { buildProposal, proposalOpen, recordProposalDownload } from "@/lib/export/proposal/build";
+import { buildProposal, proposalClosed, proposalOpen, recordProposalDownload } from "@/lib/export/proposal/build";
 import { wordRefused } from "@/lib/export/takes-word";
 import { writer } from "@/lib/shell/me";
 
@@ -16,7 +16,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/d
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return new Response("No such RFP.", { status: 404 });
-  if (!proposalOpen(rfp.lifecycle_state)) return new Response("The proposal opens once Plan & assign is done.", { status: 409 });
+  if (!proposalOpen(rfp.lifecycle_state)) return new Response(proposalClosed(rfp.lifecycle_state), { status: 409 });
   try {
     const built = await buildProposal(db, rfp_id);
     recordProposalDownload(db, rfp_id, gate.me.actorId, built);

@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { ANSWER_SOURCES, FIELD_KEYS, proposalOpen, proposalSettings, saveProposalSettings, type FieldKey, type ProposalSettings, type SavedChoices } from "./build";
+import { ANSWER_SOURCES, FIELD_KEYS, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, type FieldKey, type ProposalSettings, type SavedChoices } from "./build";
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
 
 /**
@@ -101,7 +101,7 @@ function changesOf(now: ProposalSettings, next: SavedChoices) {
 function savePreview(db: Db, i: Input): ActionPreview | ActionRefusal {
   const state = rfpState(db, i.rfp_id);
   if (state === undefined) return refuse("invalid_input", "No such RFP.");
-  if (!proposalOpen(state)) return refuse("invalid_input", "The proposal opens once Plan & assign is done.");
+  if (!proposalOpen(state)) return refuse("invalid_input", proposalClosed(state));
   const { settings } = proposalSettings(db, i.rfp_id);
   const changes = changesOf(settings, nextOf(settings, i));
   if (!changes.length) return refuse("invalid_input", "Those are the proposal's details already.");

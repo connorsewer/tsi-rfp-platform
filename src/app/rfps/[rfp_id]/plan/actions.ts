@@ -43,6 +43,13 @@ export const submitTierAndPlan = serverAction("plan_confirm", (rfp_id: string, f
   kickoff_waiver_reason: String(formData.get("kickoff_waiver_reason") ?? ""),
 }));
 
+/** D-220. The tier on its own, after the plan is confirmed. */
+export const submitTier = serverAction("plan_set_tier", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  tier: String(formData.get("tier") ?? ""),
+  override_reason: String(formData.get("override_reason") ?? ""),
+}));
+
 /** Answers come by question id (`answer:<id>`), with the questions the form showed (D-113). */
 export const submitKickoffAnswers = serverAction("plan_save_kickoff_answers", (rfp_id: string, formData: FormData) => {
   const answers: Record<string, string> = {};
