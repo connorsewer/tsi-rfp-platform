@@ -1,0 +1,93 @@
+{
+ "key": "6601103842ed47c07fb3bce04ce875b6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a23f37e817ebdf0006ad0e9d7ed4487d28cb54d9dc94a7a5e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a23f37e817ebdf0006ad0e9d7ed4487d28cb54d9dc94a7a5e",
+     "reasoningEncryptedContent": "gAAAAABq0OnX_hfl5Kq9WH0EXv7fHtiMPZlMxqdGsu9wOf4WoGMyjgFXRRJPlkFRvT-nf0TZYLcVDjxK_1pOObCEC0C06Gj02vmvsqEiex0qAYU4addZJyz76mXJ7vlQBrj7gViEKpSK1-N2ApAUxuND80-EC-RtWHPPQml0-hAd1t6ZJGtyql_xIGxuhF3fYUVK2_SytCBXiZNLqkcorBmgA7wQMfiy2YuAq85JnPbtg57Yu5QxKPmYO-hBCff24fHlAdsWnOfiiV9wtJ7YqexvaEC0NNplWEXOUQSh9d8bmCy0Gz6_ZsXcghXiz4V6UwEKr2yVG4cWQypGTxMUXmOWPH2YHW_cFJy1mubDN3Lb7YlbAbiQgDPl3rDc90glOdGdP_65ngDVS1NQAc2rPR11la_JE96ln183XQ7bVB9dZlQQAr1MwoAQxnAujncbEU-w-396SnSYhbyMQFxdYIpcARF9oU30JW_uH657F7B_zHjBZQ2otAGsIWhymG5BuSLfshbe4jNAvPzmS5uz_wQjma5hSvBxRVxi2lhDVv39v7BmDKb6Z1SoT199hHXHhyjTzqFsUhe5P2cyBrs91QJKpiXs5EJIH_cnlSIw2Z2vIQn-4AXVZX-ZsHbk2iDKUBtxJKLwQhyxcM9N6tTt3QtzOdrnMapcHAZOQoex_2hqEjXvoF5YJm1wIKZDV8U6l4WLgvOfhpQDb6k03QzKTSCa0DRnpefAOncpjqUXjA6uPc8N1Dmy-K-PA2TJhNtwcWuCCqTc-UqF4od9LzwUKQKxv9Crjmp1F8zCJFUFE5suXiedZtN5SyGNuIcHDq3aFLc3CENbgiBtjHvMAB3-fl2EJAQU4ahK2yXuEkDs4HpaKflh15kSfpr_Kw0hJA6T8XjdQJKrkH3JgViOfUT69RTIMNTJnU5FZ8L3qAJ3AvQqEm8RlECQc9fujrQg1aNUfucwK4ZHOzt7S8Aa-DRjFuu_cabMAln_lXb40xTxnvl-ejfQ9vB-uWtGjfdpqyhY4fXShBc-wMuvEvxHIaycby7a7aW7fzgNBbk31ZpcJUjbMFyyKRtQHWeCWdSIei90Y-yusjMUIawWsoP4Ed0QmhVifN4dVGtrGl-l_B_Af-7FRkDasArr54EtUJZLIIeew_SQnyrfM2EtdDAeSQgHPYvVnYQ7Fw7yTgMtmRf-g01msz6UrB5ze4Y5lzQuCOKY4lEizOTorUCQ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a23f37e817ebdf0006ad0e9d7ed4487d28cb54d9dc94a7a5e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a23f37e817ebdf0006ad0e9d7ed4487d28cb54d9dc94a7a5e",
+     "reasoningEncryptedContent": "gAAAAABq0Ona__kE1oQcSnlUr77ba_49iJZ8tRj_biAzD-gOnWRGTaWjRrdXlmlyggx6lOYofpBl1ucQtKnaqAPW5LbOOznqLTNxXkMWraxh_8IdeYUDybGinu_f3OQUvLupZwYu5CsZ-T9L8AXZ1WmWzHwjzdZBeHIBy_xgxvjAMRXDc29nXjn4l72Sc2_BAqWnL7WLwEdpPo2UHWous-JKwUDNWeV-QTnMTy2w-cJHdRmFXg3f9jTKiwb--pNwWsfKBuU8Vzx1A8b05SdpuG-gglCJEHk4WkkSIEIGJKszkED9svARl5VuF9RkYMJvAvhg4_qUoe3xPXiBAm4yJbhZdZ4rc0QjN84aI4XU1j3W_V3KEq1j50czIiIR6NwOzWl5-1icfv22F07Xt86wfJvQdf233jrWLDKfiOPW4dwWF5S5A8v9nkKttJZOgKjh475RaOd3geFg83FbTDZ5e6QmrYZbWSU2S_PEewwNY4CzRshHIQcp_Yo6-ElEp_itn0KUalJ8d9eCkoMv3YYO0pUUgKYucGePBSRyoY_Uw6sjoYX-Uil9HeDzyXNcGgYFnU_fjNb7q1py5XNnKfm5V8iFDSo3nNxD3BCI40SmMn-ZdXQVDQbfs6FWB0HY7BsiuOxut7zeH2_UG4W3Kt0v07sgHrBi8dmHP0qed-DMuM3Iv2N4b-l6XUNHMoEMY5aXWt9yfB3HRVZbEvzQ7mRQsSuMkcYzXC_bmx_u3G4dfOiSXaTGw-dLBDoQrPWv-0_un69If2Q_oxy7_oU1088nX9KH2jmncavW2uuL5fTThp2Qgp6HZR4DAaWj4kznapSTUVSzHjzT7VnpybWy8BcWPmBX5U7gIjCfaX1hu2dSnt4AoIbYEjz0NZAQY04eq9eN4RP8rFMxWRPTBDgc23mcqxUDFfh3efpitHHwp3vEg8a6tb0phrepTggB3FK86HX_sh_Rv7TZfe-iRzGfckR1P6Kolks6ujHTWmFH0U6RNHZrp9X5hrmkJcyjlvOKQdtyPFdPBQCiQzk7F81Zfdx25oYuYWNehJWosm-UddTHnjAJwyjDEZcJXEQb9SpbrIvIrISj5bXvaOvm-aL4ih0LKZOemwXHitIBI5_fFGJKxRzBpBEgBeUltOVm5Z_N1CQU8SOsxtdqkfjbeRPsu0W_iQeRJuTCY8P5HzrcGiM9olnT6CodF6sa055c97vEUDWtzeniCwgONbmDCs4x95R17tQ-bFBTVVX3nZ-Hj74ZgWaIghBqMj4zZlcawe31creIKZh-BSWpsmzYRkn7SbQU5SOkfmMi81LIMj04XSSQxN8eJPFIZJwVGnu3FSDXmKoWmQ1wgCkXiJPWh6BfzaHayPmSrUU-eHPsHZGkGCl-FotmGuqU4dddL7XLS2GiVvSgXJkVcHMNs56F91JzQFiYbGJMxdAMCrbPt2T0FqTIFop2fM2SmfoHsmcZ8um0zoKYqhkGSTevA4JhAmxzgbLcNIw-HqU5kDbhsW4oNYnu6bg0yMR4n1alPjDFrbno2hvAK7UG1qFrL_QOG534iQ_NM-0kP9ehy2Ce5JwQnTDC0Gng0ZbNlBHwnFCZPNLMcZZZuhlA58fNGQ1nhRtL-gWV9pTRVGd9X9x7gg4ab9A3BRPnkitupVzTv92a5fGBNhiTLA9H558GFNEeeH2CSmxnogfkimT_phatr70hdPr8SWzbIrrnabbSIsi-269mIfHTwDw0qDywGIpZBYrjYVgxfuo56brTjo-xGSiVe2w_Y-odMhOJ-vHMm3Ku7seqza_igQzN3oD6XpyisUea3tdtbA82msCagXu4Mj5cC9pVG2KyHgG2NflSif0SFniOkTgwPUQaqzU2bWQvVl7sBLf6G_8uwe2eZsLi3MCRFLtM19E6EVOgOPBnY3sdCGVaCKU2_QEsmU5ota_RyJ_vtIiN-52fvXHqGYPtfg97KrdQTPsWLuTcpDwrQHJyoAsylxaUcdxwH2wL0pooyAZY56TnefE5LL4hqyQTliacU9toMcEq4o7fPaYZOREC5Y3_R9ynrnWWlrXpjbw73reLfMKe2lmqKHt22rFmVr58b4Z3PZmoKNegXOs8ix0fiuDRxeA4ToI626ci9HOICVgXXJHAN8n8HLxKOQEOCxI_CJMcjHgfxQCk4w0ICZepqZbaeXoaOMF2v8Xad3LPzoqzAmY62v-xIN8Z5GII5jc73qMg7PxBiOnI_Aq8xoQAHxosqrZWEJqkLeA2tPj9PIIXSVzNfOKYb7fEAdb_g95386ZE3tTeZT0DwTc_bdfuaI6YD4jGYc03nHRPOoraUw9Ww8wN8HbNvoWTHpB8sD9_Yob5bGyJGTuF3uE0ZELSqLoPvEcCMK3Avq6Yt22uS3lYnhV-2wOCrZoNhxS55m9yinZVoADRMLC-wF0amJGLdSKVbz3dB8jM-s9_sriqyn7aEusZ1hUaxgA9m_tm4eOV98bdQ2mKi7IVsWVYyalt3R_eJkCS0H61-pDNs_tPLXtaE2JCxoQFWJmqb9MhuAcBPJfnKlq3pBTS5OUTtj1_QHSdKNBCDwFai7R6eWXHjOcdf78_2Hj4N7J7PpiyNuXP8EoglMkCwnsM27JbDY07BGfL6vcnjgkL0VSgigW6iZszZ7oXQnnb-Jwj4JhQqa6W2li1Gb8j_VcN-nAGT1HdZ5RSFoxT9_dBC8gS-Dn68ycP6711TwBhuokL_F9uxiDcDKB1rKNHrdjZ2e51BYpjtQz9O_n8g7KvWNeyxYAhFTmMPri2ft8MYA9XwjQeiToBocdoTTe7SkcSxmkLSjbMDwX9Bu0irFQeDUpyOOKemBw1_7zfoyRG8atrIiMwzxU0P6gHrOc4KFDQVrhAy09tH_8Cjz1FaDkPcK54TiUM7S_FhY3klaKCw9YWCxJVVWXcxtGvdKXqz7pdeth2EQ1lo3k_8gfyxXt1VPT8QaNbQXaKhNjMx45JRS5bO2ruAhCSFcQDc4jCjqwsu9B3scT2-Xgr_omjKgtpyxTMmpo5lvWLIpwLqABC33GCDp5U_htQtH08a0i1wIw_-uLuBBau5za4Ypnix9dc0SDXoqQUcqh9TF2E1goA5fHT9R08JfozHDeZ6EpYrJP5e5dVoMEJF9-_tLkQttn5aisgYH4RpieYw_y2BQRdQcpNaDoyFw3gj5hETX4GR9DZpevZmG3SMK0th5SSts6m62zX8cAuS-pENEuQ0Gf-qTpFXdywZ5pJOTs0bHSowocviGsoifGZqcESlB5YMorW2AQsyxQWmihSCxtHAhhZWaEV0fl4bEk-oKXwVBDOD1I86GlF6TnrIyatOGj0xIOs86qtaUzG2VSxCaYVbGpFBAz0KZWYdg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a23f37e817ebdf0006ad0e9da57a087d29ccbbd53433731c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a23f37e817ebdf0006ad0e9da57a087d29ccbbd53433731c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a23f37e817ebdf0006ad0e9da57a087d29ccbbd53433731c7",
+   "delta": "Today shows **15 items in Need you** and **2 waiting on others**. Four of the Need you items are marked as yours: [[/today]]\n\n- Decide 6 intake items; the oldest is overdue. [[classify_intake:queue]]\n- Continue the top-100 library review; 4 entries are waiting for review. [[library_review:top100]]\n- Review 7 library suggestions from RFPs. [[library_review:from_rfps]]\n- Fill 1 expert-directory gap. A super admin makes that change on People. [[directory_gaps:sme]]\n\nThe other 11 items on the list include an overdue Denver Health pursue decision, SGI fields due Friday, and an SGI answer approved over flags that needs rechecking before export. [[record_decision:⟨id:3⟩]][[confirm_fields:⟨id:4⟩]][[recheck_override:⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a23f37e817ebdf0006ad0e9da57a087d29ccbbd53433731c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a23f37e817ebdf0006ad0e9da57a087d29ccbbd53433731c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6320,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 6317
+    },
+    "outputTokens": {
+     "total": 401,
+     "text": 245,
+     "reasoning": 156
+    },
+    "raw": {
+     "input_tokens": 6320,
+     "input_tokens_details": {
+      "cache_write_tokens": 6317,
+      "cached_tokens": 0
+     },
+     "output_tokens": 401,
+     "output_tokens_details": {
+      "reasoning_tokens": 156
+     },
+     "total_tokens": 6721
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a23f37e817ebdf0006ad0e9d754b487d2a1424c6d04473503",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

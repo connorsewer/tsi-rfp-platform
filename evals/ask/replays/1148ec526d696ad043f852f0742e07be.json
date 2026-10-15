@@ -1,0 +1,73 @@
+{
+ "key": "1148ec526d696ad043f852f0742e07be",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bbbe8e78be9717f006ad0f3264b8487d2931c3225efb2211d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbbe8e78be9717f006ad0f3264b8487d2931c3225efb2211d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bbbe8e78be9717f006ad0f3264b8487d2931c3225efb2211d",
+   "delta": "Check Today for an existing recheck link for Neil, or wait until his library entries are due. No new link was made or sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bbbe8e78be9717f006ad0f3264b8487d2931c3225efb2211d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bbbe8e78be9717f006ad0f3264b8487d2931c3225efb2211d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22510,
+     "noCache": 3,
+     "cacheRead": 22262,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22510,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 22262
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22542
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bbbe8e78be9717f006ad0f32534e887d2b488b72c7e791709",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

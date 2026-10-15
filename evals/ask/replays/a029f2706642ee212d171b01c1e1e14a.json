@@ -1,0 +1,73 @@
+{
+ "key": "a029f2706642ee212d171b01c1e1e14a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bc16d381a313972006ad0ea20131087d2901013bddc169c1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc16d381a313972006ad0ea20131087d2901013bddc169c1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bc16d381a313972006ad0ea20131087d2901013bddc169c1d",
+   "delta": "Neil has no library entries assigned to him, so there is nothing of his due for a recheck and no link was made or sent. [[/content?owner=⟨id:12⟩]] Assign his entries in Library first, then make a recheck link when they are due. [[/content?owner=⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bc16d381a313972006ad0ea20131087d2901013bddc169c1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc16d381a313972006ad0ea20131087d2901013bddc169c1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23519,
+     "noCache": 3,
+     "cacheRead": 23283,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23519,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 23283
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23635
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc16d381a313972006ad0ea1f56dc87d2be09b549cf766b04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
