@@ -95,6 +95,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["response_items", "owner_approved_by"],
   ["review_requests", "requested_by"],
   ["review_requests", "revoked_by"],
+  ["expert_desks", "created_by"],
+  ["expert_desks", "revoked_by"],
   ["rfp_opportunities", "opportunity_owner_id"],
   ["rfp_opportunities", "rfp_lead_id"],
   ["sme_questions", "dispatch_approved_by"],

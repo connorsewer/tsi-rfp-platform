@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { changeFactValueAct, confirmFactAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -31,7 +32,7 @@ const NOBODY = "__none";
 export function FactSteward({ data }: { data: FactEvidence }) {
   const zone = useZone();
   const { steward, fact } = data;
-  const [editing, setEditing] = useState<"owner" | "value" | null>(null);
+  const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const run = (act: () => Promise<Result>, then?: () => void) =>
@@ -73,7 +74,15 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         </dl>
       )}
 
-      {editing === "value" ? (
+      {editing === "details" ? (
+        <DetailsForm
+          label={fact.label}
+          unit={fact.unit ?? ""}
+          pending={pending}
+          onCancel={() => setEditing(null)}
+          onSave={(v) => run(() => setFactDetailsAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))}
+        />
+      ) : editing === "value" ? (
         <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
         editing === null && (
@@ -86,10 +95,14 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                 Change value
               </Button>
             )}
+            {/* D-213: the name and unit change on any fact; a KB re-import keeps them. */}
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
+              Rename or change unit
+            </Button>
           </div>
         )
       )}
-      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the KB registry file. Change it there; the next import reads every answer that states it again.</p>}
+      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
 }
@@ -150,6 +163,42 @@ function ValueForm({ value, pending, onSave, onCancel }: { value: string; pendin
         <Button type="submit" size="sm" disabled={pending || !next.trim() || next.trim() === value || !where.trim()}>
           Save value
         </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** D-213. The fact's name and unit. The number check reads a figure against the fact only in its unit. */
+function DetailsForm({ label, unit, pending, onSave, onCancel }: { label: string; unit: string; pending: boolean; onSave: (v: { label?: string; unit?: string | null }) => void; onCancel: () => void }) {
+  const [name, setName] = useState(label);
+  const [per, setPer] = useState(unit);
+  const v = {
+    ...(name.trim() !== label ? { label: name.trim() } : {}),
+    ...(per.trim() !== unit ? { unit: per.trim() || null } : {}),
+  };
+  const missing = !name.trim() ? "Give the fact a name." : Object.keys(v).length ? null : "Change something to save.";
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pending || missing) return;
+        onSave(v);
+      }}
+    >
+      <FormField label="Name">
+        <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      </FormField>
+      <FormField label="Unit" hint="As figures are written with it: USD, %, employees. Empty for none.">
+        <Input value={per} onChange={(e) => setPer(e.target.value)} className="max-w-48" />
+      </FormField>
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
+          Save
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>

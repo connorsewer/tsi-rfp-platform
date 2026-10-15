@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { content_items, domain_owners, people } from "@/lib/domain/schema";
 import { makeDocxFixture } from "@/lib/ingest/__fixtures__/make";
+import { setDocumentDetails } from "@/lib/library/document-details";
 import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
 import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
@@ -244,5 +245,28 @@ describe("importDocuments", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ origin_ref: "Compliance/Insurance Summary.txt" });
     expect(items[0].trust_status).not.toBe("archived");
+  });
+});
+
+describe("a document's details set in the app (D-213)", () => {
+  it("survives a re-import: the date, its recheck and expiry, the entity and its line of business", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "library-details-"));
+    fs.mkdirSync(path.join(root, "Insurance and W-9"), { recursive: true });
+    fs.writeFileSync(path.join(root, "Insurance and W-9/Certificate of Insurance - TSI Canada - exp 2025-01-31.txt"), "Certificate of liability insurance.");
+    const db = openDb(":memory:");
+    const opts = { root, storeDir: fs.mkdtempSync(path.join(os.tmpdir(), "library-store-")), now: new Date("2026-09-23T12:00:00Z") };
+    await importDocuments(db, opts);
+    const row = () => db.select().from(content_items).where(eq(content_items.origin, DOCUMENT_ORIGIN)).get()!;
+    expect(row()).toMatchObject({ trust_status: "stale", next_review_due_at: "2025-01-31", line_of_business_tags: ["TSI_CANADA"] });
+
+    const r = setDocumentDetails(db, { content_item_id: row().content_item_id, valid_through: "2027-01-31", entity: "TSI", actor_id: "joana.x", today: "2026-09-23" });
+    expect(r).toMatchObject({ ok: true, message: "Valid-through date and entity saved. It no longer reads as expired." });
+    const set = { trust_status: "imported_unreviewed", next_review_due_at: "2027-01-31", line_of_business_tags: ["OTHER"] };
+    expect(row()).toMatchObject(set);
+    expect(row().metadata).toMatchObject({ valid_through: "2027-01-31", entity: "TSI", review_due_basis: "valid-through date set in the app" });
+
+    await importDocuments(db, opts);
+    expect(row()).toMatchObject(set);
+    expect(row().metadata).toMatchObject({ valid_through: "2027-01-31", entity: "TSI", set_in_app: { valid_through: { by: "joana.x" }, entity: { by: "joana.x" } } });
   });
 });

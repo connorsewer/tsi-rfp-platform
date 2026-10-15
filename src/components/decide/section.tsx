@@ -9,9 +9,11 @@ import { TextLink } from "@/components/tsi/text-link";
  * so J and K can land on it; `ev` is what E opens in the evidence panel. A lone section goes
  * unnumbered (`n` left out): "1" with nothing after it counts nothing. A view with one section has no
  * heading either: leave `title` out and give `label`, the name the section carries for assistive tech;
- * the card then has no band.
+ * the card then has no band. `meta` sits at the band's end; a section with nothing more to say leaves
+ * `children` out and is its band alone.
  */
-export function Section({ n, id, title, label, aside, ev, children }: { n?: number; id: string; title?: React.ReactNode; label?: string; aside?: React.ReactNode; ev?: string; children: React.ReactNode }) {
+export function Section({ n, id, title, label, aside, meta, ev, children }: { n?: number; id: string; title?: React.ReactNode; label?: string; aside?: React.ReactNode; meta?: React.ReactNode; ev?: string; children?: React.ReactNode }) {
+  const body = (title === undefined && aside) || (children != null && children !== false);
   return (
     <Card
       id={`${id}-h`}
@@ -28,13 +30,18 @@ export function Section({ n, id, title, label, aside, ev, children }: { n?: numb
         ) : undefined
       }
       lead={title !== undefined ? aside : undefined}
+      meta={meta}
       attrs={{ id, tabIndex: -1, "data-section": "", "data-ev": ev, "aria-label": title === undefined ? label : undefined }}
       className="group/section scroll-mt-4 outline-none transition-colors duration-(--dur-1) ease-out-ui focus:border-focus"
       bodyClassName="flex min-w-0 flex-col gap-2.5 p-4"
     >
-      {/* With no band, the aside leads the body. */}
-      {title === undefined && aside && <div className="flex flex-wrap items-center gap-2">{aside}</div>}
-      {children}
+      {body ? (
+        <>
+          {/* With no band, the aside leads the body. */}
+          {title === undefined && aside && <div className="flex flex-wrap items-center gap-2">{aside}</div>}
+          {children}
+        </>
+      ) : undefined}
     </Card>
   );
 }

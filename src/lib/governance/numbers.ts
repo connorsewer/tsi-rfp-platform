@@ -14,7 +14,8 @@ import { lobLabel } from "@/lib/library/labels";
  * over 4,900), and the detail names both so nobody has to guess which one won.
  */
 
-export type FactRow = typeof facts_registry.$inferSelect;
+/** A registry row as the check reads it; which fields a person set in the app (D-213) doesn't change a verdict. */
+export type FactRow = Omit<typeof facts_registry.$inferSelect, "set_in_app"> & { set_in_app?: (typeof facts_registry.$inferSelect)["set_in_app"] };
 
 export type Modifier = "exact" | "at_least" | "at_most" | "approximate";
 

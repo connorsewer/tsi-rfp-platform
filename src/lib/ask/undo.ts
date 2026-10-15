@@ -13,9 +13,11 @@ import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
+import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
+import { reverseNextStep } from "@/lib/rfp/next-step";
 import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
 import { withdrawDraftedQuestion } from "@/lib/review/sme";
 import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
@@ -36,6 +38,7 @@ import { label } from "@/lib/rfp/labels";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
+import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "./draft-undo";
 
 /**
@@ -65,6 +68,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
+  ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
@@ -72,6 +76,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,
   "rfp.details_edited": reverseDetailsEdited,
+  "rfp.next_step_set": reverseNextStep,
   ...LIBRARY_REVERSERS,
   "section.marked_ready": reverseSectionEvent,
   "section.reopened": reverseSectionEvent,
@@ -85,6 +90,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
   ...PROPOSE_REVERSERS,
+  // D-211: comments Ask wrote, changed or settled as the person.
+  ...COMMENT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -161,6 +168,18 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
+    case "comment.added":
+      return `Commented on ${q}`;
+    case "comment.replied":
+      return `Replied to a comment on ${q}`;
+    case "comment.edited":
+      return `Changed a comment's words on ${q}`;
+    case "comment.resolved":
+      return `Resolved a comment on ${q}`;
+    case "comment.reopened":
+      return `Opened a comment on ${q} again`;
+    case "comment.withdrawn":
+      return `Withdrew a comment on ${q}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
     case "package.missing_handled":
@@ -173,8 +192,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       const after = Object.keys((m.after ?? {}) as object);
       return after.length === 1 && after[0] === "submission_method" ? "Said how the RFP is submitted" : "Changed the RFP's details";
     }
+    case "rfp.next_step_set":
+      return e.new_state && (m.after as { next_action_set?: unknown } | undefined)?.next_action_set ? `Set the next step to ${quoted(e.new_state)}` : "Took the next step off";
     case "proposal.settings_saved":
       return "Saved the branded proposal's details";
+    case "fact.details_set":
+      return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
     case "fact.owner_set":
       return m.owner_id ? `Set the owner of ${quoted(m.label)}` : `Cleared the owner of ${quoted(m.label)}`;
     case "sme_question.drafted":
@@ -203,6 +226,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "required_artifact.edited":
+      return typeof m.renamed_to === "string" ? `Renamed the form ${quoted(m.artifact)} to ${quoted(m.renamed_to)}` : `Corrected the form ${quoted(m.artifact)}`;
+    case "required_artifact.unmerged":
+      return `Listed ${quoted(m.artifact)} on its own, apart from ${quoted(m.kept)}`;
+    case "sme_question.words_changed":
+      return "Changed an expert question's words";
     case "sme_question.due_changed":
       return "Moved an expert question's due date";
     case "buyer_question.drafted":
@@ -233,6 +262,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Set how often ${t} is rechecked`;
     case "content.restricted_set":
       return Array.isArray(m.after) && m.after.length ? `Marked ${t} restricted` : `Lifted the restriction on ${t}`;
+    case "content.one_client_set":
+      return m.mark_after ? `Marked ${t} as ${(m.mark_after as { value?: unknown }).value ? "written for one client" : "general"}` : `Took the one-client mark off ${t}`;
+    case "content.document_details_set":
+      return `Corrected the details of ${t}`;
     case "content.edited": {
       const save = (m.entry_save ?? {}) as Record<string, unknown>;
       return `Saved version ${typeof m.version === "number" ? m.version : "a new version"} of ${quoted(save.title)}`;

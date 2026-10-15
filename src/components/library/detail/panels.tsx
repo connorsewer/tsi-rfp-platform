@@ -1,5 +1,6 @@
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
+import { oneClientMark, oneClientRead } from "@/lib/library/one-client-read";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
@@ -25,6 +26,7 @@ type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { plainDetail } from "@/components/tsi/governance-map";
 
 export { TrustChip };
 
@@ -71,6 +73,8 @@ interface DocumentMeta {
   file?: { name: string; size_bytes: number; relative_path: string; mime: string };
   /** D-097: added in the app rather than from the SharePoint folder. */
   uploaded?: { by: string; at: string };
+  /** D-213: the fields a person corrected on the page. */
+  set_in_app?: { valid_through?: unknown };
 }
 
 const dayMonthYear = (iso: string) =>
@@ -86,11 +90,13 @@ function fileSize(bytes: number): string {
  * A document on a library shelf, from the SharePoint folder or added in the app: what it is,
  * whose, good until when, and the file. `replace` is the page's Replace file act (D-097).
  */
-function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: Date; replace?: React.ReactNode }) {
+function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item; now?: Date; replace?: React.ReactNode; correct?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
   if (!m.file) return null;
   const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
   const href = `/content/${item.content_item_id}/file`;
+  // Size and pages, whichever are known; no row when neither is.
+  const fileLine = [Number.isFinite(m.file.size_bytes) && m.file.size_bytes >= 0 ? fileSize(m.file.size_bytes) : null, m.page_count ? countGrouped(m.page_count, "page") : null].filter(Boolean).join(", ");
   const facts: Array<[string, React.ReactNode]> = [
     ["Document", m.doc_type_label ?? "Document"],
     ["For", m.entity ?? "TSI"],
@@ -102,6 +108,8 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
           {dayMonthYear(m.valid_through)}
           {expired ? " (expired)" : ""}
         </span>
+      ) : m.set_in_app?.valid_through ? (
+        "No expiry"
       ) : m.year || m.dated ? (
         `Dated ${m.dated ? dayMonthYear(m.dated) : m.year}; no expiry ${m.uploaded ? "given" : "in the filename"}`
       ) : (
@@ -112,10 +120,12 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
     m.uploaded
       ? ["Added", `${actorName(m.uploaded.by)}, ${dayMonthYear(m.uploaded.at)}`]
       : ["Folder path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
-    ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
+    ...(fileLine ? ([["File", fileLine]] as Array<[string, React.ReactNode]>) : []),
   ];
+  // The rows the "Correct details" form edits: hidden while it is open, so each field shows once.
+  const EDITED = new Set(["For", "Person", "Valid through"]);
   return (
-    <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="doc-h" className="mb-5 border-b border-divider pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="doc-h" className="min-w-0 text-table font-semibold break-words">
           {m.file.name}
@@ -132,12 +142,18 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
           {!m.superseded_by && replace}
         </div>
       </div>
-      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
+      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table has-data-editing:[&_[data-edited]]:hidden">
         {facts.map(([k, v]) => (
-          <Fact key={k} k={k}>
+          <Fact key={k} k={k} edited={!!correct && EDITED.has(k)}>
             {v}
           </Fact>
         ))}
+        {correct && (
+          <>
+            <dt className="sr-only">Correct details</dt>
+            <dd className="col-span-2 mt-1 flex flex-col">{correct}</dd>
+          </>
+        )}
       </dl>
       {(m.superseded_by || m.looks_old || m.text_note) && (
         <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-table text-muted-foreground">
@@ -157,12 +173,12 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
   );
 }
 
-export function ContentPanel({ item, replace }: { item: Item; replace?: React.ReactNode }) {
+export function ContentPanel({ item, replace, correct }: { item: Item; replace?: React.ReactNode; correct?: React.ReactNode }) {
   const body = item.content_text_or_reference;
   const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item).map((part, i) => (typeof part === "string" ? <Fragment key={i}>{markFillIns(part)}</Fragment> : part))}</Fragment>;
   return (
     <div className="reading">
-      <DocumentCard item={item} replace={replace} />
+      <DocumentCard item={item} replace={replace} correct={correct} />
       {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta font-semibold text-muted-foreground">Text from the file</h2>}
       {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks
@@ -363,11 +379,15 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
   );
 }
 
-function Fact({ k, children }: { k: string; children: React.ReactNode }) {
+function Fact({ k, children, edited }: { k: string; children: React.ReactNode; edited?: boolean }) {
   return (
     <>
-      <dt className="text-muted-foreground">{k}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+      <dt className="text-muted-foreground" data-edited={edited || undefined}>
+        {k}
+      </dt>
+      <dd className="min-w-0 break-words" data-edited={edited || undefined}>
+        {children}
+      </dd>
     </>
   );
 }
@@ -391,13 +411,12 @@ const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /**
  * D-020 tagging pass: what the models read in the text. Topic and line of business suggestions
- * sit with the tags. One-client and out-of-date show only when true; the
- * out-of-date line is the one read of the current text, whoever asked it.
+ * sit with the tags, and the one-client read with the restricted mark under Review and use. Out of
+ * date shows only when true; it is the one read of the current text, whoever asked it.
  */
 function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | null }) {
-  const oneClient = !!e?.client_specific;
   const outOfDate = !!stale?.stale;
-  if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !oneClient && !outOfDate) return null;
+  if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !outOfDate) return null;
   return (
     <section aria-labelledby="ai-h">
       <h2 id="ai-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
@@ -408,12 +427,7 @@ function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | 
         {e?.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
         {e?.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
       </dl>
-      {(oneClient || outOfDate) && (
-        <ul className="mt-1.5 flex flex-col gap-1">
-          {oneClient && <li>Reads as written for one client, so drafting ranks it lower.</li>}
-          {outOfDate && <li className="text-destructive">May be out of date. Check its dates and figures.</li>}
-        </ul>
-      )}
+      {outOfDate && <p className="mt-1.5 text-destructive">May be out of date. Check its dates and figures.</p>}
     </section>
   );
 }
@@ -464,7 +478,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
         {r.facts.map((f, i) => (
           <li key={`f${i}`}>
-            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {f.detail}
+            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {plainDetail(f.detail)}
           </li>
         ))}
         {r.family &&
@@ -634,6 +648,15 @@ function usageWords(item: { usage_count: number | null; origin: string }, lead =
   return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
 }
 
+/** "Yes, read from its words; drafting ranks it lower" or "No, marked by Neil Kerr": the word that counts and whose it is. */
+function OneClientWords({ metadata, contentHash, roster }: { metadata: unknown; contentHash: string; roster: Map<string, string> }) {
+  const mark = oneClientMark(metadata);
+  const read = oneClientRead(metadata, contentHash);
+  if (!mark) return read ? <span className="text-pretty">Yes, the tagging pass read it so. Drafting ranks it lower.</span> : missing("No");
+  const by = mark.by ? `marked by ${actorName(mark.by, roster)}` : "marked in the app";
+  return <span className="text-pretty">{mark.value ? `Yes, ${by}. Drafting ranks it lower.` : `No, ${by}${read ? " over the tagging pass's read" : ""}.`}</span>;
+}
+
 export function SideFacts({
   item,
   roster,
@@ -645,6 +668,7 @@ export function SideFacts({
   recheck,
   alsoReview = [],
   restricted,
+  oneClient,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -660,6 +684,8 @@ export function SideFacts({
   alsoReview?: string[];
   /** D-141: the in-place editor for the restricted mark, for a person who can change it. */
   restricted?: React.ReactNode;
+  /** D-213: the in-place editor for whether it was written for one client. */
+  oneClient?: React.ReactNode;
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
@@ -729,6 +755,15 @@ export function SideFacts({
             <>
               <dt className="sr-only">Change restriction</dt>
               <dd className="col-start-2 flex flex-col">{restricted}</dd>
+            </>
+          )}
+          <Fact k="One client">
+            <OneClientWords metadata={item.metadata} contentHash={item.content_hash} roster={roster} />
+          </Fact>
+          {oneClient && (
+            <>
+              <dt className="sr-only">Change whether it was written for one client</dt>
+              <dd className="col-start-2 flex flex-col">{oneClient}</dd>
             </>
           )}
         </dl>

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { threadsByQuestion } from "@/lib/comments/comments";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { estimatedDraftCostUsd } from "@/lib/draft/batch";
 import { proposalSettings } from "@/lib/export/proposal/build";
@@ -36,12 +37,16 @@ export const documentView = defineView({
     const perDraft = await estimatedDraftCostUsd(db, rfp_id);
     const head = { template: TEMPLATES[proposalSettings(db, rfp_id).settings.template].label, draft_cost_each_usd: perDraft || null };
     const want = search.get("section");
+    // Open comment threads by question; Answers, opened on one, reads them in full with their ids (D-211).
+    const threads = threadsByQuestion(db, rfp_id, [principal.person_id, principal.actor_id]);
+    const open = (id: string) => (threads.get(id) ?? []).filter((t) => !t.resolved);
+    const commentsOn = (id: string) => ({ open_comments: open(id).length, for_you: open(id).filter((t) => t.for_me).length });
     if (!want) {
       return {
         ...head,
         sections: sections.map((s) => ({
           ...sectionOut(s, lines),
-          answers: answers(s).map((a) => ({ requirement_id: a.requirement_id, label: a.label, status: a.status, owner: a.owner_name, characters: a.item ? stripMarkers(a.item.text).length : 0, margin_notes: a.item?.notes.length ?? 0, about: a.about.length })),
+          answers: answers(s).map((a) => ({ requirement_id: a.requirement_id, label: a.label, status: a.status, owner: a.owner_name, characters: a.item ? stripMarkers(a.item.text).length : 0, margin_notes: a.item?.notes.length ?? 0, about: a.about.length, ...commentsOn(a.requirement_id) })),
         })),
       };
     }
@@ -62,6 +67,7 @@ export const documentView = defineView({
               declined: b.declined,
               answer: b.item ? { version: b.item.version, text: stripMarkers(b.item.text), margin: b.item.notes } : null,
               about: b.about.map(aboutNote),
+              ...commentsOn(b.requirement_id),
             },
       ),
     };

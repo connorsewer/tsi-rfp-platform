@@ -1,7 +1,7 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
@@ -64,10 +64,19 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
   const rfp = request.rfp_id ? (db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get() ?? null) : null;
   const requirement = question?.requirement_id ? (db.select().from(requirements).where(eq(requirements.requirement_id, question.requirement_id)).get() ?? null) : null;
   const draft = requirement ? db.select().from(response_items).where(eq(response_items.requirement_id, requirement.requirement_id)).orderBy(desc(response_items.version)).get() : undefined;
+  // D-210: a rewording after this link was made, so the expert knows the words moved since the email they may have.
+  const reworded = question
+    ? db
+        .select({ at: workflow_events.event_at })
+        .from(workflow_events)
+        .where(and(eq(workflow_events.event_type, "sme_question.words_changed"), eq(workflow_events.related_object_id, question.sme_question_id), gt(workflow_events.event_at, request.created_at)))
+        .orderBy(desc(workflow_events.sequence))
+        .get()
+    : undefined;
   return {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
-    question: question && { subject: expertQuestionText(question.subject), body: expertQuestionText(question.body), answer_text: question.answer_text, answered_at: question.answered_at },
+    question: question && { subject: expertQuestionText(question.subject), body: expertQuestionText(question.body), answer_text: question.answer_text, answered_at: question.answered_at, updated_at: reworded?.at ?? null },
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,
   };

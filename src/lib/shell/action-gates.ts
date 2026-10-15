@@ -27,10 +27,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     resolvePairAction: ["writer"],
     saveAndApprove: ["writer"],
     saveContentEdit: ["writer"],
+    setDocumentDetailsAction: ["writer"],
     setEntryRecheckAction: ["writer"],
     setEntryTagsAction: ["writer"],
     setEntryTypeAction: ["writer"],
+    setOneClientAction: ["writer"],
     setRestrictedAction: ["writer"],
+    setValidThroughAction: ["writer"],
   },
   "app/content/actions.ts": {
     acceptSuggestedOwners: ["writer"],
@@ -174,6 +177,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     changeFactValueAct: ["superAdmin"],
     confirmFactAct: ["superAdmin"],
     dismissProposalAct: ["superAdmin"],
+    setFactDetailsAct: ["superAdmin"],
     setFactOwnerAct: ["superAdmin"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
@@ -200,6 +204,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
+    editFormAction: ["writer"],
+    unmergeFormAction: ["writer"],
     runPlanGeneration: ["writer"],
     sortFormsAction: ["writer"],
     submitKickoffAnswers: ["writer"],
@@ -253,6 +259,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     approveAnswer: ["writer"],
     approveQuestionDispatch: ["writer"],
     changeQuestionDue: ["writer"],
+    changeQuestionWords: ["writer"],
     changeQuestionExpert: ["writer"],
     draftQuestion: ["writer"],
     recordQuestionAnswer: ["writer"],
@@ -376,6 +383,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     decideCrmMatchAction: ["writer"],
     reopenRfpAction: ["superAdmin"],
     saveRfpDetails: ["superAdmin"],
+    setNextStepAction: ["writer"],
     settlePastDeadlineAction: ["superAdmin"],
   },
   "app/work/delete-actions.ts": {

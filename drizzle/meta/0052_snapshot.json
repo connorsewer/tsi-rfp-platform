@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "aa5f6c45-0083-40fd-89eb-169faf539586",
+  "id": "a94312df-ac7c-48ca-94aa-8a533cfef6fa",
   "prevId": "b1369f62-16df-47c6-ab2f-ae9d72aa8745",
   "tables": {
     "accounts": {
@@ -1571,87 +1571,6 @@
         "ask_parts_turn_id_ask_turns_turn_id_fk": {
           "name": "ask_parts_turn_id_ask_turns_turn_id_fk",
           "tableFrom": "ask_parts",
-          "tableTo": "ask_turns",
-          "columnsFrom": [
-            "turn_id"
-          ],
-          "columnsTo": [
-            "turn_id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "ask_turn_flags": {
-      "name": "ask_turn_flags",
-      "columns": {
-        "turn_id": {
-          "name": "turn_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "flagged_at": {
-          "name": "flagged_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "labeled_by": {
-          "name": "labeled_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "labeled_at": {
-          "name": "labeled_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "ask_turn_flags_flagged_idx": {
-          "name": "ask_turn_flags_flagged_idx",
-          "columns": [
-            "flagged_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "ask_turn_flags_turn_id_ask_turns_turn_id_fk": {
-          "name": "ask_turn_flags_turn_id_ask_turns_turn_id_fk",
-          "tableFrom": "ask_turn_flags",
           "tableTo": "ask_turns",
           "columnsFrom": [
             "turn_id"
@@ -3298,6 +3217,117 @@
           ],
           "columnsTo": [
             "rfp_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "expert_desks": {
+      "name": "expert_desks",
+      "columns": {
+        "desk_id": {
+          "name": "desk_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rfp_id": {
+          "name": "rfp_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "revoked_by": {
+          "name": "revoked_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "expert_desks_token_hash_unique": {
+          "name": "expert_desks_token_hash_unique",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "expert_desks_rfp_person_idx": {
+          "name": "expert_desks_rfp_person_idx",
+          "columns": [
+            "rfp_id",
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "expert_desks_person_id_people_person_id_fk": {
+          "name": "expert_desks_person_id_people_person_id_fk",
+          "tableFrom": "expert_desks",
+          "tableTo": "people",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "columnsTo": [
+            "person_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"

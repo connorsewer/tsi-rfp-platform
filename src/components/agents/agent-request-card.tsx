@@ -68,7 +68,8 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
   );
   if (actionsOnly) return actions;
   return (
-    <article className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+    // One request, a row in the Settings group that lists them (the group is the card).
+    <div className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
       <div className="flex items-start gap-2.5">
         <Bot aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -98,11 +99,13 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
         </div>
       </div>
       {actions}
-    </article>
+    </div>
   );
 }
 
 /** "bid-assistant" reads "The bid assistant agent": a person never reads the key's id. */
 function agentWords(name: string): string {
-  return `The ${name.replace(/[-_.]+/g, " ").trim()} agent`;
+  const words = name.replace(/[-_.]+/g, " ").trim();
+  // A name that already reads as one ("Joanna's Claude", "Intake agent") stands alone; a key's handle gets "The … agent".
+  return /['\u2019]/.test(words) || /\bagent$/i.test(words) ? words : `The ${words} agent`;
 }

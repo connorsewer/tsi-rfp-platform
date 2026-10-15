@@ -63,7 +63,14 @@ for (const pane of [
       }).toPass();
     }
     await expect(page.getByRole("complementary", { name: "The RFP's pages" })).toBeHidden();
-    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    const row = page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" });
+    if (pane.ask) {
+      // Scrolling to the row folds the RFP header, and beside a docked Ask its two-line name folds to one, so the
+      // row moves. A person scrolls, then presses; the test does the same rather than press while it moves.
+      await row.scrollIntoViewIfNeeded();
+      await expect(page.locator("[data-condensed]")).toHaveCount(1);
+    }
+    await row.click();
     const crop = page.getByRole("group", { name: /^4 on FAU 2027-ITN-0008-AK\.pdf, page 4$/ });
     await crop.scrollIntoViewIfNeeded();
     await expect(crop.locator("[data-passage]")).toHaveCount(1);

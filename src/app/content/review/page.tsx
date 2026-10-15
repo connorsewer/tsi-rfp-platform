@@ -14,6 +14,7 @@ import type { ShippedEvidence } from "@/lib/library/shipped";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
@@ -73,6 +74,11 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                   {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
                 </>
+              ) : view === "used" ? (
+                <>
+                  {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used waiting · `}
+                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
+                </>
               ) : (
                 <>
                   {queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
@@ -91,7 +97,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               label="Views"
               variant="segmented"
               // "Sent in bids" is a view like the others, not only a count link.
-              // Four views don't fit the queue column on one line, so the track wraps.
+              // Five views don't fit the queue column on one line, so the track wraps.
               className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"
               items={REVIEW_VIEWS.map((v) => ({
                 href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,
@@ -150,7 +156,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               )}
             </header>
             {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
-            <div className="rounded-md border border-border bg-surface px-4 py-4 text-body @2xl:px-5">
+            <Card id="answer-h" title={item.origin === "document_library" ? "Document" : "Answer"} bodyClassName="px-4 py-4 text-body @2xl:px-5">
               <ContentEditor
                 key={`${item.content_item_id}:${item.version}`}
                 title={item.title}
@@ -164,21 +170,23 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               >
                 <ContentPanel item={item} />
               </ContentEditor>
-            </div>
-            {checks && <BeforeApproveBlock checks={checks} quiet />}
-            {canWrite ? (
-              <ReviewCard
-                key={item.content_item_id}
-                blocking={!!checks?.blocking}
-                id={item.content_item_id}
-                title={item.title}
-                nextHref={next ? href(next) : null}
-                actorName={signed.name}
-                record={recordReview}
-              />
-            ) : (
-              <WhoCan action="app/content/review/actions.ts recordReview" act="record a trust decision" />
-            )}
+            </Card>
+            <Card id="decide-h" title="Trust decision" bodyClassName="flex flex-col gap-4 px-4 py-4 @2xl:px-5">
+              {checks && <BeforeApproveBlock checks={checks} quiet />}
+              {canWrite ? (
+                <ReviewCard
+                  key={item.content_item_id}
+                  blocking={!!checks?.blocking}
+                  id={item.content_item_id}
+                  title={item.title}
+                  nextHref={next ? href(next) : null}
+                  actorName={signed.name}
+                  record={recordReview}
+                />
+              ) : (
+                <WhoCan action="app/content/review/actions.ts recordReview" act="record a trust decision" />
+              )}
+            </Card>
           </div>
         )}
       </section>

@@ -92,12 +92,14 @@ const PARAMS = {
 };
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate }: { gate: RequirementView["gate"] }) {
+function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; narrow?: boolean }) {
   if (!gate) return null;
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
-    return <GovernanceChip {...e} by={gate.decided_by ?? undefined} />;
+    return <GovernanceChip {...e} by={narrow ? undefined : (gate.decided_by ?? undefined)} title={narrow ? `Gate: ${e.label}` : undefined} />;
   }
+  // Under the label there is no Gate header above it, so it names itself.
+  if (narrow) return <span className="text-meta text-muted-foreground">Open gate</span>;
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
@@ -284,10 +286,15 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {/* On a narrow page the coverage sentence takes its own line, so no line ends on a lone dot. */}
           {f.questions > 0 && (
             <>
-              <span aria-hidden>·</span>
-              <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />
+              <span aria-hidden className="@max-2xl/page:hidden">
+                ·
+              </span>
+              <span className="flex flex-wrap items-center gap-x-1 @max-2xl/page:basis-full">
+                <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />
+              </span>
             </>
           )}
         </div>
@@ -307,9 +314,10 @@ export function RequirementsView({
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
-          <div className="flex min-w-0 flex-nowrap items-center gap-2 @3xl/page:contents">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
             <Segmented
               label="Show"
+              className="shrink-0"
               value={p.filter}
               onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
               options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
@@ -327,7 +335,7 @@ export function RequirementsView({
           </div>
           {p.filter !== "artifacts" && (
             <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
-              <label data-shrink className="flex h-(--control-h) min-w-36 flex-1 items-center gap-2 rounded-sm @3xl/page:ml-auto @3xl/page:w-[280px] @3xl/page:flex-none @3xl/page:shrink border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
+              <label data-shrink className="flex h-(--control-h) min-w-36 flex-1 basis-full items-center gap-2 rounded-sm @3xl/page:basis-auto @3xl/page:ml-auto @3xl/page:w-[280px] @3xl/page:flex-none @3xl/page:shrink border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
                 <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
                 <span className="sr-only">Find a requirement</span>
                 <input
@@ -407,7 +415,7 @@ export function RequirementsView({
                   />
                 </TableHead>
               )}
-              <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
+              <TableHead className="w-[88px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {varies.kind && (
                 <TableHead hide="2xl" className="w-[124px]">
@@ -424,7 +432,7 @@ export function RequirementsView({
                   Response
                 </TableHead>
               )}
-              <TableHead className={cn("w-[6.5rem] @2xl:w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
+              <TableHead hide="2xl" className={cn("w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -474,13 +482,19 @@ export function RequirementsView({
                     <RowLink param="req" id={r.id} onOpen={() => openRow(r.id)}>
                       {r.label}
                     </RowLink>
+                    {/* Below @2xl the gate sits under the label, so the requirement gets the Gate column's width. */}
+                    {r.gate && (
+                      <span className="mt-1 block overflow-hidden font-sans @2xl:hidden">
+                        <GateCell gate={r.gate} narrow />
+                      </span>
+                    )}
                   </TableCell>
-                  {/* Narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
+                  {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
-                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it. */}
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />
@@ -504,7 +518,7 @@ export function RequirementsView({
                       {r.kind === "heading" ? null : label(r.response)}
                     </TableCell>
                   )}
-                  <TableCell className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
+                  <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
                     <GateCell gate={r.gate} />
                   </TableCell>
                 </TableRow>

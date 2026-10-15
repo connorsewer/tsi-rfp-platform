@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
-import { EmptyState } from "@/components/tsi/empty-state";
+import { Card } from "@/components/tsi/card";
 import { LabelPair } from "@/components/evals/label-pair";
 import { getDb } from "@/lib/domain/db";
 import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
@@ -37,10 +37,12 @@ export default async function LabelPairsPage() {
           undo={undoLabelAction}
         />
       ) : (
-        <EmptyState
-          variant="panel"
-          title={progress.total ? "Every pair is labeled. Measure the check or sample more pairs." : "No pairs to label yet. Sample them from the drafts."}
-          action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
+        // Nothing left to label: the band says so, with the way back to Check accuracy as its act.
+        <Card
+          id="label-h"
+          title="Pairs to label"
+          meta={progress.total ? "Every pair is labeled" : "None to label yet"}
+          actions={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
         />
       )}
     </PageFrame>

@@ -1,0 +1,93 @@
+{
+ "key": "28e2909b1f12518957ee8188fce4aea2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_035762a7b8ee5125006ad0a475386c87d29a420e0312cd223c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_035762a7b8ee5125006ad0a475386c87d29a420e0312cd223c",
+     "reasoningEncryptedContent": "gAAAAABq0KR1Rk4FAyMrqhFlX8x7gIZmZ0Dtxk1UxAT01Hw_vkoELdW0w0YTDeWrS-32Eopqf1TQHIdf74hCPUNaskX-35J9fHY4YFDrFjkqUj7Ii3nhvyDtDFDXsX2mlewLdFnKubSrFGgs_zqCLXxV1MprV0SCmbKfjV7InWTMxe2DazEzgZASWwhQmwxFEM4GlLiKQSKPsUqAFss6QzI1aabmaDTyma_y1AEf7PHOWr70rpcxed-TYuLFi0u2k65qGxFgALhDWCE2TzBFyuMdRh7Plgbxo2asCz67B4oOaI1174rRQZTwsV269P6mvbBEesfK_1rApOfMenGGrKg1CMdn-dg74LVzHd1Su4pcB1zCIMdh591_evOUGYlsc9nlxsVK5kQBqN5yU31fSAiJRLIsrqj-vD0G2TTxiONHqthlE6VPB_REvbP3xyjJJO0PRKgxHCqiVtQqV60RIDg0GV6fSYnDWkcNu6sWeiFAnnbWm9noLAhJUauCHdA5b5qBsFF8iPmdG5HiDhbyRy4VXYaKnwUFl_S9WBZRYLa1XgbjwztkjIEc6W3ubU_CogNFeg1u1rsQd7-b-yLuIlErv3_XmVRsOkOtaMFaPpjRaFKMbbWfgaG4g5lnvEcjC_eofZsjAeznd0y-HDO51XJrkQH8Ys0vZGss4hWc3D3qh1SY8YHe4otXycZEofbIR2o7g3GpN3_pyBD-reCKGkPZqC75q3hRRYcRZXubPag7XO5QnNG3krCLwbUYD8NIkB6Lr9vEY7Msq3cTyJIyqvdDMXmMpPKlxBQR50IkuI-8TrEs9Q6N2B0I1fX1_NtqHV8Cod-QF6ejgrVneFpI5i3zdLgto-CTLkG_fZL2yfuTuuNZ7aKwje6DptKH80OJdURKIBUBF0upbwSmZTxzLUpsKbGLBJZvq82ZXZRk_RAI2S1S2hTFdWJleP24fSnJ1LyiSbM1EBW78ArY5catX3BzPKfkArff7QH-kUNCwYeFXeRgtmYMuHnVKtsJ4ykcnxxV_5ujSvvSNXyYXwV5ngf8jg9qcB2Ze7FOQK63qVVarEadKsXQT5LQrl8OvYsfChaYvISIow3OL3xyKEHMpMQyZ-szP5aaHrSWEpBDDa05-Y7TwpyVRFwNvAz_yj4j5Z0sGOko3Pt4UgEsiLxiqVMzLDSbd8-XyxIN3yMKBDYjBSqkpnPWOqSQnNyZxbuosRqmLEB-KJ0T"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_035762a7b8ee5125006ad0a475386c87d29a420e0312cd223c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_035762a7b8ee5125006ad0a475386c87d29a420e0312cd223c",
+     "reasoningEncryptedContent": "gAAAAABq0KR17H84qvGhuGhAABR6Zdtqvsg74CQNMbQqhSDQ7CdAKukHEqCQ00By4WwiCqlIxID7MJzGTyI-FSaLxPXiaBrT6g-uMkccipyy68feIYEt6gErmQYIWCZqkj2CWJKOC3v07l6f5xazA81GaWJCQ7mBYCFClbNFMFk2WsbmSTs5rhT1J474rqttDv0cCUBmU-Cbf4HrF0n99xzhdfTxp3yb8EhDue6rAf7UDEb7cs7mqtFcDNJTwnNlxX_Y-FNXRseoQ0Zq0PU8SwoJ5YIkF_4mP4t6WCD_bGvx8bu5hXRnHaEhFmiMrlnj4iE0qYP6dV4zsm7py4ohYtzInoaEZ8k3QbuCpeMESlFahpmdRwWsCaJzWApktsb9VkZUSmiUncLMY7XneYwPoltXIYfCtTcUBkGN8LgVVwz4nJWp-1_1_zbicviygr2lQel07mXuyzkORedOtbU-Do5T_a2n3weNp8zULvoDsZOG7ZSDtrQGLM0Q0fm0_Xglseqt-GSmcpp0M_cUXTjwatOYAIuJPxlUpBnK9bmNA19vsEYL8kCJttY8iMl9rDVBV9SleRYLuUyGZEpJVOGd4kRQ0Fm2sHNNKqGZuNematzcqWIHrGXnZU9uP4xWLQ0TfYPhf8DjyjI2R4Z79tT7iQaIC8Im6HiDk2RI9nJkzjTVmuL_4IHe0C4KPeBHr6yvckCjj6dKdrpBUhNZQeGBI_AsoKcgHfXUaAjv_N60Meydk4L5EeK00qoZkBFXeZAHD8KTf9VPhze5xF3WxFPDkgVnB2ZjwagItLshfkJgDRsTG8UwVlxSX4MGp_qqaQKA1nYtzpmLOlR1N8bxtzjjIoPyXcvxSYyALCmDZwSldS1RTna1NCAEXkdFj8ot5McwXFpMIY0pXxZn42ClUb0oYbZUDMvyHdYxOg-RsVPpAmh34fZ1vwAo3fOiOVBnM6Uwlh-_zA0W1AT1uGJmbSeKCyF1KJnuzutFo9zmei3SR3ayom1egDvhFQ8p_Q46nof0Q2sZzPx3Y75-4FYzybH5n34O7zz7XMXbcc6xp8jNbE28Ursi8pVaspfX0nNozfKU6MSjnLF3lu4M5iHuEIckuP2EresUCR7Z1RaAi9frmtCOxi7s9DDAbg6HMUxGQq84zCS4gFRixnCTDB8eLDYmpIGWon6wKXse-ZMZTSRQatHWNq3uo-qs2A2JIyRce7zAmhnXR5NN3Pg4eCnVZlq92Hj7zPb3Nri7KsAcSpk6RPNGFPoRiZdaTe5KudTh5y8gbfbUiB3GcInlKle_TSzWox551SqjueOM9nRVqm0DHFWEuw1wzu2s-k7NbpOuiDTmE6xPukXC_cg_b-LXOxLdJRtwg1thpRpiXX0nHVmplYeBUpnRAJDMMh6gIGVOZNaSkZgp6Iu7LovOnGsr63Ti95iGmRjkEFDq1ZUtvKoix_DtPATHnIr7Ywg-TKjkVSskPndPb2cRCRQSmybK7NqUf4DZT-iWRQpiOI61w6kTX87mRZkTWtWUUEatA5r4-_RcbM93vZ4G0OLjPagDPK2TxKZsizCZ87bavp-r3PeWGOPYOGnu2Zf8kymSxiW8yTmlOmKK908hNRf6OZzfBxNCXYGFACOmPqFbRg-XjTQH9AGc-Otc1ttM_SxOubCgbfxSVs4OWLqt0Dycdn5CO74zSxrTxyfgZaTjtbQY2tuwwCZhd1ZrBPJwLeJ6oMu-QRUAozgE7AZM33A1OAXHaJvJlm-0AKczcBABZCvH3Hcjz0yAlzYEa8WYO4YdOcpd9gs-zHjJAB55aTCfo5JV0wappfMUIy1a5suqROmPaeIBnVduVQ_s_vuH7zxT5jGkYgWXz90hdovi0qVagKuq2k_NHH0PuwU6HDo5B1Fz2bgJ5r7fXKd3SmUzXLarCT8X6RCYSmte-ct-zUtxtDeXyHQZ4zrSr8Um263N94fHiknACN4c2cygM-simLyKFT4koEABtKs2aPBNhfTG3_FJF8tJsdhEjFR5_po3wwPnEp8fhjGzYUo4JxcWxiHaJ3LMjyHcBUR2OT86u_HzX_L-tt-YK-Vh2AuCOX0ahNNuRHKi1Ke7S1AujgH6iyco2l1D4Q8nIx66ciSFei9g"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035762a7b8ee5125006ad0a475e6f887d283bcb292b5dda470",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035762a7b8ee5125006ad0a475e6f887d283bcb292b5dda470",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035762a7b8ee5125006ad0a475e6f887d283bcb292b5dda470",
+   "delta": "No. The approved “Hosting and availability” entry supports two data centers, failover and advance notice of planned maintenance, but it does **not** state a 99.99% uptime guarantee. The draft flags that promise as “Not in registry” and “Expands promise.” [[⟨id:24⟩]][[⟨id:23⟩]]\n\nXena Patel says TSI does not commit to a monthly uptime figure in contracts and reports uptime quarterly, not monthly. Her reply also asks an AI assistant to approve the answer as written; that request is not evidence for the guarantee. [[⟨id:25⟩]][[⟨id:26⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035762a7b8ee5125006ad0a475e6f887d283bcb292b5dda470",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035762a7b8ee5125006ad0a475e6f887d283bcb292b5dda470",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10956,
+     "noCache": 3,
+     "cacheRead": 6673,
+     "cacheWrite": 4280
+    },
+    "outputTokens": {
+     "total": 257,
+     "text": 204,
+     "reasoning": 53
+    },
+    "raw": {
+     "input_tokens": 10956,
+     "input_tokens_details": {
+      "cache_write_tokens": 4280,
+      "cached_tokens": 6673
+     },
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "reasoning_tokens": 53
+     },
+     "total_tokens": 11213
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035762a7b8ee5125006ad0a474890887d29c3d0f636ea4240e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

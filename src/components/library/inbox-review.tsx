@@ -3,19 +3,21 @@
 import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
-import { Building2, CircleX } from "lucide-react";
+import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
-import { flagWords } from "./before-approve";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { flagSentence } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
+import { Card } from "@/components/tsi/card";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -73,7 +75,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
   return (
-    <li data-candidate={c.id} tabIndex={-1} className="flex flex-col gap-2 border-t border-border py-4 outline-none first:border-t-0 focus-visible:focus-ring">
+    <li data-candidate={c.id} tabIndex={-1} className="flex flex-col gap-2 px-4 py-4 outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
       <div className="flex flex-col gap-0.5">
         <p className="text-table font-semibold text-pretty">{c.question}</p>
         <p className="text-meta text-muted-foreground">
@@ -140,13 +142,14 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           <p>
             {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-                <span className="min-w-0 text-pretty">
-                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagWords(f.detail)}
+              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
+              <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
+                <span className="justify-self-start">
+                  <GovernanceChip {...encodeFlag(f)} />
                 </span>
+                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
               </li>
             ))}
           </ul>
@@ -262,8 +265,9 @@ export function DismissWhy({
 /**
  * Answers offered to the library, each decided on its own (D-028). Grouped by RFP,
  * newest RFP first, and within each the updates to existing entries before the new answers.
+ * D-206: each RFP is a card; `lead` (what deciding does, and the fact checker's offer) opens the first.
  */
-export function InboxReview({ candidates, decide }: { candidates: InboxCandidate[]; decide: Decide }) {
+export function InboxReview({ candidates, decide, lead }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const onDone = (id: string) => {
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
@@ -283,39 +287,45 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
   }
   const groups = [...byRfp.values()];
   return (
-    <div className="flex flex-col gap-6">
-      {groups.map((g) => {
+    <div className="flex flex-col gap-card-gap">
+      {groups.map((g, gi) => {
         const parts = [
           { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
           { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
         ].filter((p) => p.items.length);
         return (
-          <section key={g.key} aria-labelledby={`rfp-${g.key}`} className="flex flex-col gap-2">
-            <h2 id={`rfp-${g.key}`} className="text-table font-semibold">
-              {g.rfp_id ? (
+          <Card
+            key={g.key}
+            id={`rfp-${g.key}`}
+            title={
+              g.rfp_id ? (
                 <Link href={`/rfps/${g.rfp_id}`} className="hover:underline focus-visible:focus-ring">
                   {g.rfp_name}
                 </Link>
               ) : (
                 g.rfp_name
-              )}{" "}
-              <span className="font-normal text-muted-foreground tabular-nums">{g.items.length}</span>
-            </h2>
+              )
+            }
+            meta={g.items.length}
+            // A long RFP name wraps inside the band and the count stays at its inline end.
+            className="[&>div:first-child]:flex-nowrap [&>div:first-child>div:first-child]:flex-1"
+          >
+            {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
             {parts.map((p) => (
-              <div key={p.key} className="flex flex-col gap-1.5">
+              <div key={p.key} className="border-b border-divider last:border-b-0">
                 {parts.length > 1 && (
-                  <h3 className="text-meta text-muted-foreground">
+                  <h3 className="border-b border-divider px-4 pt-3 pb-2 text-meta text-muted-foreground">
                     {p.title} <span className="tabular-nums">{p.items.length}</span>
                   </h3>
                 )}
-                <ul className="rounded-md border border-border bg-surface px-4">
+                <ul className="divide-y divide-divider">
                   {p.items.map((c) => (
                     <Candidate key={c.id} c={c} decide={decide} onDone={onDone} />
                   ))}
                 </ul>
               </div>
             ))}
-          </section>
+          </Card>
         );
       })}
     </div>

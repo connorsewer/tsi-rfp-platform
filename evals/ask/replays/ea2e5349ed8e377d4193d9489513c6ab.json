@@ -1,0 +1,79 @@
+{
+ "key": "ea2e5349ed8e377d4193d9489513c6ab",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e87c17f5515ca78006ad0a6d6ec6887d2a197b8e706c029d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e87c17f5515ca78006ad0a6d6ec6887d2a197b8e706c029d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e87c17f5515ca78006ad0a6d6ec6887d2a197b8e706c029d4",
+   "delta": "The card lets you record your trust decision for **Penetration testing** under your name. Review the entry, choose the decision, and press the card to record it. Nothing has been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e87c17f5515ca78006ad0a6d6ec6887d2a197b8e706c029d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e87c17f5515ca78006ad0a6d6ec6887d2a197b8e706c029d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30475,
+     "noCache": 3,
+     "cacheRead": 30283,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30475,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cached_tokens": 30283
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30544
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e87c17f5515ca78006ad0a6d4838887d2a3179b572f13aa57",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

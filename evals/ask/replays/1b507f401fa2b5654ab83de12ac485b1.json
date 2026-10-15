@@ -1,0 +1,79 @@
+{
+ "key": "1b507f401fa2b5654ab83de12ac485b1",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0002fca008238a45006ad0a7cb441887d293ed652c1037f4c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0002fca008238a45006ad0a7cb441887d293ed652c1037f4c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0002fca008238a45006ad0a7cb441887d293ed652c1037f4c9",
+   "delta": "Choose the trust decision in the card and press it to record it under your name. Nothing has been recorded yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0002fca008238a45006ad0a7cb441887d293ed652c1037f4c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0002fca008238a45006ad0a7cb441887d293ed652c1037f4c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30419,
+     "noCache": 3,
+     "cacheRead": 30231,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30419,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 30231
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30469
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0002fca008238a45006ad0a7c89d6087d28f176fdef84e9e5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

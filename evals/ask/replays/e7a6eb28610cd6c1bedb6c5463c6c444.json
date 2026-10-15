@@ -1,0 +1,99 @@
+{
+ "key": "e7a6eb28610cd6c1bedb6c5463c6c444",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05d518d63afbc1c2006ad0a32835c087d287f79249b4230ac0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05d518d63afbc1c2006ad0a32835c087d287f79249b4230ac0",
+     "reasoningEncryptedContent": "gAAAAABq0KMonWxezgSZLR6C0Z-KH3Qqro0-NIKesct4nYZBOFtKfkxsOZEa6_pK3qF09DtVyskgYYAljYEKOFiX7lbsJ6cuzGPVdrBk18NudwGFwlRw8OVCQg7EF24ctld92X-9NNCBjluHlDZdoggZHDPmkkejfR9cdHceTpNBmXas8yqUmHDtnm_owDQlboWmcm9S_r3nraSmOL4rCDBlre4P8f0LftA84oTNdwJN127xNkF8XZUkWiQsr8qWayh21-R5siuXS7O-ysQf4uRi2ZfU3HHlhhL1ShNiQ2-kbqKQ0oNdQ9Qx9M6Jrw_-8cHd9CgErfFX8HvYR1cHPrATCpdXwinquKOiAlctCkaSHK6wAX4Mi_o2D5vLlUuYi3uZXwm2Gm8jkwQUHZWXrPSkvH0gkM4jKysXaefZLnAdRD5LPqz-LrUb22OMeTCP79OTazwv7Q35e2I82SqXvmLqXzIHa_oXRNKk_r8Im6MSaxwOgHOMBd-Sq8u5a_y1zuprjx4eqgWWqPtYPecYSZi4pRFsCJDZuA2ZhaB1ijUukLruns1-cZ9A10Gek5-te5KrzPh8VKyWlGH5l5PQhQ4mVBgKjM1kIkqUIkFUsSz1BZf7tZQ-7XyuXG4SypmssTMoOdrR7aZ5oEoKdk4n2MqdddeD6sWTKWrULL6mUEKj2lXVyXMYe2GsW3h-mmjedvfKoiP1_5nz4fSE6K_UseQL78fO7Xrimt61DnFEeQ3WJ8IR9C_9RNaUclMb0dibzdR8zAQN4VEE_MbPTq_J8tCg9HBRfPIqBizRCb7ImLY7quDIVxb74pQMwlDE6JWp1woAbiZ_s1QxPnXLsrfZAjHPVWnKQgTTixHw9lr40ovKNyGWV2FEyHDI5LCa4itqgghBeBihDxn6Ff46LQrt6yvfnt129L7oXMsTPIAyTOPcx7Vw1Zyn3WzX36uR0h_8RzHv_wzY9R9oZ_iz0ZB4pr41RS7yzeolVCXvcDExXV-HiNlPrHIbB-mB3ay86_m4rDRAbooXxl46v-gu8C0jXOKWNgwKIRxuqdNQPlkoS70zDZakBVdpSJVN_CEcnbNmn715gL89lj8PM6MQbB4t5jZhU6GoVnBWM_QOAzLQsh5VUYHLOiDvOmy0EaErvhh4eeh6dAPDtkXvt822dZY05OqmkaEOsX34IdwPRhqKzqinTiy6HNnKkPEyCjqp78dt7YpKTtURxzU9"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05d518d63afbc1c2006ad0a32835c087d287f79249b4230ac0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05d518d63afbc1c2006ad0a32835c087d287f79249b4230ac0",
+     "reasoningEncryptedContent": "gAAAAABq0KMpyjQCXa_N0tVx7v9Ys4ANJIj2ZCJc_zqbEXRhXrOKfQiJO_zS17A5WFL0mp9mWShz0xnIhydVhhFcUk4_4-EYXywt0388dzrlOvKSx3j3FSUJY2A_PiL-Ptp54YWX2pxjin0Nvhd_88nhLBBJ4nMkOaC8nCExkYyatA14CKlGtaZEMhd0rzHKxuNZiQX_hRVWwetC6kDVmrUwQCwn3yG9gh3NraBPohQGmaHMQyjFSL1GqaIEsj5LEXUtrKSINHNJZiudlzv11WvuaTW-V1cbNxZBu36xwOEHKCDZzmCN7D-2PQTJElpX5OB4vuOzlmSS0wFw5-N1UcdL9p8aJjyuoNoQpSpjsf6FzIktk8O2oBuilWQK3URJrMeDMWbQzDiOz-0xugWcTrQjamfvtMZ9w9eB6_C6sWbcGRpx3czH_ATO14Q7DFVSOvUpyNVu8LRQBLqf6r7zjyXKoAy8AmWQqORlNBrCluGpphW7811F6FcuU2nMgeIZa81LCvup5HxOVls_0ayC1YPbsFjr6xutU-R0afX3M41jicdKG5_yHbkf0gJjVajqLP67I3uDdE2CvRzpHDsP66gDGVx4t0O9xCzEgTBpNF4OzrkCpYIql5R8SaPX1Cy2TvWMM9OsJtg772iRsWSgXAzJSHZdXeCFjIJKZ4cXO4oFhsAbYbkbWNdCjqXaVYyWcQCHSPoRs3UFZhJqmSxhMHU9S4O2bX9d-jZCgEpF-6Q6KQehgQOvnBGnlqM0cxS2riCQc-q5z87pSLj6FNw_WU5KkTS5FjmfGPex3nDoc9sg-b7xPoinQ_zluCKQoHjYbZW-BzJYcqkMNkk4w0Hpq_0hXWc7bL-rkBNBEWmdGPctb8J7rSnZrjGoqc4ABIqbWTe7vYTCqmlD9GIPrbc6pQZs8NfmUujkZxIrtuwf4Fhlj7sd9Q4hcT3a_ZAvF7RjHQD5L6WIr7ZEjsRZ4kqUyspoqOBxGmgHiTWrjeKM3Sx0Wl1PqeXMDndXp7_UrxPPCD1hYL0QyRQvaPeS1DRIZs8gBpEkk6cyXLxCgHsudVenswmLkg94RlurN3bIf4MzJh1sn4cAZbleezCqtpxROH4ZM9mG7Qt8RIoFgiQbkW23jDwMZOM4-h33-JGBRl-k2AlUzDkTCdwuXABOllt-_ONC6e225gjDlvVt6YDnhKd4YtM5qIHnvncuPwTk2Wy-mDFj4RwBroMYG0uPFlznJpW4c4ckMHnXfxt6U3dlKqpV-7kJ420_XWTO2HQ-6VrjWxpATcmpAalj4QxV6qGsyO0jnJkBhEA2S-xvoLgbjwDx1fWC3-GLzapYccjo4aKRv8W2_DsL3Dh4Eqm6b42VeJjnIs7pE9WQ3xGcH-4YEdzGgwc-Vp05qV7uNVXdk0KaYJ_9Iq2zwTKAOz5_ekWcaZejqH_Em5CDTkdWnoHwQ5jTwPNixpFfNiTw4zY6WYhxCsE_OIICsqqLNt0yGT274PqvyXaha2zpvpCDHq5kaCMkr_o0278le68rtBKYJLn1j55OQfdhwxHs6KIro6FUuVbzENwusxOqjcfdRdFbMmaaJicIC3jHTCjcWj8E-FSgwrGEzg-Rq_P7ejrdzp-GIKLMT8WBWvgQvboEgt_tvfeMgkqUlQnFllvNEubevdGoyC4T7SLX5_EZBAhBMZEK8gmq8LNtc2cGNbupwX0vfTz4h_4sSywoYKot5MNTVDJt6IjliR_zVJwjmSnKdC1Em4oyQOO10xpInsTsY5LeesUlMbiGYx1AK9utFjnjaRgZ5gkDs_y6Z5H_tgPXcDK4vAEdAgtDnkvlSGDn3LPFrJOv1IeWfMtHiwAKHDREl_vvTUdhAR7xGDZ8myMCGG9DNaP9YJuoteyEqm8b_JJ5gP56CIFQOBgAKcBuuFhQ4i886fy7Aosp5H-OTw4NKa9DlO8Bmfc2FyeGD5dPiV2fGqEW7-oNKABl9CBKC_rPQStCM0xWKvSAoGLZ46DaSBbFQOXq45Mlj23OELmxGVEc4bWNPDRqsoIQaCeKU7UMr8cUYAd0_NqbX0emQOn8DWX07hZ8558FRR_D94wMollJGfZWHhPHZDeXle2_D__l-UoTwVyg10sH8hnODwDLXzskoO5nabzV_ycWRp3UJD6Zq0COnTGEgu9vSBCJERj4Lh1bH7XBZuCg7D9A4XSipuThd2DSYkyXrdZj8-Pf-WunAModltJr_fzb9n065Ewh7jxDieqSo7idjMAsA5Y3qfzweGIxRlZ3MCm0gZigp_Ktr6Obt-mqmb9mktbe0XCczGudKccVLsAJcpXw4DyZEmyItZFmZx_-_kapIw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_u47I8jF0JMYqrChDChoJwZ4W",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_u47I8jF0JMYqrChDChoJwZ4W",
+   "delta": "{\"query\":\"data retention destruction patient records Cedar Plains healthcare\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_u47I8jF0JMYqrChDChoJwZ4W"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_u47I8jF0JMYqrChDChoJwZ4W",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data retention destruction patient records Cedar Plains healthcare\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05d518d63afbc1c2006ad0a32940bc87d2938057d7c88043b2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30880,
+     "noCache": 3,
+     "cacheRead": 29872,
+     "cacheWrite": 1005
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 31,
+     "reasoning": 66
+    },
+    "raw": {
+     "input_tokens": 30880,
+     "input_tokens_details": {
+      "cache_write_tokens": 1005,
+      "cached_tokens": 29872
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 66
+     },
+     "total_tokens": 30977
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05d518d63afbc1c2006ad0a326958887d29793dd90b6222361",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -15,6 +15,7 @@ import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } fro
 import { label } from "./labels";
 import { isClosed, isDone } from "./lifecycle";
 import { assignRfpOwners, ownersAfter } from "./owner";
+import { planNextStep, setNextStep } from "./next-step";
 import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "./past-deadline-choices";
 import { pastDeadline, settlePastDeadline } from "./past-deadline";
 
@@ -22,7 +23,8 @@ import { pastDeadline, settlePastDeadline } from "./past-deadline";
  * The RFP list and an RFP's header, defined once. The page's buttons
  * serve these through `serverAction` in `app/work/actions.ts`; Ask runs the same definitions.
  * Closing, reopening and settling a passed deadline are a person's word (confirm); a new RFP and a
- * CRM match go on a card; the owners and the details Ask sets itself, and Undo this turn reverses.
+ * CRM match go on a card; the owners, the details and the next step Ask sets itself, and Undo this
+ * turn reverses.
  */
 type Said = { ok: boolean; message: string };
 type Preview = ActionPreview | ActionRefusal;
@@ -167,7 +169,44 @@ function settlePreview(db: Db, i: { rfp_id: string }): Preview {
   return { says: `Record what happened to ${rfp.rfp_name} after its deadline, under your name`, versions: { [`rfp_state:${rfp.rfp_id}`]: digest(rfp.lifecycle_state, rfp.submission_deadline) } };
 }
 
+function nextStepPreview(db: Db, i: { rfp_id: string; text: string | null; due?: string | null }): Preview {
+  const plan = planNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due) });
+  if (!plan.ok) return plan.message === "That RFP doesn't exist." ? refusal("act_rfp_missing") : nope(plan.message);
+  const { rfp, before, after } = plan;
+  return {
+    says:
+      i.text === null
+        ? `Take your next step off ${rfp.rfp_name}, so the RFP list shows the app's again`
+        : `Set ${rfp.rfp_name}'s next step to ${quoted(after.next_action ?? "")}${after.next_action_due_at ? `, due ${after.next_action_due_at.slice(0, 10)}` : ""}`,
+    shows: { rfp: rfp.rfp_name, before: before.next_action, after: after.next_action },
+    versions: { [`rfp_next_step:${rfp.rfp_id}`]: digest(before.next_action, before.next_action_due_at) },
+  };
+}
+
+/** A due day as Ask gives it: "none" for no due date, null to keep the line's. */
+const dueOf = (d: string | null | undefined) => (d === null || d === undefined ? undefined : d === "none" || !d.trim() ? null : d);
+
 export const WORK_ACTIONS = {
+  /** D-213: a person's next step on the handoff card, or theirs taken off. */
+  rfp_set_next_step: defineAction({
+    name: "rfp_set_next_step",
+    title: "Set an RFP's next step",
+    describe: "Sets an RFP's next step on the RFP list and handoff card in the person's words, with a due day if any, or takes their line off.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      text: z.string().nullable().describe("The next step as one line, or null to take the person's line off."),
+      due: z.string().nullish().describe('The day it is due as YYYY-MM-DD, "none" for no due day, or null to keep the one it has.'),
+    }),
+    rfp: onRfp,
+    refresh: () => ["/rfps", "/today"],
+    preview: (i, { db }) => nextStepPreview(db, i),
+    run: (i, { db, principal }): Said => setNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due), actor_id: principal.actor_id }),
+  }),
+
+
   rfp_create: defineAction({
     name: "rfp_create",
     title: "Add an RFP",
