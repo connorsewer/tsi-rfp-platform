@@ -60,7 +60,8 @@ describe("the ghost next move", () => {
     expect(body.indexOf("askOn()")).toBeGreaterThan(-1);
     expect(body.indexOf("askOn()")).toBeLessThan(body.indexOf("currentMe()"));
     expect(body.indexOf("currentMe()")).toBeLessThan(body.indexOf("getDb()"));
-    expect(body).toMatch(/actsViewer\(\{ person_id: me\.personId, actor_id: me\.actorId, role: me\.role/);
+    expect(body).toMatch(/const principal: Principal = \{ person_id: me\.personId, actor_id: me\.actorId, role: me\.role/);
+    expect(body).toMatch(/const viewer = actsViewer\(principal\);/);
     expect(composer + panel).not.toMatch(/aria-live="(polite|assertive)"[^>]*ghost/i);
   });
 
@@ -80,11 +81,21 @@ describe("the ghost next move", () => {
   });
 
   it("reads Today's ghost only on Today, from page=today, and the RFP's own on an RFP page", () => {
-    expect(ghost).toMatch(/const today = usePathname\(\) === "\/today";/);
-    expect(ghost).toMatch(/rfp_id \? `rfp=\$\{encodeURIComponent\(rfp_id\)\}` : today \? "page=today" : null/);
+    expect(ghost).toMatch(/const path = usePathname\(\);\s*const today = path === "\/today";/);
+    expect(ghost).toMatch(/rfp_id \? `rfp=\$\{encodeURIComponent\(rfp_id\)\}&on=\$\{encodeURIComponent\(path\)\}` : today \? "page=today" : null/);
     const body = route.slice(route.indexOf("export async function GET"));
     expect(body).toMatch(/const today = !rfp_id && request\.nextUrl\.searchParams\.get\("page"\) === "today";/);
     expect(body).toMatch(/today \? nextMove\(acts, null, rfpNames\(db, acts, me\.actorId\)\) : nextMove\(acts, rfp_id\)/);
+    // D3: the page's next act is read on an RFP page only, for the page the person is on.
+    expect(body).toMatch(/const on = rfp_id \? \(request\.nextUrl\.searchParams\.get\("on"\)\?\.slice\(0, 300\) \?\? null\) : null;/);
+    expect(body).toMatch(/const act = rfp_id && on \? await pageAct\(db, principal, on, rfp_id\) : null;/);
+  });
+
+  it("puts the page's next act first among the empty state's suggestions, keeping two questions (D3)", () => {
+    expect(panel).toMatch(/const \{ next: ghost, act: nextAct \} = useGhost\(/);
+    expect(panel).toMatch(/act=\{nextAct\}/);
+    expect(panel).toMatch(/ghost=\{ask\.turns\.length === 0 && nextAct \? null : ghost\}/);
+    expect(panel).toMatch(/const moves = act \? \[act, \.\.\.asks\.filter\(\(m\) => m !== act\)\.slice\(0, 2\)\] : asks;/);
   });
 });
 

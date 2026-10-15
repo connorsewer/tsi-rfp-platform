@@ -522,7 +522,7 @@ export function AskPanel({
   const rfpName = shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpName : null;
   const people = usePeople();
   const workflows = useWorkflows(shell.path);
-  const ghost = useGhost(shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null, running);
+  const { next: ghost, act: nextAct } = useGhost(shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null, running);
   const page = [rfpName, title].filter(Boolean).join(" · ");
 
   return (
@@ -630,6 +630,7 @@ export function AskPanel({
                       rfpName={rfpName}
                       rfpFullName={rfpName ? shell.rfpFullName : null}
                       moves={shell.askMoves}
+                      act={nextAct}
                       viewer={viewer}
                       acts={ask.acts}
                       firstTime={shell.railConversations.length === 0}
@@ -724,7 +725,8 @@ export function AskPanel({
               onSubmit={submit}
               onStop={() => void stop()}
               questions={questions}
-              ghost={ghost}
+              // D3: while the empty state offers the page's own act, that is the one next step on screen, so no ghost competes with it.
+              ghost={ask.turns.length === 0 && nextAct ? null : ghost}
               people={people}
               onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
               workflows={workflows}
@@ -852,6 +854,7 @@ function Empty({
   rfpName,
   rfpFullName,
   moves: pageMoves,
+  act,
   viewer,
   acts,
   firstTime,
@@ -860,6 +863,8 @@ function Empty({
   rfpName: string | null;
   rfpFullName?: string | null;
   moves?: string[] | null;
+  /** D3: the page's own next act, in the app's words (`pageAct`), or null. */
+  act?: string | null;
   viewer: boolean;
   acts: boolean;
   /** No conversation yet: the note on what Ask does shows until the person's first turn (rule 17). */
@@ -867,11 +872,13 @@ function Empty({
   onPick: (text: string) => void;
 }) {
   // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
-  const moves = pageMoves?.length
+  const asks = pageMoves?.length
     ? pageMoves
     : rfpName
     ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
     : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+  // D3: where the page has a next act Ask can take for the person, it comes first and the questions keep two places.
+  const moves = act ? [act, ...asks.filter((m) => m !== act).slice(0, 2)] : asks;
   return (
     // Anchored just above the composer, not centred in the panel: DESIGN bans a centred hero.
     <div className="@container mt-auto flex flex-col gap-3 pt-6">
@@ -887,7 +894,7 @@ function Empty({
         )}
       </p>
       {/* The suggestions wrap rather than run under the pane's edge. */}
-      <Suggestions aria-label="Suggested questions" className="w-full flex-wrap">
+      <Suggestions aria-label={act ? "Suggestions" : "Suggested questions"} className="w-full flex-wrap">
         {moves.map((m) => (
           <Suggestion key={m} suggestion={m} onPick={onPick} />
         ))}

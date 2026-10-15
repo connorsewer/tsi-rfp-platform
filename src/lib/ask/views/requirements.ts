@@ -127,6 +127,7 @@ export const requirementsPageView = defineView({
   lists: {
     rows: {
       label: "Requirements",
+      one: "requirement",
       columns: {
         label: { label: "No.", type: "id" },
         text: { label: "Requirement", type: "outside" },
