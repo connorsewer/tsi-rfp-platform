@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { proposalOpen } from "@/lib/export/proposal/build";
+import { proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { isHeading } from "@/lib/extract/outline";
 import type { WordCopy } from "./word-link";
 
@@ -26,7 +26,7 @@ export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind): { ok: true
   if (!rfp) return { ok: false, error: "There's no RFP with that id." };
   const base = `/rfps/${rfp_id}`;
   if (kind === "proposal") {
-    if (!proposalOpen(rfp.state)) return { ok: false, error: "The proposal opens once Plan & assign is done." };
+    if (!proposalOpen(rfp.state)) return { ok: false, error: proposalClosed(rfp.state) };
     return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word", holds: `The branded proposal for ${rfp.name} as it stands, filled from the RFP and Draft › Proposal.` } };
   }
   const questions = db

@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
+import { SetTierForm } from "@/components/decide/set-tier-form";
 import { FirstDraftsNote } from "@/components/decide/first-drafts-note";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
 import { AddTask, MilestoneRow, TaskRow } from "@/components/decide/plan-rows";
@@ -54,6 +55,7 @@ import {
   submitTaskRemoval,
   submitTaskStatus,
   submitTierAndPlan,
+  submitTier,
 } from "./actions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -110,6 +112,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     approved,
     planRunning,
     canConfirm,
+    canSetTier,
     questions,
     kickoff,
     waived,
@@ -272,6 +275,20 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         </Card>
       )}
 
+      {/* D-220. Past confirming with no tier on record (an RFP the CRM brought in planning): the tier is the page's main act. */}
+      {canSetTier && !tier && !closed && (
+        <Card id="tier-h" title="Set the support tier" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+          <p className="text-table text-pretty text-muted-foreground">
+            The plan is approved, but no tier is on record.
+          </p>
+          {canEdit ? (
+            <SetTierForm rfpId={rfp_id} actorName={signed.name} recommendedTier={suggested} currentTier={null} toDrafting={rfp.lifecycle_state === "planning"} submit={submitTier} />
+          ) : (
+            <WhoCan action="app/rfps/[rfp_id]/plan/actions.ts submitTier" act="set the tier" />
+          )}
+        </Card>
+      )}
+
       <WhoIsOnIt
         rfpId={rfp_id}
         ownerId={rfp.opportunity_owner_id}
@@ -292,6 +309,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
               fill={fillOwnersFromDomains}
+              primary={!(canSetTier && !tier && !closed)}
             />
           ) : undefined
         }
@@ -335,9 +353,22 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           {approved && history[0]
             ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
             : approved
-              ? "Confirmed. The plan is the plan of record."
+              ? tier
+                ? "Confirmed. The plan is the plan of record."
+                : "The plan is the plan of record."
               : "The tier and plan are confirmed once the RFP is pursued."}
         </p>
+      )}
+      {canSetTier && tier && canEdit && (
+        <details className="group/tier">
+          <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+            <span className="prose-link group-open/tier:hidden">Change the tier</span>
+            <span className="prose-link hidden group-open/tier:inline">Keep the tier</span>
+          </summary>
+          <div className="mt-3 max-w-measure">
+            <SetTierForm rfpId={rfp_id} actorName={signed.name} recommendedTier={suggested} currentTier={tier} toDrafting={false} submit={submitTier} />
+          </div>
+        </details>
       )}
       <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
         <div>

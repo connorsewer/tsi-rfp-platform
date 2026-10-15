@@ -4,7 +4,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { latestPackage } from "@/lib/decide/context";
 import { foundField, kickoffAnswers, kickoffWaiver } from "@/lib/decide/kickoff";
 import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
-import { planFor, planTier } from "@/lib/decide/plan";
+import { planFor, planTier, TIER_CHANGE_STATES } from "@/lib/decide/plan";
 import { latestTierRecommendation, tierHistory } from "@/lib/decide/tier";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -26,7 +26,7 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
 export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "name" | "role">, frame: typeof rfpFrame = rfpFrame) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
-  const { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, questions, kickoff } = tierAndPlan(db, rfp);
+  const { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, canSetTier, questions, kickoff } = tierAndPlan(db, rfp);
   const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const forms = requiredFormsView(db, rfp_id);
   const shownTier = tier ?? planned ?? suggested;
@@ -83,6 +83,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
     approved,
     planRunning,
     canConfirm,
+    canSetTier,
     questions,
     kickoff,
     waived,
@@ -116,8 +117,10 @@ export function tierAndPlan(db: Db, rfp: typeof rfp_opportunities.$inferSelect) 
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const planRunning = isJobLive(latestStepJob(db, rfp.rfp_id, "plan"));
   const canConfirm = pursued && milestones.length > 0 && !!suggested;
+  // D-220. Past confirming, the tier stays the person's to set until the package goes out.
+  const canSetTier = (TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state);
   // D-113: the questions every plan asks; a super admin changes them on the page.
   const questions = kickoffQuestions(db);
   const kickoff = kickoffAnswers(db, rfp.rfp_id, questions);
-  return { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, questions, kickoff };
+  return { milestones, tasks, history, tier, tierRec, suggested, planned, pursued, approved, planRunning, canConfirm, canSetTier, questions, kickoff };
 }

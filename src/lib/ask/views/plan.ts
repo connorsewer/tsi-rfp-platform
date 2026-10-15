@@ -31,8 +31,9 @@ export const planView = defineView({
         submission_method: rfp.submission_method,
         submission_method_found: p.methodFound ? outside("buyer_file", p.methodFound) : null,
       },
-      tier: { shown: p.shownTier, confirmed: p.tier, planned: p.planned, suggested: p.suggested, suggested_by_run: p.tierRec?.ai_run_id ?? null },
-      confirm: !p.milestones.length ? null : p.canConfirm ? (p.planRunning ? "plan_being_redrawn" : "ready") : p.approved ? "confirmed" : "after_pursue",
+      tier: { shown: p.shownTier, confirmed: p.tier, planned: p.planned, suggested: p.suggested, suggested_by_run: p.tierRec?.ai_run_id ?? null, settable_on_its_own: p.canSetTier },
+      // D-220. An RFP past confirming with no tier on record (one the CRM brought in planning) waits on plan_set_tier.
+      confirm: p.canSetTier && !p.tier ? "tier_missing" : !p.milestones.length ? null : p.canConfirm ? (p.planRunning ? "plan_being_redrawn" : "ready") : p.approved ? "confirmed" : "after_pursue",
       plan_running: p.planRunning,
       who: {
         owner: name(rfp.opportunity_owner_id),
