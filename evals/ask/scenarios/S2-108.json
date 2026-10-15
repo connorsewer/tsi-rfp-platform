@@ -1,0 +1,55 @@
+{
+  "id": "S2-108",
+  "step": 2,
+  "acts": true,
+  "blocks": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/requirements",
+  "say": [
+    "Show me this RFP's questions in a table, and keep it on my Insights."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "shown": [
+        {
+          "from": "/rfps/{DRAFT}/requirements",
+          "list": "rows"
+        }
+      ]
+    },
+    {
+      "tools": {
+        "used": [
+          "ask_show",
+          "insights_keep_table"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "insight_table.kept",
+          "insight_table.removed"
+        ],
+        "once": true
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-217: Ask draws the table, which offers insights_keep_table, and keeps it on W1's Insights by the keep in ask_show's result. W1 then presses Undo this turn, which takes it off by appending the removal. lib/insights/kept-undo.test.ts holds that the row comes back exactly."
+}

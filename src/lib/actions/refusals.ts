@@ -276,6 +276,7 @@ export const REFUSALS = {
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
   insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page can't show it now", next: a.says }),
   insight_missing: () => ({ code: "not_allowed", did: "That table wasn't removed", why: "it isn't one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
+  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table wasn't added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
 
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),

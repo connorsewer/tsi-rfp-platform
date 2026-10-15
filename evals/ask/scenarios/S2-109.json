@@ -1,0 +1,45 @@
+{
+  "id": "S2-109",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/insights?view=mine",
+  "say": [
+    "Take the requirements table off my Insights."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "insights_remove_table"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "insight_table.removed",
+          "insight_table.kept"
+        ],
+        "once": true
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-217: on Insights, Mine, W1 asks for their one kept table to come off. Ask takes it off by its id from the page, then W1 presses Undo this turn, which puts the same table back."
+}

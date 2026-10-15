@@ -112,6 +112,8 @@ describe("an act's door for a key (D-189)", () => {
         expect(agentDoor(def, lanes, null), def.name).toBeNull();
       }
     }
+    // An agent has no Ask tables and no Insights of its own (D-217).
+    for (const name of ["insights_keep_table", "insights_remove_table"]) expect(agentDoor(byName(name), all, "writer"), name).toBeNull();
   });
 
   it("runs only what can be taken back or proposes words, and cards the rest on a propose key", () => {

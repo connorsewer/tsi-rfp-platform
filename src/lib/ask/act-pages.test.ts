@@ -69,6 +69,6 @@ describe("the page a path is on", () => {
     expect(plan).not.toContain("section_mark_ready");
     expect(pageActs("/rfps/R-1/drafting?requirement=q-1")).toContain("answer_revise");
     expect(pageActs("/rfps")).not.toContain("chain_step_retry");
-    expect([...pageActs("/insights")]).toEqual([]);
+    expect([...pageActs("/insights")].sort()).toEqual(["insights_keep_table", "insights_remove_table"]);
   });
 });

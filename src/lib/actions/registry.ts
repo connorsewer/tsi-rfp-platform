@@ -28,6 +28,7 @@ import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
 import { FIELD_ACTIONS } from "@/lib/extract/field-actions";
 import { LIBRARY_ACTIONS } from "@/lib/library/library-actions";
 import { COMMENT_ACTIONS } from "@/lib/comments/comment-actions";
+import { INSIGHT_ACTIONS } from "@/lib/insights/insight-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -68,6 +69,7 @@ export const REGISTRY = {
   ...FIELD_ACTIONS,
   ...LIBRARY_ACTIONS,
   ...COMMENT_ACTIONS,
+  ...INSIGHT_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

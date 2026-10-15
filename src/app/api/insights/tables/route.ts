@@ -15,8 +15,9 @@ export const dynamic = "force-dynamic";
  * D-191: Ask's tables on the person's Insights. GET says which of a turn's tables are there
  * (`turn`); POST adds one, named by its turn and tool call, never by its question; DELETE takes one
  * off. Everyone signed in, viewers too: it is their own read of pages they can read, and changes
- * no record. Only while Ask's tables are on; anyone else's turn or table reads as not there. The
- * proxy has already refused a cross-site request; the writes take JSON only.
+ * no record of the work. Each add and removal writes one event on the person's own record (D-217),
+ * the same the acts Ask takes write. Only while Ask's tables are on; anyone else's turn or table
+ * reads as not there. The proxy has already refused a cross-site request; the writes take JSON only.
  */
 
 const ID = z.string().min(1).max(200);

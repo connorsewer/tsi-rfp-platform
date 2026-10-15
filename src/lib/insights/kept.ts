@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
+import { UNDID } from "@/lib/actions/reverse";
 import { isActionRefusal, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { TableBlock } from "@/lib/ask/block-shape";
@@ -9,6 +11,7 @@ import { appHref } from "@/lib/ask/markdown";
 import { turnMemo, type Memo, type View } from "@/lib/ask/view";
 import { readView, viewAt, VIEWS, type ViewRead } from "@/lib/ask/views";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { ask_conversations, ask_parts, ask_turns, insight_tables } from "@/lib/domain/schema";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 
@@ -18,8 +21,9 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
  * opens, the table is filled again from its page for whoever is looking, through Ask's own fill
  * (`fillRead`), so it is exactly as wide as the page is for them that day. A person adds only a
  * table Ask drew in one of their own conversations, sees only their own, and removes only their
- * own. Nothing records it and nothing calls a model: like keeping a conversation, it changes no
- * record of the work.
+ * own. Nothing calls a model, and no record of the work changes. D-217: keeping and taking one off
+ * are acts (`insights_keep_table`, `insights_remove_table`), so each writes one event on the
+ * person's own record, under no RFP, which Ask's Undo this turn reverses.
  */
 
 export const TABLES_MAX = 12;
@@ -69,6 +73,19 @@ function myTurn(db: Db, p: Principal, turn_id: string): boolean {
 
 type ShowPart = { toolCallId?: unknown; state?: unknown; input?: unknown; output?: { ok?: unknown } | null };
 
+/**
+ * The person's own turn whose `ask_show` call this was, found by the call alone: Ask names a table it
+ * showed by its keep, the call's id, and never sees its turn's. Null when no turn of theirs has it.
+ */
+function turnOfCall(db: Db, p: Principal, call: string): string | null {
+  const rows = db
+    .select({ turn_id: ask_parts.turn_id })
+    .from(ask_parts)
+    .where(and(sql`json_extract(${ask_parts.part}, '$.type') = 'tool-ask_show'`, sql`json_extract(${ask_parts.part}, '$.toolCallId') = ${call}`))
+    .all();
+  return rows.map((r) => r.turn_id).find((turn_id) => myTurn(db, p, turn_id)) ?? null;
+}
+
 /** A turn's drawn tables, as its steps saved them: `ask_show` calls that filled, with the input they were filled from. */
 function drawnIn(db: Db, turn_id: string): Array<{ call: string; input: ShowInput }> {
   return db
@@ -104,41 +121,110 @@ async function fill(db: Db, p: Principal, ask: TableAsk, views: readonly View[],
   return fillRead(read, ask, { views, opens });
 }
 
-/**
- * Adds a table Ask drew to the person's Insights, named by its turn and its tool call: the question
- * is read from that saved part, never from the request. Another person's turn reads as no
- * conversation at all. The question is filled once now, as every fill will, so a table that can't
- * be shown isn't kept. The same question again returns the table already kept.
- */
-export async function addTable(db: Db, p: Principal, ref: { turn_id: string; call: string }, opts: Opts = {}): Promise<{ ok: true; table_id: string } | ActionRefusal> {
-  if (!myTurn(db, p, ref.turn_id)) return refusal("conversation_missing");
-  const drawn = drawnIn(db, ref.turn_id).find((d) => d.call === ref.call);
+/** What keeping a table needs: the call that drew it, and its turn when the caller knows it (the table's own button does). */
+export type TableRef = { call: string; turn_id?: string | null };
+
+/** The table a keep names, filled now as keeping it fills it: from its own turn's saved call, never from the request. */
+async function toKeep(db: Db, p: Principal, ref: TableRef, opts: Opts): Promise<{ ask: TableAsk; title: string; views: readonly View[] } | ActionRefusal> {
+  const turn_id = ref.turn_id ?? turnOfCall(db, p, ref.call);
+  if (!turn_id || !myTurn(db, p, turn_id)) return refusal("conversation_missing");
+  const drawn = drawnIn(db, turn_id).find((d) => d.call === ref.call);
   if (!drawn) return refusal("insight_not_table");
   const views = opts.views ?? VIEWS;
   const ask = questionOf(drawn.input);
   const now = await fill(db, p, ask, views, opts.memo ?? turnMemo());
   if (!now.ok) return refusal("insight_unshown", { says: now.error });
+  return { ask, title: now.block.title, views };
+}
+
+/**
+ * The table a keep names, read and never written, for the act's card: its title as Insights will show it,
+ * or the refusal keeping it would meet (another's turn, no such table, already kept, Insights full).
+ */
+export async function tableToKeep(db: Db, p: Principal, ref: TableRef, opts: Opts = {}): Promise<{ title: string; kept: number } | ActionRefusal> {
+  const table = await toKeep(db, p, ref, opts);
+  if (isActionRefusal(table)) return table;
+  const kept = mine(db, p);
+  const already = kept.find((r) => same(stored(r), table.ask));
+  if (already) return refusal("insight_kept", { title: already.title });
+  if (kept.length >= TABLES_MAX) return refusal("insight_full", { max: TABLES_MAX });
+  return { title: table.title, kept: kept.length };
+}
+
+/** The kept row as it can be put back: what `insight_table.removed` keeps, so Undo puts the same table back in its place. */
+type Snapshot = Omit<Row, "created_at"> & { created_at?: string };
+const snapshot = (r: Snapshot): Snapshot => ({ table_id: r.table_id, actor_id: r.actor_id, title: r.title, block: r.block, from_path: r.from_path, list: r.list, columns: r.columns, sort: r.sort, row_limit: r.row_limit, rfp_id: r.rfp_id, ...(r.created_at ? { created_at: r.created_at } : {}) });
+
+/**
+ * Adds a table Ask drew to the person's Insights, named by its tool call (and its turn, when the
+ * caller knows it): the question is read from that saved part, never from the request. Another
+ * person's turn reads as no conversation at all. The question is filled once now, as every fill
+ * will, so a table that can't be shown isn't kept. The same question again returns the table
+ * already kept, and records nothing.
+ */
+export async function addTable(db: Db, p: Principal, ref: TableRef, opts: Opts = {}): Promise<{ ok: true; table_id: string; title: string; already: boolean } | ActionRefusal> {
+  const table = await toKeep(db, p, ref, opts);
+  if (isActionRefusal(table)) return table;
+  const { ask, title, views } = table;
   const rfp_id = rfpOfPage(ask.from, views);
   return db.transaction((tx) => {
     const kept = tx.select().from(insight_tables).where(eq(insight_tables.actor_id, p.actor_id)).all();
     const already = kept.find((r) => same(stored(r), ask));
-    if (already) return { ok: true as const, table_id: already.table_id };
+    if (already) return { ok: true as const, table_id: already.table_id, title: already.title, already: true };
     if (kept.length >= TABLES_MAX) return refusal("insight_full", { max: TABLES_MAX });
     const table_id = randomUUID();
-    tx.insert(insight_tables)
-      .values({ table_id, actor_id: p.actor_id, title: now.block.title, block: "table", from_path: ask.from, list: ask.list, columns: ask.columns, sort: ask.sort ?? null, row_limit: ask.limit ?? null, rfp_id })
-      .run();
-    return { ok: true as const, table_id };
+    const row = { table_id, actor_id: p.actor_id, title, block: "table" as const, from_path: ask.from, list: ask.list, columns: ask.columns, sort: ask.sort ?? null, row_limit: ask.limit ?? null, rfp_id };
+    tx.insert(insight_tables).values(row).run();
+    appendEvent(tx, p, keptEvent(row, null));
+    return { ok: true as const, table_id, title: row.title, already: false };
   });
 }
 
-/** Takes one of the person's tables off their Insights. Anyone else's reads as gone. */
-export function removeTable(db: Db, p: Principal, table_id: string): { ok: true } | ActionRefusal {
-  const gone = db
-    .delete(insight_tables)
+/** The event a table kept on Insights writes: the person's own, under no RFP. `undid` names the event it puts back, for Undo. */
+export function keptEvent(row: Snapshot, undid: Record<string, unknown> | null) {
+  return {
+    rfp_id: null,
+    event_type: "insight_table.kept" as const,
+    previous_state: null,
+    new_state: "kept",
+    reason: undid ? UNDID : null,
+    related_object_type: "insight_table",
+    related_object_id: row.table_id,
+    metadata: { table_id: row.table_id, title: row.title, from_path: row.from_path, ...(undid ?? {}) },
+  };
+}
+
+/** The event a table taken off Insights writes, with the row as it was, so Undo can put the same table back. */
+export function removedEvent(row: Snapshot, undid: Record<string, unknown> | null) {
+  return {
+    rfp_id: null,
+    event_type: "insight_table.removed" as const,
+    previous_state: "kept",
+    new_state: null,
+    reason: undid ? UNDID : null,
+    related_object_type: "insight_table",
+    related_object_id: row.table_id,
+    metadata: { table_id: row.table_id, title: row.title, from_path: row.from_path, row: snapshot(row), ...(undid ?? {}) },
+  };
+}
+
+/** One of the person's own kept tables, by its id; anyone else's reads as gone. */
+export const keptTable = (db: Db | Tx, p: Principal, table_id: string): Row | undefined =>
+  db
+    .select()
+    .from(insight_tables)
     .where(and(eq(insight_tables.table_id, table_id), eq(insight_tables.actor_id, p.actor_id)))
-    .run();
-  return gone.changes ? { ok: true } : refusal("insight_missing");
+    .get();
+
+/** Takes one of the person's tables off their Insights. Anyone else's reads as gone. */
+export function removeTable(db: Db, p: Principal, table_id: string): { ok: true; title: string } | ActionRefusal {
+  return db.transaction((tx) => {
+    const row = keptTable(tx, p, table_id);
+    if (!row) return refusal("insight_missing");
+    tx.delete(insight_tables).where(eq(insight_tables.table_id, row.table_id)).run();
+    appendEvent(tx, p, removedEvent(row, null));
+    return { ok: true as const, title: row.title };
+  });
 }
 
 /** Which of a turn's tables the person has on Insights, so Ask's table says Remove rather than a second Add. */

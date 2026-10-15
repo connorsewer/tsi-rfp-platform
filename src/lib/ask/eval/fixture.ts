@@ -930,6 +930,11 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   db.insert(S.facts_registry).values({ fact_id: speed, label: "Average speed to answer", value_text: "28 seconds", value_number: 28, unit: "seconds", source: APP_SOURCE, governance: "verified", as_of: "2026-07-15", note: "Q2 2026 contact-center report" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: speed, owner_id: personIds.SA, review_every_days: 90, confirmed_at: at(-24 * 82), confirmed_by: SA }).run();
 
+  // A table W1 kept on Insights from Ask (D-191), which Ask can take off for them (D-217).
+  db.insert(S.insight_tables)
+    .values({ table_id: fixedId("insight:W1:requirements"), actor_id: actor("W1"), title: "Requirements, Cedar Plains CPH-2026-41", block: "table", from_path: `/rfps/${DRAFT}/requirements`, list: "rows", columns: ["label"], row_limit: 10, rfp_id: DRAFT, created_at: at(-24 * 2) })
+    .run();
+
   // Every entry the fixture added is searchable, as an import leaves the library.
   reindexAll(db);
 

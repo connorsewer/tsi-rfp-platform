@@ -24,6 +24,7 @@ import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
+import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -85,6 +86,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
   ...PROPOSE_REVERSERS,
+  // D-217: a table kept on, or taken off, the person's Insights.
+  ...INSIGHT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -241,6 +244,10 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return "Added a note for the decision package";
     case "fact.new_proposed":
       return `Proposed ${quoted(m.statement)} as a new fact`;
+    case "insight_table.kept":
+      return `Kept ${t} on your Insights`;
+    case "insight_table.removed":
+      return `Took ${t} off your Insights`;
     default:
       return "A change";
   }

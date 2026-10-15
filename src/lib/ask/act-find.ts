@@ -70,9 +70,16 @@ export function actFindTool(defs: readonly ActionDef[]) {
   });
 }
 
-/** The act names a tool call or result names: the act itself, or what act_find found. A call refused as not offered counts, as the model knew its name. */
+/** The acts that take what a read returned, offered once it returns it: a table ask_show drew can be kept on Insights (D-217). */
+const TAKES: Record<string, readonly string[]> = { ask_show: ["insights_keep_table"] };
+
+/**
+ * The act names a tool call or result names: the act itself, what act_find found, or the acts that take
+ * what a read returned (`TAKES`). A call refused as not offered counts, as the model knew its name.
+ */
 function named(tool: string, output: unknown, acts: ReadonlySet<string>, into: Set<string>): void {
   if (acts.has(tool)) into.add(tool);
+  if ((output as { ok?: unknown } | undefined)?.ok === true) for (const act of TAKES[tool] ?? []) if (acts.has(act)) into.add(act);
   if (tool !== ACT_FIND) return;
   for (const found of (output as Partial<Found> | undefined)?.acts ?? []) if (acts.has(found?.name)) into.add(found.name);
 }

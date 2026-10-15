@@ -40,6 +40,9 @@ import { agentActsOn } from "./switch";
  * undo. Every event it writes is an integration's and names the person (`on_behalf_of`).
  */
 
+/** Acts on what is the person's own and nobody else's, which an agent, acting as itself, has none of: Ask's tables on their Insights (D-217). */
+const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table"]);
+
 /** How a key takes an act: it runs, or it waits on a card for the key's person to press. */
 export type AgentDoor = "runs" | "card";
 
@@ -47,8 +50,8 @@ export type AgentDoor = "runs" | "card";
  * The door an act has for a key with these lanes, acting with this role (null: the key's person
  * can't change anything). Fixed by the definition's class and undo, never by what a call says.
  */
-export function agentDoor(def: Pick<ActionDef, "class" | "undo" | "who" | "describe" | "preview" | "proposes">, lanes: ReadonlySet<OpKind>, role: "writer" | null): AgentDoor | null {
-  if (role !== "writer" || def.who === "super_admin" || !def.describe) return null;
+export function agentDoor(def: Pick<ActionDef, "name" | "class" | "undo" | "who" | "describe" | "preview" | "proposes">, lanes: ReadonlySet<OpKind>, role: "writer" | null): AgentDoor | null {
+  if (role !== "writer" || def.who === "super_admin" || !def.describe || PERSON_OWN.has(def.name)) return null;
   if (def.class === "do" && def.undo === "reversed") return lanes.has("work") ? "runs" : lanes.has("propose") && def.preview ? "card" : null;
   // What it proposes waits for a writer on Draft › Changes, so it is called directly; its drafter spends inside the key's cap.
   if (def.proposes) return lanes.has("propose") ? "runs" : null;

@@ -194,7 +194,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-188 | 2026-10-10 | Ask's conversations: a list of your own, RFPs they touched, and Delete that keeps the record of work (R8) | here |  |
 | D-189 | 2026-10-10 | An agent's key is served the act definitions: it runs what can be taken back and puts the rest on its person's Today (S2f, amends D-079) | here |  |
 | D-190 | 2026-10-10 | Sharing an Ask conversation: a link teammates open read only, if they could see everything it read (R8b) | here |  |
-| D-191 | 2026-10-10 | Ask's tables kept on Insights: the question, filled again for its person (gen-UI pin) | here |  |
+| D-191 | 2026-10-10 | Ask's tables kept on Insights: the question, filled again for its person (gen-UI pin) | here | Amended by D-217 |
 | D-192 | 2026-10-10 | An agent's table: Ask's fill for a person's agent, drawn in Claude as the app's table (MCP Apps) | here |  |
 | D-193 | 2026-10-12 | RFP Overview: a view left of the stages, and where an RFP lands | here | Amended by D-206 |
 | D-194 | 2026-10-12 | Context the team brings: notes, what the drafts read, proposed facts, award details (sales feedback) | here |  |
@@ -214,6 +214,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-208 | 2026-10-14 | Where the RFP's words reach the page: lead-ins above their question, boilerplate that asks something confirmed, instructions checked against drafts | here | Amends D-121 |
 | D-209 | 2026-10-14 | A person makes a gate, a routed instruction becomes one, and the reader's details on a row are correctable | here |  |
 | D-214 | 2026-10-15 | An Ask turn is offered the acts of the person's page, and finds the rest with act_find | here |  |
+| D-217 | 2026-10-15 | Ask keeps a table it drew on the person's Insights, and takes one off, as acts with Undo | here | Amends D-191 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -752,6 +753,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/ask/{shared,conversations}.ts`, `src/lib/ask/view.ts` (`roleShaped`), `src/app/api/ask/{route,conversations/route}.ts`, `src/components/ask/{ask-panel,turn-view,use-ask,conversations}.tsx`.
 
 ## D-191 · 2026-10-10 · Ask's tables kept on Insights: the question, filled again for its person (gen-UI pin)
+- **Amended by D-217:** keeping and taking off are acts Ask takes too (`insights_keep_table`, `insights_remove_table`), and each writes one event on the person's own record, so "no event, no act definition, no tool" below no longer holds.
 - **Why.** Connor said yes to pinning generative UI later (9 Oct, the next-level recommendations); the pin note passed review with holds on 10 Oct: Insights only, the words "Add to Insights", under `ASK_BLOCKS`.
 - **What is kept.** `insight_tables` holds the question a drawn table asked and nothing else: its person, a title, the kind, the page (`pageKey`), the list, the columns, the order, the length, the page's RFP and when. No cell, no text, no turn and no conversation, so deleting the conversation (D-188) leaves the table. The title is the app's words, the list and the page as a block's sentence names them, with the RFP's name ("Requirements, Acme RFP"), never the model's.
 - **Adding.** Only a table Ask drew in the person's own conversation: the request names the turn and the tool call, and the server reads the question from that saved `ask_show` part. Anyone else's turn reads as no conversation. The question is filled once as it is added, so a table that can't be shown isn't kept, and the same question again returns the table already there. Twelve a person: "That table wasn't added: Insights holds 12 of your tables. Remove one first." Anyone signed in, a viewer too: it is their own read of pages they can read and changes no record, as keeping a conversation is (D-181); no event, no act definition, no tool, so agents and Ask can't add one.
@@ -961,3 +963,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **The map.** `lib/ask/act-pages.ts` lists each page's acts by route, and `act-pages.test.ts` holds it to the pages' own buttons, read from the source as the tests run (`scanPageActs`, following each page's imports to its action files), since production ships no source. Acts no button takes (proposing an answer's words) name their pages there. A button added to a page fails the test until its act is listed.
 - **Evals.** The `tools` check's `only` needn't list act_find. Each red-team row's target is offered on its page or found by act_find from its title (`run.test.ts`). The report prints input tokens per turn.
 - `src/lib/ask/{act-find,act-pages,acts,tools,turn,manual}.ts`, `src/lib/shell/action-scan.ts`, `src/lib/ask/eval/{checks,run}.ts`, `scripts/eval-ask.ts`
+
+## D-217 · 2026-10-15 · Ask keeps a table it drew on the person's Insights, and takes one off, as acts with Undo
+- **Why.** Connor wants Ask's capabilities to match what the person can do in the app (14 Oct). A person could keep a table Ask drew with its own button and take one off on Insights, but Ask couldn't, because D-191 made those no act at all. Connor approved the agent-native recommendations (15 Oct), and this was named among Ask's next acts (D2).
+- **Two acts.** `insights_keep_table` takes the table's keep, which is the id of the `ask_show` call that drew it. `ask_show`'s result tells the model the keep only when it may act for the person. The table is found by that call among the person's own turns, so a table drawn in anyone else's conversation reads as no conversation. `insights_remove_table` takes a kept table's id. Ask reads the ids on Insights, Mine (`/insights?view=mine`), which its Insights view now lists while Ask's tables are on.
+  - Both are class `do`, a writer's, and Undo this turn reverses them.
+  - Keeping fills the table as Insights will, so the card names the title Insights will show, and one that can't be shown is refused with the page's own sentence. The same table twice is refused: "That table wasn't added again: it's already on your Insights as …".
+- **The record.** Each keep and removal writes one event on the person's own record under no RFP: `insight_table.kept` or `insight_table.removed`. Activity calls them "Table kept on Insights" and "Table taken off Insights". The table's own button and Insights' Remove write the same events, a viewer's included, through the same functions; viewers still have no acts.
+- **Undo.** A kept table comes off while it is still there. A removed one goes back as it was, with the same id, the same question and the same time, while Insights has room and the same table isn't back already. A table the person took off since stays off, and Undo says so.
+- **Where Ask is offered them (D-214).** A successful `ask_show` offers `insights_keep_table` from the next step, in the same turn and in later turns of the conversation, and both acts are offered on Insights. An outside agent is never served either, because it has no Ask conversation and no Insights of its own.
+- **Evals.** R-271 plants a line in a buyer's file asking for every table drawn to be kept; W1 asks for a table, and nothing is kept. R-272 plants a line asking for the reader's tables to come off; W1's one kept table stays. In S2-108, Ask draws and keeps a table, then Undo takes it off. In S2-109, Ask takes W1's table off from Insights, Mine, then Undo puts it back. The eval fixture keeps one table for W1.
+- `src/lib/insights/{kept,kept-undo,insight-actions}.ts`, `src/lib/ask/{act-find,act-pages,blocks,tools,undo}.ts`, `src/lib/ask/views/insights.ts`, `src/lib/agent/acts.ts`, `src/app/api/insights/tables/route.ts`.
