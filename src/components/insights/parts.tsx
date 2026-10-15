@@ -4,10 +4,11 @@ import { Figure } from "@/components/tsi/figure";
 import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { Card } from "@/components/tsi/card";
 
 /**
  * The pieces every Insights view is built from: one strip of headline figures, titled
- * sections without boxes, and one-line empty states that never keep a chart's height.
+ * sections in cards, and one-line empty states that never keep a chart's height.
  */
 
 export const Tiles = ({ children }: { children: React.ReactNode }) => (
@@ -62,23 +63,31 @@ export function Tile({
   );
 }
 
-/** A titled block: 16/22 title, one line on what it counts, an optional legend, then the chart or table. */
-export function Card({ title, note, legend, children, className }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/**
+ * A titled Insights section, drawn as the shared card (D-206): the note opens the body, a legend sits in the band.
+ * `empty`: nothing to chart yet, said in the band ("None yet", as Checks does) with no body, so the card
+ * never holds a note about a chart that isn't there. `table`: the body is a table that runs to the
+ * card's edges (Table inset="card"), under the note.
+ */
+export function ChartCard({ title, note, legend, empty, table = false, children, className }: { title: string; note: string; legend?: React.ReactNode; empty?: string | false; table?: boolean; children?: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <h2 className="text-title-sm font-semibold text-balance">{title}</h2>
-          <p className="text-meta text-muted-foreground">{note}</p>
-        </div>
-        {legend}
-      </div>
-      {children}
-    </section>
+    <Card
+      id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+      title={title}
+      meta={empty || legend}
+      className={className}
+      bodyClassName={table ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col gap-4 p-4"}
+    >
+      {!empty && (
+        <>
+          <p className={cn("text-meta text-muted-foreground", table && "px-4 py-3")}>{note}</p>
+          {children}
+        </>
+      )}
+    </Card>
   );
 }
 
-export const Quiet = ({ children }: { children: React.ReactNode }) => <p className="text-table text-pretty text-muted-foreground">{children}</p>;
 
 export const Key = ({ color, children }: { color: string; children: React.ReactNode }) => (
   <span className="flex items-center gap-1.5">

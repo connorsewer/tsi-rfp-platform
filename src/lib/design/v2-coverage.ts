@@ -6,7 +6,7 @@
  * whose file no longer needs it fails until it is taken off).
  *
  * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Q&A, Word changes and Activity (done);
- * 4 the places (Today's detail pane, RFPs, Intake, the Library's lists, People, Insights);
+ * 4 the places (Today, RFPs, Intake, People and Insights done; the Library's lists and entries next);
  * 5 Settings and the pages people outside the team see.
  */
 export type Coverage = "v2" | "redirect" | 1 | 2 | 3 | 4 | 5;
@@ -42,10 +42,10 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]/export/changes/[import_id]": "v2",
   "rfps/[rfp_id]/timeline": "v2",
 
-  today: 4,
-  rfps: 4,
-  intake: 4,
-  "intake/[intake_event_id]": 4,
+  today: "v2",
+  rfps: "v2",
+  intake: "v2",
+  "intake/[intake_event_id]": "v2",
   content: 4,
   // The entry and compare pages set the D-206 look but still frame a list or two by hand (History,
   // Proposed changes, the compare columns); they finish with the Library's lists.
@@ -57,8 +57,8 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "content/owners": 4,
   "content/search": 4,
   "content/changes/[import_id]": 4,
-  people: 4,
-  insights: 4,
+  people: "v2",
+  insights: "v2",
 
   settings: 5,
   "settings/people": 5,
@@ -86,7 +86,6 @@ export const HAND_BUILT_CARDS = [
   "app/r/[token]/intake-route-view.tsx",
   "app/r/[token]/loading.tsx",
   "app/r/[token]/page.tsx",
-  "components/agents/agent-request-card.tsx",
   "components/library/ask.tsx",
   "components/library/compare-view.tsx",
   "components/library/detail/content-editor.tsx",
@@ -97,16 +96,14 @@ export const HAND_BUILT_CARDS = [
   "components/library/repeated-edits.tsx",
   "components/review-link/link-comments.tsx",
   "components/shell/guide-dialog.tsx",
-  "components/today/queue.tsx",
 ];
 
 /** A component of its own named `Card`: one card component draws every card. */
-export const OWN_CARD_COMPONENTS = ["components/insights/parts.tsx"];
+export const OWN_CARD_COMPONENTS: string[] = [];
 
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS = [
   "app/content/owners/page.tsx",
-  "app/settings/people/page.tsx",
   "app/settings/system/page.tsx",
 ];
 
