@@ -139,6 +139,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
       />
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage
+        contentTitle={item.origin === "document_library" ? "Document" : "Answer"}
         content={
             <ContentEditor
               title={item.title}

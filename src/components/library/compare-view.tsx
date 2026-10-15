@@ -14,6 +14,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import type { CompareSide, Comparison, PairAct } from "@/lib/library/compare";
 import { countGrouped } from "@/lib/format/count";
 import { shortDate } from "./labels";
+import { Card } from "@/components/tsi/card";
 
 type Resolve = (input: { act: PairAct; merged_text?: string; base_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
@@ -76,10 +77,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
       )}
       {!c.retired && !canWrite && <WhoCan action="app/content/[id]/actions.ts resolvePairAction" act="keep one, keep both or merge them" />}
       {merging && (
-        <section aria-labelledby="merge-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
-          <h2 id="merge-h" className="text-table font-semibold">
-            Merged answer
-          </h2>
+        <Card id="merge-h" title="Merged answer" bodyClassName="flex flex-col gap-2 p-4">
           <p className="text-meta text-pretty text-muted-foreground">
             Starts from this entry&apos;s words. Saving writes version {c.a.version + 1} of this entry
             {["approved_trusted", "approved_with_conditions"].includes(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : ""} and retires the other as replaced by it.
@@ -116,7 +114,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
               </FormError>
             )}
           </div>
-        </section>
+        </Card>
       )}
     </div>
   );
@@ -135,19 +133,19 @@ function Side({ side: s, caption, shared, keep, locked, pending }: { side: Compa
   const chip = encode("trust", s.trust_status);
   const facts = [`Version ${s.version}`, s.usage_count ? `used ${countGrouped(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
   return (
-    <section aria-label={caption} className="flex min-w-0 flex-col rounded-md border border-border bg-surface">
-      <div className="flex flex-col gap-1.5 border-b border-border px-4 py-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
-          <span>{caption}</span>
-          <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
-          <span className="tabular-nums">{facts}</span>
-        </div>
-        <h2 className="text-table font-semibold text-pretty">
-          <TextLink href={`/content/${s.id}`} className="text-foreground">
-            {s.title}
-          </TextLink>
-        </h2>
-      </div>
+    <Card
+      id={`side-${s.id}`}
+      title={caption}
+      lead={<GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />}
+      meta={facts}
+      className="flex flex-col"
+      bodyClassName="flex flex-1 flex-col"
+    >
+      <h3 className="px-4 pt-3 text-table font-semibold text-pretty">
+        <TextLink href={`/content/${s.id}`} className="text-foreground">
+          {s.title}
+        </TextLink>
+      </h3>
       <p className="flex-1 px-4 py-3 font-reading text-reading break-words whitespace-pre-wrap">
         {s.segments.map((g, i) =>
           g.changed !== shared && g.text.trim() ? (
@@ -163,12 +161,12 @@ function Side({ side: s, caption, shared, keep, locked, pending }: { side: Compa
         )}
       </p>
       {keep && (
-        <div className="border-t border-border px-4 py-2.5">
+        <div className="border-t border-divider px-4 py-2.5">
           <Button size="sm" variant="outline" disabled={locked && !pending} pending={pending} onClick={keep}>
             Keep this one
           </Button>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

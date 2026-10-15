@@ -6,7 +6,7 @@
  * whose file no longer needs it fails until it is taken off).
  *
  * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Q&A, Word changes and Activity (done);
- * 4 the places (Today, RFPs, Intake, People and Insights done; the Library's lists and entries next);
+ * 4 the places: Today, RFPs, Intake, the Library, People and Insights (done);
  * 5 Settings and the pages people outside the team see.
  */
 export type Coverage = "v2" | "redirect" | 1 | 2 | 3 | 4 | 5;
@@ -46,17 +46,15 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   rfps: "v2",
   intake: "v2",
   "intake/[intake_event_id]": "v2",
-  content: 4,
-  // The entry and compare pages set the D-206 look but still frame a list or two by hand (History,
-  // Proposed changes, the compare columns); they finish with the Library's lists.
-  "content/[id]": 4,
-  "content/[id]/compare/[other]": 4,
-  "content/review": 4,
-  "content/inbox": 4,
-  "content/facts": 4,
-  "content/owners": 4,
-  "content/search": 4,
-  "content/changes/[import_id]": 4,
+  content: "v2",
+  "content/[id]": "v2",
+  "content/[id]/compare/[other]": "v2",
+  "content/review": "v2",
+  "content/inbox": "v2",
+  "content/facts": "v2",
+  "content/owners": "v2",
+  "content/search": "v2",
+  "content/changes/[import_id]": "v2",
   people: "v2",
   insights: "v2",
 
@@ -80,20 +78,11 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
  * component with one header band, edge, radius and shadow.
  */
 export const HAND_BUILT_CARDS = [
-  "app/content/review/page.tsx",
   "app/r/[token]/entry-view.tsx",
   "app/r/[token]/frame.tsx",
   "app/r/[token]/intake-route-view.tsx",
   "app/r/[token]/loading.tsx",
   "app/r/[token]/page.tsx",
-  "components/library/ask.tsx",
-  "components/library/compare-view.tsx",
-  "components/library/detail/content-editor.tsx",
-  "components/library/detail/panels.tsx",
-  "components/library/fact-edits.tsx",
-  "components/library/inbox-review.tsx",
-  "components/library/owner-suggestions.tsx",
-  "components/library/repeated-edits.tsx",
   "components/review-link/link-comments.tsx",
   "components/shell/guide-dialog.tsx",
 ];
@@ -103,7 +92,6 @@ export const OWN_CARD_COMPONENTS: string[] = [];
 
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS = [
-  "app/content/owners/page.tsx",
   "app/settings/system/page.tsx",
 ];
 
