@@ -16,7 +16,8 @@ const head = (c: ConversationRow | null, pageRfp: string | null) => renderToStat
 
 describe("Ask's finish pass", () => {
   it("sets the empty headline in Geist at title size: Literata marks buyer words only (DESIGN.md Ask, Type)", () => {
-    const empty = panel.slice(panel.indexOf("function Empty("), panel.indexOf("function Empty(") + 1200);
+    const start = panel.indexOf("function Empty(");
+    const empty = panel.slice(start, panel.indexOf("\nfunction ", start + 1));
     expect(empty).toContain('<p className="text-title font-semibold text-balance">');
     expect(empty).not.toContain("font-reading");
   });
