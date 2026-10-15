@@ -283,14 +283,14 @@ export function ContentEditor({
 function History({ lines, current, onRestore }: { lines: VersionLine[]; current: number; onRestore?: (l: VersionLine) => void }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <ol className="divide-y divide-border rounded-md border border-border bg-surface text-table">
+    <ol className="divide-y divide-divider border-y border-divider text-table">
       {[...lines].reverse().map((l) => (
         <li key={l.version}>
           <button
             type="button"
             aria-expanded={open === l.version}
             onClick={() => setOpen(open === l.version ? null : l.version)}
-            className="flex w-full items-baseline gap-3 px-3.5 py-2 text-left hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
+            className="flex w-full items-baseline gap-3 px-1 py-2 text-left hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
           >
             <span className="w-8 shrink-0 font-mono text-meta text-muted-foreground">v{l.version}</span>
             <span className="min-w-0 flex-1 truncate">
@@ -300,7 +300,7 @@ function History({ lines, current, onRestore }: { lines: VersionLine[]; current:
             <span className="shrink-0 text-meta text-tertiary">{l.version === current ? "Current" : l.at}</span>
           </button>
           {open === l.version && (
-            <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
+            <div className="border-t border-divider bg-surface-subtle px-3 py-3">
               {l.title && <p className="mb-2 font-semibold">{l.title}</p>}
               <div className="text-muted-foreground">
                 <RichBlocks text={l.body} blockClassName="mb-3 last:mb-0" />

@@ -115,7 +115,7 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
     ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
   ];
   return (
-    <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="doc-h" className="mb-5 border-b border-divider pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="doc-h" className="min-w-0 text-table font-semibold break-words">
           {m.file.name}
