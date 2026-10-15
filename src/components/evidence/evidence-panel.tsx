@@ -9,7 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { TrustChip } from "@/components/library/trust-chip";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { citedPassageFor, passageLeaf, useScrollToPassage } from "./cited-passage";
+import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
@@ -434,7 +434,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const a = data.answer!;
   const i = data.item;
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
-  const passage = citedPassageFor(i.content_item_id);
+  const passage = useCitedPassage(i.content_item_id);
   const bodyRef = useScrollToPassage(`${i.content_item_id}:${passage ?? ""}`);
   return (
     <div className="flex min-h-full flex-col">

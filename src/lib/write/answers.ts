@@ -60,13 +60,25 @@ export function sectionOf(label: string | null): string {
  * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
  * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
  */
-export function outlineFor(db: Db, rfpId: string): { headed: boolean; section: (q: { requirement_id: string; source_label: string | null }) => string; place: Map<string, number> } {
+export function outlineFor(db: Db, rfpId: string): {
+  headed: boolean;
+  section: (q: { requirement_id: string; source_label: string | null }) => string;
+  subsection: (q: { requirement_id: string }) => string | null;
+  place: Map<string, number>;
+} {
   const rows = inDocumentOrder(db, rfpId);
   const headed = rows.some(isHeading);
   const paths = headed ? headingPaths(rows) : new Map<string, typeof rows>();
   return {
     headed,
     section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : sectionOf(q.source_label)),
+    subsection: (q) => {
+      const path = paths.get(q.requirement_id) ?? [];
+      const h = path.length > 1 ? path[path.length - 1] : null;
+      if (!h) return null;
+      const label = h.source_label?.trim();
+      return label && !h.requirement_text.startsWith(label) ? `${label} ${h.requirement_text}` : h.requirement_text;
+    },
     place: new Map(rows.map((r, i) => [r.requirement_id, i] as const)),
   };
 }
@@ -99,6 +111,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
       text: q.requirement_text,
       section: outline.section(q),
+      subsection: outline.subsection(q),
       status: d?.status ?? null,
       version: d?.version ?? null,
       flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
