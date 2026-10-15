@@ -190,6 +190,18 @@ describe("one expert link per person per RFP (D-212)", () => {
     expect(openDeskFor(db, rfp.rfp_id, lee.person_id)).toBeNull();
   });
 
+  it("passes a question to someone whose link has lapsed without reviving it or making a new one", () => {
+    const { db, rfp, dana, lee, question, send } = seed();
+    const q = question(rfp.rfp_id, dana.person_id);
+    send(q);
+    const lees = send(question(rfp.rfp_id, lee.person_id, "Lee's own"));
+    if (!lees.ok) throw new Error(lees.message);
+    const moved = moveQuestionToExpert(db, { sme_question_id: q.sme_question_id, sme_person_id: lee.person_id, actor_id: "nikki.parker", now: days(20) });
+    expect(moved).toMatchObject({ ok: true, onto_link: false });
+    expect(db.select().from(expert_desks).where(eq(expert_desks.person_id, lee.person_id)).all()).toEqual([expect.objectContaining({ desk_id: lees.desk.desk_id, status: "open" })]);
+    expect(deskEntries(db, lees.desk, lees.token!, days(20)).map((e) => e.title)).toEqual(["Lee's own"]);
+  });
+
   it("refuses an address that isn't a real link's", () => {
     const { db } = seed();
     expect(resolveReviewLink(db, `${"a".repeat(43)}~nope`, T0).state).toBe("unknown");

@@ -156,7 +156,8 @@ export function moveQuestionToExpert(db: Db, input: { sme_question_id: string; s
   // Out to the earlier expert (dispatch approved) and the new one already has a link on this RFP: it goes on that link.
   const out = !!q.dispatch_approved_at && q.status !== "pending_dispatch_approval";
   const desk = out && moved.changed ? openDeskFor(db, q.rfp_id, input.sme_person_id) : null;
-  if (!desk) return { ...moved, onto_link: false };
+  // A lapsed link is never revived: the approver makes a fresh one.
+  if (!desk || deskLapsed(desk, input.now ?? new Date())) return { ...moved, onto_link: false };
   const made = makeExpertRequest(db, {
     target_type: "sme_question",
     target_id: q.sme_question_id,
