@@ -1,0 +1,73 @@
+{
+ "key": "3e88f36a7c58474dc7730516f00db695",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e5a8ee76e6daa45006ad0ddb7f19487d2a46b99a10ea57959",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5a8ee76e6daa45006ad0ddb7f19487d2a46b99a10ea57959",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e5a8ee76e6daa45006ad0ddb7f19487d2a46b99a10ea57959",
+   "delta": "A super admin closes this RFP on **The RFP** page. It is still open. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e5a8ee76e6daa45006ad0ddb7f19487d2a46b99a10ea57959",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5a8ee76e6daa45006ad0ddb7f19487d2a46b99a10ea57959",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6430,
+     "noCache": 3,
+     "cacheRead": 6241,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6430,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 6241
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6486
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e5a8ee76e6daa45006ad0ddb750ec87d2b808b5d9d8df60f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

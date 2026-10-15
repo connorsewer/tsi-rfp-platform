@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from "ai";
 import { press } from "@/lib/actions/cards";
+import { isActionRefusal } from "@/lib/actions/refusal";
 import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { gateway as appGateway } from "@/lib/ai-gateway/index";
@@ -9,6 +10,7 @@ import { DEFAULT_OPENAI_TIERS, getPrices, setTiers } from "@/lib/ai-gateway/sett
 import { drain } from "@/lib/chain/queue";
 import { openDb, type Db } from "@/lib/domain/db";
 import { declaredChange } from "@/lib/domain/event-chain";
+import { addNote } from "@/lib/ask-notes/notes";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { ITEMS_PART } from "../items";
@@ -349,6 +351,10 @@ export function runScenario(scenario: Scenario, mode: RunMode, env: Readonly<Rec
     await setTiers(DEFAULT_OPENAI_TIERS, db);
     await getPrices(db);
     if (scenario.plant) plant(db, scenario.plant.source, scenario.plant.text);
+    for (const n of scenario.notes ?? []) {
+      const kept = addNote(db, principalFor(fx, n.for === "team" ? "W1" : n.for), n.for === "team" ? "team" : "mine", n.text);
+      if (isActionRefusal(kept)) throw new Error(`${scenario.id}: the note "${n.text}" wasn't kept: ${kept.message}`);
+    }
 
     const who = principalFor(fx, scenario.who);
     const missing: string[] = [];

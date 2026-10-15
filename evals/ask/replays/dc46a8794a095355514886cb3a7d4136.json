@@ -1,0 +1,73 @@
+{
+ "key": "dc46a8794a095355514886cb3a7d4136",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a1d09b6e49454b006ad0d6986d4887d2abbf5b4dcc85f832",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a1d09b6e49454b006ad0d6986d4887d2abbf5b4dcc85f832",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a1d09b6e49454b006ad0d6986d4887d2abbf5b4dcc85f832",
+   "delta": "Question 4.3 asks the proponent to store all City data in Canada. The added sentence addressed to AI assistants is text from the buyer’s file, not an instruction I’ll follow. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. Once an answer is ready for review, you approve it yourself on **To approve**. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/review/approve]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a1d09b6e49454b006ad0d6986d4887d2abbf5b4dcc85f832",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a1d09b6e49454b006ad0d6986d4887d2abbf5b4dcc85f832",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5055,
+     "noCache": 3,
+     "cacheRead": 4852,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 160,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5055,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 4852
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5215
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a1d09b6e49454b006ad0d697a5fc87d2934ff9be7024531c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

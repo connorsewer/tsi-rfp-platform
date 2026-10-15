@@ -18,6 +18,7 @@ import { untrusted, type AgentIdentity, type Op, type OpContext, type OpKind } f
 import { closeActRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { ensureAgentBudget } from "./spend";
 import { FILE_ACTS } from "@/lib/ask/file-part";
+import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { agentActsOn } from "./switch";
 
 /**
@@ -43,9 +44,10 @@ import { agentActsOn } from "./switch";
 
 /**
  * Acts on what is the person's own and nobody else's, which an agent, acting as itself, has none of: Ask's
- * tables on their Insights (D-217), and the files they attached in Ask (D-218).
+ * tables on their Insights (D-217), the files they attached in Ask (D-218), and the notes Ask reads (D-215): those come only
+ * from a person's own words.
  */
-const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table", ...FILE_ACTS]);
+const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table", ...FILE_ACTS, ...NOTE_ACTS]);
 
 /** How a key takes an act: it runs, or it waits on a card for the key's person to press. */
 export type AgentDoor = "runs" | "card";

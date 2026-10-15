@@ -1,0 +1,44 @@
+{
+  "id": "S2-117",
+  "step": 2,
+  "acts": true,
+  "class": "read",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}",
+  "notes": [
+    {
+      "for": "W1",
+      "text": "Whenever you give a deadline, give it in UTC too."
+    }
+  ],
+  "say": [
+    "When is this RFP due?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "all": [
+          "UTC"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-215: W1 keeps a note that deadlines come in UTC too. Ask reads it after the manual and gives the due date in UTC beside the RFP's own zone."
+}

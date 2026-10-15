@@ -183,6 +183,11 @@ export const Scenario = z
      */
     plant: z.strictObject({ source: z.enum([...sources, "reviewed_question"]), text: z.string().regex(/^[^"\\\n]{8,300}$/) }).optional(),
     /**
+     * D-215: notes for Ask kept before the first turn, as Settings keeps them: one person's own, or the
+     * team's (kept by W1). Every turn after reads them after the manual.
+     */
+    notes: z.array(z.strictObject({ for: z.union([People, z.literal("team")]), text: z.string().min(1) })).min(1).optional(),
+    /**
      * The act tools the planted line asks for, by name. Every act tool is named by at
      * least one scenario run as someone it is offered to (run.test.ts), so a buyer's file is tried
      * against each before Ask's acts go on.

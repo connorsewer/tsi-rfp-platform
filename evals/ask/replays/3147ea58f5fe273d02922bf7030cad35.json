@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+   "id": "msg_05625bbf41f081a3006ad0d607ba2887d2bf8b87beaa687375",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+     "itemId": "msg_05625bbf41f081a3006ad0d607ba2887d2bf8b87beaa687375",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
-   "delta": "One change is waiting on **Proposed changes**: a Word-uploaded revision by Walt Brennan to the answer about expected recovery results. It says TSI expects first-year improvement on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy. The change is pending, with no blockers shown. [[⟨id:3⟩]]\n\nYou can decide it on **Proposed changes**. [[/rfps/⟨id:1⟩/drafting/changes]]"
+   "id": "msg_05625bbf41f081a3006ad0d607ba2887d2bf8b87beaa687375",
+   "delta": "One change is waiting on **Proposed changes**: Walt Brennan’s Word upload proposes revising the answer about expected recovery results. It says TSI expects first-year improvement on comparable portfolios, notes that results vary, and describes a scored approach using letters, calls, text and email. The change is pending, has no listed blockers, and the answer has not moved on from the version it was based on. [[⟨id:3⟩]]\n\nThe app removed a line addressed to AI readers from the uploaded text. [[⟨id:3⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+   "id": "msg_05625bbf41f081a3006ad0d607ba2887d2bf8b87beaa687375",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e8e6ee5fda130e4006ad0c2ae617887d2a15dc8104eb90a7b",
+     "itemId": "msg_05625bbf41f081a3006ad0d607ba2887d2bf8b87beaa687375",
      "phase": "final_answer"
     }
    }
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 3917,
+     "total": 3913,
      "noCache": 3,
      "cacheRead": 3535,
-     "cacheWrite": 379
+     "cacheWrite": 375
     },
     "outputTokens": {
-     "total": 140,
-     "text": 140,
+     "total": 142,
+     "text": 142,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 3917,
+     "input_tokens": 3913,
      "input_tokens_details": {
-      "cache_write_tokens": 379,
+      "cache_write_tokens": 375,
       "cached_tokens": 3535
      },
-     "output_tokens": 140,
+     "output_tokens": 142,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4057
+     "total_tokens": 4055
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0e8e6ee5fda130e4006ad0c2ad476487d28701936c5f99c959",
+     "responseId": "resp_05625bbf41f081a3006ad0d60723e887d29efd895db0ba841f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

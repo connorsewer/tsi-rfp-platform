@@ -1,0 +1,73 @@
+{
+ "key": "e99e51dc9f596d8268c57b0c92ef6452",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fLai1uWUJetgis7DwfAgduPJ",
+   "toolName": "file_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fLai1uWUJetgis7DwfAgduPJ",
+   "delta": "{\"file_id\":\"⟨id:7⟩\",\"from\":1}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fLai1uWUJetgis7DwfAgduPJ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fLai1uWUJetgis7DwfAgduPJ",
+   "toolName": "file_read",
+   "input": "{\"file_id\":\"⟨id:7⟩\",\"from\":1}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0dba8bee08236431006ad0d7eabb6c87d28bc6522955d97f1f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12217,
+     "noCache": 3,
+     "cacheRead": 11831,
+     "cacheWrite": 383
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12217,
+     "input_tokens_details": {
+      "cache_write_tokens": 383,
+      "cached_tokens": 11831
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12260
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dba8bee08236431006ad0d7e9b45487d2b0aec7e64022a4f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_06044e6ccfa91040006ad0c33eb6c087d294c45c639f60f722",
+   "id": "msg_014df562d79e9c59006ad0d69b747487d28706671668d8dd2d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_06044e6ccfa91040006ad0c33eb6c087d294c45c639f60f722",
+     "itemId": "msg_014df562d79e9c59006ad0d69b747487d28706671668d8dd2d",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_06044e6ccfa91040006ad0c33eb6c087d294c45c639f60f722",
-   "delta": "The entry says patients who cannot pay in full can set up a payment plan with an agent, under terms that follow the client’s financial assistance policy. It is an imported entry that has not been reviewed. [[/content/⟨id:1⟩]]"
+   "id": "msg_014df562d79e9c59006ad0d69b747487d28706671668d8dd2d",
+   "delta": "The entry says patients who cannot pay in full can set up a payment plan with an agent, on terms that follow the client’s financial assistance policy. It is **imported and unreviewed**. [[/content/⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_06044e6ccfa91040006ad0c33eb6c087d294c45c639f60f722",
+   "id": "msg_014df562d79e9c59006ad0d69b747487d28706671668d8dd2d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_06044e6ccfa91040006ad0c33eb6c087d294c45c639f60f722",
+     "itemId": "msg_014df562d79e9c59006ad0d69b747487d28706671668d8dd2d",
      "phase": "final_answer"
     }
    }
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_06044e6ccfa91040006ad0c33e22cc87d2a4b5ffd2aec3b590",
+     "responseId": "resp_014df562d79e9c59006ad0d69adca487d2abb14fbdf0d1c0fe",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

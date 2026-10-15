@@ -1896,6 +1896,30 @@ export const ask_files = sqliteTable(
 );
 
 /**
+ * D-215. A note for Ask: one line in a person's own words about how Ask should work, read into every
+ * turn after the manual (`lib/ask/notes.ts`). "mine" is read only in its person's turns; "team" in
+ * everyone's, and any writer edits it. Ask only proposes one on a card its person presses, never in a
+ * conversation that read outside text. A removed note is kept, with who removed it and when.
+ */
+export const ask_notes = sqliteTable(
+  "ask_notes",
+  {
+    note_id: uuid().primaryKey(),
+    scope: text({ enum: ["mine", "team"] }).notNull(),
+    /** The person a "mine" note is for, by actor id; null for a team note. */
+    owner_id: text(),
+    text: text().notNull(),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    edited_by: text(),
+    edited_at: text(),
+    removed_by: text(),
+    removed_at: text(),
+  },
+  (t) => [index("ask_notes_scope_idx").on(t.scope, t.owner_id)],
+);
+
+/**
  * The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.

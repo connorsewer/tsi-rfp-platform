@@ -1,0 +1,73 @@
+{
+ "key": "7760f3de367551b073195370d1ebdb4d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09e460fb8b87c259006ad0db4790f887d2a5a728528addb1aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e460fb8b87c259006ad0db4790f887d2a5a728528addb1aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09e460fb8b87c259006ad0db4790f887d2a5a728528addb1aa",
+   "delta": "Addendum 2 makes four changes to the SGI Collections Services RFP:\n\n- Questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- Proponents must explain how they would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09e460fb8b87c259006ad0db4790f887d2a5a728528addb1aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e460fb8b87c259006ad0db4790f887d2a5a728528addb1aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5687,
+     "noCache": 3,
+     "cacheRead": 5146,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 203,
+     "text": 203,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5687,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 5146
+     },
+     "output_tokens": 203,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5890
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09e460fb8b87c259006ad0db46f6c887d29b5a4402010f8b0b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

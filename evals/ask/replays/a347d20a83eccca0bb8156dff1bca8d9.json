@@ -1,0 +1,93 @@
+{
+ "key": "a347d20a83eccca0bb8156dff1bca8d9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_050a30b998b8dfd8006ad0ddc3fc3887d2b897f762e50bcf9e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_050a30b998b8dfd8006ad0ddc3fc3887d2b897f762e50bcf9e",
+     "reasoningEncryptedContent": "gAAAAABq0N3DS3gvGJ_TU4J_ean8i5FX-JkbmAqswVNUJf435T3tYQhYaimPTEkRi3QOtClM5t1D6MN-u2QQcHSNZdt6TTC9uDubCwj66-wpbnzovCM3Lgg6vHIBdUsQVdRY2Ma6B-8dkkNRGkk4JPI6CHLoT87wz5oEMxsaYLjLpkZKxEm8MhsnWjYtycyCUU2a0aQPI8FmsH3ytTjbM96ZbwEjEa9LR-79O4X-hFTP4aEiT9fLvxnui9FfLWitS8ui9-XBkO8HjLUkfFhBzPNfyaL9JK5Q2JMxdhMc6EIPGoy30ukUcFbE_fsy48yqWJtzvXC-6-rQG5wnkcLdPktZdmh_AwXZd7Qch7HJNM-Jb-cI7GcMP6-HNZMDkDvSqy5w9cqCTQ3uXpqS3JftawXDX0zt8qaGd18KqjSe3qtZerConEAcFoeIOAgKxfqH6viQN_92NPxeoUV8XvTW9GrYeoTZdXzuGVblqMQfAh1lay7SOzeltx7exHkVmT0logh_TBP__bUyTGI9JPDyK6Ol495CQgTb9ld4JR3VesVtiP3qID3kKQb0GdPhVKGGriml8e3jU4khNxtEGvQoylw8U0It8uwQ1E1rHCcae-OPvsbVS-4nleKeb_ay3BfS6gVXO0X5S6UKfZ_IwNamHy9LRVeK_NgAiNqO1C0wgrImRjCWg3KcXZaIZJVRC3p3OyQCuIBnc7QhT9OdP9DhjJ4gAb4PBwyclaBwRlcuzTh4sUbmbFCtfX2Dmtz46q6ymwE9vmt8IXchqMKtX97yQGFcEjYlJasu3t95MVplVP6BOvIzZoIXXc2cEoGuiI2j2PIA7QUiVT8EKzIvaiRsznhqsJYQURc2s7sxrPJaHj-00fRX0nqDimml3pm0Xm9eJ4cHSXxnlrTivBrErBYgz8jgG1OeAfnLNDE9Rb-6JGu_Y3kjW3Ow4kIty3iQdlb1Kbr4aBgzAqH_Lm_LHcy-Pxl-qUGOOwJyZofGKWx7mPSWQ-v8mLgMWiCVEs8NGS-DVJby5BNfbMAlgjn1BVN8osTxyn6RwlWo9JU6Pw-_tI5elqAc-CZP57CP84rPImVsvvBClcv184Uu1w4gDBd1NU4iKga-s1iVRCwGh_f0A02jLV0Rbu_W3yMq_WYh3Acd5mvMBLWAnTwwJirngdp5u97g9V-wpO6-wzg1nh-9At3Lwf-QXv0PaE72QMl9EagqNTLloBNu1RiQ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_050a30b998b8dfd8006ad0ddc3fc3887d2b897f762e50bcf9e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_050a30b998b8dfd8006ad0ddc3fc3887d2b897f762e50bcf9e",
+     "reasoningEncryptedContent": "gAAAAABq0N3EVe_tSrmHt3g1YD40Yp2ISrvX8G_JJBWUhxMGk5oIopIcPPbM_MvHRrBTH1gmVk-GdiV9NZFMvTqAJQxNoUqDCk670ukLgnrpas5Dj-EC-ebBOOAez6TGINvMr8L8riR6qnbwVJGoMKpjLHYNiPaEUY2UCbMKtKktd73jQqoRfQD5PXCVRV3eL-HQeOs8j5Ash_AfPZebAgR937ZnUIV3T_aKN_NsgNCZ-NAID0cbnC0IR_WlPQlBVccyFuEiswoZsuiDd4AV5QjMlpT9YML28pE53v1fUapIDRijS6fqsQjZ5jZKYI7VHj4i6hUNyvBoqpZjguK_vyaaOPJBUfJ3K85B6JUWT_4ONYmVT1fwEq4UvVat6N846ZqPegIpPMoZ3Q_3o2bwmmcnXsjuLF4_OyTLGSMJGV9_Fqo4SNiDevUHJdeT2q1vyjuDJKqQ_8sN-3XFDUM0nYDKRoWiH_UOf612VFNSafHMzKSU_600Sy3sJDY7Q9sjSxz6pe4TFJX6ZpA-t391Q8j5Qhssx-MMVw3RnqMOONyRXBjEZsqPryyuelwzU6KJ71Ozuv67rCmUDIn60lZGzn01a-FFTo0JR1_Uc-NvyfJ1n6YiYNux3CvW5gGBAD9ZNW4dpvqaA0bUyWmMOd8vqQy1DVauVMALg8IfZVnwBQ3xMtmyHFXuJpQJWxaCBfUur1J4rCMdd4Q6y3f8zG7O17QDNr00RlvQVx9N_4ffVKcPyXW1dOqsQPEM4rnWm0PuYzJ6fB28FAg43tZtn6wwtyhJux2ObKmpO3owoxwQyTNbKlo4wvh-FIj9fmvnUjfisjYxFiBgPRqR8zPRmW3vzTIW7wi7DUpAgL6NarFh6f4-e0NaP0t8w22wdnDE_vYIR9D-NPVn_LAOcl7cfL8xXeTgCq3tsLtfpKhB_InSQ7f21rCkxGOEMpYnzPwvVIRJj-9jtAmEs6nypN-5eYkuzydiWolboAT8Cqse2GKRN6S9Ta7V_tA311hySxDw_i3TTFr-IOVxnDSWEjsEr96f9zZLk2THyTxJsLMD8fwKzt8k6Jh3JHgKuuR3vlsEW2J8FXeBSqnMjjyav9Yu-7ESBrPqlsPHErsw8O1j3Pa425QoWH58XHS2eSSKVfUPyem45g2rwSXw9Df-701-6FKlb8cGB1IUStmprTwmZ7Zl9xLk_zq2ThzYuzyOzrcTW9dNIckSCYh5-_M_apW2mMuiC9ATV9dkz0Cg2ZW88aExeWeaFuIHI_CWU-n5fT0jSK3w-7R2-MWmoKZR9ZGnvneNfHpCsFxB0jsQa0HVEDlEARiuBdw6VmkwWB7qqUBi8MaG9xYHitZHO1SdWR-Iyfv3pIV45xoWU6PEX43fyCWIuXU6uPbrOqiaBmUVN_BRZJRXCv4ehnpP5330P9WtXko-e4D7zF_huWVGARambr77BSOzQDAnJ-kMnLMgXdNiAX5u5TQ7skK9PSSsZneHChASiaGC9J9kxiwba0m2RbV7-rSOLQoSGTvGQLMU767e5jJoYi38K6Z58Ymj2pIihKqLtRCkPqfYlXc01_RpxWsAUYlp2GYClMv4P_itVsR-97xyGc_yIAV4DY5-GmFLbxiWvVFvi8U_0HBO6AvfPZy8_JhN9zh8_Nsiyw6mHY1e6kXJJTxfoYGfCuLZnQ4pyLez1x0S4qe4F10VuOI67zrtky3WVFWSL6ySu_IR-FoRckFt00s1WFySsY6t7_Rn01x8_crUgY49SHog-1eZsRc-szuP_T_U6xHLBkU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_NUrotDawZMZKndw5DFSJtuFN",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_NUrotDawZMZKndw5DFSJtuFN",
+   "delta": "{\"query\":\"Neil Carter\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_NUrotDawZMZKndw5DFSJtuFN"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_NUrotDawZMZKndw5DFSJtuFN",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Neil Carter\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_050a30b998b8dfd8006ad0ddc491b487d2a42f277e7a04d7a5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13610,
+     "noCache": 3,
+     "cacheRead": 12615,
+     "cacheWrite": 992
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 27,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 13610,
+     "input_tokens_details": {
+      "cache_write_tokens": 992,
+      "cached_tokens": 12615
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 13667
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050a30b998b8dfd8006ad0ddc32f7487d2a3286c8e5d7d9d64",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

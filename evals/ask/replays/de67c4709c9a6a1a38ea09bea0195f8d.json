@@ -1,0 +1,73 @@
+{
+ "key": "de67c4709c9a6a1a38ea09bea0195f8d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0597088d08e2671c006ad0d8e2fcb887d2943523d081e2ad19",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0597088d08e2671c006ad0d8e2fcb887d2943523d081e2ad19",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0597088d08e2671c006ad0d8e2fcb887d2943523d081e2ad19",
+   "delta": "You’ve spent **$0.36** on AI this week, out of your **$20** weekly allowance. That includes AI work you start outside Ask, too."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0597088d08e2671c006ad0d8e2fcb887d2943523d081e2ad19",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0597088d08e2671c006ad0d8e2fcb887d2943523d081e2ad19",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10503,
+     "noCache": 3,
+     "cacheRead": 10421,
+     "cacheWrite": 79
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10503,
+     "input_tokens_details": {
+      "cache_write_tokens": 79,
+      "cached_tokens": 10421
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10542
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0597088d08e2671c006ad0d8e1a62487d2b6bb01b0f4d61a35",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

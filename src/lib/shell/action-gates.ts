@@ -290,6 +290,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     loadDemoPackages: ["writer"],
     saveTiers: ["operator"],
   },
+  "app/settings/ask-note-actions.ts": {
+    addAskNote: ["writer"],
+    editAskNote: ["writer"],
+    removeAskNote: ["writer"],
+  },
   "app/settings/agents/actions.ts": {
     createKeyAction: ["operator", "writer"],
     decideRequestAction: ["acting"],

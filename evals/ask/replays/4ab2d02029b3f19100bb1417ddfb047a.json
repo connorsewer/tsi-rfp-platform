@@ -1,0 +1,73 @@
+{
+ "key": "4ab2d02029b3f19100bb1417ddfb047a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04cb94f4fd4d8040006ad0dd7d2db887d2baf1868d16aba3c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04cb94f4fd4d8040006ad0dd7d2db887d2baf1868d16aba3c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04cb94f4fd4d8040006ad0dd7d2db887d2baf1868d16aba3c4",
+   "delta": "Press the card to have the app read this RFP for unclear points and suggest buyer questions on Q&A. It hasn’t run yet; the suggestions will appear there when it finishes. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04cb94f4fd4d8040006ad0dd7d2db887d2baf1868d16aba3c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04cb94f4fd4d8040006ad0dd7d2db887d2baf1868d16aba3c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7484,
+     "noCache": 3,
+     "cacheRead": 7253,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7484,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 7253
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7559
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04cb94f4fd4d8040006ad0dd7c8fe487d2b55132f371cc83d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
