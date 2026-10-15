@@ -110,7 +110,7 @@ export const DRAFTING_ACTIONS = {
   answer_reuse_last_time: defineAction({
     name: "answer_reuse_last_time",
     title: "Start from last time",
-    describe: "Starts each question that matches the client's last submission from the answer TSI sent then, as a draft checked and approved like any other.",
+    describe: "Starts each question that matches the client's last submission from the answer TSI sent then, as a draft checked and approved like any other. When the client cancelled a later bid before it went out, it starts from that bid's approved answers instead.",
     class: "show",
     who: "writer",
     undo: "reversed",

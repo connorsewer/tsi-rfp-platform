@@ -18,6 +18,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
 
@@ -26,6 +27,7 @@ import { refusal as refusal_ } from "@/lib/actions/refusals";
  * to the same client before, the RFP header says when and how it went, and the questions that
  * match the last submission can start from what was sent. A reused answer is an ordinary
  * draft: it still goes through checks and an owner's approval. What's left to draft is new.
+ * D-224: a bid the client cancelled before it went out counts too when it came later, through its approved answers.
  */
 
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
@@ -54,10 +56,15 @@ export interface LastBid {
   awarded_to: string | null;
   /** D-194 3c: the winning price or fee the debrief recorded, with its unit in words. */
   award_price: string | null;
+  /** False for a bid the issuer cancelled before TSI submitted it (D-224): its approved answers are what there is to start from. */
+  went_out: boolean;
 }
 
-/** The most recent other RFP from the same client that TSI submitted, or null. */
-export function lastBid(db: Db, rfp_id: string): LastBid | null {
+type Rfp = typeof rfp_opportunities.$inferSelect;
+type Dated = { o: Rfp; at: string };
+
+/** This RFP, and every other RFP from the same client that came due before it, each with the date it went out or was due. */
+function priorsOf(db: Db, rfp_id: string): { rfp: Rfp; priors: Dated[]; receipts: Map<string, string> } | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   const key = clientKey(rfp.issuer_name);
@@ -65,19 +72,21 @@ export function lastBid(db: Db, rfp_id: string): LastBid | null {
   const receipts = new Map(
     db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all().map((r) => [r.rfp_id, r.at] as const),
   );
-  const prior = db
+  const priors = db
     .select()
     .from(rfp_opportunities)
     // D-132: a practice RFP is never "last time".
     .where(and(ne(rfp_opportunities.rfp_id, rfp_id), notPractice(rfp_opportunities.rfp_id)))
     .all()
     .filter((o) => clientKey(o.issuer_name) === key || (rfp.account_id && o.account_id === rfp.account_id))
-    .filter((o) => SENT.includes(o.lifecycle_state) || receipts.has(o.rfp_id))
     .map((o) => ({ o, at: receipts.get(o.rfp_id) ?? o.submission_deadline ?? o.created_at }))
-    // Only bids that went out before this one is due: "last time", not a later rebid.
+    // Only bids due before this one: "last time", not a later rebid.
     .filter(({ at }) => at < (rfp.submission_deadline ?? "9999"))
-    .sort((a, b) => b.at.localeCompare(a.at))[0];
-  if (!prior) return null;
+    .sort((a, b) => b.at.localeCompare(a.at));
+  return { rfp, priors, receipts };
+}
+
+function describeBid(db: Db, prior: Dated, went_out: boolean): LastBid {
   const outcome = db
     .select()
     .from(outcome_records)
@@ -85,7 +94,8 @@ export function lastBid(db: Db, rfp_id: string): LastBid | null {
     .orderBy(desc(outcome_records.confirmed_at))
     .get();
   const debrief = db.select().from(debriefs).where(eq(debriefs.rfp_id, prior.o.rfp_id)).orderBy(desc(debriefs.recorded_at)).get();
-  const fromState = prior.o.lifecycle_state === "won_closed" ? "won" : prior.o.lifecycle_state === "lost_closed" ? "lost" : null;
+  const state = prior.o.lifecycle_state;
+  const fromState = state === "won_closed" ? "won" : state === "lost_closed" ? "lost" : state === "cancelled_closed" ? "cancelled" : null;
   return {
     rfp_id: prior.o.rfp_id,
     rfp_name: prior.o.rfp_name,
@@ -94,7 +104,54 @@ export function lastBid(db: Db, rfp_id: string): LastBid | null {
     reason: outcome?.outcome_reason?.trim() || null,
     awarded_to: debrief?.awarded_to?.trim() || null,
     award_price: debrief?.award_price?.trim() || null,
+    went_out,
   };
+}
+
+function lastSent(db: Db, rfp_id: string): Dated | null {
+  const p = priorsOf(db, rfp_id);
+  return p?.priors.find(({ o }) => SENT.includes(o.lifecycle_state) || p.receipts.has(o.rfp_id)) ?? null;
+}
+
+/**
+ * D-224. The newest bid to this client that the issuer cancelled before TSI submitted it, and that
+ * has approved answers. Clients often reissue a cancelled RFP, and those answers are TSI's latest
+ * words on its questions. A duplicate is the same bid entered twice, so it never counts (D-145).
+ */
+function lastCancelled(db: Db, rfp_id: string): Dated | null {
+  const p = priorsOf(db, rfp_id);
+  if (!p) return null;
+  const dups = duplicateIds(db);
+  const cancelled = p.priors.filter(({ o }) => o.lifecycle_state === "cancelled_closed" && !p.receipts.has(o.rfp_id) && !dups.has(o.rfp_id));
+  if (!cancelled.length) return null;
+  const answered = new Set(
+    db
+      .select({ rfp_id: response_items.rfp_id })
+      .from(response_items)
+      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, ["approved", "final"])))
+      .all()
+      .map((r) => r.rfp_id),
+  );
+  return cancelled.find(({ o }) => answered.has(o.rfp_id)) ?? null;
+}
+
+/** The most recent other RFP from the same client that TSI submitted, or null. */
+export function lastBid(db: Db, rfp_id: string): LastBid | null {
+  const prior = lastSent(db, rfp_id);
+  return prior ? describeBid(db, prior, true) : null;
+}
+
+/** The bid to start from: the last submission, or a cancelled bid with approved answers when that came later (D-224). */
+export function reuseSource(db: Db, rfp_id: string): LastBid | null {
+  const sent = lastSent(db, rfp_id);
+  const cancelled = lastCancelled(db, rfp_id);
+  if (cancelled && (!sent || cancelled.at > sent.at)) return describeBid(db, cancelled, false);
+  return sent ? describeBid(db, sent, true) : null;
+}
+
+/** "the 2023 submission", or "the cancelled 2026 bid" for one that never went out. */
+export function sourceWords(b: Pick<LastBid, "year" | "went_out">): string {
+  return b.went_out ? `the ${b.year} submission` : `the cancelled ${b.year} bid`;
 }
 
 /** "2023, lost on price" style: the year, then how it ended when that's known. */
@@ -188,7 +245,7 @@ export interface LastTime {
 
 /** The last bid to this client, and which of this RFP's questions it already answered. */
 export function lastTime(db: Db, rfp_id: string): LastTime | null {
-  const bid = lastBid(db, rfp_id);
+  const bid = reuseSource(db, rfp_id);
   if (!bid) return null;
   const questions = (id: string) =>
     db.select().from(requirements).where(and(eq(requirements.rfp_id, id), eq(requirements.kind, "question"))).orderBy(asc(requirements.ordinal)).all();
@@ -199,8 +256,8 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   });
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
-  // The answers that went out (shippedAnswers); else the latest approved.
-  const shipped = shippedAnswers(db, bid.rfp_id);
+  // The answers that went out (shippedAnswers); else the latest approved. A cancelled bid sent nothing, so only approved answers count.
+  const shipped = bid.went_out ? shippedAnswers(db, bid.rfp_id) : null;
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
     for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
@@ -255,7 +312,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
   // D-196: a question whose list waits on a confirm is left for after it.
   const held = heldByList(db, input.rfp_id);
   const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id));
-  if (!todo.length) return { ok: false, message: held.size ? refusal_("list_not_confirmed", { file: [...held.values()][0] }).message : "Every question that matches the last submission already has a draft." };
+  if (!todo.length) return { ok: false, message: held.size ? refusal_("list_not_confirmed", { file: [...held.values()][0] }).message : `Every question that matches ${sourceWords(lt.bid)} already has a draft.` };
 
   const at = now.toISOString();
   const correlation_id = `last-time-${input.rfp_id}-${now.getTime()}`;
@@ -308,6 +365,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           from_rfp_id: lt.bid.rfp_id,
           from_rfp_name: lt.bid.rfp_name,
           from_year: lt.bid.year,
+          ...(lt.bid.went_out ? {} : { from_cancelled: true }),
           from_response_item_id: prior.response_item_id,
           // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft.
           ...(turnPerson() ? turnDrafted(db, m.requirement_id, prior.response_text) : {}),
@@ -322,22 +380,22 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
   const rest = lt.new_questions;
   return {
     ok: true,
-    message: `${started} ${started === 1 ? "answer starts" : "answers start"} from the ${lt.bid.year} submission. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.${
+    message: `${started} ${started === 1 ? "answer starts" : "answers start"} from ${sourceWords(lt.bid)}. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.${
       refused.length ? ` ${refused.length} ${refused.length === 1 ? "question was" : "questions were"} drafted by someone else meanwhile and kept their version.` : ""
     }`,
   };
 }
 
 /** Where a reused draft came from, for the answer's header: "From the 2023 submission". */
-export function reusedFrom(db: Db, response_item_id: string): { rfp_id: string; rfp_name: string; year: string } | null {
+export function reusedFrom(db: Db, response_item_id: string): { rfp_id: string; rfp_name: string; year: string; went_out: boolean } | null {
   const ev = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.related_object_id, response_item_id), eq(workflow_events.event_type, "response_item.drafted")))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  const m = ev?.metadata as { source?: string; via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string } | undefined;
+  const m = ev?.metadata as { source?: string; via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string; from_cancelled?: boolean } | undefined;
   // `source` since WO-ask; a draft reused before then says so under `via`.
   if (!m || (m.source ?? m.via) !== "last_time" || !m.from_rfp_id) return null;
-  return { rfp_id: m.from_rfp_id, rfp_name: m.from_rfp_name ?? "", year: m.from_year ?? "" };
+  return { rfp_id: m.from_rfp_id, rfp_name: m.from_rfp_name ?? "", year: m.from_year ?? "", went_out: !m.from_cancelled };
 }

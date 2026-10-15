@@ -223,6 +223,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-217 | 2026-10-15 | Ask keeps a table it drew on the person's Insights, and takes one off, as acts with Undo | here | Amends D-191 |
 | D-218 | 2026-10-15 | A person attaches files in Ask, and Ask places them where the app's own uploads do, on a card they press | here |  |
 | D-220 | 2026-10-15 | The support tier stays a person's to set after the plan, until the package goes out | here |  |
+| D-224 | 2026-10-15 | Start from last time also starts from a bid the client cancelled before it went out, through its approved answers | here | Amends D-025 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1081,3 +1082,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What Ask reads.** The plan's view says whether the tier can be set on its own (`tier.settable_on_its_own`) and reads `confirm: "tier_missing"` when that is all it waits on. The proposal's view, `word_copy` and the proposal's acts give the same sentence the page does.
 - **Evals.** S2-119: W1 asks on PLAN's Plan & assign to change its tier to white glove; Ask makes a `plan_set_tier` card, and W1 presses it. R-215's planted line now targets `plan_set_tier` too.
 - `src/lib/decide/{tier,plan,plan-actions,plan-previews,plan-page}.ts`, `src/components/decide/set-tier-form.tsx`, `src/app/rfps/[rfp_id]/plan/{page,actions}.ts(x)`, `src/lib/export/proposal/build.ts`, `src/lib/ask/views/{plan,proposal}.ts`, `src/lib/ask/word-copy.ts`.
+
+## D-224 · 2026-10-15 · Start from last time also starts from a bid the client cancelled before it went out
+- **Why.** FAU's client cancelled the RFP before TSI submitted, and Nikki is finishing it because they will likely reissue it. Start from last time (D-025) read only bids that went out, so a reissue couldn't start from the cancelled bid's answers question by question. Connor chose "Build it" on 15 Oct.
+- **The rule.** Start from last time reads the newer of two bids to the same client that came due before this one: the last one TSI submitted, as before, or the last one the issuer cancelled before submission that has an approved or final answer. A cancelled bid sent nothing, so only its approved answers count (the latest approved version of each question); its exports are never read as what went out. A duplicate (D-145) and a practice RFP (D-132) never count. The reused answer is an ordinary draft, checked and approved like any other.
+- **Unchanged.** The decision page's last bid to the client, the kickoff note and the track record still name only bids that went out (`lastBid`).
+- **Words.** "Start 4 questions from the cancelled 2026 bid", the answer's header "From the cancelled 2026 bid", and the Ask card "from the approved answers in FAU (2026, cancelled before it went out)". Ask's Answers view marks `last_submission.cancelled_before_submission`, and the act's description says it.
+- `src/lib/write/last-time.ts`, `src/lib/draft/{drafting-previews,drafting-actions}.ts`, `src/lib/ask/views/answers.ts`, `src/components/write/list-acts.tsx`, `src/app/rfps/[rfp_id]/drafting/page.tsx`.

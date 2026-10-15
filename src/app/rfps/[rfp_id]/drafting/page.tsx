@@ -40,6 +40,7 @@ import { SUMMARY_MIN_ANSWERS } from "@/lib/draft/summary";
 import { maybeLinkReworded } from "@/lib/write/reworded";
 import type { AnswerNote } from "@/lib/write/answer-notes";
 import { answersPage } from "@/lib/write/answers-page";
+import { sourceWords } from "@/lib/write/last-time";
 import { matchesFilter } from "@/lib/write/answer-filters";
 import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -309,7 +310,7 @@ export default async function WriteAnswersPage({
     r.character_limit
       ? `${r.character_limit.toLocaleString()} character limit`
       : null,
-    reused ? `From the ${reused.year} submission` : null,
+    reused ? `From ${sourceWords(reused)}` : null,
   ].filter(Boolean) as string[];
 
   const overrides: OverriddenFlag[] = (item?.flags ?? [])
@@ -367,7 +368,7 @@ export default async function WriteAnswersPage({
               running={drafting}
               draftAll={draftRemainingAnswers}
               stop={stopDraftingRun}
-              lastTime={last && last.ready > 0 ? { year: last.bid.year, ready: last.ready } : null}
+              lastTime={last && last.ready > 0 ? { from: sourceWords(last.bid), ready: last.ready } : null}
               startFromLastTime={startFromLastTimeAction}
               clean={clean}
               approveClean={approveCleanAnswersAction}
