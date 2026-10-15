@@ -309,6 +309,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
               fill={fillOwnersFromDomains}
+              primary={!(canSetTier && !tier && !closed)}
             />
           ) : undefined
         }
@@ -354,7 +355,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             : approved
               ? tier
                 ? "Confirmed. The plan is the plan of record."
-                : "The plan is the plan of record. The tier isn't recorded yet."
+                : "The plan is the plan of record."
               : "The tier and plan are confirmed once the RFP is pursued."}
         </p>
       )}
