@@ -707,6 +707,10 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_repeated_edit_decide: () => "/content/inbox",
   library_fact_edits_decide: () => "/content/inbox",
   library_inbox_read: () => "/content/inbox",
+  // D-215: a note for Ask is kept in Settings.
+  ask_note_add: () => "/settings",
+  ask_note_edit: () => "/settings",
+  ask_note_remove: () => "/settings",
 };
 
 /**

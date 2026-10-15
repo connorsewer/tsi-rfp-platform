@@ -331,6 +331,7 @@ describe("nothing left behind (D-160)", () => {
     "content_embeddings.owner_id": "library entries and their passages only",
     "content_items.owner_id": "a person",
     "fact_stewardship.owner_id": "a person",
+    "ask_notes.owner_id": "a person",
     "intake_events.recommended_owner_id": "a person",
     "domain_owners.domain_owner_id": "its own key",
     "ask_turns.conversation_id": "deleted with its conversation (on delete cascade), and its parts with it",
