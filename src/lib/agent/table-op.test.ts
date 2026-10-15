@@ -139,7 +139,7 @@ describe("the MCP server, with show_table", () => {
     const drawn = await client.callTool({ name: "show_table", arguments: { ...ROWS, page: requirements() } });
     const text = (drawn.content as Array<{ text: string }>)[0].text;
     expect(drawn.structuredContent).toEqual(JSON.parse(text));
-    expect(Object.keys(drawn.structuredContent as object).sort()).toEqual(["columns", "kind", "opens", "page", "quoted", "rows", "says", "title", "total"]);
+    expect(Object.keys(drawn.structuredContent as object).sort()).toEqual(["columns", "kind", "noun", "opens", "page", "quoted", "rows", "says", "title", "total"]);
     const refused = await client.callTool({ name: "show_table", arguments: { ...ROWS, page: "/today" } });
     expect(refused.structuredContent).toBeUndefined();
     expect(JSON.parse((refused.content as Array<{ text: string }>)[0].text)).toMatchObject({ error: expect.stringContaining("show_table shows only these pages") });
