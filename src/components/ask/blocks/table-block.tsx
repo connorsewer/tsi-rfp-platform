@@ -10,7 +10,7 @@ import { Card } from "@/components/tsi/card";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
-import { isOutsideCell, type Cell, type TableBlock } from "@/lib/ask/block-shape";
+import { bandCount, isOutsideCell, type Cell, type TableBlock } from "@/lib/ask/block-shape";
 import { plannedDay } from "@/lib/format/date";
 import { Action, CopyAction } from "../actions";
 import { keepAsk } from "../answer";
@@ -35,10 +35,13 @@ type ColumnType = TableBlock["columns"][number]["type"];
 /** Words take the room the other columns leave, one line each; everything else keeps its width. */
 const WORDS = new Set<ColumnType>(["text", "outside"]);
 
-function CellView({ cell, type, zone }: { cell: Cell; type: ColumnType; zone: string }) {
+/** The row's name wraps to two lines rather than clipping in a narrow dock; the other word columns keep one line. */
+const LINE = { one: "block truncate", two: "block line-clamp-2 text-pretty" } as const;
+
+function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: ColumnType; zone: string; lines?: keyof typeof LINE }) {
   if (cell === null) return null;
   // The buyer's words take the reading face and its size together (DESIGN.md Typography).
-  if (isOutsideCell(cell)) return <span className="block truncate font-reading text-reading">{cell.text}</span>;
+  if (isOutsideCell(cell)) return <span className={`${LINE[lines]} font-reading text-reading`}>{cell.text}</span>;
   if (typeof cell === "number") return <>{cell.toLocaleString("en-US")}</>;
   switch (type) {
     case "state":
@@ -48,7 +51,7 @@ function CellView({ cell, type, zone }: { cell: Cell; type: ColumnType; zone: st
     case "id":
       return <span className="whitespace-nowrap tabular-nums">{cell}</span>;
     default:
-      return <span className="block truncate">{cell}</span>;
+      return <span className={LINE[lines]}>{cell}</span>;
   }
 }
 
@@ -135,7 +138,7 @@ export function TableBlockView({
       title={block.title}
       heading="h3"
       oneRow
-      meta={block.rows.length === block.total ? `All ${block.total}` : `${block.rows.length} of ${block.total}`}
+      meta={bandCount(block)}
       actions={
         <>
           {/* The rows drawn, as a sheet takes them, on a press. */}
@@ -180,10 +183,10 @@ export function TableBlockView({
               <TableCell numeric={first.type === "number"} className={WORDS.has(first.type) && !wide ? "max-w-0" : undefined}>
                 {row.href ? (
                   <TextLink href={keepAsk(row.href, ask)}>
-                    <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} />
+                    <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} lines={wide ? "one" : "two"} />
                   </TextLink>
                 ) : (
-                  <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} />
+                  <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} lines={wide ? "one" : "two"} />
                 )}
               </TableCell>
               {rest.map((c, i) => (

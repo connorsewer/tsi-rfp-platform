@@ -89,6 +89,8 @@ export interface ListColumn {
 export interface ViewList {
   /** What the page calls the list: "Questions". */
   label: string;
+  /** One row, as a count says it ("1 question"); the label, lowercased, is the many. */
+  one: string;
   columns: Readonly<Record<string, ListColumn>>;
   filters: readonly string[];
   /** Which of the array's items are rows, when it holds others too (Requirements' headings). */
