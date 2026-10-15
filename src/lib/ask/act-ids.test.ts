@@ -118,6 +118,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/library-search.ts`, returns: /entries: result\.hits\.map\(\(h\) => \(\{ id: h\.content_item_id,/ },
   ],
   buyer_question_ids: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
+  // D-217: a table the person kept, as Insights, Mine, lists it.
+  table_id: [{ file: `${VIEW}/insights.ts`, returns: /tables: kept\.map\(\(t\) => \(\{ table_id: t\.table_id,/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */
@@ -131,6 +133,8 @@ const ELSEWHERE: Record<string, string> = {
   crm_contact_id: "The RFP page's CRM preview lists the account's contacts; Ask sends null and gives a new contact's name, or says to pick one there.",
   crm_owner_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the CRM's default owner takes it.",
   crm_lead_id: "A CRM user, picked in the RFP page's CRM preview; Ask sends null and the record has no RFP lead.",
+  // D-217: the keep names the turn; the act finds it in the person's own conversation.
+  turn_id: "The turn a table was drawn in is found from the keep ask_show gave it; Ask sends null.",
 };
 
 const idFields = () =>

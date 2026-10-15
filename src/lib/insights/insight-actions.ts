@@ -27,7 +27,7 @@ export const INSIGHT_ACTIONS = {
     undo: "reversed",
     input: z.object({
       call: ID.describe("The keep ask_show's result gave for the table."),
-      turn_id: ID.nullish().describe("Leave out: the table's turn is found from its keep."),
+      turn_id: ID.nullish().describe("Null means the table's turn is found from its keep."),
     }),
     refresh: insights,
     preview: async (i, { db, principal }): Promise<Preview> => {
