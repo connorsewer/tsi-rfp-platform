@@ -92,6 +92,13 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, c
     }
   }, [quiet, responseItemId, order, text, ev, setEv, passages]);
 
+  // A source already open on this answer (a reload, a shared link) gets its passage too, at any width.
+  useEffect(() => {
+    const m = ev?.match(/^item:(.+):([^:]+)$/);
+    if (!m || m[2] !== responseItemId) return;
+    citePassage(m[1], passages?.[m[1]]);
+  }, [ev, responseItemId, passages]);
+
   // 1 to 9 open citation N. They shadow the stage digits while an answer is open, even past the last citation.
   useKeys(
     Array.from({ length: quiet ? 0 : 9 }, (_, i) => ({

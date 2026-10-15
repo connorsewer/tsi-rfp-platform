@@ -81,6 +81,18 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
+  it("counts the answers that came back with a picture in them, which the app doesn't keep", async () => {
+    const { db, rfp_id } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const picture = `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"/></w:drawing></w:r>`;
+    const file = await editInWord(buffer, [["MFA for every account.</w:t></w:r>", `MFA for every account.</w:t></w:r>${picture}`]]);
+    const { items } = await readTaggedDocx(file);
+    expect(items.map((i) => i.picture)).toEqual([false, true, false]);
+    expect(items[1].text).toBe("MFA for every account.");
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, unchanged: 3, changed: 0, pictures: 1 });
+  });
+
   it("turns an edit, a tracked change and a new answer into changes a person accepts or rejects", async () => {
     const { db, rfp_id, q1, q2, q3 } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
