@@ -114,7 +114,7 @@ export default async function SystemSettingsPage() {
       : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
-    backups: volumeFull ? `Volume ${Math.round(disk!.used_pct)}% full` : !bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet",
+    backups: (volumeFull ? `Volume ${Math.round(disk!.used_pct)}% full · ` : "") + (!bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet"),
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
     spend: [
       ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
@@ -379,7 +379,7 @@ export default async function SystemSettingsPage() {
           </ul>
           {volumeFull && (
             <p className="text-table text-pretty font-semibold text-attention">
-              The volume is {Math.round(disk!.used_pct)}% full. Add space to the volume in Railway before it fills, because uploads and backups fail on a full volume.
+              Add space to the volume in Railway before it fills: uploads and backups fail on a full volume.
             </p>
           )}
           {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
