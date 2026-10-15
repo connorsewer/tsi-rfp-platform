@@ -41,6 +41,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [reason, setReason] = useState("");
   const [name, setName] = useState(item?.convert.rfp_name ?? "");
   const [issuer, setIssuer] = useState(item?.convert.issuer_name ?? "");
+  const [shortName, setShortName] = useState("");
   const [solicitation, setSolicitation] = useState(item?.convert.solicitation_number ?? "");
   const [rfxType, setRfxType] = useState(item?.convert.rfx_type ?? "");
   const [due, setDue] = useState(item?.convert.due ?? "");
@@ -82,6 +83,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setReason("");
     setName(next?.convert.rfp_name ?? "");
     setIssuer(next?.convert.issuer_name ?? "");
+    setShortName("");
     setSolicitation(next?.convert.solicitation_number ?? "");
     setRfxType(next?.convert.rfx_type ?? "");
     setDue(next?.convert.due ?? "");
@@ -107,6 +109,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     if (converting) {
       fd.set("rfp_name", name.trim());
       fd.set("issuer_name", issuer.trim());
+      fd.set("client_short_name", shortName.trim());
       fd.set("solicitation_number", solicitation.trim());
       fd.set("line_of_business", lob);
       fd.set("entity", entity);
@@ -132,12 +135,13 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     return () => actions.review(fd);
   }
 
-  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, rfxType, due, lob, entity, rfp, owner, newName, newEmail });
+  const snapshot = () => ({ outcome, reason, name, issuer, shortName, solicitation, rfxType, due, lob, entity, rfp, owner, newName, newEmail });
   function restore(v: ReturnType<typeof snapshot>) {
     setOutcome(v.outcome);
     setReason(v.reason);
     setName(v.name);
     setIssuer(v.issuer);
+    setShortName(v.shortName);
     setSolicitation(v.solicitation);
     setRfxType(v.rfxType);
     setDue(v.due);
@@ -150,7 +154,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, rfxType, setRfxType, due, setDue, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, newName, setNewName, newEmail, setNewEmail, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, shortName, setShortName, solicitation, setSolicitation, rfxType, setRfxType, due, setDue, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, newName, setNewName, newEmail, setNewEmail, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
@@ -257,6 +261,12 @@ export function IntakeDecisionFields({
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>Issuer {tag(!!d.issuer && d.issuer === item.convert.issuer_name)}</span>
             <Input value={d.issuer} onChange={(e) => d.setIssuer(e.target.value)} autoComplete="off" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={`${FIELD_LABEL} flex items-center gap-1`}>
+              Client short name <Optional />
+            </span>
+            <Input value={d.shortName} onChange={(e) => d.setShortName(e.target.value)} autoComplete="off" maxLength={40} placeholder="FAU" />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>Line of business {tag(!!d.lob && (d.lob === item.suggestedLob || d.lob === item.lineBeside))}</span>

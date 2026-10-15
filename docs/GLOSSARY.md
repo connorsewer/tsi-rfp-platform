@@ -8,6 +8,10 @@ The words the app, its people and its agents use for a bid's life, from a notice
 One request a buyer issued, with its files, questions and dates. The app uses the word for RFIs and RFQs too.
 _Avoid_: opportunity, bid (for the record itself)
 
+**Client short name**:
+What the team calls the buyer for short ("FAU" for Florida Atlantic University). Set at intake or in the RFP's details. Drafts use it now and then where "the client" or "your" would repeat in a paragraph; until someone sets it, they use the issuer's name.
+_Avoid_: acronym, nickname
+
 **Background file**:
 A file added to an RFP that is not part of the buyer's request: an earlier round, a buyer report, a past bid, a contract. It is never read for requirements or fields, never retyped by the inventory and never checked as an addendum. Ask can read and cite it. Files shows it as Background with its kind ("Earlier round · 2023"). A file that is part of the request is a Part of this RFP file.
 _Avoid_: context file, reference file (the stored version is still "reference")

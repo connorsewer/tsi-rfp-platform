@@ -52,6 +52,8 @@ export interface RfpDetailsValues {
   rfp_id: string;
   rfp_name: string;
   issuer_name: string;
+  /** D-219. Blank until someone sets it; drafts then say the issuer's name. */
+  client_short_name: string;
   solicitation_number: string;
   line_of_business: string;
   entity: string;
@@ -169,8 +171,11 @@ export function RfpDetailsDialog({
               <Input {...text("rfp_name")} autoComplete="off" />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Issuer">
+              <FormField label="Issuer" className="sm:col-span-2">
                 <Input {...text("issuer_name")} autoComplete="off" />
+              </FormField>
+              <FormField label="Client short name" optional hint="Drafts use it where “the client” would repeat.">
+                <Input {...text("client_short_name")} autoComplete="off" maxLength={40} placeholder="FAU" />
               </FormField>
               <FormField label="Solicitation number">
                 <Input {...text("solicitation_number")} autoComplete="off" />

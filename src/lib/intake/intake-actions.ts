@@ -12,6 +12,7 @@ import type { Db } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { intake_events, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { CLIENT_SHORT_NAME_MAX } from "@/lib/rfp/details";
 import { readRfxType } from "@/lib/rfp/rfx-type";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
@@ -320,6 +321,7 @@ export const INTAKE_ACTIONS = {
       intake_event_id,
       rfp_name: z.string().describe("The RFP's name."),
       issuer_name: z.string().describe("The buyer issuing it."),
+      client_short_name: optional('The buyer\'s short name the drafts use, such as "FAU"'),
       line_of_business: z.enum(LINE_OF_BUSINESS, { error: "Pick a line of business." }).describe(`One of ${LINE_OF_BUSINESS.join(", ")}.`),
       entity: z.string().nullish().describe("The TSI entity that bids, or null for the line's own."),
       solicitation_number: optional("The buyer's solicitation number"),
@@ -335,7 +337,7 @@ export const INTAKE_ACTIONS = {
       if (bad) return nope(bad);
       return {
         says: `Make the RFP ${quoted(cleanLine(i.rfp_name))} from ${cleanLine(i.issuer_name)} out of ${named(row)}`,
-        shows: { rfp_name: cleanLine(i.rfp_name), issuer_name: cleanLine(i.issuer_name), line_of_business: i.line_of_business, due: i.due?.trim() || null },
+        shows: { rfp_name: cleanLine(i.rfp_name), issuer_name: cleanLine(i.issuer_name), ...(cleanLine(i.client_short_name) ? { client_short_name: cleanLine(i.client_short_name) } : {}), line_of_business: i.line_of_business, due: i.due?.trim() || null },
         versions: itemVersion(row),
         from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email",
       };
@@ -353,6 +355,7 @@ export const INTAKE_ACTIONS = {
           converted_by,
           rfp_name: cleanLine(i.rfp_name),
           issuer_name: cleanLine(i.issuer_name),
+          client_short_name: cleanLine(i.client_short_name) || null,
           line_of_business: i.line_of_business as LineOfBusiness,
           entity: isEntity(i.entity ?? "") ? (i.entity as Parameters<typeof convertToRfp>[1]["entity"]) : entityForLine(i.line_of_business),
           solicitation_number: cleanLine(i.solicitation_number) || null,
@@ -449,9 +452,10 @@ function waiting(db: Db): string[] {
     .map((r) => r.id);
 }
 
-function convertProblem(i: { rfp_name: string; issuer_name: string; due?: string | null }): string | null {
+function convertProblem(i: { rfp_name: string; issuer_name: string; client_short_name?: string | null; due?: string | null }): string | null {
   if (!cleanLine(i.rfp_name)) return "Name the RFP.";
   if (!cleanLine(i.issuer_name)) return "Name the issuer.";
+  if (cleanLine(i.client_short_name).length > CLIENT_SHORT_NAME_MAX) return `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.`;
   const due = i.due?.trim();
   if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return "Enter the due date as a day, or leave it blank.";
   return null;

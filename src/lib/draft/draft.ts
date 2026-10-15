@@ -128,6 +128,12 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
 }
 
 /** What the model is told about length and answer shape, in one line. */
+/** D-219. The buyer as the drafter names it: the issuer, and the short name once a person set one. */
+export function clientOf(rfp: Pick<typeof rfp_opportunities.$inferSelect, "issuer_name" | "client_short_name">): { name: string; short_name?: string } {
+  const short = rfp.client_short_name?.trim();
+  return { name: rfp.issuer_name.trim(), ...(short ? { short_name: short } : {}) };
+}
+
 export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
   const parts = [`Response type: ${r.response_type.replace(/_/g, " ")}.`];
   if (r.response_type === "yes_no") parts.push("Begin with Yes or No, then give the one line of support, cited, in the answer text itself. A bare Yes or No is not an answer.");
@@ -275,6 +281,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids), { entity: scope.bidder, lob: rfp.line_of_business }),
       bidder: COMPANY[scope.bidder],
+      client: clientOf(rfp),
       ...(BRANDED.has(scope.bidder) ? { branded_bidder: true as const } : {}),
       ...(rfp.drafting_notes?.trim() ? { drafting_notes: { source_object_type: "drafting_notes", source_object_id: rfp.rfp_id, text: rfp.drafting_notes.trim() } } : {}),
       ...(hasBidContext(context) ? { bid_context: context } : {}),

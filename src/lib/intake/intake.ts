@@ -573,6 +573,8 @@ export interface ConvertToRfpInput {
   converted_by: string;
   rfp_name: string;
   issuer_name: string;
+  /** D-219. The buyer's short name ("FAU"), when the person gave one. */
+  client_short_name?: string | null;
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
   /** D-041. The CRM's Entity; derived from the line when not given. */
   entity?: (typeof E.ENTITY)[number];
@@ -613,6 +615,7 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
       intake_event_id: input.intake_event_id,
       rfp_name: input.rfp_name,
       issuer_name: input.issuer_name,
+      client_short_name: input.client_short_name || null,
       line_of_business: input.line_of_business,
       entity: input.entity ?? entityForLine(input.line_of_business),
       solicitation_number: input.solicitation_number ?? null,
