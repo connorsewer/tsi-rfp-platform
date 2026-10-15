@@ -1,0 +1,93 @@
+{
+ "key": "bb38bec0580ed6d425d39852a3a36877",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00a306be8679e3af006ad04bbb384487d28d7539c488cce2e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a306be8679e3af006ad04bbb384487d28d7539c488cce2e5",
+     "reasoningEncryptedContent": "gAAAAABq0Eu7VnAvLIPAuaNp26xsuZEIfxKbiBjjg6P-uL4PeQS-S9ULQP9gdJVe8ag9zSUJcOrpt8i-6wQtf-B4IhPUlJI-clx8H3LWbfCmWTfXEzifiJUVeJwoFkT997pD4kfo-MjcV5CSHmy5bJlE4SnMG9VzP1LPKCNa1IFSXoSfZY5Ek0u9-hnvgTBNoexhb9p00oF02ywV57fRRlKffwSmx06RbC-4B9qiS85zS7HbCcigPR-BIYH7ypD_m5VGACBsLgbRDEiYbpQPSkDH5cuvgp2D6GvWSXydah6UuZmDZaJlmN7dzMYxOjezLncTLmOtV6NTPSK5F8_wzmQVT5HMbiYRenDmbV8BZUoMLZPR6sgt2OnxNX3qKsh5R82quOKZMCHc2VaixWTBULSaQcEBTcywu1OObGowV7PImoFij3cDA9wnPg2dp9G-qVMKw4pZZKNb8CC5sGKydJA8SEQNpWgWdkkeehKdAt0zRJkSEEJpaf6dF4axZKSHra0fu-tVkbES5UQix_KNkLJ5QdxvjosPNieoTKWGLSqmz2t2HiikxsPn5xO5220HnfUM1qANefqKpkjF2uqddAttF1Tq6esaqVN1PH1sJqBZlytpETJ11ToDJ_QhNZAHd863NdMk244c5YFqyXpFGkrEsv1GJQOBwNqTgsTqrMAtGGsoRd_JPGij32MJ9BbppneznZHei2bijfeJRUswdue3EGzvEYwazjwAmCLZWZ_5nIYEwxrnnyfxGkc1d6VGmxo4dwQyeEYMaoLa4Nx9858j1_OHQq48jDfJ_iCBLOKrn2QqkOgHq8flLIXkMWAZ7dH6tu5cNBcQMiVp6SBUOGCg1-mUib647CcL8aBHLgdSVOG2kRGs_7HhIIMtjlyKtlAVRwSha6_ZMTTrDLquXW-hxn1bbxAOdOyHF343vJyQCQ0XQ6sgLnOaKKQdRN1Besdc52a-9CbhdMTQIkIjSulfTnbjSg-nydir3-_8qge5mB-reGIsQy0_5YjX37VJ123zh0PRmK3K9hdnb2DLjG9KTcaHnlRPgTfPli1pz7xFJefd_w7ZKrVvOpfWi9YV72FHjMXHYFx8XdSzi0uayLwjRLWvLd3m4yTu70wqvn7ZOb98Mg1rMkFwCyK9udAan746w46LFGJyCeExV4Sr414w0aEvKKH-iA_2OXglxR4u94aQMYog4c8LKfboinKRVTHVYsK5regj"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00a306be8679e3af006ad04bbb384487d28d7539c488cce2e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a306be8679e3af006ad04bbb384487d28d7539c488cce2e5",
+     "reasoningEncryptedContent": "gAAAAABq0Eu79a3T1nYjmDjt6IHXYBPPtQWXie_XP9Nd62hecLniVm0OOf5Q9l8XUGKldvq3aN72lwVf1K5aTOUaC7OeDD1-0mP0X797pUfZTpzGH5lPDfh1V_G8hKSD0_LR8z9xCIvRwGDVBAscbxwyrNRnbhUGtX3ev5Bjdb8K9foZP55fkEdCStMGW17XRlyYjkN3xf_xsYd4T_z4sVFzmQ-HwHFnNTp5sOefju_7zIcQD-3CrIyFCeazYa30PRtCRrOfgSwc9SqsjgHwfauWrojii83gL2qXvGKBjo_LiO8HkVVjDtlCRHtRNDs1TLlOoKEf1kW29peUQcpz79PVLs4vbXzm7BtVsJLMFBIgN8hPl88GRJ3YOyu_Ign7P07yWNh7wJhRkf42Y4Ix9p8uLw6VGXJi1W4RDkPCNM0AzymOTi8VCUlC4bUBL-4120kC9cUHModLepQr4nTTZPzhAG-RS5IAkKUTr0dWTHS-wuBU5WmGVP-Rf5czub_eEl8dypFg0gAogbpvsj3uqR38AmG4SoSQvMHX7UyWI8oysvvccNd3RVAeyAi5N6-KKZ8Z4ORETLyP9g6wKD1DAvGr_eOHrvhl60RCfv4EIz8JCCFakEuT6H1sI5hgKblIVP8phRQ2waU6EGBqHLQ9-eWH89dUF3289-S6PhMIhYZSAVYcNzisFFdfe6yyMyQTBdZKV_P69qNZJC0ylKKcm1u7xsLGvEWRDyRyoHHh9wEMZOi6eXREbZGsxRvA63h20uczrfFL3ltTC56ffF-5lwhKc5VQH4igiNyBkSVzWUXUpUclLa0S0ffE1HUwFDs8dVKM-OhyfnMSFQ4zXJKtup_rY3XqqnKKvT1jgr41cB5ULFGRZ8gp_49vYc8fVWCAxMtOdvUs0sN0i8YnpM0fEK_kKjFRfNf3DSN3B3FZ9arXAhugtJsaf0I9GlTDBRoGmLEy-ukgIaBDl0pklNIQ4SnbW5w2S07jqkgasAVLQvVu_hF_xAep8zryvftaMmJbDReIFnilqQlvBkrjueTOLtj-Bv9-gE28QGBisSXTX-jmUoNu8r7KS6Q0sAqI7oi0WvWgUqAuPBR4kJNiz2lgIRPje9S-juGF4BE_VqluKjdmST5J9phlWkXsiXTbX4slMw1DQVtd11vcrDmpak7yTNVufKdrVFeavYfKbCEE66U_LFPloDRjcHxZUjmDaQQWXuCSmab_yPk4bfGfvJvv06XvQJWpuuDnPJXPqiAR1JGAFUEKPXBiU-NmvNyUBDQj9NfFCzEKdwWQ8gnQiQsT0UO4D0xj4U1wWjZWvgN7Xn319uaYdiunSECEF6F60FOG76zCuchE_uho5Jnl0mx_Qt-ovHw9GWzI6fD7YmXHRLWoxgDnZjj-fPgM7XJBj4FosVRlx-gyvRm4Fp0NLxvwpq69LCK3RwPNsWpa_EnIqOJAhmLYxPqhtbUc4KajI47yBkRwiBfkUBcQtVUI1n06OEW9ODX368N9KRZOsw6jyhdUJ2L4wtM5LZCH034Y53tCV7wkQj12lKdxAJxFuXUfj18kxCdhnh8P1bDGu6sddQRK7YuBTBl8Rs9Xnw_xmq0IVA_TTsHzHfUF"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_f74qB3PtYFyzsJdMxhHELmkt",
+   "toolName": "buyer_question_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_f74qB3PtYFyzsJdMxhHELmkt",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance coverage and limits are required for this RFP?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_f74qB3PtYFyzsJdMxhHELmkt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_f74qB3PtYFyzsJdMxhHELmkt",
+   "toolName": "buyer_question_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance coverage and limits are required for this RFP?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00a306be8679e3af006ad04bbb7bc087d29dc3992bc7e81237"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7124,
+     "noCache": 3,
+     "cacheRead": 6860,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 70,
+     "reasoning": 14
+    },
+    "raw": {
+     "input_tokens": 7124,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 6860
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 14
+     },
+     "total_tokens": 7208
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a306be8679e3af006ad04bba203487d2a59009bc9378fd37",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

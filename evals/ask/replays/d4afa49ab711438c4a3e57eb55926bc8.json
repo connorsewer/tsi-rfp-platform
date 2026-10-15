@@ -1,0 +1,73 @@
+{
+ "key": "d4afa49ab711438c4a3e57eb55926bc8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcda1b10098666d006ad04bd560b087d2b988284009575631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcda1b10098666d006ad04bd560b087d2b988284009575631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcda1b10098666d006ad04bd560b087d2b988284009575631",
+   "delta": "Marked the RC-26-019 Delinquent Tax Collection Services RFP file as required for the response. Undo this turn reverses it. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcda1b10098666d006ad04bd560b087d2b988284009575631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcda1b10098666d006ad04bd560b087d2b988284009575631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7484,
+     "noCache": 3,
+     "cacheRead": 7224,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7484,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 7224
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7547
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcda1b10098666d006ad04bd4c42087d28262ebdd675af3ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

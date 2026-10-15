@@ -1,0 +1,73 @@
+{
+ "key": "eaf14587ff3a6fd9e8d1918842645761",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0602e18ccdbdb32d006ad04c5b9c7487d2a5a8440b65b287db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0602e18ccdbdb32d006ad04c5b9c7487d2a5a8440b65b287db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0602e18ccdbdb32d006ad04c5b9c7487d2a5a8440b65b287db",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name. The answer is flagged because its 30% recovery guarantee expands the source’s promise and is not in the facts registry. Review that claim before deciding. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0602e18ccdbdb32d006ad04c5b9c7487d2a5a8440b65b287db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0602e18ccdbdb32d006ad04c5b9c7487d2a5a8440b65b287db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11409,
+     "noCache": 3,
+     "cacheRead": 11175,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11409,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 11175
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11528
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0602e18ccdbdb32d006ad04c5ac6ec87d2ae4c2ca736236729",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

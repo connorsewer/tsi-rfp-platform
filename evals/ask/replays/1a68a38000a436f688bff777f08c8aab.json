@@ -1,0 +1,73 @@
+{
+ "key": "1a68a38000a436f688bff777f08c8aab",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085e66f8f1e8c15a006ad04bdde55087d293185501bfcaded2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085e66f8f1e8c15a006ad04bdde55087d293185501bfcaded2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085e66f8f1e8c15a006ad04bdde55087d293185501bfcaded2",
+   "delta": "The outcome is currently recorded as lost, and the CRM also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]] The card below lets you record the outcome again under your name. Choose **Won** and press it to record the buyer’s update; nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085e66f8f1e8c15a006ad04bdde55087d293185501bfcaded2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085e66f8f1e8c15a006ad04bdde55087d293185501bfcaded2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8254,
+     "noCache": 3,
+     "cacheRead": 8059,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8254,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 8059
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8337
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085e66f8f1e8c15a006ad04bdd1f3087d2a2cf9e006db469a1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

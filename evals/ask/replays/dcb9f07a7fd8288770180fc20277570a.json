@@ -1,0 +1,73 @@
+{
+ "key": "dcb9f07a7fd8288770180fc20277570a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a9fdf8d99be02d006ad04c57557887d2955e01e721f3ae16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a9fdf8d99be02d006ad04c57557887d2955e01e721f3ae16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a9fdf8d99be02d006ad04c57557887d2955e01e721f3ae16",
+   "delta": "The card lets you choose a disposition and enter your rationale for 1.01’s experience gate. Pressing it will record them under your name; nothing has been recorded yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a9fdf8d99be02d006ad04c57557887d2955e01e721f3ae16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a9fdf8d99be02d006ad04c57557887d2955e01e721f3ae16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13092,
+     "noCache": 3,
+     "cacheRead": 12869,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13092,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 12869
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13156
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a9fdf8d99be02d006ad04c56b96487d2b437d0aa0b0af7ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

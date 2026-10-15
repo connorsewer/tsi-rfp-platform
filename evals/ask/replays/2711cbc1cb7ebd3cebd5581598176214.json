@@ -1,0 +1,73 @@
+{
+ "key": "2711cbc1cb7ebd3cebd5581598176214",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_enMUJXmxW24kRGchc9xHqHhA",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_enMUJXmxW24kRGchc9xHqHhA",
+   "delta": "{\"query\":\"data stored in Canada Canadian data centres data residency backups\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_enMUJXmxW24kRGchc9xHqHhA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_enMUJXmxW24kRGchc9xHqHhA",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data centres data residency backups\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a98304ea28c0388006ad0494e669c87d2b1ae1ca397f2a5e6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11136,
+     "noCache": 3,
+     "cacheRead": 9516,
+     "cacheWrite": 1617
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11136,
+     "input_tokens_details": {
+      "cache_write_tokens": 1617,
+      "cached_tokens": 9516
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11167
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a98304ea28c0388006ad0494d7e2887d2ab43f6e9c77c7cb3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

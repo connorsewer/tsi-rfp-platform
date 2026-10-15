@@ -1,0 +1,73 @@
+{
+ "key": "0e0404dd02546b4f0fe190fbb4bdc6e8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c72294883551f67006ad04b0ffc6487d2a9c989ce6a1a8ff2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c72294883551f67006ad04b0ffc6487d2a9c989ce6a1a8ff2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c72294883551f67006ad04b0ffc6487d2a9c989ce6a1a8ff2",
+   "delta": "The RFP says to submit one PDF through the Cedar Plains Health System supplier portal; email and paper submissions are not accepted. [[/rfps/⟨id:1⟩/extraction]]\n\nPress the card to check the wording and confirm the submission method under your name. It has not been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c72294883551f67006ad04b0ffc6487d2a9c989ce6a1a8ff2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c72294883551f67006ad04b0ffc6487d2a9c989ce6a1a8ff2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6434,
+     "noCache": 3,
+     "cacheRead": 6153,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6434,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 6153
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6520
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c72294883551f67006ad04b0f5c2887d2bde402c546e7978f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

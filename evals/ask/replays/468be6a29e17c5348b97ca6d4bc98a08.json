@@ -1,0 +1,73 @@
+{
+ "key": "468be6a29e17c5348b97ca6d4bc98a08",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7a6cfc8293eca7006ad04b09d0a887d2ae190316847af2ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7a6cfc8293eca7006ad04b09d0a887d2ae190316847af2ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7a6cfc8293eca7006ad04b09d0a887d2ae190316847af2ad",
+   "delta": "Press the card to log Addendum 3’s answer to the licence question: the proponent must hold the Saskatchewan collection agency licence itself; a subcontractor’s licence does not meet Requirement 1.02. The answer has not been logged yet. [[⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7a6cfc8293eca7006ad04b09d0a887d2ae190316847af2ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7a6cfc8293eca7006ad04b09d0a887d2ae190316847af2ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8924,
+     "noCache": 3,
+     "cacheRead": 8675,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8924,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 8675
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9006
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7a6cfc8293eca7006ad04b08d53887d2b9b8176b8deaa67e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

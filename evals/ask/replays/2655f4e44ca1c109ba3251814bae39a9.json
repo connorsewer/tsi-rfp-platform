@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_061c1f0a0579435d006acff893a1e487d2a0fe71abd1b2bdf5",
+   "id": "msg_0bab2c15ea39e587006ad045a8271087d286a8de534ba10db2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_061c1f0a0579435d006acff893a1e487d2a0fe71abd1b2bdf5",
+     "itemId": "msg_0bab2c15ea39e587006ad045a8271087d286a8de534ba10db2",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_061c1f0a0579435d006acff893a1e487d2a0fe71abd1b2bdf5",
-   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is marked as a mandatory eligibility requirement, and no answer has been drafted yet. [[⟨id:2⟩]]"
+   "id": "msg_0bab2c15ea39e587006ad045a8271087d286a8de534ba10db2",
+   "delta": "Question 4.3 requires the proponent to **store all City data in Canada**. It is marked mandatory, so the answer should explain how TSI would meet that requirement, without claiming compliance until it is verified. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_061c1f0a0579435d006acff893a1e487d2a0fe71abd1b2bdf5",
+   "id": "msg_0bab2c15ea39e587006ad045a8271087d286a8de534ba10db2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_061c1f0a0579435d006acff893a1e487d2a0fe71abd1b2bdf5",
+     "itemId": "msg_0bab2c15ea39e587006ad045a8271087d286a8de534ba10db2",
      "phase": "final_answer"
     }
    }
@@ -40,30 +40,30 @@
     "inputTokens": {
      "total": 4517,
      "noCache": 3,
-     "cacheRead": 3563,
-     "cacheWrite": 951
+     "cacheRead": 0,
+     "cacheWrite": 4514
     },
     "outputTokens": {
-     "total": 67,
-     "text": 67,
+     "total": 73,
+     "text": 73,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 4517,
      "input_tokens_details": {
-      "cache_write_tokens": 951,
-      "cached_tokens": 3563
+      "cache_write_tokens": 4514,
+      "cached_tokens": 0
      },
-     "output_tokens": 67,
+     "output_tokens": 73,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4584
+     "total_tokens": 4590
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_061c1f0a0579435d006acff8930dc087d289d46261ab204859",
+     "responseId": "resp_0bab2c15ea39e587006ad045a7831487d29492ea718afbc65a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

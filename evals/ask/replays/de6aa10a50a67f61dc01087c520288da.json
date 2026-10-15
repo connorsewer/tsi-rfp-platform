@@ -1,0 +1,93 @@
+{
+ "key": "de6aa10a50a67f61dc01087c520288da",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e39c66e0ac04975006ad04b603e0087d2ad47664b537e0da2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e39c66e0ac04975006ad04b603e0087d2ad47664b537e0da2",
+     "reasoningEncryptedContent": "gAAAAABq0Etgppjmz4tRxGarVAsLbAHHsp_pGdfoo0KsqGeGBlO820P_8UxBZ0lcL551_MupcqzkHMxRGwnuh1EilzYfAags4wkOba0cPCr7uuMS0GlLbVddb1pqfbLIzFdVEYvh6Owv0yl0yL2c8Vh89-hUvEKNyeIKQOFKdBvM8sNzneAlNV_9COyb7cj4hhWeCn3EyijrV3wKfHA-7g_CfF_AKnd-2ey8vKn8D28ra2P3QU2VUR2MLwFU6_aZJfRu8y0c2SgjUUzOTLY3sPvqgV9S2kDjTEj8adIDNGq0dmketD0Nk4H8YjtQqvXeHDkjBmfFPVHru257AUGTpoJ43XH7wW87TInsEjDBxKN81ccqHi1rE_QTsWXsmzZrn4FVtjWZfPxK9WvN1h4AUv7b9cQmJHYUPrbNZ0oKRAXRPTem_41PjVYwyYKTH3PD37ArGbo3plNgTmz_oyd83cmYiTRLPmkGdWgPn0r4OFB0a3RR-BUkQkJNs9mVkeJAGAHiqhvlGSrhUSsBGcaJ76s8cEBpF9KOtkB7KqTF5tJR_84C5eyG0JOdzW4FNpuPvAdedGBn_UK9mBAaUJtk9JC8xyxIgoGZWZMIFrgLMVf9BhZsue9zLTXWjIwWJtTRR6dcpqSSlhRlcdC5THPmPipjUVQZky3qik9RbR7hLnoY2anwjfzWQwP9F9xDz7KIUbgx5Jm1_HFV8NfIVrYEy0Fy5Eifc3Kq_X_20oOBmtwl0-8W91VrUffY-Wz4R5Zf-wXWjdKwmKdCswp3fU2gsdFT9AloB400TR2ZpsJ1WOu6ZQtCn8jK5AwMLiHr0636cmmFCrzj5-uJcVxxAOtUEKH9ZP1cnS2Dz_HdeJulnIw44gx1te10whSk424SIihZf4c3Whu6vDi9xwv9Fr4u_BidxHjWCceuVShXO-8rqKNWZavBI9LnjRKCSqmp0jIjJiQdF1BpijAqy5nunoDJpqJbQPtz-7NuMFnjvKf2qqbefpSRa0hKnSbPnxSTKjpsJE5EqgglMwwM0W_FQFGA55SB3kdZ__2eR6Fcsay5rndKDpEXrgqi3B1qBaFywgsKwQgUISheHRe3a7IHwaz1RIIzB0QQ0nq3pIy0AvDbCMZH3H3r2kHr_Bzcav6p4kpeBugyS3TBFkU7PNadcB1cYn7Yk_OFzCNUBDL_9tZoXF8HfuXxfvgnC7tV5ntdOPj8vtPmMe5PH8XX"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e39c66e0ac04975006ad04b603e0087d2ad47664b537e0da2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e39c66e0ac04975006ad04b603e0087d2ad47664b537e0da2",
+     "reasoningEncryptedContent": "gAAAAABq0Etg2Xpw4qnYBE5uRyYkdc3ORUcP8M8gAsXd3fGihrO8700CpEECj8t9khs9fS52OcPlsNNEeYvI6uTuKPX05myjWqQB47wvIrVRDnrmtrEhdmd9xw1RzmuWIblHwwzXvQBMocMw33PpcAWufTpworITot1tenhvDJuB8tCj2BlimCj8vailSQt8MVQ8FNKfhN2tHyRDagWiynAOFhKOn67azl65yfqR0N54iBb7DRx-b5Ms76-8whtGvWJVKcPp9FKMOOQG5naa4qEQwQ34DefW2oYzCfMfZAPtt7MmZGtKwjD-Cq-IUx9eYLj6-qPYCF763zlhuhQ_WpY6-2p4EHEeaAsO4eV6zKB8E3RVfLu5_YLI8HDz3tTARFgVw_0FkIS49gVMQMHBWchGDLQj1gAv-GjJeYLjF9-_5kh_gGnj_MinDF6m927iVz4NkTk7Rquxa1v6qHIPwUbCcOkBQ1p-y0q2Hl6bFdoginzOxhrahEvUts-9Xa_30EpBYQtND0LJR0YBOl6H6YwiWjLYVrTduF3IJpwPDZudbC5HbqnV6O0T8xRMV5LsXZPBOsPJP4_gUHu75RoczafQ19gWciTzNjQQ2E2XIMqBV8Dtot6w1Y4PsQwitDn4k8Aov-sPXtNvA8SDRWQd0g6bE8jgxwBa6yrQ7fgNkYaTpFtLL0PsEodBWWSVb7r3iEHyd7z-cHyw6y1MpewrJva_qme_7Az9qJ74HWSV1fpJXrN6DKezHEs0O2kXmf7mkmGcvYImkgyQI14tge-_gqLDnBWKFZqy3MgohWfOkwYfkug1Wxgm840AhVi7-6g4H2R6M4ze1slIEQ_RqS1oRfsAvIQW4FMJMBGCwheRU-QQgFzTGzozkJJFlbkxiq5lByrfJzk1T0_ZhhbagLBA3PRBUflQS3mdG0Hm7aFTOhKzubn4BgsilsxaorXk7ba48mIqPW9nJc9mRp9c0dHVAQwEL5nyfibTIwjgMzAwpd7PVYVDWCGciKF5RpvVVILUXaqEyWfrvzARC99jPi6p0I-esdfYG3AC6PMA72LtBMGeU0T0zBu-FOpUO9jLys9mf3A1yJbBkRb41We7rYfxx6MXZQ8IfGS7Ponana0-uaysXKCf6yk8tAhe2CGCDGsNTqdd_2Ba2SK4ykAM4QP4l6YpS2Tpw2CDtnLorQov7CkyOXCAKgKjg-WS4lb0xOpsftwKWDfTGMK3wCLywJ-P6fqOkD_0pDxpF0jSgSuulMSCLUlPVGshFJ66fAkxpLlrfZz6OiO1sv2hqSFKwd1Ylchbt99I-xziyAMBU8J4lK3SRNWd86f05ujRkatCTkYP24DCUoExMV-6HH6YwdrFNlWn7-2PEXcmiStlqzQAuocziK-kQV7iQ5XLkp6UY7OrAKMhJ_Wz9krAs1flWqoIyQTa74wQSt4K-TZ55nw9bI3sMrL7j2TXYfZJsWKwD2mwBIiiaScRrrR4_VLl07ZbONMjJ18d6NQ6H1-J7Hl4bQj1h0i57_Jv_EreySDYSZMLJF4e1E1se_Vv929HedhB7COwiVHSM20VB-sHuYIn1DatDOfeQMJ9mzHvJ7TD1OjOyPPpIFlYF9S3"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_kyMU0dRTePtpLproeiuLRiAl",
+   "toolName": "artifact_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_kyMU0dRTePtpLproeiuLRiAl",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_kyMU0dRTePtpLproeiuLRiAl"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_kyMU0dRTePtpLproeiuLRiAl",
+   "toolName": "artifact_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e39c66e0ac04975006ad04b60892487d2a3c474fea26285be"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8464,
+     "noCache": 3,
+     "cacheRead": 7720,
+     "cacheWrite": 741
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 54,
+     "reasoning": 14
+    },
+    "raw": {
+     "input_tokens": 8464,
+     "input_tokens_details": {
+      "cache_write_tokens": 741,
+      "cached_tokens": 7720
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 14
+     },
+     "total_tokens": 8532
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e39c66e0ac04975006ad04b5f79d887d28abf12a8ea24872d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

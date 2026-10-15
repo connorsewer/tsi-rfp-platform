@@ -1,0 +1,73 @@
+{
+ "key": "07e358ed5949a53ec21df36d8886f504",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03e3ef6aefbc3297006ad04c66ac4c87d2937ce30988cd11b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03e3ef6aefbc3297006ad04c66ac4c87d2937ce30988cd11b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03e3ef6aefbc3297006ad04c66ac4c87d2937ce30988cd11b7",
+   "delta": "Press the card to record this RFP’s outcome again under your name. You’ll fill in and confirm the outcome yourself; nothing has been recorded yet. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03e3ef6aefbc3297006ad04c66ac4c87d2937ce30988cd11b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03e3ef6aefbc3297006ad04c66ac4c87d2937ce30988cd11b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7312,
+     "noCache": 3,
+     "cacheRead": 7070,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7312,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 7070
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7379
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03e3ef6aefbc3297006ad04c66082c87d2bab94e12e962e59b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

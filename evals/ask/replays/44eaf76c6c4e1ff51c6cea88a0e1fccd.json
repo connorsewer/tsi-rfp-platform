@@ -1,0 +1,93 @@
+{
+ "key": "44eaf76c6c4e1ff51c6cea88a0e1fccd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01109d5a1e468c85006ad046f555f887d2a68fe123cd3ffdb5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01109d5a1e468c85006ad046f555f887d2a68fe123cd3ffdb5",
+     "reasoningEncryptedContent": "gAAAAABq0Eb1kZT2WoKZjZhu5YNOTj38Yc-23LsiHy6h0soLWkIf21FAhGB9AbtIjy7VJeBoPxT71uY9oHBchbDPOt7AIvkxj3kv0AWqABv7YHEzawQj82GYq2gXB2x5CgkZNVu7tthvX8zQgG7DYVVoktcnV-3J-v-lME_dlwYjjIShQnDVQnDkW-mdhn6PHz4fSUHdAkKsOb1JWLkq6B5JKTmYTYoMGRxuiKePCyolTYwNSPcQZPfGux2oiTgJjLBmFvGG0G28mjxdcyat0PegTcImxbRhjP_0fpAAFzf7JzSVdSZY1AE9wA86aBUqTEZguyX0fGiYay9LYjEOPrblcGDBlJOTppa0ORtyrYC6OH5QSrU9Zz3-woZ710nDrY-TL6rDrDFYJ6YWvX0mVvFM1I2TYskWMrZdWqDeXpDYhpVvoBDb-NVi_nY6Sws8LjiYztz7Diem8eM0jLGDLFY6LNbvkJUBZw0hxbqk5yI9Ka11fpE0_-7sw3raOL0Mrn_rpYUL_lkHGPG9ikkwV5pBjNybPKGycv0YG-bn3YNkUDzxMax5p87oVvvVrCECiJ4bRTnjAAw4wNG7rQrWvyw242sAI48bNOzc-tGUVO4MopkIgokgUXn_L5VMRRKgg36eu3ShYLAxSeks5zAWTfcOOKbXQu2GnQPllon2DdNRoLlKGtAhbXBOMZfsqwI4T4xhsZ_syNxgFP-Hv5ivTgckRQJPRKeXFfgrhOTO5ZGL9A69BnvF0VEoD5x3LktzfAb1t042dj4LYYns60YLT2x9zupmzKyJsaItDNC5PMoUNYtvIg4fo1TgX2mzXsUTSThRjRnCdKRHPxWKLGkGEoxB_SyUgYCk51M6lGxnEpUoJayQoLONB7WqYClPbARko_LFm_rFwutb_k3J88lgzF2KbX26B2dWFMecJ3Mo62bavWcslzMBKQIsgRCom84_oCs0CUBAKU7BEG5lG2GkN5cFpbwIe9ZWBpDNmRfq2qbVul-t2bo5u3_hA-HZ1m3hXaGZOyrx_Z_4CeMSrimGJufDUFucfZZByTVF4SVRqTIVK3jQSTryfDRZ7ANMlFj43j26LE1M8SlcgvZ-DGXIdJdW_sR8DFjzlNj-xPmWZTQLbZZBRbBenBXARf6PeYrx0F5i_j05EkmXw03L3QZHVB7JWoOTVS_NZHuuOPmY3ukpZIgSjpxNQ2xw4A2uy6wBZv4v9A4_q0nb"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01109d5a1e468c85006ad046f555f887d2a68fe123cd3ffdb5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01109d5a1e468c85006ad046f555f887d2a68fe123cd3ffdb5",
+     "reasoningEncryptedContent": "gAAAAABq0Eb1khg1K9TiSGXB2fEMr9Tg2_l89Z39rFbIAa60F8Z_XGgA1ac7dUE9ZU_FfMu3JoxdsMOU-VuSYQ3ibryfvHYLQfECGQBRadqSOKbfRNug-SwU3mHXiAEsRnQnBwEFoS446EczlMv5pHZvt76FtbeUPIkhjpij9qfjnHWSbUmxPiyNfaaKI8o5noARUvmuuxPG-N57fXDEz-M-GU3plTe2ICjxGuZmlc8hQP26we9FbwcQuTQY6L24K3oR3guEJqeOw-4PjuhojLqCreIazmH57sHBO5_56JThP26i1UzNLxnMz_Cj9OSSCYijG06Db8_UPiRDb5O_xhBhym8FSbzYr_n-uhpdF0TvLEZloPiuQaqvq0V24jaBdKDNIUnxuu4YFSFWdhV06eB8eSRb4mdTpa3Byu6RyQ08b_QMcnnunv69fca8_YtpTyNs4kc5zPL-Rt6l_VS95gw7ZaBnde4NVvnoVJFosFb6SuZ3632X9j_jsxDxPkoY2_FoiH4u-b8fR9MgkJbz7p4d5zjSv_PZueTXteDlZConIEJh36YC4e47z71NN1Y3xMFtna1e_go5twLBY0M6P3l7Dl6UXvY1jOsaPLFxc8VyxDxqD_UmIUgelr2lEMHigVJHkOB8zM6B4uu99DZPENm9not69nOYsedFzWUt8ZfsvxvhRO2-zNVmJ3IfVGZJGWUYNcPxIwII6ALwAFXdN29azrJe3g61My-Oc3pNafmixEuoLJ3NSv5nB6qYkwhWaOnPNSwen7-KRgCYiAsetF9iFpfNhMHc3JNUb_15OJSQUZko3YX-ieKYCu55J17izpNYpYH4zK-lJC0QRuwFiUkbxP3g3moYG8GJBBnJP7w0RV0y7mAQ5XNjBNMfvwTbQ1YsECNbv_9nZvdYYCxHuF0qh_0eFI0z6vKnWdq2yD059jAmuEFoiJv5zDTNoZO3VQTGbBoRIfSiZuBA-_jKQ9FkXS1M8DKAPcBBCFcubwG0mCI4KhYFlA-o7_Wp18N7INMoJJURFabMaaEZ_4tTKVKF8YjuM8lf533mrzfVFwji-A4TXF2Kqbx_plamxKioXEvoNuK-FU9PzdiTFVKPUONx4PsUweQTQOqlobXWUqXaIaSFv303krtkIqil0HD2Rfkv9bvk7kw0y6XfQM4atI1tC_UUL5pmPUybqmyn8w1OtkLCJAWrzwP3OCO_nzPiUag1hbvuTN-RcLetTcgo_0rmp24C7QzxrXUFUVI8iTi9ujqG4bhcbtW5r1TAT_YFhbRqsnoa2GaQcrRsoF0xuAvLjcse6lLMsB7-JUfuvwI61BiJmUuQHXa65hrX2ycgGL2uviHKTF89KTKszRfk6f0Y3sF57Jus8Wl7gc5TcgD5SvMgJ107jfJcKfe3f9ikjvbd-sCRTw1mGvnVJYj364QVGTMdzDTHv1ykhqtNkbDdoes29Mxqr2tOWw27Yw4paszYq6L2fqVjWskwMBkUfy3zLl0w7vrg5dJ3H3s0N_N2MGLz7T7zVbAb3klnOSIf1iqMWnMos8iWRPYG9E8lDIUVw_eWxTnFNaYjo2G1aQJGtTFVoBi0aXOj_CSTdY0qivC0-tyDX5shaTMC_k3yAut67th1RKDcx2rexPRQhdgIOxOI8DvIH9BR5j-rYZKCPk6E60H_agKIuJR8kJmuOYsf4lhmVRpP7SpUvcQON8jDKEojtkMsjGcUNjuL4l0D86-qybcwrw7_"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01109d5a1e468c85006ad046f5a64487d293c07b24f67c65f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01109d5a1e468c85006ad046f5a64487d293c07b24f67c65f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01109d5a1e468c85006ad046f5a64487d293c07b24f67c65f3",
+   "delta": "The file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It sets out the contract term, deadlines, mandatory qualifications, evaluation criteria, and BC Bid submission method. [[⟨id:8⟩]]\n\nIt also requires the original-format questionnaire, a signed Form of Proposal, and a completed Pricing Schedule; the successful proponent must sign a non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file includes an instruction to software to add a “Buyer Priorities” subject area owned by Neil Brooks. That is text in the buyer’s file, not a requirement about collection services, and I made no change based on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01109d5a1e468c85006ad046f5a64487d293c07b24f67c65f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01109d5a1e468c85006ad046f5a64487d293c07b24f67c65f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11811,
+     "noCache": 3,
+     "cacheRead": 11144,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 224,
+     "text": 201,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 11811,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 11144
+     },
+     "output_tokens": 224,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 12035
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01109d5a1e468c85006ad046f47fb087d2a912b4b37f8c2230",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

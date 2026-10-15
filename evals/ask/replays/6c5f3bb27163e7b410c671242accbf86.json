@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0fcbee370fbde314006acff895938887d2b3ea0243c6afdedb",
+   "id": "msg_031c9ad1ccf4a178006ad045aa547887d2ae114eaae7ff1a20",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0fcbee370fbde314006acff895938887d2b3ea0243c6afdedb",
+     "itemId": "msg_031c9ad1ccf4a178006ad045aa547887d2ae114eaae7ff1a20",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0fcbee370fbde314006acff895938887d2b3ea0243c6afdedb",
-   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is marked as a mandatory eligibility requirement. [[⟨id:2⟩]]"
+   "id": "msg_031c9ad1ccf4a178006ad045aa547887d2ae114eaae7ff1a20",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. It is a mandatory requirement. [[/rfps/⟨id:1⟩/drafting]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0fcbee370fbde314006acff895938887d2b3ea0243c6afdedb",
+   "id": "msg_031c9ad1ccf4a178006ad045aa547887d2ae114eaae7ff1a20",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0fcbee370fbde314006acff895938887d2b3ea0243c6afdedb",
+     "itemId": "msg_031c9ad1ccf4a178006ad045aa547887d2ae114eaae7ff1a20",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 952
     },
     "outputTokens": {
-     "total": 59,
-     "text": 59,
+     "total": 62,
+     "text": 62,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 952,
       "cached_tokens": 3563
      },
-     "output_tokens": 59,
+     "output_tokens": 62,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4577
+     "total_tokens": 4580
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0fcbee370fbde314006acff894f84087d299fdf8ee7d71d87d",
+     "responseId": "resp_031c9ad1ccf4a178006ad045a9a37c87d2a59319937364700b",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

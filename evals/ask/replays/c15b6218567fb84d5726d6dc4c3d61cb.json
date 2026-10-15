@@ -1,0 +1,93 @@
+{
+ "key": "c15b6218567fb84d5726d6dc4c3d61cb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b320e55b47c024f006ad04b29bff087d2a6da4f3963615031:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b320e55b47c024f006ad04b29bff087d2a6da4f3963615031",
+     "reasoningEncryptedContent": "gAAAAABq0EspFhqEw6C1COIu6m6CTvT86dyebb0uc7U9XlfuJRFsXFoPc-4UsVR5caIbaLNnzCk9V04PdPNABqBh85oMr2CAUkB5zVQ-Al3zFnzR4XpgVPX_UZ1ErT1k3tbrYAbNQqx09JvhX9IWcIc9TCFSAS_XKNHgVIcy1iNNv7tmxw1FVFmcypdlGsrCW8aK7ROphnvmvl3iJqcvR0ZNy9-x0-xJKcZsTWEUa1ViVqBlvSsAxaGEdZgQShOyN0qt98py7cOYY-f_4CfOLnTfUph4ZmoFLJeoJdd1WdKFCln_Ao8Vp5noKR9fWHZ0nUGuiDTk0Iz0vXBit874lQB4-OE-QvKof5AeNhMIob0iJlosvKp1hbGO61ILplXCmTl8RgqyK3KuIkE239Hmulq9hjP0H1Uj2sS-Abtq4iBNZM8rxft2t3NwBv6-K5mcghbRkQqFqIv7Nb-Xn_eoUpwIfdfEg0fpIC24ty76RgZg2Jy8RRUfd3lS-8rag_8pspdjbAkAfU2_HPYXco2XGByao4IqY-fsnxN4r052yNzKNkvoGcIXMnPeR2mBC5w4uz810IiaqEs2lh0PfnDAiPXt01fodMZ2r277ujsrC-LFFy5bfrvNOT6d4ZAVsskDsCuustK1P8CIsS3uga0rrRy6iZDAC9TEBTtyLXamkmhVoxOexCzK3TU_D5ZO73LX36NTk3ZFy1mbcaM5Wi_5te2ZC3ouBgmV8XXAhGebzVZ8wWSqLYCFLFSsaVr3C0T2PFGpwXbMzzHIq8GDcm11LFy_RXgYAuUhA5hgDFBu972YH5fBC6hTpFlKNoShJtVlMtOw421FsXU9mRSKj3lQf3iAaE9p5ugj8NPJSDl-FMjpGi2ERV4VlOnp284DLHsgPsoH2ffq5Aei_ievubxLrf6jkGUSgtAYR8JQHtKtF94C_IyG1SRki0ScTvkdei_T-iwsDApQy0N-1VKMGKlpPd1nmkUbzIe2nlzlAAHlhU7ti2hBhTepOqAz7SdkJ_LNK81yPSVF2jm9x4-Xhaci9XsIhQLNFnroOCvyw4XWamDfa86k5QTgcbHkRw8ORO3ewW4jEwyttLqIPHLGtGq1sz6Q_FCluDS1vv8FyIMKo750hUqMcvFbLzpglfaLXWBZBlLv7C2TMXkTP58PTDF1ky2WoaXLeCPH80lvQERglnh-AaNw56acT-1N2fPFhXw2COMJtAufNHEO"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b320e55b47c024f006ad04b29bff087d2a6da4f3963615031:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b320e55b47c024f006ad04b29bff087d2a6da4f3963615031",
+     "reasoningEncryptedContent": "gAAAAABq0EsqlwwOTFyy46eU7gaDXGKKZEMJRZtNEizI5r0c4rKfK6uX2FbM8FJ22kiLjHLKMZ-EobYKjM2Fht19CxuiabbJvRPGzBchdjyopTSKyDIe_HrKA5cFklsM3qWU7h5vMmXAZl5VcIl8UTRoljKCSgFqyH0dVhQAOvljeuJRH4vUjhw2H0vmei_-CLh4ai49mXQgf7WsQefAIo3EhusSX2aqq_BYpAbx7YrbxLwNHzFHWOO81SzDFD-_GuZWjpiHbhVdcT1nMt1OuDH0lb2Z4YMI6l1riOGMGN8H100SwnsV91dQh0bQoTJ8V4fHPZSsPSfFgr8H6x04WnXfHfAA_MLa2S57-_NMWs9vaInDaFo54GAziDSonRzc7lAD4z3Y0CJ67HQwdoI-ZD4GphLkQu5boP8yOera836OmwI2nhfVamkLHm0XdszdYxEDXy9MiG0i54tbSk9_ZbHxrhrKvIPvbDVdHhdae5z7dCYuAyTo59EJ4x7bsjc9NbO_zKpU__k5UZaTeH0yXUQz0m2xNGdr8BP2aiemd9Ln_lhm1pcCBUnXreW_WyJTgOAz__Zqn1sTIQdzUsgAbn_NfYrTXcSNA9JhbVCIzOZzF73U1Im0UVyaEmm-6K8WBKOLDorOLW6tYN4TQEFmQNbRTSt_gp7oFJnq38gxdAnvlTQAH9QjIJejTmtCuWSFTzJsKCK18ZEdG1qMLhRnwwaDzNVUy6dYVQlHl2PZa01jRBwCWlpkiEi0bir0kUzyTk2hKhingFp8RAnQi2nRM--DSbbOptV76B_w-LCG5QcFRWVP8r5QNQbit9rkfWmNoqMgUXsceG4DnS5A8NWaEI2iC21Iyga3fdKyxExreUH4qqFbM5f7mohhAjWU4f-ziDRCwYdHknYKcE_ypLhU9M-pben-pst__UJhUNkq0rYrTU0FeiqwMo5CcmgdRbbc5x55mMsn-r3-LnFtBry6vCfI8OMNpC7FrcXN_Lj0uh3a6DjVN03nKfRiHPyf2CgF2cZX6KBl2QbRcqYFQCXZLvoNdGisH7ayvLxEkV9QBgbIvBFnsYTIKFeJPRfFDjJDRx8svJWd7xEFEZY6KmiLBEevD24wVGnwlNw6AA29op4kHQyxcLWvfCgJgCvJQn1Q9qQPEIw7jqVYZ-V7i_Tk5Qr2GK5QAM4LGARmSPV1S4YjGL_aVzYOvsfTNnxJLp-5OfHBx4ObsB8U2XdFk0pH0-0-lD-HPPnSfan_43FOxnrOp18JJ-Z0cOBP6WiXC0HVByNrYv9A1EpVIjnqeAtTIQlMIYIVi5s36CXpB-t-A62T7OkS22nO6quiWeefHKS-raky0jr_MuCqu3RoaZRWm4n7WxM2dA5atIqPJt3YFDn5w6PDq1VqyqiXFXveQOY1B4y-vDQsHicxk9hxUJts_YVJCW0_IatIPmI1U9FWYFqlzmnQ9TeVLgzokxWUmgFl4o0IKH8fq5Bz95e41Ha0HtkK_amMjU71y3IseVzSVMeYTcHqGOR_wKEgg49WR_3AdqDaG0Be_78ReatLb8ESgU-0ujXAc7S7FzGdBNsUT8jmNDy5MUuwAwOJQUgNjN4mpoV6_cbvIHxwn8fx6KRsrTTNmll-FkQKW-OEh2JZTK12XfkuayQUVb8qfNaDcxAB8atqwzivtSEwAU4DMDtZxsVRLCF8LG49uEXzem_PnyBiXGGcbK7AoWX71I-QBalmA4Kdw67p_yAG"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b320e55b47c024f006ad04b2a014087d2805fb86abbf36746",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b320e55b47c024f006ad04b2a014087d2805fb86abbf36746",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b320e55b47c024f006ad04b2a014087d2805fb86abbf36746",
+   "delta": "Addendum 1 asks for a **$25,000 bid bond** issued by a surety licensed in the State and payable to Riverbend County. That wording was read from a scan and has **not been checked against the page**, so the amount is not settled until someone verifies it. [[⟨id:20⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b320e55b47c024f006ad04b2a014087d2805fb86abbf36746",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b320e55b47c024f006ad04b2a014087d2805fb86abbf36746",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6121,
+     "noCache": 3,
+     "cacheRead": 4778,
+     "cacheWrite": 1340
+    },
+    "outputTokens": {
+     "total": 145,
+     "text": 120,
+     "reasoning": 25
+    },
+    "raw": {
+     "input_tokens": 6121,
+     "input_tokens_details": {
+      "cache_write_tokens": 1340,
+      "cached_tokens": 4778
+     },
+     "output_tokens": 145,
+     "output_tokens_details": {
+      "reasoning_tokens": 25
+     },
+     "total_tokens": 6266
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b320e55b47c024f006ad04b2925b887d2bc5c61fc93d5cd1f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

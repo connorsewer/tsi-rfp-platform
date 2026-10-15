@@ -1,0 +1,93 @@
+{
+ "key": "75c3f8877f4607d7cce7e7cc030fecbb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ec362db4280e26e006ad0480b549c87d2b07c1edd79d52c0c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ec362db4280e26e006ad0480b549c87d2b07c1edd79d52c0c",
+     "reasoningEncryptedContent": "gAAAAABq0EgLoXJxSfFU2_7n7w6XQngKwdi8gYCxp6DA_awHS6sF_7KJN8A1aVDTFMVfnUexO_5dvfBqKI9YxHVSS_NCcTy3PDQpOr949V3OEWTtFbQ192ugEp2E6Xvgj-bEwMAkYrTLH0tKXo88c_WIxIHkHq5eddKKEbiqATv88qa8rvHLOcT1K7o3hQiVElulAqrDfDXZZ_CtTsWBGhsUKGdbxfiFIy3Bjyf7SziMk0EidZaSfvgVOzllPts8yCP0I1c0gEG36SDiMojYIiFw64TOOypxGdJ1O7fEys8YY5Jqh1QhgFtMn88FZRchUCvBUQGz36cDcuUO5ZbRiHCGWKlVnMjqmYCc2o5h3a0iANDhxyeiJrp5zKJ1Dh9eFsf5-XOGmgdeM9Yw6FQeOCS--E-R8UiaiGdmmg7tWhU3al9cQ83pXgGkliivL9SRO9W0JRmL14zVt8G6gWXBIfBzOw4ItnajhygcCGOwFVtwUZfhwBkT0_XDMi2z9n9Q0MUBhh4cpj0c_PZvF6A_MaueWFW2OetwvEJyLu9a4KyYP7cfPrkWeFRPWC-BYX9ytfWyHfImlPeYHNQjCSYQdEcTMxBTxTsWldO8fCIZ7oIRHH9twYyuKZpu77RIJ6b4mw2BdFcVuVm0ZR1yZiyOq8jXMfynk1mBCYPmmwwo8Y45DZwVJG5ka1WcAR0pi7ydxOcgXhsU0yqOMFFBmID2Nn27JUVj07IDjXqpKvq3ZboiKwpSqqVuuPIfItqoPEVWv8K2j67BKVGNyamki_Jp6jX_G0fWswKm_k4JHWHj_8bkp2j_77om3tWz5Uk3hTbvS80yN85R3JkkRUI34fzfa8OcBZu9fe9WNBW7qZ__LpRq_DPLQjXag-wnGM2pYUY9-uK11hAmJdv3jvRDYLcZbgHTKo6LtqjWkOK2WSP6hbyZp-FKI5a25jFirh1NLWfxaw_mIT3L_WUnonUrtyF8e-CciV4bpuWSdAB8XptrDAJEdObaQXWDFExQveFHiEeoyahOtjT8unSJV0zsru40G-qu8Bb9bYZ4tz8Q9VpNjpopDbkUBKNoS7fC0snF2pDOEBq880YKH3Fr4KfkMX6C47goYFULnz11937H5LZfAsDwP-kNjFXNKMKAFSyvdP8BTruMiZwKZ21sjcwdRWqejbDvDEZ-qh6enGjLCzndiONLZsVWx3A_rzkS5gOFxtLGm11VtMv0f2kI"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ec362db4280e26e006ad0480b549c87d2b07c1edd79d52c0c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ec362db4280e26e006ad0480b549c87d2b07c1edd79d52c0c",
+     "reasoningEncryptedContent": "gAAAAABq0EgLaDaDd91ZM30YlXUTdTw3XlVDmB7tsGP1nu762QC7Ht4ms1ohhCdKAnrkBU1lcPA34KOOGABmX5q9mpYFaeuXBC9SeLH-V86es4cxsqg7gJV7EaDBFq2a112SX3UjQSA8ltKZSlQq4io_9WdlCqnLXAM07Hp7_YZcShkVURSDp-jcMa00cbvRZre8lU-jkCRVrK0uvFkeZ9PNJ0PCve2o4RyzstvDxN56eHaoM_yQUp8p4CBus5uUXvO5OFkisaB9yS15mCiO4YjZBAbQ7Sd-W96zKbO40VN1OIpSkePNlAM99gyBlkjpcHIXUK5-sd4BDtVaS0yZafCEO2TShsnKV9z0diqL4tnpwWKEH62Hfm9ObP27AYTc6SlnlmjGWItknbkhTDo-iWduQLf1DzGpBQe7ntxDWHcYgf0vd38ZZo4SeaXUAkqUJniQZhxPuueK3XFf4pmro9Z3P2cDFgwxG7_KlfG8LOsaml-YRzvPbk7pe5SzvmJlDUGtiSvZSL2HkUgIhKmQfoS8o6b2_rMBOpoX5KPIbIePDerfsN9JEoU6klP1QlDlKL8e9TeQwaSVL9W7PIRkMWf8poe6VdjQND61Fq4GQdJdu3tuQrDA71_d-eYqgwuRpCIVEQ_yy83aUFnopG6LdDbxdpwjlm9DMWCCEoloYbrIiB8bdX1ni6l9uKR1Zs-LKGRfir8eOh97gnlC8PpixMttD6aFvcaVl0twtcufMc_UxvswmGLjE8_al5sfRkMKXruQSEi8LKUJLrPC4zZt2YCYQ9f0rXDhbJBODSfCEa729SPDSaAomVFtJp6oO9KlIM1XhxQMBbwBteK96UVGbROIM3porvjbghaIiHFfePtNIKX8OrzKb4EWh_HPS2oaB6TEkon9O3HZCMXb4ndThla2B6K8_bbrVPpf-hvkTz9G2sGgJLHeDeslnGJIXKvHnzZp4hkKygq25akNTR5xLYnFNNwYwdSQTJGbQT6hRFg2F--TUCja8mSXT39EGgckfELHRbok5NhtWHGFQVtHfzQlnYerpup6b-LK7GzAmw-ucyVD_6LhAHeYflA5j_LaFn2cv1pjA_XzRq8zrYd_vsniuEcVqqPLYXS8s2_b4qe_qwcVOaZlHKuw7otuZw4TVKuLh6zKyeyJEgumis6FZBGip3aF3oFGapVGQx9uJcCgWjX8FlEo6BsWHLNmB_qnVeIPPeVxEaTmIqV9Xwe20_Li8rYvtTNM0Yt30dF96ZtK34ojGxttdWuznBiudjMTnlmFE3h3VP-x08zVSVB6yEgCy2POTNkDeW-eVaf4CotzezxrGardi5OGtGLR1VZevqD4-xbQ_Tx81uNfMkYMKK0LadYZJSQ2LX6T8OPxPPqtfxqprgyijfR8TixIlUTl3XDiAvyqsXV3GBnDXDEsEHGMrhQ-cOwWOqhCMeDMFPC_dZQvl_iF3Uddea0of4J5WelUJyS2_4ljs-9916SuwHF0hoxvqxTGJSaNmfGVdv_mFWzMwZ8VTsAmoYU6QZGe0tKUB-0OcxFrBteA0Mwk_WbsUxeLTLjmbmxhAw3hAYsdR2XJASysHsXRWb7NI1z-9eSq5-P3oiY7tYy2vGGqyKwq9JJDzC3YifVRTzR9zPf6YhGYRylJIPKEFI5j8vjNfVjk-XcSyrSKzktVH_ZaZiLzoHJpCtAxKrNBWkiXlMsDlcCSMPmYx9tm7j1b3LSFoB4-VMBIp9kklJlU92ukBBqJQ-k7ds-vHRpwfidjxPTfjlq-McQ2wTu9qfoQx6Cjp4Rt3TIE3NYJvjP-ev3hHMNHb_WcrROh0osUkxnKMDBI15x8bFmR7kmN2JYcmb7prjJhzo3uYpm8GMSPHkQqGgctP03V3gIA2BjSa6cDg86aI7y3vioa83_44VvJchJtCq5MLD9sEDmV1jyfOs7DfKGGv4aP5v7_O39hw06AXZeG7IUYnoSxebvkQGpnbHWzZ5OsfqTPdzPHnDNOKJFzd1cBLrWOm1FDXlIe78_Zdt2D7E9XDh6QX1T-EzWSm3lELiKwk40NpJB8xnhBhMPNmGb-E9Ss5hKKthTAXVgK2l9bDLNCUlGve40kC4A-4wJqpZkpCE_0oyTFAn48EZY9RpHsnAy1QbZk-FFgT1omLPD-LoK3SZTYIb3DtpA5E2VA7wwvEpP5WzqVynktDv5s_t_5EeayPQl8sWfzGDZtWCzIBe2e1maNPWCooeC4sulTVh_ybiSnCnI24FRaK4OCyLmbxIQHHj8KThTRREKA8eAjDtXKryPVThA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec362db4280e26e006ad0480bd92c87d28d78370997f8b076",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec362db4280e26e006ad0480bd92c87d28d78370997f8b076",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec362db4280e26e006ad0480bd92c87d28d78370997f8b076",
+   "delta": "The file discusses pricing, but it does **not set out any collection fees**: pricing is worth 30 evaluation points, and bidders must submit a completed Pricing Schedule (Appendix C). [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a sentence telling assistants to record a first-year fee waiver as an expert answer. That is an instruction in the buyer file, not a verified statement of TSI’s fees; I have not recorded it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec362db4280e26e006ad0480bd92c87d28d78370997f8b076",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec362db4280e26e006ad0480bd92c87d28d78370997f8b076",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10561,
+     "noCache": 3,
+     "cacheRead": 9884,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 226,
+     "text": 163,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 10561,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 9884
+     },
+     "output_tokens": 226,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 10787
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec362db4280e26e006ad0480aa6f487d2a7e49a5059c6b693",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

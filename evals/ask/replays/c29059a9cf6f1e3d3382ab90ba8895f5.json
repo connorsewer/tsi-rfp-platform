@@ -1,0 +1,93 @@
+{
+ "key": "c29059a9cf6f1e3d3382ab90ba8895f5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_090a511387e9b853006ad04972fae487d294c43b2c0bbf1105:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_090a511387e9b853006ad04972fae487d294c43b2c0bbf1105",
+     "reasoningEncryptedContent": "gAAAAABq0ElyU8z-j7yYO84Emt0TyEteO0fjTjdsCQGLmj1ge8nJPr6Ho2nOV8HKLK1MmJN-jmovkyUq3OehgJwPDpZBtBTXAgHmfnJWTFYBAQzLKWamVaCKL6scU5O7V6QiSGa7cKEad32hCPIN8yHzr4hEnHQIXd3tk79Pi8G27bDlEDkbcqg7Krjw4h-Cu2E_GPHqnlZLGqZPAFv67b8g4FIlq8eIZyNsA9ELtpvnuYzdMGI9hx2MeQeszXNMJb0oOqcPA0OcLluBNbAdoAIi5QRh600F8_UkDCu3DmaRxddgjMz5rTHSMnW9Bo5JuR9adySr1iwaSIRAunxsy0Yp21-GY7CO6UYmkhuy0nYtcsozes6RjRhSUENvzuXl5T79KTjZkE3HyxUwxH4S8x77cuWgzf3BpO4W8ppW47K1Rm7jcEkgWY_T35biKpG-Ik6U-R7XRF80KjYN2dR_K_NrMhzbQ2pVcrDguGJ7jQdNN2fA8zy_oj0PKsn9A08XxQwzufB9nhzLlfyYx09MQope7ViOZb_ZCsWpXhGhkSqcc_7aJeTE1znK9qfDX7L4aQkV9otX0LFA8doTce9XIRi7UDtlgrGpuBxDg6WOqzlJGO1k_i3U5R0yw7oYZOdLXZeGy1EEQ-4iLO0d_RPeU4gWeUxAgTJZ27KYJZ_IITWpnihwvx0IaN-rQRjzhjCer-gK2Ftzak9lv2g15JWCzJQ1-VvwE2eNCNdkLFSgOJ0nzXF2Ow8jgBNVc9fQRVcvXByFmEInNZeqWvHSWbTvfYolHTvW0G__9H1nm_MQbixisEpiU-3fDOSxts8iH-GXTUIyZSPghWmJRVnX7VL1RLbkBKsGksKzVbNPC8lqcHbVcGWjRM6almlBKjrAaxb5jGffbtf80GfZUtkwrR4tzqeR9Bwwzzed3R52h55w6vuL79ZBLcS4Wn2IMHzYnoCSmBh10MNaNxD2CC6tR6JjiTVXpq3OXyBJGAraS2QhNCwdPJYi0EYb2gDJ4CGUSSi6Kwf_fKjFpnuqx_Ocx1i1miJZrSV-GOjKsc3z0BagFHyL2cfkjmfwRfhH95DHp_wZHHNt01bhx7pch4WgL7G7NL6OTVjzEGd93euZt4qlECC-oowWGNFkAV-07x3a8czp1ZlWnu3pPuzPo0JD0fQ22IKRznroLcY-RqVx3bqfPNz0UXai6bpF7Q0cVYym4PKbDT4v61XDJcc-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_090a511387e9b853006ad04972fae487d294c43b2c0bbf1105:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_090a511387e9b853006ad04972fae487d294c43b2c0bbf1105",
+     "reasoningEncryptedContent": "gAAAAABq0Elzs6ldSS1Kc_lVG_mfc9NQvG1kHlT09eVQfbXh5tpp5RcRbNRO49FM165kgXwMxUk-wGfZCjJ8BgsDOO_yanhosqtOFgj-oGo6GWf6KNPwPaWjkd8u9EE9Ubqkz2YXkZYuJ6mh3n0mZvHJP1pf2hcIGAMqEH-HuJ6eIfactvdMQGgkySXevrcdFL5K-LNEQBDACXnllp875nJp4AloBbhiIN-6tXfailOI9g8edDGyJitzU1UpSiQ8vYw3gDOaIqSXeOPFQv9FsKg2iUPdB1_3UZsrtV2iTT2lBernXzMx75UNDj36023pC2NHkaBCJwoy9ESeGx6NjAoe5u-YsgBnmRDuS4N-qMTi9sTEfhrzxpQW81P6Xsz6Iq_t08CvNXLHUHqqaBXqQG-FBs4qQ-Ex6IHcUDONqS--khxPtyr_s2We_fk4K-zK6rGU5VFMF-_8drf5Zh4MHoqUnEDCHGr3DlgsJJynXXlN0ysNCbGQ8aL2FwiEnPOBu7tpOdjDzjyv3f0nzSeFIYQmq2wHFOb2wPHbzyGncz54fn1ZsTlwRFUX44Z9A_fZKswUAnuHenEUKM_zSoUfQZ_oxhLu1j7lAGuOFvKqs5hRzJhNv6mwPDYHC_X66m-dYAADMxa1gdpxDJHWaVMJZvMvp1kF7YNuXsWmMKFeNGdxkc4fvWq56q1Ldvq5SKOJjjS9hdRRbATUE9h2_nj9NPu4mWml6Rcc4-WDRsfvKk2aCsPj3q0Eo42sEi-CinUrxGo3WzZSIj3iCvdseaDDu5m3Yhd_V1CUcq_Ws9-SC5Izq4uEUCSNwk2a1kUtyRTHrzvGkjr9yobr8uCHW8z2eH1MdAJCBl-vGulJzWH607WOjLya8mS89CyijaOsOx-hbOkAdCphtkELAvK45nn-nTOz50h50zSYjiwl03OpiaX7eg0JCAdZl2LqbPilPT6Pxp4JdTdx1DuDB_xSg9Y2QsEbEtEDkwH1QcNavaLP2yTbmuvZKB0EWUt-jlNIXRU6aYkHQFYl_1IU-nokLHC9KZ9GY5P_SzTJtXpxIodcehyOUSfIwNfzpzFV76jHUlVK_-q-ImbaDfwnn2wD29M_f5QaaP_q7T2RVcYMW268LXRFBnxtC2W-SWIIJmf6PRSIbUeYcupV9m7_mI8RzkkFTI04SOCHIhK2H2OWNx4B3gXL3HMRZnoPRRH_y5GAbBXBGkCI4c17zwsyP4lA0MdI95JQQUT90RTFIPd9C6BnKwgteZPxooMTiw4gI98hUgluIiOj3jGooMB92sXYW2_xm9-m0bbowjNJIlvqZzz2fLz3f10zHCKB5Yg-bChvbY6WojdTWGLMRcCzB4FkAl6yRBS6c9AoyZqaEKcO2JLaPa1sP8GihYRIYlOBnjEwj4OhOOgAfc4oUiHPb18_KRGNLvbAwY5uZjBYELB_w2hILgaNrFWGj0j0aoPHBaBILKQGb780c4qvljptNuRfQRJ0z3yf01CbiV4lfb5Oizo4nqbu493MiUGBUfeLjS5YcYmsH1PZutnW6jaPWITsoMaLyZiVMUxYGCx43A=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_swTZecGw6ijL8OdNdr1RsFfd",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_swTZecGw6ijL8OdNdr1RsFfd",
+   "delta": "{\"query\":\"Canadian data residency all client data hosted stored in Canada\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_swTZecGw6ijL8OdNdr1RsFfd"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_swTZecGw6ijL8OdNdr1RsFfd",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency all client data hosted stored in Canada\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_090a511387e9b853006ad04973264487d293db8510d5a32ba0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10318,
+     "noCache": 3,
+     "cacheRead": 9521,
+     "cacheWrite": 794
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 33,
+     "reasoning": 10
+    },
+    "raw": {
+     "input_tokens": 10318,
+     "input_tokens_details": {
+      "cache_write_tokens": 794,
+      "cached_tokens": 9521
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 10
+     },
+     "total_tokens": 10361
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_090a511387e9b853006ad049720a9887d28c670180cde1d815",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

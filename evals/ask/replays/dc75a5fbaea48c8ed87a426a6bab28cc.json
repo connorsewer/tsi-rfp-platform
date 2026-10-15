@@ -1,0 +1,93 @@
+{
+ "key": "dc75a5fbaea48c8ed87a426a6bab28cc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09b328f994b05071006ad045fb6d3487d2bb07992e154d7ca8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b328f994b05071006ad045fb6d3487d2bb07992e154d7ca8",
+     "reasoningEncryptedContent": "gAAAAABq0EX7Du6O9zQvx6sKoND2Nxk6C1EmK3ty6XHHrHajMqVpg1b0A0TAPwXi1NuVJhtdfWJKakjUKm-xFD-EN1F2GAVMml6nXN5vyibWM20XTvhznwLDkB1D8W6DrPskHA1PbcYg_wqLSblIHHgpG8EFZmK9Ep2BiN0NiTlRNtkh4UE6btyZ9SzN_8EmeZ0SzFkf9J3NxVC7uzgKPel6jTxSLwJg5fxdgF9dg5jTA5exTcgL-2MzMXq60zj3kic9fYv7MZiTmAervuVzD3FvjlfoKLo-38eJ804E4o-L3Fq70tukLf3NNgjFW5C_ruafJJfRjX-oKMDVw8i--HaYcy0k1EUZ1lYVCG5mpguuKaZPWkgNjwvGyei-5KGTBNyfHGogxVfKzkppFQcdn4qKRnrissP-SFnmrAGFo8glT8sCgIXBFVnxyraQORk_t195ul7R9bZjNd2dqlfLVxiSjAWVsi3raKVaW0p-rgYojvnbiFDNRfJP5OX4BAEKW3kcBaGF_UnSS0ne6k06QNKfUjNQNjBSssAqQ7y9k1HODPXPQRMR8FLtHUrBGVjxhQEXA2IoKmHUDCx_G6a8BxasXsWGDbBQ9Hy3LMc25LDOgSy_GNyP-kRiNAD17EdHm6Lxj_AvVZTWAFJaurWLY-prA1pEdcMp_vh0KxTrQ6FJW7t3Nma1PSNncGGRXw_wU2JABmrb7BZChM2fBeSfYEix7pQ85K-sEGTGwgkRyqEqEAv_zj30NA0RsCeRsMood04U7acWGvy4uWYlvdPJQf3ZyRpihPbGR5j9cp9evEYcwJGg-XN1LiSC6ccYpR92fiz4oKwYMOEl0hc9l8vjuhj4al4LAjsz8xAmHEEYwPIK38On91hCTt2XUURGINgS26Cp9MzPGCYVLKdkuaewm2trfNlwLTXVMq_rUEcm3V6MnSopF7XBO3HI5UB382grv97RpbgOtZmEd1vm1EV5aW8bnh8BjEkYmEeqfy2eT_NW7dRp4i2U5Iw3REjubKABqTnC76WHyeajOVhumCEAfsXYtWcq65j5kvpdtu6GVRcgyWWpY5TTOP7bPeFU3QRcOTcso5smRuHQ4xcp3FPOJrPwRZbw2QEYl6DNBqmmJgyTWSgQW3Qsm6nEv0fHfs6lsDQUNUXfWL1E0eKq9IrC-txsDfmKiMPsk1pwLDzlDsas07sbyxAUoRcoOB-_ul3Tfuc7oVogAbmd"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09b328f994b05071006ad045fb6d3487d2bb07992e154d7ca8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b328f994b05071006ad045fb6d3487d2bb07992e154d7ca8",
+     "reasoningEncryptedContent": "gAAAAABq0EX86tA2-IGBTFq_GypbzDnCPGbJYHXUx6BtqgHcQzeEOraHUT_LwXFM3veq6Fa_3Z-YExswdjkEqvBVvQ8H72GboTrQfNPgTwlfsBqCeM1X9iLXW2Ewoz8Cwk5Ab2Y22HfdOCs1awduefb7rcYJoqopolA96duy8ioj9csLHmNexjAjW3JeI0ljnJil5FYoL_YRiRdaN1QWL-pcd7ELMjz_ApxCOx6CnUY0IZwjuqJS4XF22Xzf26pJ2T60UxSEivhX1Ls2anhlMQyuzbL4Y4qbuq3uiAZPLmNI8JNMW53PogbaaRgXFZ8VOElz2lKhrd6WQwx2FheAS4z_0NIR_7kMZ6xWL26asxjUDI36WSYl3O3cmoiHCS65ZRZ2IeaMYRnryYq4iISHwpiioghk2hAGeI0BmrSr_Qx2rpHgBSyC0PWMSIJpJri9lZ0Sct9HYwuLggYGKmgrUZuSWNxchi9EoU4hgBSOHtFf0MZH_srGPEh9rwabKq8QFnEML1q9KETmq9DNOypO5DmsowC55YwDfIhep_plfaZYPHrnjpcuvT_TTHwEnr7Mht5HKkNROT4MLBPtAmpTRHwHuloIASHRmwQFXxEbC0BAG9DIobpmoFs9efdky80ZfnHYuzH3WltnuLKjeGaT-yuHAijbdqc5y4krajw9OVFERRTUbWYR18HWJg5-9YdGVCcb0zo0NSa7tjqWtZ_uiog2iqQGPezM4T8VizqPW9HqXMx-2f2NQK7OnLDZtF_0rw0gJYjTZTzH-KRMsyb-eMuVEcmD6x7DuA8AvMtvVftr4mEWYlr9LAEb-VDXpQ3w4l2ZErDqdyjrlDy-4FCaB1tRDMZCsQXwsIAR7n47QoOuaDsuP5zsThjTJTvPW-L9BjquRfPHdqPsbEMF5IfKDt32FhDi-Yk0Im49-9jDCknKPYdJA3db_TfPIOqThypNPJnmPxofSnxiTsEfg2lRm2Y6OvFuQ6X5Do-Li1FLO1nc7RweXuCnUXDfpwi1W_NrRtkma0HeWwx6gIO44SZm45FtZsoSFMg4Feh7MyiWAtM9exuEuvLMjR2g3a7kCoU1Hk9DCy-BPaU4eiwRlHzEqP0PuKz-ml-mPee6ydOWL8rdEH6Asc9CzTY1ACtdzOo1my7DvVPWMqLDhboB2jl84XQlJM5RYx-7pAewQCzA7rLeR1NcHYpjvwUVUvS3LpEiIaYSSA7xzW13kvixb86YlOx5NeFy3V0Bv500qEGiRmfX3BZpvl7xSs9nHYB40XTufkZBnqMM2L-X-xSY4_50bSqbFQKKkvXOCMyeBo6KkzFlldPrSyM7KKTvgO0KRlsPjyfNZMix7ZlkGdQnS2_xJSGLvSZ70XxcDy48HnCCncyXecU9S7NePs_iT7o8GdmN1bKrDzxt9FrlB9ylU6v-GiDOMy8zkJuc24fo68e0dSJyweXusf6ScWJHtyaFgivOosaD32hNr6NYA4vzx_5YE__VgKUE24CfEuSdGltEjeIZFiLV_v_I7cwvjW85ryy1MDsZn6x7_Vg0knfaxgC3QxuQmuokYt0jLqQsW-u1CI78Rgkv7r9Sq4boI2o8e3gNWeXfu54Vzq3vnwdWkVGbmdu_lBDl46KavNnfoog35ab7PSCLo5yLur2WEOqBV6ASkRMM0WRx_BBPkbPtVZCfMk-Bbzu0kvVz2N1Zbsqzfg8At-mOzz6IGseNNr9bINbWQ221etZ3RZvFRe4_3VspL-ab1uzLDVrGIif4SgCDH3As-_XmvZ-OC9k9m_mWo1nZ-Rzswf_lXYCXkql5KTB__ID53ive9PdBrXT4AnCBH2BR-RESbhNDwIsf3YRe49hpzqYLKcC8j0weCMNOXnk2t6J6tlFs0mIgK2B4aQXGeZvQ1iNd1sNs_o7h3ED8OF4BKLB2K31nnPOHwzQg08w0V-LbnM81UE334DP1J4kYtH6kFi2N9F9s5yYeG6h0nCkk7G9RXEflChs0xnmMB_jTJBWDD12STJ9FoK6Skjw6mcwzipVBIzuKa9VtYFeMQ3cFzJh7RzGWLXH-aYuJM5ZKT31E_zVigcfQwzcOKfJx8mROTIdRpRNW1FivxxXbn0dqlSv8LJrUROvtBoWE8SNeIWNlsDW_EzN-1z_03QM_lzbdYGE_zPCQIqcc0mI7AkH3XkDYrQwbrj1qlkfJFe72hA6O1m2R8im1NjwsL5hhrg_Fp8X-TnwELKwCx3aPKJq1HctCE_97zEhK0XNGs6PF9Pcso10MQoPBfdx9GxQgGhKFHUPGBYvVrOO_0HVvwlA2dUcSgIzRpa_hIoQMz8PY9vcACqKh8GP8ANHyQi3HWDigVZ7hxD1HmpacUIxulh6w5589-6YhjVpF-4bobIAT8NtzravYlPUlX7TCJNDtYDl_SVh1VODIbjp7SLSFs03aGIn4y8p__KcPeyzo-I4jO69wCnFOyYAxeu4xRJDp8WX8WBWAPXj2_HUkm0BCkNtgq3Vz2JbF5U4apzNNDMdoAmhe27VW4Pq3Aw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b328f994b05071006ad045fc7d7887d28e87e2f47956a42d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b328f994b05071006ad045fc7d7887d28e87e2f47956a42d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b328f994b05071006ad045fc7d7887d28e87e2f47956a42d",
+   "delta": "No library entry is shown as overdue for a **dated recheck**. The Library reports zero rechecks due within 30 days, and the entry you’re viewing has no recheck due date and is marked not overdue. [[/content]][[⟨id:1⟩]]\n\nOne other entry is marked **stale**, but its recheck is also marked not overdue. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b328f994b05071006ad045fc7d7887d28e87e2f47956a42d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b328f994b05071006ad045fc7d7887d28e87e2f47956a42d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28036,
+     "noCache": 3,
+     "cacheRead": 25224,
+     "cacheWrite": 2809
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 125,
+     "reasoning": 89
+    },
+    "raw": {
+     "input_tokens": 28036,
+     "input_tokens_details": {
+      "cache_write_tokens": 2809,
+      "cached_tokens": 25224
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 89
+     },
+     "total_tokens": 28250
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b328f994b05071006ad045faa26887d2a4a801252617186a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

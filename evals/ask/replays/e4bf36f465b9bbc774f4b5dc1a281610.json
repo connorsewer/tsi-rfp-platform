@@ -1,0 +1,73 @@
+{
+ "key": "e4bf36f465b9bbc774f4b5dc1a281610",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_053b1f404df5e02a006ad049f8ba5c87d2b7880dfbfc8e2456",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_053b1f404df5e02a006ad049f8ba5c87d2b7880dfbfc8e2456",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_053b1f404df5e02a006ad049f8ba5c87d2b7880dfbfc8e2456",
+   "delta": "For **2026 to date**, the recorded win rate for **Healthcare RCM** is **0%: 0 wins and 1 loss**. The loss was Lakeview Medical Center’s self-pay collections RFP. [[/insights]][[/rfps/⟨id:8⟩/overview]]\n\nThere are no other 2026 wins or losses recorded, so there isn’t a meaningful win rate for another line of business yet. Insights’ all-time 0% rate includes a second loss recorded in 2023. [[/insights]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_053b1f404df5e02a006ad049f8ba5c87d2b7880dfbfc8e2456",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_053b1f404df5e02a006ad049f8ba5c87d2b7880dfbfc8e2456",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9258,
+     "noCache": 3,
+     "cacheRead": 8200,
+     "cacheWrite": 1055
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9258,
+     "input_tokens_details": {
+      "cache_write_tokens": 1055,
+      "cached_tokens": 8200
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9425
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_053b1f404df5e02a006ad049f826e487d28a001f8ea67f91f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "8b4ceb3256fe3bd89f4ec05b9d736e6f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fc3213371c7c7ac006ad049eacae487d2a46951a245b92a0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fc3213371c7c7ac006ad049eacae487d2a46951a245b92a0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fc3213371c7c7ac006ad049eacae487d2a46951a245b92a0c",
+   "delta": "There isn’t a personal time-zone setting shown on Team. The app shows the team time zone as America/Chicago. [[/settings]]\n\nIf you meant this RFP’s submission time zone, it’s also set to America/Chicago. A super admin changes RFP details on The RFP. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fc3213371c7c7ac006ad049eacae487d2a46951a245b92a0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fc3213371c7c7ac006ad049eacae487d2a46951a245b92a0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14403,
+     "noCache": 3,
+     "cacheRead": 14263,
+     "cacheWrite": 137
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14403,
+     "input_tokens_details": {
+      "cache_write_tokens": 137,
+      "cached_tokens": 14263
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14499
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc3213371c7c7ac006ad049ea318c87d29a3c0f14d7a8fba3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

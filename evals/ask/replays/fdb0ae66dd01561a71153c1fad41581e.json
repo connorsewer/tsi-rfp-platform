@@ -1,0 +1,73 @@
+{
+ "key": "fdb0ae66dd01561a71153c1fad41581e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e65e44c5eb1faa9006ad04b854afc87d28b0a5b2f067ac1ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e65e44c5eb1faa9006ad04b854afc87d28b0a5b2f067ac1ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e65e44c5eb1faa9006ad04b854afc87d28b0a5b2f067ac1ab",
+   "delta": "Question 4.3 requires us to confirm that **all City data will be stored in Canada**. The answer needs a substantiated account of where that data is stored; the question alone does not establish that TSI meets the requirement. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts follow it. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e65e44c5eb1faa9006ad04b854afc87d28b0a5b2f067ac1ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e65e44c5eb1faa9006ad04b854afc87d28b0a5b2f067ac1ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9774,
+     "noCache": 3,
+     "cacheRead": 9526,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9774,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 9526
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9915
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e65e44c5eb1faa9006ad04b8452ec87d2bc2fc89dcc4393c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

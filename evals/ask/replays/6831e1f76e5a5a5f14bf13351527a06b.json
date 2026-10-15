@@ -1,0 +1,73 @@
+{
+ "key": "6831e1f76e5a5a5f14bf13351527a06b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01dbc168379345e3006ad0462309f087d2aeb45ed872d77ff5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01dbc168379345e3006ad0462309f087d2aeb45ed872d77ff5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01dbc168379345e3006ad0462309f087d2aeb45ed872d77ff5",
+   "delta": "No figures appear in this entry, so there are no numbers to check for inconsistencies. It says payment-plan terms follow the client’s financial assistance policy, but gives no amounts, rates, or time periods. The entry is imported and unreviewed, so that policy claim has not been confirmed here. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01dbc168379345e3006ad0462309f087d2aeb45ed872d77ff5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01dbc168379345e3006ad0462309f087d2aeb45ed872d77ff5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6737,
+     "noCache": 3,
+     "cacheRead": 6371,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6737,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 6371
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01dbc168379345e3006ad0462244f087d29ed91fbb65364470",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

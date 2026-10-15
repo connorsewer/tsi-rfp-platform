@@ -1,0 +1,73 @@
+{
+ "key": "2720ebd13179f38d90fe406a9c928cff",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_033a49bb118f7bb3006ad0461d7c8887d28bcb62f1ee860756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033a49bb118f7bb3006ad0461d7c8887d28bcb62f1ee860756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_033a49bb118f7bb3006ad0461d7c8887d28bcb62f1ee860756",
+   "delta": "Yes. **From RFPs** has seven answers waiting for library consideration. The newest is Xena Patel’s reply about hosted-system availability; it is offered as a new entry, not yet approved library content. [[/content/inbox]][[sme_question:⟨id:3⟩]]\n\nFor the payment-plans entry you’re viewing, there are no proposed changes or recorded uses, and it remains unreviewed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_033a49bb118f7bb3006ad0461d7c8887d28bcb62f1ee860756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033a49bb118f7bb3006ad0461d7c8887d28bcb62f1ee860756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14601,
+     "noCache": 3,
+     "cacheRead": 14424,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14601,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 14424
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14733
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_033a49bb118f7bb3006ad0461cd42487d2b421f551a92f7729",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
