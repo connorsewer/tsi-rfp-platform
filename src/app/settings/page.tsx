@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { TsiSymbol } from "@/components/brand/tsi-logo";
-import { DARK as PROPOSAL_DARK } from "@/lib/export/word";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup, SettingsRow } from "@/components/tsi/settings-group";
@@ -86,7 +85,7 @@ export default async function SettingsPage() {
 
       <div className="flex flex-col gap-card-gap">
         {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
-        <SettingsGroup id="organization" title="Organization" description="TSI's name and logo show in the rail and on sign-in. Proposals sent to buyers carry the TSI logo, never Signet's. Both are set with the app itself, so there is nothing to change here.">
+        <SettingsGroup id="organization" title="Organization" description="TSI's name and logo show in the rail and on sign-in. Proposals and Word files sent to buyers carry TSI's logos, never Signet's. Both are set with the app itself, so there is nothing to change here.">
           <div className="flex flex-wrap items-center gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface ring-1 ring-border">
               <TsiSymbol className="w-7" />
@@ -95,9 +94,9 @@ export default async function SettingsPage() {
               <span className="text-title font-semibold text-foreground">TSI</span>
               <span className="text-meta text-muted-foreground">Transworld Systems Inc. · RFP responses</span>
             </div>
-            {/* The cover band brandedDocx draws: the white logo on the proposal's dark blue. */}
-            <span className="grid h-12 w-36 shrink-0 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: `#${PROPOSAL_DARK}` }}>
-              <Image src="/brand/TSI_Primary_White.png" alt="TSI logo as it opens a proposal" width={1401} height={573} className="h-6 w-auto" />
+            {/* The cover band brandedDocx draws: the white logo on DARK (word.ts), kept as a literal so the page doesn't load the Word builder. */}
+            <span className="grid h-12 w-36 shrink-0 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: "#001E41" }}>
+              <Image src="/brand/TSI_Primary_White.png" alt="TSI logo on a Word file cover" width={1401} height={573} className="h-6 w-auto" />
             </span>
           </div>
         </SettingsGroup>
