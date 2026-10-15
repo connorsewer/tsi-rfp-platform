@@ -3,7 +3,7 @@ import { factEdits } from "@/lib/facts/edits";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { libraryInbox, type InboxCandidate } from "@/lib/library/inbox";
 import { clipAtWord } from "@/lib/text/clip";
-import { encodeFlag } from "@/lib/tsi/governance-map";
+import { flagLine } from "@/lib/tsi/governance-map";
 import { outside, type Outside } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
@@ -27,7 +27,11 @@ function wordsOf(c: InboxCandidate) {
   return { text, question, label };
 }
 
-const flagOf = (f: GovernanceFlag, words: (s: string) => unknown) => ({ flag: encodeFlag(f).label, verdict: f.verdict, claim: words(f.claim_text), detail: words(f.detail) });
+/** A check as the reviewer packet says it: its chip's word and a plain sentence, never the engine's codes. */
+export function flagOf(f: Pick<GovernanceFlag, "kind" | "verdict" | "claim_text" | "detail">, words: (s: string) => unknown) {
+  const line = flagLine(f);
+  return { flag: line.chip.label, verdict: f.verdict, claim: words(f.claim_text), detail: words(line.text) };
+}
 
 /**
  * Library › From RFPs (D-028): answers approved on RFPs, answers experts sent and shipped

@@ -1,8 +1,8 @@
 import { REVIEW_WINDOW, reviewPage } from "@/lib/library/review-page";
 import { actorName } from "@/lib/shell/people";
-import { encodeFlag } from "@/lib/tsi/governance-map";
 import { defineView } from "../view";
 import { entryWords } from "./library";
+import { flagOf } from "./library-inbox";
 
 /**
  * Library › To review (D-049), opened on `?v=`, `?owner=` and `?id=` as the page is: the queue's
@@ -54,7 +54,7 @@ export const libraryReviewView = defineView({
                     blocking: checks.blocking,
                     figures_read: checks.numbers,
                     notes: checks.notes,
-                    flags: checks.flags.map((f) => ({ flag: encodeFlag(f).label, verdict: f.verdict, claim: words(f.claim_text), detail: words(f.detail) })),
+                    flags: checks.flags.map((f) => flagOf(f, words)),
                   }
                 : null,
             }

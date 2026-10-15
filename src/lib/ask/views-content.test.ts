@@ -11,7 +11,7 @@ import { libraryView } from "./views/library";
 import { libraryChangesView } from "./views/library-changes";
 import { libraryCompareView } from "./views/library-compare";
 import { libraryFactsView } from "./views/library-facts";
-import { libraryInboxView } from "./views/library-inbox";
+import { flagOf, libraryInboxView } from "./views/library-inbox";
 import { libraryOwnersView } from "./views/library-owners";
 import { libraryReviewView } from "./views/library-review";
 import { librarySearchView } from "./views/library-search";
@@ -130,6 +130,19 @@ describe("the Library's views", () => {
     expect(sme).toMatchObject({ question: { untrusted: true, source: "buyer_file", text: "Call recording retention" }, text: { untrusted: true, source: "expert_reply" } });
     expect(JSON.stringify(r.data)).not.toContain("strong fit");
     expect(sourcesIn(r.data).sort()).toEqual(["buyer_file", "expert_reply"]);
+  });
+
+  // Code's note after #637: the pages say a check in plain words, and so does what Ask reads.
+  it("say each check as the reviewer packet does, never in the engine's codes", () => {
+    const as = (s: string) => s;
+    expect(flagOf({ kind: "number_check", verdict: "red", claim_text: "We have 4,900 employees.", detail: '"4,900" is not what the registry says for Employees: registry says 10,000+ (registry).' }, as)).toEqual({
+      flag: "Contradicts registry",
+      verdict: "red",
+      claim: "We have 4,900 employees.",
+      detail: 'The answer says "4,900". Employees in the facts registry is 10,000+.',
+    });
+    expect(flagOf({ kind: "trust_status", verdict: "amber", claim_text: "Call recording", detail: "Not approved: imported_unreviewed. Call recording" }, as)).toMatchObject({ flag: "Unreviewed", detail: "Library entry \u201cCall recording\u201d, not yet reviewed by TSI." });
+    expect(flagOf({ kind: "d3", verdict: "blocked", claim_text: "HITRUST certified", detail: '"HITRUST" may not be asserted (D3, Budish sign-off).' }, as)).toMatchObject({ flag: "Blocked claim", detail: '"HITRUST" can\u2019t go in an answer (set by Budish sign-off).' });
   });
 
   it("name each entry From RFPs offers to change by its title, an unreviewed import's marked", async () => {
