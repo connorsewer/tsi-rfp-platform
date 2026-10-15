@@ -190,7 +190,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       </div>
       {/* A stage's views always sit in one place, on their own row under the stages. */}
       {views && (
-        <div className="flex min-w-0 items-center border-b border-border px-4 @xl:px-rfp">
+        // In a narrow pane the stage's act takes its own line above the tabs, so it never covers one, and the active tab's underline stays on the row's edge.
+        <div className="flex min-w-0 items-center border-b border-border px-4 @max-xl:flex-wrap @xl:px-rfp">
           <SubNav
             label={views.label}
             rule={false}
@@ -218,7 +219,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               };
             })}
           />
-          <div id={STAGE_ACTIONS_ID} className="ml-auto flex shrink-0 items-center gap-2 pl-3 empty:hidden" />
+          <div id={STAGE_ACTIONS_ID} className="ml-auto flex shrink-0 items-center gap-2 pl-3 empty:hidden @max-xl:order-first @max-xl:w-full @max-xl:justify-end @max-xl:pt-2 @max-xl:pl-0" />
         </div>
       )}
     </>
