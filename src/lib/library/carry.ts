@@ -163,6 +163,8 @@ function recheck(db: Db, a: Answer, report: CarryReport): boolean {
     if (!carriesTo(e) || jaccard(words, shingles(e.content_text_or_reference)) < SAME_WORDS) continue;
     any = true;
     if (e.last_reviewed_at && e.last_reviewed_at >= r.owner_approved_at!) continue;
+    // The approver vouched for the words as they stood; an entry edited since waits for a person.
+    if (changedSince(db, e.content_item_id, r.owner_approved_at!)) continue;
     if (!trustedFor(db, actor_id, e)) continue;
     const note = withConditions(db, e, `Sent unchanged as ${label} in ${rfp_name}, approved there by this person. That counts as this entry's recheck.`);
     promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });

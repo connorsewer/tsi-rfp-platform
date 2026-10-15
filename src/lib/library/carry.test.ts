@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { policy } from "@/config/policy";
 import { openDb, type Db } from "@/lib/domain/db";
-import { accounts, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
+import { accounts, content_item_versions, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
 import { approveResponse } from "@/lib/review/states";
 import { ai_runs, content_item_versions, workflow_events } from "@/lib/domain/schema";
@@ -122,6 +122,15 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     carryApprovals(db, { rfp_id: s.rfp.rfp_id });
     expect(carryApprovals(db).rechecked).toHaveLength(0);
     expect(db.select().from(verification_ledger).all()).toHaveLength(1);
+  });
+
+  it("leaves an entry someone saved a version of after the approval for a person", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    db.insert(content_item_versions).values({ content_item_id: s.entry.content_item_id, version: 2, title: s.entry.title, body: MFA, content_hash: s.entry.content_hash, actor_id: "neil.writer", via: "app", created_at: "2026-10-20T18:00:00.000Z" }).run();
+    s.ship([a.response_item_id]);
+    expect(carryApprovals(db, { rfp_id: s.rfp.rfp_id }).rechecked).toHaveLength(0);
   });
 
   it("leaves reworded answers, other people's approvals, unshipped answers and practice RFPs alone", () => {
