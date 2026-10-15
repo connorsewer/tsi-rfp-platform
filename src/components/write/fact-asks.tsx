@@ -53,7 +53,7 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
                   <Button size="sm" variant="ghost" disabled={pending && !on(`${r.request_id}:dismiss`)} pending={on(`${r.request_id}:dismiss`)} onClick={() => run(`${r.request_id}:dismiss`, () => decideFactRequestAct(r.request_id, "dismiss"))}>
                     {r.kb ? "Close the request" : "Keep the value"}
                   </Button>
-                  {r.kb && <span className="text-meta text-muted-foreground">This fact comes from the KB registry file, so the new value goes in there; close the request once it has.</span>}
+                  {r.kb && <span className="text-meta text-muted-foreground">This fact comes from the registry file, so the new value goes in there; close the request once it has.</span>}
                 </div>}
               </li>
             ))}

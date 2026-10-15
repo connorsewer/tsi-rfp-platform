@@ -57,7 +57,7 @@ describe("fact stewardship (D-101)", () => {
     expect(row).toMatchObject({ value_number: 20, unit: "sites", source: "app", governance: "verified", note: "Facilities list, Sep 2026" });
     expect(factStewardship(db).get("app-sites")?.checked_by).toBe("connor.laughlin");
 
-    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "a" }).message).toMatch(/KB registry file/);
+    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "a" }).message).toMatch(/the registry file/);
     // An answer linked to the fact is read again when its value changes.
     const body = "We operate 20 sites.";
     const a = add("Sites", body, { metadata: { facts_check: { text_hash: textHash(body), at: "t", flags: [], links: [{ fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green" }] } } });
