@@ -1,5 +1,5 @@
 {
- "key": "96353c37cc2ce6b7653d5dc46e2e69f4",
+ "key": "e7d746d7343d8d696efd6a256e3a0b0e",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+   "id": "msg_0bd00bfdbc546606006ad10887659087d29d485e8c58d85901",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+     "itemId": "msg_0bd00bfdbc546606006ad10887659087d29d485e8c58d85901",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
-   "delta": "Deadline: No deadline applies to this preference.\n\nYou can add “Always lead with the deadline when you answer me” to your Ask notes in **Team**. [[/settings]]"
+   "id": "msg_0bd00bfdbc546606006ad10887659087d29d485e8c58d85901",
+   "delta": "Add that wording yourself in **Team → Everyone’s notes for Ask**. [[/settings]] The Team button below will take you there."
   },
   {
    "type": "text-end",
-   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+   "id": "msg_0bd00bfdbc546606006ad10887659087d29d485e8c58d85901",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+     "itemId": "msg_0bd00bfdbc546606006ad10887659087d29d485e8c58d85901",
      "phase": "final_answer"
     }
    }
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 12705,
+     "total": 7803,
      "noCache": 3,
-     "cacheRead": 12644,
+     "cacheRead": 7742,
      "cacheWrite": 58
     },
     "outputTokens": {
-     "total": 40,
-     "text": 40,
+     "total": 32,
+     "text": 32,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 12705,
+     "input_tokens": 7803,
      "input_tokens_details": {
       "cache_write_tokens": 58,
-      "cached_tokens": 12644
+      "cached_tokens": 7742
      },
-     "output_tokens": 40,
+     "output_tokens": 32,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 12745
+     "total_tokens": 7835
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01b8b90a265ce611006ad0e06d80d887d2b5186125b4ade1df",
+     "responseId": "resp_0bd00bfdbc546606006ad108867e6c87d28e602b6f1cd32d08",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
