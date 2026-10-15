@@ -48,13 +48,28 @@ describe("design v2 coverage", () => {
 
   it("keeps a page marked v2 out of every baseline", () => {
     const baselines = new Set([...HAND_BUILT_CARDS, ...OWN_CARD_COMPONENTS, ...FLAT_SECTIONS, ...OFF_SYSTEM_COLOURS, ...RAW_SHADOWS]);
+    const known = new Set(files.map(({ file }) => file));
+    // A page is what it draws, so its own .tsx imports count too, one level down (an `@/` path or one
+    // beside it): a v2 page that still mounts a hand-built card isn't done.
+    const drawn = (page: string) => {
+      const text = readFileSync(join(src, page), "utf8");
+      const imports = [...text.matchAll(/from\s+"(@\/[^"]+|\.\.?\/[^"]+)"/g)].map((m) => {
+        const spec = m[1];
+        const base = spec.startsWith("@/") ? spec.slice(2) : join(page, "..", spec).split(sep).join("/");
+        return [`${base}.tsx`, `${base}/index.tsx`].find((f) => known.has(f));
+      });
+      return [page, ...imports.filter((f): f is string => !!f)];
+    };
     const done = Object.entries(PAGE_COVERAGE)
       .filter(([, c]) => c === "v2")
-      .map(([route]) => `app/${route ? `${route}/` : ""}page.tsx`);
-    expect(done.filter((file) => baselines.has(file))).toEqual([]);
+      .flatMap(([route]) => drawn(`app/${route ? `${route}/` : ""}page.tsx`).map((file) => `${route}: ${file}`));
+    expect(done.filter((entry) => baselines.has(entry.split(": ")[1]))).toEqual([]);
   });
 
   it("draws every card with the shared Card", () => {
+    // A heuristic, read off class strings: a rounded-md/lg/xl box with a solid border and either the
+    // surface fill or the raised shadow. A dashed box (an empty or suggested state) and a pill are not
+    // cards; a card assembled across several strings or from a variable will pass unseen.
     const handBuilt = (text: string) =>
       strings(text).some(
         (c) => /(?<![\w-])rounded-(md|lg|xl)(?![\w-])/.test(c) && has(c, "border") && !has(c, "border-dashed") && (has(c, "bg-surface") || has(c, "shadow-raised")),
@@ -79,7 +94,7 @@ describe("design v2 coverage", () => {
   });
 
   it("raises things with the theme's two shadows", () => {
-    const raw = (text: string) => strings(text).some((c) => /(?<![\w-])shadow(?:-(?:xs|sm|md|lg|xl|2xl))?(?![\w-])/.test(c));
+    const raw = (text: string) => strings(text).some((c) => /(?<![\w-])shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner))?(?![\w-])/.test(c));
     expect(offenders(raw)).toEqual([...RAW_SHADOWS].sort());
   });
 });

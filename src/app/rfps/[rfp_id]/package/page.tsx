@@ -18,7 +18,7 @@ import { Citation } from "@/components/rfp/citation";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { SectionHeading } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { StatePill } from "@/components/tsi/state-pill";
 import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -84,10 +84,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const showSize = items.some((i) => i.size_bytes !== null);
   return (
     <div className="@container">
-      <div className="grid gap-8 @4xl:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col gap-6">
-          <section aria-labelledby="complete-h" className="flex flex-col gap-3">
-            <SectionHeading id="complete-h" title="Triage checks" />
+      <div className="grid items-start gap-card-gap @4xl:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="flex min-w-0 flex-col gap-card-gap">
+          <Card id="complete-h" title="Triage checks" bodyClassName="flex flex-col gap-3 p-4">
             {pillAgrees && (
               <div className="flex flex-wrap items-center gap-2">
                 <StatePill state={state} done={state === "complete_attested"} />
@@ -155,11 +154,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 />
               </div>
             )}
-          </section>
+          </Card>
 
           {(missing.open.length > 0 || missing.handled.length > 0) && (
-            <section aria-labelledby="missing-h" className="flex flex-col gap-2 border-t border-border pt-5">
-              <SectionHeading id="missing-h" as="h3" title="Suspected missing" meta={missing.open.length} />
+            <Card id="missing-h" title="Suspected missing" meta={missing.open.length} bodyClassName="flex flex-col gap-2 p-4">
               {missing.open.length === 0 && <p className="text-table text-muted-foreground">Every item is handled.</p>}
               <ul className="flex flex-col gap-1.5 text-table">
                 {missing.open.map((name) => {
@@ -210,13 +208,13 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   </ul>
                 </details>
               )}
-            </section>
+            </Card>
           )}
         </aside>
 
-        <section aria-labelledby="files-h" className="order-first flex min-w-0 flex-col gap-3 @4xl:order-none">
-          <SectionHeading
+        <Card
             id="files-h"
+            className="order-first @4xl:order-none"
             title="Files"
             meta={items.length}
             actions={
@@ -232,11 +230,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   ))}
               </>
             }
-          />
-          {canEdit && items.length > 0 && unread && <p className="-mt-1 text-meta text-muted-foreground">After the files, it reads the fields and requirements and writes the decision package.</p>}
+          >
+          <div className="flex flex-col gap-3 px-4 py-3 empty:hidden">
+          {canEdit && items.length > 0 && unread && <p className="text-meta text-muted-foreground">After the files, it reads the fields and requirements and writes the decision package.</p>}
           {/* Nikki, 9 Oct: the requirements on file don't match which files are read for them. A hint beside Read the RFP again, not an alert. */}
           {(fromUnread.size > 0 || markedSinceRead.length > 0) && (
-            <div className="-mt-1 grid gap-0.5 text-meta text-pretty text-muted-foreground">
+            <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
               {[...fromUnread].map(([id, n]) => (
                 <p key={id}>
                   {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
@@ -275,15 +274,17 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             </div>
           )}
           <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
-          {items.length === 0 ? (
+          {items.length === 0 && (
             // DESIGN.md Empty states: one sentence and its act, inside the state rather than up in the heading.
             <EmptyState
               variant="panel"
               title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
               action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} /> : undefined}
             />
-          ) : (
-            <Table className="border-t border-border" aria-label="Package files">
+          )}
+          </div>
+          {items.length > 0 && (
+            <Table inset="card" aria-label="Package files">
               <TableHeader>
                 <TableRow>
                   {/* A share of a narrow pane, so the name shows past its first word beside Requirements and Show text. */}
@@ -383,7 +384,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </TableBody>
             </Table>
           )}
-        </section>
+        </Card>
       </div>
     </div>
   );

@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils"
  *   table sets a `min-w-*`; "pane" makes the frame the pane's scroller, which keeps the header
  *   sticky; "page" leaves scrolling to the page, so a sticky header sticks to the page scroller.
  * - Borders sit on cells, not rows, so a sticky header keeps its rule (border-separate).
- * - `inset="page"` lines the first and last columns up with the page's 24 px gutter.
+ * - `inset="page"` lines the first and last columns up with the page's 24 px gutter; `inset="card"`
+ *   lines them up with a card's header band (16 px), for a table that runs to the card's edges.
  * - Full-width rows (TableGroupRow, TableEmpty) span only the columns on screen. A colspan that
  *   counted a dropped column would make a phantom column that takes a share of the width.
  * - A cell never paints over its neighbour (CELL). A word longer than the cell breaks; whatever else
@@ -44,6 +45,7 @@ const CELL = "overflow-clip [overflow-clip-margin:4px] text-ellipsis wrap-break-
 const INSET = {
   none: "",
   page: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 @2xl:[&_tr>*:first-child]:pl-6 @2xl:[&_tr>*:last-child]:pr-6",
+  card: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4",
 } as const
 
 /** How many columns the header shows right now; null before the first measure. */
