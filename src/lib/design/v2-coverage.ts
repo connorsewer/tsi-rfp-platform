@@ -5,7 +5,7 @@
  * a page marked "v2" may not appear in a baseline below, and a baseline can only shrink (an entry
  * whose file no longer needs it fails until it is taken off).
  *
- * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Submit, Debrief and Activity;
+ * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Q&A, Word changes and Activity (done);
  * 4 the places (Today's detail pane, RFPs, Intake, the Library's lists, People, Insights);
  * 5 Settings and the pages people outside the team see.
  */
@@ -36,11 +36,11 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]/drafting/library": "v2",
   "rfps/[rfp_id]/drafting/registry": "v2",
 
-  "rfps/[rfp_id]/review": 3,
-  "rfps/[rfp_id]/review/approve": 3,
-  "rfps/[rfp_id]/qa": 3,
-  "rfps/[rfp_id]/export/changes/[import_id]": 3,
-  "rfps/[rfp_id]/timeline": 3,
+  "rfps/[rfp_id]/review": "v2",
+  "rfps/[rfp_id]/review/approve": "v2",
+  "rfps/[rfp_id]/qa": "v2",
+  "rfps/[rfp_id]/export/changes/[import_id]": "v2",
+  "rfps/[rfp_id]/timeline": "v2",
 
   today: 4,
   rfps: 4,
@@ -86,7 +86,6 @@ export const HAND_BUILT_CARDS = [
   "app/r/[token]/intake-route-view.tsx",
   "app/r/[token]/loading.tsx",
   "app/r/[token]/page.tsx",
-  "app/rfps/[rfp_id]/export/changes/[import_id]/page.tsx",
   "components/agents/agent-request-card.tsx",
   "components/library/ask.tsx",
   "components/library/compare-view.tsx",
@@ -107,11 +106,8 @@ export const OWN_CARD_COMPONENTS = ["components/insights/parts.tsx"];
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS = [
   "app/content/owners/page.tsx",
-  "app/rfps/[rfp_id]/export/changes/[import_id]/page.tsx",
   "app/settings/people/page.tsx",
   "app/settings/system/page.tsx",
-  "components/qa/buyer-qa-view.tsx",
-  "components/write/review-links-panel.tsx",
 ];
 
 /** A colour that is not a token in globals.css: a Tailwind palette name the theme doesn't define, or a literal in brackets. */

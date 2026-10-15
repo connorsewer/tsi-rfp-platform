@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/tsi/card";
 import { StageActions } from "@/components/rfp/stage-actions";
 import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
@@ -570,19 +571,23 @@ export function SmeQuestions({
                   )}
                 </div>
 
-                <section aria-label="Question body" className="flex flex-col gap-2 border-t border-border pt-4">
-                  <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
-                  <div>
+                <Card
+                  id="sme-body-h"
+                  title="Question"
+                  actions={
                     <Tip text="Copy subject and body · C">
                       <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                         <Copy aria-hidden />
                         Copy subject and body
                       </Button>
                     </Tip>
-                  </div>
-                </section>
+                  }
+                  bodyClassName="p-4"
+                >
+                  <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
+                </Card>
 
-                <section aria-label="Dispatch" className="flex flex-col gap-2 border-t border-border pt-4">
+                <Card id="sme-dispatch-h" title="Dispatch" bodyClassName="flex flex-col gap-2 p-4">
                   {open.dispatch ? (
                     <>
                       <p className="flex flex-wrap items-center gap-2 text-table">
@@ -627,13 +632,12 @@ export function SmeQuestions({
                   ) : (
                     <p className="text-table text-muted-foreground">No dispatch approval on the record.</p>
                   )}
-                </section>
+                </Card>
 
                 {open.status !== "pending_dispatch_approval" && open.status !== "withdrawn" && (
-                  <section aria-label="Their answer" className="flex flex-col gap-2 border-t border-border pt-4">
+                  <Card id="sme-answer-h" title="Their answer" bodyClassName="flex flex-col gap-2 p-4">
                     {open.answer ? (
                       <>
-                        <h3 className="text-table font-semibold">Their answer</h3>
                         <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
                         <p className="text-meta text-muted-foreground">
                           Recorded by {actorName(open.answer.by, names)}
@@ -648,7 +652,7 @@ export function SmeQuestions({
                     ) : (
                       <RecordAnswer key={open.id} rfpId={rfpId} row={open} actorName={actor} record={record} focusRef={answerRef} />
                     )}
-                  </section>
+                  </Card>
                 )}
               </div>
             </article>
