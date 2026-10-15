@@ -1,12 +1,20 @@
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encodeFlag } from "@/components/tsi/governance-map";
+import { encodeFlag, flagLine, plainDetail } from "@/components/tsi/governance-map";
 import type { BeforeApprove } from "@/lib/library/before-approve";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { cn } from "@/lib/utils";
 
+const D3_CODE = /\s*\(D3, [^()]*(?:\([^()]*\)[^()]*)*\)/;
+
 /** A flag's detail in plain words: no rule ids, a capital letter to start. */
 export function flagWords(detail: string): string {
-  const s = detail.replace(/\s*\(D3, [^()]*(?:\([^()]*\)[^()]*)*\)/, "").trim();
+  const s = plainDetail(detail.replace(D3_CODE, "")).trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** A flag beside its chip, in the reviewer packet's words: what the chip doesn't already say, no rule ids. */
+export function flagSentence(flag: Pick<GovernanceFlag, "kind" | "verdict" | "detail">): string {
+  const s = flagLine({ ...flag, detail: flag.detail.replace(D3_CODE, "") }).text.trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -58,7 +66,7 @@ export function BeforeApproveBlock({ checks, className, quiet = false }: { check
             return (
               <li key={i} className="flex items-start gap-2">
                 <GovernanceChip family={e.family} label={e.label} icon={e.icon} className="mt-px shrink-0" />
-                <span className="min-w-0 text-pretty">{flagWords(f.detail)}</span>
+                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
               </li>
             );
           })}

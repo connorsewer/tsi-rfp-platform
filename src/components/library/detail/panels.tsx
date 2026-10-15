@@ -25,6 +25,7 @@ type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { plainDetail } from "@/components/tsi/governance-map";
 
 export { TrustChip };
 
@@ -464,7 +465,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
         {r.facts.map((f, i) => (
           <li key={`f${i}`}>
-            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {f.detail}
+            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {plainDetail(f.detail)}
           </li>
         ))}
         {r.family &&

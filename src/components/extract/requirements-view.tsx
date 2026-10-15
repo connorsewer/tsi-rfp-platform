@@ -307,9 +307,10 @@ export function RequirementsView({
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
         <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
-          <div className="flex min-w-0 flex-nowrap items-center gap-2 @3xl/page:contents">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
             <Segmented
               label="Show"
+              className="shrink-0"
               value={p.filter}
               onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
               options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
@@ -475,12 +476,12 @@ export function RequirementsView({
                       {r.label}
                     </RowLink>
                   </TableCell>
-                  {/* Narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
+                  {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
-                      {/* Below @2xl the marker drops under the clamped text rather than squeezing it. */}
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       <LibraryMark library={r.library} />

@@ -1,4 +1,5 @@
 import { reviewPage } from "@/lib/review/review-page";
+import { evidenceWords } from "@/lib/review/packets";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
 import { dayInZone, teamZone } from "@/lib/time/zone";
@@ -103,7 +104,7 @@ export const expertQuestionsView = defineView({
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,
               answer: stripMarkers(e.response_item.response_text),
-              evidence: e.evidence,
+              evidence: e.evidence.map(evidenceWords),
             })),
           }
         : null,

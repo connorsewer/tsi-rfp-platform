@@ -1,3 +1,4 @@
+import { GovernanceChip } from "@/components/tsi/governance-chip";
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
@@ -141,10 +142,25 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     </div>
                     {untouched.has(entry.response_item.response_item_id) && <p className="text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
                     <h3 className={H3}>Evidence behind it</h3>
-                    <ul className="flex flex-col gap-0.5 text-muted-foreground">
+                    <ul className="flex flex-col gap-1.5 text-muted-foreground">
                       {entry.evidence.map((line, i) => (
-                        <li key={i} className="text-pretty">
-                          {line}
+                        // One chip column, so every sentence starts at the same edge; stacked when narrow.
+                        <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @2xl:grid-cols-[9.5rem_minmax(0,1fr)]">
+                          {line.chip && (
+                            <span className="justify-self-start">
+                              <GovernanceChip family={line.chip.family} label={line.chip.label} icon={line.chip.icon} />
+                            </span>
+                          )}
+                          <div className={cn("min-w-0 text-pretty", !line.chip && "@2xl:col-start-2")}>
+                            {line.text}
+                            {line.items && (
+                              <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+                                {line.items.map((item, j) => (
+                                  <li key={j}>{item}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
                         </li>
                       ))}
                       {entry.evidence.length === 0 && <li>No source was recorded for this answer.</li>}
