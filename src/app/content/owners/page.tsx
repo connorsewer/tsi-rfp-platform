@@ -1,7 +1,6 @@
 import { OwnerSuggestionList } from "@/components/library/owner-suggestions";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, topicLabel } from "@/components/library/labels";
-import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
@@ -46,14 +45,11 @@ export default async function SuggestedOwnersPage() {
         </Card>
       ) : (
         // With an empty SME map "every entry has an owner" was true only because the map covered nothing.
-        <EmptyState
-          variant="panel"
-          title={
-            uncovered.length > 0
-              ? "No topic below has an expert on the list yet, so there is nobody to suggest. Add people to the expert list, or assign an entry on its own page."
-              : "Every entry the expert map covers has an owner. An entry can also be assigned on its own page."
-          }
-          action={uncovered.length > 0 ? <TextLink href="/settings/people">Open the expert list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
+        <Card
+          id="experts-h"
+          title="By expert"
+          meta={uncovered.length > 0 ? "No experts on the list for these topics yet" : "Every entry the expert map covers has an owner"}
+          actions={uncovered.length > 0 ? <TextLink href="/settings/people">Open the expert list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
         />
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (

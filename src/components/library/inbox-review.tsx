@@ -305,6 +305,8 @@ export function InboxReview({ candidates, decide, lead }: { candidates: InboxCan
               )
             }
             meta={g.items.length}
+            // A long RFP name wraps inside the band and the count stays at its inline end.
+            className="[&>div:first-child]:flex-nowrap [&>div:first-child>div:first-child]:flex-1"
           >
             {gi === 0 && lead && <div className="flex flex-col gap-1 border-b border-divider px-4 py-3">{lead}</div>}
             {parts.map((p) => (

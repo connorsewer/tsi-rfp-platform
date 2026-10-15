@@ -70,7 +70,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
           <Button variant="outline" size="sm" disabled={pending} onClick={() => setMerging(true)}>
             Write a merged version
           </Button>
-          <p className="min-w-0 flex-1 text-meta text-pretty text-muted-foreground">
+          <p className="min-w-0 basis-full text-meta text-pretty text-muted-foreground @2xl:basis-0 @2xl:flex-1">
             Keeping one retires the other as replaced by it. Keeping both stops the cleanup pass pairing them. Nothing is deleted.
           </p>
         </div>
