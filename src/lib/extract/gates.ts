@@ -138,6 +138,8 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
 
   for (const assessed of toWrite) {
     const gate = { ...assessed, ...applyGateRead(assessed, reads.get(assessed.requirement_id), accept) };
+    // A person may have marked the row a gate while the model was reading (or a second read ran); that gate stands.
+    if (db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, gate.requirement_id)).get()) continue;
     db.insert(requirement_gates)
       .values({
         rfp_id,

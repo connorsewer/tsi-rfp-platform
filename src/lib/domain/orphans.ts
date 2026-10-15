@@ -12,7 +12,7 @@ import type Database from "better-sqlite3";
  */
 const NOT_POINTERS = new Set(["actor_id", "correlation_id", "event_id", "task_id", "model_id", "target_id", "related_object_id", "source_object_id", "scope_id"]);
 /** Id names more than one table keys on (a practice RFP, an account's person, a fact's steward): the table that owns the id. */
-const OWNER: Record<string, string> = { rfp_id: "rfp_opportunities", person_id: "people", fact_id: "facts_registry", conversation_id: "ask_conversations", key_id: "agent_keys" };
+const OWNER: Record<string, string> = { rfp_id: "rfp_opportunities", requirement_id: "requirements", person_id: "people", fact_id: "facts_registry", conversation_id: "ask_conversations", key_id: "agent_keys" };
 
 export interface Pointer {
   table: string;

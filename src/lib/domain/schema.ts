@@ -660,7 +660,8 @@ export const requirement_gates = sqliteTable(
     decision_notes: text(),
     ai_run_id: text(),
   },
-  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
+  // One gate per requirement: every screen, the go/no-go and the compliance matrix read a requirement's gate as one row.
+  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id), uniqueIndex("requirement_gates_requirement_idx").on(t.requirement_id)],
 );
 
 export const triage_decision_packages = sqliteTable(

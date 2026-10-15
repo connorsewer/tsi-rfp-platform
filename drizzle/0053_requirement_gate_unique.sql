@@ -1,0 +1,2 @@
+-- One gate per requirement. No rows are changed: if two gates already share a requirement, this fails and the deploy stays on the version before.
+CREATE UNIQUE INDEX `requirement_gates_requirement_idx` ON `requirement_gates` (`requirement_id`);
