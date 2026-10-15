@@ -224,9 +224,9 @@ export function Composer({
             setActive(0);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          role="combobox"
+          // A textarea keeps its own textbox role (a combobox role isn't allowed on it); the textbox still names the
+          // open menu and its active row, so a screen reader follows ↑ and ↓ through the list.
           aria-autocomplete="list"
-          aria-expanded={!!(menu || slash)}
           aria-controls={menu || slash ? menuId : undefined}
           aria-activedescendant={(menu || slash) && rows ? `${menuId}-${at}` : undefined}
           onKeyDown={(e) => {
