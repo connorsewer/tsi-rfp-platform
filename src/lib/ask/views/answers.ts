@@ -10,6 +10,8 @@ import { actorName } from "@/lib/shell/people";
 import { outside, typed } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
 import { entryWords } from "./library";
+import { exhibitsFor } from "@/lib/exhibits/read";
+import { exhibitsForAsk } from "./exhibits";
 import { rfpLines } from "./lines";
 
 /**
@@ -65,6 +67,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
         owner: x.owner_name,
         flagged: x.flagged,
         review_order: x.risk_rank,
+        // D-222: a File upload row takes a file, not words; a tied exhibit fills it.
+        ...(x.slot ? { file_slot: x.slot } : {}),
       })),
     })),
     // A filter with nothing in it opens no answer.
@@ -88,6 +92,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             contract_term: p.term ? { clause: p.term.clause.label, last: p.term.last ? { rfp: p.term.last.rfp_label, position: p.term.last.position, excerpt: p.term.last.excerpt, outcome: p.term.last.outcome } : null, earlier: p.term.earlier, exceptions: p.term.exceptions } : null,
           },
           declined: p.decline ? declineWords(p.decline) : null,
+          // D-222: the exhibits tied to it. On a File upload row they are the answer, and no draft is written.
+          exhibits: exhibitsForAsk(db, params.rfp_id, exhibitsFor(db, params.rfp_id, r.requirement_id)),
           answer: item
             ? {
                 // The version's own id, which a review link to it takes (`review_link_create`).

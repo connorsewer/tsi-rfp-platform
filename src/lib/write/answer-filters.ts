@@ -31,16 +31,20 @@ export interface AnswerRow {
   flagged: boolean;
   /** Place in the review queue, riskiest first (`byRisk`); null when not waiting on review. */
   risk_rank: number | null;
+  /** D-222: a File upload question's slot, filled when an exhibit is tied; null for any other question. */
+  slot?: "empty" | "filled" | null;
 }
 
 const APPROVED = new Set(["approved", "final"]);
 
-export function filterOf(row: Pick<AnswerRow, "status">): "todraft" | "review" | "approved" {
+export function filterOf(row: Pick<AnswerRow, "status" | "slot">): "todraft" | "review" | "approved" {
+  // D-222: a File upload question is done once an exhibit fills its slot, and open until then.
+  if (row.slot) return row.slot === "filled" ? "approved" : "todraft";
   if (!row.status || row.status === "not_started") return "todraft";
   return APPROVED.has(row.status) ? "approved" : "review";
 }
 
-export function matchesFilter(row: Pick<AnswerRow, "status" | "mine" | "flagged" | "label" | "text">, filter: AnswerFilter, q = ""): boolean {
+export function matchesFilter(row: Pick<AnswerRow, "status" | "slot" | "mine" | "flagged" | "label" | "text">, filter: AnswerFilter, q = ""): boolean {
   const state = filterOf(row);
   if (filter === "mine" && !(row.mine && state !== "approved")) return false;
   if (filter === "flagged" && !row.flagged) return false;

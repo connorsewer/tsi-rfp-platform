@@ -1,3 +1,4 @@
+import { exhibitsOf } from "@/lib/exhibits/read";
 import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -42,6 +43,7 @@ export const rfpView = defineView({
     const closed = CLOSED_STATES.has(rfp.lifecycle_state);
     // "Same RFP?" asked on the header, until someone answers it.
     const match = closed ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
+    const exhibits = exhibitsOf(db, rfp_id);
     const act = (title: string, detail?: string | null) => outside("buyer_file", detail ? `${title} · ${detail}` : title);
     return {
       rfp: {
@@ -86,6 +88,8 @@ export const rfpView = defineView({
       buyer_qa: { to_send: brief.qa.drafts, waiting_on_the_buyer: brief.qa.sent, answered: brief.qa.answered, questions_due: brief.qa.questions_deadline },
       files: brief.files.slice(0, FILES_SHOWN).map((f) => ({ name: outside("buyer_file", f.name), type: f.type })),
       more_files: Math.max(0, brief.files.length - FILES_SHOWN),
+      // D-222: TSI's own files that go in with the response; the Exhibits view lists them.
+      exhibits: { count: exhibits.length, not_used_yet: exhibits.filter((e) => !e.ties.length).length, opens: `/rfps/${rfp_id}/exhibits` },
       triage_checks_recorded: brief.attested,
       from_the_crm: brief.crm.filter((f) => !f.href).map((f) => ({ field: f.label, value: outside("crm_note", f.value) })),
       crm_review_links: brief.crm.filter((f) => f.href).map((f) => f.label),

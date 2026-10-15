@@ -472,6 +472,13 @@ const OWN_FILE: Record<string, string> = {
   // A table is kept from a table Ask drew in the person's own turn, on the eval fixture's pages.
   insights_keep_table: "../insights/kept-undo.test.ts",
   insights_remove_table: "../insights/kept-undo.test.ts",
+  // D-222: files are never deleted and a tie keeps its history, so a reversed exhibit act leaves its rows marked, not gone.
+  exhibit_add_from_library: "../exhibits/exhibits.test.ts",
+  exhibit_tie: "../exhibits/exhibits.test.ts",
+  exhibit_untie: "../exhibits/exhibits.test.ts",
+  exhibit_take_off: "../exhibits/exhibits.test.ts",
+  exhibit_put_back: "../exhibits/exhibits.test.ts",
+  exhibit_use_version: "../exhibits/exhibits.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

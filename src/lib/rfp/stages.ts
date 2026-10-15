@@ -98,7 +98,7 @@ export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "q
  */
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
-  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
+  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH, "exhibits"]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
   const q = new URLSearchParams(search);
   let best: { stage: Stage; sub: SubView; score: number } | null = null;
   for (const stage of STAGES) {

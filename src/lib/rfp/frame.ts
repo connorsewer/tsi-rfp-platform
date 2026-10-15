@@ -18,6 +18,9 @@ import { pickerRoster } from "@/lib/people/directory";
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
  * decision with its suggestion, and the progress each stage label carries.
  */
+/** D-222: a File upload question (`r`) with a live exhibit tied: its slot is filled, so it counts as answered and approved. */
+const slotFilled = sql.raw(`(r.response_type = 'file_upload' and exists (select 1 from exhibit_ties t join rfp_exhibits e on e.exhibit_id = t.exhibit_id where t.requirement_id = r.requirement_id and t.untied_at is null and e.taken_off_at is null))`);
+
 export function rfpFrame(db: Db, rfpId: string) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
   if (!rfp) return null;
@@ -31,17 +34,17 @@ export function rfpFrame(db: Db, rfpId: string) {
     .get();
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const questions = n(sql`select count(*) as n from requirements where rfp_id = ${rfpId} and kind = 'question'`);
-  // Latest version per requirement, approved or final.
+  // Latest version per requirement, approved or final; D-222: a File upload question with an exhibit in its slot is done.
   const approved = n(sql`
     select count(*) as n from requirements r
     where r.rfp_id = ${rfpId} and r.kind = 'question'
-      and (select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final')`);
+      and ((select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final') or ${slotFilled})`);
   const extracted =
     n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId}`) + n(sql`select count(*) as n from requirements where rfp_id = ${rfpId}`) > 0;
   const drafted = n(sql`
     select count(*) as n from requirements r
     where r.rfp_id = ${rfpId} and r.kind = 'question'
-      and exists (select 1 from response_items x where x.requirement_id = r.requirement_id)`);
+      and (exists (select 1 from response_items x where x.requirement_id = r.requirement_id) or ${slotFilled})`);
   const facts: StageFacts = {
     // The lifecycle state says which stage the RFP is in.
     state: rfp.lifecycle_state,

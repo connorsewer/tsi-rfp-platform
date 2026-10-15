@@ -1,3 +1,4 @@
+import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";
@@ -91,6 +92,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
   const outline = outlineFor(db, rfpId);
+  const filled = tiedRequirementIds(db, rfpId);
   const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
@@ -110,6 +112,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
         return family === "blocked" || family === "contradicts";
       }),
       risk_rank: d ? (ranks.get(d.response_item_id) ?? null) : null,
+      slot: q.response_type === "file_upload" ? (filled.has(q.requirement_id) ? "filled" : "empty") : null,
     };
   });
 }

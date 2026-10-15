@@ -1,3 +1,4 @@
+import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { count } from "@/lib/format/count";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -16,15 +17,19 @@ import { rfpIs } from "@/lib/rfp/state-words";
  * moves it on. Both acts are append-only events that name the person.
  */
 
-/** Questions and the ones without an approved latest version: the rule the submission checklist uses. */
+/**
+ * Questions and the ones without an approved latest version: the rule the submission checklist uses.
+ * D-222: a File upload question with an exhibit in its slot is done; an empty slot stays open.
+ */
 export function questionApproval(db: Db, rfp_id: string): { questions: number; unapproved: number } {
   const questions = db
-    .select({ id: requirements.requirement_id })
+    .select({ id: requirements.requirement_id, type: requirements.response_type })
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .all();
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
-  return { questions: questions.length, unapproved: questions.filter((q) => !approved.has(q.id)).length };
+  const filled = tiedRequirementIds(db, rfp_id);
+  return { questions: questions.length, unapproved: questions.filter((q) => !approved.has(q.id) && !(q.type === "file_upload" && filled.has(q.id))).length };
 }
 
 /** Final QA can start from here: drafting and the review states before it. */

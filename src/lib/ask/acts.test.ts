@@ -170,6 +170,13 @@ describe("which acts Ask may take", () => {
  * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
  */
 const LANDS_ON: Record<string, { row: string; file: string; mark: string } | null> = {
+  // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
+  exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_take_off: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_put_back: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_use_version: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   plan_add_task: { row: "the new task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_assign_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_edit_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
