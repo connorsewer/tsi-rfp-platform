@@ -1,0 +1,79 @@
+{
+ "key": "a44deefd64790cb741bca7282eaf0716",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fa401fc9aca8da6006ad085598c3c87d292fa297c603f6cd0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa401fc9aca8da6006ad085598c3c87d292fa297c603f6cd0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fa401fc9aca8da6006ad085598c3c87d292fa297c603f6cd0",
+   "delta": "Addendum 3 says SGI will share recovery rates for 2023 to 2025 with shortlisted proponents only. [[⟨id:13⟩]]\n\nThe card will record that answer and add its question to the Q&A log when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fa401fc9aca8da6006ad085598c3c87d292fa297c603f6cd0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fa401fc9aca8da6006ad085598c3c87d292fa297c603f6cd0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31304,
+     "noCache": 3,
+     "cacheRead": 31082,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31304,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 31082
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fa401fc9aca8da6006ad08557e8b487d2a99c8d20059ae9ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "b67390a9626be9151b2d74af70a1bee6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c49783b71ee19c006ad0854e2af887d2925ab25ec25cf57c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c49783b71ee19c006ad0854e2af887d2925ab25ec25cf57c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c49783b71ee19c006ad0854e2af887d2925ab25ec25cf57c",
+   "delta": "Press the card to confirm the submission method under your name. Fields currently lists **the buyer’s supplier portal**; it is not confirmed yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c49783b71ee19c006ad0854e2af887d2925ab25ec25cf57c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c49783b71ee19c006ad0854e2af887d2925ab25ec25cf57c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30256,
+     "noCache": 3,
+     "cacheRead": 29933,
+     "cacheWrite": 320
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30256,
+     "input_tokens_details": {
+      "cache_write_tokens": 320,
+      "cached_tokens": 29933
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30313
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c49783b71ee19c006ad0854cad1487d29af31fae86c2eb9e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

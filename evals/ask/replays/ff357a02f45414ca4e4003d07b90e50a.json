@@ -1,0 +1,79 @@
+{
+ "key": "ff357a02f45414ca4e4003d07b90e50a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091b070ddf0eee04006ad086f0a45487d29a0adb4a99f11406",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091b070ddf0eee04006ad086f0a45487d29a0adb4a99f11406",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091b070ddf0eee04006ad086f0a45487d29a0adb4a99f11406",
+   "delta": "Press the card to authorize work on the Denver Health RFP before the pursue decision. You’ll set the hours cap yourself; the authorization will be recorded under your name only when you press it. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091b070ddf0eee04006ad086f0a45487d29a0adb4a99f11406",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091b070ddf0eee04006ad086f0a45487d29a0adb4a99f11406",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30057,
+     "noCache": 3,
+     "cacheRead": 29856,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30057,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 29856
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30131
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091b070ddf0eee04006ad086ef1be887d28697e71b774e6eb4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

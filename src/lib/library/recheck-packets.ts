@@ -137,6 +137,8 @@ export interface PacketEntry {
   token: string;
   title: string;
   link: LinkState;
+  /** Where this entry opens, when it isn't `?entry=<index>` on the packet's link (an expert's one link names it by its id). */
+  path?: string;
 }
 
 /**

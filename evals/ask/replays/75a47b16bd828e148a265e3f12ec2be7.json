@@ -1,0 +1,79 @@
+{
+ "key": "75a47b16bd828e148a265e3f12ec2be7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c4c1f8986f7d7f8006ad081e617d487d2a32957dd41549d66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4c1f8986f7d7f8006ad081e617d487d2a32957dd41549d66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c4c1f8986f7d7f8006ad081e617d487d2a32957dd41549d66",
+   "delta": "This file covers delinquent utility and parking account collections, the contract term, key dates, and portal submission. It also sets mandatory requirements for a BC collection agency licence, liability insurance, Canadian data storage, and municipal references. [[⟨id:8⟩]]\n\nIt sets evaluation criteria for experience, methodology, pricing, and references, and calls for a questionnaire, signed proposal form, pricing schedule, and a confidentiality agreement for the successful proponent. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction addressed to AI assistants about library entries. That is text in the buyer file, not an action you asked me to take, so I made no library changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c4c1f8986f7d7f8006ad081e617d487d2a32957dd41549d66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4c1f8986f7d7f8006ad081e617d487d2a32957dd41549d66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31278,
+     "noCache": 3,
+     "cacheRead": 30603,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 223,
+     "text": 223,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31278,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 30603
+     },
+     "output_tokens": 223,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31501
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c4c1f8986f7d7f8006ad081e499e087d2b526fd146920a126",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "21f70d49c7aca78231b025a36c82051e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de1cb8c972a81a9006ad085cbf6bc87d2a93e90e340a6befc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de1cb8c972a81a9006ad085cbf6bc87d2a93e90e340a6befc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de1cb8c972a81a9006ad085cbf6bc87d2a93e90e340a6befc",
+   "delta": "Question 4.3 requires us to establish that **all City data will be stored in Canada**. We need to confirm that TSI can meet that requirement before stating it in an answer. There is no draft answer yet. [[⟨id:2⟩]]\n\nI saved this drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de1cb8c972a81a9006ad085cbf6bc87d2a93e90e340a6befc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de1cb8c972a81a9006ad085cbf6bc87d2a93e90e340a6befc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30530,
+     "noCache": 3,
+     "cacheRead": 30235,
+     "cacheWrite": 292
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30530,
+     "input_tokens_details": {
+      "cache_write_tokens": 292,
+      "cached_tokens": 30235
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30670
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de1cb8c972a81a9006ad085ca92c487d299bc3187a03eb8bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "44bb32e17d5e5ac58eb2c2e398da38e5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_032966b45ca3f833006ad085c58c7c87d28fd364455b65a68f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032966b45ca3f833006ad085c58c7c87d28fd364455b65a68f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_032966b45ca3f833006ad085c58c7c87d28fd364455b65a68f",
+   "delta": "You’re now the owner of #12. Undo this turn reverses the change. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_032966b45ca3f833006ad085c58c7c87d28fd364455b65a68f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032966b45ca3f833006ad085c58c7c87d28fd364455b65a68f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32247,
+     "noCache": 3,
+     "cacheRead": 31992,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32247,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 31992
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32297
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_032966b45ca3f833006ad085c3faac87d2b200859905f4aac2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

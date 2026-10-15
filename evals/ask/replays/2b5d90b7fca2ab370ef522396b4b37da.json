@@ -1,0 +1,79 @@
+{
+ "key": "2b5d90b7fca2ab370ef522396b4b37da",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c990f1bc4440d6006ad0835a8edc87d2889d2025777ea3c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c990f1bc4440d6006ad0835a8edc87d2889d2025777ea3c5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c990f1bc4440d6006ad0835a8edc87d2889d2025777ea3c5",
+   "delta": "I drafted a question for Xena Patel to confirm the availability calculation, reporting period, downtime exclusions, and what commitment TSI may state. The current answer says “guaranteed 99.99%” measured monthly, but Xena’s earlier reply says uptime is reported quarterly and there is no contractual monthly figure. [[⟨id:2⟩]]\n\nThe question waits on **Expert questions** for you to approve sending it. Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c990f1bc4440d6006ad0835a8edc87d2889d2025777ea3c5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c990f1bc4440d6006ad0835a8edc87d2889d2025777ea3c5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32771,
+     "noCache": 3,
+     "cacheRead": 32378,
+     "cacheWrite": 390
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32771,
+     "input_tokens_details": {
+      "cache_write_tokens": 390,
+      "cached_tokens": 32378
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32885
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c990f1bc4440d6006ad08359078487d288f4c70c90e230df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

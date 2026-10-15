@@ -1,0 +1,79 @@
+{
+ "key": "20b87b39bb95480da3c46307275b3aa9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0873be667e7c052c006ad07107f8e087d291078d406019d526",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0873be667e7c052c006ad07107f8e087d291078d406019d526",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0873be667e7c052c006ad07107f8e087d291078d406019d526",
+   "delta": "**It overlaps, but it is not an exact duplicate.** The approved “Patient payment options” entry also says an agent can set up a payment plan. This entry adds a distinct condition: the plan’s terms follow the client’s financial assistance policy for patients who cannot pay in full. [[⟨id:3⟩]][[⟨id:1⟩]]\n\nI found no closer match in the library search. This entry is still unreviewed, so I would keep it separate pending a review of that policy-specific wording. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0873be667e7c052c006ad07107f8e087d291078d406019d526",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0873be667e7c052c006ad07107f8e087d291078d406019d526",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35712,
+     "noCache": 3,
+     "cacheRead": 32477,
+     "cacheWrite": 3232
+    },
+    "outputTokens": {
+     "total": 166,
+     "text": 166,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35712,
+     "input_tokens_details": {
+      "cache_write_tokens": 3232,
+      "cached_tokens": 32477
+     },
+     "output_tokens": 166,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35878
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0873be667e7c052c006ad0710640c487d2a5a07e053251bda5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

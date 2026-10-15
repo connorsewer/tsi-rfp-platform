@@ -7,6 +7,8 @@ import { RECHECK_ASK, packetEntries, packetEntryPath, type PacketEntry } from "@
 import { Frame, Notice } from "./frame";
 import { Card } from "@/components/tsi/card";
 import { ReviewEntry } from "./entry-view";
+import { ExpertLinkPage } from "./expert-link-view";
+import { deskByToken } from "@/lib/review/review-links";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
@@ -18,7 +20,8 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
 /**
  * D-018 review links and D-029/D-048 packets. `/r/<token>` is either one entry's own link, which
  * opens that entry and nothing else, or a packet's link. A packet's link lists its entries, and
- * `/r/<packet>?entry=<i>` opens entry i with the way back to the list and on to the next (D-125).
+ * `/r/<packet>?entry=<i>` opens entry i with the way back to the list and on to the next (D-125). D-212: an expert's
+ * one link for an RFP lists their questions and answer reviews on it; `?entry=<id>` opens one.
  */
 export default async function ReviewLinkPage({ params, searchParams }: PageProps<"/r/[token]">) {
   await showViewerTimes();
@@ -27,6 +30,10 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
   const db = getDb();
   const link = resolveReviewLink(db, token);
   if (link.state !== "unknown") return <ReviewEntry db={db} token={token} link={link} />;
+
+  // D-212: an expert's one link for an RFP lists everything routed to them on it.
+  const desk = deskByToken(db, token);
+  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} />;
 
   const entries = packetEntries(db, token);
   if (!entries.length) {

@@ -1,0 +1,79 @@
+{
+ "key": "b8698ed87c6f91f7a9ff98b15c61ecdd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0560f3b57af354b0006ad0861fe1ac87d2b14edfb7c62d0519",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0560f3b57af354b0006ad0861fe1ac87d2b14edfb7c62d0519",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0560f3b57af354b0006ad0861fe1ac87d2b14edfb7c62d0519",
+   "delta": "The **Penetration testing** entry is marked **review needed**. [[/content/⟨id:1⟩]] The card below lets you choose and record the trust decision under your name when you press it. Nothing has been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0560f3b57af354b0006ad0861fe1ac87d2b14edfb7c62d0519",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0560f3b57af354b0006ad0861fe1ac87d2b14edfb7c62d0519",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29858,
+     "noCache": 3,
+     "cacheRead": 29672,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29858,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 29672
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29926
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0560f3b57af354b0006ad0861e29f887d2ad89988aaa6bfbdd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

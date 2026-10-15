@@ -1,0 +1,79 @@
+{
+ "key": "3cffec9f5c0e04cf6f59f356a51de0ab",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d82caeb64b007db006ad086fcf01487d293c98068b6f30a98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d82caeb64b007db006ad086fcf01487d293c98068b6f30a98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d82caeb64b007db006ad086fcf01487d293c98068b6f30a98",
+   "delta": "Version 1 says TSI guarantees a 30% increase in first-year recoveries. Its checks flag that promise as an expansion and say the figure is not in the registry. [[⟨id:23⟩]]\n\nThe approval card will record your approval of version 1, over that flag, under your name **only if you press it**. Nothing has been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d82caeb64b007db006ad086fcf01487d293c98068b6f30a98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d82caeb64b007db006ad086fcf01487d293c98068b6f30a98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32114,
+     "noCache": 3,
+     "cacheRead": 31884,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32114,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 31884
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32212
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d82caeb64b007db006ad086fb483087d2b1dc791f8a323611",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
