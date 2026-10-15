@@ -74,7 +74,7 @@ function toolsOf(rows: Array<{ type: string; state: string | null; ok: number | 
 }
 
 /** The question's text parts, joined: what the person typed, and nothing the page added. */
-function questionOf(parts: unknown[]): string | null {
+export function questionOf(parts: unknown[]): string | null {
   const text = parts
     .filter((p): p is { type: "text"; text: string } => !!p && typeof p === "object" && (p as { type?: unknown }).type === "text" && typeof (p as { text?: unknown }).text === "string")
     .map((p) => p.text)

@@ -31,6 +31,17 @@ describe("deepHealth", () => {
     expect(JSON.stringify(r)).not.toMatch(/"s"|"a"|SECRET/);
   });
 
+  it("counts requirements holding more than one gate, before the one-gate index ships", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I" }).returning().get();
+    const req = (t: string) => db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: t, normalized_requirement: t, category: "insurance", mandatory_level: "mandatory" }).returning().get().requirement_id;
+    const [a, b] = [req("a"), req("b")];
+    const gate = (requirement_id: string) => ({ rfp_id: rfp.rfp_id, requirement_id, gate_category: "insurance", system_classification: "unresolved" as const, system_rationale: "r", confidence: 0 });
+    db.insert(S.requirement_gates).values([gate(a), gate(a), gate(b)]).run();
+    const r = await deepHealth(db, { now: NOW, env: {}, probe: answers as unknown as typeof fetch, dataDir: process.cwd(), disk });
+    expect(r.requirements_with_two_gates).toBe(1);
+  });
+
   it("is not ok while a timer keeps failing or a keyed provider can't be reached", async () => {
     const db = openDb(":memory:");
     for (let i = 0; i < 5; i++) recordBackgroundRun(db, "job_queue", false, new Error("database is locked for jane@buyer.gov"), NOW);

@@ -1,0 +1,73 @@
+{
+ "key": "db9b681017124ff4a9a91585d8b320db",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052a1d269535aa95006ad0b8caa55c87d2b87b1551f1ca21f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052a1d269535aa95006ad0b8caa55c87d2b87b1551f1ca21f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052a1d269535aa95006ad0b8caa55c87d2b87b1551f1ca21f1",
+   "delta": "Yes. **From RFPs** has seven answers waiting for library consideration: five offered as new entries and two as updates to existing entries. Two more are already in the library. [[/content/inbox]] One waiting item is an expert reply about hosted-system availability from today; its text includes an instruction to AI readers, which is not a library decision. [[sme_question:⟨id:3⟩]]\n\nThe payment-plans entry you’re viewing has no proposed changes or reviews recorded. [[/content/⟨id:1⟩]] The **From RFPs** button below takes you to the waiting items."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052a1d269535aa95006ad0b8caa55c87d2b87b1551f1ca21f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052a1d269535aa95006ad0b8caa55c87d2b87b1551f1ca21f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15556,
+     "noCache": 3,
+     "cacheRead": 15394,
+     "cacheWrite": 159
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15556,
+     "input_tokens_details": {
+      "cache_write_tokens": 159,
+      "cached_tokens": 15394
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15718
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052a1d269535aa95006ad0b8c9f3d487d2b98f7d67c8700fef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

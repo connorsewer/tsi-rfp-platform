@@ -23,6 +23,7 @@ const NO_VIEW: Record<string, string> = {
   "/welcome/[token]": "an invite: the token is a credential, and Ask never reads one",
   "/r/[token]": "a review link: the token is a credential, and Ask never reads one",
   "/settings/system/labels": "labelling the sentence check: each label must be the person's own read (D-116); System's view has the counts",
+  "/settings/system/ask-flags": "a super admin judging Ask's own flagged answers: the call is the person's own read, and the page shows other people's words by their choice",
   "/settings/system/cases": "labelling Jev's reads: each label must be the person's own read; System's view has the counts",
 };
 
@@ -65,9 +66,9 @@ describe("every page has a view", () => {
     expect([...viewed, ...Object.keys(NO_VIEW), ...NOT_YET].filter((p) => !all.includes(p))).toEqual([]);
   });
 
-  it("keeps both lists from growing unseen: no page waits on its view, and no more than eight have none", () => {
+  it("keeps both lists from growing unseen: no page waits on its view, and no more than nine have none", () => {
     expect(NOT_YET.length).toBe(0);
-    expect(Object.keys(NO_VIEW).length).toBeLessThanOrEqual(8);
+    expect(Object.keys(NO_VIEW).length).toBeLessThanOrEqual(9);
   });
 });
 

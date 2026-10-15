@@ -10,6 +10,7 @@ import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnContext } from "@/lib/ask/turn";
+import type { TurnFlag } from "@/lib/ask/flag-shape";
 import type { FailedWrote, Kept, TurnUndo } from "@/lib/ask/undo";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { TouchedFact } from "@/lib/facts/fact-home";
@@ -117,11 +118,16 @@ export interface AskSnapshot {
   read_from: string | null;
   /** Where each loaded turn's changes stand for Undo this turn, by turn; a turn that changed nothing has none. */
   undo: Record<string, TurnUndo>;
+  /** The person's own "This was wrong" flags on the loaded turns, by turn. */
+  flags: Record<string, TurnFlag>;
   /** Why the conversation in the address can't be shown (it isn't this person's, or the link is wrong), as the app says it. What they ask next starts a new one. */
   missing: string | null;
   /** D-190: a conversation a teammate shared, read only: who shared it. Null for the person's own. */
   shared: { by: string } | null;
 }
+
+/** How a flag, or taking one back, went, in the app's words. */
+export type FlagResult = { ok: boolean; message: string };
 
 /** What a teammate's shared conversation says when its owner stops sharing it while it's open. */
 export const NO_LONGER_SHARED = "This conversation is no longer shared.";
@@ -230,9 +236,9 @@ export function perFrame<T extends object>(
   };
 }
 
-const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {}, missing: null, shared: null };
+const EMPTY: AskSnapshot = { conversation: null, turns: [], sources: {}, role: null, acts: false, spend: null, conversations: [], link: "idle", pause_usd: null, earlier: false, cards: {}, changes: {}, read_from: null, undo: {}, flags: {}, missing: null, shared: null };
 
-type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo> };
+type Cards = { cards?: Record<string, CardView>; changes?: Record<string, ChangeRow[]>; read_from?: string | null; undo?: Record<string, TurnUndo>; flags?: Record<string, TurnFlag> };
 
 /** `kept` with what `fresh` brings over it; the same object when nothing in it changed. */
 function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined): Record<string, T> {
@@ -245,8 +251,8 @@ function over<T>(kept: Record<string, T>, fresh: Record<string, T> | undefined):
  * they proposed, and where their changes stand for Undo. What the conversation read only grows. A
  * read that changes none of them keeps the same objects, so the turns don't draw again on each poll.
  */
-export function withActs(s: Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo">, body: Cards): Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo"> {
-  return { cards: over(s.cards, body.cards), changes: over(s.changes, body.changes), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo) };
+export function withActs(s: Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo" | "flags">, body: Cards): Pick<AskSnapshot, "cards" | "changes" | "read_from" | "undo" | "flags"> {
+  return { cards: over(s.cards, body.cards), changes: over(s.changes, body.changes), read_from: body.read_from ?? s.read_from, undo: over(s.undo, body.undo), flags: over(s.flags, body.flags) };
 }
 
 /**
@@ -587,5 +593,24 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     [load],
   );
 
-  return { ...snap, send, retry, stop, loadEarlier, press, decideChange, undoTurn, reload: () => load(idRef.current) };
+  /**
+   * "This was wrong": flags a finished turn with an optional line, or (`"remove"`) takes the flag back,
+   * through its one endpoint. The flag is kept beside the turn and never sent to the model.
+   */
+  const flagTurn = useCallback(async (turn_id: string, note: string | null | "remove"): Promise<FlagResult> => {
+    const remove = note === "remove";
+    const res = await fetch(`${ENDPOINT}/flag`, { method: remove ? "DELETE" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(remove ? { turn_id } : { turn_id, note }) }).catch(() => null);
+    if (!res) return { ok: false, message: "Ask couldn't be reached. Check your connection and try again." };
+    const body = await readJson<{ ok?: boolean; flag?: TurnFlag; message?: string }>(res);
+    if (!res.ok || !body?.ok) return { ok: false, message: body?.message ?? "That didn't go through. Try again." };
+    setSnap((s) => {
+      const flags = { ...s.flags };
+      if (remove) delete flags[turn_id];
+      else flags[turn_id] = body.flag ?? { note: null };
+      return { ...s, flags };
+    });
+    return { ok: true, message: remove ? "Flag taken back." : "Flagged. The people who check Ask will see it." };
+  }, []);
+
+  return { ...snap, send, retry, stop, loadEarlier, press, decideChange, undoTurn, flagTurn, reload: () => load(idRef.current) };
 }

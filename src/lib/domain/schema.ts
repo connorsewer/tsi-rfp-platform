@@ -201,6 +201,12 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
+  /**
+   * D-213. A person's next step, set on the handoff card: the words, who set them and when, and the
+   * stored line they replaced. It holds on the RFP list over Today's top act while `next_action`
+   * still reads these words; the next stage step writes its own and the person's goes.
+   */
+  next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
   blocker: text(),
   created_at: now().notNull(),
   updated_at: now().notNull(),
@@ -913,6 +919,11 @@ export const facts_registry = sqliteTable("facts_registry", {
   governance: text().notNull(),
   as_of: text(),
   note: text(),
+  /**
+   * D-213. The fields a person changed in the app (`label`, `unit`), each with who and when. The KB
+   * import rewrites registry rows and keeps these as they are.
+   */
+  set_in_app: json<Record<string, { by: string; at: string }>>(),
 });
 
 /**
@@ -1190,6 +1201,30 @@ export const review_requests = sqliteTable(
     revoked_at: text(),
   },
   (t) => [index("review_requests_target_idx").on(t.target_type, t.target_id), index("review_requests_rfp_idx").on(t.rfp_id)],
+);
+
+/**
+ * D-212. An expert's one link on one RFP: every question and answer review routed to that person
+ * on the RFP lists on it, however many are routed later. The token is stored only as a hash, like a
+ * review link's. The questions themselves stay `review_requests` rows (their own history, due dates
+ * and answers); the desk is the credential that opens them. A link replaced or withdrawn is `revoked`.
+ */
+export const expert_desks = sqliteTable(
+  "expert_desks",
+  {
+    desk_id: uuid().primaryKey(),
+    token_hash: text().notNull().unique(),
+    rfp_id: text().notNull(),
+    person_id: text().notNull().references(() => people.person_id),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    /** Moves on each time something is routed to the person, so the link stays good while work arrives. */
+    expires_at: text().notNull(),
+    status: text({ enum: ["open", "revoked"] }).notNull().default("open"),
+    revoked_by: text(),
+    revoked_at: text(),
+  },
+  (t) => [index("expert_desks_rfp_person_idx").on(t.rfp_id, t.person_id)],
 );
 
 /**
@@ -1768,6 +1803,29 @@ export const ask_parts = sqliteTable(
     created_at: now().notNull(),
   },
   (t) => [uniqueIndex("ask_parts_turn_ordinal_idx").on(t.turn_id, t.ordinal)],
+);
+
+/**
+ * "This was wrong." A person's flag on one of their own finished turns, with an optional line of what
+ * was wrong. It is the person's choice to show that question and Ask's answer to the people who
+ * tune Ask (a super admin on Settings › System), and nothing else: it is never sent to a model and
+ * never read into a turn. Deleting the turn (the 90 days, the person deleting the conversation)
+ * takes the flag. `label` is a super admin's call once they have looked: a real miss, or fine.
+ */
+export const ask_turn_flags = sqliteTable(
+  "ask_turn_flags",
+  {
+    turn_id: text()
+      .primaryKey()
+      .references(() => ask_turns.turn_id, { onDelete: "cascade" }),
+    actor_id: text().notNull(),
+    note: text(),
+    flagged_at: now().notNull(),
+    label: text({ enum: E.ASK_FLAG_LABEL }),
+    labeled_by: text(),
+    labeled_at: text(),
+  },
+  (t) => [index("ask_turn_flags_flagged_idx").on(t.flagged_at)],
 );
 
 /**

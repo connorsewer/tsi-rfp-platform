@@ -63,6 +63,30 @@ describe("assessGates", () => {
   });
 });
 
+describe("one gate per requirement", () => {
+  it("keeps the gate a person marked while the model was reading, and writes no second one", async () => {
+    const { db, rfp_id } = setup();
+    const id = addRequirement(db, rfp_id, { text: "The proponent must carry $5M in liability cover.", category: "insurance" });
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-005": { status: "ok", failure: null, result: { gates: [{ requirement_id: id, gate_category: "insurance", system_classification: "pass_candidate", system_rationale: "Cover on file.", confidence: 0.9, citations: [] }] } },
+      },
+      judge: async () => {
+        // The person's mark lands between the model's answer and the write.
+        db.insert(requirement_gates).values({ rfp_id, requirement_id: id, gate_category: "insurance", system_classification: "unresolved", system_rationale: "Marked by a person.", confidence: 0 }).run();
+        throw new Error("Jev unavailable");
+      },
+    });
+
+    const result = await assessGates(db, gateway, rfp_id, "c1");
+
+    expect(result.gates_written).toBe(0);
+    const gates = db.select().from(requirement_gates).all();
+    expect(gates).toHaveLength(1);
+    expect(gates[0].system_rationale).toBe("Marked by a person.");
+  });
+});
+
 describe("assessGates: a gate the assessor shrugged at", () => {
   async function written(read: { choice: string; p: number } | null) {
     const { db, rfp_id } = setup();

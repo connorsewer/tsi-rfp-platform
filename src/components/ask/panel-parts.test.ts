@@ -142,7 +142,7 @@ describe("the panel", () => {
       wording: null,
       quotes: null,
     };
-    const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } } };
+    const shown = { cards: { c1: card }, changes: {}, read_from: null, undo: { t1: { open: 1, undone: 0 } }, flags: {} };
     expect(withActs(shown, { cards: { c1: { ...card } }, undo: { t1: { open: 1, undone: 0 } } })).toEqual(shown);
     expect(withActs(shown, { cards: { c1: { ...card } } }).cards).toBe(shown.cards);
     expect(withActs(shown, {}).cards).toBe(shown.cards);

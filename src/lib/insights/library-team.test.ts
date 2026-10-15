@@ -68,6 +68,18 @@ describe("libraryInsights", () => {
     expect(r.most_used.map((u) => u.usage_count)).toEqual([40, 5]);
     expect(r.most_used[1]).toMatchObject({ topic: "compliance", signal: { won: 0, lost: 0, reuse: 0, rework: 0 } });
   });
+
+  it("counts reviewed entries the way Today's top-100 review does, and those checked since Monday (B6)", () => {
+    const db = openDb(":memory:");
+    // NOW is Wednesday Sep 23; Monday Sep 21 starts at 05:00Z in Chicago.
+    item(db, "approved_trusted", [], { last_reviewed_at: "2026-09-21T15:00:00.000Z" });
+    item(db, "reference_only", [], { last_reviewed_at: "2026-09-21T03:00:00.000Z" });
+    item(db, "approved_with_conditions", []);
+    item(db, "imported_unreviewed", []);
+    item(db, "review_needed", [], { last_reviewed_at: "2026-09-22T15:00:00.000Z" });
+    item(db, "archived", [], { last_reviewed_at: "2026-09-22T15:00:00.000Z" });
+    expect(libraryInsights(db, NOW).reviewed).toEqual({ done: 3, total: 5, this_week: 1 });
+  });
 });
 
 describe("teamInsights", () => {

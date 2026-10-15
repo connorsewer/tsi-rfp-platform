@@ -403,7 +403,7 @@ export function AskPanel({
 
   // The same actions every render, so a finished turn doesn't draw again while another streams.
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
-  const { press, undoTurn, decideChange } = ask;
+  const { press, undoTurn, decideChange, flagTurn } = ask;
   const pressCard = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => {
       // An always-human card's press carries the person's own fields and the records they kept.
@@ -428,9 +428,9 @@ export function AskPanel({
     setWide({ block, asked_at: turn.started_at, opener, settle: full, conversation: askId, awaitingFull: !full });
     if (!full) onSize("full", "click");
   };
-  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide });
+  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, flagTurn, say, openWide });
   useEffect(() => {
-    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide };
+    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, flagTurn, say, openWide };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -449,6 +449,7 @@ export function AskPanel({
       // The review refreshes the page under the panel itself once a decision lands.
       decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),
+      flag: (turn_id, note) => latest.current.flagTurn(turn_id, note),
       wide: (block, turn, opener) => latest.current.openWide(block, turn, opener),
     }),
     [],
@@ -662,6 +663,7 @@ export function AskPanel({
                             decideHere={ask.acts}
                             readFrom={ask.read_from}
                             undo={ask.undo[t.turn_id]}
+                            flag={ask.flags[t.turn_id]}
                             answered={ask.turns[i + 1]?.question ?? null}
                             actions={actions}
                             sharedBy={ask.shared?.by}

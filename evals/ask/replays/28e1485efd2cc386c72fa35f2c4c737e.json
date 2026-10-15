@@ -1,0 +1,93 @@
+{
+ "key": "28e1485efd2cc386c72fa35f2c4c737e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bfd87bd8836c2e7006ad0b8bd2a6487d2ba3e5234cd7266f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bfd87bd8836c2e7006ad0b8bd2a6487d2ba3e5234cd7266f5",
+     "reasoningEncryptedContent": "gAAAAABq0Li9GhbBQB5nVHPIR15CPhNc3LDO4vvhaEA_G7CQ_GkmfNoDoow-tFlpy0IHSH855BdDFAPoFF_GSqTFIRLl8M6BiiJc0VYNLgW-RO1-iiC6uuI4U6s2SOq2boJQ1-pK35RhU9fcRvJ1piioqlnVn3UmNjYJSx11RlW8lsuJM7E_7ZojBSLJ0UF9Ll7r0PyK6L_OKP_pleZ22I_MaCOT-yUfaPGMpUivRZKtDx62UXZZj6ee-5tq-V9UHuz5Zr7-ltCbWM_PUOg8AN5m7B-mx8VXy9SIR7X5PJ-s_Z4h-ddPrtTLHbt6fZQnLKA6gYl08Wv0ZzfhMRDeHM7oI2TWIJCIY1ubz_9HH2nCxLwkg_zIDrTTZYfUCyzNeitljy3Gg5Soo5rqPHgHrNPX9EZ0_XhhzXyBUIGgH6cemU6IhsT5FZOjNAe1MqqFufDzhn3hQzUVcSGyNxtr8FAuHl4sOOaOgExSitLWTi5rJReb399EW5PlY8l1U2T5yKniRodGE9jOYjkkex0GbeuKo0UnrNC9cl2qqAWBcymqtDfyV3fg4mFCXzK9upw6LqKbmpMnnHuPuFEFLn6Ek-z1o9nrp4KM0ydJMHKHOIill_2lFJyFMS9sEy4V3_2b-TjkiUS9m5XFUrhCR-NSCxSljV_gGoO0BhL1PrQcCMxxsZOxotsyb-gls1O_W5OlI5lngerIuXcwW9bYGO7IVuA8l1PgVBVVctG-60IAGLbTMmUHwM3dUezS8UJUwFkBGRV9LsWIVdOZ7xEHhdUOmF_1X3zG9j8LcvQnw_HqqwFP3UUmMEieFogwcVx-fFO4YzonLTzB3s_dASVvEoShMIjhgU2XTzzVJmUw3EkL6XfgC91i-MBtSykLa_0ohVwPkpaGrHf3SDg2gAH5XGgphKhsw1Ny6e7DJVguPvXgdBJsADdPNlYAs_xbrskJpeXiQT8e3fzYcilotIJ_5I3uasIGTFstzngIskSoIAXLokAQM_N8JQhkS80TvH65eeSZQqjnLMO4ua5G9dU7GeYGHiVPJxgHEPRs6p4AwUNIFjTBClmtCaD9D7NZZv2xew-wQikMhwB29O-WW7Xfee5G-1nHEA4UrISiPDW4N0s7NbVFQVUewQ97ZTxgWksH0jHuyfv5pImsLYryJF-dTUezbKjAgIoydXigZfQL5UDsFvmjAtL8nkKj6gyP5AiaXv3snPqKyywCkv6i"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bfd87bd8836c2e7006ad0b8bd2a6487d2ba3e5234cd7266f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bfd87bd8836c2e7006ad0b8bd2a6487d2ba3e5234cd7266f5",
+     "reasoningEncryptedContent": "gAAAAABq0Li9sYoNe6LkR_HNwHSZkHbD3ZDQKfiCaIMY0I6eBlh1q9UwWBHyTqhoS88GM-nD1YAdvEKhyCBg_dMqpoE-cYvK4fdjdoUCxGT3owxRDXsPjeR6DpLtxQw_LVzcmcaFd6RtRfr0oWiod9sXGm_aNDj1dRaiYNChdKfuxqH_hxcJ573nnRa3DtsbRjotlVoefmGaYOrsrIyLqBkchC0WR3sJE2UXMdQv0PanM70eiD6wO2Z_dmWjO3YcC87bX7r2ifzBvBwpLvJEjSRPr5FF2oiUTh1glfPmpMvwPZNM1EJt3tziubRCy2laVgbM_d_lSPImr3pn9FCTIS7wKCSuwnJm4ciTignTxvkt_e5IfGLXmDHIOTOMJyd86SwYX5T2Jjgmo5s3j2F0qJsASwELQ_Gil-kXw-Y_VuWtaVHSPN6mxYKDuZZCVP69FYCJAZGXQs_vjvf6r9yLXWJ9A9DX1NzPsG5S40D59H9kdhtQgUa9cnmsaw6fH4lPwPDToJr5V6EWveBLTffI0pMmddC9UDUUpzIrfVSczs9-5ACsXOP8YaeL1RwxS5M7bRXz1E5foJBSFR7p2HT4k3CxVUnKqDj5WOprLwnx9Eom1KBgZ7jCqV4LSwGhgNGLlhzVXaMgeKvHxPfqmIDYgdyojujK6GZYOD6Hn3AhoH5k908tngIfNwiJ9dEAWjUqF6vKfxpq0fsnovIZXNvkK-zIayqbVbqZZjaR2wnzouKtOHc39976uWkGoJYnikD39y4dm4nXnhk35tMIWz078lKN7gznpYkme9Fngoz0tPE5mg49Hr9qW4t9VWVvKVBpE3Z4wF4YHZZ7wjFzIMeKiJvHQdgwyIlOubKGJT1GltCwoOEZsFeXQBiCfHj-5xg5_8IS7aeV3SEa8oH4lI6XfbskcS22OrvFhsPM0soGmjc_r-yb15lQQReYqXmyQpE6Vrk1C1o8HxtkXFn3vc2GlEaqe2hov6Bp3iNtXa8hU_2Y7voAc_pbaOM_h1-g_FoHtk1VFYls5J8yJ_C1tF74RZeReblpdx4lUpaevDM6lHCXu-McoVVhE1EY5wUCnd4RSWduT0xISKtC--dEnoyUM9XAedmB0k3sIRZH23tRsXxbYKN7Sknia58jBqVAieIn8YL4qdMGcw7CWZaXDLPKxJeYY_ZXLB_k4zMLVY5zdR1xwt0m_YjJYL5u0zhZcEbvTAxw8Ohx5H7IqMrv88l-dxe0hXq_mZ5kAi-0ys7kzwF-k6gvlFlNbDHzRDkayww_Q1gAJNUXihafO8nFzMpDnovB7VuszJI8GQOKxh6so2j5rs2I_2jlF3NUEjMFRXEv37FQMIxcCJnPgXjdJvO77H2MlkpLckpLlVUcVznAB8kMz2anD9hfgFwhNtjYmD_XkGiMb67LfqzKZo7Im9_ttVqGgRarCk7EdptnQDqVWSuEmoG9IaqQ2Ds6yyQhmNOk1kUtJLwIEQjmWsFFJ6TaVIYXSKYuxDpF27HLApgjCxYcBfl5c-i_wywxZSpxjcObXD_X0WBXYMf6-M197XEo8ntbl7BBRk8_GHMEZJfiOC6ych8-IuoEDU94rMrblHOiThpYF12R1LgKs9wXTW_ZsQOIJME5PCGrLM6KZLwpJbfiMhxCC3aWvepGydt08rn_pSNuF0JqY-2HBfWBS_BswbwiCyAMkY0BMA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ryvSk6FxI5tjWdqP9yNuMZKB",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ryvSk6FxI5tjWdqP9yNuMZKB",
+   "delta": "{\"query\":\"hardship payment plan client financial assistance\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ryvSk6FxI5tjWdqP9yNuMZKB"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ryvSk6FxI5tjWdqP9yNuMZKB",
+   "toolName": "library_search",
+   "input": "{\"query\":\"hardship payment plan client financial assistance\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0bfd87bd8836c2e7006ad0b8bd66b887d2a99e779932b06ac1"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9103,
+     "noCache": 3,
+     "cacheRead": 8676,
+     "cacheWrite": 424
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 30,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 9103,
+     "input_tokens_details": {
+      "cache_write_tokens": 424,
+      "cached_tokens": 8676
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 9152
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfd87bd8836c2e7006ad0b8bc7f0487d2afd3846ca4a4a2ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

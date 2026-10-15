@@ -17,6 +17,7 @@ import { spendOf, turnSpend } from "@/lib/ask/spend";
 import { rfpNameOf } from "@/lib/ask/conversations";
 import { conversationsFor, isMarked, loadConversation, loadTurn, openConversation, readFromOutside, scrub } from "@/lib/ask/store";
 import { startAskTurn, stopTurn } from "@/lib/ask/turn";
+import { flagViews, type TurnFlag } from "@/lib/ask/turn-flags";
 import { failedWrote, undoViews, type TurnUndo } from "@/lib/ask/undo";
 import { readWords } from "@/lib/ask/untrusted";
 import { viewAt } from "@/lib/ask/views";
@@ -82,7 +83,7 @@ const pageTitle = (path: string) => viewAt(path)?.view.title ?? null;
 
 /**
  * What these turns did: the act cards they made, the answer words they proposed,
- * where each turn's changes stand for Undo this turn, and, when the conversation read text
+ * where each turn's changes stand for Undo this turn, the person's own "This was wrong" flags, and, when the conversation read text
  * from outside TSI, what it read: a marked conversation's cards say so.
  */
 async function actsOf(
@@ -90,10 +91,10 @@ async function actsOf(
   principal: Principal,
   conversation_id: string,
   turn_ids: string[],
-): Promise<{ cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo> }> {
+): Promise<{ cards: Record<string, CardView>; changes: Record<string, ChangeRow[]>; read_from: string | null; undo: Record<string, TurnUndo>; flags: Record<string, TurnFlag> }> {
   const cards = await cardViews(db, principal, turn_ids, undefined, pageTitle);
   const read_from = Object.keys(cards).length && isMarked(db, conversation_id) ? readWords(readFromOutside(db, principal, conversation_id)) || null : null;
-  return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids) };
+  return { cards, changes: turnChanges(db, turn_ids), read_from, undo: undoViews(db, principal, turn_ids), flags: flagViews(db, principal, turn_ids) };
 }
 
 /** What each failed turn left behind, so the sentence under it says what is true. */

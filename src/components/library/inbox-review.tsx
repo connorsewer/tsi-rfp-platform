@@ -3,13 +3,14 @@
 import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
-import { Building2, CircleX } from "lucide-react";
+import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { flagSentence } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -141,13 +142,14 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           <p>
             {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-                <span className="min-w-0 text-pretty">
-                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagSentence(f)}
+              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
+              <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
+                <span className="justify-self-start">
+                  <GovernanceChip {...encodeFlag(f)} />
                 </span>
+                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
               </li>
             ))}
           </ul>

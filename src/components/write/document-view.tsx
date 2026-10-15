@@ -17,7 +17,6 @@ import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
-import { Card } from "@/components/tsi/card";
 import { Sheet } from "@/components/tsi/sheet";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
@@ -168,7 +167,7 @@ export function DocumentView({
         {outline && (
           <nav aria-label="Sections" className="hidden @4xl:block">
             <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
-              {brief && <WriterBriefCard brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
+              {brief && <WriterBriefCard bare brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
@@ -201,9 +200,7 @@ export function DocumentView({
 
         {brief && !print && (
           // Without an outline (or on a narrow page), the brief sits above the page instead.
-          <Card as="div" className={cn(outline && "@4xl:hidden")} bodyClassName="p-4">
-            <WriterBriefCard brief={brief} yours={yours} />
-          </Card>
+          <WriterBriefCard brief={brief} yours={yours} className={cn(outline && "@4xl:hidden")} />
         )}
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
         <Sheet ref={keepPlace} print={print}>
@@ -223,7 +220,7 @@ export function DocumentView({
                   {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it&rsquo;s done.
                 </p>
               )}
-              <div className="mt-4 flex flex-col gap-6">
+              <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>
                 {s.blocks.map((b) =>
                   b.kind === "heading" ? (
                     <h3 key={b.requirement_id} className={cn("mt-2", print ? "text-title-sm font-semibold text-[color:var(--paper-ink)]" : "font-reading text-title font-semibold")}>
