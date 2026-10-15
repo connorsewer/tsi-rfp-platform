@@ -1,12 +1,12 @@
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encodeFlag } from "@/components/tsi/governance-map";
+import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import type { BeforeApprove } from "@/lib/library/before-approve";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { cn } from "@/lib/utils";
 
 /** A flag's detail in plain words: no rule ids, a capital letter to start. */
 export function flagWords(detail: string): string {
-  const s = detail.replace(/\s*\(D3, [^()]*(?:\([^()]*\)[^()]*)*\)/, "").trim();
+  const s = plainDetail(detail.replace(/\s*\(D3, [^()]*(?:\([^()]*\)[^()]*)*\)/, "")).trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

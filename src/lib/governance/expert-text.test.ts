@@ -14,6 +14,10 @@ describe("expertDetail", () => {
     );
   });
 
+  it("says a source's trust status in words", () => {
+    expect(expertDetail("stale: MFA policy is not usable as a source until someone re-approves it.")).toBe("Stale: MFA policy is not usable as a source until someone re-approves it.");
+  });
+
   it("leaves plain details alone", () => {
     expect(expertDetail("No source was frozen for this draft, so nothing supports this commitment.")).toBe("No source was frozen for this draft, so nothing supports this commitment.");
   });

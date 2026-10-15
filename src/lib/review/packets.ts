@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { domain_owners, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import type { ResponseItemRow } from "./states";
+import { encode, flagLine, type GovEncoding } from "@/lib/tsi/governance-map";
 
 /**
  * WO-review item 4. BR-016: a reviewer's packet holds the items assigned to
@@ -17,8 +18,17 @@ export interface PacketItem {
   /** Verbatim from the draft: what this reviewer is being asked to confirm. */
   requested_action: string[];
   /** The library items the answer was written from, and anything governance flagged. */
-  evidence: string[];
+  evidence: EvidenceLine[];
 }
+
+/** One line of a packet's evidence in plain words, with the chip a check shows everywhere else. Never the engine's verdict ("RED:"). */
+export interface EvidenceLine {
+  chip: GovEncoding | null;
+  text: string;
+}
+
+/** The line as one sentence, for a reader without chips (Ask, a printout). */
+export const evidenceWords = (e: EvidenceLine) => (e.chip ? `${e.chip.label}: ${e.text}` : e.text);
 
 export interface ReviewerPacket {
   person_id: string;
@@ -91,9 +101,9 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
         matched_domains,
         requested_action,
         evidence: [
-          ...refs.map((r) => `Source: ${r.locator_value}`),
-          ...response_item.governance_flags.filter((f) => f.verdict !== "green").map((f) => `${f.verdict.toUpperCase()}: ${f.detail}`),
-          ...response_item.unsupported_inferences.map((i) => `Unsupported: ${i}`),
+          ...refs.map((r) => ({ chip: null, text: `Source: ${r.locator_value}` })),
+          ...response_item.governance_flags.filter((f) => f.verdict !== "green").map(flagLine),
+          ...response_item.unsupported_inferences.map((i) => ({ chip: encode("citation", "red"), text: i })),
         ],
       },
     ];

@@ -1,3 +1,4 @@
+import { GovernanceChip } from "@/components/tsi/governance-chip";
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
@@ -141,10 +142,11 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     </div>
                     {untouched.has(entry.response_item.response_item_id) && <p className="text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
                     <h3 className={H3}>Evidence behind it</h3>
-                    <ul className="flex flex-col gap-0.5 text-muted-foreground">
+                    <ul className="flex flex-col gap-1.5 text-muted-foreground">
                       {entry.evidence.map((line, i) => (
-                        <li key={i} className="text-pretty">
-                          {line}
+                        <li key={i} className="flex flex-wrap items-baseline gap-2">
+                          {line.chip && <GovernanceChip family={line.chip.family} label={line.chip.label} icon={line.chip.icon} />}
+                          <span className="min-w-0 flex-1 text-pretty">{line.text}</span>
                         </li>
                       ))}
                       {entry.evidence.length === 0 && <li>No source was recorded for this answer.</li>}

@@ -171,15 +171,46 @@ export function countVerdicts(flags: Array<{ kind: string; verdict: string }>): 
   return out;
 }
 
+/** A library entry's trust status as a person says it; "Not reviewed yet" rather than the stored `imported_unreviewed`. */
+export const TRUST_WORDS: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(TRUST_ENCODING).map(([status, e]) => [status, e.label])),
+  imported_unreviewed: "Not reviewed yet",
+};
+
+/**
+ * A trust check's detail with the status in words. The check stores "Not approved: imported_unreviewed. <title>",
+ * "Approved (approved_trusted): <title>" or "stale: <title> is not usable…"; the stored value stays as it is.
+ */
+export function trustDetail(detail: string): string {
+  return detail
+    .replace(/^Approved \((\w+)\): /, (_, s: string) => `${TRUST_WORDS[s] ?? "Approved"}: `)
+    .replace(/^Not approved: (\w+)\. /, (_, s: string) => `${TRUST_WORDS[s] ?? "Not approved"}: `)
+    .replace(/^(\w+): /, (whole, s: string) => (s in TRUST_ENCODING ? `${TRUST_WORDS[s]}: ` : whole));
+}
+
+/**
+ * One check as a chip and a plain sentence, for lists that show both (a reviewer packet's evidence).
+ * A trust check takes its chip from the entry's own status, so "Stale" never reads as "Unreviewed",
+ * and its sentence drops the status the chip already says.
+ */
+export function flagLine(flag: { kind: string; verdict: string; detail: string }): { chip: GovEncoding; text: string } {
+  if (flag.kind === "trust_status") {
+    const m = /^(?:Approved \((\w+)\)|Not approved: (\w+)\.|(\w+):)\s*([\s\S]*)$/.exec(flag.detail);
+    const status = m && (m[1] ?? m[2] ?? m[3]);
+    if (m && status && TRUST_ENCODING[status]) return { chip: TRUST_ENCODING[status], text: m[4] };
+  }
+  return { chip: encodeFlag(flag), text: plainDetail(flag.detail) };
+}
+
 /**
  * A check's detail in the reviewer's words. Stored details name
  * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
  * reader needs who decides and whether the figure is signed off, not our ids.
  */
 export function plainDetail(detail: string): string {
-  return detail
+  return trustDetail(detail)
     .replace(/ \(registry\)/g, "")
-    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (a newer figure, awaiting sign-off)")
+    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (a newer figure, waiting for sign-off)")
     .replace(/ \((?:D\d+|demo) overlay\)/gi, " (a newer figure)")
     .replace(/\(D\d+, ([^()]+) \(([^)]+)\)\)/g, "(set by $1, $2)")
     .replace(/\(D\d+, ([^)]+)\)/g, "(set by $1)")

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EXTRACTED_FIELD_STATUS, GATE_FINAL_DISPOSITION, GATE_SYSTEM_CLASSIFICATION, NUMBER_CHECK_VERDICT, TRUST_STATUS } from "@/lib/domain/enums";
 import { ConfidenceMeter } from "./confidence-meter";
-import { countVerdicts, encode, encodeFlag, plainDetail, rollupName, type GovDomain } from "@/lib/tsi/governance-map";
+import { countVerdicts, encode, encodeFlag, flagLine, plainDetail, rollupName, type GovDomain } from "@/lib/tsi/governance-map";
 import { VerdictRollup } from "./verdict-rollup";
 
 const FAMILIES = ["supports", "unverified", "contradicts", "blocked", "neutral"];
@@ -76,8 +76,32 @@ describe("plainDetail", () => {
     expect(plainDetail('"HITRUST certified" may not be asserted (D3, Budish (Compliance)). Leave it out.')).toBe('"HITRUST certified" may not be asserted (set by Budish, Compliance). Leave it out.');
     expect(
       plainDetail('"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.'),
-    ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (a newer figure, awaiting sign-off). It replaces the registry’s older figure, 4,900.');
+    ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (a newer figure, waiting for sign-off). It replaces the registry’s older figure, 4,900.');
     expect(plainDetail('"25 years" matches Years in business: registry says 25 (registry).')).toBe('"25 years" matches Years in business: the facts registry says 25.');
+  });
+
+  it("says a library entry's trust status in words, never the stored value", () => {
+    expect(plainDetail("Not approved: imported_unreviewed. MFA policy")).toBe("Not reviewed yet: MFA policy");
+    expect(plainDetail("Approved (approved_with_conditions): MFA policy")).toBe("Approved with conditions: MFA policy");
+    expect(plainDetail("stale: MFA policy is not usable as a source until someone re-approves it.")).toBe("Stale: MFA policy is not usable as a source until someone re-approves it.");
+    expect(plainDetail("Note: nothing to change.")).toBe("Note: nothing to change.");
+  });
+});
+
+describe("flagLine", () => {
+  it("gives a trust check its entry's own chip and leaves the status out of the sentence", () => {
+    expect(flagLine({ kind: "trust_status", verdict: "red", detail: "stale: MFA policy is not usable as a source until someone re-approves it." })).toEqual({
+      chip: { family: "unverified", label: "Stale", icon: "rotate-ccw-clock" },
+      text: "MFA policy is not usable as a source until someone re-approves it.",
+    });
+    expect(flagLine({ kind: "trust_status", verdict: "amber", detail: "Not approved: imported_unreviewed. MFA policy" })).toMatchObject({ chip: { label: "Unreviewed" }, text: "MFA policy" });
+  });
+
+  it("reads any other check through plainDetail", () => {
+    expect(flagLine({ kind: "number_check", verdict: "red", detail: '"4,900" is not what the registry says for Employees: registry says 10,000+ (D1 overlay, pending sign-off).' })).toEqual({
+      chip: encodeFlag({ kind: "number_check", verdict: "red" }),
+      text: '"4,900" is not what the facts registry says for Employees: the facts registry says 10,000+ (a newer figure, waiting for sign-off).',
+    });
   });
 });
 

@@ -18,6 +18,7 @@ import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
+import { plainDetail } from "@/components/tsi/governance-map";
 
 /**
  * review_answers inline. One answer at a time, riskiest first: blocked and
@@ -151,7 +152,7 @@ export function AnswersInlineForm({
                 {item.flags.map((f, i) => (
                   <li key={i} className="flex flex-wrap items-baseline gap-2">
                     <GovernanceChip family={f.family} label={f.label} icon={f.icon} />
-                    <span className="min-w-0 flex-1 text-pretty">{f.detail || f.claim}</span>
+                    <span className="min-w-0 flex-1 text-pretty">{f.detail ? plainDetail(f.detail) : f.claim}</span>
                   </li>
                 ))}
               </ul>
