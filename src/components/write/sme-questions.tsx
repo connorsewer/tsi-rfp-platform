@@ -260,19 +260,22 @@ function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; rewor
   useKeys([{ keys: "escape", label: "Cancel the rewording", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
   if (!editing) {
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => {
-          setSubject(row.subject);
-          setBody(row.body);
-          setError(null);
-          setEditing(true);
-        }}
-      >
-        Edit words
-      </Button>
+      <>
+        <p className="text-body whitespace-pre-wrap text-pretty">{row.body}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setSubject(row.subject);
+            setBody(row.body);
+            setError(null);
+            setEditing(true);
+          }}
+        >
+          Edit words
+        </Button>
+      </>
     );
   }
   const missing = !subject.trim() ? "Give the question a subject." : !body.trim() ? "Write the question." : null;
@@ -656,8 +659,11 @@ export function SmeQuestions({
                   }
                   bodyClassName="flex flex-col items-start gap-3 p-4"
                 >
-                  <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
-                  {reword && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <WordsEditor key={open.id} rfpId={rfpId} row={open} reword={reword} />}
+                  {reword && !open.answer && open.status !== "answered" && open.status !== "withdrawn" ? (
+                    <WordsEditor key={open.id} rfpId={rfpId} row={open} reword={reword} />
+                  ) : (
+                    <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
+                  )}
                 </Card>
 
                 <Card id="sme-dispatch-h" title="Dispatch" bodyClassName="flex flex-col gap-2 p-4">
