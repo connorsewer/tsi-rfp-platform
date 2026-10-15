@@ -105,7 +105,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         )}
       </RailBlock>
       {/* While answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
-      <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+      <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {closed ? null : open > 0 ? (
           <Link href={openHref} className={buttonVariants({ variant: "default" })}>
             Open the {open.toLocaleString()} still to approve
@@ -135,8 +135,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         }
       />
       <StageColumns rail={rail} railLabel="Pre-flight and the export">
-        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
-        <div>
+        <div className="flex flex-col gap-card-gap">
           <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow

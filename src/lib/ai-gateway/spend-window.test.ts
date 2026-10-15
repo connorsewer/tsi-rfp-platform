@@ -60,7 +60,7 @@ describe("ensureSpendAllowed counts this week only", () => {
 });
 
 describe("per-person ceiling (D-178)", () => {
-  it("gives OpenAI $20 a week for each working writer or super admin, and the env ceiling still wins", () => {
+  it("sizes OpenAI by what each working sign-in may spend, and the env ceiling still wins", () => {
     const db = openDb(":memory:");
     const prior = process.env.OPENAI_SPEND_CEILING_USD;
     delete process.env.OPENAI_SPEND_CEILING_USD;
@@ -76,7 +76,8 @@ describe("per-person ceiling (D-178)", () => {
       add("Vic", "viewer");
       add("Gone", "writer", "2026-10-01T00:00:00Z");
       expect(aiSeats(db)).toBe(3);
-      expect(ceilingFor("openai", db)).toBe(60);
+      // Two writers' weeks at $20, and a super admin's $50 a day for each of the week's seven days (D-207).
+      expect(ceilingFor("openai", db)).toBe(20 * 2 + 50 * 7);
       expect(ceilingSource("openai")).toBe("per_user");
       process.env.OPENAI_SPEND_CEILING_USD = "15";
       expect(ceilingFor("openai", db)).toBe(15);

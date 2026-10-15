@@ -6,6 +6,7 @@ import type { Act } from "@/lib/today/acts";
 import { buyerQaCounts } from "./buyer-questions";
 import { fieldLabel } from "@/lib/today/fields";
 import { REMOVED_STATUS } from "@/lib/extract/edit";
+import { requirementCount } from "@/lib/extract/outline";
 import { crmFacts, crmLine, type CrmFact } from "./crm-tracked";
 
 /** Where the full views of The RFP live, under /rfps/[id]/. */
@@ -24,7 +25,7 @@ export interface RfpBrief {
   fieldsOpen: number;
   files: { name: string; type: string }[];
   attested: boolean;
-  requirements: { questions: number; instructions: number; mandatory: number };
+  requirements: { total: number; questions: number; instructions: number; mandatory: number };
   /** D-102: questions to the buyer, by where they stand, and the questions deadline. */
   qa: { drafts: number; sent: number; answered: number; questions_deadline: string | null };
   /** D-138: what the CRM record adds (contact, pricing model, the deal and how it closed). */
@@ -62,8 +63,9 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
     files,
     attested: triageAttested(db, rfp_id),
     requirements: {
-      questions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))),
-      instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"))),
+      total: requirementCount(db, rfp_id),
+      questions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS))),
+      instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"), ne(requirements.status, REMOVED_STATUS))),
       mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"), ne(requirements.status, REMOVED_STATUS))),
     },
     qa: { ...buyerQaCounts(db, rfp_id), questions_deadline: rfp?.questions_deadline ?? null },

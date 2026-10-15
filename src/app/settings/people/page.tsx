@@ -3,7 +3,8 @@ import { AwayControl } from "@/components/people/away-control";
 import { AddAreaButton, AreaMenu, CoverCell, PersonDialog } from "@/components/people/people-editor";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
@@ -13,7 +14,7 @@ import { setPersonAway } from "@/app/today/directory-actions";
 import { teamZone } from "@/lib/time/zone";
 import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
+import { shownMe } from "@/lib/shell/me";
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { erasePersonAction } from "./account-actions";
 import { filesByPerson } from "@/lib/people/files";
@@ -70,7 +71,7 @@ export default async function PeoplePage() {
   // What a new owner of each area could take over in the Library.
   const entriesOf = areaEntries(db);
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
-  const signed = await me();
+  const signed = await shownMe();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
   // People and areas are a super admin's to change (with sign-in off, the admin password asks
   // on save). Anyone else reads the page; a writer can still mark someone away.
@@ -85,7 +86,8 @@ export default async function PeoplePage() {
   const picks = current.map((p) => ({ id: p.person_id, name: p.name }));
   const away = current.filter((p) => isAway(p, today)).length;
   const bare = order.filter((d) => !byDomain.has(d));
-  const uncovered = areas.filter((a) => !a.owner || !a.backup).length + bare.length;
+  // Two gaps, counted apart so neither clashes with the area count: areas short of a person, and topics with no area at all.
+  const uncovered = areas.filter((a) => !a.owner || !a.backup).length;
   const lines = LINE_OF_BUSINESS.filter((l) => l !== "TSI_CANADA");
 
   if (people.length === 0) {
@@ -103,7 +105,7 @@ export default async function PeoplePage() {
   }
 
   return (
-    <PageFrame width="wide" className="gap-8">
+    <PageFrame width="wide">
       <PageHeader
         title="People"
         meta={
@@ -118,25 +120,32 @@ export default async function PeoplePage() {
                 </TextLink>
               </>
             )}
+            {bare.length > 0 && (
+              <>
+                {" · "}
+                <TextLink href="#areas-h">
+                  {bare.length} library {bare.length === 1 ? "topic has" : "topics have"} no area yet
+                </TextLink>
+              </>
+            )}
           </>
         }
       />
 
-      <section aria-labelledby="areas-h" className="flex flex-col gap-3">
-        <SectionHeading
-          id="areas-h"
-          title="Subject areas"
-          meta={areas.length}
-          actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
-        />
-        {/* The gap named once; the add form lists the uncovered topics first. */}
-        {bare.length > 0 && (
-          <p className="text-table text-muted-foreground">
+      <Card
+        id="areas-h"
+        title="Subject areas"
+        meta={areas.length || "None yet"}
+        actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
+      >
+        {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the header's link says it and the band says None yet. */}
+        {bare.length > 0 && areas.length > 0 && (
+          <p className="px-4 py-3 text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
           </p>
         )}
         {areas.length > 0 && (
-          <Table fixed frameClassName="border-t border-border" aria-labelledby="areas-h">
+          <Table fixed inset="card" frameClassName={bare.length > 0 ? "border-t border-divider" : undefined} aria-labelledby="areas-h">
             <TableHeader>
               <TableRow>
                 <TableHead>Subject area</TableHead>
@@ -207,18 +216,17 @@ export default async function PeoplePage() {
             })}
           </Table>
         )}
-      </section>
+      </Card>
 
-      <section aria-labelledby="people-h" className="flex flex-col gap-3">
-        {/* The rule sits with the control it governs, not in an intro paragraph. */}
-        <SectionHeading
-          id="people-h"
-          title="Everyone"
-          meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
-          actions={edits && <PersonDialog trigger="add" save={savePerson} />}
-        />
+      {/* The rule sits with the control it governs, not in an intro paragraph. */}
+      <Card
+        id="people-h"
+        title="Everyone"
+        meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
+        actions={edits && <PersonDialog trigger="add" save={savePerson} />}
+      >
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
-        <Table fixed frameClassName="border-t border-border" aria-labelledby="people-h">
+        <Table fixed inset="card" aria-labelledby="people-h">
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
@@ -293,7 +301,7 @@ export default async function PeoplePage() {
             ))}
           </TableBody>
         </Table>
-      </section>
+      </Card>
     </PageFrame>
   );
 }

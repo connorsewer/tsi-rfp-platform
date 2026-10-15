@@ -183,6 +183,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // An expert question lands on its row on Expert questions.
   sme_question_draft: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
   sme_question_due_set: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  sme_question_edit: { row: "the expert question", file: "src/components/write/sme-questions.tsx", mark: "data-row={r.id}" },
+  // D-210: a form corrected or separated lands on its row on Plan & assign.
+  plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
+  plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -202,6 +206,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_restore: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-209: a gate made, taken off or recategorised lands on its requirement's row.
+  gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
   // A fact's owner lands on its row in the registry.

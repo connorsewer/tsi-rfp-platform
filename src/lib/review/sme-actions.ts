@@ -16,7 +16,7 @@ import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { deskLapsed, expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
-import { approveDispatch, draftSmeQuestion, ownedDomains, recordAnswer, routeToOwner, setQuestionDue } from "./sme";
+import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 
 /**
@@ -174,7 +174,7 @@ export const SME_ACTIONS = {
         });
       } catch (err) {
         // As answer_revise: the allowance by name, and a drafter whose answer never fit (logged by the gateway) as the act failing.
-        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope });
+        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope, period: err.period });
         if (err instanceof Error && err.name === "GenerateError") return refusal("act_failed", { act: "Draft a question to an expert" });
         throw err;
       }
@@ -232,6 +232,52 @@ export const SME_ACTIONS = {
       const link = result.links.length ? " The link shows the new date too." : "";
       const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it's due. Make a new link if they need the time.` : "";
       return { ok: true, message: `Due date saved.${link}${warn}` };
+    },
+  }),
+
+  /**
+   * D-210. A person rewrites a drafted question before the expert answers: its subject, its words, or both.
+   * The link shows the new words; an email already sent kept the earlier ones. Undo this turn puts the
+   * earlier words back (`./review-undo`).
+   */
+  sme_question_edit: defineAction({
+    name: "sme_question_edit",
+    title: "Reword an expert question",
+    describe: "Changes the subject or the words of an expert question before the expert answers it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      subject: z.string().max(QUESTION_SUBJECT_MAX).nullish().describe("The new subject line, or null to keep the one it has."),
+      body: z.string().max(QUESTION_BODY_MAX).nullish().describe("The whole question as the expert reads it, or null to keep the words it has."),
+    }),
+    preview: (i, { db }) => {
+      const q = questionOn(db, i);
+      if (!q) return refuse("invalid_input", NO_SME_QUESTION);
+      const locked = wordsLocked(q);
+      if (locked) return refuse("invalid_input", locked);
+      const subject = i.subject == null ? q.subject : i.subject.replace(/\s+/g, " ").trim();
+      const body = i.body == null ? q.body : i.body.trim();
+      if (!subject) return refuse("invalid_input", "Give the question a subject.");
+      if (!body) return refuse("invalid_input", "Write the question.");
+      if (subject === q.subject && body === q.body) return refuse("invalid_input", "Nothing changed: the question already says that.");
+      const sent = q.status !== "draft" && q.status !== "pending_dispatch_approval";
+      return {
+        says: `Reword the expert question ${aboutOf(db, q)}${sent ? ". Its link shows the new words; an email already sent keeps the earlier ones" : ""}`,
+        shows: { question: aboutOf(db, q), before: { subject: q.subject, body: q.body }, after: { subject, body } },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.subject, q.body) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: (i, { db, principal }) => {
+      if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
+      const result = setQuestionWords(db, { sme_question_id: i.sme_question_id, subject: i.subject, body: i.body, actor_id: principal.actor_id });
+      if (!result.ok) return { ok: false, message: result.error };
+      if (!result.changed) return { ok: true, message: "Nothing changed." };
+      return { ok: true, message: result.sent ? "Question reworded. The link shows the new words; an email already sent kept the earlier ones." : "Question reworded." };
     },
   }),
 

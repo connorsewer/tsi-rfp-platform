@@ -26,7 +26,12 @@ function row(r: RequirementView, lines: Lines) {
     response: r.response,
     category: r.category,
     // The gate's id, which recording its disposition takes (gate_record), as the opened row's gate carries it.
-    gate: r.gate ? { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by } : null,
+    gate: r.gate
+      ? r.gate.made_by
+        ? // D-209: a gate a person made carries no suggestion.
+          { id: r.gate.gate_id, category: r.gate.category, made_by: r.gate.made_by.name, decided: r.gate.disposition, by: r.gate.decided_by }
+        : { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
+      : null,
     library: r.library?.level ?? null,
     // D-205: who writes a question, or who confirms TSI can comply with an instruction (owner_assign_rows).
     owner: r.owner?.name ?? null,
@@ -47,6 +52,8 @@ function opened(r: RequirementView, lines: Lines) {
     response: r.response,
     category: r.category,
     character_limit: r.character_limit,
+    ...(r.page_limit !== null && { page_limit: r.page_limit }),
+    ...(r.evaluation_weight !== null && { evaluation_weight: r.evaluation_weight }),
     answer_slot: r.slot,
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
@@ -58,10 +65,15 @@ function opened(r: RequirementView, lines: Lines) {
       ? {
           id: g.gate_id,
           category: g.category,
-          suggested: g.classification,
-          confidence: g.confidence,
-          // The reader's reasons are made of the RFP's words, and quote them.
-          why: outside("buyer_file", g.rationale),
+          // D-209: a gate a person made carries who made it, and no suggestion; one nobody has decided can come off (gate_remove).
+          ...(g.made_by
+            ? { made_by: g.made_by.name, made_at: g.made_by.at, made_by_routing: g.made_by.via === "owner", can_be_taken_off: g.removable }
+            : {
+                suggested: g.classification,
+                confidence: g.confidence,
+                // The reader's reasons are made of the RFP's words, and quote them.
+                why: outside("buyer_file", g.rationale),
+              }),
           sources: g.citations.map(cite),
           decided: g.disposition,
           by: g.decided_by,

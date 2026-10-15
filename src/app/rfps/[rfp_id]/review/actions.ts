@@ -1,15 +1,8 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
-import { closedRefusal, refusal } from "@/lib/actions/refusals";
 import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
-import { response_items, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
-import { setQuestionExpert } from "@/lib/review/sme";
-import { isClosed } from "@/lib/rfp/lifecycle";
-import { hiddenRfp } from "@/lib/shell/missing";
-import { writer } from "@/lib/shell/me";
+import { response_items } from "@/lib/domain/schema";
 
 /**
  * Review's buttons, on Answers, Expert questions and Today. Each act is defined once, in
@@ -91,6 +84,14 @@ export const changeQuestionDue = serverAction("sme_question_due_set", (rfp_id: s
   rfp_id,
   sme_question_id: field(formData, "sme_question_id"),
   due: field(formData, "due"),
+}));
+
+/** D-210: a person rewrites a question's subject or words before the expert answers. */
+export const changeQuestionWords = serverAction("sme_question_edit", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  sme_question_id: field(formData, "sme_question_id"),
+  subject: String(formData.get("subject") ?? ""),
+  body: String(formData.get("body") ?? ""),
 }));
 
 /** A person passes a question to someone else, before or after it is out. Defined once in `sme_question_expert_set`; Ask runs the same act on a card. */

@@ -9,6 +9,7 @@ import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
 import { hasSiteAccess } from "./site-gate";
+import { viewingAsWriter } from "./view-as";
 import { isOperator, operatorEmails, operatorOnly, operatorWho } from "./operator";
 
 /**
@@ -31,6 +32,16 @@ function demoMe(): Me {
   return { personId: row?.person_id ?? DEMO_ACTOR_ID, actorId: DEMO_ACTOR_ID, name, email: row?.email ?? null, role: "super_admin" };
 }
 
+/**
+ * The person as a page should show them: a super admin who chose "See as writer" reads as a writer
+ * (navigation, landing, which controls show). Only for what a page displays. Every act still asks
+ * `me()`, `writer()`, `superAdmin()` or `acting()`, which see the real role, so the view never widens or narrows what the person may record.
+ */
+export async function shownMe(): Promise<Me> {
+  const m = await me();
+  return (await viewingAsWriter(m.role)) ? { ...m, role: "writer" } : m;
+}
+
 /** For pages and read paths: the person, or the demo actor when nobody is signed in (the proxy stops that on a signed-in site). */
 export async function me(): Promise<Me> {
   return (await currentMe()) ?? demoMe();
@@ -43,7 +54,7 @@ export async function me(): Promise<Me> {
  */
 export async function myViewer(): Promise<string | Viewer> {
   if (!signInOn()) return TEAM_QUEUE;
-  const m = await me();
+  const m = await shownMe();
   return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin", role: m.role };
 }
 
@@ -147,7 +158,8 @@ export function operatorWhoCan(): string {
  */
 export async function seesSuperAdminEdits(): Promise<boolean> {
   if (!signInOn()) return adminGateOn();
-  return (await currentMe())?.role === "super_admin";
+  const m = await currentMe();
+  return m?.role === "super_admin" && !(await viewingAsWriter(m.role));
 }
 
 /**

@@ -7,7 +7,7 @@ import { CrmSyncForm } from "./crm-sync-form";
 import { CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
 import { crmPage } from "@/lib/crm/crm-page";
 import { signInOn } from "@/lib/shell/actor";
-import { me, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
+import { shownMe, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
 import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
@@ -36,7 +36,7 @@ export default async function CrmSettingsPage() {
   const { linked, last, connected, started, writing, auto, sw, off, run } = crmPage(getDb());
   // Write-back has an off switch here, a super admin's; the page says plainly whether it is on.
   // Once OPERATOR_EMAILS names the operator, write-back is theirs.
-  const admin = operatorEmails() === null ? !signInOn() || (await me()).role === "super_admin" : await seesOperatorEdits();
+  const admin = operatorEmails() === null ? !signInOn() || (await shownMe()).role === "super_admin" : await seesOperatorEdits();
   const whoWrites = operatorWhoCan();
   // A viewer reads what an import does; running one is a writer's.
   const canImport = await seesWriterEdits();
@@ -48,7 +48,7 @@ export default async function CrmSettingsPage() {
         title="CRM"
         meta={`${linked > 0 ? `${linked.toLocaleString()} ${linked === 1 ? "RFP" : "RFPs"} linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
       />
-      <div>
+      <div className="flex flex-col gap-card-gap">
         {connected && (
           <SettingsGroup
             id="sync"
@@ -97,13 +97,13 @@ export default async function CrmSettingsPage() {
         )}
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           {/* The form, then what it does, in the group's one content column like every other group. */}
-          <div className="grid max-w-2xl gap-5">
+          <div className="grid gap-5">
             {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}
-            <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
+            <dl className="grid content-start text-table grid-cols-[auto_minmax(0,1fr)]">
               {WHAT_IT_DOES.map(([what, happens]) => (
                 <div key={what} className="contents">
-                  <dt className="border-b border-border py-1.5 text-muted-foreground">{what}</dt>
-                  <dd className="border-b border-border py-1.5 text-pretty">{happens}</dd>
+                  <dt className="border-b border-divider py-1.5 pr-4 text-muted-foreground">{what}</dt>
+                  <dd className="border-b border-divider py-1.5 text-pretty">{happens}</dd>
                 </div>
               ))}
             </dl>
@@ -111,7 +111,7 @@ export default async function CrmSettingsPage() {
         </SettingsGroup>
         {last && run && (
           <SettingsGroup id="last-import" title="Last import" description={monthDayTime(last.event_at)}>
-            <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 text-table">
+            <dl className="grid grid-cols-[1fr_auto] text-table">
               {(
                 [
                   ["Added", run.created],
@@ -124,8 +124,8 @@ export default async function CrmSettingsPage() {
                 .filter(([, n]) => typeof n === "number")
                 .map(([k, n]) => (
                   <div key={k} className="contents">
-                    <dt className="border-b border-border py-1.5 text-muted-foreground">{k}</dt>
-                    <dd className="border-b border-border py-1.5 text-right tabular-nums">{(n ?? 0).toLocaleString()}</dd>
+                    <dt className="border-b border-divider py-1.5 pr-6 text-muted-foreground">{k}</dt>
+                    <dd className="border-b border-divider py-1.5 text-right tabular-nums">{(n ?? 0).toLocaleString()}</dd>
                   </div>
                 ))}
             </dl>

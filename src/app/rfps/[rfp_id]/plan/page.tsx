@@ -11,7 +11,8 @@ import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -26,6 +27,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
 import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
+import { FormEdit } from "@/components/decide/form-edit";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
@@ -38,6 +40,8 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
   moveFormAction,
+  editFormAction,
+  unmergeFormAction,
   runPlanGeneration,
   sortFormsAction,
   submitKickoffAnswers,
@@ -146,9 +150,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   );
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
-      <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
-      <Table fixed frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+      <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
@@ -156,7 +159,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {h}
               </TableHead>
             ))}
-            <TableHead className="w-13">
+            <TableHead className="w-17">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>
@@ -213,19 +216,22 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           })}
         </TableBody>
       </Table>
-      {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}
-    </section>
+      {canEdit && (
+        <div className="border-t border-divider px-4 py-3">
+          <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />
+        </div>
+      )}
+    </Card>
   );
 
   return (
-    <PageFrame>
+    <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
-      {milestones.length > 0 && (
-        <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3">
-          <SectionHeading id="confirm-h" title="Confirm tier and plan" />
-          {canConfirm && planRunning ? (
+      {milestones.length > 0 && canConfirm && (
+        <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+          {planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
-          ) : canConfirm ? (
+          ) : (
             <>
               <div className="flex flex-col gap-1 text-table">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -262,16 +268,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 <WhoCan action="app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan" act="confirm the tier and plan" />
               )}
             </>
-          ) : (
-            <p className="text-table text-muted-foreground">
-              {approved && history[0]
-                ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
-                : approved
-                  ? "Confirmed. The plan is the plan of record."
-                  : "The tier and plan are confirmed once the RFP is pursued."}
-            </p>
           )}
-        </section>
+        </Card>
       )}
 
       <WhoIsOnIt
@@ -299,8 +297,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         }
       />
 
-      <SectionHeading
+      <Card
+        id="plan-h"
         title={<span className="whitespace-nowrap">Project plan</span>}
+        bodyClassName="flex flex-col gap-4 p-4"
         meta={
           milestones.length
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline${planned ? ` for ${label(planned).toLowerCase()}` : ""}`
@@ -328,8 +328,17 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             />
           )
         }
-      />
-
+      >
+      {/* Once there is nothing to confirm, where the tier and plan stand is one line here, not a card of its own. */}
+      {milestones.length > 0 && !canConfirm && (
+        <p className="text-table text-pretty text-muted-foreground">
+          {approved && history[0]
+            ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
+            : approved
+              ? "Confirmed. The plan is the plan of record."
+              : "The tier and plan are confirmed once the RFP is pursued."}
+        </p>
+      )}
       <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>
@@ -370,6 +379,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length === 0 ? (
         <EmptyState
           variant="panel"
+          className="border-t border-divider pb-0"
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
@@ -382,30 +392,30 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           }
         />
       ) : null}
+      </Card>
       {milestones.length === 0 && tasks.length > 0 && tasksSection}
       {milestones.length === 0 ? null : (
         <>
           {waived === null ? (
-            <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
-              <SectionHeading id="kickoff-h" title="Kick-off questions" />
+            <Card id="kickoff-h" title="Kick-off questions" bodyClassName="p-4">
               {kickoffForm}
-            </section>
+            </Card>
           ) : (
-            <details className="group/kickoff">
-              <summary className="flex w-fit cursor-pointer list-none items-baseline gap-2 rounded-xs outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-                <h2 className="text-title-sm font-semibold">Kick-off questions</h2>
-                <span className="text-meta text-muted-foreground">
-                  Waived{waived ? `: ${waived}` : ""} <span className="prose-link group-open/kickoff:hidden">Show</span>
-                </span>
-              </summary>
-              <div className="mt-3">{kickoffForm}</div>
-            </details>
+            <Card id="kickoff-h" title="Kick-off questions" meta={`Waived${waived ? `: ${waived}` : ""}`} bodyClassName="px-4 py-3">
+              <details className="group/kickoff">
+                <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                  <span className="prose-link group-open/kickoff:hidden">Show the questions</span>
+                  <span className="prose-link hidden group-open/kickoff:inline">Hide the questions</span>
+                </summary>
+                <div className="mt-3">{kickoffForm}</div>
+              </details>
+            </Card>
           )}
 
           {tasksSection}
 
-          <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} />
+          <div className="grid items-start gap-card-gap @4xl:grid-cols-2">
+          <Card id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} bodyClassName="flex flex-col gap-3 p-4">
             {forms.count === 0 && !forms.requirements.length ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
@@ -438,6 +448,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         <FormList
                           forms={g.forms}
                           move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
+                          edit={canEdit}
                           rfp_id={rfp_id}
                         />
                       </div>
@@ -452,7 +463,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       </h3>
                       {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />}
                     </div>
-                    <FormList forms={forms.unsortedForms} move={null} rfp_id={rfp_id} />
+                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
                   </div>
                 )}
                 {forms.requirements.length > 0 && (
@@ -479,10 +490,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 )}
               </>
             )}
-          </section>
+          </Card>
 
-          <section aria-labelledby="timeline-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="timeline-h" title="Timeline" />
+          <Card id="timeline-h" title="Timeline" meta={milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
                 <MilestoneRow
@@ -503,8 +513,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 />
               ))}
             </ol>
-          </section>
-
+          </Card>
+          </div>
         </>
       )}
     </PageFrame>
@@ -513,20 +523,25 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
 /** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
 /** One group's rows: the name, the case when only if, where it was asked for, and whether it is in the package. */
-function FormList({ forms, move, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; rfp_id: string }) {
+function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string }) {
   return (
     <ul className="flex flex-col text-table">
       {forms.map((a) => (
-        <li key={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
+        <li key={a.id} data-row={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-pretty">{a.name}</span>
             {a.condition && <span className="text-meta text-muted-foreground">{a.condition.charAt(0).toUpperCase() + a.condition.slice(1)}</span>}
+            {/* D-210: what the sort folded in as a repeat, so a wrong fold can be seen and separated. */}
+            {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
+            {(edit || move) && (
+              <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
+                {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
+                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
+              </span>
+            )}
           </span>
-          <span className="flex shrink-0 flex-col items-end gap-1">
-            <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
-            {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
-          </span>
+          <StatePill done={a.provided} className="shrink-0">{a.provided ? "In the package" : "Not provided"}</StatePill>
         </li>
       ))}
     </ul>

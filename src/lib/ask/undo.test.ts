@@ -224,6 +224,15 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id }),
   },
   artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
+  // D-210: a form renamed and made due only if comes back as it was, unsorted; a repeat separated folds back in.
+  plan_edit_form: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id, name: "Form W-9", timing: "only_if", condition: "if paid by cheque" }), pages: (s) => [`/rfps/${s.rfp_id}/plan`] },
+  plan_unmerge_form: {
+    before: async (s) => {
+      s.db.update(S.required_artifacts).set({ merged_into: s.coi.required_artifact_id }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/plan`],
+  },
   // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
@@ -243,6 +252,12 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-15" }),
     pages: (s) => [`/rfps/${s.rfp_id}/review`],
   },
+  // D-210: Neil's expert question gets its earlier words back.
+  sme_question_edit: {
+    before: async (s) => expertQuestion(s),
+    input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, subject: "Claims volumes", body: "How many claims a month did the 2025 pilot handle?" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/review`],
+  },
   // A question for the buyer Ask adds comes off; one Neil drafted gets his words back, or comes back from dropped, times and all.
   // D-194 3e: a fact proposed on an unmet certification gate; the request goes again, unanswered.
   fact_propose: {
@@ -251,6 +266,22 @@ const CASES: Record<
     },
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", statement: "TSI holds a current SOC 2 Type II report.", holder: "tsi", said_by: "Barb, on a call Oct 9" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`, "/content/facts"],
+  },
+  // D-209: a gate Ask made comes off; one a person made and Ask took off comes back; a category goes back.
+  gate_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "insurance" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  gate_remove: {
+    before: async (s) => {
+      await run(s.db, "gate_add", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: null });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, gate_id: s.db.select().from(S.requirement_gates).all()[0].gate_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
+  },
+  gate_set_category: {
+    before: async (s) => {
+      s.db.insert(S.requirement_gates).values({ gate_id: "g-soc2", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "certification", system_classification: "unresolved", system_rationale: "No registry fact covers SOC 2.", confidence: 0.6 }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", gate_category: "security" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
   decision_note_add: { input: (s) => ({ rfp_id: s.rfp_id, note: "Barb says they cut the volumes last time." }), pages: (s) => [`/rfps/${s.rfp_id}/decision`, `/rfps/${s.rfp_id}/decision/summary`] },
   buyer_question_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question: "May references be from 2024?" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },

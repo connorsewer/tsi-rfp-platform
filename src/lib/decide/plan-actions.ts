@@ -5,6 +5,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
 import { startAutopilot } from "@/lib/draft/autopilot";
+import { editForm, FORM_CONDITION_MAX, FORM_NAME_MAX, unmergeForm } from "@/lib/extract/form-edit";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 import { label } from "@/lib/rfp/labels";
 import { TIER_SUMMARY } from "./form-words";
@@ -78,6 +79,40 @@ export const PLAN_ACTIONS = {
     lasting: "The document stays where it is moved: no later sort moves it back.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-210: a writer corrects a form's name, when it is due, or its case; no later sort changes it back. */
+  plan_edit_form: defineAction({
+    name: "plan_edit_form",
+    title: "Correct a form",
+    describe: "Corrects a required document's name, when it is due (with the bid, on award, or only if a case holds), or that case.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      required_artifact_id: z.string().min(1).describe("The required document's id, from Plan & assign."),
+      name: z.string().max(FORM_NAME_MAX).nullish().describe("Its new name, or null to keep the name it has."),
+      timing: z.enum(["with_bid", "on_award", "only_if"]).nullish().describe("with_bid, on_award or only_if, or null to keep when it is due."),
+      condition: z.string().max(FORM_CONDITION_MAX).nullish().describe("For only_if, the case in plain words, like \"if bidding an alternate brand\", or null to keep the one it has."),
+    }),
+    preview: (i, { db }) => P.formEditPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => editForm(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-210: a row the sort folded into another as a repeat goes back on the list on its own. */
+  plan_unmerge_form: defineAction({
+    name: "plan_unmerge_form",
+    title: "Separate a form from a repeat",
+    describe: "Puts a required document the sort folded into another as a repeat back on the list on its own.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, required_artifact_id: z.string().min(1).describe("The folded document's id, from its form's repeats on Plan & assign (merged[].id).") }),
+    preview: (i, { db }) => P.formUnmergePreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => unmergeForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**

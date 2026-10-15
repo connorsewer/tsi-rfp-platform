@@ -5,6 +5,7 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -299,7 +300,7 @@ export const SUBMISSION_ACTIONS = {
     lasting: "The read runs a model, charged to you, and its findings replace the last read's on Final QA.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: "Reading the whole response." };
     },
@@ -319,7 +320,7 @@ export const SUBMISSION_ACTIONS = {
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return startPlacements(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
     },
   }),

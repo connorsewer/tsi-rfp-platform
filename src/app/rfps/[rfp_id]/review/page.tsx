@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
+import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { notFound } from "next/navigation";
 import { dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -12,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, draftQuestion, recordQuestionAnswer } from "./actions";
+import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -51,6 +53,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
+        reword={canEdit ? changeQuestionWords : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         toolbar={
           // The act sits at the end of the stage's sub-nav row.
@@ -95,7 +98,11 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         )}
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @2xl:px-6">
           <div className="flex max-w-3xl flex-col gap-6">
-            {reviewers.length === 0 && <p className="text-body text-muted-foreground">No answer has asked for a reviewer yet. Answers name the domain reviews they need as they are drafted.</p>}
+            {reviewers.length === 0 && (
+              <Card id="packets-h" title="Reviewer packets" bodyClassName="p-4">
+                <EmptyState title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
+              </Card>
+            )}
             {packet && (
               <section aria-labelledby="packet-h" className="flex flex-col gap-4">
                 <div>
@@ -108,8 +115,17 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                   </p>
                 </div>
                 {packet.items.map((entry) => (
-                  <article key={entry.response_item.response_item_id} className="flex flex-col gap-2 border-t border-border pt-4 text-table">
-                    <p className="text-meta text-muted-foreground">{fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}</p>
+                  <Card
+                    key={entry.response_item.response_item_id}
+                    as="div"
+                    title={fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}
+                    actions={
+                      <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`}>
+                        Open in Answers
+                      </TextLink>
+                    }
+                    bodyClassName="flex flex-col gap-2 p-4 text-table"
+                  >
                     <p className="text-pretty">{entry.requirement.requirement_text}</p>
                     <h3 className={H3}>What they&rsquo;re asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">
@@ -133,10 +149,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       ))}
                       {entry.evidence.length === 0 && <li>No source was recorded for this answer.</li>}
                     </ul>
-                    <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`} className="self-start">
-                      Open in Answers
-                    </TextLink>
-                  </article>
+                  </Card>
                 ))}
               </section>
             )}

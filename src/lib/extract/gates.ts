@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirement_gates, requirements } from "@/lib/domain/schema";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
@@ -8,6 +8,7 @@ import { policy } from "@/config/policy";
 import { writeSourceReferences } from "./context";
 import { applyGateRead, judgeGates } from "./gate-judge";
 import { recordEvent } from "@/lib/domain/events";
+import { openProposalsByGate } from "@/lib/facts/propose";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -30,6 +31,44 @@ const GATE_CATEGORIES = [
   "security",
 ];
 
+/**
+ * What an instruction can be a gate for: a license, a certification, cover, security, where the
+ * firm must be or who it must staff. A date, a portal step or a contract term is how to bid, not
+ * whether TSI can.
+ */
+const HELD = new Set(["insurance", "certification", "licensing", "security", "geography", "staffing"]);
+
+type GateRow = { kind: string; category: string; requirement_text: string; mandatory_level: string };
+
+/** Whether a requirement goes to the gate model at all. */
+export function isGateCandidate(r: GateRow): boolean {
+  const category = r.category.toLowerCase();
+  return (
+    (r.kind === "question" || (r.kind === "instruction" && (HELD.has(category) || /\bbond\b/i.test(r.requirement_text)))) &&
+    r.requirement_text.trim().length >= 40 && // a header or a title is never a gate
+    r.mandatory_level === "mandatory" && // ponytail: "unknown" made every row a gate on the fast tier; a person can still add one
+    (GATE_CATEGORIES.includes(category) || /\bbond\b/i.test(r.requirement_text))
+  );
+}
+
+/**
+ * A suggested gate on a row that is no longer a candidate goes: nobody decided it, and it would
+ * count as open forever. A gate a person decided, or one a fact proposal waits on, stays.
+ */
+function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: string })[]): void {
+  const not = new Set(rows.filter((r) => !isGateCandidate(r)).map((r) => r.requirement_id));
+  if (not.size === 0) return;
+  const waiting = openProposalsByGate(db, rfp_id);
+  const stale = db
+    .select({ gate_id: requirement_gates.gate_id, requirement_id: requirement_gates.requirement_id })
+    .from(requirement_gates)
+    .where(and(eq(requirement_gates.rfp_id, rfp_id), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by)))
+    .all()
+    .filter((g) => not.has(g.requirement_id) && !waiting.has(g.gate_id))
+    .map((g) => g.gate_id);
+  if (stale.length) db.delete(requirement_gates).where(inArray(requirement_gates.gate_id, stale)).run();
+}
+
 export interface AssessGatesResult {
   status: "ok" | "skipped";
   reason?: string;
@@ -42,17 +81,10 @@ export interface AssessGatesResult {
 
 export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<AssessGatesResult> {
   const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  pruneGates(db, rfp_id, rows);
   // A requirement already assessed keeps its gate (and any disposition a person recorded).
   const gated = new Set(db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id));
-  const candidates = rows.filter(
-    (r) =>
-      !gated.has(r.requirement_id) &&
-      r.kind !== "boilerplate" &&
-      r.kind !== "heading" &&
-      r.requirement_text.trim().length >= 40 && // a header or a title is never a gate
-      r.mandatory_level === "mandatory" && // ponytail: "unknown" made every row a gate on the fast tier; a person can still add one
-      GATE_CATEGORIES.includes(r.category.toLowerCase()),
-  );
+  const candidates = rows.filter((r) => !gated.has(r.requirement_id) && isGateCandidate(r));
   if (candidates.length === 0) {
     return { status: "skipped", reason: "No mandatory requirement in a gate category.", candidates: 0, gates_written: 0, by_classification: {}, cost_usd: null };
   }

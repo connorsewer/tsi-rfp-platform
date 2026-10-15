@@ -1,0 +1,93 @@
+{
+ "key": "ca6024bccdd1e65dd6fd1aad80a2a7bd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08c2307c572cb871006acff70c589887d2823a72b0cdbffb45:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08c2307c572cb871006acff70c589887d2823a72b0cdbffb45",
+     "reasoningEncryptedContent": "gAAAAABqz_cMw9wtGrB-9ij99lA2EIYqdTSitrFjuehnsC5YVg2udzwBg-rGMPSodZbenOk0HNYBTLR4GvzMP9KjX0p5f0LeuaL14Ct2Rr4qVaODXk9z-EFGsYk0db2e72WrTlO265t3XxzmQcYptvTcm804I9FJ3O-vMWSgcRDA6GFmmNOwVE0rGoeDc6WyMw0ytnbSmmNXRFnt07Tgnyz5Od7a6gaeefh75pC1EZ4m78ouF07cqrqlbXFRqKCDWtffsNSulVqyZpoZ296qrMHqo7EkyU97Syxs5aQ7N8NW3qNAW4WL4xNgM-qyk3C8lgpRmv4CunseDKZoIkT6NX-pY7QslibvLh93mWmQI_YmtMCzaf0BRgptbQIrDSuOK6-7tMxiOm1qY3U-sGb-n1BuT4IxcEuWdCzU-2hI7dR_BuzZD4ZHmVCffYHNO16tPyxGE_v9UGS-s4_MwI24f2LlmxLfUkuOq4B7UwUtSvg2E3RFcrBgWac5PfG7Ck2-K2KqyuHEvsm6a9NICAkxl5oBNm3f_J9EuawKOPcU_wdNDcH0K6UFs9y3rfbP9kaPRYE12KulQiNq6gvxirWnXoNQGwxyrvI0U1Ka4ABEq5329UJfVSKTRAbJbXKfjq_nzc9s70Z-8W1CrWB8i3blLu6WTcHlD15XCKQ0g6HNS-sxrv_JshHYZ7ua5iWWsqOfOSfkIyq-ClHp0-kVkyEPB3dr6ncNYw4PrwZEWOP1TYAelIq-ZWf9EtgNpZNa7jqtnciNo2St6pbE6BcsVKjXnWZroz9HL8lqSCgG-ddacNDtdPrTxUd1bKwOrbOtHraRb-fclwcotRZB9VHWShbYDq3Klnodhd83I8SooU4TgLgDSXkr72zE3AjoVAsChumCi1N80rb_0JL4WdxjCn6HflkL2aGXdvX2j0n7EtnnUpJjEznu8fz99ILtvFnZQIT3j4-JFUBZCQKvN5bw7KDC146-O3ZRfti9IWc7eqJMgXUGi6LBPDBSNMtFnH1xIkV3t-9axjCOjalTh0NmIBWOJHVYPWnQ6t5J8wCP2KOQKouYlZV7U4duThaOGzNSluKmeIOKKhOpuR0J9DJALtgmtpYuxwA2XX5h-4aWZ40OKw27E7H8Jilko_NbMlbb8Txuc5PKi6FncyNTNRpSHAzXBABC537kqUqitQdu8OK9s8JIipqaciYjKM8n0KOP4P9JnwLenMp0Kn7W"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08c2307c572cb871006acff70c589887d2823a72b0cdbffb45:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08c2307c572cb871006acff70c589887d2823a72b0cdbffb45",
+     "reasoningEncryptedContent": "gAAAAABqz_cMTxIUXKm-Jg0eCm_6zt7A7FP242eNXxrRSr4SruWlf_xaTuOfFHsfnnhh1a-YuQsbtzkr1dBX-e4MojPUFvKS2idmJk30rMh4LLKuanvPWuNxQ3ORA7GdTXzf-UpjbYwX0cLHlBfBPU1UKky0we60NdsUcC87pCM4jI-0CP9mgcoPA_ce6ZzXSfLNzFTMlP8Nc6TVQWBjVU2w0Ao4ViqlnxVeyaE2HujN6i6IjuX0uq-i-8wFi41Hez7bSNlffk6jNFmRwq3gObl1ehWE8yor0LvwGQsO4xdDObo6H-YlcqXhHRNJgb-YizQE5hSLGw1Nop9GONhw5MFIzmGwoCYzHjtF4_Z-LpT-qJ7QDkfpjqlF6Y1BuMHb8-ZbP6IpBzGuAQMQipnotUixg7ohT7QvKtLpkz1VOBcdNLeT_1Y2pJLoqh6jsUBKMWxHYGppWNpzeBwCeyB8jeg_AdX3VtbPnT_E3neGhDN_4Q-o9a4d0jGWHh7r47f5fNih_5i-kmrw9kHdhOTseS3bYvW91s4ixsyXcYa_RjvyBfFLpX2E09DJayx3_N72fWzTwWqzIwyU9wh78TWl6V_MB3x2UC5UxnOFJEXB3-6hHQqoF2RMzXd5JehjPmtTaxTNRUg5ay9zDZjQsavyiidW1apzDKPb7x4AWeTXK_aWIut6iUoQUDQ4H_AhBoZ4gjlXhz6iQqn64bfvH2tqI5CC6eiRfgvKlfHlHlr9R81ehv6HeRf3CRrC7ZQyzSWgRDb9PQR9O6SnmKMLpC9UhF759aVAkGZbGa2-qcSY8EIampnSat6L4ee-jBisWuRV4u4lPV_fuJCxn1HDgXJl9DTGN75D3eGVLjye9A5EPhZM0PxOwAYtGbGiDUdbB_GxBQR2A1ZZMRHwS9VvYnoUKVPyY7JANhCTKHoiqp6zdK_muSR43-ushXKImTMUh1MRfokBo8WMItiNufcWH-sd6BAwuh2DtUpnDm9VMrPpNSFWAbYCrftJgSSZlW5kCbk48lXBjWjwaf7sKDoBMYwh9_XA9Jb8haLh4SF4hi5x2cBzY2CFyR1rmNVF2DEC2Kbzn9utOrYBKYfLwQp4HyC4jr4n5im2hItfUi53zPCB14ThasCJbfFDzBamZzGQx3_E-dcFXKjq7rBNmKRWxgHOkFU6WaGOEjM5nJUHunFEimpTrN1ueuqYEaKffQtjgIpl7TEgV0ftPQvxYvbVJzX4mic0kKWRMIgcYGSp05QY_DFDZMwUZORxdT-2YZ3fM8Yx4i0bnZdf98pRjLnbTLDv5I4qKC9mzKUL_2oJzxrAN8OGuLuTrcwymB--hemSDBgzfjanYbknGzQenuwUaXXIbjm1A2UCllW8HF7XfRltgDasiCfCGsfFiE8UdYktyq4o74zPiNzvykFGVaumb9EspStMHjBikRETgVSmRV0G5FAPzEttw7lv5eOrm04Z787MO_dK4WdFcYKSbU9YNVbBGImu1mvOmpoYPap3yItkttkt-rCMJKJPPJ9amKF8HGgnZFamwAYyDvYQmndbG8TeF9B0SaLQz_-syh5sKui_kb7ZFDhdnKx7wqU="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_NhDbCgCj1NfhjkUHdIeZds2n",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_NhDbCgCj1NfhjkUHdIeZds2n",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_NhDbCgCj1NfhjkUHdIeZds2n"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_NhDbCgCj1NfhjkUHdIeZds2n",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08c2307c572cb871006acff70ca2d887d2a46db3ec64131f47"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11781,
+     "noCache": 3,
+     "cacheRead": 7822,
+     "cacheWrite": 3956
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 53,
+     "reasoning": 12
+    },
+    "raw": {
+     "input_tokens": 11781,
+     "input_tokens_details": {
+      "cache_write_tokens": 3956,
+      "cached_tokens": 7822
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 12
+     },
+     "total_tokens": 11846
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c2307c572cb871006acff70bcd8c87d2a0084e6f4791975f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

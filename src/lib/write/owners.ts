@@ -13,6 +13,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { closedRefusal } from "@/lib/draft/draft";
 import { inDocumentOrder } from "@/lib/extract/outline";
 import { OWNABLE_KINDS } from "./ownable";
+import { gateFollowsOwner } from "@/lib/extract/gate-mark";
 
 /**
  * Requirement owners (Nikki's assignment stage). `requirements.proposed_domain_owner_id` says who
@@ -108,6 +109,8 @@ function writeChange(
       ...ctx.metadata,
     },
   });
+  // D-209: an instruction routed to someone becomes a gate they confirm.
+  gateFollowsOwner(db, q, owner_id, { actor_id: ctx.actor_id, correlation_id: ctx.correlation_id, actor_type: ctx.actor_type === "integration" ? "integration" : "user" });
 }
 
 /**

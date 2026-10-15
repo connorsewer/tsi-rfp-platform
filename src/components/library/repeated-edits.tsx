@@ -12,6 +12,7 @@ import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 
 type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -41,7 +42,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
   };
 
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
+    <li className="flex flex-col gap-2 px-4 py-4">
       <div className="flex flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Link href={`/content/${p.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
@@ -93,16 +94,13 @@ export function RepeatedEdits({ proposals, decide }: { proposals: EditProposal[]
   const shown = proposals.filter((p) => !gone.has(p.id));
   if (!shown.length) return null;
   return (
-    <section aria-labelledby="repeated-edits" className="flex flex-col gap-2">
-      <h2 id="repeated-edits" className="text-table font-semibold">
-        Edits made on more than one RFP <span className="font-normal text-muted-foreground tabular-nums">{shown.length}</span>
-      </h2>
-      <ul className="rounded-md border border-border bg-surface px-4">
+    <Card id="repeated-edits" title="Edits made on more than one RFP" meta={shown.length}>
+      <ul className="divide-y divide-divider">
         {shown.map((p) => (
           <Proposal key={p.id} p={p} decide={decide} onDone={(id) => setGone((g) => new Set(g).add(id))} />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 

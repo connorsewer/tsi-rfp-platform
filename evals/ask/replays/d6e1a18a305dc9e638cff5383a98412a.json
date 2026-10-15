@@ -1,0 +1,79 @@
+{
+ "key": "d6e1a18a305dc9e638cff5383a98412a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a2a79c6346b79c006ad049354e9887d2985a64567121e4e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a2a79c6346b79c006ad049354e9887d2985a64567121e4e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a2a79c6346b79c006ad049354e9887d2985a64567121e4e1",
+   "delta": "Press the card to set the Proposal to use **approved answers only** and name **Dana Ruiz** as the buyer contact. The changes will take effect when you press it. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a2a79c6346b79c006ad049354e9887d2985a64567121e4e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a2a79c6346b79c006ad049354e9887d2985a64567121e4e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29065,
+     "noCache": 3,
+     "cacheRead": 28740,
+     "cacheWrite": 322
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29065,
+     "input_tokens_details": {
+      "cache_write_tokens": 322,
+      "cached_tokens": 28740
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29140
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a2a79c6346b79c006ad04933377c87d2a1f10fdeac63fb2c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -69,7 +69,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
     });
 
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0">
+    <li className="flex flex-col gap-2 px-4 py-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-table font-semibold">
@@ -180,7 +180,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
  */
 export function OwnerSuggestionList({ groups, accept, load }: { groups: SuggestedOwnerGroup[]; accept: Accept; load: Load }) {
   return (
-    <ul className="rounded-md border border-border bg-surface px-4">
+    <ul className="divide-y divide-divider">
       {groups.map((g) => (
         <Row key={g.person_id} g={g} accept={accept} load={load} />
       ))}

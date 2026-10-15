@@ -78,6 +78,9 @@ describe("Requirements' acts", () => {
 
   it("refuse to start a read again once the person's week is used up, before anything is queued (fork 5)", async () => {
     const s = setup();
+    // A writer's allowance is a week's $20; with no account a person reads as the demo super admin (a day's $50).
+    const joanna = s.db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
+    s.db.insert(S.accounts).values({ person_id: joanna.person_id, actor_id: JOANNA.actor_id, role: "writer" }).run();
     s.db
       .insert(S.ai_runs)
       .values({ correlation_id: "spent", task_id: "AI-TASK-035", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: 25, spend_owner: JOANNA.actor_id, via: "ask" })

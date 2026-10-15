@@ -1,0 +1,79 @@
+{
+ "key": "06a8555bd6baa3d9cfe543e894e6182a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083c186fe1416ec1006ad049829f6087d28831948820fa7f5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083c186fe1416ec1006ad049829f6087d28831948820fa7f5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083c186fe1416ec1006ad049829f6087d28831948820fa7f5f",
+   "delta": "Press the card to write the decision package for the City of Maple Ridge RFP from its requirements, gates, and library read. It will appear on Decision when the run finishes. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083c186fe1416ec1006ad049829f6087d28831948820fa7f5f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083c186fe1416ec1006ad049829f6087d28831948820fa7f5f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28732,
+     "noCache": 3,
+     "cacheRead": 28577,
+     "cacheWrite": 152
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28732,
+     "input_tokens_details": {
+      "cache_write_tokens": 152,
+      "cached_tokens": 28577
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28805
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083c186fe1416ec1006ad0497fca0487d29b5654efec205f44",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -54,7 +54,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
   const trigger = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const { requirements: r } = brief;
-  const summary = [count(brief.files.length, "file"), r.questions + r.instructions > 0 && count(r.questions + r.instructions, "requirement")].filter(Boolean).join(" · ");
+  const summary = [count(brief.files.length, "file"), r.total > 0 && count(r.total, "requirement")].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -137,11 +137,12 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
           </Section>
 
           <Section title="Requirements" href={`${root}/requirements`} more="All requirements">
-            {r.questions + r.instructions === 0 ? (
+            {r.total === 0 ? (
               <p className="text-table text-muted-foreground">None read yet.</p>
             ) : (
               <p className="text-table">
                 {count(r.questions, "question")} to answer, {count(r.instructions, "instruction")} to follow
+                {r.total > r.questions + r.instructions && `, ${r.total - r.questions - r.instructions} boilerplate`}
                 {r.mandatory > 0 && <span className="text-muted-foreground"> · {r.mandatory} mandatory</span>}
               </p>
             )}
