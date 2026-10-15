@@ -53,6 +53,7 @@ export const expertQuestionsView = defineView({
   lists: {
     questions: {
       label: "Expert questions",
+      one: "expert question",
       columns: {
         subject: { label: "Question", type: "outside" },
         on: { label: "On", type: "id" },
