@@ -1,0 +1,79 @@
+{
+ "key": "aaee815081362994249154cacf9d0bc2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0570d36da3635bc8006ad03005b50887d295f815103adcbb99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0570d36da3635bc8006ad03005b50887d295f815103adcbb99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0570d36da3635bc8006ad03005b50887d295f815103adcbb99",
+   "delta": "Yes. **From RFPs** has seven answers waiting for a library decision, including a patient-disputes answer suggested as an update to an existing entry. Two close matches still need reading; there are no figures or repeated edits waiting. [[/content/inbox]]\n\nThe **Payment plans for patients in hardship** entry you’re viewing has no proposed changes and is still imported and unreviewed. [[/content/⟨id:1⟩]]\n\nUse the **From RFPs** button below to review the waiting answers."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0570d36da3635bc8006ad03005b50887d295f815103adcbb99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0570d36da3635bc8006ad03005b50887d295f815103adcbb99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 36415,
+     "noCache": 3,
+     "cacheRead": 36248,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 36415,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 36248
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 36542
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0570d36da3635bc8006ad030045d0887d28d76362454ad1d3f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

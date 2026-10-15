@@ -1,0 +1,79 @@
+{
+ "key": "6493748e52afacf464e185416d5530ec",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02acb77c366023c0006ad0371be42887d2a31f01275959933c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02acb77c366023c0006ad0371be42887d2a31f01275959933c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02acb77c366023c0006ad0371be42887d2a31f01275959933c",
+   "delta": "Choose the trust decision on the card and press it to record it under your name for “SOC 2 Type II report.” The entry is currently approved and trusted; no new decision has been recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02acb77c366023c0006ad0371be42887d2a31f01275959933c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02acb77c366023c0006ad0371be42887d2a31f01275959933c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28292,
+     "noCache": 3,
+     "cacheRead": 28115,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28292,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 28115
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28359
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02acb77c366023c0006ad0371974b487d2a79085d285acd54b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
