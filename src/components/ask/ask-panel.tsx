@@ -552,7 +552,7 @@ export function AskPanel({
                   </div>
                 )}
                 {/* With earlier turns above, the log is only as tall as its turns, so "Show earlier" and the turns scroll as one. */}
-                <MessageScrollerContent className={cn(full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
+                <MessageScrollerContent className={cn("gap-4", full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
                   {ask.turns.length === 0 && ask.missing ? (
                     <Missing message={ask.missing} />
                   ) : ask.turns.length === 0 ? (
@@ -675,7 +675,12 @@ const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted
 function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode }) {
   const [lands] = useState(turn.live);
   return (
-    <MessageScrollerItem messageId={turn.key ?? turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
+    // A hairline between turns groups each question with its answer (DESIGN.md Ask, turn rhythm).
+    <MessageScrollerItem
+      messageId={turn.key ?? turn.turn_id}
+      scrollAnchor
+      className={cn("border-t border-divider pt-4 first:border-t-0 first:pt-0 has-[[data-markers]]:border-t-0 has-[[data-markers]]:pt-0", lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}
+    >
       {children}
     </MessageScrollerItem>
   );
@@ -686,7 +691,7 @@ function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: Shown
   const says = markersBefore(before, turn, zone, new Date());
   if (!says.length) return null;
   return (
-    <div className="mb-6 flex flex-col gap-2">
+    <div data-markers className="mb-4 flex flex-col gap-2">
       {says.map((words) => (
         <Marker key={words}>
           <MarkerContent>{words}</MarkerContent>

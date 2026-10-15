@@ -368,7 +368,7 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
  * The quiet actions under a settled answer. Copy the answer copies what the turn drew (and
  * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
  * turn that changed nothing once more, from the page it was asked on. A
- * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
+ * failed turn has neither: "Retry" and "Edit and retry" are in its ending, one decision. The latest turn's row always shows; an
  * earlier one's shows on hover or when focus is in the turn, and always on a touch screen, and its
  * buttons stay in the tab order either way.
  */
@@ -397,7 +397,8 @@ function TurnRow({
 }) {
   const failed = turn.status === "failed";
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
-  const edits = !readOnly && latest && idle;
+  // A failed turn's Edit sits in its ending, beside Retry, as "Edit and retry".
+  const edits = !readOnly && !failed && latest && idle;
   const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
   // "This was wrong" is the owner's, on an answer that finished; a flag already made keeps the row showing, so it is never a hidden state.
   const wrong = !readOnly && (turn.status === "done" || turn.status === "stopped");
@@ -449,9 +450,10 @@ function TurnRow({
   );
 }
 
+/** How a turn ended. A hairline sets it off from an answer above it; straight under the question (a turn that failed before it said anything) it reads as part of that turn, with no line. */
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground">
+    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground [div:first-child+&]:border-t-0 [div:first-child+&]:pt-0">
       <div className="text-pretty">{children}</div>
       {action && <div className="flex flex-wrap gap-1.5">{action}</div>}
     </div>
@@ -523,11 +525,18 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
       return (
         <Note
           action={
-            can &&
-            turn.retries < MAX_RETRIES && (
-              <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
-                Retry
-              </Button>
+            can && (
+              <>
+                {turn.retries < MAX_RETRIES && (
+                  <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
+                    Retry
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => actions.edit(turn)}>
+                  <Pencil aria-hidden />
+                  Edit and retry
+                </Button>
+              </>
             )
           }
         >
