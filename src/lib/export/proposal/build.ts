@@ -80,6 +80,16 @@ export function proposalOpen(state: string): boolean {
   return !["triage", "plan"].includes(stageOfState(state));
 }
 
+/**
+ * D-220. Why the proposal isn't open yet, naming the step that opens it. An RFP planning with its plan
+ * approved (one the CRM brought in) waits only on its tier.
+ */
+export function proposalClosed(state: string): string {
+  return state === "planning"
+    ? "The proposal opens once the support tier is set on Plan & assign."
+    : "The proposal opens once the tier and plan are confirmed on Plan & assign.";
+}
+
 /** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
 export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
 
@@ -198,7 +208,7 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
 /** Keeps a person's choices: only those that differ from the defaults. */
 export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: string; choices: SavedChoices }): { ok: boolean; message: string } {
   const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: "The proposal opens once Plan & assign is done." };
+  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
   const choices = cleanChoices(input.choices);
   const template = choices.template ?? defaultTemplate(rfp);
   const base: ProposalSettings = {

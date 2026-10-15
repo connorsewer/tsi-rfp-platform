@@ -80,9 +80,9 @@ describe("the Word routes", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("Content-Type")).toContain("wordprocessingml");
     expect(exports().at(-1)).toMatchObject({ rfp_id, event_type: "export.word_downloaded", actor_type: "user" });
-    // Past the gate, the proposal route says what it always said before Plan & assign is done.
+    // Past the gate, the proposal route names the step that opens it.
     const early = await proposal(rfp("package_ready"));
     expect(early.status).toBe(409);
-    expect(await early.text()).toBe("The proposal opens once Plan & assign is done.");
+    expect(await early.text()).toBe("The proposal opens once the tier and plan are confirmed on Plan & assign.");
   });
 });

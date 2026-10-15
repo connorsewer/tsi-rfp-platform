@@ -366,6 +366,59 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   });
 }
 
+/**
+ * D-220. Where the tier is set on its own, once the tier and plan were confirmed (or the RFP came in from the
+ * CRM already planning): from Plan & assign until the package goes out. Before that it is confirmed with the plan.
+ */
+export const TIER_CHANGE_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready"] as const;
+
+export interface SetTierInput {
+  rfp_id: string;
+  tier: SupportTier;
+  set_by: string;
+  /** Required when the tier differs from the suggestion: an override is always-human (rule 12). */
+  override_reason?: string | null;
+  correlation_id?: string;
+}
+
+export interface SetTierResult {
+  tier: AssignTierResult;
+  /** The RFP was planning with its plan approved and only the tier missing, so it moved to drafting. */
+  to_drafting: boolean;
+}
+
+/**
+ * D-220. Records or changes the tier after the plan. An RFP still planning has nothing else
+ * between it and drafting (approval passes planning on its way to drafting; only a CRM import stops there),
+ * so recording its tier moves it to drafting, as confirming the tier and plan would have.
+ */
+export function setTier(db: Db, input: SetTierInput): SetTierResult {
+  const set_by = input.set_by?.trim();
+  if (!set_by) throw new Error("Setting the tier needs the person setting it.");
+  const rfp = loadRfp(db, input.rfp_id);
+  requireState(rfp, TIER_CHANGE_STATES, "Setting the tier on its own");
+  if (rfp.support_tier === input.tier) throw new Error(`The tier is already ${input.tier.replace(/_/g, " ")}.`);
+  const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
+  return db.transaction(() => {
+    const tier = assignTier(db, { rfp_id: input.rfp_id, assigned_tier: input.tier, assigned_by: set_by, override_reason: input.override_reason, correlation_id });
+    const to_drafting = rfp.lifecycle_state === "planning";
+    if (to_drafting) {
+      transition(db, {
+        rfp_id: input.rfp_id,
+        from: "planning",
+        to: "drafting",
+        correlation_id,
+        actor_id: set_by,
+        actor_type: "user",
+        reason: "Tier recorded; the plan was already approved, so drafting can start.",
+        metadata: { support_tier_assignment_id: tier.assignment.support_tier_assignment_id },
+        patch: { next_action: "Draft the responses" },
+      });
+    }
+    return { tier, to_drafting };
+  });
+}
+
 export function planFor(db: Db, rfp_id: string): { milestones: MilestoneRow[]; tasks: TaskRow[] } {
   return {
     milestones: db.select().from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).orderBy(asc(project_milestones.planned_at)).all(),
