@@ -1,7 +1,8 @@
 import { SignetMark } from "@/components/brand/signet-mark";
+import { TsiWordmark } from "@/components/brand/tsi-logo";
 
 /**
- * D-089. The quiet frame around sign-in and invite pages: the Signet mark the rail uses (D-227), one heading,
+ * D-089. The quiet frame around sign-in and invite pages: the Signet mark the rail uses beside TSI's wordmark (D-227), one heading,
  * one form. The app's one decorative moment, kept quiet: a faint band of the
  * brand blue behind the card, nothing that moves.
  */
@@ -13,7 +14,7 @@ export function SignInFrame({ title, lede, children, footer }: { title: string; 
         <p className="flex items-center gap-2 text-body">
           <SignetMark className="size-5" />
           <span className="font-semibold tracking-[-0.03em]">Signet</span>
-          <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">TSI RFP responses</span>
+          <span className="flex items-center border-l border-border-strong pl-2.5"><TsiWordmark label="TSI" className="h-3.5" /></span>
         </p>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-title font-semibold text-balance">{title}</h1>

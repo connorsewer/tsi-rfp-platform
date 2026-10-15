@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { TsiSymbol } from "@/components/brand/tsi-logo";
+import { DARK as PROPOSAL_DARK } from "@/lib/export/word";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup, SettingsRow } from "@/components/tsi/settings-group";
@@ -82,6 +85,30 @@ export default async function SettingsPage() {
       <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col gap-card-gap">
+        {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
+        <SettingsGroup id="organization" title="Organization" description="Signet works for one company. Its name and logo show in the rail, on sign-in and on proposals sent to buyers.">
+          <div className="flex items-center gap-4">
+            <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface ring-1 ring-border">
+              <TsiSymbol className="w-7" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="text-title font-semibold text-foreground">TSI</span>
+              <span className="text-meta text-muted-foreground">Transworld Systems Inc. · RFP responses</span>
+            </div>
+          </div>
+          <ul>
+            <SettingsRow label="Proposal logo">
+              <span className="flex flex-wrap items-center gap-3">
+                {/* The cover band brandedDocx draws: the white logo on the proposal's dark blue. */}
+                <span className="grid h-12 w-36 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: `#${PROPOSAL_DARK}` }}>
+                  <Image src="/brand/TSI_Primary_White.png" alt="TSI logo on a proposal cover" width={1401} height={573} className="h-6 w-auto" />
+                </span>
+                <span className="text-meta text-muted-foreground">Word and PDF proposals carry this logo, never Signet&rsquo;s.</span>
+              </span>
+            </SettingsRow>
+          </ul>
+        </SettingsGroup>
+
         <SettingsGroup
           id="sign-in"
           title="Sign-in"

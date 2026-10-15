@@ -8,6 +8,7 @@ import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SignetMark } from "@/components/brand/signet-mark";
+import { TsiSymbol } from "@/components/brand/tsi-logo";
 import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { IconTile } from "@/components/tsi/icon-tile";
@@ -73,6 +74,23 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
               <SignetMark className="size-[18px]" />
               <span className="text-body font-semibold tracking-[-0.03em] text-foreground">Signet</span>
             </>
+          )}
+        </Link>
+        {/* Whose workspace this is (D-227): TSI's own symbol under the Signet logo, opening Settings › Organization. */}
+        <Link
+          href="/settings#organization"
+          onClick={onNavigate}
+          aria-label={narrow ? "TSI, organization settings" : undefined}
+          className={cn("mb-2 flex h-10 shrink-0 items-center gap-2 rounded-sm border-b border-border px-2 pb-1 hover:bg-surface-hover focus-visible:focus-ring", narrow && "justify-center px-0")}
+        >
+          <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-surface ring-1 ring-border">
+            <TsiSymbol className="w-3" />
+          </span>
+          {!narrow && (
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-table font-medium text-foreground">TSI</span>
+              <span className="truncate text-label-xs text-tertiary">RFP responses</span>
+            </span>
           )}
         </Link>
 
