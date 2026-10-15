@@ -296,7 +296,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       // Only an RFP whose page this person can read: the page's own rules say what Ask may hand them.
       const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
       if (isActionRefusal(page)) return failed("There's no RFP with that id.", "Find the RFP with app_search and use its id.");
-      const made = wordCopy(ctx.db, rfp_id, kind);
+      const made = wordCopy(ctx.db, rfp_id, kind, ctx.principal.role);
       if (!made.ok) return failed(made.error, "Tell the person why, and offer another copy if one fits.");
       return { ok: true as const, word_copy: made.copy };
     },
