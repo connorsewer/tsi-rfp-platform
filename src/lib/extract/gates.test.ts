@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { assessGates, decideGate, isGateCandidate } from "./gates";
+import { markGate } from "./gate-mark";
 import { createExtractStubGateway } from "./stub-gateway";
 
 function setup() {
@@ -182,5 +183,15 @@ describe("a date or a portal step is never a gate", () => {
 
     const left = db.select().from(requirement_gates).all();
     expect(left.map((g) => g.requirement_id)).toEqual([term]);
+  });
+
+  it("keeps a gate a person made on a row that is no longer a candidate, decided or not", async () => {
+    const { db, rfp_id } = setup();
+    const conflicts = addRequirement(db, rfp_id, { text: "All proposers must disclose any University employee who owns five percent or more of the firm.", category: "compliance", kind: "instruction" });
+    expect(markGate(db, { rfp_id, requirement_id: conflicts, gate_category: "compliance", actor_id: "nikki.parker" }).ok).toBe(true);
+
+    await assessGates(db, createExtractStubGateway({}), rfp_id, "c");
+
+    expect(db.select().from(requirement_gates).all().map((g) => g.requirement_id)).toEqual([conflicts]);
   });
 });

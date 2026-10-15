@@ -179,7 +179,7 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href}>
-          Take the tour
+          Begin the tour of the RFX tool
         </TextLink>{" "}
         · {title}
       </span>
