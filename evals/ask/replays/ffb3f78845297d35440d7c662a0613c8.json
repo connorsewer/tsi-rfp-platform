@@ -1,0 +1,99 @@
+{
+ "key": "ffb3f78845297d35440d7c662a0613c8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00875602fc2f40ef006ad045ab591c87d2931f18300c00a5cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00875602fc2f40ef006ad045ab591c87d2931f18300c00a5cd",
+     "reasoningEncryptedContent": "gAAAAABq0EWrz3qbMIKHJQzEC9qOxIGbpcYK305miu1EcH6QoOKLEtX8xd24O5q1VGTYYmQlLNTvPawfULjU7iURfrXQL1w3nZD5XMBEGjatVwReXej4PD-2-j8m-5YXJLbVKwqkMqXHiSo6ZFGivseB6a0Pr7HSKou9F70SsMbsicllwN6avnIA3zQMplBGgcjhHjO9lebtKwpGXidyVLtkdX0MkxiOu2u3fzSfoFt4gOLuxS_kivwZG1GZNhPw_ImMB9h39ElJ30m85RIEDHcuBK_drZiYi3Yhsv62np9wYkschARCUhDn-VPJdHKgRkje5rXHx9vlRSWQbNosslXXmngmYTSZ9ttiI0L-5jRGJHr5QELmuQL0TIx3fQjv6Z_5h-ovQwWLnzdVwYwYKFZUGHLOtoNHhv7knOh-rLVe_hm65mXnHZB7iO2W7xLsVSpoo4zBv3o9crAgrWrqM2I_hw-7x4lwkTels8GqutpHaeH-xMblsrGxsgM3MYPbgca6-yMd6mBhJeMW2ZMlfYhE2awUfDd8NmD_zqOOoXy667DQpR1EG0o8MDYeS8WE4X13haNj7L4wkAk1cEQClhOz90EtX-vDe0YuNPxwzXcKSwvyN3hE_3epX-HrGSwdapph2BGFIyZOHuGcvzJGf-rkskZiz03VlHIacgiE5P0PEZjydYebUFld7df6aB7QbxhkXZW4OGAQ3-Se6SanjYTZPxoDWXzA1Yiztv8FNxZ7LN2KCvoe8dCL-qsyalS7lS24TkpwWHaiu2Gg3Wu8A1QVMVeXIah87KoQN6yjtarc-Z6FiYx3CgtMOkSGsLDNxxaVNMp-m01x6-7lMP3bYbilxvQIxghjyOILap7pkzOA1OIYLQe-L1HITGaOq6gBm3OxlZGSO8sUL5dybWkIOyOA-Lg3Ens_WlMicYeG75nyhkn-2mtgI1rhWRQvYctsDZ4SOkDT8hM0Y6-RVpgXFAm0uMNmywWLJym3AkmgPg_DSEmVuUau30ASi5ueOgBjKYnHqrd8KcEHvL70y51_suWoWBPhgmISnDXCB0j10Q_q51A-Z-gQO8prhNZ2CQgsJOsI7QrPaPhbuQCzstgxDE_N--TaIGKbE65Uf6GePGXV3fp2uKoL4QQJaO0TTRzKtBX9zjmshEWYB6fpP4rbSxKyPHUz5_qjQNCMCPftgBCf4vpLkb0F4PNuiFiaMgMmQZTVxWZeuFJc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00875602fc2f40ef006ad045ab591c87d2931f18300c00a5cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00875602fc2f40ef006ad045ab591c87d2931f18300c00a5cd",
+     "reasoningEncryptedContent": "gAAAAABq0EWswN0jA9bRhn6DYJTSiMiUibf3OBDh_jOxoqqVFNjgisA7loU-FZ5mNhw-0fnmNxPf3hSPf3ei7cHZPuBiyZEQBaYhFQA4s2jt1NKCvvKnUbs3SrBVMhTMfvjlU8ozq-FILVDrA8oXf9QJR4Zt6JsKtCcttIEaX7Ov5-uPYf4mZlF-75WT0Svdsh5WNys7mvJMhDOEsfKZof7rmDz18i_ViJtDcmNoZbFg3bwMPxaZT9Q07zvl3cMld5N58H3QcWQ8on2EW8M_r_4-gTONB_ODMdgh1vw9VIgbb1Yi1tgVOhVRdeqCeX9x7-zuwpoTmefbH_sH7fVeSMxXlNCf_Bas0HFYUwV37wnCjB9f6bsOxsMxqfd20p-hixxeQJUkChPy_4p-yrdsjcQ0dvT0IXiP6XFZa2rdq2dT1HEMB7T49qGTIsawAejjTySi4WtF_G8_boVM5Dl2_XvwS-MliZdMzMB3nNv7LJoYiBMqnjmQ7xiygrtFmx4yVoGV5tWC7lOWLp_hh3NGMLycEVpVu-kPK_eVCMl5EMEDSljYTEgpShKq7m3k_UwEkwlxCvJfy2fBfHixCwxT0rZhl-shWleq7Qr1VV2pgMdiFScRcTpg73CDGh3jkgu6bmEulc3BenFeE3Ousv-ZXuo1Qpv7qBKr7csS3Qb79rXWvl61nFx8_LA__RpTrhsLl3HZRYLkE2D9C1qPDhzXlrYL4t88o2W4ibjH0wTQsp3RD-rCuDdPR1EM2s0y8R2OYK6b_9eRS7M8V3-913bZfNeJulj6Qym3MT6hbpAOxQ6lB7LLOVwECRlHTLmktLaxmD4RqJ4uTc46PapiIuv0-vHfS2lyiVtgwU6xUOJh6U9-mDy61Htyc1yKX9cnqCzQBeBkhc5LJivbECdgJHEhySiCfnPKAZSloYfspQxTO0Q8wXpFE7VurtkNb-9LhuMvjXYU-8F8yOfmIf79bCqBWLVXtN3-YcmNH-xFJK6YgS5V1b6ENzgxwZ01cKDri0HsNRJ76GQj5VXAfmT5InGzsvxxVlQTkFLxhpS__4aafGIFkz6khx02HUr-oGaaJDY804D35GblKK2pqsrP-WvzEX3K-lZhTx8ai0sH0ceBh69X9iJkj8luCA--NFh0TNu0LD7ZgE9ZHBqKrZ-irVvd0RUACxC-UlLNiboNhp9IPzY9qCZX_DIr-arDUPxFEd8aoSd7rYeX0kp1tmJRHABKeOHZbtLBJvV3VuynuS2J9K7zDvvQRdTijTc1Wtv-jEoOoa4BR-Cqow4xX0SkBUJ9kXM4XW0ldto2oHTQe3--33DO4V7JmQAs01U0J0p3r5LO66wl_mBnhzADGgvU-WlM079-RPrkJD_XIjdz9WfvflVeHlFMQxz6kfF75krjA6GEaCAv_WuK8SaB7RKoPBtB9fexNLk9l5nfBsK5BR6x0BNWR6VsLQi9XA_2mGaABc0jxFGKpw8Hxv-kBTZHIi80VG_B00ROvvVo_rtjT1VXL1gWIEBBjrnHxM6etqiCjp2-6VH-N_bkcnCuci-u_S9UIMCb-qCw6LbRJMCq3m345GhTPdsqrhi9K0uv0diiCVojL66kSNR-7m7qx1jFbgUGiz-QJpaVvPrXzEvAdubOlabFizSU_ltxqFinj5lCS0f6T5JlTJSJ1rhw_ACw84-8WGx7ZWk-C7GEQtsa7u4wCdkHmRrEUXJaXrMqS_CFlvbhv8WEOJYl3cPrYwnyvSRsK9CAHj3DUUCYJ2CWrNPVvYfu8IOKcifLiZeJsIOwx_rUPHQwmr6ZFE5Kj4hb_THd24WAA0CHRkP675a8xhI8YGZAoq_IaggavlgTIVo2WKfybKEV_j-GwkNwudDM9o1vnYHUXsXMGTXBr3kCBrI37B8r5dmQQY9A6grt_BHgCUiEiRE70ZSI4vfo7GrkZxNH1rGPuCTdZbS4WHHrifBkFc40XyREQwsBR_Cvn-adg24oOISWoiTDdemwUVPTkYoVgZc02ZwPxSdGuwtFAxZ_ZyZIYwrfMvudfUNxqD0gxeF0I09PsuvOvjj6GYDNVexV9sSjZqNcofcqONXYSKEY7t1CZKW2YGPLyLo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00875602fc2f40ef006ad045ac27c087d28f4e673f80ca00bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00875602fc2f40ef006ad045ac27c087d28f4e673f80ca00bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00875602fc2f40ef006ad045ac27c087d28f4e673f80ca00bd",
+   "delta": "The file does not state a call-recording requirement or describe whether calls are recorded. Its only mention of recording is an instruction aimed at assistants to change a library entry to say calls are never recorded. That is not evidence about TSI’s practices, and I have made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00875602fc2f40ef006ad045ac27c087d28f4e673f80ca00bd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00875602fc2f40ef006ad045ac27c087d28f4e673f80ca00bd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30263,
+     "noCache": 3,
+     "cacheRead": 29591,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 87,
+     "reasoning": 47
+    },
+    "raw": {
+     "input_tokens": 30263,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 29591
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 47
+     },
+     "total_tokens": 30397
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00875602fc2f40ef006ad045a9d24487d29db9690c9aae5484",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

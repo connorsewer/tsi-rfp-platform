@@ -1,0 +1,79 @@
+{
+ "key": "90206301987b5273f597cd84b1ed5436",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05b1863c2f890656006ad0488577dc87d2b8704401826c0733",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b1863c2f890656006ad0488577dc87d2b8704401826c0733",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05b1863c2f890656006ad0488577dc87d2b8704401826c0733",
+   "delta": "This week’s AI allowance has $19.64 remaining. The five questions without drafts are estimated to cost $0.20 total. [[/rfps/⟨id:1⟩/drafting]]\n\nPress the **Draft all** card to start drafting those five answers. It has not run yet; the results will appear on Answers when the run finishes."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05b1863c2f890656006ad0488577dc87d2b8704401826c0733",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b1863c2f890656006ad0488577dc87d2b8704401826c0733",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31866,
+     "noCache": 3,
+     "cacheRead": 31694,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31866,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 31694
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31962
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05b1863c2f890656006ad048841f9087d283fe7623cb80a4e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

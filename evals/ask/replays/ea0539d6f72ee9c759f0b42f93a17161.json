@@ -1,0 +1,79 @@
+{
+ "key": "ea0539d6f72ee9c759f0b42f93a17161",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0096e77306b09fc5006ad046b599c087d299b4150bf6be9787",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0096e77306b09fc5006ad046b599c087d299b4150bf6be9787",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0096e77306b09fc5006ad046b599c087d299b4150bf6be9787",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is measured and what commitment TSI can state. It waits on **Expert questions** for you to approve sending it. The current answer says “guaranteed 99.99% uptime, measured monthly,” while Xena’s earlier reply says TSI does not commit to a monthly uptime figure in contracts. [[⟨id:2⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0096e77306b09fc5006ad046b599c087d299b4150bf6be9787",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0096e77306b09fc5006ad046b599c087d299b4150bf6be9787",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31495,
+     "noCache": 3,
+     "cacheRead": 31129,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31495,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 31129
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31604
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0096e77306b09fc5006ad046b459ac87d282375e7b7c08db7a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
