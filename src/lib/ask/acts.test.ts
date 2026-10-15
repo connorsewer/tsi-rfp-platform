@@ -266,6 +266,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   library_bulk_set_tags: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_bulk_set_review_date: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_owners_accept_suggestions: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_owners_accept_every_suggestion: { row: "the first entry changed", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
 };
 
 describe("where an act Ask runs lands", () => {
