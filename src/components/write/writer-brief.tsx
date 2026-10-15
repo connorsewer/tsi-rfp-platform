@@ -33,8 +33,8 @@ export function WriterBriefCard({
       {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
     </>
   );
-  // In the card, the page's own header already names the client and the due date: the body keeps who TSI bids as and the owner.
-  const cardFacts = [brief.bid_as && `Bid as ${brief.bid_as}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
+  // In the card, the due date is already on the page (the RFP header, Today's head); the client isn't, so it stays.
+  const cardFacts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
   const lines = (list: string[]) => list.map((f) => (
     <span key={f} className="text-pretty text-tertiary">
       {f}
