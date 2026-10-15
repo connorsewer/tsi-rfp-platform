@@ -336,7 +336,7 @@ export const SME_ACTIONS = {
       const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "them";
       // D-212: they already have a link on this RFP, so the question is on it. Nothing new to hand over.
       if (!link.path) {
-        return { ok: true, message: `On ${who}'s link for this RFP now, which works until ${monthDay(link.desk.expires_at)}. Tell them it's there, or make a new link.`, expires_at: link.desk.expires_at, emailed_to: null };
+        return { ok: true, message: `On ${who}'s link for this RFP now, which works until ${monthDay(link.desk.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.desk.expires_at, emailed_to: null };
       }
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {

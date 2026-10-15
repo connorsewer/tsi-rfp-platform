@@ -618,7 +618,7 @@ export function SmeQuestions({
                             >
                               {open.link.on ? "Make a new link" : open.link.has ? `Put it on ${firstName(open.person.name)}\u2019s link` : `Make a link for ${firstName(open.person.name)}`}
                             </Button>
-                            {open.link.on && <p className="mt-1 text-meta text-muted-foreground">It&rsquo;s on {firstName(open.person.name)}&rsquo;s link for this RFP. A new link replaces the one they have.</p>}
+                            {open.link.on && <p className="mt-1 text-meta text-muted-foreground">It&rsquo;s on {firstName(open.person.name)}&rsquo;s link for this RFP. A new link replaces the one they have, which stops working, so you&rsquo;d send them the new one.</p>}
                           </div>
                         )
                       )}

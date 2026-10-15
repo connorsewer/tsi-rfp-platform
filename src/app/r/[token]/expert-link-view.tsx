@@ -9,7 +9,7 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { eq } from "drizzle-orm";
 import { ReviewEntry } from "./entry-view";
-import { Frame, Notice, firstName } from "./frame";
+import { Frame, Notice, firstName, isPast } from "./frame";
 
 /**
  * D-212. An expert's one link for one RFP: every question and answer review routed to them on it,
@@ -48,7 +48,7 @@ function stateOf(e: DeskEntry): string {
   if (e.link.state === "completed") return "Done";
   if (e.link.state === "expired") return "Expired";
   if (e.link.state !== "unknown" && e.link.superseded) return "Changed since";
-  return e.due_at ? `Due ${weekdayMonthDay(e.due_at)}` : "Waiting";
+  return e.due_at ? `${isPast(e.due_at) ? "Was due" : "Due"} ${weekdayMonthDay(e.due_at)}` : "Waiting";
 }
 
 function ExpertList({ db, desk, entries, requester }: { db: Db; desk: DeskRow; entries: DeskEntry[]; requester: string }) {
@@ -78,7 +78,7 @@ function ExpertList({ db, desk, entries, requester }: { db: Db; desk: DeskRow; e
           {rfp?.due ? ` · RFP due ${formatDeadlineTime(rfp.due, rfp.zone)}` : ""}
         </p>
         <p className="text-meta text-pretty text-tertiary">
-          Open each one and answer in your own words. No account is needed. Only {requester} sees your replies, and nothing here reaches the buyer. New ones appear here as they come, so keep this link.
+          Open each one and reply in your own words. No account is needed. Only {requester} sees your replies, and nothing here reaches the buyer. New ones appear here as they come, so keep this link.
         </p>
       </header>
       {todo.length > 0 ? (
