@@ -226,6 +226,12 @@ export function DocumentView({
                     <h3 key={b.requirement_id} className={cn("mt-2", print ? "text-title-sm font-semibold text-[color:var(--paper-ink)]" : "font-reading text-title font-semibold")}>
                       {b.text}
                     </h3>
+                  ) : b.kind === "lead_in" ? (
+                    // D-221: the RFP's words, carried into the response as they are; nothing to answer.
+                    <p key={b.requirement_id} data-row={print ? undefined : b.requirement_id} className={cn("text-pretty", print ? "text-table text-[color:var(--paper-ink)]" : "max-w-[68ch] font-reading text-body")}>
+                      {!print && b.label && <span className="mr-2 font-mono text-meta tabular-nums text-tertiary">{b.label}</span>}
+                      {b.text}
+                    </p>
                   ) : (
                     <Answer
                       key={b.requirement_id}

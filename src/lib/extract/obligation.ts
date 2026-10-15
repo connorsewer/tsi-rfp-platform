@@ -18,6 +18,15 @@ const PATTERNS: RegExp[] = [
   /\bfailure\s+to\b/i,
 ];
 
+/**
+ * D-221. Words that introduce what follows and end there: "The Contractor shall:", "Compensation
+ * may be based on:". Short, so a paragraph that happens to end on a colon stays what it was read as.
+ */
+export function readsAsLeadIn(text: string): boolean {
+  const t = text.trim();
+  return t.length > 0 && t.length <= 200 && t.endsWith(":");
+}
+
 /** The sentence that reads as an obligation on the bidder, cut to 120 characters, or null when there is none. */
 export function obligationPhrase(text: string): string | null {
   for (const p of PATTERNS) {

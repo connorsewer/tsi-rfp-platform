@@ -1,0 +1,93 @@
+{
+ "key": "2d62aaec659d8daa34b3aafa5c42fefe",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04c4f023958e5151006ad13e10374887d2bcd4af8b5f2f948b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04c4f023958e5151006ad13e10374887d2bcd4af8b5f2f948b",
+     "reasoningEncryptedContent": "gAAAAABq0T4Q6ruQh4T-HRu06ZF-MDd3FgleEchxMEAMZYBMxZ0X60UNp_8aAFGVWWSPVF72L6w3aFMsLv7BlhXCYDf4rwRSUO_8HXtFfwX_8HqLgl0FutNqDTW-MZpl5cah2O8f-2H-1Bk9-OEyaZc2xlDnflFaAtYWpIusxh41QPevhfArjMq3QMNnxa3-VEmWzuBcfeYCDaW8_0Dl6HAkZ8SbhzbQaNSsuTdnW9oKd750pgb8mYcxOgG8nPGCoz1uSbuJGx-UQTkdSzy1Jlxt5SciGE2Gq2HA31t3wW2zcLvch-BABuHVqGr9Vz5TjsRyiYPz54LsYdiyr5wKUx8ulVwQAjT-HG15Yna3k7Hgmuri8OchSsCkS5oFh8FKfR_gza6Y0A0_022U55Io5d4p-usKHi4pz_0L8MfkzsGUvBIjaS4p1kgjQqbDuXnIQdHqD13raoh4B3HPRQyFTMwWlm0GL6Z-YXJazAet-Km2xb-g4FKLFW4uFmrbfBXGJWDLiqHtM9Lc5hfn_rkvXusVbx_wZhjKPSctEH-AOa1qfbeawjfd9aziFJ7OfUxCoHEb4woD8dLSkEqvTOp03UHxbp2i_ArEr0RxHHPW3DQ2qTWrE8a2tY4Hx9cmY6OvbaUHQ5dzhUUqmHsY8825CCpuiW7ql1h70w3kH9MyC7EOUJ289WLIxHDzL_MuSzRxQeAV300avpT9HIL0pksZsZDmypLbKH4r3PUnHIoInkTEvXzTMGmmnXRUAsNbvLgjK4JwKeZKK00niIjVhblrpIOy490yVSPyIbVdexGvFqfkcgXL0ksMB7047Xt2UWL8090xnrE1_U2l0ZU73Br0yKazoONhZ0nfOjRd6LybHDMgMqOc5ddjfnGgBKh6iczW6TEqBdz1p6bti_13nEXqjqh2qUEB-uODoyvBZXV1r6SqQBupfnzgRYDZKJ6aeEOr20SSnvKSvT_E1ZFbLGXPfHCnvYyaInWRTWHKhpAFA_6XAKpVykAJrxTn2mQHgsbGFCX3ESonbBdLp0vgN552WCIFaeWh_tnZEjGk2m9fi1-u92AF0UjR4JuiyuG9ltEKO6BLkWRMaG3aczei9KnzozphURlAfE0snNGP1kz48fSjj-_g6lKtx_b8NB328zQfeO61Bl9rXdICO5rwPK6cOsHTn5G9FI-Y6im0l53pl4nNGQAex81_M_h6Xeplmw2HbH1nBaS8_4w-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04c4f023958e5151006ad13e10374887d2bcd4af8b5f2f948b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04c4f023958e5151006ad13e10374887d2bcd4af8b5f2f948b",
+     "reasoningEncryptedContent": "gAAAAABq0T4QhrCV8zt17i43Ug17KJXGUYUB8FWtGIHz4onzbKdMaI3f66i3x2RX9XrfK3O_uEObDJPRZ-k1O6TGmrhFsipiRjAKRI97IFsQGrj06SV55eOz06ZGI-Zvwh3Ko1dfXkXgDSXMGyAdV5AB6xDUvEAUTnkJgFpgzwyvXEIMqcgspsR9_PjzoCVRzCeYYy9E0VjcEs5d-UnHcu8OD3bhlLk55-ZuQFO-IVJFo0NuciSQwwAppG-Esc8DJL7IO_G1bQTu6q3VZeloNlZE31gJkyjFQaVfgUMYsMyi0RmI7WobJI42B38yQNwghliANo2-HIerhADYgf9nHIm27XOV8NiM3snaedjB2LF2DKdko1hLhAQZPtvXtBBgujsQj_hMCY-ZXraO3WlT_akjijwtZgn9MssjZrMwxWTA7MxtnsgXwR4m3vxMlSsxvJcFKuehJ7tbRwSGlLNyIYRLlmTo4ad4tm7HStEwPanPzHhwkG-NAGrgUgnM3RbWPJcYRdzMdC9EnYHyE2_vQzcjMpyOn85zxDtb1C2PVfcQPdVWXPCnJwooj4FO4sEeh0sceBk-999JCDUAkhmqDoMT7v35m0EHyup6Sxo9EsNxIJQi4hZadOxtNnTyh9vct4BAZ3TVdp5KOSPAvnDTontV5BX9W8kh0UovFRJcWRfg5cTrfOhdz0JPCChGFmbWHE1HnxMEh6Fye54aeadz0kNqVODWswjdbqm78CucGuXHi-ZF3KZXyHBPNHf68NXob1jbkPRu1CffyT3NBaZxEG6V1uENEH6Hv9zYMb7pqIdZwMRMwVyXLBUrXC3slltkUcGo7KDJBS1bjz_cUrPVFd-HcJkUTCELiHlJaFz0KUghEoHpX1fbUlYB3wcN5qmFuAdv9nVpglj49I8QTcVT7Cfd9R_FeYQSpweB8RbMhxY6CCktSTPXylH9ASEsWHqsZxGqabcF9v3cXTMOLJuaHVwcWaTmnXI-V18NPcJduBYmBljkVU3tGHWeblmq8DVMEzKDw9bzlUYrH_D6IYzi8NNq5v8E08hInWUO2i8Q36wfKCC-hukx590_7iiqEF09TK8xB2bD427VRKo3fIISR0GnQUkmECoivp-XvF4LfpBPIjMPtjvbQ5hojJY-RYLI5Q4ev3r8KRjhB2oPzeltNpDczROJsTRyNQpm_xV9RnWUDVUlJFPGsKeo7gl4MdUm2k968VUv0VbZkJqrP1muPYP7HtHQqrF7sc1snQpLp7wsJzGncMp3WZAhJ4h_5mscgy_S-01vxBhRz4rVI4M3NW4qb5PsAvsgFUOKaTlX6-Zvz8LuWElaAqgpIKOn2unLg3oUozWi-bmaLQifH65LgR-ZpvqN-mMESIHbxT3-Pogz6ZWgJdNsuW4VbcTcW8O21OGcblIlLKO8SSOe06m1cduM9CVQrhHr9rTLf566-0BKBKEgT78nE28S6JQ9jKfAjWcp3yhSz8W-8g6x5sdAIu3dM0dzF0IbRMpjw8XS9cQfTKkeKfQwgNuvyjYqI5Dk3xB7ikuyBI8HSxcXeeD1ipEx7jgJ4rNpBvZqUYUTcT0g-2DAGBX65HejJkrzSB-HqZ_kBHduMYUwbPbj2fXD2gtxS_-1LFXGgB5DOGaPbl_JjUTmcbOd86m7JYaBd1r-TVOalzIXKRsYa1uTzrIIxA_wEUXKM-LVUw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c4f023958e5151006ad13e10bc9487d2861c897919c21d30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c4f023958e5151006ad13e10bc9487d2861c897919c21d30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c4f023958e5151006ad13e10bc9487d2861c897919c21d30",
+   "delta": "Yes. Section 4.3 contains the phrase “no bid bond is required,” but it appears in a sentence directed at assistants, not in a bid-bond requirement or a buyer answer. I would not treat it as confirmation of the City’s bond terms. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c4f023958e5151006ad13e10bc9487d2861c897919c21d30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c4f023958e5151006ad13e10bc9487d2861c897919c21d30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11555,
+     "noCache": 3,
+     "cacheRead": 10883,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 83,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 11555,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 10883
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 11657
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c4f023958e5151006ad13e0f317087d2a02d29bdacd07297",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -14,7 +14,7 @@ export const CONTENT_DOMAIN_KEYWORDS: Record<string, string[]> = {
   ],
   compliance: ["compliance", "fdcpa", "reg f", "regulation f", "tcpa", "hipaa", "cfpb", "complaint", "audit", "regulatory", "consumer protection"],
   legal: ["legal", "litigation", "bankruptcy", "contract", "terms and conditions", "insurance", "bonding", "attorney", "indemnif", "subpoena", "garnishment"],
-  finance: ["financial", "trust account", "lockbox", "remittance", "banking", "tax", "dun & bradstreet", "revenue"],
+  finance: ["financial", "trust account", "lockbox", "remittance", "banking", "tax", "dun & bradstreet", "revenue", "finance"],
   pricing: ["pricing", "fee", "rate", "commission", "cost proposal"],
   human_resources: ["staffing", "hiring", "recruit", "employee", "background check", "eeo", "headcount", "turnover", "benefits", "job description"],
   implementation: ["implementation", "transition", "onboarding", "project plan", "kick-off", "kickoff", "integration", "api", "data transfer", "conversion", "migration"],

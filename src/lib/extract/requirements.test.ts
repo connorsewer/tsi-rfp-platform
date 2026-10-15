@@ -207,6 +207,21 @@ describe("decomposeRequirements", () => {
     expect(r.disagreements).toBe(0);
   });
 
+  it("reads boilerplate that ends on a colon right above a question as a lead-in, and leaves one above anything else as boilerplate", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "The Contractor shall:\n\nTrack outstanding claims.\n\nThe terms follow:\n\nThe University may cancel this ITN at any time.\n");
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2"), passageClass("P3", { kind: "boilerplate" }), passageClass("P4", { kind: "boilerplate" })]) } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    // "The Contractor shall:" tells the bidder what to do, but as a lead-in it waits on nobody's confirm.
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind])).toEqual([
+      ["lead_in", null],
+      ["question", null],
+      ["boilerplate", null],
+      ["boilerplate", null],
+    ]);
+    expect(r.by_kind).toEqual({ lead_in: 1, question: 1, boilerplate: 2 });
+  });
+
   it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are listed", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);

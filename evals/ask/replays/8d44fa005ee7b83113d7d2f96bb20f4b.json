@@ -1,0 +1,73 @@
+{
+ "key": "8d44fa005ee7b83113d7d2f96bb20f4b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d6119aad9d5fab006ad142fa380487d28d8c776073bd9702",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d6119aad9d5fab006ad142fa380487d28d8c776073bd9702",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d6119aad9d5fab006ad142fa380487d28d8c776073bd9702",
+   "delta": "You can sign off on Final QA once it reaches that stage; 16 of 20 questions still need approved answers. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d6119aad9d5fab006ad142fa380487d28d8c776073bd9702",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d6119aad9d5fab006ad142fa380487d28d8c776073bd9702",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6950,
+     "noCache": 3,
+     "cacheRead": 6608,
+     "cacheWrite": 339
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6950,
+     "input_tokens_details": {
+      "cache_write_tokens": 339,
+      "cached_tokens": 6608
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d6119aad9d5fab006ad142f9108c87d29bd6a47007ef6209",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

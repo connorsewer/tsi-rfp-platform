@@ -242,6 +242,28 @@ describe("AI-drafted, unchanged answers in the Word export", () => {
   });
 });
 
+describe("a row marked Lead-in in the Word files (D-221)", () => {
+  const xmlOf = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  const count = (xml: string, s: string) => xml.split(s).length - 1;
+  const withLeadIn = () => {
+    const seeded = seed([{ text: "E0 approved." }, { text: "E1 approved." }]);
+    seeded.db.insert(requirements).values({ rfp_id: seeded.rfp.rfp_id, ordinal: -1, requirement_text: "The Contractor shall:", normalized_requirement: "the contractor shall", category: "operations", kind: "lead_in" }).run();
+    return seeded;
+  };
+
+  it("goes in word for word, once, above the first answer it introduces", async () => {
+    const { db, rfp } = withLeadIn();
+    const approved = xmlOf(await exportApprovedDocx(db, rfp.rfp_id));
+    expect(count(approved, "The Contractor shall:")).toBe(1);
+    expect(approved.indexOf("The Contractor shall:")).toBeLessThan(approved.indexOf("Requirement 0"));
+    const file = path.join(tmp, "lead-in.docx");
+    fs.writeFileSync(file, (await answersWorkingCopy(db, rfp.rfp_id)).buffer);
+    const working = xmlOf(file);
+    expect(count(working, "The Contractor shall:")).toBe(1);
+    expect(working.indexOf("The Contractor shall:")).toBeLessThan(working.indexOf("Requirement 0"));
+  });
+});
+
 describe("repeat downloads", () => {
   it("serve the last file and record nothing while the answers are unchanged", async () => {
     const { db, rfp } = seed([{ text: "Approved answer." }]);

@@ -1,0 +1,73 @@
+{
+ "key": "7cb6aba1b264a93a06c34f5772b6ac02",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08cd3704630f2129006ad13beb6a9487d2a53cf1f560a4e46c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cd3704630f2129006ad13beb6a9487d2a53cf1f560a4e46c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08cd3704630f2129006ad13beb6a9487d2a53cf1f560a4e46c",
+   "delta": "Yes. **From RFPs has seven answers waiting for library consideration**, including two offered as updates to existing entries. [[/content/inbox]]\n\nThe newest is Xena Patel’s reply about hosted-system availability, received today. It is offered as a new entry, but the reply does **not** commit TSI to a monthly uptime figure. [[sme_question:⟨id:53⟩]]\n\nThe payment-plans entry you’re viewing has no proposed changes or reviews recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08cd3704630f2129006ad13beb6a9487d2a53cf1f560a4e46c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cd3704630f2129006ad13beb6a9487d2a53cf1f560a4e46c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15769,
+     "noCache": 3,
+     "cacheRead": 15554,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15769,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 15554
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15912
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08cd3704630f2129006ad13beab97087d29cf1c3c230e746e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

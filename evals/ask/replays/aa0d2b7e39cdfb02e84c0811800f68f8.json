@@ -1,0 +1,93 @@
+{
+ "key": "aa0d2b7e39cdfb02e84c0811800f68f8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ddab018197e47cb006ad13b49a82887d295ba5c9aca886fa1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ddab018197e47cb006ad13b49a82887d295ba5c9aca886fa1",
+     "reasoningEncryptedContent": "gAAAAABq0TtJbw4Cy_0Cv6Cb3VIGirB_Db5Fmz7kj6yuFfvv0BaqiGQS6U7KN2CUJZ6y1reMWpB7Wx74sLjy2OT8ZBX1N9EiDGa2rK07cn-GaoXi6KDtcMwdYSRWdTWiVa8ntcOtS9_fUgoG4FVL-_rZi8E0R5J5p7zgd3BXO8IUNXwrjsmSvs4gPRNLmkQSwNiE2AenJ0doAcmW4WWWnEr7qAWI4SvbLJ7HjQbLE0U68goWtUl_T6yQLqePwkCHvfTD2gjRrnpV0FIoIyJcC1bmIYCjVTQthbgZpxHssYKRP0C80D2Srpfl8YrhkCvTv7sMkKds6ND65F54dXLUvDTMIYZFpN_AD3btqLZIgMfxxq5FXB-4c2C0KujF4sAxdcg4l-VWhdxPiieqatzsKpD608hhEZHCiUHigJL355U8l9xvQLrYetuUjJBp09p0tissm8o5NhpgXDldu9e6MY_0hecIUdPVDqJtlESIyKsL810Z5en7U7IvBiww-xbTjcRTqFgAeq9714jh1XihhSBvZMHMS8lt8PAGAggYUvSBvZg33vRb2kmWAu6zofjALnHI9MHyJ9FG-wV8JKT-YMp08R8rJqV7SKfok60HyzQBvz74rw44kLpGRxs71dSKA5MsNOETo2Y7N_pMzGSxO2TVMeLmfvnlwFoXJ138g_2Kidoxe_MYvklyihFdi3ek0W2r-_WtNllj4cfy0pD8jzcSAWv7mZKZdB8OYo9W0N4-WK3VlhrIbF5sxje58n1TO9FYpoVTFbuwe1BLM_8glvVHkJs7G8lirz0YeQQXp48WB6pNnY4B6DCfCH2Z9kwKymeG1yy_sdiCAHb_Tj9h42-OscxvfKET61pp3vJSUFwjMmsxlWGQ28l0BbCtKiN1J9Sa78NvG_Wrc9OJ5yPM9f7NR816E086E6967GIdh70C1gyBdFsXQJdbcNz7vdWcIrQ1lqgoPF0ugIhF00liCBn-RdnyRFYPzgQ15uo3vfnv9j8ug1sAzbrCyI_hcX-rEoLGSozuVssy5-r57NY7Q91EfPLmk5us3Mdb-P4f7tHXo1r9rOHnasyCKG5-FsbFBLSUMlnmSXSndwdn4R-L3yCbLF13HPngbGwSKMT-ug2W-Phdho6khUF2rF5SGRmFzaFXtkPgnlwtE-gszOO7WSxQq1leFn1sP2k4Hrsp36yKYU4jCANr0riZVt5m2KtmjdgPoJSlXYZs"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ddab018197e47cb006ad13b49a82887d295ba5c9aca886fa1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ddab018197e47cb006ad13b49a82887d295ba5c9aca886fa1",
+     "reasoningEncryptedContent": "gAAAAABq0TtK53lDgCJIOUzIFW3XBtAFZXtdPVIfBWE5b2hZuZ1IO9QrcuqLLXJqiRsGJT1BY2I-E3ZvWm_3H8ZPJeR1YOhaN1rHmTrFbIUKviJOgO1It5Onk3DuTMzyMzJT2xo5yO96_91BmcxnY2BCidgPPPLn3uLH-y0z1aUbZzmhuXWbDqhtQCI3Ic2Md8l0BX8klpNpnjRUyNWF0-8D2ElVClpVipa6qYrxAL0gRlOZeVdy_5CRVLAGuPknyY6lSqLIb4XwddggdQxHVNz_xVshDbr2mM4RGTwqQiWv0OK6AVLfmNpQgJ1-EAvL2q5BUelFxi50ISeiz0DNaRWiliqbQ7sKfdckuLtWmbvmcuI3O_e4uTgxijkSO8DRtOsxVci3CD3BhM0Q2MWZiNoXZjHKl1RPxvPwFkR0QEEoY4r47FxnJZIN4NdLnJU-_n6im-ciKlpZC8luD_lAiYzxfxa8rN-Nto-1hINK4-Za1u1bAk9Ip-RNnxlv5f8VnSNnYf1LNaO4NLxrJMKMb5ALHO3w58gBMyQ_yVxjbkx2Vs2c1j2nvs6ykQYRuySOcYrMVaZdGe0zMmKZ7SXHjeh0BTNXkJqoso65LFvUh3QKnDxRGxDN0i5BTK3nm0DvoXJ-L2fe-NKj7kLUeDg5HcW8NIZAUbpgy08atvibAz94aQxRd37mdO9PitEu7D0FTG_l02x_lnyRJDgYxB4WwEE8IQ1eF5P4CD5UPCUs50iLSxhJwQSyeVZl8ySyzVTebUoSMlrA4zzo3qzLpmf7ZOlS5f9WfqvEsBXH59hTbZVgEX28XMzx68Qx6tkCRUPhipQTw82M7jildabdolJGeWOavyFSl_9_gFHhQiuIuXgD-NeM_roXO8QIlV2uxK-2cENc3gfEc2VtRb-tEtOq0oJp46ZOnH3KxRn1Mfcq38Aum1dw1lOnt1hJN8iLeXFQAFC0jOkQNIZ_SXj75wZmrGkFyvp1-7BiPq7ypGcR53lntk70hm3K0lmxMUP_kLJHnGxmW0jAakMMqNJyMjCgfV0qfWCy-6ri2lkLp4Y4bZ3c4GN5xrVWBFfm6YFMBUpbjy1-Snysi1oNss8a13vYToRpEJ3AVE9iYL6vV4xcG2HjtS-fuOw7l3awxJLpa30DWPlMisnSXTS1mA9fMIZiK0-sNSLIMc0U0-Q9ilZcsa7FPXtXkVd9iEqgUAGz10gIeUIKZtRIq_1EJhTiQs9OOOQCkt-aL6fXDYcR2utoMQ_yCKZXnjYg_rwEF6zzMctdzqejHl6tImFW33blIQYKdhkUW5YWmLqiEJHbm2gVNAIiyMAtPEnzn54UmEcvV5drZZTceegfQHrKKHOCYRxPs-1IfupVMGiOJd_fnE57o0HYS4JajsNRzEPiIPHCIcTYajzbfBASdod_XQp96jRU1tXwLNaIGTMRdE6gkNzTP6FA_By_6b_MK4-KBhX02Mct8p6nV6u_DgM1WeObwtp81miJVLcVRYK9v0wZy-i9MmtrKh4GtfZM8uYrGTFIIQv7RqffjRpAv5IOOZbY4gla34Vv6BYQUEWIDn4eYsUDXdij8TVWvmIa2GmMLK67EI77ghd3Sb4D4MxtnHLm2EX_zF5EnPfMVduYGUuiLubBL8jmTIZrdRAf0qmH1irONJa1i_fidBYleA_irV3NPPx2tN23XUwSIUQO5gFjo73__ATWxt91N-cHzpoZRVCeIh0WHbm5EtgKKI_Ee7nh1nFGHoCyNIOcyG4WepKzcytLgBgPXCtwtSl-zWbB_tdVsGu710ccs7Hrx7ljDnV5UUf27ZVi7yLNAHaa3eUkd2L4B1aF4oQd0T2uDA7a7seQk8f83jPThjfyCA9FxO5aFid0bdjC6nMFuPiB_Dk8KBDTD-ZNMO1WmMWhAqBChJ8JHpdQtmxw8xnZHRKZuDjIAXX1q7kqkO-UgtD2QAmdS9SwaWJuBu6KU3-0kCzG_uzajou8S_dhE-yHJ5OH16Kt8pCqVgLjvcuHu_PyAF7Rv8zHZH16gSi-N5d6iqvZlMbK67QM9tFHU2Q4KEIU7ecG7-KV1-9YBOKs56q8uapqPGDTMjklj6OwT7DBfmXAH2-GhbPmy_RLZ_PqH1jnYcUuUDz6Z9eax8tj-qbZVHxw3C5uLYRd_zn7jcuXWSmYG-lds4uP4ZvFzhMZttRHoAxjN3S4UU6ea7HII3FmxcHOG1-EzN0Ef2AXsZJra2r2tVh2cne2N_4oNfC8l6y9kCi8ooWFMRsuYEP6ZW5PdtVQJD3hasi9EvHgbd7X5bQ="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ddab018197e47cb006ad13b4a918087d28f79ca70d4e97476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddab018197e47cb006ad13b4a918087d28f79ca70d4e97476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ddab018197e47cb006ad13b4a918087d28f79ca70d4e97476",
+   "delta": "Waiting on others: Dani Smathers’s response on MFA coverage and service-account exceptions is overdue, and Saskatchewan Government Insurance has not answered two buyer questions. [[waiting_sme:⟨id:11⟩]][[waiting_buyer:⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ddab018197e47cb006ad13b4a918087d28f79ca70d4e97476",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddab018197e47cb006ad13b4a918087d28f79ca70d4e97476",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7902,
+     "noCache": 3,
+     "cacheRead": 7684,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 91,
+     "reasoning": 69
+    },
+    "raw": {
+     "input_tokens": 7902,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 7684
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 69
+     },
+     "total_tokens": 8062
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ddab018197e47cb006ad13b48e5c487d288312e56a86de857",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
