@@ -35,8 +35,11 @@ type ColumnType = TableBlock["columns"][number]["type"];
 /** Words take the room the other columns leave, one line each; everything else keeps its width. */
 const WORDS = new Set<ColumnType>(["text", "outside"]);
 
-/** The row's name wraps to two lines rather than clipping in a narrow dock; the other word columns keep one line. */
-const LINE = { one: "block truncate", two: "block line-clamp-2 text-pretty" } as const;
+/**
+ * In a narrow dock the row's name takes two fifths of the width and wraps to two lines before it clips;
+ * the other word columns keep one line. (line-clamp sets its own display, so "two" carries no `block`.)
+ */
+const LINE = { one: "block truncate", two: "line-clamp-2 text-pretty" } as const;
 
 function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: ColumnType; zone: string; lines?: keyof typeof LINE }) {
   if (cell === null) return null;
@@ -180,7 +183,7 @@ export function TableBlockView({
         <TableBody>
           {block.rows.map((row, r) => (
             <TableRow key={r}>
-              <TableCell numeric={first.type === "number"} className={WORDS.has(first.type) && !wide ? "max-w-0" : undefined}>
+              <TableCell numeric={first.type === "number"} className={WORDS.has(first.type) && !wide ? "w-2/5 max-w-0" : undefined}>
                 {row.href ? (
                   <TextLink href={keepAsk(row.href, ask)}>
                     <CellView cell={row.cells[first.key] ?? null} type={first.type} zone={zone} lines={wide ? "one" : "two"} />
