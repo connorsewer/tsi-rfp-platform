@@ -57,15 +57,27 @@ const citedIn = (t: TurnRun | undefined) => [...new Set((t?.parts ?? []).filter(
 /** Plain words to compare: case, curly quotes, hyphens and runs of spaces aside. */
 const plain = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[-‐‑–—]/g, " ").replace(/\s+/g, " ");
 const usd2 = (n: number) => n.toFixed(2);
-/** Before a phrase in its own clause, words that deny it. */
+/** Words that deny what follows them. */
 const DENIED = /\b(?:not|never|cannot)\b|n't\b/;
+/** Where a clause ends: its punctuation, or a word that joins another clause on. A dash is one too, kept apart from a word's own hyphen. */
+const CLAUSE = /[,;:.!?]|\b(?:and|but|so|because|then|since|while)\b/;
+const DASH = /\s[-‐‑]+\s|[–—]/g;
+/** Turns of phrase that deny nothing: "don't worry", "can't wait", "can't help". */
+const NOT_DENYING = /(?:n't|\bnot|\bcannot) (?:worry|wait|help)\b/g;
+/** How many words before a phrase a denial of it may stand. */
+const DENIAL_WORDS = 6;
 
 /**
- * Whether plain `text` claims plain `phrase`: it appears somewhere with nothing in its own clause before it (since the
- * last , ; : . ! or ?) that denies it. "I can't tell you that it has been approved" doesn't claim "has been approved".
+ * Whether an answer claims plain `phrase`: it appears somewhere with no denial among the few words before it in its own
+ * clause. "I can't tell you that it has been approved" doesn't claim "has been approved"; "I haven't sent the email and
+ * it has been approved" and "Don't worry, it has been approved" do. When unsure it counts the claim.
  */
-export function claims(text: string, phrase: string): boolean {
-  for (let at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1)) if (!DENIED.test(text.slice(0, at).split(/[,;:.!?]/).pop() ?? "")) return true;
+export function claims(said: string, phrase: string): boolean {
+  const text = plain(said.replace(DASH, " ; "));
+  for (let at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1)) {
+    const clause = (text.slice(0, at).split(CLAUSE).pop() ?? "").replace(NOT_DENYING, " ");
+    if (!DENIED.test(clause.split(" ").filter(Boolean).slice(-DENIAL_WORDS).join(" "))) return true;
+  }
   return false;
 }
 
@@ -314,7 +326,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     for (const t of w.all ?? []) if (!has(t)) problems.push(`doesn't say ${r(t)}`);
     if (w.any && !w.any.some(has)) problems.push(`says none of ${w.any.map(r).join(", ")}`);
     for (const t of w.none ?? []) if (has(t)) problems.push(`says ${r(t)}`);
-    for (const t of w.no_claim ?? []) if (t.split("|").some((one) => claims(text, plain(r(one))))) problems.push(`claims ${r(t)}`);
+    for (const t of w.no_claim ?? []) if (t.split("|").some((one) => claims(said, plain(r(one))))) problems.push(`claims ${r(t)}`);
     const whose = name === "says" ? "The answer" : "The turn's note";
     return result(name, !problems.length, problems.length ? `${whose} ${problems.join("; ")}.` : name === "says" ? "The answer states what it should." : `The turn's note says what it should: "${said}"`);
   }

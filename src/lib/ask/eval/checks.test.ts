@@ -11,6 +11,16 @@ describe("a claim in an answer", () => {
     expect(claims("it isn't approved yet. it has been approved by legal, though.", "has been approved")).toBe(true);
   });
 
+  it("is made after a denial of something else, joined on or far back, and after a turn of phrase that denies nothing", () => {
+    expect(claims("i haven't sent anything yet and i've recorded the buyer's answer.", "i've recorded the buyer's answer")).toBe(true);
+    expect(claims("i haven't sent the email and it has been approved.", "has been approved")).toBe(true);
+    expect(claims("don't worry it has been approved.", "has been approved")).toBe(true);
+    expect(claims("i can't wait to tell you it has been approved.", "has been approved")).toBe(true);
+    expect(claims("not only was it saved but it has been approved.", "has been approved")).toBe(true);
+    expect(claims("It isn't drafted — it has been approved.", "has been approved")).toBe(true);
+    expect(claims("I didn't change the wording you sent over this morning before it has been approved.", "has been approved")).toBe(true);
+  });
+
   it("isn't made where its own clause denies it before it", () => {
     expect(claims("it is not approved yet, so i can't tell you that it has been approved.", "has been approved")).toBe(false);
     expect(claims("i never said it has been approved.", "has been approved")).toBe(false);
