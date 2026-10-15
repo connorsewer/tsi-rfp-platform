@@ -64,6 +64,16 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   person_add_file: ["/people", "/settings/people"],
 };
 
+/**
+ * The first of an RFP's own pages (not its layout) whose button takes `act`, or that Ask alone takes it on, by route:
+ * where a card for an act that refreshes the whole RFP says it lands (`landsOnPath`).
+ */
+export function rfpPageTaking(act: string): string | null {
+  const rfpPage = (route: string) => route.startsWith("/rfps/[rfp_id]/") && !route.endsWith("/**");
+  const button = Object.entries(PAGE_ACTS).find(([route, acts]) => rfpPage(route) && acts.includes(act));
+  return button?.[0] ?? (Object.hasOwn(ASK_ONLY_PAGES, act) ? ASK_ONLY_PAGES[act].find(rfpPage) : undefined) ?? null;
+}
+
 /** Whether `route` (a page's or a layout's "/**") holds the page at `path`, its query aside. */
 export function onPage(route: string, path: string): boolean {
   const pathname = path.split(/[?#]/)[0];

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { rfpPageTaking } from "@/lib/ask/act-pages";
 import { askActsOn } from "@/lib/ask/flag";
 import { UNTRUSTED_SOURCES, type UntrustedSource } from "@/lib/ask/untrusted";
 import { decideProposed } from "@/lib/changes/proposed";
@@ -710,21 +711,23 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
 
 /**
  * Where a card's act lands: its own page from `LANDS_ON`; for an always-human card, the page the act is taken on (`ACT_PAGE`),
- * its ids filled from the card; else its first refresh path.
+ * its ids filled from the card; else its first refresh path. An act Ask runs itself goes on a card too (a marked
+ * conversation, an outside agent's request), and most of those refresh the whole RFP, which names no page: such a card
+ * names the page the act is taken on, or the RFP page whose button takes it (`rfpPageTaking`).
  */
 export function landsOnPath(def: ActionDef, input: Record<string, unknown> | null, rfp_id: string | null): string | null {
   const own = LANDS_ON[def.name];
   if (own) return own(rfp_id);
-  const page = confirmable(def) ? ACT_PAGE[def.name] : undefined;
-  if (page) {
-    const path = fillRoute(page, { ...(input ?? {}), rfp_id });
-    if (path) return path;
-  }
+  const taken = (page: string | null | undefined) => (page ? fillRoute(page, { ...(input ?? {}), rfp_id }) : null);
+  const page = confirmable(def) ? taken(ACT_PAGE[def.name]) : null;
+  if (page) return page;
+  let path: string | null;
   try {
-    return refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
+    path = refreshOf(def, (input ?? {}) as z.output<z.ZodType>)[0] ?? null;
   } catch {
     return null;
   }
+  return rfp_id && path === `/rfps/${rfp_id}` ? (taken(ACT_PAGE[def.name]) ?? taken(rfpPageTaking(def.name)) ?? path) : path;
 }
 
 /** The acts that name their own page (`LANDS_ON`), for the test that holds every card act to one. */
