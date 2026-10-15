@@ -372,13 +372,6 @@
       "when": 1792020358956,
       "tag": "0052_expert_desks",
       "breakpoints": true
-    },
-    {
-      "idx": 53,
-      "version": "6",
-      "when": 1792056400069,
-      "tag": "0053_requirement_gate_unique",
-      "breakpoints": true
     }
   ]
 }

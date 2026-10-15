@@ -85,14 +85,6 @@ describe("one gate per requirement", () => {
     expect(gates).toHaveLength(1);
     expect(gates[0].system_rationale).toBe("Marked by a person.");
   });
-
-  it("the database refuses a second gate on the same requirement", () => {
-    const { db, rfp_id } = setup();
-    const id = addRequirement(db, rfp_id, { text: "Hold a state licence.", category: "licensing" });
-    const row = { rfp_id, requirement_id: id, gate_category: "licensing", system_classification: "unresolved" as const, system_rationale: "r", confidence: 0 };
-    db.insert(requirement_gates).values(row).run();
-    expect(() => db.insert(requirement_gates).values(row).run()).toThrow(/UNIQUE/);
-  });
 });
 
 describe("assessGates: a gate the assessor shrugged at", () => {
