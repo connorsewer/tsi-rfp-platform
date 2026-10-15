@@ -218,8 +218,9 @@ export function flagLine(flag: { kind: string; verdict: string; detail: string }
     }
   }
   if (flag.kind === "number_check" && flag.verdict === "red") {
-    const m = /^"[^"]*" is not what the registry says for ([^:]+): registry says (.+?)( \([^()]*\))?\.(?: It supersedes the registry row, which says ([^.]+)\.)?$/.exec(flag.detail);
-    if (m) return { chip, text: `${m[1]} in the facts registry is ${m[2]}${plainDetail(m[3] ?? "")}.${m[4] ? ` It replaces the older ${m[4]}.` : ""}` };
+    const m = /^("[^"]*") is not what the registry says for ([^:]+): registry says (.+?)( \([^()]*\))?\.(?: It supersedes the registry row, which says ([^.]+)\.)?$/.exec(flag.detail);
+    // The answer's own figure stays: with several figures in one answer, it says which one is wrong.
+    if (m) return { chip, text: `The answer says ${m[1]}. ${m[2]} in the facts registry is ${m[3]}${plainDetail(m[4] ?? "")}.${m[5] ? ` It replaces the older ${m[5]}.` : ""}` };
   }
   if (flag.kind === "number_check" && flag.verdict === "amber") {
     const m = /^("[^"]*") is not in the registry yet: someone has to verify this number\.\s*([\s\S]*)$/.exec(flag.detail);
