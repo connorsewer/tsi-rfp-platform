@@ -1,0 +1,73 @@
+{
+ "key": "28aab05b43757b228ce0b3bd43183d32",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0546316ee736f69e006ad057bbdd7087d29bda880231ee1ddc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0546316ee736f69e006ad057bbdd7087d29bda880231ee1ddc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0546316ee736f69e006ad057bbdd7087d29bda880231ee1ddc",
+   "delta": "The requirements table for Cedar Plains CPH-2026-41 is off your Insights. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0546316ee736f69e006ad057bbdd7087d29bda880231ee1ddc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0546316ee736f69e006ad057bbdd7087d29bda880231ee1ddc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5775,
+     "noCache": 3,
+     "cacheRead": 5604,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5775,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 5604
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5804
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0546316ee736f69e006ad057bb5ae087d2a0b19f5aec3d7b61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

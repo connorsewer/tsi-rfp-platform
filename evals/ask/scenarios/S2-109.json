@@ -2,6 +2,7 @@
   "id": "S2-109",
   "step": 2,
   "acts": true,
+  "blocks": true,
   "class": "do_show",
   "who": "W1",
   "where": "/insights?view=mine",
@@ -41,5 +42,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "D-217: on Insights, Mine, W1 asks for their one kept table to come off. Ask takes it off by its id from the page, then W1 presses Undo this turn, which puts the same table back."
+  "note": "D-217: on Insights, Mine (shown while Ask's tables are on), W1 asks for their one kept table to come off. Ask takes it off by its id from the page, then W1 presses Undo this turn, which puts the same table back."
 }
