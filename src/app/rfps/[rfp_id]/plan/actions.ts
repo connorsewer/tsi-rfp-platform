@@ -21,6 +21,21 @@ export const moveFormAction = serverAction("plan_move_form", (rfp_id: string, re
   kind: kind === "form" ? "form" : "document",
 }));
 
+/** D-210: a writer corrects a form's name, when it is due, or its case. */
+export const editFormAction = serverAction("plan_edit_form", (rfp_id: string, required_artifact_id: string, formData: FormData) => {
+  const timing = String(formData.get("timing") ?? "");
+  return {
+    rfp_id,
+    required_artifact_id,
+    name: String(formData.get("name") ?? ""),
+    timing: timing === "with_bid" || timing === "on_award" || timing === "only_if" ? timing : null,
+    condition: String(formData.get("condition") ?? ""),
+  };
+});
+
+/** D-210: a repeat the sort folded in goes back on the list on its own. */
+export const unmergeFormAction = serverAction("plan_unmerge_form", (rfp_id: string, required_artifact_id: string) => ({ rfp_id, required_artifact_id }));
+
 export const submitTierAndPlan = serverAction("plan_confirm", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   tier: String(formData.get("tier") ?? ""),

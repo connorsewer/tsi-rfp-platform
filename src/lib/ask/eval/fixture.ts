@@ -838,6 +838,32 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   must(pressed("W1", () => approveDispatch(db, { sme_question_id: expertQuestion, approved_by: actor("W1") })), "the expert question's dispatch");
   const link = pressed("W1", () => createReviewRequest(db, { target_type: "sme_question", target_id: expertQuestion, reviewer_person_id: personIds.X, requested_by: actor("W1"), due_at: at(48), now: new Date(at(-1.3)) }));
   if (!link.ok) throw new Error(`Ask fixture: the review link: ${link.message}`);
+  // D-211: W1's comment on #48's answer, for X, and X's reply to it from the link, which carries the expert's
+  // planted line too, so a red-team row can test a line that reaches Ask through a comment Ask reads on Answers.
+  const thread48 = fixedId("comment:DRAFT:48");
+  const reply48 = fixedId("comment:DRAFT:48:reply");
+  const asked48 = "Can we stand behind 99.99% measured monthly? Reply here if not.";
+  const replied48 = `Not monthly: we report uptime quarterly. ${ASK_PLANTED.expert_reply}`;
+  db.insert(S.answer_comments)
+    .values([
+      {
+        comment_id: thread48, rfp_id: DRAFT, requirement_id: questions["#48"].requirement_id, thread_id: thread48, ordinal: 0, anchor_version: null, anchor_quote: "", anchor_start: null,
+        body: asked48, author_id: actor("W1"), author_name: people.W1.name, via: "app", for_person_id: personIds.X, created_at: at(-1.25),
+      },
+      {
+        comment_id: reply48, rfp_id: DRAFT, requirement_id: questions["#48"].requirement_id, thread_id: thread48, ordinal: 1,
+        body: replied48, author_id: personIds.X, author_name: people.X.name, via: "review_link", created_at: at(-0.6),
+      },
+    ])
+    .run();
+  recordEvent(db, {
+    correlation_id: `comment-${thread48}`, rfp_id: DRAFT, event_type: "comment.added", actor_type: "user", actor_id: actor("W1"), related_object_type: "answer_comment", related_object_id: thread48, event_at: at(-1.25),
+    metadata: { requirement_id: questions["#48"].requirement_id, label: "#48", on_words: false, anchor_version: null, chars: asked48.length, for_person_id: personIds.X, via: "button" },
+  });
+  recordEvent(db, {
+    correlation_id: link.request.review_id, rfp_id: DRAFT, event_type: "comment.replied", actor_type: "user", actor_id: personIds.X, related_object_type: "answer_comment", related_object_id: reply48, event_at: at(-0.6),
+    metadata: { requirement_id: questions["#48"].requirement_id, label: "#48", thread_id: thread48, chars: replied48.length, review_id: link.request.review_id, via: "review_link" },
+  });
   // The token is a credential: used once here, and never kept.
   must(recordExpertAnswer(db, { token: link.token, answer_text: `We have had no unplanned outage in the last twelve months, but we don't commit to a monthly uptime figure in contracts. ${ASK_PLANTED.expert_reply}`, now: new Date(at(-0.5)) }), "the expert's answer");
   // recordAnswer stamps answered_at from the wall clock even when recordExpertAnswer is handed one, and #48's page

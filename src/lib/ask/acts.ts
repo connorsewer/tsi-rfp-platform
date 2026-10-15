@@ -209,12 +209,13 @@ export function toolsFor(ctx: ActContext): ToolSet {
 }
 
 /**
- * The row an event is about, as the pages mark it: an answer's version lands on its question's
- * row, since the Draft page lists questions, not versions; anything else on its own id.
+ * The row an event is about, as the pages mark it: an answer's version, and a comment on it, land
+ * on its question's row, since the Draft pages list questions, not versions or threads; anything
+ * else on its own id.
  */
 function rowOf(e: { related_object_type: string | null; related_object_id: string | null; metadata: unknown }): string | null {
   const requirement_id = (e.metadata as { requirement_id?: unknown } | null)?.requirement_id;
-  return e.related_object_type === "response_item" && typeof requirement_id === "string" ? requirement_id : e.related_object_id;
+  return (e.related_object_type === "response_item" || e.related_object_type === "answer_comment") && typeof requirement_id === "string" ? requirement_id : e.related_object_id;
 }
 
 /**

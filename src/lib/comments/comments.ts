@@ -53,6 +53,9 @@ const rootOf = (db: Db, rfp_id: string, thread_id: string): Row | undefined =>
     .where(and(eq(answer_comments.rfp_id, rfp_id), eq(answer_comments.comment_id, thread_id), eq(answer_comments.thread_id, thread_id)))
     .get();
 
+/** Who resolved a thread, when and with what note, as it stood before something opened it again. */
+export const wasResolved = (root: Pick<Row, "resolved_by" | "resolved_at" | "resolved_note">) => ({ by: root.resolved_by, at: root.resolved_at, note: root.resolved_note });
+
 const threadRows = (db: Db, thread_id: string): Row[] => db.select().from(answer_comments).where(eq(answer_comments.thread_id, thread_id)).orderBy(asc(answer_comments.ordinal)).all();
 
 /**
@@ -153,7 +156,8 @@ export function replyToThread(db: Db, principal: Principal, input: { rfp_id: str
       event_type: "comment.replied",
       related_object_type: "answer_comment",
       related_object_id: comment_id,
-      metadata: { requirement_id: root.requirement_id, label, thread_id: root.thread_id, chars: body.length, ...(reopens ? { reopened: true } : {}) },
+      // A reply that opens the thread keeps who had resolved it, so Undo this turn can put that back (D-211).
+      metadata: { requirement_id: root.requirement_id, label, thread_id: root.thread_id, chars: body.length, ...(reopens ? { reopened: true, was_resolved: wasResolved(root) } : {}) },
     });
   });
   return { ok: true, message: reopens ? `Replied on ${label} and opened the thread again.` : `Replied on ${label}.`, comment_id };
@@ -187,7 +191,7 @@ export function editComment(db: Db, principal: Principal, input: { rfp_id: strin
   return { ok: true, message: "Saved the new words." };
 }
 
-/** Resolve says the thread is settled. It says nothing about the words, and only a person does it (D-204). */
+/** Resolve says the thread is settled. It says nothing about the words; Ask resolves only as the person, and Undo this turn takes it back (D-211). */
 export function resolveThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
   if (!root || root.withdrawn_at) return no("That comment isn't here any more.");
@@ -224,7 +228,7 @@ export function reopenThread(db: Db, principal: Principal, input: { rfp_id: stri
       related_object_id: root.comment_id,
       previous_state: "resolved",
       new_state: "open",
-      metadata: { requirement_id: root.requirement_id, label, thread_id: root.thread_id },
+      metadata: { requirement_id: root.requirement_id, label, thread_id: root.thread_id, was_resolved: wasResolved(root) },
     });
   });
   return { ok: true, message: `Opened the comment on ${label} again.` };

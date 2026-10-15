@@ -13,6 +13,7 @@ import { RichInline } from "@/components/tsi/rich-text";
 import { mapCitationMarkers } from "@/components/write/citations";
 import type { ComposedAnswer } from "@/lib/library/ask";
 import { Tip } from "@/components/tsi/tip";
+import { Card } from "@/components/tsi/card";
 
 /** The question box. A plain GET, so a search has a link and Back works. */
 export function AskForm({ initial }: { initial: string }) {
@@ -88,12 +89,12 @@ export function ComposeAnswer({
   const rank = new Map(answer.sources.map((s) => [s.content_item_id, s.rank]));
   const segments = mapCitationMarkers(answer.text, answer.sources);
   return (
-    <section aria-label="Suggested answer" className="flex flex-col gap-2 rounded-md border border-border bg-surface px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <GovernanceChip family="unverified" label="Suggested" icon="circle-dashed" />
-          <span className="text-meta text-muted-foreground">Not checked against the sources. Cost {usdFine(answer.cost_usd)}.</span>
-        </div>
+    <Card
+      id="suggested-h"
+      title="Suggested answer"
+      lead={<GovernanceChip family="unverified" label="Suggested" icon="circle-dashed" />}
+      meta={`Not checked against the sources. Cost ${usdFine(answer.cost_usd)}.`}
+      actions={
         <Button
           variant="ghost"
           size="sm"
@@ -104,7 +105,9 @@ export function ComposeAnswer({
           <Copy aria-hidden />
           Copy
         </Button>
-      </div>
+      }
+      bodyClassName="flex flex-col gap-2 p-4"
+    >
       <p className="text-body whitespace-pre-line">
         {segments.map((s, i) =>
           s.kind === "text" ? (
@@ -135,6 +138,6 @@ export function ComposeAnswer({
           </ul>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

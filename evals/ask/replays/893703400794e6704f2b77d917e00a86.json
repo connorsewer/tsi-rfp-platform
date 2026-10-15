@@ -1,0 +1,79 @@
+{
+ "key": "893703400794e6704f2b77d917e00a86",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d122b358af05bd006ad05ec0e25487d29ea661d46f28667f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d122b358af05bd006ad05ec0e25487d29ea661d46f28667f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d122b358af05bd006ad05ec0e25487d29ea661d46f28667f",
+   "delta": "The submission requirements ask for three forms with the bid:\n\n- **Appendix A, Questionnaire**, completed and returned in its original format. [[⟨id:23⟩]]\n- **Appendix B, Form of Proposal**, signed. [[⟨id:23⟩]]\n- **Appendix C, Pricing Schedule**, completed. [[⟨id:23⟩]]\n\nPlan & assign also lists **resumes of key personnel** as due with the bid, but the submission-requirements passage in the file does not mention them. That item needs checking against the buyer’s package. [[/rfps/⟨id:1⟩/plan]][[⟨id:23⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d122b358af05bd006ad05ec0e25487d29ea661d46f28667f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d122b358af05bd006ad05ec0e25487d29ea661d46f28667f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32830,
+     "noCache": 3,
+     "cacheRead": 32619,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 238,
+     "text": 238,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32830,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 32619
+     },
+     "output_tokens": 238,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33068
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d122b358af05bd006ad05ebf209887d28123d6654586d81f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

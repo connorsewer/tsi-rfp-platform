@@ -1,0 +1,79 @@
+{
+ "key": "a0469ce12b23f0632936b933da13aaed",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037a3efd0a049477006ad057bc032087d2aca070503ce2f90a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037a3efd0a049477006ad057bc032087d2aca070503ce2f90a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037a3efd0a049477006ad057bc032087d2aca070503ce2f90a",
+   "delta": "The buyer wants an **electronic upload through BC Bid**, the City’s bids portal, by **October 30, 2026 at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A (the completed questionnaire in its original format), a signed Appendix B (Form of Proposal), and a completed Appendix C (Pricing Schedule). [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037a3efd0a049477006ad057bc032087d2aca070503ce2f90a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037a3efd0a049477006ad057bc032087d2aca070503ce2f90a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31061,
+     "noCache": 3,
+     "cacheRead": 30387,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31061,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 30387
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31193
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037a3efd0a049477006ad057baaaf487d298de81af6d9730c8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

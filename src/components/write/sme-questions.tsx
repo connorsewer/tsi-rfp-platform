@@ -244,6 +244,78 @@ function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; no
   );
 }
 
+/**
+ * D-210. Rewording a question before the expert answers: the subject and the words, in place. Once its link
+ * is out, the link shows the new words and an email already sent keeps the earlier ones; the act says so.
+ */
+function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; reword: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
+  const [editing, setEditing] = useState(false);
+  const [subject, setSubject] = useState(row.subject);
+  const [body, setBody] = useState(row.body);
+  const [error, setError] = useState<string | null>(null);
+  const subjectId = useId();
+  const bodyId = useId();
+  const { pending, run } = useActSubmit(rfpId, reword, () => setEditing(false));
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys([{ keys: "escape", label: "Cancel the rewording", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
+  if (!editing) {
+    return (
+      <>
+        <p className="text-body whitespace-pre-wrap text-pretty">{row.body}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setSubject(row.subject);
+            setBody(row.body);
+            setError(null);
+            setEditing(true);
+          }}
+        >
+          Edit words
+        </Button>
+      </>
+    );
+  }
+  const missing = !subject.trim() ? "Give the question a subject." : !body.trim() ? "Write the question." : null;
+  return (
+    <form
+      ref={formRef}
+      className="flex w-full flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pending || missing) return;
+        const fd = new FormData();
+        fd.set("sme_question_id", row.id);
+        fd.set("subject", subject);
+        fd.set("body", body);
+        run(fd, setError);
+      }}
+      onKeyDown={submitOnModEnter}
+    >
+      <label htmlFor={subjectId} className={FIELD_LABEL}>
+        Subject
+      </label>
+      <Input id={subjectId} value={subject} onChange={(e) => setSubject(e.target.value)} autoComplete="off" />
+      <label htmlFor={bodyId} className={FIELD_LABEL}>
+        Question
+      </label>
+      <Textarea id={bodyId} value={body} onChange={(e) => setBody(e.target.value)} rows={8} autoFocus />
+      {row.dispatch && <p className="text-meta text-muted-foreground">Its link shows the new words. An email already sent keeps the earlier ones.</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} variant="outline">
+          Save words
+        </SubmitButton>
+        <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
+      </div>
+      {error && <FormError inline>{error}</FormError>}
+    </form>
+  );
+}
+
 /** Passing a question to someone else: the picker lists People, and a super admin can add someone not listed right here. */
 export interface ExpertChange {
   set: (rfp_id: string, fd: FormData) => Promise<ActResult>;
@@ -380,6 +452,7 @@ export function SmeQuestions({
   record,
   setDue,
   expert,
+  reword,
   toolbar,
 }: {
   rfpId: string;
@@ -393,6 +466,8 @@ export function SmeQuestions({
   setDue?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   /** Changes who is asked. Left out, the name reads only. */
   expert?: ExpertChange;
+  /** D-210: rewords the question before it is answered. Left out, the words read only. */
+  reword?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   toolbar: React.ReactNode;
 }) {
   const zone = useZone();
@@ -535,8 +610,8 @@ export function SmeQuestions({
                     ) : (
                       <span>No due date yet.</span>
                     )}
-                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={open.id} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
-                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={open.id} rfpId={rfpId} row={open} change={expert} />}
+                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={`due-${open.id}`} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
+                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={`expert-${open.id}`} rfpId={rfpId} row={open} change={expert} />}
                   </div>
                   <p className="text-table">
                     {open.person ? (
@@ -582,9 +657,13 @@ export function SmeQuestions({
                       </Button>
                     </Tip>
                   }
-                  bodyClassName="p-4"
+                  bodyClassName="flex flex-col items-start gap-3 p-4"
                 >
-                  <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
+                  {reword && !open.answer && open.status !== "answered" && open.status !== "withdrawn" ? (
+                    <WordsEditor key={open.id} rfpId={rfpId} row={open} reword={reword} />
+                  ) : (
+                    <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
+                  )}
                 </Card>
 
                 <Card id="sme-dispatch-h" title="Dispatch" bodyClassName="flex flex-col gap-2 p-4">

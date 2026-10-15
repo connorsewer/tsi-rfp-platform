@@ -1,0 +1,124 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/f23fb5075daad8719cb7f97c66437cf1.json
+ "key": "f23fb5075daad8719cb7f97c66437cf1",
+========
+ "key": "ae56370dbeb1bc249ec43567cb86c815",
+>>>>>>>> origin/main:evals/ask/replays/ae56370dbeb1bc249ec43567cb86c815.json
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/f23fb5075daad8719cb7f97c66437cf1.json
+   "id": "msg_078c8d90ce5bb897006ad048f343fc87d29281ebff7d2a35ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078c8d90ce5bb897006ad048f343fc87d29281ebff7d2a35ad",
+========
+   "id": "msg_08fde6697fc1b298006ad05e8efd3887d2b03c16b38b9010f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fde6697fc1b298006ad05e8efd3887d2b03c16b38b9010f9",
+>>>>>>>> origin/main:evals/ask/replays/ae56370dbeb1bc249ec43567cb86c815.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/f23fb5075daad8719cb7f97c66437cf1.json
+   "id": "msg_078c8d90ce5bb897006ad048f343fc87d29281ebff7d2a35ad",
+   "delta": "#42 is **to draft** and has no answer yet. You, Wyn Okafor, own it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_078c8d90ce5bb897006ad048f343fc87d29281ebff7d2a35ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078c8d90ce5bb897006ad048f343fc87d29281ebff7d2a35ad",
+========
+   "id": "msg_08fde6697fc1b298006ad05e8efd3887d2b03c16b38b9010f9",
+   "delta": "Press **Plan & assign** below to go to the plan for the Cedar Plains Health System RFP. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08fde6697fc1b298006ad05e8efd3887d2b03c16b38b9010f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fde6697fc1b298006ad05e8efd3887d2b03c16b38b9010f9",
+>>>>>>>> origin/main:evals/ask/replays/ae56370dbeb1bc249ec43567cb86c815.json
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/f23fb5075daad8719cb7f97c66437cf1.json
+     "total": 9772,
+     "noCache": 3,
+     "cacheRead": 9531,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9772,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 9531
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9818
+========
+     "total": 5238,
+     "noCache": 3,
+     "cacheRead": 5071,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5238,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 5071
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5297
+>>>>>>>> origin/main:evals/ask/replays/ae56370dbeb1bc249ec43567cb86c815.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/f23fb5075daad8719cb7f97c66437cf1.json
+     "responseId": "resp_078c8d90ce5bb897006ad048f2793087d2b56ffe281ae32de6",
+========
+     "responseId": "resp_08fde6697fc1b298006ad05e8e684087d295feec9e1a2a7f47",
+>>>>>>>> origin/main:evals/ask/replays/ae56370dbeb1bc249ec43567cb86c815.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

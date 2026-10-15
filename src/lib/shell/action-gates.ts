@@ -200,6 +200,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
+    editFormAction: ["writer"],
+    unmergeFormAction: ["writer"],
     runPlanGeneration: ["writer"],
     sortFormsAction: ["writer"],
     submitKickoffAnswers: ["writer"],
@@ -253,6 +255,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     approveAnswer: ["writer"],
     approveQuestionDispatch: ["writer"],
     changeQuestionDue: ["writer"],
+    changeQuestionWords: ["writer"],
     changeQuestionExpert: ["writer"],
     draftQuestion: ["writer"],
     recordQuestionAnswer: ["writer"],

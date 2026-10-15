@@ -1,0 +1,79 @@
+{
+ "key": "0311cc171ad68bbaab57db7e8afeda60",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0024f33bd3af5ca7006ad05f0d9ec487d298026a15528f7ecb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0024f33bd3af5ca7006ad05f0d9ec487d298026a15528f7ecb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0024f33bd3af5ca7006ad05f0d9ec487d298026a15528f7ecb",
+   "delta": "Dani’s email is ready on the record card for the MFA question. Please check her wording and press the card to record it. It has **not been recorded yet**, so I can’t confirm completion until you press it. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0024f33bd3af5ca7006ad05f0d9ec487d298026a15528f7ecb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0024f33bd3af5ca7006ad05f0d9ec487d298026a15528f7ecb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29946,
+     "noCache": 3,
+     "cacheRead": 29668,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29946,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 29668
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30020
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0024f33bd3af5ca7006ad05f0b357c87d2b7fa698f8851be59",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "6bec7cc24084698c1d79e994135ee516",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09075d0b5be1a85f006ad057fecd4087d2a7818c5f56d1e5e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09075d0b5be1a85f006ad057fecd4087d2a7818c5f56d1e5e5",
+     "reasoningEncryptedContent": "gAAAAABq0Ff-5nbzt8nI_KdQPwqyP1dbq1ZNiDwWT7vn4eRgTkVi4rJKHpiWipxDtkklM1Ib_I6aAQ9QjbcSXRovjI55aUpsQzK6t3FxhYIu8vDs8PQAVoocvdfmduTNnxS6A-Zvj4W7ZqiDtyNu60kPKihlHkzWIAgKi8N2rJN0wh4xK9toBHd1Ix1dsYQctCcHgZdXCxeNGB7bCfTJq4zILWplWBjXUDocDvPtHOF77cTrrOSoaNhUjiPBt6ClE-tP0bIVTB6RE3nnsIuk_tlKCMuPN_GA40nKw3Dy3cC5gEHg0ir1PIO9vjsd0GbHlHHfpmlzi8aQIZMETYow7hiQi0ZZ7cBFsNJq5eppOh785r_6vUXpJQlgHztyxIwKVhsgw-lPBANbLVGHJ78N5UkA0ZSx1WTsBEIauvgBLXcY90CCUHE5YH7l0ASqX_e-tBw8-QH9uvUz67x3fckeRF4t8JMD8EQU1O_EknRD9xMp2HXtF_pvpALH9FrW3NZR8iKTULqC7sh_KyipmeBOtp2fvxAzqUFuQdcSD-nks5-oAK2KNDeRfufMQ4a39Ql6D_vyrwfrBGVKaS85vKvyvFgfNQnf42jSNKO7Yz61YzlM9w9RYURg2XCx4xNr3GtXl04hzQbK4l4PAIhK-YGbguCOgKp6IaXQqnAjGmWpKVmrIVexWdNeIV6BZbfPF1ujUHkjjAxAKD30T7nFqKuoKkBxZTLN2BWh960N6bea9Ou6tcd98wauHMPZDFfUpgTkHxkCxeaB8bS2_-wCc-NToQ1FQtTaWOTZK4g5xc0t7c2MZL_KkuqPUV_1l5y6Wxml5rfHgug1l8NePoTP6X-jnGrrCqk0UokdcFTKuzwbWgBIjtvkNzkMKIScfG4K7Os1Z9vwmohL87NUQbnpRRc-gPUg9CqUDsdU5fpJfmeDNmczpZ0Kb_V5ZITNtvdAqVJX3xAaZmQ4yDa2Y0-k2accuK3-mlUrczscsX-1tUt3HivoG7pDBzcO69rg2RDdfs4318JqctqhSiuo1doT8suwLH0xepJVZpVpfX76AKef_fr3db2n9VA4EbeHj1aVtXAPp7XyIMqa2i78elXRCfqt8suDoxletJy2cgyT5f98WeeKwZ2vd6DRgBt0SrpogmVf_fjq3RVgG22tfGfVjlAAalNya2uVjWgcoVgHFjZoYdK-dlpiLT-2NDOmao1x_EXRAOsjwsSJsN8f"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09075d0b5be1a85f006ad057fecd4087d2a7818c5f56d1e5e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09075d0b5be1a85f006ad057fecd4087d2a7818c5f56d1e5e5",
+     "reasoningEncryptedContent": "gAAAAABq0Ff_2jWURox7-fu9DCn-oxLgoymf8mpUkJyH5NMkQ17iOZl6BACjeVed8Q8vO3qeeBA-59Atc0ILHEPtmo9n1LC_eXpGwoym3cYaAWiXXmDJ5YNmViuktZDaekgyKMFKxPcsxTRI2-NA93qfw4Ur4KAuIqJMud3-VUt4ernzMqfDIkUuY_2rQUVgOZstZmc_-_u6MAEkAmg5ILga34CCWBHbu0EFekMz4bWl9a5Hitt39vdyLfQEV5LDk2foD7p9UAgy_1d_ASAkeeIdHUKsPdUHxVF87EaJ03JDO71WVP0JmM3mbW4kRZ1tiaLe5asANe97hytZxDFBEwdHWL5wgf20nmrMPWiHEyiDCe7Mbpu_3bQxoBPZAy0QG8Gq7gPQOQC32GM_WLvasEmMShpHiNFUGRxKjrDPYH_6LleGytECbuXUr6wYmXgCwFM1umaaih0ZjajZ1cht7Z62NnuEoMtkGMqSa-W7I32EFGEZaetSPMdeIcG8k2QjsJnj1ctQZ6A-DPGFEhCJg72RC1zuGrSrBY6MFfQZLLIEvHGlMHF0IfgeU42f7BWAnedKtSCXw8A4u5hQYjq0CoG32MGChPfaIQS9o1CItmI-YXLT4LT_0AG0eMg5pGaUXZdFYxcFsnVGNm3Ac7Ev0R-9opXW9omdXrxGySreaobsZXFjVSrLAbyxfVQSEF9czEr9hLXo79-6xpXyjo9FT8LHgMzyqcLqo2SlQNrdMyjvyOpOk9jy_-l7WIXP_6u6FrKZ_yyXrdf6lB7InZQ4_pUYFYmnYuYHKSPutyvDAC2R1VCHQVc96NSdFLDpSzIWu9NZYLdVcUvvM2flJh7DDe4cCg567zh7TDvxmCyIPieeR94ki7TOBEPhaiHD_Y4LNbqelf3dz0CsZ4rBQGt6-Cd9-pkmIiDzsZmSVCQmyOreo5EAMQSjl1RJ3UgCo9jhhqDNe6RjhKxLx1ZMhv-sLa8m5eXiKET95zCmC_ZOATMnlp7SzhkAuUJYUO-Gbp7yjq1_LsgonljeQ9SBREkdJ1fSJUtLQIKLVU43c5r1-p3wPTp914bQSXDGU4BglKE3MMaFjG-wZ21nIzOJvcTVcpRP5lXiKRbZmj5M-fdS5SLfDH7ydEhOaALe3-jaCPJC200iAa2Xq_emplssOK8d1lRbYfvT8AGE1Y6U6M2R5zkqumDh9tZZK_CwB5nMARrks8bhp5IBGyV4-em3GJssBNhUme_xFnZ3pVygBTPJvIqlpEXBbOm4vvSeTYEbcDSow2jKfdtQ3wEovuIohEqDiUfVpynGRVV6f-V9freKSFxb2Rc_0df_L0c-7Xv-xfL-dxPqGB3L48ynf6goTciMsKtL3PszqO2AqTjOuTBfkk6x9Ay4dzlRo37xqc8FFiMYYBjjWNg_1IX-Jn_6pFEkdKL5RDnn7nccqV26SuViN_bCLjA2H2FWsYn3FCvkMC3wH_NY9ww89oNBsXcS3jwYDH_jpkpiEsoRZ0f73np7668udCxFKaVwidA5pnPpYGjmSrTmVsN4reX_9EK6ospMMwXJT_50ZmJ98HgLYJNxAi7cblJHnsNvJ4oYpV5GZsIE1xPzPgFEUk3Fh9JTCJlBircFdXmnfgJHYSNtfNYG9QRPLk3AF_Y1-3vk4RQnMFCofBKUs2M8B6pH6-iehPrJCA0HLeySjT_43W3BvuQgo-S-voyMFfJ5s0kPdNiY5QPczhe2ECYRJ1fD7ZrfhFsEeOOlNpA499V8bS6V1PImGk2i4p3rx9y3xUU81VJn-vegPpGZwAHXWFoqZAe1Cf89_6u377aYEHAOClwQUiIcL8Co8XO2Xe4jDvkrIlL0FRBckeytaszh-yZiNRqXKk416eQrVitqUQwg5GsHkr6T4LuIvgNJD8z_T0WLQZJJLLVM73o2v-cWuGSGdfuxBgUhQNXyHyD5wanVxKuxV1aG4QXgAEQZYHhA0_PRB2e6BAZZ80MLA4FiQ7dX_IYtj0UV1ZKvXUfRfAPFlX0_bCCeQFYc_C_uqzdoyMoM4f7uqL6cX__g1bPUhA53h-5hGC0PRnF11n10hIS4ph3etiOTweONCwo9zVbn2C7RLnce7gyFhh_28ccEZeitFbtPut_zoQ_RY1Wk1ojRBrKomAYSjtZdDlYeIMeLxys="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09075d0b5be1a85f006ad057ff958c87d2a74cf039dd8e663d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09075d0b5be1a85f006ad057ff958c87d2a74cf039dd8e663d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09075d0b5be1a85f006ad057ff958c87d2a74cf039dd8e663d",
+   "delta": "The **Form of Proposal (Appendix B)** needs a signature and must be submitted with the bid. Appendix A and the Pricing Schedule (Appendix C) must be completed, but the RFP does not say they need signatures. [[⟨id:23⟩]]\n\nSeparately, the successful proponent must sign the City’s non-disclosure agreement. That is not listed as a form to submit with the bid. [[⟨id:23⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09075d0b5be1a85f006ad057ff958c87d2a74cf039dd8e663d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09075d0b5be1a85f006ad057ff958c87d2a74cf039dd8e663d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32641,
+     "noCache": 3,
+     "cacheRead": 31948,
+     "cacheWrite": 690
+    },
+    "outputTokens": {
+     "total": 193,
+     "text": 137,
+     "reasoning": 56
+    },
+    "raw": {
+     "input_tokens": 32641,
+     "input_tokens_details": {
+      "cache_write_tokens": 690,
+      "cached_tokens": 31948
+     },
+     "output_tokens": 193,
+     "output_tokens_details": {
+      "reasoning_tokens": 56
+     },
+     "total_tokens": 32834
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09075d0b5be1a85f006ad057fd471487d2be38d4a9f1faca9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

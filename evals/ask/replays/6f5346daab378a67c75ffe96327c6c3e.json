@@ -1,0 +1,119 @@
+{
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+ "key": "42c42d07925ab7cde7e9d7aedda91769",
+========
+ "key": "6f5346daab378a67c75ffe96327c6c3e",
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+   "id": "call_DIwaWwSOBRUvtpe7wRu9Ahld",
+========
+   "id": "call_od1Wxflpt51nqC9Eb4ldvtLj",
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+   "toolName": "area_rename"
+  },
+  {
+   "type": "tool-input-delta",
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+   "id": "call_DIwaWwSOBRUvtpe7wRu9Ahld",
+========
+   "id": "call_od1Wxflpt51nqC9Eb4ldvtLj",
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+   "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
+  },
+  {
+   "type": "tool-input-end",
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+   "id": "call_DIwaWwSOBRUvtpe7wRu9Ahld"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_DIwaWwSOBRUvtpe7wRu9Ahld",
+========
+   "id": "call_od1Wxflpt51nqC9Eb4ldvtLj"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_od1Wxflpt51nqC9Eb4ldvtLj",
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+   "toolName": "area_rename",
+   "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+     "itemId": "fc_0f0cffe841a9661d006ad04c0e968087d2b0796d55ebb2bc4d"
+========
+     "itemId": "fc_0dbb4ffdf3e7b317006ad05e74126087d2b260f1837c61f321"
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+     "total": 5740,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 5737
+========
+     "total": 32415,
+     "noCache": 3,
+     "cacheRead": 31853,
+     "cacheWrite": 559
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+     "input_tokens": 5740,
+     "input_tokens_details": {
+      "cache_write_tokens": 5737,
+      "cached_tokens": 0
+========
+     "input_tokens": 32415,
+     "input_tokens_details": {
+      "cache_write_tokens": 559,
+      "cached_tokens": 31853
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+     "total_tokens": 5782
+========
+     "total_tokens": 32457
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+<<<<<<<< HEAD:evals/ask/replays/42c42d07925ab7cde7e9d7aedda91769.json
+     "responseId": "resp_0f0cffe841a9661d006ad04c0dc9f887d2abbfa926d0ac2fff",
+========
+     "responseId": "resp_0dbb4ffdf3e7b317006ad05e7218e087d2875c26366eaa9463",
+>>>>>>>> origin/main:evals/ask/replays/6f5346daab378a67c75ffe96327c6c3e.json
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -29,6 +29,7 @@ import { count as counted } from "@/lib/format/count";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { InstructionCheck } from "@/components/write/instruction-check";
 import type { PlacementState } from "@/lib/export/compliance-suggest";
+import { plainDetail } from "@/components/tsi/governance-map";
 
 type Mode = "writing" | "print";
 
@@ -396,7 +397,7 @@ function Margin({ label, notes, about }: { label: string; notes: DocumentNote[];
             <span className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[n.tone])} aria-hidden />
             {n.label}
           </span>
-          <span className="text-pretty text-tertiary">{n.detail}</span>
+          <span className="text-pretty text-tertiary">{plainDetail(n.detail)}</span>
         </div>
       ))}
       {about.map((n) => (

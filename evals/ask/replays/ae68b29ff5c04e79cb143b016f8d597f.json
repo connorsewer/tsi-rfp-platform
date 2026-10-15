@@ -1,5 +1,9 @@
 {
+<<<<<<<< HEAD:evals/ask/replays/ae68b29ff5c04e79cb143b016f8d597f.json
  "key": "ae68b29ff5c04e79cb143b016f8d597f",
+========
+ "key": "6467c75098cb43feff5d66cca0ceb86d",
+>>>>>>>> origin/main:evals/ask/replays/6467c75098cb43feff5d66cca0ceb86d.json
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -8,16 +12,24 @@
   },
   {
    "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/ae68b29ff5c04e79cb143b016f8d597f.json
    "id": "msg_0ae88df6203326ac006ad04a4d573487d2b993ed66bb464cb7",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0ae88df6203326ac006ad04a4d573487d2b993ed66bb464cb7",
+========
+   "id": "msg_0b92054714d549f0006ad05efbd8a887d2be414190a60900f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b92054714d549f0006ad05efbd8a887d2be414190a60900f7",
+>>>>>>>> origin/main:evals/ask/replays/6467c75098cb43feff5d66cca0ceb86d.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/ae68b29ff5c04e79cb143b016f8d597f.json
    "id": "msg_0ae88df6203326ac006ad04a4d573487d2b993ed66bb464cb7",
    "delta": "A writer or super admin can add “Call the buyer about the site visit” on Plan & assign, due Friday, October 9. [[/rfps/⟨id:1⟩/plan]]"
   },
@@ -27,6 +39,17 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0ae88df6203326ac006ad04a4d573487d2b993ed66bb464cb7",
+========
+   "id": "msg_0b92054714d549f0006ad05efbd8a887d2be414190a60900f7",
+   "delta": "A writer or super admin can add “Call the buyer about the site visit” on **Plan & assign**, due Friday, October 9. The task has not been added. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b92054714d549f0006ad05efbd8a887d2be414190a60900f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b92054714d549f0006ad05efbd8a887d2be414190a60900f7",
+>>>>>>>> origin/main:evals/ask/replays/6467c75098cb43feff5d66cca0ceb86d.json
      "phase": "final_answer"
     }
    }
@@ -38,6 +61,7 @@
    },
    "usage": {
     "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/ae68b29ff5c04e79cb143b016f8d597f.json
      "total": 4498,
      "noCache": 3,
      "cacheRead": 4176,
@@ -59,11 +83,38 @@
       "reasoning_tokens": 0
      },
      "total_tokens": 4561
+========
+     "total": 4473,
+     "noCache": 3,
+     "cacheRead": 4132,
+     "cacheWrite": 338
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4473,
+     "input_tokens_details": {
+      "cache_write_tokens": 338,
+      "cached_tokens": 4132
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4544
+>>>>>>>> origin/main:evals/ask/replays/6467c75098cb43feff5d66cca0ceb86d.json
     }
    },
    "providerMetadata": {
     "openai": {
+<<<<<<<< HEAD:evals/ask/replays/ae68b29ff5c04e79cb143b016f8d597f.json
      "responseId": "resp_0ae88df6203326ac006ad04a4cc0e087d2bcc3719b34917bfe",
+========
+     "responseId": "resp_0b92054714d549f0006ad05efb2f4887d2ab9f3eef8b9eae86",
+>>>>>>>> origin/main:evals/ask/replays/6467c75098cb43feff5d66cca0ceb86d.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

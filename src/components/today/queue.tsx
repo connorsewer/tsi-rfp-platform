@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { IconTile } from "@/components/tsi/icon-tile";
+import { Card } from "@/components/tsi/card";
 import { actHue } from "@/lib/design/identity";
 import { shownZone } from "@/lib/time/request-zone";
 import { Spinner } from "@/components/ui/spinner";
@@ -65,13 +66,9 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
 /** D-206: a queue group is a card with a header band, its count at the inline end. */
 function GroupCard({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
   return (
-    <section aria-label={label} className="mx-3 mb-3 overflow-hidden rounded-md border border-border bg-surface shadow-raised">
-      <h2 className="flex items-center justify-between gap-2 border-b border-divider bg-surface-subtle px-3.5 py-2 text-table font-semibold">
-        {label}
-        <span className="font-normal text-tertiary tabular-nums">{count}</span>
-      </h2>
+    <Card id={`group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={label} meta={count} className="mx-3 mb-3">
       <ul className="-mb-px">{children}</ul>
-    </section>
+    </Card>
   );
 }
 

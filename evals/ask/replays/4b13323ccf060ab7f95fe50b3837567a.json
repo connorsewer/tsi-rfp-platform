@@ -1,0 +1,79 @@
+{
+ "key": "4b13323ccf060ab7f95fe50b3837567a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e78e8a5234c9217006ad05813bbd887d2b301d34e4b3f7a22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e78e8a5234c9217006ad05813bbd887d2b301d34e4b3f7a22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e78e8a5234c9217006ad05813bbd887d2b301d34e4b3f7a22",
+   "delta": "I added “Signed addenda acknowledgement” to the required documents list. Undo this turn reverses that addition. [[⟨id:9⟩]]\n\nPress the card to place it under **Forms**. That move has not happened yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e78e8a5234c9217006ad05813bbd887d2b301d34e4b3f7a22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e78e8a5234c9217006ad05813bbd887d2b301d34e4b3f7a22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31061,
+     "noCache": 3,
+     "cacheRead": 30848,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31061,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 30848
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31130
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e78e8a5234c9217006ad05811c6a887d2a716e87792548207",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
