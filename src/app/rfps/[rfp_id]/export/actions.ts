@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { importEditedDocument } from "@/lib/export/upload";
 import { rfpCopyOutcome } from "@/lib/export/upload-lines";
 import { acting } from "@/lib/shell/me";
+import { count } from "@/lib/format/count";
 
 export interface ExportActionResult {
   ok: boolean;
@@ -28,6 +29,9 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   // D-204: comments came back onto their threads in the upload itself. What it says is Ask's card's too (D-218).
-  return { ok: true, ...(await rfpCopyOutcome(db, rfp_id, buffer, result)) };
+  const outcome = await rfpCopyOutcome(db, rfp_id, buffer, result);
+  // Answers hold words only: a picture in an edited answer stays in the Word file, and the page says so.
+  const pictures = result.pictures ? ` ${count(result.pictures, "answer")} in the file had a picture the app didn't keep. Keep the Word file for those.` : "";
+  return { ok: true, ...outcome, message: outcome.message + pictures };
 }
 

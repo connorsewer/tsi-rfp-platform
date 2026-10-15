@@ -19,6 +19,8 @@ export interface AnswerRow {
   label: string;
   text: string;
   section: string;
+  /** The heading nearest above the question when it sits below the top one, label first ("2.2 Claims Submission"), so the list can say where a writer is. */
+  subsection?: string | null;
   /** Latest version's status, or null when nothing is drafted. */
   status: string | null;
   version: number | null;
