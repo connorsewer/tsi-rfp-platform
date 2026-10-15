@@ -216,8 +216,10 @@ export function AnswerList({
         {entry.title}
       </div>
     ) : entry.kind === "subsection" ? (
-      <div className="flex h-7 items-end px-4 pb-1 text-meta text-tertiary" role="presentation" title={entry.title}>
-        <span className="truncate">{entry.title}</span>
+      <div className="flex h-7 items-end px-4 pb-1 text-meta text-tertiary" role="presentation">
+        <span className="truncate" title={entry.title}>
+          {entry.title}
+        </span>
       </div>
     ) : (
       <ListRow row={entry.row} href={href(entry.row.requirement_id)} selected={entry.row.requirement_id === selectedId} tabStop={entry.row.requirement_id === stopId} onGo={go} />
