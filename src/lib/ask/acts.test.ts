@@ -208,6 +208,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
+  // D-217: Insights marks no row for a kept table yet, so nothing lights; Insights, Mine, shows the change.
+  insights_keep_table: null,
+  insights_remove_table: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
