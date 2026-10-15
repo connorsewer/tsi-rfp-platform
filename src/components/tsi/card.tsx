@@ -37,11 +37,12 @@ export function Card({
     <Tag aria-labelledby={title && id ? id : undefined} {...attrs} className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-surface shadow-raised", className)}>
       {title && (
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-surface-subtle px-4 py-2">
-          <div className="flex min-w-0 items-center gap-2.5">
+          {/* The lead wraps under the title when the band is too narrow for both (a stage section on a phone). */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
             <h2 id={id} className="text-table font-semibold">
               {title}
             </h2>
-            {lead}
+            {lead && <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">{lead}</div>}
           </div>
           {(meta || actions) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
