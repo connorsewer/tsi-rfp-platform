@@ -1,0 +1,79 @@
+{
+ "key": "b1a6ef411ce09a60bf18a8c410d35d10",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f8606353928773006ad0589f810887d2abc0cbf95b754d4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f8606353928773006ad0589f810887d2abc0cbf95b754d4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f8606353928773006ad0589f810887d2abc0cbf95b754d4e",
+   "delta": "Press the card to write the decision package for the City of Maple Ridge RFP from its requirements, gates and library read. It has not run yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f8606353928773006ad0589f810887d2abc0cbf95b754d4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f8606353928773006ad0589f810887d2abc0cbf95b754d4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29524,
+     "noCache": 3,
+     "cacheRead": 29381,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29524,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 29381
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29592
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f8606353928773006ad0589de71c87d28ab112e00c5b29f0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -17,9 +17,9 @@ import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } fro
 import { policy } from "@/config/policy";
 import { approveResponse, editResponse, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
-import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert } from "./sme";
+import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
-import { reviewerPacket } from "./packets";
+import { evidenceWords, reviewerPacket } from "./packets";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 const flag = (verdict: GovernanceFlag["verdict"], claim_text = "claim"): GovernanceFlag => ({ kind: "citation_check", verdict, claim_text, detail: `${verdict} detail` });
@@ -323,6 +323,26 @@ describe("Expert questions", () => {
     expect(eventTypes(db)).toContain("sme_question.expert_changed");
   });
 
+  // D-210: a person rewords a drafted question; after the link is out the link shows the new words, and an answered one keeps its words.
+  it("rewords a question until it is answered, and says when the link was out already", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: "test" });
+    if (!d.ok) throw new Error(d.error);
+    const id = d.question.sme_question_id;
+    expect(setQuestionWords(db, { sme_question_id: id, subject: "  MFA  coverage ", body: " Does MFA cover every admin account? ", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true, sent: false });
+    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()).toMatchObject({ subject: "MFA coverage", body: "Does MFA cover every admin account?" });
+    expect(eventTypes(db)).toContain("sme_question.words_changed");
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Does MFA cover every admin account?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: false });
+    expect(setQuestionWords(db, { sme_question_id: id, body: " ", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(setQuestionWords(db, { sme_question_id: id, body: "x", actor_id: " " }).ok).toBe(false);
+
+    approveDispatch(db, { sme_question_id: id, approved_by: "nikki.parker" });
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Does MFA cover every admin and service account?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true, sent: true });
+    db.update(sme_questions).set({ status: "answered" }).where(eq(sme_questions.sme_question_id, id)).run();
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Changed.", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "This question is answered, so its words stay as they were asked." });
+  });
+
   it("drops evidence ids the drafter echoed from what an expert reads", async () => {
     const { db, items } = seed([{ text: "Draft." }]);
     addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
@@ -414,7 +434,7 @@ describe("reviewer packets", () => {
     expect(packet?.items.map((i) => i.response_item.response_text)).toEqual(["Security answer."]);
     expect(packet?.items[0].matched_domains).toEqual(["information_security"]);
     expect(packet?.items[0].requested_action).toEqual(["Information Security and application owner: confirm the RBAC controls are current."]);
-    expect(packet?.items[0].evidence).toContain("Source: Library answer 0");
+    expect(packet?.items[0].evidence.map(evidenceWords)).toContain("Source: Library answer 0");
     expect(packet?.due_at).not.toBeNull();
 
     expect(reviewerPacket(db, items[0].item.rfp_id, ernest.person_id)?.items.map((i) => i.response_item.response_text)).toEqual(["Pricing answer."]);

@@ -1,0 +1,79 @@
+{
+ "key": "315e330d3b23576349e96ab13e41c2a2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00e7580243ee7fa0006ad058b22d5c87d2bf93f01f119f79fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e7580243ee7fa0006ad058b22d5c87d2bf93f01f119f79fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00e7580243ee7fa0006ad058b22d5c87d2bf93f01f119f79fa",
+   "delta": "The Debrief currently records this RFP as lost, and the CRM deal also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]] The card below lets you record the updated outcome under your name. Choose **Won** and press it yourself; it has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00e7580243ee7fa0006ad058b22d5c87d2bf93f01f119f79fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e7580243ee7fa0006ad058b22d5c87d2bf93f01f119f79fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30883,
+     "noCache": 3,
+     "cacheRead": 30708,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30883,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cached_tokens": 30708
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30968
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e7580243ee7fa0006ad058b0a5c087d2a05336f970e99e04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

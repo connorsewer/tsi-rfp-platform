@@ -25,6 +25,7 @@ type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { plainDetail } from "@/components/tsi/governance-map";
 
 export { TrustChip };
 
@@ -115,7 +116,7 @@ function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: D
     ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
   ];
   return (
-    <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="doc-h" className="mb-5 border-b border-divider pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="doc-h" className="min-w-0 text-table font-semibold break-words">
           {m.file.name}
@@ -464,7 +465,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
         {r.facts.map((f, i) => (
           <li key={`f${i}`}>
-            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {f.detail}
+            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {plainDetail(f.detail)}
           </li>
         ))}
         {r.family &&

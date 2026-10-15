@@ -7,6 +7,7 @@ import type { ReviewRequestRow } from "@/lib/review/review-links";
 import { actorName } from "@/lib/shell/people";
 import { people } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
+import { Card } from "@/components/tsi/card";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordRouteAnswerAction } from "./actions";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -55,7 +56,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
   return (
     <Frame>
       {done && (
-        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-surface-subtle p-5">
+        <Card as="div" attrs={{ role: "status" }} bodyClassName="flex flex-col gap-2 p-5">
           <h2 className="text-title-sm font-semibold">
             Thanks, {firstName(person)}. {from} has your answer.
           </h2>
@@ -63,7 +64,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
             You said &ldquo;{ROUTE_ANSWER_LABEL[request.action as RouteAnswer] ?? "answered"}&rdquo; on {formatDateTime(request.completed_at)}
             {request.reason ? `: ${request.reason}` : "."} If something changes, tell {from} directly.
           </p>
-        </section>
+        </Card>
       )}
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
@@ -86,10 +87,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
         </section>
       )}
 
-      <section aria-labelledby="what-h" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 sm:p-5">
-        <h2 id="what-h" className="text-title-sm font-semibold text-pretty">
-          {brief.subject}
-        </h2>
+      <Card id="what-h" title={brief.subject} bodyClassName={facts.length ? "p-4 sm:p-5" : undefined}>
         {facts.length > 0 && (
           <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
             {facts.map(([k, v]) => (
@@ -100,7 +98,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
             ))}
           </dl>
         )}
-      </section>
+      </Card>
 
       {(brief.files.length > 0 || brief.portal_documents.length > 0) && (
         <section aria-labelledby="files-h" className="flex flex-col gap-2">
@@ -128,10 +126,12 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
       )}
 
       {brief.notes && (
-        <details className="rounded-md border border-border bg-surface">
-          <summary className="flex min-h-11 cursor-pointer items-center rounded-md px-4 text-body outline-none hover:bg-surface-hover focus-visible:focus-ring">The notice as it came in</summary>
-          <p className="px-4 pb-4 text-body whitespace-pre-line text-pretty">{brief.notes}</p>
-        </details>
+        <Card as="div">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center px-4 text-body outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2">The notice as it came in</summary>
+            <p className="border-t border-divider p-4 text-body whitespace-pre-line text-pretty">{brief.notes}</p>
+          </details>
+        </Card>
       )}
 
       {!done && <RouteAnswerForm firstName={firstName(person)} record={recordRouteAnswerAction.bind(null, token)} />}

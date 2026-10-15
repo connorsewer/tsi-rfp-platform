@@ -83,7 +83,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
     <form
       ref={formRef}
       aria-label="Trust decision"
-      className="flex flex-col gap-4 rounded-md border border-border px-5 py-4"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();

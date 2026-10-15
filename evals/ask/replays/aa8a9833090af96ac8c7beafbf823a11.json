@@ -1,0 +1,73 @@
+{
+ "key": "aa8a9833090af96ac8c7beafbf823a11",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed5d11fe83cec20006ad056d54ad887d29762d3a70db47d5c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed5d11fe83cec20006ad056d54ad887d29762d3a70db47d5c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed5d11fe83cec20006ad056d54ad887d29762d3a70db47d5c",
+   "delta": "The full filtered list is on [Requirements](/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory). [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed5d11fe83cec20006ad056d54ad887d29762d3a70db47d5c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed5d11fe83cec20006ad056d54ad887d29762d3a70db47d5c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15314,
+     "noCache": 3,
+     "cacheRead": 15081,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15314,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 15081
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15390
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed5d11fe83cec20006ad056d4aac487d299f8a36f6ec8457a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -335,6 +335,46 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
   return { ok: true, question, changed: true, links };
 }
 
+export const QUESTION_SUBJECT_MAX = 200;
+export const QUESTION_BODY_MAX = 4000;
+
+/** What `setQuestionWords` hands back: the question, and whether its link was out already (an email sent then kept the earlier words). */
+export type WordsUpdate = { ok: true; question: SmeQuestionRow; changed: boolean; sent: boolean } | { ok: false; error: string };
+
+/** Why a question's words can't change now, or null. Answered and withdrawn questions keep what was asked. */
+export function wordsLocked(q: Pick<SmeQuestionRow, "status">): string | null {
+  return q.status === "answered" || q.status === "withdrawn" ? `This question is ${q.status}, so its words stay as they were asked.` : null;
+}
+
+/**
+ * D-210. A person rewrites a drafted question before the expert answers: the subject, the words, or both.
+ * The link shows the new words; an email already sent kept the earlier ones. One `sme_question.words_changed`
+ * event holds both versions.
+ */
+export function setQuestionWords(db: Db, input: { sme_question_id: string; subject?: string | null; body?: string | null; actor_id: string }): WordsUpdate {
+  const actor_id = input.actor_id.trim();
+  if (!actor_id) return { ok: false, error: "A person has to make this change." };
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
+  if (!existing) return { ok: false, error: "No such question." };
+  const locked = wordsLocked(existing);
+  if (locked) return { ok: false, error: locked };
+  const subject = input.subject == null ? existing.subject : input.subject.replace(/\s+/g, " ").trim();
+  const body = input.body == null ? existing.body : input.body.trim();
+  if (!subject) return { ok: false, error: "Give the question a subject." };
+  if (!body) return { ok: false, error: "Write the question." };
+  if (subject.length > QUESTION_SUBJECT_MAX) return { ok: false, error: `Keep the subject under ${QUESTION_SUBJECT_MAX} characters.` };
+  if (body.length > QUESTION_BODY_MAX) return { ok: false, error: `Keep the question under ${QUESTION_BODY_MAX} characters.` };
+  const sent = existing.status !== "draft" && existing.status !== "pending_dispatch_approval";
+  if (subject === existing.subject && body === existing.body) return { ok: true, question: existing, changed: false, sent };
+  const question = db.update(sme_questions).set({ subject, body }).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).returning().get();
+  writeEvent(db, question, "sme_question.words_changed", "user", actor_id, existing.status, question.status, {
+    domain: question.domain,
+    before: { subject: existing.subject, body: existing.body },
+    after: { subject, body },
+  });
+  return { ok: true, question, changed: true, sent };
+}
+
 /** What `setQuestionExpert` hands back: the question, and how many open links stopped because they were made for the earlier expert. */
 export type ExpertUpdate = { ok: true; question: SmeQuestionRow; changed: boolean; links_stopped: number } | { ok: false; error: string };
 

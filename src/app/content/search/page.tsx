@@ -3,6 +3,7 @@ import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { TrustChip } from "@/components/library/detail/panels";
 import { AskForm, ComposeAnswer } from "@/components/library/ask";
@@ -44,20 +45,17 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
           </Suspense>
         </>
       ) : (
-        <section aria-labelledby="try-h" className="flex flex-col gap-2">
-          <h2 id="try-h" className="text-meta text-muted-foreground">
-            Questions buyers often ask
-          </h2>
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
+        <Card id="try-h" title="Questions buyers often ask">
+          <ul className="flex flex-col divide-y divide-divider">
             {EXAMPLES.map((e) => (
               <li key={e}>
-                <Link href={`/content/search?q=${encodeURIComponent(e)}`} className="block py-2.5 text-table outline-none hover:underline focus-visible:focus-ring">
+                <Link href={`/content/search?q=${encodeURIComponent(e)}`} className="block px-4 py-2.5 text-table outline-none hover:bg-surface-hover hover:underline focus-visible:focus-ring focus-visible:-outline-offset-2">
                   {e}
                 </Link>
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
     </PageFrame>
   );
@@ -87,31 +85,32 @@ async function Answers({ q }: { q: string }) {
   }
   const perAnswer = await estimatedAskCostUsd(db, q, result.hits.map((h) => h.content_item_id));
   return (
-    <section aria-label="Closest entries" className="flex flex-col gap-4">
-      <p className="text-meta text-muted-foreground">
-        {result.ranked_by === "jev"
-          ? `The ${result.hits.length} best of ${result.matched} close entries, ranked by meaning.`
-          : `Ranked by shared words only: the meaning check couldn't run just now.`}
-      </p>
-      <ol className="flex flex-col divide-y divide-border border-y border-border">
-        {result.hits.map((h, i) => (
-          <li key={h.content_item_id} className="flex gap-3 py-3">
-            <span className="w-4 shrink-0 text-meta text-tertiary tabular-nums">{i + 1}</span>
-            <div className="flex min-w-0 flex-col gap-1">
-              <Link href={`/content/${h.content_item_id}`} title={h.title} className="line-clamp-2 w-fit rounded-xs text-table font-semibold text-pretty outline-none hover:underline focus-visible:focus-ring">
-                {h.title}
-              </Link>
-              <p className="line-clamp-2 font-reading text-reading text-muted-foreground">{snippetText(h.snippet)}</p>
-              <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
-                <TrustChip status={h.trust_status} />
-                {h.relevance && <span>{h.relevance.charAt(0).toUpperCase() + h.relevance.slice(1)}</span>}
-                {h.found_only && <span className="text-tertiary">{h.found_only === "meaning" ? "Found by meaning" : "Found by related words"}</span>}
+    <div className="flex flex-col gap-card-gap">
+      <Card
+        id="closest-h"
+        title="Closest entries"
+        meta={result.ranked_by === "jev" ? `The ${result.hits.length} best of ${result.matched}, ranked by meaning` : "Ranked by shared words only: the meaning check couldn't run just now"}
+      >
+        <ol className="flex flex-col divide-y divide-divider">
+          {result.hits.map((h, i) => (
+            <li key={h.content_item_id} className="flex gap-3 px-4 py-3">
+              <span className="w-4 shrink-0 text-meta text-tertiary tabular-nums">{i + 1}</span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <Link href={`/content/${h.content_item_id}`} title={h.title} className="line-clamp-2 w-fit rounded-xs text-table font-semibold text-pretty outline-none hover:underline focus-visible:focus-ring">
+                  {h.title}
+                </Link>
+                <p className="line-clamp-2 font-reading text-reading text-muted-foreground">{snippetText(h.snippet)}</p>
+                <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
+                  <TrustChip status={h.trust_status} />
+                  {h.relevance && <span>{h.relevance.charAt(0).toUpperCase() + h.relevance.slice(1)}</span>}
+                  {h.found_only && <span className="text-tertiary">{h.found_only === "meaning" ? "Found by meaning" : "Found by related words"}</span>}
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      </Card>
       <ComposeAnswer question={q} ids={result.hits.map((h) => h.content_item_id)} titles={result.hits.map((h) => h.title)} estimate={perAnswer} compose={composeLibraryAnswer} />
-    </section>
+    </div>
   );
 }

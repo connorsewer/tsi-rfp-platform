@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { GUIDE_PARAM, GUIDE_PLACES, GUIDE_STAGES, guideStepHref, withGuide } from "@/lib/tour/guide";
 import { chapter } from "@/lib/tour/steps";
 import { useShellState } from "./shell-state";
+import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
 import { PlatformKeys } from "@/components/tsi/kbd-hint";
 
@@ -92,36 +93,39 @@ function Process() {
       <Tabs.Panel
         key={stage.key}
         value={at}
-        className="mt-5 rounded-md border border-border bg-surface p-4 animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-(--ease-out-ui) motion-reduce:slide-in-from-bottom-0 sm:p-5"
+        className="mt-5 animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-(--ease-out-ui) motion-reduce:slide-in-from-bottom-0"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h4 className="text-title-sm">{stage.label}</h4>
-          <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
-            {at === 0 ? "Before the RFP" : `Stage ${at} of ${stages}`}
-          </span>
-        </div>
-        <p className="mt-1.5 max-w-[68ch] text-body text-pretty">{stage.what}</p>
-        <dl className="mt-4 grid gap-x-6 gap-y-1 text-table sm:grid-cols-[auto_1fr] sm:gap-y-3 [&>dd]:max-sm:mb-2">
-          <dt className="text-muted-foreground">Who</dt>
-          <dd>{stage.who}</dd>
-          <dt className="text-muted-foreground">Where</dt>
-          <dd className="flex flex-wrap gap-1.5">
-            {stage.where.map((w) => (
-              <span key={w} className="rounded-xs bg-surface-subtle px-1.5 py-0.5 ring-1 ring-border">
-                {w}
-              </span>
-            ))}
-          </dd>
-          <dt className="text-muted-foreground">Moves on</dt>
-          <dd className="flex items-center gap-1.5">
-            <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-            {stage.next}
-          </dd>
-        </dl>
-        <Link href={guideStepHref(stage.show.chapter, stage.show.step)} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
-          <Compass aria-hidden className="size-3.5" />
-          Show me
-        </Link>
+        {/* The shared card's edge; the stage keeps its own h4 under the dialog's headings, so no band. */}
+        <Card as="div" bodyClassName="p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h4 className="text-title-sm">{stage.label}</h4>
+            <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
+              {at === 0 ? "Before the RFP" : `Stage ${at} of ${stages}`}
+            </span>
+          </div>
+          <p className="mt-1.5 max-w-[68ch] text-body text-pretty">{stage.what}</p>
+          <dl className="mt-4 grid gap-x-6 gap-y-1 text-table sm:grid-cols-[auto_1fr] sm:gap-y-3 [&>dd]:max-sm:mb-2">
+            <dt className="text-muted-foreground">Who</dt>
+            <dd>{stage.who}</dd>
+            <dt className="text-muted-foreground">Where</dt>
+            <dd className="flex flex-wrap gap-1.5">
+              {stage.where.map((w) => (
+                <span key={w} className="rounded-xs bg-surface-subtle px-1.5 py-0.5 ring-1 ring-border">
+                  {w}
+                </span>
+              ))}
+            </dd>
+            <dt className="text-muted-foreground">Moves on</dt>
+            <dd className="flex items-center gap-1.5">
+              <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              {stage.next}
+            </dd>
+          </dl>
+          <Link href={guideStepHref(stage.show.chapter, stage.show.step)} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
+            <Compass aria-hidden className="size-3.5" />
+            Show me
+          </Link>
+        </Card>
       </Tabs.Panel>
       </Tabs.Root>
     </section>

@@ -9,6 +9,7 @@ import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
 import type { FactEdit, FactEditGroup } from "@/lib/facts/edits";
 import { DismissWhy, decidedToast } from "./inbox-review";
+import { Card } from "@/components/tsi/card";
 
 type Decide = (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -20,7 +21,7 @@ function Row({ e, pending, busy, act }: { e: FactEdit; pending: boolean; busy: s
   const [dismissing, setDismissing] = useState(false);
   const on = (key: string) => pending && busy === key;
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0">
+    <li className="flex flex-col gap-2 border-t border-divider py-3 first:border-t-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Link href={`/content/${e.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
           {e.title}
@@ -69,7 +70,7 @@ function Group({ g, decide, onDone }: { g: FactEditGroup; decide: Decide; onDone
   const n = g.edits.length;
   const said = g.stated.length === 1 ? g.stated[0] : `${g.stated.slice(0, -1).join(", ")} or ${g.stated.at(-1)}`;
   return (
-    <li className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0">
+    <li className="flex flex-col gap-1 px-4 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <p className="text-pretty">
           <Link href={`?ev=fact:${g.fact_id}`} scroll={false} className="text-table font-semibold hover:underline focus-visible:focus-ring">
@@ -105,15 +106,12 @@ export function FactEdits({ groups, decide }: { groups: FactEditGroup[]; decide:
   if (!shown.length) return null;
   const total = shown.reduce((n, g) => n + g.edits.length, 0);
   return (
-    <section aria-labelledby="fact-edits" className="flex flex-col gap-2">
-      <h2 id="fact-edits" className="text-table font-semibold">
-        Figures the registry says differently <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
-      </h2>
-      <ul className="rounded-md border border-border bg-surface px-4">
+    <Card id="fact-edits" title="Figures the registry says differently" meta={total}>
+      <ul className="divide-y divide-divider">
         {shown.map((g) => (
           <Group key={g.fact_id} g={g} decide={decide} onDone={(ids) => setGone((s) => new Set([...s, ...ids]))} />
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

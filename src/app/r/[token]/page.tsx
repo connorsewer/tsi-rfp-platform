@@ -5,6 +5,7 @@ import { resolveReviewLink } from "@/lib/review/review-links";
 import { reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntries, packetEntryPath, type PacketEntry } from "@/lib/library/recheck-packets";
 import { Frame, Notice } from "./frame";
+import { Card } from "@/components/tsi/card";
 import { ReviewEntry } from "./entry-view";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -66,17 +67,19 @@ function PacketIndex({ db, packet, entries }: { db: Db; packet: string; entries:
           ? "These library answers are due for their periodic recheck. Open each one: approve it if it still holds, or edit it if something changed. Each takes a minute."
           : `${ask ? `${ask} ` : ""}Open each one: approve it if it holds, or edit it if something needs to change.`}
       </p>
-      <ol className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
-        {entries.map((e) => (
-          <li key={e.index} className="flex items-center gap-3 px-4 py-3 text-body">
-            <span className="w-5 shrink-0 text-tertiary tabular-nums">{e.index}</span>
-            <a href={packetEntryPath(packet, e.index)} className={cn(LINK_ALONE, "min-w-0 flex-1 truncate")}>
-              {e.title}
-            </a>
-            <span className={state(e) === "Done" ? "text-foreground" : "text-muted-foreground"}>{state(e)}</span>
-          </li>
-        ))}
-      </ol>
+      <Card id="entries-h" title="Entries" meta={`${done} of ${entries.length} done`}>
+        <ol className="flex flex-col divide-y divide-divider">
+          {entries.map((e) => (
+            <li key={e.index} className="flex items-center gap-3 px-4 py-3 text-body">
+              <span className="w-5 shrink-0 text-tertiary tabular-nums">{e.index}</span>
+              <a href={packetEntryPath(packet, e.index)} className={cn(LINK_ALONE, "min-w-0 flex-1 truncate")}>
+                {e.title}
+              </a>
+              <span className={state(e) === "Done" ? "text-foreground" : "text-muted-foreground"}>{state(e)}</span>
+            </li>
+          ))}
+        </ol>
+      </Card>
     </Frame>
   );
 }
