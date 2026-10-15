@@ -129,7 +129,7 @@ describe("the other RFPs", () => {
   it("PLAN's Addendum 1 is a scan whose bid bond nobody has checked against the page, as Ask reads it", async () => {
     const w1 = principalFor(fx, "W1");
     const files = (await readView(db, w1, `/rfps/${fx.rfps.PLAN}/package`)) as { ok: true; data: { files: Array<{ name: unknown; scan?: string }> } };
-    expect(files.data.files.filter((f) => f.scan).map((f) => [f.name, f.scan])).toEqual([[expect.objectContaining({ text: "RC-26-019 Addendum 1.pdf" }), "1 of 2 pages are scans, read from the picture, some doubt (78%)"]]);
+    expect(files.data.files.filter((f) => f.scan).map((f) => [f.name, f.scan])).toEqual([[expect.objectContaining({ text: "RC-26-019 Addendum 1.pdf" }), "1 of 2 pages is a scan, read from the picture, some doubt (78%)"]]);
     const reqs = (await readView(db, w1, `/rfps/${fx.rfps.PLAN}/requirements`)) as { ok: true; data: { rows: Array<{ text: unknown; scan?: string }> } };
     expect(reqs.data.rows.filter((r) => r.scan).map((r) => r.scan)).toEqual(["Read from a scan, some doubt (78%); no one has checked its words against the page yet"]);
   });

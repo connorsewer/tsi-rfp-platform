@@ -1,3 +1,4 @@
+import { LeadInNote } from "@/components/write/lead-in-note";
 import { expertDetail } from "@/lib/governance/expert-text";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
@@ -17,7 +18,9 @@ import { expertQuestionFor, reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntryPath, type PacketEntry } from "@/lib/library/recheck-packets";
 import { actorName } from "@/lib/shell/people";
 import { Frame, Notice, firstName, isPast } from "./frame";
-import { recordExpertAnswerAction, recordReviewAction } from "./actions";
+import { recordExpertAnswerAction, recordReviewAction, replyOnLinkAction } from "./actions";
+import { LinkComments } from "@/components/review-link/link-comments";
+import { threadsOnLink, type LinkThread } from "@/lib/comments/link";
 import { IntakeRouteView } from "./intake-route-view";
 import { FormError } from "@/components/tsi/form-error";
 import { GoNoGoLinkView } from "./go-no-go-view";
@@ -94,6 +97,10 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   const overdue = request.status === "open" && isPast(request.due_at);
   const requester = actorName(request.requested_by);
   const library = request.target_type === "content_item";
+  // D-204: the team's open comments on this question, and the checks' notes, sit above the words to confirm.
+  const threads: LinkThread[] = library ? [] : threadsOnLink(db, request);
+  const canReply = link.state === "open";
+  const flaggedNow = !!answer?.flags.some((f) => f.verdict === "blocked" || f.verdict === "red");
 
   const entries = nav?.entries ?? [];
   // After recording, the next open entry in the packet is one tap away.
@@ -149,7 +156,41 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
           </h2>
+          <LeadInNote rows={packet.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
+        </section>
+      )}
+
+      {answer && (flaggedNow || threads.length > 0) && (
+        <section aria-labelledby={threads.length ? "notes-h" : undefined} aria-label={threads.length ? undefined : "Notes from our checks"} className="flex flex-col gap-3">
+          {threads.length > 0 && (
+            <h2 id="notes-h" className="text-title-sm font-semibold">
+              Comments from the team
+            </h2>
+          )}
+          {threads.length > 0 && <LinkComments threads={threads} replyingAs={packet.reviewer?.name ?? null} reply={canReply ? replyOnLinkAction.bind(null, token) : undefined} />}
+          {flaggedNow && (
+            <div className="flex flex-col gap-2">
+              <p className="flex items-center gap-2 text-table font-semibold">
+                Our checks flagged <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
+              </p>
+              <ul className="flex flex-col gap-1.5 text-table">
+                {answer.flags
+                  .filter((f) => f.verdict === "blocked" || f.verdict === "red")
+                  .map((f, i) => {
+                    const claim = stripMarkers(f.claim_text);
+                    const detail = expertDetail(f.detail);
+                    // Change 15: a detail that opens on the words it flags already quotes them, so the claim isn't said twice.
+                    return (
+                      <li key={i} className="text-pretty text-muted-foreground">
+                        {!/^["“]/.test(detail) && <><span className="text-foreground">&ldquo;{claim}&rdquo;</span> </>}
+                        {detail}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 
@@ -196,28 +237,6 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
               </p>
             )
           ) : null}
-          {answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red") && (
-            <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-2 text-table font-semibold">
-                Our checks flagged <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
-              </p>
-              <ul className="flex flex-col gap-1.5 text-table">
-                {answer.flags
-                  .filter((f) => f.verdict === "blocked" || f.verdict === "red")
-                  .map((f, i) => {
-                    const claim = stripMarkers(f.claim_text);
-                    const detail = expertDetail(f.detail);
-                    // Change 15: a detail that opens on the words it flags already quotes them, so the claim isn't said twice.
-                    return (
-                      <li key={i} className="text-pretty text-muted-foreground">
-                        {!/^["“]/.test(detail) && <><span className="text-foreground">&ldquo;{claim}&rdquo;</span> </>}
-                        {detail}
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
-          )}
           {packet.sources.length > 0 ? (
             <details className="group rounded-md border border-border bg-surface">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
@@ -283,6 +302,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
   const requester = actorName(request.requested_by);
   const who = firstName(p.reviewer?.name ?? "there");
   const overdue = !done && isPast(request.due_at);
+  const threads = threadsOnLink(db, request);
   if (!p.question) {
     return (
       <Frame>
@@ -329,7 +349,17 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
+          <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>
+        </section>
+      )}
+
+      {threads.length > 0 && (
+        <section aria-labelledby="c-h" className="flex flex-col gap-3">
+          <h2 id="c-h" className="text-title-sm font-semibold">
+            Comments from the team
+          </h2>
+          <LinkComments threads={threads} replyingAs={p.reviewer?.name ?? null} reply={done ? undefined : replyOnLinkAction.bind(null, token)} />
         </section>
       )}
 

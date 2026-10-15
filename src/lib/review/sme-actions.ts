@@ -174,7 +174,7 @@ export const SME_ACTIONS = {
         });
       } catch (err) {
         // As answer_revise: the allowance by name, and a drafter whose answer never fit (logged by the gateway) as the act failing.
-        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope });
+        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope, period: err.period });
         if (err instanceof Error && err.name === "GenerateError") return refusal("act_failed", { act: "Draft a question to an expert" });
         throw err;
       }

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Pencil, Plus } from "lucide-react";
+import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -406,6 +407,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
       <DropdownMenuContent align="end" className="max-h-80 w-auto min-w-48 overflow-y-auto">
         {people.map((p) => (
           <DropdownMenuItem key={p.id} onClick={() => give(p.id)}>
+            <Avatar name={p.name} id={p.id} size="xs" decorative />
             {p.name}
           </DropdownMenuItem>
         ))}

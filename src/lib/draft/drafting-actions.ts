@@ -6,6 +6,7 @@ import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { decideProposed, pageDecision } from "@/lib/changes/proposed";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { currentResponse } from "@/lib/domain/latest-version";
@@ -278,7 +279,7 @@ export const DRAFTING_ACTIONS = {
     preview: (i, { db }) => P.consistencyPreview(db, i),
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return startConsistency(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
     },
   }),
@@ -295,7 +296,7 @@ export const DRAFTING_ACTIONS = {
     preview: (i, { db }) => P.applyNotesPreview(db, i),
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return applyDraftingNotes(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
     },
   }),

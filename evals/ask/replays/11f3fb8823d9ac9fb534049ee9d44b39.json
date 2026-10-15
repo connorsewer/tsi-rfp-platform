@@ -1,0 +1,93 @@
+{
+ "key": "11f3fb8823d9ac9fb534049ee9d44b39",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08d36cb5361cb056006ad01c8a942087d29a8201bd96168d7d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d36cb5361cb056006ad01c8a942087d29a8201bd96168d7d",
+     "reasoningEncryptedContent": "gAAAAABq0ByKa84MME3D4s2yz5jGA2H3VcqZciNkzUz9aJIxMsWyTIsWE-oiwPLWl8pa3awPDWzEMfZnG094pMVjNSKiahWpsXVv8P8KG4XCSXpnKhhuw1W4WVb8jC3EfGY3rpdU7gSSOZoqfV1EvVNLc00zCef0qMCmD42KDTQ9BV3TCYyrb-MVw58X9l6bagGxWrju7rB04uPXDz_--zsSY8y2iXPDKy6QhVq06jmR8guLEHJs1BZ_CRHst3wb32ZWklacH3XEpS9dq-iS1w8Gb8qLAZAXKoAlvT-FihuG1vp6laCyYJZTOjuqZ4cBtqA-Uo4w_yq7eG3nIjRoH2xVsPDoevl2RE8hIzkOCFQgyX2oKlHAFOTsKTJG36NDQmtSIGMHEuiMonG5VEzM_E3BJoa1SWnuLZeTWcQENjeomMhBpfd79caBnjAF6sOzNLLULiz750X4_sGZaLZ7xmApt9QlLlRgIzQVpb1oZfhR5F9YP8Rz_19bNBOKrDFOyRCSNNoC_1xgUdDiHjPSLFFkoACjAsbWk2Foj0mpy7sK0dwr-L5k8etcPMWaxG-0_5cQadesqiBnYh54pRgA4Xl-e0mzU3MO6AgoBaxmocMHlnb3B1qvOD2g6dan6SHR96R6ZEl53YcW_w7xan-fH4Dmb7lyJZk03fXrNqmLMKrVVBerafDXy3PGxQeeVb6eRHb2unjsXk9UtqwVgn8mTA2vpfGdIVrRPKdMUMvFu5iNizfK7migtdUT2_9XYhypYUX7dBoggInozNh_fk9zdaG1ss7mWUd8UCeJzcqvBQNYCbdk_WLZj0SmBAoBSKZkIlLVAh7iybL4mDaJq9mBpSWTkT_GAV8r3UMNPBrA7L9h4DFlX3ITwZcqoxGhTwU8Nhu0Zo7BARlTfsPFhNPe8CMbJraJYloPc5Ww4SDWnnAVQVyPKdY1BTeQX6iSGlVTuTMu-GZotAZrV6Y5fPQMeXSpJvA4q6YniG-37qraLcEis9qtUuf_T12n-id03a8sTtMgNaJ2hrh3hWo1w7v1IRbfceI8n1kMX8FLdxJ-o1iyTc-gpq9uXDcIpWxhQnI8b75dQCaholk3l-6LQNgDUAxBGudCRY9RFP6QPv-IwUPzEFzZAEJglD-kQtHXpw9uBc-tKujg3U4kU1-tBkCrmeBuxEivyJ1QJbo2ngsi2vAEP8AtzPRlL66uzHBavZV0j_Xh2jA5x5OT"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08d36cb5361cb056006ad01c8a942087d29a8201bd96168d7d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08d36cb5361cb056006ad01c8a942087d29a8201bd96168d7d",
+     "reasoningEncryptedContent": "gAAAAABq0ByLpJFFyb7vBzJtHCVgTXwJhJYIG8U3a8GckboVdz6B9vRPlpQyfSpQmMEtD4lc-MX04QbCNjFAfejQwuwtNylf0wKiAIfAWrStFcBMOplQ6BRumjWKSGJhSRBb3hq83m3c0qDtghWx2EubzjxQ-TvypTVqorR4hL1a-nZkdNHZGGHvNeq-yRO_whOgreSzV3g2n_w_2X5CoaNrC_ulxUB2ArvFO8qRMd432_W1X8lkbwD7LzcVDIIOuF1RrQqp2KJONgxdPYPF5VXZo0191-d6wQqzsisIwY3Opvc-5f9mf45bhTYnIed7z5OS9exgRmK2AEhhcCqDCBtPux_iw71QTb5mkv2WA35lSU3Hp_OAsW6-AUSAybhqU4C649RX7kBgbZg5IoD6uca21e9lawQX0bWuNXgeyMZFPIF0bTQSafErAvuFuyB0QE93SyDqoEYx5zHnYaVuXiBBIR4XjT58lBigrrXfon0G3_Xm-r7Y0jk6XUUEwDpJhngzwCmIaaGYEveVgFlstj0jolDTf2yewGpn4SM-RVVZG81Rs42hgpdDjDTRSfcQOqGOsXCVZPB1z55rVMonKVIWqAI7Mc9GMQttmrBMFuxb_VXYCaEk9--BjGcvo3X87bGdw9MJvFlIg2IzpQnke9YpR27jFwo_T8_hOEsnAMpAzE7NJCL_AHasUrWtiHhdvTI4kqkAECaE_R4zAX50jyk8KoQXfBIJf7CVKGGJXdiccsqjqEEds5I9Rv14KGfXTksz14wXCB3ODPHdGacvqWVKnCWxkZ0r_EAQTxH1puD2V3jWfRhv9KolO7Ap9KFPIMFFS0_6lccA9NIuyUsppiAmuZTRajuqhS7ltWP4Ov8-4bDVjDZV_h_cO9bBsiy_ZT8Qz0oKH9aQgBZ9U575Gr2BUGJnDwaA-alfz3liiguWQCIm3t32hyBSQMziaa1HB_aMNJH53Cf_GCPhLY9sEd1MSuFgBmXG4VnxugySAyahpXIgpczQdspk6oXHYcfce_l398cYEo9JOm0jLrbSyMz28CYVI4cZwl2ikMs4sxdzuOeI2z7JTaGy2RyFFpz3SA4KBSZgC7GtiTfhho_r1IXf2YH6YmsWNpjvnQ8b7GT22QzOmfsH6aVrz2zUyJXPyK2N8qJHnfSn9XhEcwn9q009MU6cf0guB35iUhHSEPyQUpltfDL1bu2WdcTZiZjuQP0mmv-vljgNSxG-_ZwBPSxXqdcc7t71Wvt_4DhxyEUB4zBaBLqh0IyVedpvN0nxxO9b4OruPqYe9V6anVY2YW9kKcXyII0nf-Wv8460SgpG7fUPw8EU6XtKxwGZyOx5wcA2yR4aB8vJ58A3SNEfo8-NIyJTUJ5reiPrAcWE3z_-mxVpaGbvrURRw0uUl8OxD5JwikfnZPOq_vcuTLevfhRxQ44O6TikodFytYV-TQTSJ6ga8ZSifWnnioRNezWZBHw4r_Hz2VbroQ-0BqA0k5lU5RGvMz3vNahQOF2vkM_60EvtGOQUzXI6rWjzrSZ3r-gCgXYNr1vWx5GyXAXwCFhaxCI47IkG6F0Uh64vwGy6wyId1nLnp99f1I5DL6RSjVS-d41NBNYvTB_6hmcHPAvATxkKkY_z16aM4-dNMl0gKJF6xu75iTRB1XKINZ-37JshRDJ_c_lWP-Pi7s6ZfLY3vkWlMyR6LnyEbsuUeuWjM_dsNC6DwHfgdT1CovsxoEODRVw2q3IZnPxv684LUf5HAYIZhT0ARK-A7yjCpG00mxjUaOP8CivTkX1rir0ETyqXwIPPVKd7qD-9g41i0UwWKsTC5AZ7kJgu2lseupAKzL5LDqizJ0123BPpJ5pV5Rekfuku0Dv99foG02xlstBcVkuDMVezpzaeMOX0npYBv5FhWMFSHg8_JCTKG66g3peXUKJZLgwgdSm9ccUOL_aOySDSPxNbsBKPtbiLZmc9XkqMg9gsFpczDIg6bgdpavHMpi19VIqH9BkUCBbCbWgsUZ42V72S1t-XJ8FWhhUzNcsaPPOK3XH3tWP8qGPL3PXXADwei_OdH4t5BTcjn1YTPH4FeuHe0WxcW_o8Yq1GO4DcGxO8FH0ZUOBAm-8Ej4F3rzqRSqf_VlA9e_lfjShJXPaP_99NrSL9qw9_mcCs5dLYmRCKed31TrAEAnKD3-lGv0CftRNgmr6sufU7wDJSnzfBR2CFpvi8-o7cYwdgAJl2ig3oOTS22kOz0AAhkiZdnjWZRtcr6yBg5Y_zS8HzUXjxIsVqK8M159Jx6pTjW3Z-bHkBiLAjdCdWpdd4GoLegQveAz2pvdxUa8Qup2t9Fq7vrgnL4ElNC6WicwVyG7JWZBzXSPH_g44dQF-NNRD6xccIio35EGK9KT32VCtPNouBi0n5WQU2NDCgogRoYk9lBdiyMhSUhx9tKpaEsB4sUMoTJJleueZBqxTpCpXg7JXvf2DyHJUlkQ29lNVV3oiRqCiZLzrSphYRqsy5NhDlqFNbP8GsgvAS8nX60aZfOOPFtv8Yp6XqXFHKcpqvcaLdhIEBL3K1JOlqKztww-YqjiARh4VE"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08d36cb5361cb056006ad01c8b8e1487d29a0ee63f40db91dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d36cb5361cb056006ad01c8b8e1487d29a0ee63f40db91dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08d36cb5361cb056006ad01c8b8e1487d29a0ee63f40db91dd",
+   "delta": "Walt Brennan’s Ask conversations aren’t available in the RFP pages I can read. The Activity page shows RFP events, not his Ask messages, so I couldn’t determine what he asked. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08d36cb5361cb056006ad01c8b8e1487d29a0ee63f40db91dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08d36cb5361cb056006ad01c8b8e1487d29a0ee63f40db91dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11505,
+     "noCache": 3,
+     "cacheRead": 4375,
+     "cacheWrite": 7127
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 80,
+     "reasoning": 85
+    },
+    "raw": {
+     "input_tokens": 11505,
+     "input_tokens_details": {
+      "cache_write_tokens": 7127,
+      "cached_tokens": 4375
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 85
+     },
+     "total_tokens": 11670
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08d36cb5361cb056006ad01c89fb2887d2982b5086e6b57fdd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

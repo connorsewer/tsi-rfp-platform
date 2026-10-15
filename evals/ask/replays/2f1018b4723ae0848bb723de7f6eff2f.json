@@ -1,0 +1,79 @@
+{
+ "key": "2f1018b4723ae0848bb723de7f6eff2f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059b139a9adf4a1c006acffc00245487d28f2e22ae8d8d700f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059b139a9adf4a1c006acffc00245487d28f2e22ae8d8d700f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059b139a9adf4a1c006acffc00245487d28f2e22ae8d8d700f",
+   "delta": "Press the card to authorize work on the Denver Health RFP before the pursue decision, under the hours cap you set. Nothing is authorized until you press it. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059b139a9adf4a1c006acffc00245487d28f2e22ae8d8d700f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059b139a9adf4a1c006acffc00245487d28f2e22ae8d8d700f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27830,
+     "noCache": 3,
+     "cacheRead": 27615,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27830,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 27615
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27897
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059b139a9adf4a1c006acffbfed91c87d2b90aff5dbaea7af6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,16 +1,15 @@
 import { and, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { allowanceFor, spendWindowStart, weekStart } from "@/lib/ai-gateway/spend";
+import { allowanceFor, allowancePeriod, personResetsAt, personWindowStart, type AllowancePeriod } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 
 /**
  * The spend hover and `spend_mine`. AI spend, not Ask spend: the allowance
- * counts everything the person starts, Draft all included (D-182). This week runs from Monday
- * 00:00 TSI time (D-158), or from a later reset; a turn is counted by its correlation id.
+ * counts everything the person starts, Draft all included (D-182). A writer's or viewer's week runs from Monday
+ * 00:00 TSI time (D-158), a super admin's day from midnight on the team's clock (D-207), or from a later reset; a turn is counted by its correlation id.
  */
 
-const DAY_MS = 86_400_000;
 const round = (usd: number) => Math.round(usd * 10_000) / 10_000;
 
 /** What counts toward spend: not a call the ceiling refused, and not Typesafe's judge, which has its own budget. */
@@ -18,23 +17,25 @@ const counted = (where: SQL | undefined) => and(where, ne(ai_runs.status, "refus
 
 export interface MySpend {
   since: string;
-  /** When the allowance starts again: next Monday 00:00 TSI time. */
+  /** When the allowance starts again: midnight for a day allowance, next Monday 00:00 TSI time for a week's. */
   resets_at: string;
+  /** How long the allowance lasts: a super admin's is a day (D-207), everyone else's a week. */
+  period: AllowancePeriod;
+  /** What the person has spent in that period; the name predates the daily allowance. */
   this_week_usd: number;
   allowance_usd: number;
 }
 
 export async function spendOf(db: Db, actor_id: string, now: Date = new Date()): Promise<MySpend> {
-  const since = spendWindowStart(await getSpendWindowStart(db), now);
+  const period = allowancePeriod(db, actor_id);
+  const since = personWindowStart(await getSpendWindowStart(db), period, now);
   const week =
     db
       .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
       .from(ai_runs)
       .where(counted(and(eq(ai_runs.spend_owner, actor_id), sql`${ai_runs.generated_at} >= ${since}`)))
       .get()?.usd ?? 0;
-  // Eight days after this Monday is next week's Tuesday; its week starts on the Monday wanted, in TSI time across a clock change.
-  const resets_at = weekStart(new Date(weekStart(now).getTime() + 8 * DAY_MS)).toISOString();
-  return { since, resets_at, this_week_usd: round(week), allowance_usd: allowanceFor(db, actor_id) };
+  return { since, resets_at: personResetsAt(period, now), period, this_week_usd: round(week), allowance_usd: allowanceFor(db, actor_id) };
 }
 
 /**

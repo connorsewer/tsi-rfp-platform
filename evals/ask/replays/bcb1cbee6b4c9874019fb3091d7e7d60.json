@@ -1,0 +1,79 @@
+{
+ "key": "bcb1cbee6b4c9874019fb3091d7e7d60",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ea6775d37394506006acffc351bc487d2bb4cd5023781644a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea6775d37394506006acffc351bc487d2bb4cd5023781644a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ea6775d37394506006acffc351bc487d2bb4cd5023781644a",
+   "delta": "Use the card to record where the response meets instruction #41, which calls for submission through the county’s e-procurement portal by 2:00 PM Central on the due date. It is still open; nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ea6775d37394506006acffc351bc487d2bb4cd5023781644a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea6775d37394506006acffc351bc487d2bb4cd5023781644a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28423,
+     "noCache": 3,
+     "cacheRead": 28147,
+     "cacheWrite": 273
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28423,
+     "input_tokens_details": {
+      "cache_write_tokens": 273,
+      "cached_tokens": 28147
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28499
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ea6775d37394506006acffc33d42487d284f824dd69d0ca38",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

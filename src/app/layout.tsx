@@ -7,6 +7,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/shell/prefs";
 import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
+import { ViewAsBanner } from "@/components/shell/view-as";
 import { Toaster } from "@/components/ui/sonner";
 import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { KeymapProvider } from "@/components/shell/keymap";
@@ -22,7 +23,7 @@ import { AddressProvider } from "@/components/shell/address";
 import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
-import { me, myViewer, READ_ONLY } from "@/lib/shell/me";
+import { me, myViewer, READ_ONLY, shownMe } from "@/lib/shell/me";
 import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
@@ -83,12 +84,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </html>
     );
   }
-  const who = await me();
+  const real = await me();
+  const who = await shownMe();
+  // A super admin looking as a writer (view-as.ts): the shell says so, and the way back is one press.
+  const viewAs = real.role === "super_admin" && who.role === "writer";
   // The rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
   const shell = shellState(getDb(), path, await myViewer(), undefined, who);
   const name = who.name;
   // The person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
-  const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin" };
+  const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin", canViewAsWriter: signInOn() && real.role === "super_admin", viewAs };
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
@@ -113,6 +117,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                           initialDensity={density}
                           initialEvidenceWidth={evidenceWidth}
                           ask={askOn()}
+                          banner={viewAs ? <ViewAsBanner /> : undefined}
                           topBar={<TopBar staging={isStagingCopy()} />}
                         >
                           {children}

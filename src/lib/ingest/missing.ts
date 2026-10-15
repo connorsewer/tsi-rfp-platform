@@ -20,7 +20,7 @@ export interface PlainMissing {
   look: string;
 }
 
-const PLAIN: Array<{ when: RegExp } & PlainMissing> = [
+const PLAIN: Array<{ when: RegExp; numbered?: true } & PlainMissing> = [
   {
     when: /captur|partial|incomplete|truncat|unreadable|scanned|\bocr\b|not (?:fully )?(?:read|extracted)|cut off/i,
     line: "Some files may not have been read in full.",
@@ -31,7 +31,7 @@ const PLAIN: Array<{ when: RegExp } & PlainMissing> = [
     line: "No pricing form came with the RFP.",
     look: "Check the buyer's portal for a pricing or cost form, or ask the buyer whether one is coming.",
   },
-  { when: /addend|amendment/i, line: "An addendum may exist that isn't in the files.", look: "Check the portal for addenda issued since the RFP was posted." },
+  { when: /addend|amendment/i, numbered: true, line: "An addendum may exist that isn't in the files.", look: "Check the portal for addenda issued since the RFP was posted." },
   {
     when: /\bq\s*&\s*a\b|questions and answers|clarification/i,
     line: "The buyer's answers to questions aren't in the files.",
@@ -46,8 +46,34 @@ const PLAIN: Array<{ when: RegExp } & PlainMissing> = [
  */
 export function plainMissing(item: string): PlainMissing | null {
   const hit = PLAIN.find((p) => p.when.test(item));
-  return hit ? { line: hit.line, look: hit.look } : null;
+  if (!hit) return null;
+  // A numbered addendum keeps its numbers, so Addendum 2 and Addendum 3 are two rows, not one line twice.
+  const n = hit.numbered ? addendumNumbers(item) : [];
+  if (!n.length) return { line: hit.line, look: hit.look };
+  const named = n.length === 1 ? `Addendum ${n[0]}` : `Addenda ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+  return { line: `${named} ${n.length === 1 ? "isn't" : "aren't"} in the files.`, look: `Check the portal for ${named} and add ${n.length === 1 ? "it" : "them"} under Files.` };
 }
+
+/** "Addenda 1 and 2", "Addendum No. 3", "addenda 1-3": the numbers named, in order. */
+function addendumNumbers(item: string): number[] {
+  const list = /\b(?:addend(?:um|a)|amendments?)\s*(?:no\.?|nos\.?|number|#)?\s*(\d+(?:\s*(?:,|&|and|-|\u2013|through|to)\s*(?:#\s*)?\d+)*)/i.exec(item)?.[1];
+  if (!list) return [];
+  const out = new Set<number>();
+  // An addendum number is short: "Addendum 1 to 2027-ITN-0008" names addendum 1, not a range to 2027.
+  const short = (d: string) => d.length <= 2;
+  for (const [i, [, a, b]] of [...list.matchAll(/(\d+)(?:\s*(?:-|\u2013|through|to)\s*(\d+))?/g)].entries()) {
+    if (i > 0 && !short(a)) break;
+    const from = Number(a);
+    out.add(from);
+    const to = b ? Number(b) : from;
+    if (b && !(short(b) && to > from && to - from <= 9)) break;
+    for (let k = from + 1; k <= to; k++) out.add(k);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+
+/** Two of the reader's items that read as the same line are one row. */
+export const shownAs = (item: string) => plainMissing(item)?.line ?? missingKey(item);
 
 export interface HandledMissing {
   item: string;
@@ -82,14 +108,20 @@ export function missingState(db: Db, rfp_id: string): MissingState {
     const item = e.metadata.item;
     if (typeof item === "string") latest.set(missingKey(item), e);
   }
+  const rows = new Map<string, string[]>();
+  for (const item of suspected) {
+    const shown = shownAs(item);
+    const same = rows.get(shown);
+    if (!same) rows.set(shown, [item]);
+    else if (!same.some((i) => missingKey(i) === missingKey(item))) same.push(item);
+  }
   const open: string[] = [];
   const handled: HandledMissing[] = [];
-  const seen = new Set<string>();
-  for (const item of suspected) {
-    const key = missingKey(item);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const e = latest.get(key);
+  for (const items of rows.values()) {
+    // The row reads as its newest handling or reopening, under any of the words behind it.
+    const [item, e] = items
+      .map((i) => [i, latest.get(missingKey(i))] as const)
+      .reduce((a, b) => ((b[1]?.sequence ?? -1) > (a[1]?.sequence ?? -1) ? b : a));
     if (e?.event_type === "package.missing_handled") handled.push({ item, by: e.actor_id, at: e.event_at, note: e.reason });
     else open.push(item);
   }

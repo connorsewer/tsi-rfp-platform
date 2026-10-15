@@ -29,12 +29,10 @@ export function scanSummary(
   form: "long" | "short" = "long",
 ): string {
   const scanned = scan.pictures + scan.layers + scan.pending + scan.not_read.length;
+  const verb = scanned === 1 ? "is a scan" : "are scans";
+  const of = scan.pages ? `${scanned} of ${scan.pages} pages ${verb}` : `${count(scanned, "page")} ${verb}`;
   // The short form fits a narrow cell: the count, and the band when any page was read from the picture.
-  if (form === "short") {
-    const n = `${scanned} ${scanned === 1 ? "scan" : "scans"}${scan.pages ? ` of ${scan.pages} pages` : ""}`;
-    return scan.pictures && scan.confidence != null ? `${n}, ${bandLine(scan.confidence)}` : n;
-  }
-  const of = scan.pages ? `${scanned} of ${scan.pages} pages are scans` : `${count(scanned, "page")} ${scanned === 1 ? "is a scan" : "are scans"}`;
+  if (form === "short") return scan.pictures && scan.confidence != null ? `${of}, ${bandLine(scan.confidence)}` : of;
   const how = [
     scan.pictures ? `read from the picture${scan.confidence != null ? `, ${bandLine(scan.confidence)}` : ""}${scan.doubtful_pages.length ? `, ${count(scan.doubtful_pages.length, "page")} doubtful` : ""}` : "",
     scan.layers ? `${count(scan.layers, "page")} kept the scan\u2019s own text` : "",

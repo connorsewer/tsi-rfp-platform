@@ -4,6 +4,7 @@ import { defineAction } from "@/lib/actions/define";
 import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
@@ -300,7 +301,7 @@ export const REQUIREMENT_ACTIONS = {
     lasting: "Reading again runs a model, charged to you, and requirements nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },
@@ -323,7 +324,7 @@ export const REQUIREMENT_ACTIONS = {
     lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
       return { ok: r.ok, message: r.message };
     },

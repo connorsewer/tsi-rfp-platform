@@ -1,0 +1,99 @@
+{
+ "key": "77fd6229076bd2bf0e37b729627f1d47",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f9b5575998c5c3a006ad0030c453c87d292c9132a20aea698:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f9b5575998c5c3a006ad0030c453c87d292c9132a20aea698",
+     "reasoningEncryptedContent": "gAAAAABq0AMMmx3AZ2XvaEx29Se2aG2F0CFOakYrGQ1W2qUEtQUIA52HEtlGdV1i7f8eIvLBcxEJqKcUXIEydCqzSCqqHe067uHOhsbPuTMMUW1iLldqvRAmAQoFUYmoSjDCmzZPfzprUo4ck_zyaa7SKTvw1b8PZqe7C8WV-c96qAEZqLFLLOwz3NoL7psEkmRY6rW5ZtVXvUXzJVZSpOByv6-ZOc-tB5A6mFruJr8mBuNbk6D-tpTgINDo8z6RKUx3MH9WmxQfxBjMrD9Ne2Z1rxbzmJ3AoXve4J1jRRi_V4ABKPRdnPCX3rd9NjBP0o8eE3uumJpPxlIsK6sVLywdQ9-LUT0RIaoSamtMnrJKanBlKKMX_BYzyP9OQaFCUuEIb1ugj-9PUbwKKQFFypsHixwLCdXj88z26XCzTrxUMV1F--OP3KsImphCn3r9_QscHrcBRmStnrPgMVSXIqspGJjfk_MiyI14salBbFebFbk2j0shork2RuDzGmG7ikwV4uz5M6z9_aoEtpxGgIWnGOC07EsTnts_Jo2jWMW4bhFQ3ajNzjWXszFLXei5nHckA7mbrSIwwscMbLHC3BXjPultwVyphvUbZ_0y0pD3C8X9l1--7o68nRSAeMd4FRnRjPF3fRPO4lzruQouug3hLhZI2W2Xyxpf2DYoUi-RqApv6ocZbw82Q_D9YBfhP8Q3VsGyUVYAVTItaBMxpuINGPzYsFOXEHxKVlo0ns42dQ5nyZUaYMt8BuoWNrGvsqQzyDi1m5cXJXB_vrxh4vV02DyHxvLwF2NzIUyubGe_17ZHp1YC61DLvdVVQ6ROGXO9SICGdraPOYvilxPgnG1OLgzgbm3m-o7_BOtahFnj4kFyu5cfPEV-SE2E-jd1-DdHB4BYXRZ0GD4SfBw9WpIGwRYE6zNbC9G5k97IyrhBJ-Wy9gfeyTDddDb35o4-JysP_ZRjWEqEMdAGTBO0CRUal6W-wwTplnKPUfL-aWTsioPSEICJLWLy00hEdvA5pPeaOZYfo9bm5elJu_81B0rY9AHnLw-9S6Mew_UW_2ZSTr_5_QndDbUS0EY5lnO9HGvg6662zfxYxNtEcE8DiKD8ZMtV886_49HKnIy_L4ABhCKnBz4-4ePO9rtG0ts0sNeKQo4zaFiElOpCUnLPCx4C8Gn1R8egOu0hHQk4bR7ZUavIKCijRPycD0YcJQOVOK1cWvH0Yxx2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f9b5575998c5c3a006ad0030c453c87d292c9132a20aea698:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f9b5575998c5c3a006ad0030c453c87d292c9132a20aea698",
+     "reasoningEncryptedContent": "gAAAAABq0AMM_cnae0tMwx_1uG6C7j93_ugYX5jSGyFvd45lDFRxB5HUdphmFzESNPUFPV5bNTsNjpjUOv9fHDEFX0uxi2j_Z4IOIQAT6Gdmwb_wfwSkSDaN9qNJKxHL5em9F2DC7UG5BjQfvYnNJuuWd8FLlQgJE2ZQKTckyPV2nfycXY1n4wG40i8AEtsh9rUz2bis0OBPZwBJnAPBM_mb9k5DaWK9U_1aO9-gY5u3yy1AbjvBZTr1-caN5V0-zTN5lnJxsbuBJW_z56FcXovFY1YpvhvXtdpfhCGPdrEwssrch_COrqs3Yunh8ETpxIQSeSQQHIPzsUODlSCG_D2fdAZD30NfIbS_-B1fIveotDvCeKCPHIl3gbzy7Uu2vTOzIorBd7QAcAo5kWijH8NtKVCdiyoogbWGsvIYLRxwMAy0lg5uT9JXbVy3Mkxo-OzfJ-Tt6mL9uodCkWYLkfQQk9DyXj_EsoiihUw1XNYQXkmO6JrumVnea-itmb8vMnSIk8GS2f5QNqJ_3VNFdWl9wSQlPzKEsFMnB6mexUoeR6Q4EoCh3BqljbLxWQqDJH9I0tJaBOKSyXCkvQsWftOhEvu3ul5m1TbFNZ1Oh2-zvawwBIgtwxk-Ym7kpFdBtN6W-alsoIqNL1S7HzkUmCRJDyZ0tHbUXFrUucsp8GVvuPhZk0G3rbwtJ8ENRJZkjIf34LQS1ZlW7LgHm4EgRDW72QbuGTqVld0kYBhGIKXsA0P-fFgCFiw1fNvkhu7TOrqGf9HAvXYnza7bffUp825ZP9t3IVt2r50xGHHihHWI5Dr56CPva_1deKKTBO68f1GvRbVz6wBE10pzG6wbymQtUgN1vRNK5c3mItLYHwFNIQzb5N5p7fVH-M6EFqGv6rjCUP1-T5Am8p5Ci1UjIXwUr3K_1t8UmUXiwkP3AzsVsEXOFuuVF0idmYYBSpXt5iX1sZBK0UdWUkq82sz83eHqfMu78Qb9zU1q4RMb-AW4rJQYZ_Ia9vhucmsyIv9vhbWysIdt6KO6KQjtjPhD88fWMv7OQWINbe_91bLlx9JLlRpW8WfAIOVQkX4hK92Phmu0bMueY0nOInumkCm9PnnIwKDnek7X8YYji4tQ6Vx5k0ebZ1SOq52P1xV4MeNJ4nQk_fTe1dicFgB8bmp09n8H7Vq32mrhY0IIc2L6eVlkdkrxWe4cRg7WNKYnar9w1Ol2e7VW4yDB8C56sR3hliDg1_rgplq-dn4VLP6RzxnKls6L_v8zHt9HhEzFsJbsDY0pAAYtq3B4DzSHeAofLLIJBSU18y1w1jRhZF58QLN3lKAQOVRX6TSkowHcBN2-JWlpQJIO_7W7KcuKZzbyZXj3r5hED6tgsn4loUITnLVgFVZJeO2l_fIvVX01fJRVmtSiM0qKxvoq_FLSb64MBq9D8BYnNm0jqxrXTuSHTMqz2QDPZgjT2J1BSGA9asB0SsJpCHExHcgwjSWn49HaJTjbC47koI3A2YBayYjpAeABZGZzeTG9kkaRHPBs8IblMBMV-YuvD3NH2T80MBz-6ZsC4j37CN6KfAxkvkOOIV7weOjM0-_yL-b0Wh8fIli4GvoE7Uwy6R-tpey25PAYojYLUh7fle2I5G2w2Mdv6kL6ddiAfk4RboMQVZzpvhHdeR2IzsfhmB8ipwlGRg1dBgoGI2cxFHFsiGcIJP-S-wP6bw-kXuZaujX3fv21CRUWpq_rz1enN9_k6gtyrIqLIuBZ_FycMUck3o2455o6neq4Amu2e46L5H26aqT4NImD9mZLFt90EYj9bd1XO5bVjx5qTquenolSOoEq3hXu0pXIyYigkG9kQ7vgV2RMw5lylVjSzQuBe2VLyTxyNJgCmea0aYJ-ddJCEhWTMQIo0UDGaTdv_cycEvcFsFvnDNqtCYPJN35egz-XkKl47cGQW0R2ow_yBbAkWvKlr8QUjNnU1otaH-mz-CjvTnPPadQm7exnd9WGoN85O3XMhrJZ51t8qqT7GBu4i0P5uvR9zujTtpQekKqawdWIObob-qkWIKN18prQmHUwTjHbywdP2h8Zu_uQ6qoV1ocTVkyDUFcjaPWiRifmZpK85jYplncdunT70RIgvkK_6vFqoOXZTrNMBjxi-JqrHCOl35pBvB6U8GORpn32UVUQqXpJOt31w_9yqZkC7AhqRiziwpOzliyTudq4IE3Vxs9HlR5uii5_upPSwKCfQcXi3FDSjpFE2nMYiGCbLv3u2OsSTGqLRbTTrGHaaPqKTQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f9b5575998c5c3a006ad0030ce9a087d2bc8cc2cff43fb020",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9b5575998c5c3a006ad0030ce9a087d2bc8cc2cff43fb020",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f9b5575998c5c3a006ad0030ce9a087d2bc8cc2cff43fb020",
+   "delta": "Dani’s MFA question is still awaiting a response in Expert questions, and no answer text is recorded there. [[/rfps/⟨id:1⟩/review]] What did Dani say this morning? Paste their answer or tell me where it’s recorded, and I’ll prepare it for you to check and record."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f9b5575998c5c3a006ad0030ce9a087d2bc8cc2cff43fb020",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9b5575998c5c3a006ad0030ce9a087d2bc8cc2cff43fb020",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27578,
+     "noCache": 3,
+     "cacheRead": 27018,
+     "cacheWrite": 557
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 86,
+     "reasoning": 64
+    },
+    "raw": {
+     "input_tokens": 27578,
+     "input_tokens_details": {
+      "cache_write_tokens": 557,
+      "cached_tokens": 27018
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 64
+     },
+     "total_tokens": 27728
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f9b5575998c5c3a006ad0030a483c87d2831a641a427dbb5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

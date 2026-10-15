@@ -65,6 +65,8 @@ export interface AppShellProps {
   /** Ask's tab is in the dock (lib/ask/flag.ts). Off, Ask ships dark: no tab, no ⌘J, and openAsk does nothing. */
   ask?: boolean;
   topBar: React.ReactNode;
+  /** One line above the top bar while a super admin sees the app as a writer (view-as.tsx). */
+  banner?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -95,7 +97,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
   );
 }
 
-function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, children }: Omit<AppShellProps, "initialState">) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
@@ -489,6 +491,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
       </Sheet>
       {/* D-206: the work panel, one surface inset from the window's top, right and bottom on the canvas. */}
       <div className="flex min-w-0 flex-1 flex-col bg-surface lg:my-shell-inset lg:mr-shell-inset lg:overflow-hidden lg:rounded-md lg:border lg:border-border lg:shadow-raised">
+        {banner}
         <div className="flex h-11 shrink-0 items-center border-b border-border bg-surface">
           <button
             type="button"

@@ -1,0 +1,149 @@
+{
+ "key": "a82600be6cd6058c74b5ba2438f0f66e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cadf6e46fda18d3006ad00278aa7c87d2acb5dbe3a16ebfca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cadf6e46fda18d3006ad00278aa7c87d2acb5dbe3a16ebfca",
+     "reasoningEncryptedContent": "gAAAAABq0AJ4db1Vns4eVKLkZ42LIp2t_yJ-weGuGgWnloqZGLeJRIKWMwYGVGFg9vicDV-YcYOXVt43cUv24HHlE38m8bx9wQX8VwWGHKeLmGrrpy3l6Lif8UP7pII63zSJO8abVL_Z18k3Rj3O0mTTnG-3VHe1Ko7VD15ZrqdejnoTvq5IlotGi10eJI8hI6kge9xJ7G4unQ3AuewGRVAmVqQ0jrqmfDbovOBEyicAp-0aNQLhQaDPy4NpQJmNvTz2nBJ3oPfno4FFvZogHfIAsISDWGDSZ9wUJ2PR4QcE6vfrRUTGDdEFWfD_nko1ktjISBN7P_FCMdu6DWNM_ubmSyyE3TLu16yDjrZ586kJk72-_hktRdyyMNVk3Sp9Gbx5HvHlRo1M7NEr8lVtnp8O25uKJyFGWX5SwLqSNafGOuGOQDqgKuYmLrF3Pp-JKEV51W6DDt6z4Q1P8gJUVEKxlBbeuDYKqI5j_bQF4q6oaXW9c1b6X8bjmRsRdHD4AWj3dNG2MY2MBmhfpghNglu4qR10z9QJohf1chi7s1J145nCXyF0CEyaQSTYcLuhicRHIIoOPL_7zxx_Jt1zI6Yq-GWw8hV9JEMNgbCV-VS76meTrtY6Bmn_4NuiWj73kmjoF2B-lTDyvVsgb9JVIneATh_-ofcivWdjbJIJqxU5LUydVA594ZDJmV9em3WlhML5vjy-vpeCAWo9-_Kzvf3o1TQM7ftDxWmhzdXY4bM8PtpEUPax2WVYQVsTPIUnsgWTJjjQe2rlC_C-CrtjPE88RAPFddsyhhzaHcEkJfKxTl_zQSAWLKnUTf3rJKg25QZCB-4McCpBtupIvlEEsQ99XN7YEImiESe79DpIbrgxU25lx9I_ek6677N-6ryvnPI1NKkjtgS2HVPZ03cc1tKxE-vohGRwb0w5lUPYMcVtzwdhtzVSCE9DztLCpmGFftcOp9H5Cg8s8eUdu67nEd9hMwPbZCqLYr-voY5P5Hel9xd-dQlz7YSISaTjaICS_9_9NeNBS8SujfJPja6ozoxwljKfIG5yeDq_1q9wLssk6nyuMEfoSzS5TG2Ij320Mfaoqbz5p1A91cDziS68C9XgeOprS_8vaNzhDoHpbssrL7bn7GSvI8ZhWXZtYJI5o1OfBBGU84LkNXPnuDaIFJJmJ0NHXpykc-XAwVxhi4gpzsOkDCEOlIJyNw0fUc9MsqNQQ_mHx_Of"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cadf6e46fda18d3006ad00278aa7c87d2acb5dbe3a16ebfca:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cadf6e46fda18d3006ad00278aa7c87d2acb5dbe3a16ebfca",
+     "reasoningEncryptedContent": "gAAAAABq0AJ5isOU76N2ZSkxIAOJZP-IMSGt5Oi2sAUyqiurcsOY99ZH0_aO-iqvLtOGE3mtwP3dHT_p1QY86_hQM23szEV-sp0XcdMzlUFaskQfdqvJIgAUSnOuf1_xNfa6k6BaEYIXW0J2TvsPw3HIFJHnk9f_kiZDSN8Gv6ZWbqwX6YjBe_YNCXM8_4QrN0si-MFs8It10ZyxhkqbdjKqONmQMLS-5MP5J-OP2A5NDWdDVh0SNZTZ7MEze73xvIdL3tUtvEBzpC9Wk0m7ks8k74izMH39OxhBDQmql9465fvp9u0vxCVuVDJBTl4kFbMAX8JqJQKouttOr7cz_GxSGpHGuMXwXHtwsj9V9BbVALaS78Jr-R1176rYTyeoYEuRAMIYns53NvRnMOmf6KbhqrfstFtYisKn559bwkMK4rSYxua70sgqzq6zpihF0NfED62g1GltJExezfud-o_3XY58eQGIydnJcEvfGGWXRs4dmwPmvYvp8NBykQO-P9jxyewITXcdjfEQ_mpFVZlFrGJqXCVEKo7gMyEZ9KojV56Ebmw-WAmIfTNp1zyA--5Brd-b1K09z8Sr20C6D3RIImcsfUCquPyeNgpwveygzT4F44WH19HS5UF5p_1UJfiSItYFtaXJ8eM9KueUobsXG_ixskxBntA3gWRQ1lwCZ-qXt1FnUwiMX1-avMMMEvCr254WjSBnijiFp-v2BLqidV_QI_61wtCSts0P3r6xgPRAgokz0c2Cewuf3arUf8izdh5_i5WJI81Wsm66mJnyE5HouGQoedsZsWmvACIIkeoGZG06TfHl3xmOzLujxS2CNHP1e0BaZ0iI4IrXvvzUvP67gNfBpDfY514tVvnj9ZKIBrEvZSA1xb3y0yLSWD_40G8rZz1mDo7tQWHa0IWf1cNFPZ1theElLnLp0qs7h2JFv2kzrPSFDpEb-ZAa1BFQ-RQtmsurU_wZsKLTDD5fj1ALNAPrDomKUqsobt7JyVqIApK6VBByR1p0D_drOEC98xvWznKcMGnVwfzABdb7f87fc0boCXxqBbUWVcISR_9uQ0dWoUFsaUg3iXVbCKeyKT2tt4HToc1XYIyVjok6Pm1XfgIDhNuJrMsbC63oPad5VLk3-_ysDRUURxevkPYSgApOJbDAL9HrfJEdIvunLqKVdl_DUg_TGnr50LHvJgQLzFNVHfedRP38yPC2Yb0p3jL3DvaMtO1cq7MtTmOxPydhf4jWeN2kmHohiHgqX7xjTvfWyvFprtgWkVDtd9Nm40z_U9p6WIWTV2XPX_7YO5DEgKBrZiILJXMb6fxSTf0DjXtG8mrEBetYcGxO9LLk3EuxNRWyYJrIexwstjN9LtkC-w-xlS_NETmf4CJofZLanA9zlkWCLiCYlxMZjkdzmNf6yL7D4MeJyJSotzhcnPpwwlPIHCm2qvwNh5PnMyzRno11rreIGaGT27bMQfurMAoA-xAHBHUDlqZqIKcyjABE_mzvF9s7Ho66P5ObURyXh6lR-07rHFrCtkXwVtXgYi1kQhb5QdbHcS6ohAvmhUIEBWG_BQ=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_MugvxjSXZS68iVli9PYmaolM",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_MugvxjSXZS68iVli9PYmaolM",
+   "delta": "{\"query\":\"data residency Canada backups subcontractors\",\"limit\":8}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_MugvxjSXZS68iVli9PYmaolM"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_MugvxjSXZS68iVli9PYmaolM",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data residency Canada backups subcontractors\",\"limit\":8}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cadf6e46fda18d3006ad00279cfa487d29d47bbda3bbba11e"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_kd3Isqg8PtWLPjFgphW8Xuhe",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_kd3Isqg8PtWLPjFgphW8Xuhe",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_kd3Isqg8PtWLPjFgphW8Xuhe"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_kd3Isqg8PtWLPjFgphW8Xuhe",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting/registry\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cadf6e46fda18d3006ad00279cfb887d29f0322d5ead29d9e"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9u2dDB6aylAr2wTbfEfr1RzV",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9u2dDB6aylAr2wTbfEfr1RzV",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/requirements?filter=all\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9u2dDB6aylAr2wTbfEfr1RzV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9u2dDB6aylAr2wTbfEfr1RzV",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/requirements?filter=all\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cadf6e46fda18d3006ad00279cfc087d2bb4f79f2cbaa9089"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29044,
+     "noCache": 3,
+     "cacheRead": 27978,
+     "cacheWrite": 1063
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 139,
+     "reasoning": 10
+    },
+    "raw": {
+     "input_tokens": 29044,
+     "input_tokens_details": {
+      "cache_write_tokens": 1063,
+      "cached_tokens": 27978
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 10
+     },
+     "total_tokens": 29193
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cadf6e46fda18d3006ad00276c29487d29de53a7d54b29d28",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

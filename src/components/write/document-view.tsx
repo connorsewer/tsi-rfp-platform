@@ -20,10 +20,13 @@ import { WriterBriefCard } from "@/components/write/writer-brief";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
-import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
+import { CommentOnAnswer, CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
 import { useCommentDraft } from "@/components/write/comment-store";
 import type { ThreadView } from "@/lib/comments/comments";
 import { count as counted } from "@/lib/format/count";
+import { LeadInNote } from "@/components/write/lead-in-note";
+import { InstructionCheck } from "@/components/write/instruction-check";
+import type { PlacementState } from "@/lib/export/compliance-suggest";
 
 type Mode = "writing" | "print";
 
@@ -67,8 +70,10 @@ export function DocumentView({
   out = {},
   save,
   draftAll,
+  instructions,
   threads = {},
   me = "You",
+  people = [],
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -87,10 +92,14 @@ export function DocumentView({
   save?: (formData: FormData) => Promise<ReviewActionResult>;
   /** Change 11: the one Draft all, on the page's top line; each undrafted answer keeps a quiet start of its own. */
   draftAll?: { remaining: number; cost: string | null; running: boolean; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }>; scope?: string | null } | null;
+  /** D-208: where the mandatory instructions stand against the response, with the press that looks. */
+  instructions?: { state: PlacementState; check: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
   /** D-204: each answer's comment threads, by question. */
   threads?: Record<string, ThreadView[]>;
   /** The reader's name, on a comment they just wrote. */
   me?: string;
+  /** Who a comment can be for: everyone on People. */
+  people?: CommentPerson[];
 }) {
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
@@ -149,6 +158,7 @@ export function DocumentView({
         {desk && <div className="ml-auto">{desk}</div>}
       </div>
       {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
+      {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -221,6 +231,7 @@ export function DocumentView({
                       a={b}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
+                      people={people}
                       print={print}
                       folded={folded}
                       edit={answersHref(b.requirement_id)}
@@ -259,6 +270,7 @@ function Answer({
   a,
   threads,
   me,
+  people,
   print,
   folded,
   edit,
@@ -272,6 +284,7 @@ function Answer({
   a: DocumentAnswer;
   threads: ThreadView[];
   me: string;
+  people: CommentPerson[];
   print: boolean;
   folded: boolean;
   edit: string;
@@ -297,6 +310,7 @@ function Answer({
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
+        {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           <span className="min-w-0 text-pretty">{a.question}</span>
@@ -358,7 +372,7 @@ function Answer({
       {(showMargin || showThreads) && (
         <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
           {showMargin && <Margin label={a.label} notes={notes} about={a.about} />}
-          {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} />}
+          {showThreads && <CommentThreads rfpId={rfpId} requirementId={a.requirement_id} label={a.label} threads={threads} canWrite={canWrite} me={me} people={people} />}
         </div>
       )}
     </div>

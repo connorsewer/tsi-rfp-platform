@@ -65,6 +65,7 @@ import { pursued } from "@/lib/rfp/pursued";
 import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake/route-link";
 import { firstName } from "@/lib/text/first-name";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
+import { threadsForYou } from "@/lib/comments/comments";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -75,7 +76,7 @@ import { outlineSections, sectionName, sectionStates } from "@/lib/write/section
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
-  "section_returned", "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
+  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked",
 ] as const;
@@ -915,6 +916,44 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           waitingOn: { name: who, status: q.status === "overdue" ? "Overdue" : "Awaiting response" },
         });
       }
+    }
+  }
+
+  // comment_for_you. D-204: a comment for this person, one act per thread, due with the answer: the
+  // RFP's open draft milestone, else its deadline. Their reply or a resolve closes it.
+  const working = new Map(rfps.filter((r) => !AWAITING_STATES.has(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
+  const asked = threadsForYou(db, viewer.ids, { rfp_ids: [...working.keys()] });
+  if (asked.length) {
+    const reqLabels = new Map(
+      db
+        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
+        .from(requirements)
+        .where(inArray(requirements.requirement_id, [...new Set(asked.map((t) => t.requirement_id))]))
+        .all()
+        .map((q) => [q.id, q.label ?? `#${q.ordinal + 1}`] as const),
+    );
+    for (const t of asked) {
+      const rfp = working.get(t.rfp_id)!;
+      const short = rfpShortName(rfp);
+      const ref = reqLabels.get(t.requirement_id) ?? "an answer";
+      const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
+      const words = t.body.length > 160 ? `${t.body.slice(0, 159).trimEnd()}…` : t.body;
+      drafts.push({
+        rfpId: rfp.rfp_id,
+        rfpName: rfp.rfp_name,
+        id: `comment_for_you:${t.thread_id}`,
+        kind: "comment_for_you",
+        title: `${firstName(t.asked_by)} asked you about ${ref}`,
+        objectLabel: `${short} · ${ref}`,
+        dueAt: draftMilestone?.planned_at ?? rfp.submission_deadline ?? null,
+        dueLabel: null,
+        evidenceSummary: `${t.asked_by} commented on ${ref} for you: "${words}" Reply on the Document, or resolve it once it's settled.`,
+        href: `/rfps/${rfp.rfp_id}/drafting/document#q-${t.requirement_id}`,
+        stage: "Draft › Document",
+        formKind: "link",
+        priority: "content",
+        mine: true,
+      });
     }
   }
 

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { assessGates, decideGate } from "./gates";
+import { assessGates, decideGate, isGateCandidate } from "./gates";
 import { createExtractStubGateway } from "./stub-gateway";
 
 function setup() {
@@ -11,7 +11,7 @@ function setup() {
   return { db, rfp_id: rfp.rfp_id };
 }
 
-function addRequirement(db: Db, rfp_id: string, opts: { text: string; category: string; mandatory_level?: "mandatory" | "scored" | "unknown" }) {
+function addRequirement(db: Db, rfp_id: string, opts: { text: string; category: string; mandatory_level?: "mandatory" | "scored" | "unknown"; kind?: "question" | "instruction" }) {
   return db
     .insert(requirements)
     .values({
@@ -20,6 +20,7 @@ function addRequirement(db: Db, rfp_id: string, opts: { text: string; category: 
       normalized_requirement: opts.text.toLowerCase(),
       category: opts.category,
       mandatory_level: opts.mandatory_level ?? "mandatory",
+      kind: opts.kind ?? "question",
     })
     .returning()
     .get().requirement_id;
@@ -129,5 +130,33 @@ describe("decideGate", () => {
   it("refuses a disposition with no actor", () => {
     const { db } = setup();
     expect(decideGate(db, { gate_id: "any", final_disposition: "pass", decided_by: " " }).ok).toBe(false);
+  });
+});
+
+describe("a date or a portal step is never a gate", () => {
+  const row = (kind: string, category: string, requirement_text: string) => ({ kind, category, requirement_text, mandatory_level: "mandatory" });
+  it("keeps instructions about how to bid out, and the ones about what TSI must hold in", () => {
+    expect(isGateCandidate(row("instruction", "submission_condition", "Questions Due Date: all questions must be submitted by October 3, 2026 at 2:00 PM."))).toBe(false);
+    expect(isGateCandidate(row("instruction", "contractual", "Payment terms are net 40 days from receipt of a correct invoice by the University."))).toBe(false);
+    expect(isGateCandidate(row("instruction", "licensing", "The Proposer shall be responsible to obtain and maintain all permits and licenses."))).toBe(true);
+    expect(isGateCandidate(row("instruction", "submission", "A bid bond of five percent of the proposal amount must accompany each proposal."))).toBe(true);
+    expect(isGateCandidate(row("instruction", "geography", "The Contractor must maintain an office located within the State of Florida."))).toBe(true);
+    expect(isGateCandidate(row("instruction", "staffing", "Key personnel must hold a current collection agency manager certificate."))).toBe(true);
+    expect(isGateCandidate(row("question", "submission_condition", "Vendor acknowledges and accepts the ITN conditions set out in this section."))).toBe(true);
+  });
+
+  it("takes back a suggested gate on a row that is no longer a candidate, and never one a person decided", async () => {
+    const { db, rfp_id } = setup();
+    const date = addRequirement(db, rfp_id, { text: "Bid opening will be held on October 20, 2026 at 3:00 PM in the purchasing office.", category: "submission_condition", kind: "instruction" });
+    const term = addRequirement(db, rfp_id, { text: "The contract term is three years with two optional one year renewals.", category: "contractual", kind: "instruction" });
+    const gate = (requirement_id: string, decided: boolean) =>
+      db.insert(requirement_gates).values({ rfp_id, requirement_id, gate_category: "submission_condition", system_classification: "unresolved", system_rationale: "Suggested.", confidence: 0.6, ...(decided ? { final_disposition: "pass", decided_by: "someone", decided_at: "2026-10-14T00:00:00Z" } : {}) }).run();
+    gate(date, false);
+    gate(term, true);
+
+    await assessGates(db, createExtractStubGateway({}), rfp_id, "c");
+
+    const left = db.select().from(requirement_gates).all();
+    expect(left.map((g) => g.requirement_id)).toEqual([term]);
   });
 });

@@ -21,7 +21,7 @@ import { AnswerBody } from "@/components/write/answer-body";
 import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { CommentOnAnswer, CommentThreads } from "@/components/write/comment-threads";
-import { openCounts, threadsByQuestion } from "@/lib/comments/comments";
+import { commentPeople, openCounts, threadsByQuestion, threadsForYou } from "@/lib/comments/comments";
 import { count } from "@/lib/format/count";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
@@ -79,6 +79,8 @@ import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
+import { leadInOf } from "@/lib/write/lead-in";
+import { LeadInNote } from "@/components/write/lead-in-note";
 
 
 export const metadata = { title: "Answers · TSI RFX" };
@@ -139,7 +141,8 @@ export default async function WriteAnswersPage({
   // D-204: open comment threads by question, for the list's Comments filter and the count line.
   const openComments = openCounts(db, rfp_id);
   const openTotal = [...openComments.values()].reduce((n, c) => n + c, 0);
-  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
+  const forYou = threadsForYou(db, [signed.personId, signed.actorId], { rfp_ids: [rfp_id] });
+  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
@@ -328,6 +331,7 @@ export default async function WriteAnswersPage({
           <AnswerList
           rows={rows}
           comments={Object.fromEntries(openComments)}
+          forYou={[...new Set(forYou.map((t) => t.requirement_id))]}
           selectedId={selectedId}
           basePath={basePath}
           header={
@@ -412,6 +416,7 @@ export default async function WriteAnswersPage({
                     ))}
                   </p>
                   {/* The RFP header owns the page's h1. */}
+                  <LeadInNote rows={leadInOf(db, rfp_id, r.requirement_id)} />
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
@@ -427,6 +432,7 @@ export default async function WriteAnswersPage({
                               : actorName(r.owner_id, rosterNames)
                             : null
                         }
+                        ownerId={r.owner_id}
                         people={owners}
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
@@ -460,7 +466,7 @@ export default async function WriteAnswersPage({
                           <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />
                         </span>
                       )}
-                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} />
+                      <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []} />
                     </div>
                   )}
                 </header>
