@@ -3,7 +3,7 @@ import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
 import { outcomePrior, outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { BM25, allTermsQuery, ensureFts, rawClient, toFtsQuery } from "./fts";
 import { snippetText } from "@/lib/text/rich";
-import { oneClientSql } from "@/lib/library/one-client";
+import { oneClientSql } from "@/lib/library/one-client-read";
 
 /**
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,

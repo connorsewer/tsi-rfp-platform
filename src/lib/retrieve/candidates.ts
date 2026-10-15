@@ -7,7 +7,7 @@ import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchFilters } from "./search";
 import { rawClient } from "./fts";
 import { rareSearch } from "./rare";
-import { oneClientSql } from "@/lib/library/one-client";
+import { oneClientSql } from "@/lib/library/one-client-read";
 
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search

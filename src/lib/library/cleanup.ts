@@ -2,7 +2,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { keptFlags } from "./facts-flags";
 import { outOfDateRead } from "./staleness";
-import { isOneClient } from "./one-client";
+import { isOneClient } from "./one-client-read";
 
 /**
  * D-049. What the refine and tagging passes found on an entry, as flags a person
