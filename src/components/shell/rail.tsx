@@ -80,8 +80,9 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
         <Link
           href="/settings#organization"
           onClick={onNavigate}
+          title="TSI organization settings"
           aria-label={narrow ? "TSI, organization settings" : undefined}
-          className={cn("mb-2 flex h-10 shrink-0 items-center gap-2 rounded-sm border-b border-border px-2 pb-1 hover:bg-surface-hover focus-visible:focus-ring", narrow && "justify-center px-0")}
+          className={cn("mb-2 flex h-10 shrink-0 items-center gap-2 rounded-sm border-b border-border px-2 pb-1 hover:bg-surface-hover focus-visible:focus-ring", narrow && "mb-3 h-11 justify-center px-0 pb-2")}
         >
           <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-surface ring-1 ring-border">
             <TsiSymbol className="w-3" />

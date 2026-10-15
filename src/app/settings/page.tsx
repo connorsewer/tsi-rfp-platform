@@ -86,27 +86,20 @@ export default async function SettingsPage() {
 
       <div className="flex flex-col gap-card-gap">
         {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
-        <SettingsGroup id="organization" title="Organization" description="Signet works for one company. Its name and logo show in the rail, on sign-in and on proposals sent to buyers.">
-          <div className="flex items-center gap-4">
+        <SettingsGroup id="organization" title="Organization" description="TSI's name and logo show in the rail and on sign-in. Proposals sent to buyers carry the TSI logo, never Signet's. Both are set with the app itself, so there is nothing to change here.">
+          <div className="flex flex-wrap items-center gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface ring-1 ring-border">
               <TsiSymbol className="w-7" />
             </span>
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-title font-semibold text-foreground">TSI</span>
               <span className="text-meta text-muted-foreground">Transworld Systems Inc. · RFP responses</span>
             </div>
+            {/* The cover band brandedDocx draws: the white logo on the proposal's dark blue. */}
+            <span className="grid h-12 w-36 shrink-0 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: `#${PROPOSAL_DARK}` }}>
+              <Image src="/brand/TSI_Primary_White.png" alt="TSI logo as it opens a proposal" width={1401} height={573} className="h-6 w-auto" />
+            </span>
           </div>
-          <ul>
-            <SettingsRow label="Proposal logo">
-              <span className="flex flex-wrap items-center gap-3">
-                {/* The cover band brandedDocx draws: the white logo on the proposal's dark blue. */}
-                <span className="grid h-12 w-36 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: `#${PROPOSAL_DARK}` }}>
-                  <Image src="/brand/TSI_Primary_White.png" alt="TSI logo on a proposal cover" width={1401} height={573} className="h-6 w-auto" />
-                </span>
-                <span className="text-meta text-muted-foreground">Word and PDF proposals carry this logo, never Signet&rsquo;s.</span>
-              </span>
-            </SettingsRow>
-          </ul>
         </SettingsGroup>
 
         <SettingsGroup
