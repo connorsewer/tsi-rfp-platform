@@ -69,6 +69,7 @@ export function DocumentDetailsEditor({
   const changed = Object.keys(input).length > 0;
   return (
     <form
+      data-editing
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();

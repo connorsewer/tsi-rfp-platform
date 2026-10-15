@@ -32,6 +32,8 @@ export interface PortfolioRow {
   next_action_href: string | null;
   /** D-213: who set the next step, when it is a person's own line; null when the app wrote it. */
   next_step_by?: string | null;
+  /** When they set it. */
+  next_step_at?: string | null;
   blocker: string | null;
   work_started_before_decision: boolean;
   open_gate_count: number;

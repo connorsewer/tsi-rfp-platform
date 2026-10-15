@@ -102,7 +102,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
-      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the KB registry file. Change it there; the next import reads every answer that states it again.</p>}
+      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
 }

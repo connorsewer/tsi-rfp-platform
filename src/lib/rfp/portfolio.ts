@@ -73,6 +73,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       next_action_due_at: act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
       next_action_href: act?.href ?? null,
       next_step_by: mine ? actorName(mine.by, names) : null,
+      next_step_at: mine ? mine.at : null,
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),

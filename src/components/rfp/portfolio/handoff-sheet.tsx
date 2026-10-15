@@ -28,7 +28,7 @@ export interface NextStepEdit {
   text: string;
   /** Its due day, `YYYY-MM-DD`, else empty. */
   due: string;
-  /** Who set it, when it is a person's. */
+  /** Who set it and the day, when it is a person's: "Nikki Parker, Oct 15". */
   by: string | null;
   save: (input: { text: string | null; due?: string }) => Promise<Result>;
 }

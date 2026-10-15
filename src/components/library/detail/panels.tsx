@@ -94,6 +94,8 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
   if (!m.file) return null;
   const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
   const href = `/content/${item.content_item_id}/file`;
+  // Size and pages, whichever are known; no row when neither is.
+  const fileLine = [Number.isFinite(m.file.size_bytes) && m.file.size_bytes >= 0 ? fileSize(m.file.size_bytes) : null, m.page_count ? countGrouped(m.page_count, "page") : null].filter(Boolean).join(", ");
   const facts: Array<[string, React.ReactNode]> = [
     ["Document", m.doc_type_label ?? "Document"],
     ["For", m.entity ?? "TSI"],
@@ -117,8 +119,10 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
     m.uploaded
       ? ["Added", `${actorName(m.uploaded.by)}, ${dayMonthYear(m.uploaded.at)}`]
       : ["Folder path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
-    ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
+    ...(fileLine ? ([["File", fileLine]] as Array<[string, React.ReactNode]>) : []),
   ];
+  // The rows the "Correct details" form edits: hidden while it is open, so each field shows once.
+  const EDITED = new Set(["For", "Person", "Valid through"]);
   return (
     <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -137,9 +141,9 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
           {!m.superseded_by && replace}
         </div>
       </div>
-      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
+      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table has-data-editing:[&_[data-edited]]:hidden">
         {facts.map(([k, v]) => (
-          <Fact key={k} k={k}>
+          <Fact key={k} k={k} edited={!!correct && EDITED.has(k)}>
             {v}
           </Fact>
         ))}
@@ -374,11 +378,15 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
   );
 }
 
-function Fact({ k, children }: { k: string; children: React.ReactNode }) {
+function Fact({ k, children, edited }: { k: string; children: React.ReactNode; edited?: boolean }) {
   return (
     <>
-      <dt className="text-muted-foreground">{k}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+      <dt className="text-muted-foreground" data-edited={edited || undefined}>
+        {k}
+      </dt>
+      <dd className="min-w-0 break-words" data-edited={edited || undefined}>
+        {children}
+      </dd>
     </>
   );
 }
