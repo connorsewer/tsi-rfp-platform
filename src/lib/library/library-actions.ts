@@ -638,7 +638,7 @@ export const LIBRARY_ACTIONS = {
   /** D-213: a new date can make an expired certificate read as current, so a person presses it. */
   library_document_set_valid_through: defineAction({
     name: "library_document_set_valid_through",
-    title: "Correct a library document's valid-through date",
+    title: "Set valid-through date",
     describe: "Sets the date a library document is good through, which the importer read from its file name, and its recheck date with it.",
     class: "confirm",
     who: "writer",
