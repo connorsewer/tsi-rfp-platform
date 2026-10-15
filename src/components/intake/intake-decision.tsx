@@ -266,7 +266,8 @@ export function IntakeDecisionFields({
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>
               Client short name <Optional />
             </span>
-            <Input value={d.shortName} onChange={(e) => d.setShortName(e.target.value)} autoComplete="off" maxLength={40} placeholder="FAU" />
+            <Input value={d.shortName} onChange={(e) => d.setShortName(e.target.value)} autoComplete="off" placeholder="FAU" />
+            <span className={HELP}>Drafts use it where &ldquo;the client&rdquo; would repeat.</span>
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>Line of business {tag(!!d.lob && (d.lob === item.suggestedLob || d.lob === item.lineBeside))}</span>
