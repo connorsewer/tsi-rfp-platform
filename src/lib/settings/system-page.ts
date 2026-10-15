@@ -1,5 +1,6 @@
 import { getTiers } from "@/lib/ai-gateway/settings";
 import { backupOn, backupState } from "@/lib/backup/backup";
+import { dataDirOf, diskOf } from "@/lib/shell/deep-health";
 import { bucketConfig } from "@/lib/backup/s3";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER } from "@/lib/domain/enums";
@@ -53,8 +54,10 @@ export async function systemPage(db: Db) {
   const backup = backupState(db);
   const bucketSet = bucketConfig() !== null;
   const backingUp = backupOn();
+  // How full the volume is: the one fact a person must act on before uploads and backups fail.
+  const disk = diskOf(dataDirOf());
   const keysPresent = AI_PROVIDER.filter((p) => Boolean(process.env[KEY_ENV_VAR[p]]));
-  return { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent };
+  return { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent, disk };
 }
 
 export type SystemPage = Awaited<ReturnType<typeof systemPage>>;

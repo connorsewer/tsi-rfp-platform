@@ -20,6 +20,8 @@ export interface DeepHealth {
   model_errors_last_hour: number;
   backup: { on: boolean; last_at: string | null; age_hours: number | null };
   disk: { free_mb: number; total_mb: number; used_pct: number } | null;
+  /** What fills the volume, in MB by folder under data/ ("database" is the SQLite file with its journal), largest first. */
+  disk_by_area: Record<string, number> | null;
   providers: Record<string, { key: boolean; reachable: boolean | null; ms: number | null }>;
   /** Requirements holding more than one gate row: zero before the one-gate-per-requirement index can ship. */
   requirements_with_two_gates: number;
@@ -33,8 +35,13 @@ export const PROVIDER_PROBES: Record<string, { key: string; url: string }> = {
 
 /** Below this much free space on the volume a backup or an upload can fail. */
 export const DISK_LOW_PCT = 90;
+/** Past this, Settings warns a super admin, while there is still room to add space before uploads fail. */
+export const DISK_WARN_PCT = 70;
 
-export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; dataDir?: string; disk?: (dir: string) => DeepHealth["disk"] } = {}): Promise<DeepHealth> {
+export async function deepHealth(
+  db: Db,
+  opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; dataDir?: string; disk?: (dir: string) => DeepHealth["disk"]; areas?: (dir: string) => DeepHealth["disk_by_area"] } = {},
+): Promise<DeepHealth> {
   const now = opts.now ?? new Date();
   const env = opts.env ?? process.env;
   const q = db
@@ -50,7 +57,9 @@ export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string
   const tasks = Object.fromEntries(Object.entries(stored).map(([k, h]) => [k, { ...h, last_error: h.last_error ? redact(h.last_error) : null }]));
   const stalled = stalledTasks(db, now).map((t) => ({ task: t.task, label: t.label, failures: t.failures, failing_since: t.failing_since }));
   const last = backupState(db).last?.at ?? null;
-  const disk = (opts.disk ?? diskOf)(opts.dataDir ?? path.dirname(path.resolve(env.DATABASE_PATH ?? "./data/rfp.sqlite")));
+  const dataDir = opts.dataDir ?? dataDirOf(env);
+  const disk = (opts.disk ?? diskOf)(dataDir);
+  const disk_by_area = (opts.areas ?? ((dir: string) => areasCached(dir, now)))(dataDir);
   const providers = Object.fromEntries(
     await Promise.all(Object.entries(PROVIDER_PROBES).map(async ([name, p]) => [name, { key: !!env[p.key], ...(await reachCached(p.url, opts.probe ?? fetch, now)) }] as const)),
   );
@@ -64,6 +73,7 @@ export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string
     model_errors_last_hour: modelErrorsLastHour(db, now).count,
     backup,
     disk,
+    disk_by_area,
     providers,
     requirements_with_two_gates: twoGates(db),
   };
@@ -74,7 +84,10 @@ function twoGates(db: Db): number {
   return db.select({ n: sql<number>`count(*)` }).from(twice).get()?.n ?? 0;
 }
 
-function diskOf(dir: string): DeepHealth["disk"] {
+/** The folder the database and every stored file live in: the volume's mount on Railway. */
+export const dataDirOf = (env: Record<string, string | undefined> = process.env) => path.dirname(path.resolve(env.DATABASE_PATH ?? "./data/rfp.sqlite"));
+
+export function diskOf(dir: string): DeepHealth["disk"] {
   try {
     const s = fs.statfsSync(dir);
     const total = s.blocks * s.bsize;
@@ -105,4 +118,64 @@ async function reach(url: string, probe: typeof fetch): Promise<{ reachable: boo
   } catch {
     return { reachable: false, ms: Date.now() - start };
   }
+}
+
+/** Bytes under a folder, following no links; a folder that can't be read counts what could be. */
+function bytesUnder(dir: string): number {
+  let n = 0;
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) n += bytesUnder(p);
+    else if (e.isFile()) {
+      try {
+        n += fs.statSync(p).size;
+      } catch {
+        // gone since the listing
+      }
+    }
+  }
+  return n;
+}
+
+/** MB under each folder of the data directory, the database and its journal as "database", and loose files as "other". */
+export function diskByArea(dir: string): DeepHealth["disk_by_area"] {
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  const bytes = new Map<string, number>();
+  const add = (k: string, n: number) => bytes.set(k, (bytes.get(k) ?? 0) + n);
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) add(e.name, bytesUnder(p));
+    else if (e.isFile()) {
+      let size = 0;
+      try {
+        size = fs.statSync(p).size;
+      } catch {
+        continue;
+      }
+      add(/\.sqlite(-wal|-shm|-journal)?$/.test(e.name) ? "database" : "other", size);
+    }
+  }
+  const mb = (n: number) => Math.round((n / 1_048_576) * 10) / 10;
+  return Object.fromEntries([...bytes].sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, mb(n)]));
+}
+
+/** Walking the volume reads every file's size, so one walk serves five minutes of polling. */
+const AREAS_TTL_MS = 5 * 60_000;
+let walked: { dir: string; at: number; areas: DeepHealth["disk_by_area"] } | null = null;
+
+function areasCached(dir: string, now: Date): DeepHealth["disk_by_area"] {
+  if (walked && walked.dir === dir && now.getTime() - walked.at < AREAS_TTL_MS) return walked.areas;
+  walked = { dir, at: now.getTime(), areas: diskByArea(dir) };
+  return walked.areas;
 }
