@@ -4,10 +4,11 @@ import { Figure } from "@/components/tsi/figure";
 import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { Card } from "@/components/tsi/card";
 
 /**
  * The pieces every Insights view is built from: one strip of headline figures, titled
- * sections without boxes, and one-line empty states that never keep a chart's height.
+ * sections in cards, and one-line empty states that never keep a chart's height.
  */
 
 export const Tiles = ({ children }: { children: React.ReactNode }) => (
@@ -63,18 +64,13 @@ export function Tile({
 }
 
 /** A titled block: 16/22 title, one line on what it counts, an optional legend, then the chart or table. */
-export function Card({ title, note, legend, children, className }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/** A titled Insights section, drawn as the shared card (D-206): the note opens the body, a legend sits in the band. */
+export function ChartCard({ title, note, legend, children, className }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <h2 className="text-title-sm font-semibold text-balance">{title}</h2>
-          <p className="text-meta text-muted-foreground">{note}</p>
-        </div>
-        {legend}
-      </div>
+    <Card id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={title} meta={legend} className={className} bodyClassName="flex min-w-0 flex-col gap-4 p-4">
+      <p className="text-meta text-muted-foreground">{note}</p>
       {children}
-    </section>
+    </Card>
   );
 }
 

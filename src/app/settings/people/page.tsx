@@ -3,7 +3,8 @@ import { AwayControl } from "@/components/people/away-control";
 import { AddAreaButton, AreaMenu, CoverCell, PersonDialog } from "@/components/people/people-editor";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
@@ -103,7 +104,7 @@ export default async function PeoplePage() {
   }
 
   return (
-    <PageFrame width="wide" className="gap-8">
+    <PageFrame width="wide">
       <PageHeader
         title="People"
         meta={
@@ -122,21 +123,20 @@ export default async function PeoplePage() {
         }
       />
 
-      <section aria-labelledby="areas-h" className="flex flex-col gap-3">
-        <SectionHeading
-          id="areas-h"
-          title="Subject areas"
-          meta={areas.length}
-          actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
-        />
+      <Card
+        id="areas-h"
+        title="Subject areas"
+        meta={areas.length}
+        actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
+      >
         {/* The gap named once; the add form lists the uncovered topics first. */}
         {bare.length > 0 && (
-          <p className="text-table text-muted-foreground">
+          <p className="px-4 py-3 text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
           </p>
         )}
         {areas.length > 0 && (
-          <Table fixed frameClassName="border-t border-border" aria-labelledby="areas-h">
+          <Table fixed inset="card" frameClassName={bare.length > 0 ? "border-t border-divider" : undefined} aria-labelledby="areas-h">
             <TableHeader>
               <TableRow>
                 <TableHead>Subject area</TableHead>
@@ -207,18 +207,17 @@ export default async function PeoplePage() {
             })}
           </Table>
         )}
-      </section>
+      </Card>
 
-      <section aria-labelledby="people-h" className="flex flex-col gap-3">
-        {/* The rule sits with the control it governs, not in an intro paragraph. */}
-        <SectionHeading
-          id="people-h"
-          title="Everyone"
-          meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
-          actions={edits && <PersonDialog trigger="add" save={savePerson} />}
-        />
+      {/* The rule sits with the control it governs, not in an intro paragraph. */}
+      <Card
+        id="people-h"
+        title="Everyone"
+        meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
+        actions={edits && <PersonDialog trigger="add" save={savePerson} />}
+      >
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
-        <Table fixed frameClassName="border-t border-border" aria-labelledby="people-h">
+        <Table fixed inset="card" aria-labelledby="people-h">
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
@@ -293,7 +292,7 @@ export default async function PeoplePage() {
             ))}
           </TableBody>
         </Table>
-      </section>
+      </Card>
     </PageFrame>
   );
 }

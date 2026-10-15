@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
-import { Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { ChartCard, Key, Quiet, Tile, Tiles } from "./parts";
 import { Tip } from "@/components/tsi/tip";
 
 /**
@@ -83,10 +83,10 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
       </Tiles>
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <Card title="Where the open RFPs are" note="Count and estimated value by stage">
+        <ChartCard title="Where the open RFPs are" note="Count and estimated value by stage">
           {d.active.count === 0 ? <Quiet>No RFP is open. New RFPs arrive through Intake.</Quiet> : <StageChart stages={d.stages} />}
-        </Card>
-        <Card
+        </ChartCard>
+        <ChartCard
           title="Wins and losses by quarter"
           note="Latest outcome per RFP, win rate under each quarter"
           legend={
@@ -99,23 +99,23 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
           }
         >
           {anyOutcome ? <QuarterChart quarters={d.quarters} /> : <Quiet>No outcome in the last four quarters. Record one on the RFP&rsquo;s Debrief when an award is announced.</Quiet>}
-        </Card>
+        </ChartCard>
       </div>
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <Card title="From received to won" note="Every RFP in the app, and the share that reaches each step">
+          <ChartCard title="From received to won" note="Every RFP in the app, and the share that reaches each step">
             <FunnelChart funnel={d.funnel} />
-          </Card>
-          <Card title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`}>
+          </ChartCard>
+          <ChartCard title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`}>
             {d.funnel.passed === 0 ? <Quiet>No bid has been passed yet.</Quiet> : <PassReasons funnel={d.funnel} />}
-          </Card>
+          </ChartCard>
         </div>
       )}
 
-      <Card title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer.">
+      <ChartCard title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer.">
         {d.due.length === 0 ? <Quiet>Nothing is due in the next 30 days.</Quiet> : <DueTable rows={d.due} />}
-      </Card>
+      </ChartCard>
     </div>
   );
 }
