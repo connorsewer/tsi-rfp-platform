@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/tsi/card";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { Bot } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -68,7 +69,7 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
   );
   if (actionsOnly) return actions;
   return (
-    <article className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+    <Card as="div" bodyClassName="flex flex-col gap-2 p-4">
       <div className="flex items-start gap-2.5">
         <Bot aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -98,7 +99,7 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
         </div>
       </div>
       {actions}
-    </article>
+    </Card>
   );
 }
 

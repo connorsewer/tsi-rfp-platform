@@ -21,6 +21,11 @@ export interface FormLine {
   /** "only if bidding an alternate brand", for the Only if group. */
   condition: string | null;
   citations: CitationRef[];
+  /** D-210: what the edit form starts from: when it is due and the case as stored. */
+  timing: RequiredFormTiming | null;
+  case_words: string | null;
+  /** Rows the sort folded into this one as repeats, each one a person can separate. */
+  merged: Array<{ id: string; name: string }>;
 }
 
 export type FormGroupKey = RequiredFormTiming | "unsorted";
@@ -61,7 +66,12 @@ const LISTS: Array<{ key: FormListKey; title: string }> = [
 ];
 
 export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
-  const rows = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into);
+  const all = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
+  const rows = all.filter((a) => !a.merged_into);
+  const folded = Map.groupBy(
+    all.filter((a) => a.merged_into),
+    (a) => a.merged_into!,
+  );
   const cite = citer(db, rows.flatMap((a) => a.source_reference_ids));
   const line = (a: (typeof rows)[number]): FormLine => ({
     id: a.required_artifact_id,
@@ -69,6 +79,9 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
     provided: a.provided,
     condition: a.timing === "only_if" ? onlyWhen(a.condition) : null,
     citations: cite(a.source_reference_ids),
+    timing: a.timing,
+    case_words: a.condition,
+    merged: (folded.get(a.required_artifact_id) ?? []).map((m) => ({ id: m.required_artifact_id, name: m.name })),
   });
   const requirements = rows.filter((a) => a.kind === "requirement").map(line);
   const forms = rows.filter((a) => a.kind !== "requirement");

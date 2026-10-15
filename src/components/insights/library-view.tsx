@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
-import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { BarList, BarRow, ChartCard, Key, Tile, Tiles } from "./parts";
 
 /**
  * Insights › Library. How much of the library can be used as is, by topic; what comes due for
@@ -65,9 +65,10 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
       </Tiles>
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <Card
+        <ChartCard
           title="Trust by topic"
           note="Usable entries per topic. Stale and set-aside entries are left out."
+          empty={d.topics.length === 0 && "The library is empty"}
           legend={
             d.topics.length > 0 && (
               <span className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
@@ -80,25 +81,21 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
             )
           }
         >
-          {d.topics.length === 0 ? <Quiet>The library is empty. Items arrive from Upload from Word and from answers approved on RFPs.</Quiet> : <TopicBars topics={d.topics} />}
-        </Card>
-        <Card title="Reviews coming due" note="Approved entries by the month their review date falls in">
-          {h.withReviewDates === 0 ? (
-            <Quiet>No approved entry has a review date yet. Set one when an entry is approved and it shows here the month before it lapses.</Quiet>
-          ) : (
-            <DueColumns months={d.due} />
-          )}
-        </Card>
+          <TopicBars topics={d.topics} />
+        </ChartCard>
+        <ChartCard title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={h.withReviewDates === 0 && "No review dates yet"}>
+          <DueColumns months={d.due} />
+        </ChartCard>
       </div>
 
-      <Card title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out">
-        {d.most_used.length === 0 ? <Quiet>No library entry has been used in a response yet.</Quiet> : <UsedTable rows={d.most_used} />}
-      </Card>
+      <ChartCard title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
+        <UsedTable rows={d.most_used} />
+      </ChartCard>
 
       {d.gaps.length > 0 && (
-        <Card title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
+        <ChartCard title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
           <GapList groups={d.gaps} />
-        </Card>
+        </ChartCard>
       )}
     </div>
   );
@@ -171,7 +168,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
 
 function UsedTable({ rows }: { rows: UsedAnswer[] }) {
   return (
-    <Table fixed aria-label="Most used answers">
+    <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Most used answers">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[44%]">Answer</TableHead>

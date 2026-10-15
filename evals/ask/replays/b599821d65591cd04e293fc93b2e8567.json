@@ -1,0 +1,79 @@
+{
+ "key": "b599821d65591cd04e293fc93b2e8567",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06feba47ce876926006ad046584da087d2af38c597fc150eed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06feba47ce876926006ad046584da087d2af38c597fc150eed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06feba47ce876926006ad046584da087d2af38c597fc150eed",
+   "delta": "The file lists two key deadlines:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission:** October 30, 2026, at 2:00 PM Pacific Time, by electronic upload to BC Bid. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nIt also states an initial contract term of three years, with two optional one-year renewals, but gives no contract start date. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06feba47ce876926006ad046584da087d2af38c597fc150eed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06feba47ce876926006ad046584da087d2af38c597fc150eed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30237,
+     "noCache": 3,
+     "cacheRead": 29576,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30237,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 29576
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30404
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06feba47ce876926006ad046568e1c87d282cb2c0122d1f653",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

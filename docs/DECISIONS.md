@@ -213,6 +213,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-207 | 2026-10-14 | A super admin's AI allowance is $50 a day, and a super admin can see the app as a writer (Nikki's 14 Oct call) | here |  |
 | D-208 | 2026-10-14 | Where the RFP's words reach the page: lead-ins above their question, boilerplate that asks something confirmed, instructions checked against drafts | here | Amends D-121 |
 | D-209 | 2026-10-14 | A person makes a gate, a routed instruction becomes one, and the reader's details on a row are correctable | here |  |
+| D-210 | 2026-10-14 | A person corrects a required form's name, timing and case, separates a wrong repeat, and rewords an expert question | here |  |
 | D-211 | 2026-10-14 | Ask does with comments what the person can: add (with For), reply, edit, resolve, reopen and withdraw, as the person, with Undo this turn (Word comments, PR D) | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -952,6 +953,15 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Read again** keeps a row someone made a gate (`touchedRequirementIds`).
 - Red-team row R-257. No migration.
 - `src/lib/extract/{details,gate-mark,edit,requirement-actions,requirement-previews,requirement-undo,requirements-view,reread}.ts`, `src/lib/write/owners.ts`, `src/lib/ask/{undo,views/requirements}.ts`, `src/components/extract/{requirement-edit,requirements-view}.tsx`, `src/app/rfps/[rfp_id]/requirements/`
+
+## D-210 · 2026-10-14 · A person corrects a required form's name, timing and case, separates a wrong repeat, and rewords an expert question
+- **Why.** The rest of the 14 Oct sweep (D-209): on Plan & assign a form's name could only be removed and re-added, and when it is due, its "only if" case and the repeats the sort folded together were the model's alone. An expert question's drafted words could only be drafted again.
+- **Correct a form.** `plan_edit_form` (writer, do-class, Undo this turn reverses it): the name, when it is due (with the bid, on award, only if) and the case, each optional (null keeps it). "Only if" needs a case; any other timing drops it. The row loses its `sorted_ai_run_id`, as a move does (D-167), so no later sort changes it back, and a renamed form's old name is one Read again doesn't add back (`removedArtifactNames`). Event `required_artifact.edited`.
+- **Separate a repeat.** Plan & assign shows "Also asked as …" under a form the sort folded others into, and its Edit dialog lists them with "List on its own" (`plan_unmerge_form`, `required_artifact.unmerged`). The separated row keeps its own timing, or takes the one it was folded into, so the next sort reads it as sorted and doesn't fold it again. The citations it gave the kept row stay there.
+- **Reword an expert question.** `sme_question_edit` (writer, do-class, Undo this turn reverses it) changes the subject and words until the expert answers (`sme_question.words_changed`). Once the link is out, the link shows the new words and an email already sent keeps the earlier ones; the act and the editor say so.
+- **Who is asked** was already changeable at the question level (`changeQuestionExpert` → `setQuestionExpert`, Review), and stays a person's call outside Ask (`ASK_EXCLUDED`); B5's one link per expert reuses `setQuestionExpert`.
+- Red-team row R-258. No migration.
+- `src/lib/extract/{form-edit,required-forms-view,requirements}.ts`, `src/lib/decide/{plan-actions,plan-previews}.ts`, `src/lib/review/{sme,sme-actions,review-undo}.ts`, `src/lib/ask/{undo,views/plan}.ts`, `src/components/decide/form-edit.tsx`, `src/components/write/sme-questions.tsx`, `src/app/rfps/[rfp_id]/{plan,review}/`
 
 ## D-211 · 2026-10-14 · Ask does with comments what the person can: add (with For), reply, edit, resolve, reopen and withdraw, as the person, with Undo this turn (Word comments, PR D)
 - **Why.** D-204's last piece was Ask's "Add a comment" card. Connor's go (14 Oct): "let's ensure Ask's capabilities and agency matches that of what the user & app is able to do." A writer can add, reply to, edit, resolve, reopen and withdraw comments, so Ask can too. This amends D-204's "AI never resolves, reopens or withdraws": Ask does each only as the person who asks, never on its own.

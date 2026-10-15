@@ -93,6 +93,14 @@ export const changeQuestionDue = serverAction("sme_question_due_set", (rfp_id: s
   due: field(formData, "due"),
 }));
 
+/** D-210: a person rewrites a question's subject or words before the expert answers. */
+export const changeQuestionWords = serverAction("sme_question_edit", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  sme_question_id: field(formData, "sme_question_id"),
+  subject: String(formData.get("subject") ?? ""),
+  body: String(formData.get("body") ?? ""),
+}));
+
 /**
  * A person passes a question to someone else, before or after its link is made. An open link was made for the earlier
  * expert, so it stops and the question needs a new one. It runs the same checks an act's definition does (a closed RFP,
