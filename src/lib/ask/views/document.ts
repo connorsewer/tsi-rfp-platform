@@ -22,7 +22,7 @@ const sectionOut = (s: DocumentSection, lines: Lines) => ({
 /**
  * Draft › Document: the proposal in the order the buyer reads it. Without `?section=` it reads as
  * an outline, each section's hand-off and each answer's state; with `?section=3.3` (a heading's
- * number, or its row's id) that section in full: headings, questions, words and margin notes.
+ * number, or its row's id) that section in full: headings, lead-ins, questions, words and margin notes.
  * Headings and questions are the buyer's, and come back marked until a person has reviewed them (`./lines`).
  */
 export const documentView = defineView({
@@ -58,7 +58,9 @@ export const documentView = defineView({
       blocks: s.blocks.map((b) =>
         b.kind === "heading"
           ? { heading: lines.line(b.requirement_id, b.text), level: b.level }
-          : {
+          : b.kind === "lead_in"
+            ? { lead_in: lines.line(b.requirement_id, b.text) }
+            : {
               requirement_id: b.requirement_id,
               label: b.label,
               question: lines.line(b.requirement_id, b.question),

@@ -12,7 +12,7 @@ import { draftDeclines } from "@/lib/draft/draft";
 import { holdsByRow } from "@/lib/extract/list-gate";
 import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
-import { leadIns, type LeadIn } from "./lead-in";
+import { leadIns, leadInToWrite, type LeadIn } from "./lead-in";
 import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
@@ -75,6 +75,14 @@ export interface DocumentHeading {
   text: string;
 }
 
+/** D-221: a row marked Lead-in, the RFP's words as the response carries them, above the first question it introduces. */
+export interface DocumentLeadIn {
+  kind: "lead_in";
+  requirement_id: string;
+  label: string | null;
+  text: string;
+}
+
 /** A top heading and everything under it: the unit a writer hands off ("Mark 3.3 ready"). */
 export interface DocumentSection {
   /** The top heading's row, or null for questions that come before any heading. */
@@ -84,7 +92,7 @@ export interface DocumentSection {
   title: string | null;
   /** Where its hand-off stands: marked ready, or reopened since. Null until someone marks it. */
   review: SectionReview | null;
-  blocks: Array<DocumentHeading | DocumentAnswer>;
+  blocks: Array<DocumentHeading | DocumentLeadIn | DocumentAnswer>;
   total: number;
   drafted: number;
   /** The person owns at least one question in it. */
@@ -125,7 +133,8 @@ export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; c
 /**
  * Draft › Document: the proposal as one page, in the order the buyer reads it. Questions sit
  * under the headings set in Requirements; instructions and boilerplate stay off the page, apart from a
- * lead-in shown read only above its question (D-208), and a heading shows only when something is under it. `ids`: the person's People row and sign-in id.
+ * lead-in shown read only above its question (D-208), and a heading shows only when something is under it.
+ * A row marked Lead-in is on the page, once, above the first question it introduces (D-221). `ids`: the person's People row and sign-in id.
  */
 export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
@@ -145,6 +154,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const notes = notesContext(db, rfpId, new Map(rows.filter((r) => !isHeading(r)).map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const)));
   const sections: DocumentSection[] = [];
   const written = new Set<string>();
+  const leadsWritten = new Set<string>();
   const now = new Date();
   // Each answer's sources, cited passages and subject cover come from a few reads for the page, not a few per answer.
   const drafted = [...latest.values()].filter((d) => d.status !== "not_started" && d.response_text.trim() !== "");
@@ -183,6 +193,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     for (const h of headingsToWrite(path, written)) {
       if (h !== top) section.blocks.push({ kind: "heading", requirement_id: h.requirement_id, level: levelOf(h), text: h.requirement_text });
     }
+    const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
+    if (lead) section.blocks.push({ kind: "lead_in", requirement_id: lead.requirement_id, label: lead.label, text: lead.text });
     const d = latest.get(q.requirement_id);
     const mine = isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by);
     const hasText = !!d && d.status !== "not_started" && d.response_text.trim() !== "";
@@ -200,7 +212,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       held: hasText ? null : (holding.get(q.requirement_id)?.file ?? null),
       held_words: hasText ? false : (holding.get(q.requirement_id)?.words ?? false),
       held_list: hasText ? false : (holding.get(q.requirement_id)?.list ?? false),
-      lead_in: leads.get(q.requirement_id) ?? [],
+      lead_in: (leads.get(q.requirement_id) ?? []).filter((l) => !l.marked),
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
       expert: cover ? { domain: cover.domain, name: cover.ask?.name ?? null } : null,
       item: hasText

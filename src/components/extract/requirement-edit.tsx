@@ -24,6 +24,7 @@ type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; messag
 const KIND_OPTIONS = [
   { value: "question", label: "Question to answer" },
   { value: "instruction", label: "Instruction" },
+  { value: "lead_in", label: "Lead-in" },
   { value: "boilerplate", label: "Boilerplate" },
   { value: "heading", label: "Heading" },
 ];
