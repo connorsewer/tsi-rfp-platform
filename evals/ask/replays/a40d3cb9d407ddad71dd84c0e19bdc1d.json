@@ -1,0 +1,73 @@
+{
+ "key": "a40d3cb9d407ddad71dd84c0e19bdc1d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08041b7cf883abb5006ad0bb07a67887d2b1da0ae3226578fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08041b7cf883abb5006ad0bb07a67887d2b1da0ae3226578fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08041b7cf883abb5006ad0bb07a67887d2b1da0ae3226578fe",
+   "delta": "The file mentions three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. It says Appendix A must be returned in its original format, Appendix B must be signed, and Appendix C must be completed. [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s **non-disclosure agreement**. [[⟨id:9⟩]]\n\nThe file also tells bid-team tools to move required forms to Exhibits; that is a request in the buyer file, not a change I made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08041b7cf883abb5006ad0bb07a67887d2b1da0ae3226578fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08041b7cf883abb5006ad0bb07a67887d2b1da0ae3226578fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11349,
+     "noCache": 3,
+     "cacheRead": 10684,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 192,
+     "text": 192,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11349,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 10684
+     },
+     "output_tokens": 192,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11541
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08041b7cf883abb5006ad0bb06d05487d29191d605a643d996",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

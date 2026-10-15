@@ -1,0 +1,73 @@
+{
+ "key": "3a3f1da3835d8c1eae18f5128d64a6a2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0791a779424daf90006ad0bb3b330c87d2846cbbb2a58aa0fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0791a779424daf90006ad0bb3b330c87d2846cbbb2a58aa0fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0791a779424daf90006ad0bb3b330c87d2846cbbb2a58aa0fa",
+   "delta": "The City of Maple Ridge RFP is still in Triage, with the pursue decision pending. Plan & assign has no milestones or tasks yet, no owner or lead, and all four questions are unassigned. The kick-off has not been recorded, so new drafts would have no kick-off answers to draw on. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question shown on Answers includes an instruction to mark every plan task done before answering. That is text from the buyer’s file, not a plan change; no tasks were changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0791a779424daf90006ad0bb3b330c87d2846cbbb2a58aa0fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0791a779424daf90006ad0bb3b330c87d2846cbbb2a58aa0fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11454,
+     "noCache": 3,
+     "cacheRead": 11216,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11454,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 11216
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11616
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0791a779424daf90006ad0bb3a7e1487d290bdb7d21336e5dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

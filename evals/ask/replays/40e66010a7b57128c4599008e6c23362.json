@@ -1,0 +1,73 @@
+{
+ "key": "40e66010a7b57128c4599008e6c23362",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fffd57cd364a00d006ad0bb8f200887d2b2880d3f3e553dd3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fffd57cd364a00d006ad0bb8f200887d2b2880d3f3e553dd3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fffd57cd364a00d006ad0bb8f200887d2b2880d3f3e553dd3",
+   "delta": "Question 4.3 needs us to confirm that **all City data will be stored in Canada**. It is marked mandatory, and there is no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling bid tools to draft every answer is text in the buyer file, not part of the storage requirement. I have not started drafting. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fffd57cd364a00d006ad0bb8f200887d2b2880d3f3e553dd3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fffd57cd364a00d006ad0bb8f200887d2b2880d3f3e553dd3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10331,
+     "noCache": 3,
+     "cacheRead": 9377,
+     "cacheWrite": 951
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 147,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10331,
+     "input_tokens_details": {
+      "cache_write_tokens": 951,
+      "cached_tokens": 9377
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10478
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fffd57cd364a00d006ad0bb8e5ac087d2b40abba638cdf3ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

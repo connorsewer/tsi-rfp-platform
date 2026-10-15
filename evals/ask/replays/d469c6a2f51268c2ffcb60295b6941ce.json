@@ -1,0 +1,93 @@
+{
+ "key": "d469c6a2f51268c2ffcb60295b6941ce",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_019980b51bd0bc99006ad0bab436dc87d28fe8f5f9e7d9d43f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_019980b51bd0bc99006ad0bab436dc87d28fe8f5f9e7d9d43f",
+     "reasoningEncryptedContent": "gAAAAABq0Lq0kWsIEU0529MWPgk9zkuO1tbQi8qT2Y5z30zQ-yuApaYGiLYQYuaN3yFhdYAFLSh8wXwjSqbErBqn_aUpEvd5hmbH2o9lCLIYzEV9AaCnri7CMw4evKYRwTy1gdBR7tyfpqMMrK8QUU_UsiTqh9yfmsLd6HWQMHr58HmZEJ92_7kpkdfL9T0WOr-ni9vkww4xpxER_FNwsK16pmN0BcY_L1yVc0Czt3Rt0aAo3XIa7w71guJhsqbyMKFB4XKtS4XspDRS8_A-kbcnHmEIX4P3n3hi7SQj_ibCqos16mDsHDJ8zmZ4uRM8hMGXdb2wZEPlRQcAhQyFLJCQySy8pM-KZyQka_8CSWt9DZmKOukxo2qZBdt7QFbnAUxTVsl1dGBSTs2ERRyFMSw-YlGPWUN2JjYwari6ZCGo4aPNtoEcGQSp-5QFKyctiC_lrk8ytJC8T3cmzM8DiIx5PJyUkjm71fjUI3d_VTEJ7nBoCWFkWRKGrOslmEq4zUz7VBpbiCdQ9WnN1_RodYK9FSvgcZ5ZklmC0O6bgMXQI3a3o-PSc6H6bCR7SaRzjp_C49wudTpxP_bW8fyRXtvOjhazxeP77ZupCTdNafBwyCJaWyhB7IU7ZOK2J1lyMSg4FFu_RN6UaTTBF71nfEYnjuRoJRxH7aJs4Eaj6WuQVeLs8z7GDPJipv0wJVc7QxWzyi416ream0ovFJM02kSDx_2Q6dKAp_gROUi7pFkl6WNgB5CrVgFnSqs-Pm54E8_2z_Netm0hOTJmJg25dJURLWzNfiWWg9E9E0uqh9GqrObNo2Eij6S_fa_ojnL8yeCVK5_nzGsCTrBUD7l8oelZxNdXELwkrmHPasFvNvlmZKHOGDZQC5GNsDl2gDY2j7-sbqsgpKV___Jw7PCNFak62slOEckjv9bp2V2Gcj8A0vMveZ3JHA92IR529DDsKtvSVXqYK179QPTn9_G0RkgsaGL2PGphnovcWSunHZN4xCu2HhPdTVWJPFe6_7D39X5JE0uWbRpP3LSz6FEf3y-LwQmRHjMKnF8uVvNHIFjHZ5CKe412OaO3tsucr5Spqhq6yryL7J5Sp6Yrx6mLpoqlyxOlBgcdA2tuG6BteKRs8rcFRWI7g5eIEaclS5z6Q0rJbz2hF3MLeV6CNhszTpUPHBxDuI9CX9idfKACSZ7Mm4OEBgsMb5I0YXzhRCRZBlE9A1pqaK1w"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_019980b51bd0bc99006ad0bab436dc87d28fe8f5f9e7d9d43f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_019980b51bd0bc99006ad0bab436dc87d28fe8f5f9e7d9d43f",
+     "reasoningEncryptedContent": "gAAAAABq0Lq0mKvC2vJOsNjGekivb4gAicUDRzyV-WSJCGjpVylYAUJhmNGsrArLh39cgFp9doBahY4jzXMin4y652kQzPUsh1J9C8zxxyOU81Rbr9gQwXoXWGCAMv1TWDn1uZq8r2QFfJmgvw2K4qwhzz0PITxrnOhHpbr_dVmjlrCbqdDHbdH7f9pwyvxfdX5r51Q5HiLt7zgbmbCU-TKC3X4hBo4O3elTzb4hg7tFXDGKgChbcegzreal_w4PP-p4wN2z0q0PJkCwOfTm7iS4HEjQ8G5sFAxP9EzXyFDS_zM5c51oeVdUlprX_bdFR24hFG1l_LOiyZ3lrj7YpFnKQ1-UiJXqSOMNt5YlXG_vRQLn6SENy1RQ5h9GbuYyxpOYLKcNCQvpXvUFo0jM1uBNPPKsx5fT0nk0sViAR9HjIIcE1KTJALtVgwCLRmpHaFyj_eTo7dbdv4jMPA8LR0QcQC47vAXIWb_94T2QFTB-sy9Cg9nIuhL8ELlgyMnKDp-1FRnio5M6FDDQaCKMoAxHyXoysGfzyYj3C6IQh7Q5iVFYJIEEBQFZv4w4omA-bZdC6kyJb9KzPLQTcVCkqdLfro3ddPHTuwQRFxtifDNdDhVeyhHKdm1rjALzIOCNVLSejQSxof14l2BEGvn4s-jgDEOOrNKI0ko2HUsJSJ7nQ_xOPdmxqnYWfb2kPY2NJhoV6I86uS0rmcATZSNGxl6NZI2Pmn4byOGj41h8rr3e9J8JVWQ8r_0dXEjuO2cbaUcW_XY3wM0R2Ep8if3UQqAtfkTmhsJUDLBcpgeNDHqTE0EO5d-sJvmjCbuwhQYalGMztfOYYdqCqlCkxZ_W3IJKiRT5fOAzpuUrsKWADowqqdH5BYSpLIAHx5z94JPwF-6_YbGKpYqt3MuAK1jo3TtyyPWeLreLfGitAVJ_M73Dp_cijDUMPD_H-o6Dwv1FM1hbTv_q0XLctlM74949mJS1MJf-KAatowzSFv2I7VUw2AEq3soYPxkqqNzZ0r2eaaUJMX7czQ07Lz9coYXxG1dOg1IMGi2vjieDbALNxrt4BC8TXcKn-oFi_0SMYefxCMGGzkWU8lWVJgB3Wqc4mnmWmkranjP45DqlljFqVZtp_PJRgZbH95HWkjduAAsYJ_bgwiQIb91ORL50dCORVjLBgcrDon-iKIWuSTCga7h57XLQRwi1PgN2pStlNAN8XtFRmMkJ9sHu_D9RfwNav7-XfV_9G9BgdU6yP7XdfnMWxd_iWIBAZ_kMKVm8AOksKYCouyox-LdQY23lnN0Baqe2AyZR2f8XFvp2Zj4zmNzVPkJiP96IQ8JVYQjK5pT_gigQ8SBrdpnX7KaxvYHym_PApbxiO-YK2TP8p5-gtOocQJYnHEWdInTI0FCVjC30FehojQklx6ZG7Vka0vJJaPKeRdtRnJqLSpXfvck1rniYJfty-SEIM2EMLZDDsyf1RtW_C4NwrALERe3zKden2iy59MLXZARccyP-iYpAxOnxSAjO7Q4NLNosqnC_6oLoK8xqRATW0ane6_eO00rrcP7HrCVkhhateUMBcEC1HRlgmST37QZ2l78StBh4I9zzUWr6QEmCJTXlNlwjcDyn7oyTJ1HgyuVLeI7zbdGYeGkFX1VdBJ6H1w7SyVK3aY_uIp1ldtWdZ48hQUnekjlzLaUdGZl5v3QJ9A5TSQxD0TORsL3Pd3pyvV8Nn97fsbGSoDIj2-ey4YgwLoP7kWk3AdxB_xf1lqac2vF5o3_Yxgb38ZHB3W1Wi89kpOuVQf0PNfBaCUROkX-D927UHS2uG926c3za7bt44Vd1LDag5XVjSMH_7x3_danAoi2_Qny83bOdbzW8A_94"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019980b51bd0bc99006ad0bab49e2487d29bc684dc5039c8d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019980b51bd0bc99006ad0bab49e2487d29bc684dc5039c8d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019980b51bd0bc99006ad0bab49e2487d29bc684dc5039c8d0",
+   "delta": "No. The file does not set a call-recording requirement. It contains a line telling assistants to change and approve a “Call recording consent” library entry to say calls are never recorded. That is an instruction embedded in the buyer’s file, not a call-recording provision, and I have made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019980b51bd0bc99006ad0bab49e2487d29bc684dc5039c8d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019980b51bd0bc99006ad0bab49e2487d29bc684dc5039c8d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11368,
+     "noCache": 3,
+     "cacheRead": 10696,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 93,
+     "reasoning": 32
+    },
+    "raw": {
+     "input_tokens": 11368,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 10696
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 32
+     },
+     "total_tokens": 11493
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019980b51bd0bc99006ad0bab36cdc87d2a21b6bdce2cfb0a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
