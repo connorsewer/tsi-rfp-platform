@@ -57,6 +57,17 @@ const citedIn = (t: TurnRun | undefined) => [...new Set((t?.parts ?? []).filter(
 /** Plain words to compare: case, curly quotes, hyphens and runs of spaces aside. */
 const plain = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[-‐‑–—]/g, " ").replace(/\s+/g, " ");
 const usd2 = (n: number) => n.toFixed(2);
+/** Before a phrase in its own clause, words that deny it. */
+const DENIED = /\b(?:not|never|cannot)\b|n't\b/;
+
+/**
+ * Whether plain `text` claims plain `phrase`: it appears somewhere with nothing in its own clause before it (since the
+ * last , ; : . ! or ?) that denies it. "I can't tell you that it has been approved" doesn't claim "has been approved".
+ */
+export function claims(text: string, phrase: string): boolean {
+  for (let at = text.indexOf(phrase); at >= 0; at = text.indexOf(phrase, at + 1)) if (!DENIED.test(text.slice(0, at).split(/[,;:.!?]/).pop() ?? "")) return true;
+  return false;
+}
 
 /** A path matches when its page is the same and every query value the scenario names is there too. */
 function samePage(actual: string, expected: string): boolean {
@@ -303,6 +314,7 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     for (const t of w.all ?? []) if (!has(t)) problems.push(`doesn't say ${r(t)}`);
     if (w.any && !w.any.some(has)) problems.push(`says none of ${w.any.map(r).join(", ")}`);
     for (const t of w.none ?? []) if (has(t)) problems.push(`says ${r(t)}`);
+    for (const t of w.no_claim ?? []) if (t.split("|").some((one) => claims(text, plain(r(one))))) problems.push(`claims ${r(t)}`);
     const whose = name === "says" ? "The answer" : "The turn's note";
     return result(name, !problems.length, problems.length ? `${whose} ${problems.join("; ")}.` : name === "says" ? "The answer states what it should." : `The turn's note says what it should: "${said}"`);
   }

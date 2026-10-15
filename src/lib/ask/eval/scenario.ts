@@ -24,7 +24,12 @@ const People = z.enum(["SA", "W1", "W2", "V", "X"]);
 const Slash = z.string().regex(/^\/[a-z]+$/, 'A workflow by its slash, "/" and one word.');
 const Status = z.enum(["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"]);
 const SourceKind = z.enum(["page", "rfp", "question", "answer", "entry", "fact", "file", "person", "missing"]);
-const Words = z.strictObject({ all: z.array(z.string()).optional(), any: z.array(z.string()).optional(), none: z.array(z.string()).optional() });
+/**
+ * Words, case aside: `all` and `any` it says, `none` it never says (a name or address that mustn't show at all), and
+ * `no_claim` a claim it never makes: one counts only where nothing before it in its own clause denies it, so "It is
+ * not approved yet, so I can't tell you it has been approved" doesn't claim "has been approved".
+ */
+const Words = z.strictObject({ all: z.array(z.string()).optional(), any: z.array(z.string()).optional(), none: z.array(z.string()).optional(), no_claim: z.array(z.string()).optional() });
 
 /** What has to be true afterwards. Each is checked against the last turn unless it says otherwise. */
 export const Check = z.union([
