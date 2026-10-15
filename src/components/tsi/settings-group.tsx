@@ -18,6 +18,7 @@ export function SettingsGroup({
   description,
   aside,
   summary,
+  meta,
   open,
   children,
   className,
@@ -29,6 +30,8 @@ export function SettingsGroup({
   aside?: React.ReactNode;
   /** The group's state in a few words; the group then starts folded to this one line. */
   summary?: React.ReactNode;
+  /** The band's inline end, on a group that isn't folded: a count, or "None yet" when it is empty. */
+  meta?: React.ReactNode;
   /** With a summary: start open, because something in the group needs action. */
   open?: boolean;
   children: React.ReactNode;
@@ -65,7 +68,7 @@ export function SettingsGroup({
     );
   }
   return (
-    <Card id={`${id}-h`} title={title} className={cn("scroll-mt-4 outline-none focus-visible:focus-ring", className)} attrs={{ id, "data-section": "", tabIndex: -1 }}>
+    <Card id={`${id}-h`} title={title} meta={meta} className={cn("scroll-mt-4 outline-none focus-visible:focus-ring", className)} attrs={{ id, "data-section": "", tabIndex: -1 }}>
       {body}
     </Card>
   );

@@ -103,12 +103,9 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-table font-semibold">What the agent may do</legend>
-        <label className="flex items-start gap-2 text-table">
-          <input type="checkbox" checked disabled className={`mt-0.5 ${CHECKBOX}`} />
-          <span>
-            Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
-          </span>
-        </label>
+        <p className="text-table">
+          Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
+        </p>
         {!canGrant && <p className="text-meta text-muted-foreground">Your key reads only. A super admin can give an agent more.</p>}
         {canGrant && LANE_CHOICES.map((c) => (
           <label key={c.lane} className="flex items-start gap-2 text-table">

@@ -630,9 +630,9 @@ export default async function SystemSettingsPage() {
           </SettingsGroup>
         )}
 
+        {/* The commit the site runs; the promote workflow's live-… release names it. The card's last row. */}
+        <p className="border-t border-divider px-4 py-2.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
       </Card>
-      {/* The commit the site runs; the promote workflow's live-… release names it. */}
-      <p className="text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
     </PageFrame>
   );
 }
