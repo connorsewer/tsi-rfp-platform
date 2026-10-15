@@ -25,7 +25,8 @@ import { manual, manualVersion } from "./manual";
 import { METER_PART, type Meter } from "./meter";
 import { MENTIONS_PART, mentionsText, resolveMentions, type Mention } from "./mentions";
 import { beat, endTurn, historyFor, restoreLost, resumeTurn, saveStep, scrub, startTurn, type Busy, type Ended, type Part } from "./store";
-import { lostOutcome, mayAct } from "./acts";
+import { offeredTools } from "./act-find";
+import { actDefsFor, lostOutcome, mayAct } from "./acts";
 import { actSpend, allowanceUsedUp, turnSpend } from "./spend";
 import { askBlocksOn } from "./flag";
 import { pageKey } from "./blocks";
@@ -378,11 +379,14 @@ async function runTurn(
   const stepsBefore = t.saved ? Math.max(0, savedSpend - acted()) : 0;
   const pause = nextLine(savedSpend, policy.ask.turn_pause_usd.value);
   const stepLine = nextLine(t.saved, MAX_STEPS);
+  // D-214: every tool is built, so saved calls read back and acts run as defined; each step offers the page's acts and what was called or found.
+  const offered = offeredTools(tools, new Set(actDefsFor(principal).map((d) => d.name).filter((name) => name in tools)), req.context.path, history);
   const agent = new ToolLoopAgent({
     model,
     instructions: instructions.instructions,
     providerOptions: "providerOptions" in instructions ? instructions.providerOptions : undefined,
     tools,
+    prepareStep: offered ? ({ steps }) => ({ activeTools: offered(steps) }) : undefined,
     stopWhen: [stepCountIs(stepLine - t.saved), hasToolCall(CLARIFY), meterAt(pause, price, () => stepsBefore + acted())],
     maxOutputTokens: OUTPUT_TOKENS,
     maxRetries: 1,

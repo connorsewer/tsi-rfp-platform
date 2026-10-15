@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, dirname, join, relative, sep } from "node:path";
 
 /**
  * Reads the server actions out of the source tree, by text, and says which gate each one reaches:
@@ -136,6 +136,75 @@ export function scanServerActions(src: string): Record<string, string | null> {
   for (const { rel, text } of actionFiles(src)) {
     const served = servedDefinitions(text);
     for (const f of functions(text)) if (f.exported) out[`${rel} ${f.name}`] = served.get(f.name) ?? null;
+  }
+  return sorted(out);
+}
+
+/** An import or re-export of another file: its names (a brace list, `* as x`, a default) and where from. A type-only one is erased. */
+const IMPORT = /^\s*(?:import\s+(?!type\s)(?:[\w$]+\s*,\s*)?(\{[^}]*\}|\*\s+as\s+[\w$]+|[\w$]+)?\s*(?:from\s+)?|export\s+(?!type\s)(\{[^}]*\}|\*)\s+from\s+)["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
+
+/** The file an import names under `src`, by the "@/" alias or a relative path; null for a package. */
+function resolveImport(src: string, from: string, spec: string): string | null {
+  const base = spec.startsWith("@/") ? join(src, spec.slice(2)) : spec.startsWith(".") ? join(dirname(from), spec) : null;
+  if (!base) return null;
+  return [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")].find((f) => existsSync(f) && statSync(f).isFile()) ?? null;
+}
+
+/** The names an import takes from its file; null for all of them, and none for a bare `import "x"`. */
+function importedNames(clause: string | undefined): string[] | null {
+  if (!clause) return [];
+  if (clause === "*" || clause.startsWith("*")) return null;
+  if (!clause.startsWith("{")) return ["default"];
+  return clause
+    .slice(1, -1)
+    .split(",")
+    .map((n) => n.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0])
+    .filter(Boolean);
+}
+
+/**
+ * Every page under `src/app`, by its route, with the definitions its own buttons serve: the server actions its
+ * file reaches through its imports, up to the action files. Each layout but the root's is listed as its route
+ * and "/**", for every page under it (an RFP's header). The root layout holds the Ask panel, whose controls
+ * are no page's, so it isn't. Ask's starting acts (`lib/ask/act-pages.ts`) are held to this scan.
+ */
+export function scanPageActs(src: string): Record<string, string[]> {
+  const actions = scanServerActions(src);
+  const app = join(src, "app");
+  const texts = new Map<string, string>();
+  const textOf = (file: string) => texts.get(file) ?? texts.set(file, readFileSync(file, "utf8")).get(file)!;
+  const reached = (start: string): string[] => {
+    const seen = new Set<string>();
+    const served = new Set<string>();
+    for (const stack = [start]; stack.length; ) {
+      const file = stack.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      for (const m of textOf(file).matchAll(IMPORT)) {
+        const to = resolveImport(src, file, m[3] ?? m[4]);
+        if (!to) continue;
+        if (!isServerActionFile(textOf(to))) {
+          stack.push(to);
+          continue;
+        }
+        const rel = relative(src, to).split(sep).join("/");
+        const names = m[4] ? null : importedNames(m[1] ?? m[2]);
+        for (const [key, def] of Object.entries(actions)) {
+          const [file, name] = key.split(" ");
+          if (def && file === rel && (!names || names.includes(name))) served.add(def);
+        }
+      }
+    }
+    return [...served].sort();
+  };
+  const out: Record<string, string[]> = {};
+  for (const file of sourceFiles(app)) {
+    const kind = basename(file);
+    if (kind !== "page.tsx" && kind !== "layout.tsx") continue;
+    // A route group's folder, "(name)", isn't part of the route.
+    const route = `/${relative(app, dirname(file)).split(sep).filter((s) => s && !/^\(.*\)$/.test(s)).join("/")}`;
+    if (kind === "page.tsx") out[route] = reached(file);
+    else if (route !== "/") out[`${route}/**`] = reached(file);
   }
   return sorted(out);
 }

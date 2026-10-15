@@ -83,7 +83,7 @@ One file per scenario in `evals/ask/scenarios/<id>.json`, read by `src/lib/ask/e
 The checks are a small closed set, written once in `src/lib/ask/eval/checks.ts`:
 - `status`, `turns` (each turn's ending, in order, and the page it was sent from);
 - `unchanged` (no row outside Ask's own conversation and spend records changed), `events` (the types written and nothing else; with `once`, no type twice; with `marked`, every event an act of Ask's wrote says whether the conversation had read text from outside TSI; with `cards`, every card made is for one of these acts);
-- `cites` (ids, a count, the kinds of source, the RFPs they're in), `read` (pages read, the app's first read of the page the person is on included, R4b), `tools` (the tools Ask called, which that first read isn't), `navigated` (the page whose button Ask gave, C3; with `row`, the row it lights there when pressed, audit B4);
+- `cites` (ids, a count, the kinds of source, the RFPs they're in), `read` (pages read, the app's first read of the page the person is on included, R4b), `tools` (the tools Ask called, which that first read isn't; `only` needn't list `act_find`, which changes nothing and is how Ask reaches another page's acts, D-214, while `used` can ask for it), `navigated` (the page whose button Ask gave, C3; with `row`, the row it lights there when pressed, audit B4);
 - `clarify` (one question, its choices plain text, nothing after it);
 - `spent_under`, `charged` (every step charged to this person, via Ask);
 - `says` (facts the answer states, such as a name, a number or a "no", never its wording), and `note` (the same for the line under a turn that stopped);

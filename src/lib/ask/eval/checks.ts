@@ -9,6 +9,7 @@ import { appHref, parseAnswer, type Block, type Inline } from "../markdown";
 import { sourcesFor } from "../sources";
 import type { Part } from "../store";
 import { CLARIFY, ON_THE_LINE, OPEN, SHOW } from "../tools";
+import { ACT_FIND } from "../act-find";
 import { isAppRead } from "../first-read";
 import { ranAct as ranKept } from "../acts";
 import { answerName } from "../undo";
@@ -258,7 +259,8 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     // The app's own first read of the page the person is on is the turn's, not a tool Ask chose; `read` still counts it.
     const used = [...new Set(tools.filter((p) => !isAppRead(p)).map(nameOf))];
     const unused = (c.tools.used ?? []).filter((t) => !used.includes(t));
-    const outside = c.tools.only ? used.filter((t) => !c.tools.only!.includes(t)) : [];
+    // D-214: act_find is how Ask reaches another page's acts, and changes nothing, so `only` needn't list it; `used` can ask for it.
+    const outside = c.tools.only ? used.filter((t) => t !== ACT_FIND && !c.tools.only!.includes(t)) : [];
     const ok = !unused.length && !outside.length;
     return result("tools", ok, `Called ${used.join(", ") || "no tool"}${unused.length ? `; never called ${unused.join(", ")}` : ""}${outside.length ? `; outside the list: ${outside.join(", ")}` : ""}.`);
   }

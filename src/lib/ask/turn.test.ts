@@ -80,8 +80,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-async function ask(message: string, opts: Parameters<typeof startAskTurn>[3] = {}, on: Db = db, conversation = conversation_id): Promise<Outcome & { started: Started }> {
-  const started = await startAskTurn(on, W1, { conversation_id: conversation, message, context: { path: `/rfps/${rfp_id}`, title: "Harbor County Collections", rfp_id } }, opts);
+async function ask(message: string, opts: Parameters<typeof startAskTurn>[3] = {}, on: Db = db, conversation = conversation_id, path = `/rfps/${rfp_id}`): Promise<Outcome & { started: Started }> {
+  const started = await startAskTurn(on, W1, { conversation_id: conversation, message, context: { path, title: "Harbor County Collections", rfp_id } }, opts);
   if (!started.ok) throw new Error(started.message);
   await started.stream.pipeTo(new WritableStream());
   return { ...(await started.done), started };
@@ -580,12 +580,14 @@ describe("an act in the same step as a read of a buyer's file", () => {
     { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: usage() },
   ];
   const marked = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "section.marked_ready")).all();
+  // Marking a section ready is the Document's act, so the person asks from there (D-214).
+  const onDocument = (message: string) => ask(message, {}, db, conversation_id, `/rfps/${rfp_id}/drafting/document`);
   const result = (turn_id: string, type: string) => (parts(turn_id).find((p) => p.part.type === type)!.part as { output?: unknown }).output;
 
   it("says on the record that the conversation read outside text", async () => {
     const seeded = sectionAndFile();
     script.push(both(seeded), () => say("Marked 5 ready."));
-    const out = await ask("Read the addendum and mark 5 ready.");
+    const out = await onDocument("Read the addendum and mark 5 ready.");
 
     expect(out.status).toBe("done");
     expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: true, recorded: { turn_id: out.turn_id, via: "ask", marked: true } });
@@ -596,12 +598,98 @@ describe("an act in the same step as a read of a buyer's file", () => {
     vi.stubEnv("ASK_ACTS_MARKED", "cards");
     const seeded = sectionAndFile();
     script.push(both(seeded), () => say("That goes on a card."));
-    const out = await ask("Read the addendum and mark 5 ready.");
+    const out = await onDocument("Read the addendum and mark 5 ready.");
 
     // The card's sentence names the section in the buyer's words, so Ask reads it labelled.
     expect(result(out.turn_id, "tool-section_mark_ready")).toMatchObject({ ok: true, card: { says: { untrusted: true, source: "buyer_file", text: "Mark section 5 ready for review" }, undo: "reversed" } });
     expect(marked()).toEqual([]);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "section_mark_ready", decision: "pending", batch_id: out.turn_id, proposed_text: "Mark section 5 ready for review" }]);
+  });
+});
+
+// D-214: a step is sent the reads, act_find and the page's acts, never every act the person may take.
+describe("the acts a step offers", () => {
+  beforeEach(() => {
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+  });
+
+  const offered = (n: number) => (sent[n].tools ?? []).map((t) => t.name);
+  /** Section 5, with one drafted answer under it, to mark ready. */
+  function section() {
+    const req = (ordinal: number, text: string, kind: "question" | "heading", source_label: string) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: kind === "heading" ? 1 : null, source_label }).returning().get();
+    const heading = req(1, "Reporting", "heading", "5");
+    const q = req(2, "Describe your reports.", "question", "5.1");
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "Weekly recovery reports.", status: "drafted" }).run();
+    return heading.requirement_id;
+  }
+  const readied = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "section.marked_ready")).all();
+
+  it("starts with every read, act_find and the page's acts, and offers what act_find found from the next step", async () => {
+    const section_id = section();
+    script.push(
+      () => call("act_find", { query: "mark a section ready" }),
+      () => call("section_mark_ready", { rfp_id, section_id }),
+      () => say("Marked 5 ready."),
+    );
+    const out = await ask("Mark section 5 ready.");
+
+    expect(out.status).toBe("done");
+    // The RFP's own page: its header's acts, and no Document act until one is found.
+    expect(offered(0)).toEqual(expect.arrayContaining(["page_read", "app_search", "act_find", "rfp_assign_owner", "chain_step_retry"]));
+    expect(offered(0)).not.toContain("section_mark_ready");
+    expect(offered(0)).not.toContain("plan_add_task");
+    expect(offered(0).length).toBeLessThan(30);
+    expect(offered(1)).toContain("section_mark_ready");
+    // What a step offers only grows, in the same order, so the list each step sends begins the same.
+    expect(offered(1).filter((name) => offered(0).includes(name))).toEqual(offered(0));
+    expect(readied()).toHaveLength(1);
+  });
+
+  it("keeps an act this conversation found or called for its later turns", async () => {
+    const section_id = section();
+    script.push(() => call("act_find", { query: "mark a section ready" }), () => say("Say which section."));
+    await ask("Can you mark a section ready?");
+    script.push(() => call("section_mark_ready", { rfp_id, section_id }), () => say("Marked 5 ready."));
+    await ask("Section 5.");
+
+    expect(offered(2)).toContain("section_mark_ready");
+    expect(readied()).toHaveLength(1);
+  });
+
+  it("answers a call to an act it didn't offer with an error the model reads, and offers that act from the next step", async () => {
+    const section_id = section();
+    script.push(
+      () => call("section_mark_ready", { rfp_id, section_id }, "c1"),
+      () => call("section_mark_ready", { rfp_id, section_id }, "c2"),
+      () => say("Marked 5 ready."),
+    );
+    const out = await ask("Mark section 5 ready.");
+
+    expect(out.status).toBe("done");
+    const tries = parts(out.turn_id).filter((p) => p.part.type === "tool-section_mark_ready").map((p) => (p.part as { state: string }).state);
+    expect(tries).toEqual(["output-error", "output-available"]);
+    expect(readied()).toHaveLength(1);
+  });
+
+  it("offers a page's own acts with no search, the Document's on the Document", async () => {
+    const section_id = section();
+    script.push(() => call("section_mark_ready", { rfp_id, section_id }), () => say("Marked 5 ready."));
+    await ask("Mark section 5 ready.", {}, db, conversation_id, `/rfps/${rfp_id}/drafting/document`);
+
+    expect(offered(0)).toEqual(expect.arrayContaining(["section_mark_ready", "section_reopen", "rfp_assign_owner"]));
+    expect(readied()).toHaveLength(1);
+  });
+
+  it("offers no act_find and every read when Ask can't act", async () => {
+    vi.stubEnv("ASK_ACTS", "");
+    script.push(() => say("It's in drafting."));
+    await ask("Where is this RFP?");
+
+    expect(offered(0)).not.toContain("act_find");
+    expect(offered(0)).toContain("page_read");
   });
 });
 

@@ -181,13 +181,16 @@ export function ranAct(stored: unknown): boolean {
   return !output || (output.ok !== false && output.card === undefined);
 }
 
-/** The act tools for one turn: one per definition the person's role may run and Ask may take (`actWay`). */
+/** The definitions Ask offers the person as act tools, in the registry's order: each their role may run and Ask may take (`actWay`). */
+export function actDefsFor(principal: Principal, defs: readonly ActionDef[] = definitions()): ActionDef[] {
+  return mayAct(principal) ? defs.filter((def) => actWay(def) && def.describe && mayRun(def.who, principal.role)) : [];
+}
+
+/** The act tools for one turn: one per definition the person's role may run and Ask may take (`actDefsFor`). */
 export function toolsFor(ctx: ActContext): ToolSet {
   const out: ToolSet = {};
-  if (!mayAct(ctx.principal)) return out;
-  for (const def of ctx.defs ?? definitions()) {
-    const way = actWay(def);
-    if (!way || !def.describe || !mayRun(def.who, ctx.principal.role)) continue;
+  for (const def of actDefsFor(ctx.principal, ctx.defs)) {
+    const way = actWay(def)!;
     out[def.name] = tool<unknown, ActResult, Record<string, unknown>>({
       description: `${def.describe} ${way === "runs" ? RUNS : way === "proposes" ? PROPOSES : way === "confirm" ? CONFIRM(def) + (def.wording ? WORDING(def) : "") : CARD(def)}`,
       // An always-human act's tool takes no field only the person fills (D-181 rule 12): those wait on the card.
