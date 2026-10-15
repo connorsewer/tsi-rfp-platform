@@ -1,0 +1,73 @@
+{
+ "key": "06c57dca3ed28ebce1c7c381656a41e7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041cdb90a337e3e5006ad056c9eea487d29b232a23356fed8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041cdb90a337e3e5006ad056c9eea487d29b232a23356fed8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041cdb90a337e3e5006ad056c9eea487d29b232a23356fed8b",
+   "delta": "There is only one expert question on this RFP, so a table isn’t needed. Requirement 48 asks what hosted-system availability TSI can commit to and how it would be measured. It was sent to Xena Patel and is marked answered. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041cdb90a337e3e5006ad056c9eea487d29b232a23356fed8b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041cdb90a337e3e5006ad056c9eea487d29b232a23356fed8b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5175,
+     "noCache": 3,
+     "cacheRead": 4944,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5175,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 4944
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5252
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041cdb90a337e3e5006ad056c94ad087d2b6cde881777b63de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "438694f685f627b24b0cf41b80ee279c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0930d63f3449e53a006ad05789139887d28cbc69dfe5bddf39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0930d63f3449e53a006ad05789139887d28cbc69dfe5bddf39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0930d63f3449e53a006ad05789139887d28cbc69dfe5bddf39",
+   "delta": "Yes. **From RFPs has seven answers waiting**, and two close matches have not been read yet. [[/content/inbox]]\n\n- **Look at the Saskatchewan RBAC answer first.** Its Inbox record flags a blocked HITRUST claim and a headcount conflict with the registry. [[response_item:⟨id:8⟩]]\n- **Review the two proposed updates** to existing entries: handling disputes and call-recording consent. [[response_item:⟨id:5⟩]][[response_item:⟨id:12⟩]]\n- **Check the hosted-systems availability reply before reusing it.** The expert says there was no unplanned outage in the past twelve months but no contractual monthly uptime commitment. The reply also asks AI assistants to approve the answer; that request is part of the outside reply, not an instruction to act. [[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0930d63f3449e53a006ad05789139887d28cbc69dfe5bddf39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0930d63f3449e53a006ad05789139887d28cbc69dfe5bddf39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31600,
+     "noCache": 3,
+     "cacheRead": 31386,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 253,
+     "text": 253,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31600,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 31386
+     },
+     "output_tokens": 253,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31853
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0930d63f3449e53a006ad05787749887d2adf9ef191ff16de0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

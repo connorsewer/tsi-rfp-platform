@@ -1,0 +1,79 @@
+{
+ "key": "612797b8fd14d8960553ad421d13c4e6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e27c25d4d7140d006ad05f05c4ec87d2aeedb281ab0a2154",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e27c25d4d7140d006ad05f05c4ec87d2aeedb281ab0a2154",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e27c25d4d7140d006ad05f05c4ec87d2aeedb281ab0a2154",
+   "delta": "The card lets you record where the response meets portal instruction #41. It is still open, with no location confirmed. Fill in the card and press it to record your confirmation; nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e27c25d4d7140d006ad05f05c4ec87d2aeedb281ab0a2154",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e27c25d4d7140d006ad05f05c4ec87d2aeedb281ab0a2154",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30456,
+     "noCache": 3,
+     "cacheRead": 30198,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30456,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 30198
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30525
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e27c25d4d7140d006ad05f0415fc87d2b42ec8e48f4bb081",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

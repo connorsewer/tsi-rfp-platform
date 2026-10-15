@@ -219,6 +219,13 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   buyer_question_edit: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_suggestion_keep: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
   buyer_question_drop: { row: "the question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
+  // D-211: a comment lands on its question in the Document, whose margin holds the thread; a withdrawn one leaves the margin.
+  comment_add: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
+  comment_reply: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
+  comment_edit: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
+  comment_resolve: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
+  comment_reopen: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
+  comment_withdraw: { row: "the question", file: "src/components/write/document-view.tsx", mark: "data-row={print ? undefined : a.requirement_id}" },
   // D-194: a note for the package is the RFP's, not a row's, so nothing lights; Decision shows it above the package.
   decision_note_add: null,
   // D-194 3e: a proposed fact waits on Facts, not on a row, so nothing lights; the gate stays as it was.

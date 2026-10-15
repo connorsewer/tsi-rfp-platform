@@ -1,0 +1,79 @@
+{
+ "key": "36bad14f7a811b015e9cba7086103373",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08b6da47d0be84f3006ad057ac137487d2bacc4634f1357a6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b6da47d0be84f3006ad057ac137487d2bacc4634f1357a6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08b6da47d0be84f3006ad057ac137487d2bacc4634f1357a6b",
+   "delta": "Press the card to confirm the submission method under your name. The RFP says to submit one PDF through the Cedar Plains Health System supplier portal; email and paper submissions are not accepted. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08b6da47d0be84f3006ad057ac137487d2bacc4634f1357a6b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08b6da47d0be84f3006ad057ac137487d2bacc4634f1357a6b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29997,
+     "noCache": 3,
+     "cacheRead": 29741,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29997,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cached_tokens": 29741
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30062
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08b6da47d0be84f3006ad057a9c19087d299e174591b7b3884",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
