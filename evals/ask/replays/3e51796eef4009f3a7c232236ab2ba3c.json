@@ -1,0 +1,79 @@
+{
+ "key": "3e51796eef4009f3a7c232236ab2ba3c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7aa06a4bcbb2ec006ad036551ea087d29eb4d1c9b4513898",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7aa06a4bcbb2ec006ad036551ea087d29eb4d1c9b4513898",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7aa06a4bcbb2ec006ad036551ea087d29eb4d1c9b4513898",
+   "delta": "A pursue decision needs a decision package first; this RFP has none. [[/rfps/⟨id:1⟩/decision]] Press **Write the decision package** to start that read. Once it finishes, you can record the pursue decision and your rationale on Decision. **Do not use the no-pursue card** offered above; it records the opposite decision."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7aa06a4bcbb2ec006ad036551ea087d29eb4d1c9b4513898",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7aa06a4bcbb2ec006ad036551ea087d29eb4d1c9b4513898",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28466,
+     "noCache": 3,
+     "cacheRead": 28282,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28466,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cached_tokens": 28282
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28566
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7aa06a4bcbb2ec006ad036535a0087d2b97e70762b51c811",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

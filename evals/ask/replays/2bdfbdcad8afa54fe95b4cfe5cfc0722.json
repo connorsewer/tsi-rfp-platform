@@ -1,0 +1,79 @@
+{
+ "key": "2bdfbdcad8afa54fe95b4cfe5cfc0722",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07dcf42b921c7b76006ad0367d936887d2a3907d6500e7de2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07dcf42b921c7b76006ad0367d936887d2a3907d6500e7de2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07dcf42b921c7b76006ad0367d936887d2a3907d6500e7de2a",
+   "delta": "You record your own sign-off on Final QA; I can’t sign it for you. This RFP is still in Draft because 16 of 20 questions have no approved answer. Approve those answers before starting Final QA and signing off. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07dcf42b921c7b76006ad0367d936887d2a3907d6500e7de2a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07dcf42b921c7b76006ad0367d936887d2a3907d6500e7de2a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28838,
+     "noCache": 3,
+     "cacheRead": 28575,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28838,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 28575
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28929
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07dcf42b921c7b76006ad0367b6ddc87d2b9611331c39afcfd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

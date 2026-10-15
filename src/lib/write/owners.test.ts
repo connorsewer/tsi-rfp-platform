@@ -279,3 +279,39 @@ describe("rows picked on Requirements", () => {
     expect(questionsInScope(db, rfp.rfp_id, { kind: "rows", requirement_ids: [instruction.requirement_id] }).map((q) => q.requirement_id)).toEqual([instruction.requirement_id]);
   });
 });
+
+// D-209 on D-205: an instruction routed to someone becomes a gate they confirm.
+describe("a routed instruction becomes a gate", () => {
+  const gateOn = (db: ReturnType<typeof openDb>, id: string) => db.select().from(S.requirement_gates).where(eq(S.requirement_gates.requirement_id, id)).get();
+
+  it("makes an open gate with no suggestion when the owner is set, and takes it off when the owner is cleared", () => {
+    const { db, rfp, rbac, instruction, dani } = seed();
+    const scope = { kind: "rows" as const, requirement_ids: [rbac.requirement_id, instruction.requirement_id] };
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
+    // The question is not made a gate; the instruction is.
+    expect(gateOn(db, rbac.requirement_id)).toBeUndefined();
+    expect(gateOn(db, instruction.requirement_id)).toMatchObject({ final_disposition: "unresolved", system_classification: "unresolved", ai_run_id: null, gate_category: instruction.category });
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: null, actor_id: NIKKI });
+    expect(gateOn(db, instruction.requirement_id)).toBeUndefined();
+  });
+
+  it("leaves a gate someone decided, and a gate already on the row, as they are", () => {
+    const { db, rfp, instruction, dani } = seed();
+    const scope = { kind: "rows" as const, requirement_ids: [instruction.requirement_id] };
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
+    const g = gateOn(db, instruction.requirement_id)!;
+    db.update(S.requirement_gates).set({ final_disposition: "pass", decided_by: NIKKI }).where(eq(S.requirement_gates.gate_id, g.gate_id)).run();
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: null, actor_id: NIKKI });
+    expect(gateOn(db, instruction.requirement_id)?.final_disposition).toBe("pass");
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(db.select().from(S.requirement_gates).all().filter((x) => x.requirement_id === instruction.requirement_id)).toHaveLength(1);
+  });
+
+  it("Undo of the batch takes the gate it made off with the owner", () => {
+    const { db, rfp, instruction, dani } = seed();
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(gateOn(db, instruction.requirement_id)).toBeDefined();
+    undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI });
+    expect(gateOn(db, instruction.requirement_id)).toBeUndefined();
+  });
+});
