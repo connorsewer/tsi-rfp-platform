@@ -146,7 +146,7 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
         {correct && (
           <>
             <dt className="sr-only">Correct details</dt>
-            <dd className="col-start-2 flex flex-col">{correct}</dd>
+            <dd className="col-span-2 mt-1 flex flex-col">{correct}</dd>
           </>
         )}
       </dl>

@@ -53,9 +53,11 @@ export function DocumentDetailsEditor({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={cn(LINK_ALONE, "relative self-start text-meta after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']")}>
-        Correct details
-      </button>
+      <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3">
+        <button type="button" onClick={() => setOpen(true)} className={cn(LINK_ALONE, "relative col-start-2 justify-self-start text-meta after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']")}>
+          Correct details
+        </button>
+      </div>
     );
   }
 
@@ -109,10 +111,10 @@ export function DocumentDetailsEditor({
         <label htmlFor={pid} className="text-meta text-muted-foreground">
           Person
         </label>
-        <Input id={pid} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nobody in particular" className="h-8 max-w-64" />
+        <Input id={pid} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nobody in particular" className="h-8 sm:max-w-64" />
       </div>
       {error && <FormError className="text-meta">{error}</FormError>}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:pl-[124px]">
         <SubmitButton missing={changed ? null : "Change something to save."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save
         </SubmitButton>
@@ -120,7 +122,7 @@ export function DocumentDetailsEditor({
           Cancel
         </Button>
       </div>
-      <p className="text-meta text-tertiary">These came from the file name. A re-import keeps what you set here.</p>
+      <p className="text-meta text-tertiary sm:pl-[124px]">These came from the file name. A re-import keeps what you set here.</p>
     </form>
   );
 }
