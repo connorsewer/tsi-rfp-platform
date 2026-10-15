@@ -424,7 +424,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other.
  */
-export function MakeGate({ rfpId, rows, mark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string }>; mark: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string }>; mark: Act; relabel: Act; onDone?: () => void }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -433,9 +433,22 @@ export function MakeGate({ rfpId, rows, mark, onDone }: { rfpId: string; rows: A
   const router = useRouter();
   const names = rows.map((r) => r.name);
   const named = names.length <= 3 ? names.join(", ") : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  // A gate is something TSI must comply with, so boilerplate becomes an instruction first, the same as Mark as Instruction.
+  const plain = rows.filter((r) => r.kind === "boilerplate");
   const submit = () => {
     setError(null);
     start(async () => {
+      if (plain.length) {
+        const fd = new FormData();
+        fd.set("requirement_ids", plain.map((r) => r.id).join(","));
+        fd.set("kind", "instruction");
+        fd.set("heading_level", "");
+        const res = await relabel(rfpId, fd);
+        if (!res.ok) {
+          router.refresh();
+          return setError(res.message);
+        }
+      }
       const failed: string[] = [];
       let made = 0;
       let last = "";
@@ -483,7 +496,9 @@ export function MakeGate({ rfpId, rows, mark, onDone }: { rfpId: string; rows: A
             <DialogHeader>
               <DialogTitle>{rows.length === 1 ? `Make ${named} a gate` : `Make ${rows.length} rows gates`}</DialogTitle>
               <DialogDescription>
-                {rows.length > 1 && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {rows.length > 1 && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision.{" "}
+                {plain.length > 0 && (rows.length === 1 ? "It's boilerplate, so it becomes an instruction too. " : `${plain.length === 1 ? "One boilerplate row becomes an instruction" : `${plain.length} boilerplate rows become instructions`} too. `)}
+                Recorded under your name.
               </DialogDescription>
             </DialogHeader>
             <FormField label="Category">

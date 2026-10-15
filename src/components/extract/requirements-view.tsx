@@ -91,8 +91,8 @@ const PARAMS = {
   req: parseAsString,
 };
 
-/** D-209: the kinds a person can make a gate. */
-const GATEABLE: string[] = ["question", "instruction"];
+/** D-209: the kinds a person can make a gate. Make a gate marks boilerplate as an instruction first. */
+const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
 
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
 const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
@@ -197,7 +197,7 @@ export function RequirementsView({
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
   // D-209: of the rows picked, the ones that can become a gate, in list order.
-  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && !r.gate).map((r) => ({ id: r.id, name: r.label, category: r.category }));
+  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && !r.gate).map((r) => ({ id: r.id, name: r.label, category: r.category, kind: r.kind }));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
     setPicked((prev) => {
@@ -392,7 +392,7 @@ export function RequirementsView({
           </button>
           <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} onDone={() => setPicked(new Set())} />}
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
             <MarkPickedAs rfpId={rfpId} ids={[...picked]} change={edit.kinds} onDone={() => setPicked(new Set())} />
           </span>
         </div>
@@ -648,7 +648,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category }]} mark={edit.markGate} />}
+              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category, kind: row.kind }]} mark={edit.markGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
