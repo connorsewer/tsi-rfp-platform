@@ -42,7 +42,7 @@ describe("documentOf", () => {
     const doc = documentOf(db, rfp_id, [maya.person_id, "maya.chen"]);
     expect(doc.sections.map((s) => s.title)).toEqual(["Scope of Engagement"]);
     const [scope] = doc.sections;
-    expect(scope.blocks.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.label} ${b.question}`))).toEqual([
+    expect(scope.blocks.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "lead_in" ? `L ${b.text}` : `${b.label} ${b.question}`))).toEqual([
       "#2 Describe your firm.",
       "H2 Reporting",
       "#5 Describe your reports.",

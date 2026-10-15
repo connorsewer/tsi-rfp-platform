@@ -10,6 +10,7 @@ import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./path
 import { DARK, GREY, brandedDocx, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingPaths, headingsToWrite, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
 
@@ -56,7 +57,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const aiLine = policy.export.ai_unedited_line.value;
   const aiUnedited = rows.filter((r) => untouched.has(r.answer.response_item_id)).length;
 
-  const headingKey = ordered.filter((r) => r.kind === "heading").map((h) => `${h.requirement_id}:${h.heading_level}:${h.requirement_text}`);
+  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.requirement_text}`);
   const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
@@ -67,10 +68,15 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const fix = labelFixer(db, rfp_id);
   // A heading is written once, above the first approved answer under it; one with nothing approved under it waits.
   const written = new Set<string>();
+  // D-221: a row marked Lead-in goes in word for word, once, above the first approved answer it introduces.
+  const leads = leadIns(ordered, fix);
+  const leadsWritten = new Set<string>();
   for (const { requirement, answer } of rows) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
     const path = paths.get(requirement.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(h.requirement_text, levelOf(h)));
+    const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
+    if (lead) children.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
     children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text).paragraphs);
 

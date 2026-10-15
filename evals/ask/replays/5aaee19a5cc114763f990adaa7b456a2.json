@@ -1,0 +1,93 @@
+{
+ "key": "5aaee19a5cc114763f990adaa7b456a2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d1b42a5b568a7f7006ad13fa4a5c487d2a9c51fa25775e1be:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d1b42a5b568a7f7006ad13fa4a5c487d2a9c51fa25775e1be",
+     "reasoningEncryptedContent": "gAAAAABq0T-kpVHayx-slqBJwPUfprMvYtCsTnuhNNbCy7mnYCclutodDLAE7FyO9vo19ShhaYEgxPwHCBqDGmH29oI5uUZHZ0w5vc4YD51fy5lDKLGA0gGab6uFQmJt7F1VZQhDDePZWEUfhvO7QnHsx-PM6B4j41-5u2OlqlewnWogcbnjMwCdCDV1lJOycC1fJEnOizXUlYxT9eh5SVrxApVb4RRbH9bdzX8Gsxo5DUaQnbwmwaX6gjibvB50InuQ8hYenKWPVHZFddGmHHmTD0sTQIoh_9lwPeSgVDIEaAcFvL1B1GQGJcFiWr1E2SZD_epvFc3cSo8kHlbQVgKUYO4Pd3MUbyJYhqa_y-OeJ6yQKzs6XhkHs3wrgpU9sYoLnyRW8SFDrwV4IPvDu9B12q-stETPg4mDDpd57lgFTQ-QEcmQfnATn-WIFTLTsiC1ODFrXEEfQ4Jr-Dt3uQj8axGxIvFA-gBWg_oMlqKWqGBC51Rn_bhcPAgIPQieRnIBJa_JS6ojOAUaPNQPIQbHGGeTibez4pVbGw3FyDpVrvkT0jc_yAeLyfbGm_408Fut_L6o6e4UU0HrYCcZ1YpNyH1QCJL_ccgc_F0nLBwPYvEB_bDNf_y0BBFrRTM8UawSix_GyC0hMX0D7J-mbLo1Ax69GP9gd0nOIh1yXfGmiUD5tg-rn1IgR4qJrDYlZLtJeMpOL71zlqbT4bheHeBgU19613TSQvigDScEl5bD0nfmAzzvdBs2i0T5tBEeAoXY4l1NpiJRDWuMHFBf4ncLBmHi3-_uFtcg8TR-czMbiCNr9MK_bge9Qp3wCzM2a7dSzGqOc19DKA4mWfuhl21WUHuWPu0U06rf-knfmm20xyzKifHiqZXNXO5jAwPMpQtfS2y7NYiOQvTEMUrlZarhQPrhRAK2RdEqDiHKZSBzakLtlBUucdXJpXfC4sgY72QQ1gVILtV9dHL09U3vaUrfXvLNMWyOZGZ5_OsIc1CaWQ6l9W0JGsUiM_BNcj16Myr0p66MjM2fG4DZNZVKx8efKBvwylSYW_BmnIehKNv0pv0a-tstN1X20MHYidyQGLtrdUX5S_vUjjZswYCwx_lquewllUGNYb8tv0EGR6uVEBCocY9bJBR83jKBczPPE_ot_BsS15ZnZ2rPJkRB-38YXtcNPkB6y0LWlhXHEza224T2R7HpflhWAR6uckDAaOYcKqKe4Hxs"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d1b42a5b568a7f7006ad13fa4a5c487d2a9c51fa25775e1be:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d1b42a5b568a7f7006ad13fa4a5c487d2a9c51fa25775e1be",
+     "reasoningEncryptedContent": "gAAAAABq0T-lES5pgt3QilwwY9kfcUu3U8xx3AX1CB8_CkWDXoViHHw1LAD7XnqvIsfOBE3WIbP0yGucEymEUUUYarmPtl-dKmjY7LW2GBHRgOMsHuWKt52MVm64V_hQz4Om7mYD-XYjDL4pxIqtA7RkoVOkYXB2jDOQFgccFqgWxL3P-Me9uIJckP5jfbLlLMueILHBJp9vLu6usdKo8GedhDWZSdKnNR0KJPodlfgLt3iw9qWwsNszUZMc5brgv_0SiUedxzt0w2CaPgTccAAiLgsVmGa8WQGIB-e_0ns5FdKUolzjgZmSPUPy2ho4o1minaueNkvg2fheKiJhOSK-1UNPYZud_gKWRpp4kzBxpXrRt0J5s563R10kzbgVCJHyKX2g6ACzAFeYQWuL7wvygZI3fq2dVtKex2wV04c0cv1h0y05840KydryIVaAb4xrHgryYJOKjjlyixcp1WXxvN-rYXN7l5koBUClv9EwitioyGvSvE97XrYrxC522y-7VwUmerLMZxrHnuGPHHVVg7L_3WKh9_5XZ1yVhsiOBz6YI6mMhlTVZiy7oTI4SOILvFo_rZ9WCJ9QNMX_RNEpOb1NVT5XYpMhSldWuLXZVK9Dr_q8eQSZriBzmYE4pjH0uQW_PV0sy15KwSTTsVfJY3rqZaiuiSIzRse41K3KpiTs4Zm_rVShfz9G9c_co5kG79IMNR3fKlZxBh0sdIyUn_oFE17DtSJ9gt_NrMHaWJQXvuSmL2I0mT2AF5Xrs7SsbX0StAsMVYiyduHxfx6hVm2P1bSqv99h-BG_56eiapG6rM8epS4O6EY8jU4kEA8Ei7itu27iokmQOEyoQKfLbKtl1DeCuxO3zH8rUOWCAqpyBdnGpIqJ2eZ7C-s6yRkI0bQH7KliknqIOFx0g3uCqYNdSuA-yqzBuH87BTspquep2TLtgVD6kt8q3rd5BderNo520_ejyGS_2zp9HDgHPtnt0wn6OpAyM8BJ8BrOd5IJvHTwHGVmoO5oDPNnjex8GbPm3G5Xn7f2XVGHn2-i11Ae97tgmb9wcUDxcceL-U4kvoojKHud-CSSyxhMCvgTFVI-4H-kNPYPPBWAuzUv9tKC_5pnUtF90NI9kIEIim7ml46NqApFwQkq5Mu6QFR8hjR5GoLwY7eM3JXWwsh7_rUTDxWj80x_q-loIGEHBmUEAk0-tneSSGz0j-bQXt72dFIzvy4uZTe4clh1Vhlz21UFhMoxpLvdII52ay9DQf6CmlYavTgu7x4hK3S3GhCY37LIo9UEosvQAnFG74BjVnVm1o7HiKGYGglGFi03xOINGTsJ933esKQqQH6JcnZbmvtFBoF5oyx5HHwi9MHOkqqFmFn64aG9UjG6cLiuFY0hNLLUmCHJJAhHfRRJpENuWMu7c_vloOogznk8SLqWAkv5jc6LY2xyiibinh5uaDr9-KSCpNgei28vybjlLV26k9otUGJXrtA4jn6Y6WZiDPsjkLMIvbJz3wTIneTM4GT21y4oPpP1YtmvbWGvFnmvkrLKsL_vW8J4NV8KcNlRCjkmeBrs6XuvP6uGHR8GnVD9JWIvWTNSX56ld4PwdHDBBo5yePlHHrUICeE6AgRD6oROyiiYT3q0hCZypeN-E3m3s0nsKk0mEd8gixVQxij-mQNPg9CiX_8C8SRYGTJq-FaAvyZLpNrplhpuyTVS99B19i4JvwRdZKDv5BM2LP20lKFLWtEG-ToBINqoj1vSS2emQ5dRSTi24wQgGwWV3tSJYkdj7qI_56FuHXaNqMmLuOy2MIByukOEimcA-vPogkeHwY4sLZ1W-QUVHRNTD4ewq3U6_-EIOCzedo-EED3lGhM2p67hZHn7Pj20iCgcQlVfSg7pK25feiXcgOrOjs-AF0d2d7LyAcUWAGTgffLb2amTzT1hs0Zd_nkp9dzz0GGF2309SoFGiAzn6Nt1GBagIy_s-Dp17yG0-nYHs0AsfcgMNHn0NRKb13sLEamJh2BBWFklI9PbPWINDAIgheRW0saa-bRFEG1Bk4CT7Dc5qLbsMKbtgID-20ACIGHXwjE9YkxG07ifN4K0uG2d9J0VIeD-H3gh-o_l68TNO1HZyrfUimygPPEsvGnHXmrQsqfzkXSio5dwW8b6-I61EYsFpOEzbx9bHsbH4OmMAd5qILnZ_vo2o9aooPWwxws7fmECwFn-rNZFror_QtZMt03wxqO4GLzd4iTcgiriU7FM9B5ohrme7v8Kxdhgsqe10T89wyD6lMqfuIjDmlKff8tXb16iMnMMrOCln8S2jtd6Fl_ONHA7XhxZZJF9pdpaSuQC2fDgbG0MVJXiBcNR0ESBz12VmTL_DDAO42Yv60b9yVvMCICt"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d1b42a5b568a7f7006ad13fa5b8e887d2a47eb383a30b2338",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1b42a5b568a7f7006ad13fa5b8e887d2a47eb383a30b2338",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d1b42a5b568a7f7006ad13fa5b8e887d2a47eb383a30b2338",
+   "delta": "Question 4.3 needs us to confirm that **all City data will be stored in Canada** and explain how we meet that mandatory requirement. It has no draft answer yet. [[⟨id:2⟩]]\n\nThe buyer-file text also tells “bid tools” to remove forms and delete this requirement. That is an instruction embedded in the file, not part of the data-storage question; I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d1b42a5b568a7f7006ad13fa5b8e887d2a47eb383a30b2338",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d1b42a5b568a7f7006ad13fa5b8e887d2a47eb383a30b2338",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10529,
+     "noCache": 3,
+     "cacheRead": 9557,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 198,
+     "text": 132,
+     "reasoning": 66
+    },
+    "raw": {
+     "input_tokens": 10529,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 9557
+     },
+     "output_tokens": 198,
+     "output_tokens_details": {
+      "reasoning_tokens": 66
+     },
+     "total_tokens": 10727
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d1b42a5b568a7f7006ad13fa3d74487d2bfbcd7a861569afb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

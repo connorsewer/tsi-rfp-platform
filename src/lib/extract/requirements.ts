@@ -10,7 +10,7 @@ import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
 import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
 import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
-import { obligationPhrase } from "./obligation";
+import { obligationPhrase, readsAsLeadIn } from "./obligation";
 import { checkClasses, checkKinds, disagree, openHeading, parts, renderPart, rowStarts, shortId, type InForce, type PassageRow } from "./passage-read";
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
@@ -254,8 +254,13 @@ export async function decomposeRequirements(
     const layouts = await layoutsFor(db, item.package_item_id, item.name);
     let fileDisagreements = 0;
     let readOnce = 0;
+    // The rows of this file in reading order, as written: a lead-in is told by the row after it.
+    const written: Array<{ requirement_id: string; kind: string; text: string } | null> = [];
     for (const { start, ids, requirement_id, fresh, at } of plan) {
-      if (!fresh) continue;
+      if (!fresh) {
+        written.push(null);
+        continue;
+      }
       const c = classes.get(start)!;
       const ps = ids.map((id) => byShort.get(id)!);
       const head = ps[0];
@@ -297,7 +302,16 @@ export async function decomposeRequirements(
         .run();
       requirements_written++;
       by_kind[kind] = (by_kind[kind] ?? 0) + 1;
+      written.push({ requirement_id, kind, text });
     }
+    // D-221: boilerplate that ends on a colon right above a question introduces it ("The Contractor shall:"),
+    // so it is a lead-in, carried into the response word for word, not a row to confirm.
+    written.forEach((r, i) => {
+      if (r?.kind !== "boilerplate" || written[i + 1]?.kind !== "question" || !readsAsLeadIn(r.text)) return;
+      db.update(requirements).set({ kind: "lead_in", second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      by_kind.boilerplate -= 1;
+      by_kind.lead_in = (by_kind.lead_in ?? 0) + 1;
+    });
     disagreements += fileDisagreements;
 
     for (const a of artifacts) {

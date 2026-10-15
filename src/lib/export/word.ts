@@ -8,6 +8,7 @@ import { content_items, requirements, rfp_opportunities } from "@/lib/domain/sch
 import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
@@ -231,8 +232,12 @@ export async function answersWorkingCopy(
   const body: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
   // D-174: the RFP's own headings go above the questions under them, each once.
-  const paths = headingPaths(inDocumentOrder(db, rfp_id));
+  const ordered = inDocumentOrder(db, rfp_id);
+  const paths = headingPaths(ordered);
   const written = new Set<string>();
+  // D-221: so does a row marked Lead-in, word for word, outside every answer's box.
+  const leads = leadIns(ordered, fix);
+  const leadsWritten = new Set<string>();
   const comments: ICommentOptions[] = [];
   const keys = new Map<number, string>();
   // D-204: every open thread goes out as Word comments under their authors, on its words in the box.
@@ -243,6 +248,8 @@ export async function answersWorkingCopy(
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
     for (const h of headingsToWrite(path, written)) body.push(sectionHeading(h.requirement_text, levelOf(h)));
+    const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
+    if (lead) body.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
     const notes = opts.notes?.get(q.requirement_id) ?? [];
     const onQuestion: number[] = [];

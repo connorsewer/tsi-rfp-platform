@@ -66,7 +66,7 @@ Whether a file's passages hold every character the reader took from it, with eve
 A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196). A row read as boilerplate whose words tell the bidder what to do carries the same mark and stays boilerplate until a person picks its kind (D-208).
 
 **Lead-in**:
-The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208).
+The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208). A row marked with the Lead-in kind ("The Contractor shall:") is different: it goes into the response word for word, once, above the bullets it introduces, and still is never answered or on the compliance matrix (D-221).
 _Avoid_: context, preamble
 
 **Confirmed by**:

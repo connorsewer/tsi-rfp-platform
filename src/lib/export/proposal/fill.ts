@@ -74,6 +74,7 @@ export interface ProposalFields {
 
 export type BodyItem =
   | { kind: "heading"; level: 1 | 2 | 3 | 4; text: string }
+  | { kind: "lead_in"; label: string | null; text: string }
   | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
 
 export interface ProposalInput {
@@ -287,6 +288,9 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block
       // The RFP's top level takes the template's section heading; deeper ones Heading 3 to 5.
       const look = item.level === 1 ? protos.heading : styleProto(`Heading${item.level + 1}`);
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
+    } else if (item.kind === "lead_in") {
+      // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
+      blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
