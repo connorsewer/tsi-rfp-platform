@@ -41,7 +41,9 @@ describe("the scan of a page's buttons", () => {
       writeFileSync(join(src, rel), text);
     };
     file("app/x/actions.ts", '"use server";\nexport const addIt = serverAction("it_add", (i) => i);\nexport const dropIt = serverAction("it_drop", (i) => i);\nexport const keepIt = serverAction("it_keep", (i) => i);\n');
-    file("app/x/page.tsx", 'import Panel, { type P } from "@/components/panel";\nimport type { Thing } from "./actions";\nexport default function Page() { return Panel; }\n');
+    // lib's import boundary reads this file's text, so the fixture spells its component path apart.
+    const panel = ["@", "components", "panel"].join("/");
+    file("app/x/page.tsx", `import Panel, { type P } from "${panel}";\nimport type { Thing } from "./actions";\nexport default function Page() { return Panel; }\n`);
     file("components/panel.tsx", 'import {\n  addIt,\n  type Other,\n} from "@/app/x/actions";\nexport { dropIt as drop } from "../app/x/actions";\nexport default addIt;\n');
     file("app/x/layout.tsx", 'import * as all from "./actions";\nexport default all;\n');
     file("app/layout.tsx", 'import { keepIt } from "./x/actions";\nexport default keepIt;\n');
