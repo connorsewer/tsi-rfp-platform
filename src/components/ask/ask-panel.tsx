@@ -69,9 +69,9 @@ function where(): string {
 
 const rfpIn = (path: string) => /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
 // Without the tab title's working dot, so it never reaches a turn's context.
-const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*TSI RFX$/, "").trim() || null;
+const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*Signet$/, "").trim() || null;
 
-/** The page's own name from its title ("Plan & assign · TSI RFX"), kept in step as the person moves; none on the server. */
+/** The page's own name from its title ("Plan & assign · Signet"), kept in step as the person moves; none on the server. */
 function usePageTitle(): string | null {
   return useSyncExternalStore(
     (changed) => {

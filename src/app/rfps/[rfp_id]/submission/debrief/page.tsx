@@ -24,7 +24,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { WhoCan } from "@/components/shell/who-can";
 import { RecordFrame } from "@/components/rfp/record-frame";
 
-export const metadata = { title: "Debrief · TSI RFX" };
+export const metadata = { title: "Debrief · Signet" };
 export const dynamic = "force-dynamic";
 
 /** A disclosure that opens a form in place: reads as a quiet link, focuses like one. */

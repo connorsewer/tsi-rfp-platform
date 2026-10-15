@@ -4,7 +4,7 @@ import { BackToSection } from "@/components/shell/back-to-section";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame } from "@/components/tsi/page-header";
 
-export const metadata = { title: "Not found · TSI RFX" };
+export const metadata = { title: "Not found · Signet" };
 
 export default function NotFound() {
   return (

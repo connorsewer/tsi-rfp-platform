@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
   // The title only; the page itself loads the rest once.
   const item = getDb().select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, id)).get();
-  return { title: item ? `${item.title.slice(0, 60)} · Library · TSI RFX` : "Library · TSI RFX" };
+  return { title: item ? `${item.title.slice(0, 60)} · Library · Signet` : "Library · Signet" };
 }
 
 /** Post-mortem results for answers that cited this item, e.g. "Cited in 2 wins · 1 rework mark". */

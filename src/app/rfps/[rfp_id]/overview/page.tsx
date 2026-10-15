@@ -15,7 +15,7 @@ import { myActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Overview · TSI RFX" };
+export const metadata = { title: "Overview · Signet" };
 export const dynamic = "force-dynamic";
 
 /** Each section settles in a beat after the one above it; nothing moves under reduced motion. */

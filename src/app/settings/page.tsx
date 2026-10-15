@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { TsiSymbol } from "@/components/brand/tsi-logo";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup, SettingsRow } from "@/components/tsi/settings-group";
@@ -26,7 +28,7 @@ import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
 
-export const metadata = { title: "Team · Settings · TSI RFX" };
+export const metadata = { title: "Team · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
@@ -82,6 +84,23 @@ export default async function SettingsPage() {
       <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col gap-card-gap">
+        {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
+        <SettingsGroup id="organization" title="Organization" description="TSI's name and logo show in the rail and on sign-in. Proposals and Word files sent to buyers carry TSI's logos, never Signet's. Both are set with the app itself, so there is nothing to change here.">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface ring-1 ring-border">
+              <TsiSymbol className="w-7" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-title font-semibold text-foreground">TSI</span>
+              <span className="text-meta text-muted-foreground">Transworld Systems Inc. · RFP responses</span>
+            </div>
+            {/* The cover band brandedDocx draws: the white logo on DARK (word.ts), kept as a literal so the page doesn't load the Word builder. */}
+            <span className="grid h-12 w-36 shrink-0 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: "#001E41" }}>
+              <Image src="/brand/TSI_Primary_White.png" alt="TSI logo on a Word file cover" width={1401} height={573} className="h-6 w-auto" />
+            </span>
+          </div>
+        </SettingsGroup>
+
         <SettingsGroup
           id="sign-in"
           title="Sign-in"

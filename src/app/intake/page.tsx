@@ -15,7 +15,7 @@ import { isDemoMode } from "@/lib/shell/demo";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Intake · TSI RFX" };
+export const metadata = { title: "Intake · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

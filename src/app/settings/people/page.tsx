@@ -24,7 +24,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { count } from "@/lib/format/count";
 import { Tip } from "@/components/tsi/tip";
 
-export const metadata = { title: "People · Settings · TSI RFX" };
+export const metadata = { title: "People · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 /** "Pricing: rate cards" under the Pricing group reads "rate cards"; the group already names the area. */

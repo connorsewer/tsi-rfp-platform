@@ -13,6 +13,7 @@ import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, que
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
 import { initialsOf, threadsForWord } from "@/lib/comments/word";
+import { APP_AUTHOR } from "./word-extras";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -253,7 +254,7 @@ export async function answersWorkingCopy(
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
     const notes = opts.notes?.get(q.requirement_id) ?? [];
     const onQuestion: number[] = [];
-    if (notes.length) onQuestion.push(comments.push({ id: comments.length, author: "TSI RFX", initials: "TSI", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1);
+    if (notes.length) onQuestion.push(comments.push({ id: comments.length, author: APP_AUTHOR, initials: "S", children: notes.map((n) => new Paragraph({ children: [new TextRun(xmlSafe(n))] })) }) - 1);
     const ranges: WordRange[] = [];
     const whole: number[][] = [];
     for (const t of threads.get(q.requirement_id) ?? []) {
@@ -297,7 +298,7 @@ export async function answersWorkingCopy(
       lines: [
         `Working copy, ${day()}.`,
         "Edit the answers in their boxes, with Track Changes on if you like. Citations show as [S1]; keep them where they belong. Upload this file back to the RFP to review each change.",
-        ...(comments.some((c) => c.author === "TSI RFX") ? ["The app's notes on the words are Word comments on their questions. They stay in this file; fix the words, and the checks run again when it comes back."] : []),
+        ...(comments.some((c) => c.author === APP_AUTHOR) ? ["The app's notes on the words are Word comments on their questions. They stay in this file; fix the words, and the checks run again when it comes back."] : []),
         ...(people ? [COMMENTS_LINE] : []),
       ],
     },

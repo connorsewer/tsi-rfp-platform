@@ -14,7 +14,7 @@ import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
 import { FormError } from "@/components/tsi/form-error";
 
-export const metadata = { title: "CRM · Settings · TSI RFX" };
+export const metadata = { title: "CRM · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const WHAT_IT_DOES = [
