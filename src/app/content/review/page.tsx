@@ -74,6 +74,11 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                   {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
                 </>
+              ) : view === "used" ? (
+                <>
+                  {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used waiting · `}
+                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
+                </>
               ) : (
                 <>
                   {queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
@@ -92,7 +97,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               label="Views"
               variant="segmented"
               // "Sent in bids" is a view like the others, not only a count link.
-              // Four views don't fit the queue column on one line, so the track wraps.
+              // Five views don't fit the queue column on one line, so the track wraps.
               className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"
               items={REVIEW_VIEWS.map((v) => ({
                 href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,

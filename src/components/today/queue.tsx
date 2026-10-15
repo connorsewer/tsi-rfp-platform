@@ -77,6 +77,26 @@ function OverdueChip() {
   return <span className="inline-flex h-5 items-center rounded-xs bg-blue-600 px-1.5 text-label-xs font-medium text-on-you-chip">Overdue</span>;
 }
 
+/**
+ * A row's "SGI RFP 26-26 · submission milestone is due Oct 22" line, wrapped part by part on a
+ * narrow pane. Each part carries its own leading dot; the box clips the dot of a part that starts
+ * a line, so no line ends or starts with a stray "·". The dot hangs in the part's padding, so a
+ * part whose own words wrap starts every line at the box's edge.
+ */
+function MetaLine({ text }: { text: string }) {
+  return (
+    <span className="mt-px block overflow-hidden text-meta leading-4 text-muted-foreground">
+      <span className="-ml-3 flex flex-wrap">
+        {text.split(" · ").map((part, i) => (
+          <span key={i} className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">
+            {part}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** `mine`: the row is in Needs me, so everything on it is the person's own (rule 3). */
 export function QueueItem({ act, href, selected, mine = false }: { act: Act; href: string; selected: boolean; mine?: boolean }) {
   const Icon = ACT_ICON[act.kind];
@@ -87,9 +107,7 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
         {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
         <span className="min-w-0">
           <span className={cn("block text-table font-medium", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
-          <span className="mt-px block text-meta leading-4 text-pretty text-muted-foreground">
-            {act.objectLabel}
-          </span>
+          <MetaLine text={act.objectLabel} />
         </span>
         <span className="flex flex-col items-end gap-1 text-meta whitespace-nowrap text-muted-foreground">
           {act.running ? (
@@ -139,7 +157,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
               <span aria-hidden className="size-[26px]" />
               <span className="min-w-0">
                 <span className="block text-table font-medium text-foreground">{d.title}</span>
-                <span className="mt-px block text-meta leading-4 text-pretty text-muted-foreground">{d.objectLabel || "No RFP"}</span>
+                <MetaLine text={d.objectLabel || "No RFP"} />
               </span>
               <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
                 {timeOfDay(d.at)}
