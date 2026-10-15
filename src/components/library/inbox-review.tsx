@@ -142,11 +142,13 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           <p>
             {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
-              <li key={i} className="flex items-start gap-2">
-                {/* The chip the reviewer packet and Before you approve use, so a check reads the same everywhere. */}
-                <GovernanceChip {...encodeFlag(f)} className="mt-px shrink-0" />
+              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
+              <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
+                <span className="justify-self-start">
+                  <GovernanceChip {...encodeFlag(f)} />
+                </span>
                 <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
               </li>
             ))}

@@ -238,7 +238,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <>
             {/* The verdict is in the RFP header above; the rail says who, when and why. */}
             <p className="text-meta text-muted-foreground">
-              {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
+              Recorded by {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
               {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
