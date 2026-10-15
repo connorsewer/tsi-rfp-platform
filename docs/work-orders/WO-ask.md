@@ -371,7 +371,7 @@ One migration, owned by Ask.
 
 The baseline is empty. Every action is defined, or excluded with a reason, and from then on every new button ships with its Ask door.
 
-- **Files into Ask** (D-218, 15 Oct; agent-native D1). The composer's paperclip, or a drop on Ask, stores each file for its person through `POST /api/ask/files` (writers and super admins, while `ASK_ACTS` is on; 5 a message, 50 MB each, 50 files or 500 MB a person a day). The person's own files ride on their message by id, and the model reads each name, as text from outside TSI, with its type and size from the row; it never reads a file's words. `library_add_document` and `package_add_files` run the Library's and Files and checks' own uploads on the stored bytes, held to those pages' limits, on a card the person presses. D1b, next: `library_upload_copy`, `rfp_upload_edited_copy`, `intake_import_emails` and `person_add_file` take attached files the same way.
+- **Files into Ask** (D-218, 15 Oct; agent-native D1). The composer's paperclip, or a drop on Ask, stores each file for its person through `POST /api/ask/files` (writers and super admins, while `ASK_ACTS` is on; 5 a message, 50 MB each, 50 files or 500 MB a person a day). The person's own files ride on their message by id, and the model reads each name, as text from outside TSI, with its type and size from the row; it never reads a file's words. Six acts run the pages' own uploads on the stored bytes, held to those pages' limits, on a card the person presses: `library_add_document`, `package_add_files`, `library_upload_copy`, `rfp_upload_edited_copy`, `intake_import_emails` and `person_add_file` (a super admin's).
 
 ## Do not
 

@@ -63,6 +63,8 @@ export const ACT_PAGE: Record<string, string> = {
   intake_route_link_again: "/intake/[intake_event_id]",
   // A super admin's, so Who does it names the page for a writer.
   person_add: "/people",
+  // D-218: a person's résumé or bio, from a file attached in Ask; People's dialog has its own picker.
+  person_add_file: "/people",
   area_create: "/people",
   area_set_cover: "/people",
   area_rename: "/people",

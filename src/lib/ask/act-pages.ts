@@ -58,6 +58,10 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // files offers these on every page (act-find.ts' `actsInHistory`).
   library_add_document: ["/content"],
   package_add_files: ["/rfps/[rfp_id]/package"],
+  library_upload_copy: ["/content"],
+  rfp_upload_edited_copy: ["/rfps/[rfp_id]/export", "/rfps/[rfp_id]/drafting/document"],
+  intake_import_emails: ["/intake"],
+  person_add_file: ["/people", "/settings/people"],
 };
 
 /** Whether `route` (a page's or a layout's "/**") holds the page at `path`, its query aside. */

@@ -14,7 +14,8 @@ const OUTSIDE_REVIEWER = "the outside reviewer's page: its token is a credential
 const LABEL = "each label must be the person's own read (D-116), and Ask never reads the page";
 const READ = "a read the page draws as the person types or opens it; Ask reads the same through its views and app_search, and changes nothing";
 const PREVIEW = "the preview the page shows before its own button; an act's card carries its own preview, and this changes nothing";
-const FILE = "takes a file the person picks on their computer; Ask has no file to hand over";
+/** D-218: the page's own file picker. Ask takes a file the person attached through its own act, named here. */
+const FILE = (act: string) => `the page's own file picker; Ask takes a file the person attached in Ask through ${act}, on a card (D-218)`;
 
 /**
  * Never an act of Ask's: session mechanics a person does with their own hands, the operator's controls, and the
@@ -22,13 +23,13 @@ const FILE = "takes a file the person picks on their computer; Ask has no file t
  */
 export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/[id]/actions.ts findEntries": READ,
-  "app/content/actions.ts addDocument": FILE,
+  "app/content/actions.ts addDocument": FILE("library_add_document"),
   "app/content/actions.ts suggestedEntriesFor": READ,
-  "app/content/actions.ts uploadLibraryCopy": FILE,
+  "app/content/actions.ts uploadLibraryCopy": FILE("library_upload_copy"),
   "app/content/bulk-actions.ts replacePreview": PREVIEW,
   "app/content/search/actions.ts composeLibraryAnswer": "composes an answer from the entries the person picked on the page; Ask answers from the library itself with library_search",
   "app/intake/actions.ts addRoutePerson": "adds the someone new an intake item's routing names, the step before the routing it serves; Ask adds a person with person_add, on a card",
-  "app/intake/actions.ts importEmailFiles": FILE,
+  "app/intake/actions.ts importEmailFiles": FILE("intake_import_emails"),
   "app/onboarding-actions.ts answerHowAction": TOUR,
   "app/onboarding-actions.ts forgetTourAction": TOUR,
   "app/onboarding-actions.ts hideChecklistAction": TOUR,
@@ -51,8 +52,8 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/review/actions.ts changeQuestionExpert": "passes an expert question to someone else, the approver's own call on Review; Ask names an expert with @ when it drafts, and Undo takes a draft back",
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
-  "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE,
-  "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE,
+  "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
+  "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
   "app/settings/agents/actions.ts createKeyAction": OPERATOR,
   "app/settings/agents/actions.ts decideRequestAction": "an outside agent's request is decided by a person, never by another AI (R-10)",
@@ -67,7 +68,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/people/account-actions.ts setRoleAction": OPERATOR,
   "app/settings/people/account-actions.ts signOutEverywhereAction": ADMIN,
   "app/settings/people/account-actions.ts turnOffAction": OPERATOR,
-  "app/settings/people/actions.ts addPersonFile": FILE,
+  "app/settings/people/actions.ts addPersonFile": FILE("person_add_file"),
   "app/settings/people/actions.ts savePerson": OPERATOR,
   "app/settings/people/actions.ts setPersonLeft": OPERATOR,
   "app/settings/system/cases/actions.ts labelCaseAction": LABEL,

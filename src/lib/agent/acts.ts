@@ -17,6 +17,7 @@ import { practiceIds } from "@/lib/tour/practice-scope";
 import { untrusted, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { closeActRequest, fileRequest, MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { ensureAgentBudget } from "./spend";
+import { FILE_ACTS } from "@/lib/ask/file-part";
 import { agentActsOn } from "./switch";
 
 /**
@@ -44,7 +45,7 @@ import { agentActsOn } from "./switch";
  * Acts on what is the person's own and nobody else's, which an agent, acting as itself, has none of: Ask's
  * tables on their Insights (D-217), and the files they attached in Ask (D-218).
  */
-const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table", "library_add_document", "package_add_files"]);
+const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table", ...FILE_ACTS]);
 
 /** How a key takes an act: it runs, or it waits on a card for the key's person to press. */
 export type AgentDoor = "runs" | "card";
