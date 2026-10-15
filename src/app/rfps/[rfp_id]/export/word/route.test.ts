@@ -85,4 +85,15 @@ describe("the Word routes", () => {
     expect(early.status).toBe(409);
     expect(await early.text()).toBe("The proposal opens once the tier and plan are confirmed on Plan & assign.");
   });
+
+  it("give a super admin the proposal at any stage, as a draft, recorded as theirs (D-225)", async () => {
+    const rfp_id = rfp("package_ready");
+    signIn("super_admin");
+    const r = await proposal(rfp_id);
+    expect(r.status).toBe(200);
+    expect(decodeURIComponent(r.headers.get("Content-Disposition") ?? "")).toContain("proposal DRAFT.docx");
+    const taken = getDb().select().from(S.workflow_events).where(like(S.workflow_events.event_type, "proposal.%")).all().filter((e) => e.rfp_id === rfp_id);
+    expect(taken).toMatchObject([{ event_type: "proposal.downloaded", actor_type: "user", metadata: { draft: true } }]);
+    expect(getDb().select().from(S.rfp_opportunities).all().find((x) => x.rfp_id === rfp_id)?.lifecycle_state).toBe("package_ready");
+  });
 });
