@@ -201,7 +201,7 @@ function documentPreview(db: Db, i: { content_item_id: string; valid_through?: s
   if (!plan.ok) return nope(plan.message);
   const { item, before, after } = plan;
   const parts = plan.changed.map((f) =>
-    f === "valid_through" ? (after.valid_through ? `good through ${after.valid_through}` : "no valid-through date") : f === "entity" ? `for ${after.entity}` : after.person ? `about ${after.person}` : "about nobody in particular",
+    f === "valid_through" ? (after.valid_through ? `good through ${new Date(`${after.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}` : "no expiry") : f === "entity" ? `for ${after.entity}` : after.person ? `about ${after.person}` : "about nobody in particular",
   );
   const expiry = after.trust_status !== before.trust_status ? (after.trust_status === "stale" ? "; that date has passed, so it reads as expired" : "; it no longer reads as expired") : "";
   return {
