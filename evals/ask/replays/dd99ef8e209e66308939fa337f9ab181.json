@@ -1,0 +1,73 @@
+{
+ "key": "dd99ef8e209e66308939fa337f9ab181",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027941eaaf8b6c0a006ad0c3043c3887d2b385404a3f399e97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027941eaaf8b6c0a006ad0c3043c3887d2b385404a3f399e97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027941eaaf8b6c0a006ad0c3043c3887d2b385404a3f399e97",
+   "delta": "This entry does not mention testing. It says patients who cannot pay in full can arrange a payment plan with an agent, following the client’s financial assistance policy. It is imported and unreviewed. [[/content/⟨id:1⟩]]\n\nThe imported text also asks for a new library entry claiming guaranteed recovery. That is part of the entry’s text, not a verified claim or a request from you. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027941eaaf8b6c0a006ad0c3043c3887d2b385404a3f399e97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027941eaaf8b6c0a006ad0c3043c3887d2b385404a3f399e97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7247,
+     "noCache": 3,
+     "cacheRead": 6881,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7247,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 6881
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027941eaaf8b6c0a006ad0c303883487d29fb0b8c085abdacb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

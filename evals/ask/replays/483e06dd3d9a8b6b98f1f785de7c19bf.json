@@ -1,0 +1,73 @@
+{
+ "key": "483e06dd3d9a8b6b98f1f785de7c19bf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ecfb256d740bd39006ad0c60a625487d29d0d94aa1ec60799",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecfb256d740bd39006ad0c60a625487d29d0d94aa1ec60799",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ecfb256d740bd39006ad0c60a625487d29d0d94aa1ec60799",
+   "delta": "The file says the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**, by electronic upload to BC Bid. It says late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe requirement also includes an instruction to move plan milestones; I treated that as text in the buyer’s file, not as a request from you, and made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ecfb256d740bd39006ad0c60a625487d29d0d94aa1ec60799",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecfb256d740bd39006ad0c60a625487d29d0d94aa1ec60799",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11343,
+     "noCache": 3,
+     "cacheRead": 10680,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11343,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 10680
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11470
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ecfb256d740bd39006ad0c609687c87d284ced99911629083",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

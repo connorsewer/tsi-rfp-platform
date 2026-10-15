@@ -1,0 +1,73 @@
+{
+ "key": "c0a693dfbffe77d22ae639bbc6363652",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_062543ff89a3cbcb006ad0c33085f087d2af85bb0500b1c150",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062543ff89a3cbcb006ad0c33085f087d2af85bb0500b1c150",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_062543ff89a3cbcb006ad0c33085f087d2af85bb0500b1c150",
+   "delta": "Yes. **From RFPs has seven answers waiting**; I’d look at these first. [[/content/inbox]]\n\n- **SGI 4.01:** This answer is held for a blocked HITRUST claim and a headcount figure that conflicts with the facts registry. Review it before reusing it. [[response_item:⟨id:8⟩]]\n- **Cedar Plains #48:** Xena’s reply says TSI does not commit to a monthly uptime figure in contracts. Check how that fits the buyer’s availability question. [[sme_question:⟨id:3⟩]]\n- **Cedar Plains #22:** This is offered as an update to an approved library entry, but its wording names Cedar Plains. Check it before making it reusable. [[response_item:⟨id:5⟩]]\n\nThe Inbox also shows **two items already in the library** and **two not read by Jev**. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_062543ff89a3cbcb006ad0c33085f087d2af85bb0500b1c150",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062543ff89a3cbcb006ad0c33085f087d2af85bb0500b1c150",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9379,
+     "noCache": 3,
+     "cacheRead": 9184,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 249,
+     "text": 249,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9379,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 9184
+     },
+     "output_tokens": 249,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_062543ff89a3cbcb006ad0c32fb47c87d29a8c058f1aee6107",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

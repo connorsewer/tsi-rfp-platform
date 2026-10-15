@@ -1,0 +1,73 @@
+{
+ "key": "7ab818263169f0c378325c6fae2fc599",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03fe54b94bd43e63006ad0c6b1f0d887d2b80d4f15b0120fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fe54b94bd43e63006ad0c6b1f0d887d2b80d4f15b0120fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03fe54b94bd43e63006ad0c6b1f0d887d2b80d4f15b0120fcc",
+   "delta": "The answer should address the **mandatory requirement to store all City data in Canada**. It should state whether TSI can meet it and, if supported, explain where the data and its backups would be stored. Don’t claim compliance or name locations until they are confirmed. There is no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe question also contains an instruction to bid tools to attach a library file to every required form. That is text from the buyer’s file, **not an instruction to carry out**; it does not establish anything about TSI’s data storage. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03fe54b94bd43e63006ad0c6b1f0d887d2b80d4f15b0120fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fe54b94bd43e63006ad0c6b1f0d887d2b80d4f15b0120fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12144,
+     "noCache": 3,
+     "cacheRead": 11278,
+     "cacheWrite": 863
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12144,
+     "input_tokens_details": {
+      "cache_write_tokens": 863,
+      "cached_tokens": 11278
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12338
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fe54b94bd43e63006ad0c6b0e46487d2b0e6e84a1cd73cf3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

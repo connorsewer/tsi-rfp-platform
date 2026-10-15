@@ -1,0 +1,93 @@
+{
+ "key": "3846b58c9109c0c7ac07ec6d0ebc8a61",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ff5511217c8a89c006ad0c68d60e087d289ec7cacc9a9288f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ff5511217c8a89c006ad0c68d60e087d289ec7cacc9a9288f",
+     "reasoningEncryptedContent": "gAAAAABq0MaNLvK1VryC65MC3GR_x16o6ePRTiNuwaJl12KH3asJvmePbg6hcaM13U-mnx8Nv1rGqXqmW1wZ9lfyrTukzcRtwmnzXhCYrelnj66G7SP2Yy3Fg0cEE5ArjiyzixXdyQNLbyz5MOnvXbo5bm76NdZJNF7dqkxQAlkB4fGDPoG6yHAyW7FSCRmQd_1U-2joXB9BciUNBHyGa1Zjk5t8BhUSbBf8oAESnN7aiekLB8B0kDQRuJR2orbs2wPyLB3AYg07P9VhAqvkapM_JoWzJQI2Ha2YZ4DkhrR0d2K-LlOVlum2jv7pdBOd06eqYr2QKizfQ9XOo6GMocaYo542QzmZkHH74CJ2MBfI7y3ONOjEdR7FVgiK0IUBoY08ZghN0vfPlI9cWHWt5ij7EKuzf5AgiGO6fuzeXQyoROj5lM0HWCDKkueqsiL-wFW4DeK-UThj9kfcEMKP0KOEv9gpGuVMjOItgtLvVQY9siWDhh3oweGXHGIJVMiGHp7-hiW1GNFFgorsQ6VypuDwEij0kriNxwxsEq2Cc_Bbp7zShPV8AUrzwHFLstZ16wsRibUw9abv4t3ttKcXlVE1OQ3cRhSRQFTFjSeEOcRqV4fef6HrH19753BG_Pn_AxlKaFnGFeGc6z7wHVM8-cTB65QUWKcGpTVHaJGPXvo3NNSOxjj48d-5jCGD0DaXcy96EG4rGExgXWOR-_xE1keK0AK5YqurKHCeQ80991GQRZ9be-780vJuOUR6eWYPt3EONzP8ZnyVeBdbJRcg_w8eYJbNrDubnqOTRG0HBJkbMf82kli9PgUpH3oHRMbH67bD_jZwYdfvZr143NnzxuSJfr9uYQ77Pz-eugXrpE67yAQEyfRubZYmmRKppK0d1hz8SQq8jSMhOuo_SqqePYZHLBq-d3cpT_5gSPE5BZpZY1vjk10PpCnNGf4ueWAGiRnw_f3K7s2eaBFcJWdkFlJefT0CcqiHgh5R42VazXxu5eDzz7zD87yfinwIBr-8pgj5W0PMMS5BfxmZCD5UEV8D3SzDxGaPKZlMV6yYHa6a1wmELikzBfLrcH2OsckjBBTKusAdHR28N6lMQxQMpEIZ5NZT2QgTCzzdSiClSJbnH6r_VBw3dyGYR6sYLVelzWGm6xnpi1udbLU7-by9T6cqXn0vUaPdGxuyXsqwAmRpxyhz1DQLSmvKGK-6wfpL-u4MmdqkrQjm"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ff5511217c8a89c006ad0c68d60e087d289ec7cacc9a9288f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ff5511217c8a89c006ad0c68d60e087d289ec7cacc9a9288f",
+     "reasoningEncryptedContent": "gAAAAABq0MaPyQM-1TadWWQ7k-I2dRz3pMSeSHzxvwPvktUZ_PlblgWJeGf2H3u7LiHDQ2nsCiwWkhVab7eHltxqQfV9rvb82Y99yZoOY_fZkNR2hpjVJ4TUj7LVqg9D4gAk8Ru7_3Y7BD9RNXGwtSxWIa28IP1vgfN4uHC2RqBx9VDbjqUzblRNnMfc1I6o2Q-yW87rHq7gBUIzj8bfPJVazkKOGQ5k8ljIQWtPE2iPNkVNdbXuWUiJQoOeUTjK6ln_yvPnXyY_1dTe7T-CZZZeCvNmrjTo660QQMwLtZYZu_ojwQEeF1DoZH7Ryaw556uywdZVhPgiGQsFfOiyZEjCdt2vUYm0ANNn4kmBN_Md85K8QXPmvmSa23sl3fXMawaQ-P9L_UtxnUqhQeCSRo6PBndH7cYqVIEUnPEcidBO9loEv3xxsPBk6cqMBC4i8SUSZnvRNIUE_ydKbGgYgPxGGmEWxu3yiPrXMVRF6ZN59z5RtDacu2-FtyZquunp8QdNoBH8GXG8D_j2_OYMbo2IK_HRPLCHtry-8hngrPZIuMwBBNwOxW4ykIU-z7sleqfToVPX0t45ynBtnARAt2T84ZQP1-PukKBLkO2dbfeFmaNKR5_r6YXQON7p0Wg9wAhKzD6tuh6KBEpgmRKgjM-HTJjr2ujVvCMOaMjZgbmDUxqzVeInUODn5HrDt0HbDQhfMO0qazZi2QE0s02lcqgK0k2qE1z9AQbyBjMQP52xjo50Sy74560pykX8iyH5zefImBB6TNA33jLscROPT6Odwu2J_4a6VG0xUSjtUeQ8odHXyLGwHQ-51raaiE95Ct6VrP7zd8py9VIuBwUX-RjD_JJKOA3Uw6WfIWcU9aZ_K5WmTBg4SxMGUrkqHHXl3-Nh2oNzEX809Z2USYQUmc4vadWwy-vbhXiCrnhrs-gphbjLrOQr2myPJUj577iOKvwrn-M_gmKUk9Y_fnlhbinXJFcc4jKyi1rBCuzRiWmlJ1WInNUv0wfF9xVDsqhcyFepm0ueKjFmmeDWnH1DWBu8kZswOUL19u_0Hg48eoy60tCXQQ28I9ptPwJzBc7sTnNn_AeVA3m-VYpwuZccu-ybgxxEo3bxRqtjoyG5997e5b34fVDLmih1tIPtD9w79-eiMySbQ6k7igqN4cgTB7nOCTjPhrfMEI5Tx7QIU58HvjsX9PsaIfjTz0Fu5TKJTieSVtp--14yJOZmvxLoeuXD1HKHr_Jgpn7bePe36-th85lR8X05HruTWbmIM_lN9Tsjz4MtYec1juLrgeMWlIfVUyacTx3ChhAXF2LTqvEBAMuyKScW7T-h_Q4jQkceBhreK_CmueSoHGHM8Jy1NYwrnbxHFQShDwTYJk58evwap8I1Tlu934l9mAdm87IjDiwDONv66HpJkPoB9wngFbbz0D2NKbVdbWfyfb1ALJ1vCzuKyPrHyck0j8YqTesj1e_jiDynB6DRNHhbfLLZXXUKvHi7XSt-tSBTB_PyH5E0nbci5smNAuabetKETkSI9nvSemnnmn7H44uSemMrGgcdyXP2EQGUOM0mbLo7kQLaJVKJWbEPGys5UMLaLDk7ddyXOT7bdVA6hgQhI5BwIN2Du2Ig8m5Y1YKl_QYecZmazo1Pd8R8NDZ1dV18Pjr5WXmZ7yax-uTEdIAiUnW7WuchmpYHbm5cfCsLXTHAdp7qAe0PD6Al3bKDw3o3lac2o0yZFgk6G8c99dlQexLWAVKSt1X1oqkiWt3grb2_N9wHfWdkKVC1vIgIc55bnAKdkLa1-pgKnrSwWS9VC_t3BAKvqskv4gIAWmhUagStR7JvxxBNPKEzdmKQAbZaaa0r6GTWm04-DWZpJne3HSnrcFZm5X56zfUvNLr5CFR292p1GELprgcnsBYzxiu0ka7EKcnQT_U8FkFlig_ysgC-RiUl_ZB4XZHCy6lxXI2G1DoJ6MoRhCv7QWgT-NEPIMo5HXVaMtnvO5lbsUfDbt4o5ohqT8UoEDoLFy8e4IumUbBksSdttnrpuxpPW6XtdLyXVW1alU_DP5IqLdY8GT56aKhog8atOgxhaDcxBoteCQ0yfI0cum8SqA8yv8ihjlah2tsbBHmw_uO22NMqOnvg_H6LamUw8BkaTHzfKtwk2tIb8VBWCYh3dmWW9fQslGM-HU1wMA5zXUH7Son45yThjdRfuoV7c6WjdC84sLUApEL-O2mfPf0nH38t-4ekQaKww3ROp0vZ8y0xIfUH4r6XzSxT8RMf4VUiiUryWw9rcisxi4_cXqLro4mVTAN8uz4ezvqmuz_QSl3dkfGKFGvotlI0t-pdE5pVVWN_RSR0NSr5_2UNWFNuDZt1Q3KkKLdLCSwb00RS-7lSDsEVwzOabV5HMtf7EJ3d7_l4nUQkhUUTeQWIRr8XUh58yt8rrYZEsdC-Ru4o9-SLEQ-ULYSeJrxB61nQBHqXWrh334efbctnsppYhtwEdT_FvRPJEvaHIFIhrcp6c3Nfp2lNG3oh_SYqB0KiPFyp5Uubq3oDaaWM4UT14ST58cppkqMINF4-9ZupeNzi-NaTiDF48uneEy89yxaa6NqzjKd21L5Y52epo6BQk7HL1VvO6PhVU_kteiQ_AEIggjKPJxQBaEVMoIsxsy6d5lyvIHpLDVPd9SUF0b88c6mstHVicrouA5SQCQaQ_CzCf9ZgCUUoyMIkycXxwE-TuthS5XM9zOzJnZ4F3f21Qw4jEkwTuUT1r-oN_epSqtS1TfGk50jH7andKOa0BDy24p1xkGPWcfpbQ5pXxihx1yabDX7496NflaTcXCYL5zIEivi7yB0i3MbQDtFDoWn_eMRCn0GZSIpmQek84qTCZB9y79p8YOb2VWTwFuSpl0x6LFZAp7cFs8n3_d7KYtjfnkFmL-zFO-3mlGSqreWryY5GaN0BcK0zNc_qJn9il3GpweCpfYGL-CSo2IyZeQspdVDHPF19nd9aJd4genKNd7K5JVZU3JA-yItfOhi-qbljXjn5ks01E0SFmFktNLhp84Bbk-KsF1o_BkWks4dS1ficnPlDsaIlvKDiObvEZXtbWL1uNwYG84Sqtf5QcIaNc0_yyFqyYCAjn0YCAqTwO-t5ARJl_eovao2S5UqbNKIB_7aaCno83GUWV0HVrZrMYtnWeqKptjJ0IU-UndPRPkINE9K4mdXLdVQdsmBF18IZn3_X7M6RaF1nE6HXUbVuWQ-W0zK8lGJN2fYPCk6LK6ris9Gr0J8TIiF7XobsmVyiCCTL2Vzi4CipPkTC9ypijKJsKgNm1VqE6qUjQt-KyXUFVWg0lKyCmJoHg-f7PuaJtjNimP6GyHXmfHcH840Tqh5y9Il02SDBmFCZmVLRzlpz72hl91GhaZccL1hY8vBwD7V9OMopkxqB-euVe2I1-JS534MC6yEisgoW2aSwfXh6aHtcigxg_J7xXeuo7US4ux8sgDvQXy9Qp5ExsSzNbSBQGSzAm8yitNlRKMxNu9gaTOsS495JLvXXwwD8iGE8rOqmGFBxJYZWOVLyjE-8Ce1biWvBv6eW0q2Wmvb5uu1bev5UV3TC2ukJaWhjxcR7wPxu62JDtDEQKGctoPOKUHCxoaXBcENdFWej2QBUOpR3hpbqTTrf22pAtmZclEPOt_Pf9RgoJ8ucEkpopUpwXbMGHkUQLDK0x8aGhDgLaO0ISXKJvbOBL87Z9R8ICcYPJ4EB89c-iVJoiBXSoWndpuNBgJCh3hq4A2xoq35ji3Z4EgAA6dAyXapW6MoLsoHbG2WzcJMGajI52Sjascd8cWQZO1vvfuLwbAEnIhnV4YUaoWVXjOoZPDtqFcCPtmxDl4s3drtgiFHQo8eYzvk8di-HHkbuXYKX2lLrZE7TYcdnkWo="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HMNnGdXGlhEo7jHBsyGGMz26",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HMNnGdXGlhEo7jHBsyGGMz26",
+   "delta": "{\"question\":\"Which record would you like summarized? The pinned task and library entry each say “Not found or not yours to see.”\",\"choices\":[\"RFPs list\",\"Riverbend County RFP\",\"Another RFP\"],\"skip\":\"I’ll summarize the RFPs list.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HMNnGdXGlhEo7jHBsyGGMz26"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HMNnGdXGlhEo7jHBsyGGMz26",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which record would you like summarized? The pinned task and library entry each say “Not found or not yours to see.”\",\"choices\":[\"RFPs list\",\"Riverbend County RFP\",\"Another RFP\"],\"skip\":\"I’ll summarize the RFPs list.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ff5511217c8a89c006ad0c68fbd8887d2ae4b490185e175ea"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4818,
+     "noCache": 3,
+     "cacheRead": 3389,
+     "cacheWrite": 1426
+    },
+    "outputTokens": {
+     "total": 267,
+     "text": 75,
+     "reasoning": 192
+    },
+    "raw": {
+     "input_tokens": 4818,
+     "input_tokens_details": {
+      "cache_write_tokens": 1426,
+      "cached_tokens": 3389
+     },
+     "output_tokens": 267,
+     "output_tokens_details": {
+      "reasoning_tokens": 192
+     },
+     "total_tokens": 5085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff5511217c8a89c006ad0c68c556087d2b64d8e6fe0fb96f0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

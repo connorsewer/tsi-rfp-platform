@@ -1,0 +1,73 @@
+{
+ "key": "2cde9fc312e2cd9e27e764f8029f50e5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fdb79251fee570006ad0c923325c87d2a64a027f7cf310f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fdb79251fee570006ad0c923325c87d2a64a027f7cf310f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fdb79251fee570006ad0c923325c87d2a64a027f7cf310f5",
+   "delta": "You’re now the owner of question #12. [[⟨id:5⟩]] Undo this turn reverses the assignment."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fdb79251fee570006ad0c923325c87d2a64a027f7cf310f5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fdb79251fee570006ad0c923325c87d2a64a027f7cf310f5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12364,
+     "noCache": 3,
+     "cacheRead": 12109,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12364,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 12109
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12415
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fdb79251fee570006ad0c922341087d2b2fbb451c0af4904",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
