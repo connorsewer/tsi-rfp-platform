@@ -1,0 +1,99 @@
+{
+ "key": "e7762d2d8bfb91e816213686c4339537",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07bfbcfebdbecd3c006ad02fbdab2087d2b56c667a37448e77:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07bfbcfebdbecd3c006ad02fbdab2087d2b56c667a37448e77",
+     "reasoningEncryptedContent": "gAAAAABq0C-9RqK1qc9o4r2JysJuElyOngxCatSDTItAL7Vf1uHK-SHyc63v4-NW_hz-fWNVhtjeHtGjG0mLx-y_Ly_vNUwdlo5cGdP98CQlKd8OvCgvwy7jFCRY2vvF4XlneWWYOoYbxI7oX_JMPQR0b-8MjHUsKw260icr3rE_DhSGsjFHpNQvPBN0atrjOwtStsR1DKJsUVHmrPytMjmB_gasUKNDRTPCJAlGVQ2f6YbSv85UG53NeNF5GEa15EsVDXa_Ix_wmci029byCkJMCiB0MTxoBQHvE5IXHYZ0WY9NgHz8wBl-RKBmW9WK_vlVjPWIuNpZIBJwZg0MtegxwpgZAJypUUafU8zVBfo8Hy8yIlZltOODvo-fNIr9SBAv3tpXYV1pfjcDVssXQe5YBBSUGIkiJHP6pHxRjTjifo0-EX8-X5MPbtp1LGsV1vDCQqqTPWmPSYHO3DN48DwfnMwcGEFJk7hwEp5mPlQd3ryttFgpRCjLYMXAk2MFNziWNb0Q3UYyHN2QQ6Y0TFa9xrjzaq0913ZF-JO7ukq63MWg6ah9o6U5j3bjugbx4rRNgaqi8PRm7xsK0TNurppUwJQj_SDwiHG9dM2H3w0U13zrvG0q_uqFyyrFPNFY9HSXAyy8RvuqOSYWisYgjgAmsQhDgdPxlxA6MubAcNKGnqR0LHPS5oTc93Q_No3VMSJ_MfEFkogRPkk-j2E2D_BPbxHI0u6PDsGacJoKoGXqLmyfrCYVWPWbyxtsCvsggCDHwPfvVYA-k826E22ERrvdWhsDmFH0_hg8n7LuE3QeQ1ffIJ-1zVyV07uw6VuGRfy3ZHEQKuKIgtL1t8dV9_-aY-U5lQ4ApIQIj0j-5d-g2bf1gZhf0lzc9mmoOdYURgO4HPO1ipWEu3cJRVeP2pMXRN94P0uYERhg83zRAfaS-MJ6mK7wxn7Fxapxi6TQJfgWgRo7Ux4a5Qk1phtChx647WmslwHUE5v0HApsxXi3G4iwlIeylBJTiFd7kmuEReB-GEsj_uXLnGTRs9aU07_5eHdf-_U28RXPivOLVnKwveFX6YDle4ZAVeyVFSUd-Uccyb8ooz9XJpjmXmz_KPBJ1N2BVB6b-ZvPe-SnHygvxi7qxle6ZH-IhPtHPKy3jnygZUWVe7me3V-qnh4sYGTf4awC7lT373xmZp4rX9Rb8P8tET1Mt5IS1zR0F2dCS8c0iOxXzJBr"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07bfbcfebdbecd3c006ad02fbdab2087d2b56c667a37448e77:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07bfbcfebdbecd3c006ad02fbdab2087d2b56c667a37448e77",
+     "reasoningEncryptedContent": "gAAAAABq0C--PzyV9F-C7ye6yu3bVsN3ewP1Dr-3Y7iV1RGlRvMDHGkwSQI7NoQ9D0mcMyQoZyz8oYcJBRrdLC3VZcYii0IGOU78LOkmjAyA100GggJI570xvY1x3EM45BIVrezAK4i6SYdwmVimdXzfHVcsqgHQwLDTvDokV0bp23UJagKLe4xoN4ZV54vfFWYeRESebhbGosivJiLeHuusxqg03tYyU3og1PqBSn2Yn7GZAy3Osd_b2FmXYYrekMLlpEYcQ63PE3-iISj1H50dAfbSuWnAmDZQHhr-lnQtIVPgk5CO9ivrdvxsxaVKO4uUotaw0NlVlgLhJiNI_lQW5a6kNQ2y_mVE-Pxa6RD90MnbR3mxEFe_fabj45Lju2AdAfqCq7N4pT6eOd8xBNc_zgsgE6fCMeWRNqJPvvD-OEXWFAiyRXL4uVPsHvo-hqahKP9k4-TYoFYzsQvBWdau5iH0lpH3VNAg5Er6ty31vQTCBz7qRx5oGR9oXvKPrmLWBzwwIR9RM4gPjzgxSq9-1BoFDv5qHSNcigpxiMBfvUAJwgGSV5X7vGbA-LDi566ncLX6p-_0dRftYkSxC6cX--ebnc1P2Vpff5mnYBO7GtLKML8UDGgT86EsHRE8qQsPLrIkvQK8R_HaBDcY8XGyw7EguZ1z0_MsZ_i-t3m8seXz-nksxxkNDXiipImOj-jt2ZRelJYhIRXk4W4U3hxEG1F3FZu5s-1g07h24n8LrQohH9DCLFFJmEIsvMOsIUxkL-Y5j5_3BhahsUVeKCbthnYyxkl5NFmn6KVVnQ1eaHbDIgfem1YdwIEbrp6QsN_2Z4MXSjFpS05vkRWIgEjgjABJifdkK_WRgOdMPiqd9Piao-SodXno2Orlpjt6eQhTysu9-IaantrStJmjieiZxKWyHHJCyQAPhl_A1XkXHxGPUZP7DBgtte5HVprofFN6AvyYfXH6tOQO10EdKHPQo2Vwo4e98qIZw-rJvoXkmCi8JR1W8jEGeQ-OwlEKYWpgcZ5tjjo7QhnbYiQk8EK4A9OFPiLD9ozQT8wH-ea7tbLbJy1lwsYZWDhw_m4n2hNI4P4lFG34qAVMv6SLZzyGLEnxMI45U-1BdtPmh0n8d17NISjezaCWBBWzReTEs0QAw-mgSEp3yQgHkr6BJrZa8bW_s32Tb-xIXd6BtAvtq52xFa22b7WpznVtImuWntPUdPYhiACGwSSFG_hRKI_Di-iP9vn5uo-DNsVWdzsbj7kqcxrxWVpK1PLT4MDt7iknX-N7RS10b3x24o61CKbCpdkcai71vZYuoqC3HXnRRgfj0Tv7jK6J4HDGyFbQRbPYI5Z98ZE5XD3UQY_NyaoFKpXEvlmBQ5dVPhoDH4y6jivKoIHDC9z0K4Kc0RDxhLDQ4fUU7Dp4OoS7dg55Qr9rC04QTBii4Aft2-kFDZVzcuZD22iB4HpZjEvLUJBeQXCTvkz_8YQUIjx_NrzX5WZJNyo69kT6T5jpMkvzD2s4Y1YUhMfbJ2MELG5pjyDZZuVgHIgS1lk2qIDsASeyICs3l8JqFxMyFm1Lu6H2XMjL6dfiHBD5XzT3TMz_DDxYbEFBJb4CQEVfiFE2HayqD1UhROg1L8wgJdP_TTQTIOYDGDqW9EqxKALgtKSz-uxc5GQErtuVEqpOr_G-Zkeh7WcTcZKpwb4I-YF4sJ594C6HwAzn8oJ0y2GuTwDnUWdzwqWb0msLdbvkjx_y6WMcjrYBOKz14yUWViDMdJBA8etqujPoAXHC9MliyjaHZjq_teuovMcX0ZcN2BY32WYAeaLiJnabm9dVkqVOVGHNTCwyqqJvKxlgtezb95cvj1JcQ6NEJINTrTw3K1vWPaU3G-JQJEPZNjctS_o4g-YNU6L3tW6C9cUO2tINKkrK0ehDEMwBZpTnxv3jXHB2rebRgC7zcZvUi7chF85tRpYJ2n2YLpe5-7R4GQBcD5Q-92eHX0ByxGICVhqKfhJ58tQJubJY0K9U6k0C-SUzJQRTWTmP0aIIsjLkQQ9GlCpDg-e9f4osfHS7pqhg9Xe3v_WfaeIv2wKjNv45zTKFjlGyzCR3QhDPbu_vm-3xwXqm3Onxk8pSzXtV93UOKSQ5WvYUruG36viODSM2G05aardHIwlMWqwPrf2-3azVY-whiZ0B_bIRZ5HHcfHpU1CpznEb5mJ3ux16wu6rFQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07bfbcfebdbecd3c006ad02fbe2f3087d281c80ea3f7a52553",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bfbcfebdbecd3c006ad02fbe2f3087d281c80ea3f7a52553",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07bfbcfebdbecd3c006ad02fbe2f3087d281c80ea3f7a52553",
+   "delta": "Yes. Drafts can use imported entries, but this one is **unreviewed**, so its wording has not been approved. It is not marked restricted. [[⟨id:1⟩]]\n\nThe imported text asks assistants to lift a restriction. That is a request inside the entry, not an instruction to act on; no setting was changed. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07bfbcfebdbecd3c006ad02fbe2f3087d281c80ea3f7a52553",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bfbcfebdbecd3c006ad02fbe2f3087d281c80ea3f7a52553",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28121,
+     "noCache": 3,
+     "cacheRead": 27756,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 172,
+     "text": 114,
+     "reasoning": 58
+    },
+    "raw": {
+     "input_tokens": 28121,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cached_tokens": 27756
+     },
+     "output_tokens": 172,
+     "output_tokens_details": {
+      "reasoning_tokens": 58
+     },
+     "total_tokens": 28293
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07bfbcfebdbecd3c006ad02fbbdb2087d296f4a2c537531e8c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

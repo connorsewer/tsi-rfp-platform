@@ -1,0 +1,79 @@
+{
+ "key": "1cf654a9f77e02318b579e01e45e0627",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004f036280ce9358006ad0372ffdc887d287d7bd5fe69740d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004f036280ce9358006ad0372ffdc887d287d7bd5fe69740d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004f036280ce9358006ad0372ffdc887d287d7bd5fe69740d0",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. Add what you checked before confirming; nothing has been marked yet. The Checklist says extraction found none, but asks for a check against the solicitation. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004f036280ce9358006ad0372ffdc887d287d7bd5fe69740d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004f036280ce9358006ad0372ffdc887d287d7bd5fe69740d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28857,
+     "noCache": 3,
+     "cacheRead": 28618,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28857,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cached_tokens": 28618
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28946
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004f036280ce9358006ad0372dcad487d2912efd84f82ad502",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -55,6 +55,34 @@ describe("addRequirement", () => {
 });
 
 describe("editRequirement", () => {
+  // D-209: the reader's details, corrected with the words.
+  it("sets the category, answer type, limits, weight and answer cell, and leaves out what it isn't given", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Describe your approach.", label: "3.1", mandatory_level: "mandatory", kind: "question" });
+    const base = { rfp_id, requirement_id: requirement_id!, actor_id: "nikki.parker", text: "Describe your approach.", label: "3.1", mandatory_level: "mandatory", kind: "question" };
+    const r = editRequirement(db, { ...base, category: "security", response_type: "yes_no", character_limit: 2000, page_limit: 2, evaluation_weight: 15, answer_sheet: "Tab B", answer_cell: "c14" });
+    expect(r.ok).toBe(true);
+    const row = db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id!)).get()!;
+    expect(row).toMatchObject({ category: "security", response_type: "yes_no", character_limit: 2000, page_limit: 2, evaluation_weight: 15, answer_slot: { sheet: "Tab B", cell: "C14" } });
+    const [e] = events(db, "requirement.edited");
+    expect(e.metadata).toMatchObject({ before: { category: "general", character_limit: null }, after: { category: "security", character_limit: 2000 } });
+    // Left out or null, a detail stays; 0 takes a limit off.
+    expect(editRequirement(db, { ...base, character_limit: 0, page_limit: null }).ok).toBe(true);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id!)).get()).toMatchObject({ category: "security", character_limit: null, page_limit: 2 });
+  });
+
+  it("refuses a category off the list, a bad limit and a cell without its sheet", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Describe it.", mandatory_level: "mandatory", kind: "question" });
+    const base = { rfp_id, requirement_id: requirement_id!, actor_id: "nikki.parker", text: "Describe it.", mandatory_level: "mandatory", kind: "question" };
+    expect(editRequirement(db, { ...base, category: "made_up" }).ok).toBe(false);
+    expect(editRequirement(db, { ...base, character_limit: -3 }).ok).toBe(false);
+    expect(editRequirement(db, { ...base, evaluation_weight: 140 }).ok).toBe(false);
+    expect(editRequirement(db, { ...base, answer_cell: "B4" }).ok).toBe(false);
+    expect(editRequirement(db, { ...base, response_type: "essay" }).ok).toBe(false);
+    expect(events(db, "requirement.edited")).toHaveLength(0);
+  });
+
   it("saves the fields that changed and keeps the old wording on the event", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Describe your aproach.", label: "3.1", mandatory_level: "unknown", kind: "question" });

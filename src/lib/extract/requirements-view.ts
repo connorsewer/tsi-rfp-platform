@@ -1,4 +1,5 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
+import { madeByPerson } from "./gate-mark";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -47,6 +48,12 @@ export interface GateView {
   proposable: boolean;
   /** The fact proposed on this gate while it waits on a super admin; null when none is waiting. */
   proposed: { statement: string; by: string; at: string } | null;
+  /** D-209: the person who made it a gate, when a person did, and how: from the row, or by routing an instruction. */
+  made_by: { name: string; at: string; via: "row" | "owner" } | null;
+  /** D-209: a gate a person made and nobody has decided can be taken off. */
+  removable: boolean;
+  /** Undecided and no fact proposal waiting, so a person can change its category (D-209). */
+  recategorizable: boolean;
 }
 
 export interface RequirementView {
@@ -62,6 +69,10 @@ export interface RequirementView {
   response: string;
   category: string;
   character_limit: number | null;
+  /** D-209: the rest of the reader's details, for the Correct form. */
+  page_limit: number | null;
+  evaluation_weight: number | null;
+  answer_slot: { sheet: string; cell: string } | null;
   slot: string | null;
   parent_label: string | null;
   citations: CitationRef[];
@@ -255,6 +266,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const proposals = openProposalsByGate(db, rfp_id);
+  const made = madeByPerson(db, rfp_id);
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
 
@@ -271,6 +283,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       response: r.response_type,
       category: r.category,
       character_limit: r.character_limit,
+      page_limit: r.page_limit,
+      evaluation_weight: r.evaluation_weight,
+      answer_slot: r.answer_slot ?? null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
@@ -300,6 +315,12 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
               const p = proposals.get(g.gate_id);
               return p ? { statement: p.statement, by: actorName(p.by, roster), at: p.at } : null;
             })(),
+            made_by: (() => {
+              const m = made.get(g.gate_id);
+              return m ? { name: actorName(m.by, roster), at: m.at, via: m.via } : null;
+            })(),
+            removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
+            recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
           }
         : null,
     };

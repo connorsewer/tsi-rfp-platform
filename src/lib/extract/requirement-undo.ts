@@ -7,6 +7,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { answer_comments, answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
+import { DETAIL_FIELDS } from "./details";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -76,7 +77,7 @@ const reverseAdded: Reverser = (db, e, by) => {
 };
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind"] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {

@@ -6,6 +6,7 @@ import { required_artifacts, requirement_gates, requirements, response_items, sm
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
+import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -166,17 +167,23 @@ export function hangsOff(d: ReturnType<typeof requirementDependents>): string | 
   return parts.length ? `It has ${parts.join(" and ")}` : null;
 }
 
-export function editRequirement(db: Db, input: RequirementInput & { rfp_id: string; requirement_id: string; actor_id: string }): EditResult {
+/** D-209: a correction may also set the row's details (`./details`); each one left out stays as it is. */
+export function editRequirement(db: Db, input: RequirementInput & RequirementDetails & { rfp_id: string; requirement_id: string; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Correcting a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That question is gone. Reload and try again." };
   const bad = checkInput(input);
   if (bad) return { ok: false, message: bad };
+  const details = detailColumns(input, r);
+  if (!details.ok) return { ok: false, message: details.message };
+  const moved = changedDetails(details.set, r);
+  const detailNext = Object.fromEntries(moved.map((k) => [k, details.set[k]]));
+  const detailBefore = Object.fromEntries(moved.map((k) => [k, detailsOf(r)[k]]));
   const text = input.text.trim();
   const label = cleanLabel(input.label);
   const next = { requirement_text: text, source_label: label, mandatory_level: input.mandatory_level as MandatoryLevel, kind: input.kind as RequirementKind, heading_level: levelFor(input.kind, input.heading_level) ?? null };
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
-  const changed: string[] = (Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]);
+  const changed: string[] = [...(Object.keys(next) as Array<keyof typeof next>).filter((k) => next[k] !== before[k]), ...moved];
   // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged.
   if (r.second_read_kind) changed.push("second_read_kind");
   if (changed.length === 0) return { ok: false, message: "Nothing changed: it already reads that way." };
@@ -185,7 +192,7 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
     if (why) return { ok: false, message: `${why}, so it has to stay a question.` };
   }
   const normalized_requirement = next.requirement_text !== r.requirement_text ? text : r.normalized_requirement;
-  db.update(requirements).set({ ...next, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+  db.update(requirements).set({ ...next, ...detailNext, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "requirement.edited",
@@ -195,7 +202,11 @@ export function editRequirement(db: Db, input: RequirementInput & { rfp_id: stri
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
     // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
-    metadata: { changed, before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind }, after: { ...next, normalized_requirement, second_read_kind: null } },
+    metadata: {
+      changed,
+      before: { ...before, ...detailBefore, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
+      after: { ...next, ...detailNext, normalized_requirement, second_read_kind: null },
+    },
   });
   return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
