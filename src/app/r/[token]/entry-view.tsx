@@ -341,7 +341,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
         <h2 id="ask-h" className="text-title-sm font-semibold text-pretty">
           {p.question.subject}
         </h2>
-        {p.question.updated_at && <p className="text-meta text-muted-foreground">Updated {formatDateTime(p.question.updated_at)}</p>}
+        {p.question.updated_at && <p className="text-meta text-muted-foreground">Updated {formatDeadlineTime(p.question.updated_at, null)}</p>}
         <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
       </section>
 
