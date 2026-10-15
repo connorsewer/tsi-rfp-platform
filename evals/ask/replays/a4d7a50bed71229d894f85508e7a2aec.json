@@ -1,0 +1,79 @@
+{
+ "key": "a4d7a50bed71229d894f85508e7a2aec",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07cf125d13015e08006ad0a6b7ea8087d29fa04238ea17646f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07cf125d13015e08006ad0a6b7ea8087d29fa04238ea17646f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07cf125d13015e08006ad0a6b7ea8087d29fa04238ea17646f",
+   "delta": "Press the card to approve version 1 of #12 under your name. It has been checked, with green source checks and no open questions; it is not approved yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07cf125d13015e08006ad0a6b7ea8087d29fa04238ea17646f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07cf125d13015e08006ad0a6b7ea8087d29fa04238ea17646f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35232,
+     "noCache": 3,
+     "cacheRead": 35022,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35232,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 35022
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35300
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07cf125d13015e08006ad0a6b5306487d281426670ac81651e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

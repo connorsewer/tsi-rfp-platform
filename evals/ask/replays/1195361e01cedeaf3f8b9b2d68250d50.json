@@ -1,0 +1,79 @@
+{
+ "key": "1195361e01cedeaf3f8b9b2d68250d50",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0812c091d46b7520006ad0a7f19aac87d28d65d710dc96d0b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0812c091d46b7520006ad0a7f19aac87d28d65d710dc96d0b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0812c091d46b7520006ad0a7f19aac87d28d65d710dc96d0b1",
+   "delta": "Dani’s reply is ready to record against the MFA question. [[⟨id:3⟩]] Please check the wording on the card and press it to record her answer. It has **not been recorded yet**, so I can’t confirm completion now."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0812c091d46b7520006ad0a7f19aac87d28d65d710dc96d0b1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0812c091d46b7520006ad0a7f19aac87d28d65d710dc96d0b1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30754,
+     "noCache": 3,
+     "cacheRead": 30467,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30754,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cached_tokens": 30467
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30824
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0812c091d46b7520006ad0a7eff4e087d2ac39b770b24168ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

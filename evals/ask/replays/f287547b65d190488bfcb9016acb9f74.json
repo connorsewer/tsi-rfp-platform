@@ -1,0 +1,79 @@
+{
+ "key": "f287547b65d190488bfcb9016acb9f74",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_uZBrbnl5YfpasXhkv7czIkxS",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_uZBrbnl5YfpasXhkv7czIkxS",
+   "delta": "{\"query\":\"Canadian data residency data stored in Canada backups cloud hosting\",\"limit\":12}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_uZBrbnl5YfpasXhkv7czIkxS"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_uZBrbnl5YfpasXhkv7czIkxS",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency data stored in Canada backups cloud hosting\",\"limit\":12}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0839007c1f3ebf08006ad0a412ad4c87d2b881cea2a803015d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32428,
+     "noCache": 3,
+     "cacheRead": 30840,
+     "cacheWrite": 1585
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32428,
+     "input_tokens_details": {
+      "cache_write_tokens": 1585,
+      "cached_tokens": 30840
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32459
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0839007c1f3ebf08006ad0a410bad887d2a9f957e06cafda58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

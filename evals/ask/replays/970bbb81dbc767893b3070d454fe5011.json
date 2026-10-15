@@ -1,0 +1,79 @@
+{
+ "key": "970bbb81dbc767893b3070d454fe5011",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_056c13716c8679e3006ad0a7bc1d5c87d286798a8dbccc9baf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056c13716c8679e3006ad0a7bc1d5c87d286798a8dbccc9baf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_056c13716c8679e3006ad0a7bc1d5c87d286798a8dbccc9baf",
+   "delta": "The card below lets you choose a disposition and enter your rationale for 1.01’s experience gate. Pressing it will record your decision under your name; nothing has been recorded yet. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_056c13716c8679e3006ad0a7bc1d5c87d286798a8dbccc9baf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056c13716c8679e3006ad0a7bc1d5c87d286798a8dbccc9baf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35243,
+     "noCache": 3,
+     "cacheRead": 35023,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35243,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 35023
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35311
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_056c13716c8679e3006ad0a7b9d6e487d28b2bf90dbdd11a95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

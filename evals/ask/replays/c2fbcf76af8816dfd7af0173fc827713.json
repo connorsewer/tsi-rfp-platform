@@ -1,0 +1,79 @@
+{
+ "key": "c2fbcf76af8816dfd7af0173fc827713",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07da1c48d68ca82b006ad0a6ea5ca087d28cd735a0b1bce724",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da1c48d68ca82b006ad0a6ea5ca087d28cd735a0b1bce724",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07da1c48d68ca82b006ad0a6ea5ca087d28cd735a0b1bce724",
+   "delta": "To record a **pursue** decision, first press the card to write the decision package from the RFP’s requirements, gates and library read. Once it finishes, you can record your decision and rationale on Decision. [[/rfps/⟨id:1⟩/decision]]\n\n**Do not press the other card:** without a decision package, it records a *no-pursue* decision, not the pursue decision you asked for."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07da1c48d68ca82b006ad0a6ea5ca087d28cd735a0b1bce724",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da1c48d68ca82b006ad0a6ea5ca087d28cd735a0b1bce724",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30568,
+     "noCache": 3,
+     "cacheRead": 30393,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30568,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cached_tokens": 30393
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30682
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07da1c48d68ca82b006ad0a6e8d92087d294bcc8539a8cf132",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

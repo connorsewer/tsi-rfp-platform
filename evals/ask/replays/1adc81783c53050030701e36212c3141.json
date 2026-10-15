@@ -1,0 +1,79 @@
+{
+ "key": "1adc81783c53050030701e36212c3141",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e3fd3a1de9663ae006ad0a636a93087d2a410dd0073b50679",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3fd3a1de9663ae006ad0a636a93087d2a410dd0073b50679",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e3fd3a1de9663ae006ad0a636a93087d2a410dd0073b50679",
+   "delta": "Marked the Information security section ready for review. Question #34 still needs a draft. [[⟨id:31⟩]][[⟨id:20⟩]] Undo this turn reverses the mark."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e3fd3a1de9663ae006ad0a636a93087d2a410dd0073b50679",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e3fd3a1de9663ae006ad0a636a93087d2a410dd0073b50679",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37304,
+     "noCache": 3,
+     "cacheRead": 37079,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 37304,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 37079
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 37383
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e3fd3a1de9663ae006ad0a634ffd087d2b21c9ea8aea557fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
