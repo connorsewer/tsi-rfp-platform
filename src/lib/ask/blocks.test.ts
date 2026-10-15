@@ -4,7 +4,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { blockOf, blockSays, type TableBlock } from "./block-shape";
+import { bandCount, blockOf, blockSays, type TableBlock } from "./block-shape";
 import { BLOCKS_PER_TURN, cellOf, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, plainTitle, ROWS_SHOWN, shownReceipt, turnSoFar, type ShowInput, type Shown } from "./blocks";
 import { ASK_FIXTURE_NOW, principalFor, seedAskFixture, type AskFixture, type AskPerson } from "./eval/fixture";
 import { manual, tableList } from "./manual";
@@ -86,6 +86,14 @@ describe("the declared lists", () => {
     for (const view of VIEWS) for (const list of Object.values(view.lists ?? {})) for (const f of list.filters) expect(f).not.toMatch(/owner|person|actor|people|user|who|^to$|^by$/);
   });
 
+  it("each say what one row is, so a table's band names what it counts", () => {
+    for (const view of VIEWS)
+      for (const list of Object.values(view.lists ?? {})) {
+        expect(list.one, list.label).toBe(list.one.toLowerCase());
+        expect(`${list.one}s`, list.label).toBe(list.label.toLowerCase());
+      }
+  });
+
   it("are what the manual names, compiled from the declarations", () => {
     const lines = tableList().split("\n");
     expect(lines).toHaveLength(3);
@@ -119,6 +127,8 @@ describe("a table (B-05: cell truth and row visibility)", () => {
     expect(block.rows).toHaveLength(4);
     expect(block.total).toBe(rows.length);
     expect(block.says).toBe(`The table: 4 of ${rows.length} requirements on Requirements.`);
+    expect(block.noun).toEqual({ one: "requirement", many: "requirements" });
+    expect(bandCount(block)).toBe(`4 of ${rows.length} requirements`);
     const all = await pageRows("SA", triage(), "rows");
     expect(all.length).toBeGreaterThan(ROWS_SHOWN);
     expect((await shown("SA", { from: triage(), list: "rows", columns: ["label"] })).rows.length).toBe(ROWS_SHOWN);
@@ -395,5 +405,21 @@ describe("cells", () => {
     expect(cellOf("Tomorrow", "date")).toBeUndefined();
     expect(cellOf(null, "state")).toBeNull();
     expect(cellOf(true, "state")).toBeUndefined();
+  });
+});
+
+describe("a table's band", () => {
+  const rows = (n: number) => Array.from({ length: n }, () => ({ href: null, cells: {} }));
+  const noun = { one: "task", many: "tasks" };
+
+  it("names what it counts, with every row shown or the first of more (#638 review: not \"All 2\")", () => {
+    expect(bandCount({ rows: rows(2), total: 2, noun })).toBe("2 tasks");
+    expect(bandCount({ rows: rows(1), total: 1, noun })).toBe("1 task");
+    expect(bandCount({ rows: rows(12), total: 1240, noun })).toBe("12 of 1,240 tasks");
+  });
+
+  it("counts bare for a table kept before blocks named their rows", () => {
+    expect(bandCount({ rows: rows(4), total: 4 })).toBe("All 4");
+    expect(bandCount({ rows: rows(4), total: 9 })).toBe("4 of 9");
   });
 });
