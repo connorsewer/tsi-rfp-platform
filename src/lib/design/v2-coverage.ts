@@ -5,7 +5,7 @@
  * a page marked "v2" may not appear in a baseline below, and a baseline can only shrink (an entry
  * whose file no longer needs it fails until it is taken off).
  *
- * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft; 3 Review, Submit, Debrief and Activity;
+ * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Submit, Debrief and Activity;
  * 4 the places (Today's detail pane, RFPs, Intake, the Library's lists, People, Insights);
  * 5 Settings and the pages people outside the team see.
  */
@@ -22,6 +22,9 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]/decision/summary": "v2",
   "rfps/[rfp_id]/plan": "v2",
   "rfps/[rfp_id]/package": "v2",
+  "rfps/[rfp_id]/drafting": "v2",
+  "rfps/[rfp_id]/drafting/document": "v2",
+  "rfps/[rfp_id]/drafting/changes": "v2",
   "rfps/[rfp_id]/drafting/proposal": "v2",
   "rfps/[rfp_id]/review/final-qa": "v2",
   "rfps/[rfp_id]/export": "v2",
@@ -30,12 +33,8 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   // The workbenches: a full-bleed table and its detail pane, no cards (DESIGN.md, D-206 Elevation).
   "rfps/[rfp_id]/requirements": "v2",
   "rfps/[rfp_id]/extraction": "v2",
-
-  "rfps/[rfp_id]/drafting": 2,
-  "rfps/[rfp_id]/drafting/document": 2,
-  "rfps/[rfp_id]/drafting/library": 2,
-  "rfps/[rfp_id]/drafting/registry": 2,
-  "rfps/[rfp_id]/drafting/changes": 2,
+  "rfps/[rfp_id]/drafting/library": "v2",
+  "rfps/[rfp_id]/drafting/registry": "v2",
 
   "rfps/[rfp_id]/review": 3,
   "rfps/[rfp_id]/review/approve": 3,
@@ -87,10 +86,8 @@ export const HAND_BUILT_CARDS = [
   "app/r/[token]/intake-route-view.tsx",
   "app/r/[token]/loading.tsx",
   "app/r/[token]/page.tsx",
-  "app/rfps/[rfp_id]/drafting/page.tsx",
   "app/rfps/[rfp_id]/export/changes/[import_id]/page.tsx",
   "components/agents/agent-request-card.tsx",
-  "components/export/changes-review.tsx",
   "components/library/ask.tsx",
   "components/library/compare-view.tsx",
   "components/library/detail/content-editor.tsx",
@@ -102,9 +99,6 @@ export const HAND_BUILT_CARDS = [
   "components/review-link/link-comments.tsx",
   "components/shell/guide-dialog.tsx",
   "components/today/queue.tsx",
-  "components/write/answer-acts.tsx",
-  "components/write/answer-sections.tsx",
-  "components/write/document-view.tsx",
 ];
 
 /** A component of its own named `Card`: one card component draws every card. */
