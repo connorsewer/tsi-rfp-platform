@@ -5,6 +5,7 @@ import type { ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { isJobLive } from "@/lib/extract/jobs";
 import { dismissStep, retryStep, STEP_NAME, stepJobs, type StepKind } from "./steps";
@@ -59,7 +60,7 @@ export const STEP_ACTIONS = {
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const job = target(db, i);
       if (!job) return refusal("step_not_stopped");
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = retryStep(db, await gatewayOf(gateway), i.rfp_id, job.job_id, principal.actor_id);
       return { ok: r.ok, message: r.message };
     },

@@ -6,6 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { continueChain, latestStepJob, startStep, STEP_PATH, STEP_WORKING } from "@/lib/chain/steps";
 import { latestPackage } from "@/lib/decide/context";
 import { decisionHistory } from "@/lib/decide/decision";
@@ -23,7 +24,7 @@ import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
 import { correctPackageItem, roundOf } from "./corrections";
 import { BACKGROUND_KINDS, settleRole, validRound } from "./file-roles";
 import { DOCUMENT_TYPES } from "./document-types";
-import { handleMissing, missingKey, missingState, plainMissing, reopenMissing } from "./missing";
+import { handleMissing, missingKey, missingState, plainMissing, reopenMissing, shownAs } from "./missing";
 import { attestedOf } from "./package-page";
 import { attestPackage } from "./portal-checklist";
 import { confirmStageChecks, latestChecklist, setSubmissionMethod, STAGE_CHECKS, STAGE_NAME, stageStatus, triageDefaults, type CheckStage } from "./stage-checks";
@@ -63,15 +64,12 @@ function afterTriage(db: Db, id: string): { href?: string; next: string } {
 
 /**
  * The item a caller names, from the list it is on. The page sends the reader's own words; Ask reads
- * the usual kinds in fixed words (`plainMissing`), so either names it. Two items behind one fixed
- * line are named by their own words only.
+ * the usual kinds in fixed words (`plainMissing`), so either names it. The list holds one item per
+ * line, so a fixed line, or other words behind the same line, names one.
  */
-function findItem(items: readonly string[], named: string): string | "two" | null {
+function findItem(items: readonly string[], named: string): string | null {
   const key = missingKey(named);
-  const own = items.find((i) => missingKey(i) === key);
-  if (own) return own;
-  const plain = items.filter((i) => plainMissing(i)?.line === named.trim());
-  return plain.length === 1 ? plain[0] : plain.length > 1 ? "two" : null;
+  return items.find((i) => missingKey(i) === key) ?? items.find((i) => shownAs(i) === shownAs(named) || plainMissing(i)?.line === named.trim()) ?? null;
 }
 
 /** The item's newest event, so a card made on it reads moved_on once anyone handles or reopens it. */
@@ -93,10 +91,9 @@ function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boo
   const state = missingState(db, i.rfp_id);
   const list = handle ? state.open : state.handled.map((h) => h.item);
   const item = findItem(list, i.item);
-  if (item === "two") return nope("More than one item reads that way. Name it in the reader's own words, from Files and checks.");
   if (!item) {
     const other = findItem(handle ? state.handled.map((h) => h.item) : state.open, i.item);
-    if (other && other !== "two") return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
+    if (other) return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
     return nope("That item isn't on this RFP's Suspected missing list. Read Files and checks again for its words.");
   }
   return { item };
@@ -447,7 +444,7 @@ export const PACKAGE_ACTIONS = {
     lasting: "Reading the files runs a model, charged to you, and types each file a person hasn't corrected.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "inventory", { actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },

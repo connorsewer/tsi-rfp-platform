@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { aiSeats, allowanceFor, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendByOwner, spendWindowStart, systemReserve } from "@/lib/ai-gateway/spend";
+import { aiSeatCounts, allowanceFor, allowancePeriod, personWindowStart, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendByOwner, spendWindowStart, systemReserve } from "@/lib/ai-gateway/spend";
 import type { Role } from "@/lib/auth/accounts";
 import { SYSTEM_OWNER } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
@@ -14,7 +14,7 @@ export interface SpendRow {
   ceiling_usd: number;
   ceiling_source: "env" | "per_user" | "policy";
   /** D-178: the allowance per person and how many people it counts, when the ceiling is per person. */
-  per_user?: { usd: number; seats: number };
+  per_user?: { usd: number; seats: number; super_admin?: { usd: number; seats: number } };
   /** What the gateway counts against the ceiling: this window, TypeSafe judge runs excluded. */
   spent_usd: number;
   reached: boolean;
@@ -33,6 +33,8 @@ export interface OwnerWeek {
   usd: number;
   /** A person's allowance. The system and agents have none: the pool and an agent's daily cap hold them. */
   allowance_usd: number | null;
+  /** What the allowance and `usd` cover: a super admin's day, everyone else's week (D-207). */
+  period: "day" | "week";
   reached: boolean;
 }
 
@@ -141,7 +143,11 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     const spent_usd = spentBy[provider] ?? 0;
     const ceiling_source = ceilingSource(provider);
     const each = policy.spend.per_user_usd.value[provider];
-    const per_user = ceiling_source === "per_user" && each !== undefined ? { usd: each, seats: aiSeats(db) } : undefined;
+    const seats = aiSeatCounts(db);
+    const per_user =
+      ceiling_source === "per_user" && each !== undefined
+        ? { usd: each, seats: seats.writers, ...(seats.superAdmins ? { super_admin: { usd: Math.max(each, policy.spend.super_admin_usd.value), seats: seats.superAdmins } } : {}) }
+        : undefined;
     const people_usd = startedBy[provider] ?? 0;
     const people_limit_usd = ceiling_usd * (1 - systemReserve());
     return { provider, ceiling_usd, ceiling_source, per_user, spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0), people_usd, people_limit_usd };
@@ -173,6 +179,8 @@ export async function settingsView(db: Db): Promise<SettingsView> {
  */
 function weekByOwner(db: Db, since: string): OwnerWeek[] {
   const spent = new Map(spendByOwner(db, since).map((r) => [r.owner, r.usd]));
+  // D-207: a super admin's allowance is a day's, so their row counts today, not the week.
+  const today = new Map(spendByOwner(db, personWindowStart(since, "day")).map((r) => [r.owner, r.usd]));
   const signIns = db
     .select({ actor_id: accounts.actor_id, role: accounts.role, name: people.name })
     .from(accounts)
@@ -181,9 +189,10 @@ function weekByOwner(db: Db, since: string): OwnerWeek[] {
     .all();
   const row = (owner: string, name: string, role: Role | null): OwnerWeek => {
     const kind = owner === SYSTEM_OWNER ? "system" : owner.startsWith("agent.") ? "agent" : "person";
-    const usd = spent.get(owner) ?? 0;
+    const period = kind === "person" ? allowancePeriod(db, owner) : "week";
+    const usd = (period === "day" ? today : spent).get(owner) ?? 0;
     const allowance_usd = kind === "person" ? allowanceFor(db, owner) : null;
-    return { owner, name, kind, role, usd, allowance_usd, reached: allowance_usd !== null && usd >= allowance_usd };
+    return { owner, name, kind, role, usd, allowance_usd, period, reached: allowance_usd !== null && usd >= allowance_usd };
   };
   const listed = new Set(signIns.map((a) => a.actor_id));
   const people_ = signIns.map((a) => row(a.actor_id, a.name, a.role)).sort((a, b) => b.usd - a.usd || a.name.localeCompare(b.name));

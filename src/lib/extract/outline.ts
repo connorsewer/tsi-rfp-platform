@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
 
@@ -28,6 +28,17 @@ export const isHeading = (r: { kind: string }) => r.kind === "heading";
 
 /** A stored level, kept to 1-4; a heading with none reads as level 1. */
 export const levelOf = (r: { heading_level: number | null }): HeadingLevel => ((HEADING_LEVELS as readonly number[]).includes(r.heading_level ?? 0) ? (r.heading_level as HeadingLevel) : 1);
+
+/** How many requirements an RFP has, as every count of them reads: kept rows, headings left out. */
+export function requirementCount(db: Db, rfp_id: string): number {
+  return (
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS), ne(requirements.kind, "heading")))
+      .get()?.n ?? 0
+  );
+}
 
 export function inDocumentOrder(db: Db, rfp_id: string) {
   return db

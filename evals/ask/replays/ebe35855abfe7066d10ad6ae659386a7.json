@@ -1,0 +1,79 @@
+{
+ "key": "ebe35855abfe7066d10ad6ae659386a7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ab2759b09324f0006acff7a3f45487d2801d8411d2f9317f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ab2759b09324f0006acff7a3f45487d2801d8411d2f9317f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ab2759b09324f0006acff7a3f45487d2801d8411d2f9317f",
+   "delta": "Press the card to draft the five answers that are still empty from the library. It will cost about $0.20, charged to you; the drafts will appear on Answers when the run finishes. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ab2759b09324f0006acff7a3f45487d2801d8411d2f9317f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ab2759b09324f0006acff7a3f45487d2801d8411d2f9317f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29744,
+     "noCache": 3,
+     "cacheRead": 29581,
+     "cacheWrite": 160
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29744,
+     "input_tokens_details": {
+      "cache_write_tokens": 160,
+      "cached_tokens": 29581
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29822
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ab2759b09324f0006acff7a244dc87d2a9296160bf19a2ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

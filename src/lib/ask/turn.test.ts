@@ -485,7 +485,7 @@ describe("Keep going", () => {
       .values({ correlation_id: "earlier", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", source_reference_ids: [], input_tokens: 0, output_tokens: 0, cost_usd: 5, latency_ms: 0, status: "ok", spend_owner: W1.actor_id })
       .run();
     script.push(read("c"));
-    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "over_allowance", note: "Ask stopped: your AI allowance for this week is used up. It starts again on Monday.", steps: FIRST + 2 });
+    expect(await keepGoing(first.turn_id)).toMatchObject({ status: "over_allowance", note: "Ask is paused: your AI allowance for this week is used up. It starts again on Monday.", steps: FIRST + 2 });
     expect(script).toHaveLength(1);
   });
 });

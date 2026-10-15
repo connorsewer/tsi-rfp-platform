@@ -1,0 +1,79 @@
+{
+ "key": "5b5f1273ac87f379fcbda02233e77fae",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083ee0ba3c08ce87006acffc17f87487d2b1f29ac4226b11f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083ee0ba3c08ce87006acffc17f87487d2b1f29ac4226b11f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083ee0ba3c08ce87006acffc17f87487d2b1f29ac4226b11f8",
+   "delta": "The card lets you choose and record a trust decision for **SOC 2 Type II report** under your name when you press it. No decision has been recorded by this request yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083ee0ba3c08ce87006acffc17f87487d2b1f29ac4226b11f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083ee0ba3c08ce87006acffc17f87487d2b1f29ac4226b11f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27560,
+     "noCache": 3,
+     "cacheRead": 27377,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27560,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 27377
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27624
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083ee0ba3c08ce87006acffc15be0087d29393c6a4175bf55d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

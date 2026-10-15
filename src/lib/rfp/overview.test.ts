@@ -4,6 +4,7 @@ import { NOT_FOUND, readItems } from "@/lib/ask/items";
 import { readView } from "@/lib/ask/views";
 import { overviewView } from "@/lib/ask/views/overview";
 import { openDb, type Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { overviewMoves, rfpOverview, spendByStage, stageStarts } from "./overview";
 
@@ -155,5 +156,16 @@ describe("overviewMoves (Ask's empty state on the Overview)", () => {
     const won = setup("won_closed");
     expect(overviewMoves(won.db, won.rfp.rfp_id)).toEqual(["Brief me in three sentences", "What won it for us?", "What should we reuse next time?"]);
     expect(overviewMoves(won.db, "nope")).toBeNull();
+  });
+});
+
+describe("done: one line for a step repeated in a row", () => {
+  it("shows the inventory once, at its latest time", () => {
+    const { db, rfp } = setup();
+    for (const at of [1, 2, 3, 4, 5]) recordEvent(db, { correlation_id: `inv-${at}`, rfp_id: rfp.rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: { files: at } });
+    const done = rfpOverview(db, rfp.rfp_id)!.done.filter((d) => /inventory/i.test(d.what));
+    expect(done).toHaveLength(1);
+    const last = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "package.inventory_recorded").at(-1)!;
+    expect(done[0].sequence).toBe(last.sequence);
   });
 });

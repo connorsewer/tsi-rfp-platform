@@ -1,0 +1,79 @@
+{
+ "key": "cf9b052d26b5ee0df15d94436b6c6800",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a47c7b1624fb5c006acff901186487d2b29c8bd9338495a4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a47c7b1624fb5c006acff901186487d2b29c8bd9338495a4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a47c7b1624fb5c006acff901186487d2b29c8bd9338495a4",
+   "delta": "No library entry is flagged as overdue for a recheck. The Library shows **0 rechecks due within 30 days**, and the entry you’re viewing has no recheck date set. [[/content]][[/content/⟨id:1⟩]]\n\nOne entry is marked **stale**, but its recheck status is *not* overdue. [[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a47c7b1624fb5c006acff901186487d2b29c8bd9338495a4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a47c7b1624fb5c006acff901186487d2b29c8bd9338495a4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 43505,
+     "noCache": 3,
+     "cacheRead": 43154,
+     "cacheWrite": 348
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 43505,
+     "input_tokens_details": {
+      "cache_write_tokens": 348,
+      "cached_tokens": 43154
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 43623
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a47c7b1624fb5c006acff8ff74c087d2bda1e6c01d332b9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

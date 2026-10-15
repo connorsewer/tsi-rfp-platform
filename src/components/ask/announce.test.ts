@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MySpend } from "@/lib/ask/spend";
-import { endingWords, heard, needsYou, paragraphs, plainText, unsaid } from "./announce";
+import { endingWords, heard, needsYou, paragraphs, pausedWords, plainText, unsaid } from "./announce";
 import type { Part, ShownTurn } from "./use-ask";
 
 // What the panel's one live region says, and the words under a turn that ended.
@@ -26,7 +26,7 @@ const turn = (over: Partial<ShownTurn> = {}): ShownTurn => ({
   ...over,
 });
 
-const spend: MySpend = { since: "2026-10-05T05:00:00.000Z", resets_at: "2026-10-12T05:00:00.000Z", this_week_usd: 20.4, allowance_usd: 20 };
+const spend: MySpend = { since: "2026-10-05T05:00:00.000Z", resets_at: "2026-10-12T05:00:00.000Z", period: "week", this_week_usd: 20.4, allowance_usd: 20 };
 
 describe("the live region's words", () => {
   it("reads markdown as words: no marks, no citation markers, links as their text", () => {
@@ -51,7 +51,7 @@ describe("the live region's words", () => {
   });
 
   it("puts every ending into words", () => {
-    const words = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, ...over }), spend, "America/Chicago");
+    const words = (over: Partial<ShownTurn>) => endingWords(turn({ live: false, ...over }), spend, "America/Chicago", new Date("2026-10-07T17:00:00Z"));
     expect(words({ status: "running" })).toBe(null);
     expect(words({ status: "done" })).toBe(null);
     expect(words({ status: "paused", note: "Paused at $0.50." })).toEqual({ says: "This turn has used $0.50. Keep going?" });
@@ -61,10 +61,19 @@ describe("the live region's words", () => {
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Paused after 12 steps. Continue?" })).toEqual({ says: "Ask has taken 12 steps on this. Keep going?" });
     expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask paused here. Keep going?" });
-    expect(words({ status: "over_allowance" })).toEqual({ says: "Ask stopped: your AI allowance for this week is used up. It starts again Monday at 12:00 AM CT." });
+    expect(words({ status: "over_allowance" })).toEqual({ says: "Ask is paused until Monday." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
+  });
+
+  it("says when a paused Ask comes back: tomorrow for a day's allowance, else the weekday", () => {
+    const zone = "America/Chicago";
+    const wed = new Date("2026-10-07T17:00:00Z");
+    expect(pausedWords(spend, zone, wed)).toBe("Ask is paused until Monday.");
+    // Sunday evening: Monday is tomorrow.
+    expect(pausedWords(spend, zone, new Date("2026-10-11T23:00:00Z"))).toBe("Ask is paused until tomorrow.");
+    expect(pausedWords({ resets_at: "2026-10-08T05:00:00.000Z", period: "day" }, zone, wed)).toBe("Ask is paused until tomorrow.");
   });
 
   // A failed turn says only what is true of what it left, as the server read it.

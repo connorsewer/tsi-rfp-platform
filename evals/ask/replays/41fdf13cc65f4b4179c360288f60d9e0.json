@@ -1,0 +1,79 @@
+{
+ "key": "41fdf13cc65f4b4179c360288f60d9e0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aeb4479d805d53e006acff9215ab887d2a27e972f6d42860d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeb4479d805d53e006acff9215ab887d2a27e972f6d42860d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aeb4479d805d53e006acff9215ab887d2a27e972f6d42860d",
+   "delta": "“Patient payment options” is the closest match: both entries say patients can set up a payment plan with an agent. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nI wouldn’t call them exact duplicates. This entry specifically says the plan’s terms follow the client’s financial assistance policy; the approved entry lists payment channels but does not make that point. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aeb4479d805d53e006acff9215ab887d2a27e972f6d42860d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeb4479d805d53e006acff9215ab887d2a27e972f6d42860d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30632,
+     "noCache": 3,
+     "cacheRead": 30205,
+     "cacheWrite": 424
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 161,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30632,
+     "input_tokens_details": {
+      "cache_write_tokens": 424,
+      "cached_tokens": 30205
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aeb4479d805d53e006acff9200d7c87d28aac23480c7f8ff2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

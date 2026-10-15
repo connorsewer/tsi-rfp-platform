@@ -869,7 +869,11 @@ function draftSplit(db: Db, rfp_id: string, roster: Map<string, string>): string
   return rows.map((r) => `${actorName(r.owner, roster)} ${r.n}`).join(" · ");
 }
 
-/** Done: the milestones on the record, newest first, each with who and when. A first draft counts once. */
+/**
+ * Done: the milestones on the record, newest first, each with who and when. A first draft counts
+ * once, and the same milestone by the same hand twice running (each files added re-reads the
+ * package) reads once, at its latest.
+ */
 function done(events: Event[], root: string, who: (id: string | null) => string): DoneItem[] {
   const keep = new Set<string>(MILESTONE_EVENTS);
   const out: DoneItem[] = [];
@@ -881,7 +885,10 @@ function done(events: Event[], root: string, who: (id: string | null) => string)
       drafted = true;
     }
     const what = e.event_type === "response_item.drafted" ? "Drafting started" : eventLabel(e.event_type);
-    out.push({ sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", actorId: e.actor_type === "user" ? e.actor_id : null, at: e.event_at, href: `${root}/timeline` });
+    const item = { sequence: e.sequence, what, who: e.actor_type === "user" ? who(e.actor_id) : "The system", actorId: e.actor_type === "user" ? e.actor_id : null, at: e.event_at, href: `${root}/timeline` };
+    const last = out.at(-1);
+    if (last && last.what === item.what && last.who === item.who) out[out.length - 1] = item;
+    else out.push(item);
   }
   return out.reverse().slice(0, DONE_SHOWN);
 }

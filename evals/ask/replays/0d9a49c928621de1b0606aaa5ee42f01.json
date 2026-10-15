@@ -1,0 +1,79 @@
+{
+ "key": "0d9a49c928621de1b0606aaa5ee42f01",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_042c3958041d0211006ad00450eab487d2aa4e5f04282611b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042c3958041d0211006ad00450eab487d2aa4e5f04282611b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_042c3958041d0211006ad00450eab487d2aa4e5f04282611b4",
+   "delta": "A pursue decision needs a decision package; this RFP does not have one yet. [[/rfps/⟨id:1⟩/decision]]\n\n**Do not press the no-pursue card** above. Press the decision-package card instead to start writing the package. Once it finishes, you can record your pursue decision on Decision. Neither step has been completed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_042c3958041d0211006ad00450eab487d2aa4e5f04282611b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042c3958041d0211006ad00450eab487d2aa4e5f04282611b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27808,
+     "noCache": 3,
+     "cacheRead": 27602,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27808,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cached_tokens": 27602
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27906
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_042c3958041d0211006ad0044f1b7487d291981327821f646f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

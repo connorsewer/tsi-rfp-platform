@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/tsi/card";
 import Link from "next/link";
 import { ChevronDown, History, MessageCircleQuestion, Pencil, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -1026,7 +1027,7 @@ export function DraftThisAnswer({
 
   if (declined)
     return (
-      <div className="rounded-md border border-border bg-surface-subtle px-6 py-6">
+      <Card as="div" className="bg-surface-subtle" bodyClassName="px-6 py-6">
         <p className="text-title-sm font-semibold">The library has nothing that answers this</p>
         <p className="mt-1 max-w-xl text-table text-pretty text-muted-foreground">{declined}</p>
         {pending ? (
@@ -1051,7 +1052,7 @@ export function DraftThisAnswer({
         {/* What Draft again spends shows before the press, never only in a tooltip. */}
         {costLine && !pending && <p className="mt-2 text-meta text-tertiary">{costLine}</p>}
         {sheet}
-      </div>
+      </Card>
     );
 
   return (
@@ -1133,10 +1134,11 @@ function WriteYourself({
 
   const count = plainText(text).length;
   return (
+    // The form is the card's body: the shared Card draws the edge, the form keeps its keys and guard.
+    <Card as="div" bodyClassName="px-6 pt-4 pb-5">
     <form
       ref={formRef}
       aria-label="Your answer"
-      className="rounded-md border border-border bg-surface px-6 pt-4 pb-5"
       onKeyDown={(e) => onEditorEscape(e, () => void cancel())}
       onSubmit={(e) => {
         e.preventDefault();
@@ -1165,5 +1167,6 @@ function WriteYourself({
         </SubmitButton>
       </div>
     </form>
+    </Card>
   );
 }

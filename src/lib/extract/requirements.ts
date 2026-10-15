@@ -10,6 +10,7 @@ import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
 import { ensurePassages, passagesOf, type FileCoverage } from "@/lib/ingest/passages/store";
 import { isSpreadsheet, priorityOf, writeSourceReferences } from "./context";
+import { obligationPhrase } from "./obligation";
 import { checkClasses, checkKinds, disagree, openHeading, parts, renderPart, rowStarts, shortId, type InForce, type PassageRow } from "./passage-read";
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
@@ -268,6 +269,8 @@ export async function decomposeRequirements(
       if (answer_slot) answer_slots_set++;
       const kind = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
       const text = bodyOf(ps);
+      // D-208: background that tells the bidder what to do waits for a person to say what it is.
+      const obligation = kind === "boilerplate" && !split && obligationPhrase(text) !== null;
       db.insert(requirements)
         .values({
           requirement_id,
@@ -289,7 +292,7 @@ export async function decomposeRequirements(
           source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
           ai_run_id: runOf.get(start) ?? null,
           passage_ids: ps.map((p) => p.passage_id),
-          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : null,
+          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null,
         })
         .run();
       requirements_written++;

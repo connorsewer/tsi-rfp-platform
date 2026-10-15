@@ -6,6 +6,7 @@ import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { latestStepJob, startStep, STEP_NAME } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { DECISION_SOURCE, PURSUIT_DECISION } from "@/lib/domain/enums";
@@ -61,7 +62,7 @@ function stepPreview(db: Db, id: string, kind: "decision_package" | "tier_recomm
 
 function runStep(kind: "decision_package" | "tier_recommendation") {
   return async (i: { rfp_id: string }, { db, principal, gateway }: { db: Db; principal: { actor_id: string }; gateway?: AiGateway }): Promise<Said> => {
-    if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+    if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
     const r = startStep(db, await gatewayOf(gateway), i.rfp_id, kind, { actor_id: principal.actor_id });
     return { ok: r.ok, message: r.message };
   };

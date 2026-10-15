@@ -1,0 +1,79 @@
+{
+ "key": "85af73830f32c0ace3238b8383eba6a5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0401d6231e094997006acff80ef43887d295012a71ab8134d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0401d6231e094997006acff80ef43887d295012a71ab8134d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0401d6231e094997006acff80ef43887d295012a71ab8134d3",
+   "delta": "I proposed shortening the encryption answer to one sentence while keeping its supported details. The proposed wording waits for you to accept, edit, or reject it; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0401d6231e094997006acff80ef43887d295012a71ab8134d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0401d6231e094997006acff80ef43887d295012a71ab8134d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29846,
+     "noCache": 3,
+     "cacheRead": 29586,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29846,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 29586
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29909
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0401d6231e094997006acff80cc88487d2843105a2ac217fa4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

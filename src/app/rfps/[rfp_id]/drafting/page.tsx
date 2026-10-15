@@ -1,4 +1,5 @@
 
+import { Card } from "@/components/tsi/card";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -79,6 +80,8 @@ import { NOTES_CHARS } from "@/lib/draft/notes";
 import { AI_UNTOUCHED_LINE } from "@/lib/draft/authorship";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
+import { leadInOf } from "@/lib/write/lead-in";
+import { LeadInNote } from "@/components/write/lead-in-note";
 
 
 export const metadata = { title: "Answers · TSI RFX" };
@@ -414,6 +417,7 @@ export default async function WriteAnswersPage({
                     ))}
                   </p>
                   {/* The RFP header owns the page's h1. */}
+                  <LeadInNote rows={leadInOf(db, rfp_id, r.requirement_id)} />
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
@@ -514,9 +518,9 @@ export default async function WriteAnswersPage({
                         {sentBack.reason ? `: “${sentBack.reason.replace(/[.\s]+$/, "")}.”` : "."} Edit it or redraft it, and it comes back for review.
                       </p>
                     )}
-                    <section
-                      aria-label={`Answer, version ${item.version}`}
-                      className="rounded-md border border-border bg-surface px-6 pt-4 pb-6"
+                    <Card
+                      attrs={{ "aria-label": `Answer, version ${item.version}` }}
+                      bodyClassName="px-6 pt-4 pb-6"
                     >
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
@@ -599,7 +603,7 @@ export default async function WriteAnswersPage({
                           ]}
                         />
                       </EditableBody>
-                    </section>
+                    </Card>
 
                     <Checks
                       flags={item.flags}

@@ -1,5 +1,5 @@
 import { monthDay } from "@/lib/format/date";
-import { SectionHeading } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PersonLoad } from "@/lib/rfp/assignments";
@@ -35,10 +35,11 @@ export function WhoIsOnIt({
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
   return (
-    <section aria-labelledby="who-h" data-tour="who" className="flex flex-col gap-3">
-      <SectionHeading
+    <Card
         id="who-h"
         title="Who's on it"
+        // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
+        attrs={{ "data-tour": "who" }}
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
         actions={
           <>
@@ -51,8 +52,9 @@ export function WhoIsOnIt({
             {load.questions ? assign : null}
           </>
         }
-      />
-      <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2 @2xl:grid-cols-4">
+      >
+      <div className="@container">
+      <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
         <div>
           <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
           <dd className="flex items-baseline gap-2">
@@ -83,7 +85,7 @@ export function WhoIsOnIt({
         </div>
       </dl>
       {load.people.length > 0 && (
-        <Table>
+        <Table inset="card" frameClassName="border-t border-divider">
           <TableHeader>
             <TableRow>
               <TableHead>Person</TableHead>
@@ -126,6 +128,7 @@ export function WhoIsOnIt({
           </TableBody>
         </Table>
       )}
-    </section>
+      </div>
+    </Card>
   );
 }
