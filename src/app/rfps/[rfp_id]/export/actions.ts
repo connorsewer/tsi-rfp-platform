@@ -31,7 +31,7 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   // D-204: comments came back onto their threads in the upload itself. What it says is Ask's card's too (D-218).
   const outcome = await rfpCopyOutcome(db, rfp_id, buffer, result);
   // Answers hold words only: a picture in an edited answer stays in the Word file, and the page says so.
-  const pictures = result.pictures ? ` ${count(result.pictures, "answer")} in the file had a picture the app didn't keep. Keep the Word file for those.` : "";
+  const pictures = result.pictures ? ` ${count(result.pictures, "answer")} in the file had a picture the app didn't keep. Keep the Word file for ${result.pictures === 1 ? "it" : "those"}.` : "";
   return { ok: true, ...outcome, message: outcome.message + pictures };
 }
 
