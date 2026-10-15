@@ -157,7 +157,7 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
             {f.label}: <span className="text-muted-foreground line-through decoration-foreground/40">{f.was}</span> {f.now}
           </span>
         ),
-        note: f.update === "kb" ? "This fact comes from the KB registry file, so a new value goes in there." : undefined,
+        note: f.update === "kb" ? "This fact comes from the registry file, so a new value goes in there." : undefined,
         choices: [
           { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
           ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),

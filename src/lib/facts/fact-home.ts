@@ -183,7 +183,7 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
     return r.ok ? { ok: true, message: `${fact.label}: ${r.message}` } : { ok: false, message: r.message };
   }
-  if (kind === "kb") return { ok: false, message: `${fact.label} comes from the KB registry file. Change it there, or the next import puts the old value back.` };
+  if (kind === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
   const open = db
     .select({ id: fact_requests.request_id })
     .from(fact_requests)
@@ -347,7 +347,7 @@ export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: str
     return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
   }
   const kind = updateKind(db, fact, who);
-  if (kind === "kb") return nope(`${fact.label} comes from the KB registry file. Change it there, or the next import puts the old value back.`);
+  if (kind === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
   const steward = stewardOf(db, fact.fact_id);
   const withSteward = { ...versions, [`fact_stewardship:${fact.fact_id}`]: digest(steward?.owner_id ?? null, steward?.backup_id ?? null) };
   if (kind === "direct") return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions: withSteward };
@@ -389,7 +389,7 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   }
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, r.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
-  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the KB registry file. Change it there, then close the request.`);
+  if (input.decision === "apply" && fact.source !== APP_SOURCE) return nope(`${fact.label} comes from the registry file. Change it there, then close the request.`);
   const asker = actorName(r.requested_by, roster(db));
   return {
     says: input.decision === "apply" ? `Change ${fact.label} from ${fact.value_text} to ${r.value_text} in the registry, as ${asker} asked` : `Close ${asker}'s request to change ${fact.label} to ${r.value_text}, keeping ${fact.value_text}`,
