@@ -225,7 +225,7 @@ export function flagLine(flag: { kind: string; verdict: string; detail: string }
     const m = /^("[^"]*") is not in the registry yet: someone has to verify this number\.\s*([\s\S]*)$/.exec(flag.detail);
     if (m) return { chip, text: `${m[1]} needs someone at TSI to check it.${m[2] ? ` ${m[2]}` : ""}` };
   }
-  if (flag.verdict === "blocked") return { chip, text: plainDetail(flag.detail.replace(/ may not be asserted \(/, " can\u2019t go in an answer (")) };
+  if (flag.verdict === "blocked") return { chip, text: plainDetail(flag.detail.replace(/ may not be asserted\b/, " can\u2019t go in an answer")) };
   return { chip, text: plainDetail(flag.detail) };
 }
 

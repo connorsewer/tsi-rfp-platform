@@ -10,7 +10,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
-import { flagWords } from "./before-approve";
+import { flagSentence } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
@@ -146,7 +146,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
               <li key={i} className="flex items-start gap-2">
                 <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
                 <span className="min-w-0 text-pretty">
-                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagWords(f.detail)}
+                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagSentence(f)}
                 </span>
               </li>
             ))}
