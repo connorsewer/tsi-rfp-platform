@@ -12,6 +12,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { bandCount, isOutsideCell, type Cell, type TableBlock } from "@/lib/ask/block-shape";
 import { plannedDay } from "@/lib/format/date";
+import { cn } from "@/lib/utils";
 import { Action, CopyAction } from "../actions";
 import { keepAsk } from "../answer";
 import { tableTsv } from "../copy";
@@ -35,17 +36,26 @@ type ColumnType = TableBlock["columns"][number]["type"];
 /** Words take the room the other columns leave, one line each; everything else keeps its width. */
 const WORDS = new Set<ColumnType>(["text", "outside"]);
 
-/**
- * In a narrow dock the row's name takes two fifths of the width and wraps to two lines before it clips;
- * the other word columns keep one line. A clipped line shows its whole text on hover (`title`).
- * (line-clamp sets its own display, so "two" carries no `block`.)
- */
-const LINE = { one: "block truncate", two: "line-clamp-2 text-pretty" } as const;
+type Lines = "one" | "two";
 
-function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: ColumnType; zone: string; lines?: keyof typeof LINE }) {
+/**
+ * A cell's words. In a narrow dock the row's name takes two fifths of the width and wraps to two lines
+ * before it clips; the other word columns keep one line. A clipped line shows its whole text on hover
+ * (`title`, DESIGN.md: nothing truncates without its words). line-clamp sets its own display, so the
+ * two-line class carries no `block`.
+ */
+function Words({ text, lines, className }: { text: string; lines: Lines; className?: string }) {
+  return (
+    <span className={cn(lines === "two" ? "line-clamp-2 text-pretty" : "block truncate", className)} title={text}>
+      {text}
+    </span>
+  );
+}
+
+function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: ColumnType; zone: string; lines?: Lines }) {
   if (cell === null) return null;
   // The buyer's words take the reading face and its size together (DESIGN.md Typography).
-  if (isOutsideCell(cell)) return <span className={`${LINE[lines]} font-reading text-reading`} title={cell.text}>{cell.text}</span>;
+  if (isOutsideCell(cell)) return <Words text={cell.text} lines={lines} className="font-reading text-reading" />;
   if (typeof cell === "number") return <>{cell.toLocaleString("en-US")}</>;
   switch (type) {
     case "state":
@@ -55,7 +65,7 @@ function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: Colum
     case "id":
       return <span className="whitespace-nowrap tabular-nums">{cell}</span>;
     default:
-      return <span className={LINE[lines]} title={cell}>{cell}</span>;
+      return <Words text={cell} lines={lines} />;
   }
 }
 
