@@ -10,7 +10,7 @@ describe("expertDetail", () => {
 
   it("drops the approver code on a certification flag and keeps the rule", () => {
     expect(expertDetail('"HITRUST certified" may not be asserted (D3, Budish (Compliance)). TSI doesn\'t hold HITRUST. Leave it out.')).toBe(
-      '"HITRUST certified" may not be asserted. TSI doesn\'t hold HITRUST. Leave it out.',
+      '"HITRUST certified" can\u2019t go in an answer. TSI doesn\'t hold HITRUST. Leave it out.',
     );
   });
 

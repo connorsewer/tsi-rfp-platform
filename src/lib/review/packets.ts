@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { domain_owners, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import type { ResponseItemRow } from "./states";
-import { encode, flagLine, type GovEncoding } from "@/lib/tsi/governance-map";
+import { encode, flagLines, type GovEncoding } from "@/lib/tsi/governance-map";
 
 /**
  * WO-review item 4. BR-016: a reviewer's packet holds the items assigned to
@@ -25,10 +25,12 @@ export interface PacketItem {
 export interface EvidenceLine {
   chip: GovEncoding | null;
   text: string;
+  /** Folded lines' entries, listed under the sentence. */
+  items?: string[];
 }
 
 /** The line as one sentence, for a reader without chips (Ask, a printout). */
-export const evidenceWords = (e: EvidenceLine) => (e.chip ? `${e.chip.label}: ${e.text}` : e.text);
+export const evidenceWords = (e: EvidenceLine) => `${e.chip ? `${e.chip.label}: ` : ""}${e.text}${e.items ? ` ${e.items.map((i) => `\u201c${i}\u201d`).join("; ")}.` : ""}`;
 
 export interface ReviewerPacket {
   person_id: string;
@@ -102,7 +104,7 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
         requested_action,
         evidence: [
           ...refs.map((r) => ({ chip: null, text: `Source: ${r.locator_value}` })),
-          ...response_item.governance_flags.filter((f) => f.verdict !== "green").map(flagLine),
+          ...flagLines(response_item.governance_flags.filter((f) => f.verdict !== "green")),
           ...response_item.unsupported_inferences.map((i) => ({ chip: encode("citation", "red"), text: i })),
         ],
       },
