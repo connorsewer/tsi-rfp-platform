@@ -2,7 +2,7 @@ import { ClockAlert } from "lucide-react";
 import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { count } from "@/lib/format/count";
 import { cn } from "@/lib/utils";
-import { BarList, BarRow, ChartCard, Key, Quiet, Tile, Tiles } from "./parts";
+import { BarList, BarRow, ChartCard, Key, Tile, Tiles } from "./parts";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast each answers. Grouped by
@@ -69,11 +69,11 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       )}
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them">
-          {d.work.length === 0 ? <Quiet>Nothing is waiting on anyone.</Quiet> : <WorkBars work={d.work} />}
+        <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
+          <WorkBars work={d.work} />
         </ChartCard>
-        <ChartCard title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`}>
-          {d.replies.length === 0 ? <Quiet>No expert has answered a question yet. Reply times appear here with the first answer.</Quiet> : <ReplyBars replies={d.replies} />}
+        <ChartCard title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
+          <ReplyBars replies={d.replies} />
         </ChartCard>
       </div>
     </div>

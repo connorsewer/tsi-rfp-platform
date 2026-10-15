@@ -63,18 +63,24 @@ export function Tile({
   );
 }
 
-/** A titled block: 16/22 title, one line on what it counts, an optional legend, then the chart or table. */
-/** A titled Insights section, drawn as the shared card (D-206): the note opens the body, a legend sits in the band. */
-export function ChartCard({ title, note, legend, children, className }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/**
+ * A titled Insights section, drawn as the shared card (D-206): the note opens the body, a legend sits in the band.
+ * `empty`: nothing to chart yet, said in the band ("None yet", as Checks does) with no body, so the card
+ * never holds a note about a chart that isn't there.
+ */
+export function ChartCard({ title, note, legend, empty, children, className }: { title: string; note: string; legend?: React.ReactNode; empty?: string | false; children?: React.ReactNode; className?: string }) {
   return (
-    <Card id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={title} meta={legend} className={className} bodyClassName="flex min-w-0 flex-col gap-4 p-4">
-      <p className="text-meta text-muted-foreground">{note}</p>
-      {children}
+    <Card id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={title} meta={empty || legend} className={className} bodyClassName="flex min-w-0 flex-col gap-4 p-4">
+      {!empty && (
+        <>
+          <p className="text-meta text-muted-foreground">{note}</p>
+          {children}
+        </>
+      )}
     </Card>
   );
 }
 
-export const Quiet = ({ children }: { children: React.ReactNode }) => <p className="text-table text-pretty text-muted-foreground">{children}</p>;
 
 export const Key = ({ color, children }: { color: string; children: React.ReactNode }) => (
   <span className="flex items-center gap-1.5">

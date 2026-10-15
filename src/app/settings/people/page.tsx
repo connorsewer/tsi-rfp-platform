@@ -86,7 +86,8 @@ export default async function PeoplePage() {
   const picks = current.map((p) => ({ id: p.person_id, name: p.name }));
   const away = current.filter((p) => isAway(p, today)).length;
   const bare = order.filter((d) => !byDomain.has(d));
-  const uncovered = areas.filter((a) => !a.owner || !a.backup).length + bare.length;
+  // Two gaps, counted apart so neither clashes with the area count: areas short of a person, and topics with no area at all.
+  const uncovered = areas.filter((a) => !a.owner || !a.backup).length;
   const lines = LINE_OF_BUSINESS.filter((l) => l !== "TSI_CANADA");
 
   if (people.length === 0) {
@@ -119,6 +120,14 @@ export default async function PeoplePage() {
                 </TextLink>
               </>
             )}
+            {bare.length > 0 && (
+              <>
+                {" · "}
+                <TextLink href="#areas-h">
+                  {bare.length} library {bare.length === 1 ? "topic has" : "topics have"} no area yet
+                </TextLink>
+              </>
+            )}
           </>
         }
       />
@@ -126,11 +135,11 @@ export default async function PeoplePage() {
       <Card
         id="areas-h"
         title="Subject areas"
-        meta={areas.length}
+        meta={areas.length || "None yet"}
         actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
       >
-        {/* The gap named once; the add form lists the uncovered topics first. */}
-        {bare.length > 0 && (
+        {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the header's link says it and the band says None yet. */}
+        {bare.length > 0 && areas.length > 0 && (
           <p className="px-4 py-3 text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
           </p>
