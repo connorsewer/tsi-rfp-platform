@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
+import { proposalClosed, proposalOpen, proposalTakeable } from "@/lib/export/proposal/build";
 import { isHeading } from "@/lib/extract/outline";
 import type { WordCopy } from "./word-link";
 
@@ -19,14 +19,18 @@ const plural = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}$
 
 /**
  * The link to one Word copy of an RFP the person can see, and what it holds, read now; or why there
- * is none, in the app's words. The caller has already checked the person can read the RFP.
+ * is none, in the app's words. The caller has already checked the person can read the RFP. `role` is
+ * the person's: a super admin takes the proposal at any stage (D-225).
  */
-export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind): { ok: true; copy: WordCopy } | { ok: false; error: string } {
+export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind, role = "writer"): { ok: true; copy: WordCopy } | { ok: false; error: string } {
   const rfp = db.select({ name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return { ok: false, error: "There's no RFP with that id." };
   const base = `/rfps/${rfp_id}`;
   if (kind === "proposal") {
-    if (!proposalOpen(rfp.state)) return { ok: false, error: proposalClosed(rfp.state) };
+    if (!proposalTakeable(rfp.state, role)) return { ok: false, error: proposalClosed(rfp.state) };
+    // D-225: a super admin's copy before the proposal opens is a draft, and the file says so.
+    if (!proposalOpen(rfp.state))
+      return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word, as a draft", holds: `The branded proposal for ${rfp.name} as it stands, marked DRAFT on every page because the tier and plan aren't confirmed yet. A question with no answer yet is left empty.` } };
     return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word", holds: `The branded proposal for ${rfp.name} as it stands, filled from the RFP and Draft › Proposal.` } };
   }
   const questions = db

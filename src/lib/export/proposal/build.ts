@@ -90,6 +90,17 @@ export function proposalClosed(state: string): string {
     : "The proposal opens once the tier and plan are confirmed on Plan & assign.";
 }
 
+/**
+ * D-225. A super admin may take the proposal before it opens, so a held-up RFP can still go out for a
+ * read. The file says so on the response's first line and in every running header; nothing is saved,
+ * approved or moved by taking it.
+ */
+export const EARLY_DRAFT_NOTE =
+  "DRAFT. Not ready to submit: taken before the tier and plan were confirmed on Plan & assign. A question with no answer yet is left empty.";
+
+/** Whether this person may take the proposal now: anyone the routes serve once it opens, a super admin at any stage. */
+export const proposalTakeable = (state: string, role: string): boolean => proposalOpen(state) || role === "super_admin";
+
 /** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
 export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
 
@@ -306,23 +317,27 @@ export interface BuiltProposal {
   questions: number;
   answered: number;
   appendices: number;
+  /** Taken before the proposal opened (D-225). */
+  draft: boolean;
 }
 
-/** The filled template for one RFP, as it stands. */
+/** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
 export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltProposal> {
   const rfp = rfpOf(db, rfp_id);
   const { settings } = proposalSettings(db, rfp_id);
-  const input = proposalInput(db, rfp_id, settings);
+  const draft = !proposalOpen(rfp.lifecycle_state);
+  const input = { ...proposalInput(db, rfp_id, settings), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {
     buffer,
-    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal.docx`,
+    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal${draft ? " DRAFT" : ""}.docx`,
     unfilled,
     questions: questions.length,
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
+    draft,
   };
 }
 
@@ -337,7 +352,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key, ...(built.draft ? { draft: true } : {}) },
   });
 }
 
