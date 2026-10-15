@@ -36,7 +36,7 @@ test("the Files row carries the same line under the file's name", async ({ page 
   await requirements(page);
   await page.goto(url.replace("/requirements", "/package"));
   // The row's line is short enough for its cell; the whole sentence is its title.
-  const row = page.getByText("5 scans of 40 pages, some doubt (78%)", { exact: true });
+  const row = page.getByText("5 of 40 pages are scans, some doubt (78%)", { exact: true });
   await expect(row).toBeVisible();
   await expect(row).toHaveAttribute("title", "5 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan’s own text");
   expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -83,7 +83,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await requirements(page);
     await page.goto(url.replace("/requirements", "/package"));
-    await expect(page.getByText(/^5 scans of 40 pages/)).toBeVisible();
+    await expect(page.getByText(/^5 of 40 pages are scans/)).toBeVisible();
     expect(await findBreaks(page)).toEqual([]);
   });
 }

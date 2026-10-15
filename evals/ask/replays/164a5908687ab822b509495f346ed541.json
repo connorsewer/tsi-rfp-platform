@@ -1,0 +1,73 @@
+{
+ "key": "164a5908687ab822b509495f346ed541",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08186bee30fe7bcb006ad01cd0c7c887d28db97db1171665fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08186bee30fe7bcb006ad01cd0c7c887d28db97db1171665fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08186bee30fe7bcb006ad01cd0c7c887d28db97db1171665fd",
+   "delta": "**Final QA cannot start:** 16 of 20 questions have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\n- **Open or failing compliance rows:** None are recorded. The compliance matrix has zero rows because no mandatory requirements are recorded; that is not a check of whether extraction missed any. [[/rfps/⟨id:1⟩/submission]][[/rfps/⟨id:1⟩/requirements]]\n- **Blocking checklist items not met or not checked:** Every question approved; Final QA signed off; forms and exhibits provided (not checked); pricing form in the package; and signed forms in the package. [[/rfps/⟨id:1⟩/submission]]\n- **Other checklist items not met:** Package files exported, submission authorized, and receipt recorded. The checklist marks these nonblocking at present. [[/rfps/⟨id:1⟩/submission]]\n- **Documents to resolve:** No package item is marked as a pricing form or submission form. Forms and exhibits have not been confirmed as unnecessary. The RFP refers to Exhibit Q for scored retention periods, but the listed package contains only the main RFP; the record does not establish whether Exhibit Q must be submitted. [[/rfps/⟨id:1⟩/submission]][[⟨id:42⟩]][[/rfps/⟨id:1⟩/package]]\n- **Buyer questions still waiting:** None are recorded as waiting on the buyer or to send. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08186bee30fe7bcb006ad01cd0c7c887d28db97db1171665fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08186bee30fe7bcb006ad01cd0c7c887d28db97db1171665fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10404,
+     "noCache": 3,
+     "cacheRead": 9625,
+     "cacheWrite": 776
+    },
+    "outputTokens": {
+     "total": 509,
+     "text": 509,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10404,
+     "input_tokens_details": {
+      "cache_write_tokens": 776,
+      "cached_tokens": 9625
+     },
+     "output_tokens": 509,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10913
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08186bee30fe7bcb006ad01cd0357c87d2abfdb8353632dd27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

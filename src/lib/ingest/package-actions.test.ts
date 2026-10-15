@@ -52,16 +52,16 @@ describe("how slice C's acts reach Ask", () => {
 });
 
 describe("Files and checks", () => {
-  it("names a missing item by the reader's words or the page's fixed line, and refuses a line two items share", async () => {
+  it("names a missing item by the reader's words or the page's fixed line, and two items behind one line are one", async () => {
     const { db, rfp_id } = setup();
     files(db, rfp_id, ["Pricing form", "Signed bond"]);
     expect(await preview(db, "package_missing_handle", { rfp_id, item: "No pricing form came with the RFP." })).toMatchObject({ says: "Mark No pricing form came with the RFP. handled" });
     expect(await preview(db, "package_missing_handle", { rfp_id, item: "signed  BOND" })).toMatchObject({ says: 'Mark "Signed bond" handled', from: "buyer_file" });
     const two = setup();
     files(two.db, two.rfp_id);
-    expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "No pricing form came with the RFP." })).toMatchObject({ ok: false, message: expect.stringContaining("More than one item") });
+    expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "No pricing form came with the RFP." })).toMatchObject({ says: "Mark No pricing form came with the RFP. handled" });
     expect(await run(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Price sheet", note: "Asked the buyer." })).toMatchObject({ ok: true });
-    expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Price sheet" })).toMatchObject({ ok: false, message: "That item is already handled." });
+    expect(await preview(two.db, "package_missing_handle", { rfp_id: two.rfp_id, item: "Pricing form" })).toMatchObject({ ok: false, message: "That item is already handled." });
   });
 
   it("corrects only what the input names, and says each change", async () => {
