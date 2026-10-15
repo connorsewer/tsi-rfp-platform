@@ -26,7 +26,7 @@ import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep 
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { assignContentOwner } from "./owner";
-import { acceptOwnerSuggestions, suggestedEntries } from "./owner-suggest";
+import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
 import { applyReplace, previewReplace } from "./replace";
 import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from "./restricted";
@@ -274,6 +274,21 @@ function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: str
   return {
     says: `Make ${name} the owner of ${entries(picked.length)} the expert map suggests for them`,
     shows: { entries: picked.slice(0, 12).map((p) => p.title), more: Math.max(0, picked.length - 12) },
+    versions: Object.fromEntries(picked.map((p) => [`content_items:${p.id}`, digest(null)])),
+    ...fromOf(entriesOf(db, picked.map((p) => p.id))),
+  };
+}
+
+function everySuggestedPreview(db: Db): Preview {
+  const picked = everySuggested(db);
+  if (!picked.length) return nope("Every entry the expert map covers has an owner.");
+  const byPerson = new Map<string, { name: string; n: number }>();
+  for (const p of picked) byPerson.set(p.person_id, { name: p.name, n: (byPerson.get(p.person_id)?.n ?? 0) + 1 });
+  const groups = [...byPerson.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  const experts = `${groups.length.toLocaleString("en-US")} ${groups.length === 1 ? "expert" : "experts"}`;
+  return {
+    says: `Make ${experts} the owners of the ${entries(picked.length)} the expert map suggests for them`,
+    shows: { owners: groups.slice(0, 12).map((g) => `${g.name}: ${entries(g.n)}`), more: Math.max(0, groups.length - 12) },
     versions: Object.fromEntries(picked.map((p) => [`content_items:${p.id}`, digest(null)])),
     ...fromOf(entriesOf(db, picked.map((p) => p.id))),
   };
@@ -647,6 +662,22 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = acceptOwnerSuggestions(db, { person_id: i.person_id, actor_id: principal.actor_id, content_item_ids: i.content_item_ids ?? undefined });
       return r.ok ? { ok: true as const, message: `${entries(r.assigned)} assigned.`, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  library_owners_accept_every_suggestion: defineAction({
+    name: "library_owners_accept_every_suggestion",
+    title: "Take every owner the expert map suggests",
+    describe: "Makes each expert the owner of the unowned library entries the expert map suggests for them, every expert at once.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({}),
+    refresh: () => ["/content", "/content/owners"],
+    preview: (_i, { db }) => everySuggestedPreview(db),
+    run: (_i, { db, principal }) => {
+      const r = acceptEveryOwnerSuggestion(db, { actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: `${entries(r.assigned)} assigned to ${r.people.toLocaleString("en-US")} ${r.people === 1 ? "expert" : "experts"}.`, batch_id: r.batch_id } : nope(r.message);
     },
   }),
 

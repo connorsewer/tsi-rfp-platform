@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, domain_owners, people, workflow_events } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { acceptOwnerSuggestions, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
+import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
 import { undoBulkChange } from "./bulk";
 
 function seed(db: Db) {
@@ -88,6 +88,27 @@ describe("owner suggestions (D-042)", () => {
     expect(events).toHaveLength(2);
     expect(events.every((e) => e.actor_id === "nikki.parker" && e.reason === "Suggested from the expert map: Information security: policies")).toBe(true);
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("assigns every expert's suggestions in one batch under the actor, and Undo takes them all back (B6)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    expect(everySuggested(db).map((e) => e.name).sort()).toEqual(["Dani Smathers", "Dani Smathers", "Ernest Samuel", "Grace Jordan"]);
+    const r = acceptEveryOwnerSuggestion(db, { actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    expect(r).toMatchObject({ assigned: 4, people: 3 });
+    const owner = (id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!.owner_id;
+    expect(owner(s.mfa.content_item_id)).toBe(s.dani.person_id);
+    expect(owner(s.hcBilling.content_item_id)).toBe(s.grace.person_id);
+    expect(owner(s.audited.content_item_id)).toBe(s.ernest.person_id);
+    // Nothing the map can't cover, and nothing retired, is touched.
+    expect(owner(s.training.content_item_id)).toBeNull();
+    expect(owner(s.archived.content_item_id)).toBeNull();
+    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
+    expect(events.every((e) => e.actor_id === "nikki.parker" && e.correlation_id === r.batch_id)).toBe(true);
+    expect(acceptEveryOwnerSuggestion(db, { actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 4 });
+    expect(owner(s.mfa.content_item_id)).toBeNull();
   });
 
   it("assigns as one bulk batch, so Undo takes every assignment back", () => {

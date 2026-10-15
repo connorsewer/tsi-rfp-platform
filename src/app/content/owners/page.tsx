@@ -1,4 +1,4 @@
-import { OwnerSuggestionList } from "@/components/library/owner-suggestions";
+import { AssignEverySuggestion, OwnerSuggestionList } from "@/components/library/owner-suggestions";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, topicLabel } from "@/components/library/labels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -6,7 +6,7 @@ import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
-import { acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
+import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -31,7 +31,7 @@ export default async function SuggestedOwnersPage() {
         meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
       />
       {s.groups.length ? (
-        <Card id="experts-h" title="By expert" meta={s.groups.length}>
+        <Card id="experts-h" title="By expert" meta={s.groups.length} actions={canWrite && s.groups.length > 1 ? <AssignEverySuggestion count={s.suggested} experts={s.groups.length} accept={acceptEverySuggestedOwner} /> : undefined}>
           <p className="border-b border-divider px-4 py-3 text-meta text-pretty text-muted-foreground">
             Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.
           </p>

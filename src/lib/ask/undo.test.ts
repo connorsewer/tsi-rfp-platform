@@ -342,6 +342,7 @@ const CASES: Record<
   library_bulk_set_tags: library({ content_item_ids: ["ci-policy", "ci-access"], field: "lob", add: ["ARM"], remove: null, reason: null }, { changes: 2 }),
   library_bulk_set_review_date: library({ content_item_ids: ["ci-policy", "ci-access"], date: "2027-02-01", reason: null }, { changes: 2 }),
   library_owners_accept_suggestions: library({ person_id: "p-neil", content_item_ids: null }, { changes: 2 }),
+  library_owners_accept_every_suggestion: library({}, { changes: 2 }),
 };
 
 const SMEQ = "smeq-references";
