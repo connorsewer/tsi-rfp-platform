@@ -1,0 +1,79 @@
+{
+ "key": "a580dacca12943291c4cecf1b2e94d98",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_028c3dc1bf81aba0006ad086f69ddc87d2a230317714947a4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_028c3dc1bf81aba0006ad086f69ddc87d2a230317714947a4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_028c3dc1bf81aba0006ad086f69ddc87d2a230317714947a4e",
+   "delta": "The card will record your disposition and rationale for 1.01’s experience gate when you fill it in and press it. The gate is still unresolved. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_028c3dc1bf81aba0006ad086f69ddc87d2a230317714947a4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_028c3dc1bf81aba0006ad086f69ddc87d2a230317714947a4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 34630,
+     "noCache": 3,
+     "cacheRead": 34411,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 34630,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cached_tokens": 34411
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 34689
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_028c3dc1bf81aba0006ad086f4e92c87d2a9b6232e5d4cffc1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

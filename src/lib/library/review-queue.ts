@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { isRetired } from "@/lib/domain/trust-sets";
 import { awaitsFirstReview, sortRows, type LibraryRow } from "./facets";
 import { loadLibraryRows } from "./load";
 import { shippedEvidence, type ShippedEvidence } from "./shipped";
@@ -11,12 +12,15 @@ import { shippedEvidence, type ShippedEvidence } from "./shipped";
  * D-155 (KB plan step 5). "Sent in bids" is the batch worth confirming first: entries still
  * waiting on a person that went out in shipped proposals (D-152), most bids first, then wins,
  * then the latest. `owner` narrows any view to one owner's entries, so an owner gets their batch.
+ *
+ * B6. "Most used" is the top-100 review Today asks for: of the 100 most-used entries still in
+ * use, the ones waiting on a person, most used first, so a writer's day starts where drafts cite most.
  */
 
-export const REVIEW_VIEWS = ["all", "returned", "first", "sent"] as const;
+export const REVIEW_VIEWS = ["all", "used", "returned", "first", "sent"] as const;
 export type ReviewView = (typeof REVIEW_VIEWS)[number];
 /** "returned" counts stale entries too, so it isn't called "In review" (the Library's In review is sent back only). */
-export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "Sent back or stale", first: "Unreviewed", sent: "Sent in bids" };
+export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", used: "Most used", returned: "Sent back or stale", first: "Unreviewed", sent: "Sent in bids" };
 
 const returned = (r: LibraryRow) => r.trust === "review_needed" || r.trust === "stale";
 
@@ -25,6 +29,8 @@ export interface ReviewQueue {
   rows: LibraryRow[];
   counts: Record<ReviewView, number>;
   evidence: Map<string, ShippedEvidence>;
+  /** How many entries the most-used pool holds: 100, or every entry in use when there are fewer. */
+  top: number;
 }
 
 export interface ReviewQueueOptions {
@@ -43,15 +49,26 @@ function byEvidence(rows: LibraryRow[], evidence: Map<string, ShippedEvidence>):
     });
 }
 
+/** How many of the most-used entries the top-100 review covers. */
+export const TOP_USED = 100;
+
+/** The ids of the most-used entries still in use (not retired, not folded into another): the same pool Today's top-100 review counts. */
+function topUsed(rows: LibraryRow[]): Set<string> {
+  const live = rows.filter((r) => !isRetired(r.trust) && !r.cleanup.includes("folded"));
+  return new Set(sortRows(live, "used").slice(0, TOP_USED).map((r) => r.id));
+}
+
 export function reviewQueue(db: Db, view: ReviewView = "all", rows: LibraryRow[] = loadLibraryRows(db), opts: ReviewQueueOptions = {}): ReviewQueue {
   const evidence = opts.evidence ?? shippedEvidence(db);
   const scoped = opts.owner ? rows.filter((r) => r.owner === opts.owner) : rows;
   const back = sortRows(scoped.filter(returned), "priority");
   const first = sortRows(scoped.filter(awaitsFirstReview), "priority");
   const sent = byEvidence([...back, ...first], evidence);
-  const counts = { all: back.length + first.length, returned: back.length, first: first.length, sent: sent.length };
-  const pick = { all: [...back, ...first], returned: back, first, sent };
-  return { view, counts, evidence, rows: pick[view] };
+  const top = topUsed(rows);
+  const used = sortRows([...back, ...first].filter((r) => top.has(r.id)), "used");
+  const counts = { all: back.length + first.length, used: used.length, returned: back.length, first: first.length, sent: sent.length };
+  const pick = { all: [...back, ...first], used, returned: back, first, sent };
+  return { view, counts, evidence, top: top.size, rows: pick[view] };
 }
 
 export const isReviewView = (v: unknown): v is ReviewView => typeof v === "string" && (REVIEW_VIEWS as readonly string[]).includes(v);

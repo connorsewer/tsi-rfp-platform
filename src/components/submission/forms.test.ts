@@ -12,7 +12,7 @@ const disabledSubmit = /<button[^>]*type="submit"[^>]*disabled/;
 
 describe("AuthorizationForm", () => {
   const html = renderToStaticMarkup(
-    createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, suggestedMethod: "portal", unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], checksum: "3f9c".repeat(16), files: [], submit }),
+    createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, suggestedMethod: "portal", unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], checksum: "3f9c".repeat(16), files: ["response.docx"], submit }),
   );
 
   it("doesn't preselect the method, even when the package names one", () => {
@@ -35,6 +35,12 @@ describe("AuthorizationForm", () => {
     expect(linked).toContain("1 blocking item is not met");
     expect(linked).toContain('href="#s-ready"');
     expect(linked).not.toContain("82 of 83 open.");
+  });
+
+  it("says there is no fingerprint yet before anything is exported", () => {
+    const none = renderToStaticMarkup(createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [], checksum: "3f9c".repeat(16), files: [], submit }));
+    expect(none).toContain("No fingerprint yet: nothing exported.");
+    expect(none).not.toContain("3f9c3f9c");
   });
 });
 

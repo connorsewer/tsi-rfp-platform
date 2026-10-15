@@ -1,0 +1,79 @@
+{
+ "key": "0e62e74a9089183add315e1d5c9fe4a9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0299f9764b65cb2e006ad0711849d887d2b646fb22bb92dcf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0299f9764b65cb2e006ad0711849d887d2b646fb22bb92dcf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0299f9764b65cb2e006ad0711849d887d2b646fb22bb92dcf3",
+   "delta": "Yes. **From RFPs** has seven answers waiting for a library decision: five offered as new entries and two as updates to existing entries. Two close matches have not had the additional comparison read. [[/content/inbox]] One candidate has blocked or conflicting claims flagged, so it needs particular care before reuse. [[response_item:⟨id:8⟩]]\n\nFor the **Payment plans for patients in hardship** entry you’re viewing, there are no proposed changes or recorded uses. It remains imported and unreviewed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0299f9764b65cb2e006ad0711849d887d2b646fb22bb92dcf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0299f9764b65cb2e006ad0711849d887d2b646fb22bb92dcf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 37901,
+     "noCache": 3,
+     "cacheRead": 37750,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 37901,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cached_tokens": 37750
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 38052
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0299f9764b65cb2e006ad07116f1b487d2af5f5e34ce479c04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

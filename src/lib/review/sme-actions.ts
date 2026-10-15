@@ -7,7 +7,7 @@ import { refusal } from "@/lib/actions/refusals";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { mentionedIn } from "@/lib/ask/mentions";
 import type { Db } from "@/lib/domain/db";
-import { accounts, domain_owners, people, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { accounts, domain_owners, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
@@ -15,7 +15,7 @@ import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
-import { createReviewRequest } from "./review-links";
+import { deskLapsed, expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
 import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 
@@ -282,7 +282,50 @@ export const SME_ACTIONS = {
   }),
 
   /**
-   * Approving a question makes its review link: the expert opens the question on any
+   * A person passes an expert question to someone else, before or after it is out (D-212). A link made
+   * for the earlier expert stops, so the card says so; when the new expert already has a link on this RFP
+   * and the question was out, it goes on that link. Nothing is sent, and the earlier expert's link can't
+   * be brought back, so this is a card and not Undo.
+   */
+  sme_question_expert_set: defineAction({
+    name: "sme_question_expert_set",
+    title: "Pass an expert question to someone else",
+    describe: "Passes an expert question to another person; its earlier link stops, and it goes on the new person's link for the RFP if they have one.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      sme_person_id: z.string().min(1, { error: "Choose who to ask." }).describe("The new expert's id, from the People list."),
+    }),
+    person: [],
+    preview: (i, { db }) => {
+      const q = questionOn(db, i);
+      if (!q) return refuse("invalid_input", NO_SME_QUESTION);
+      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it can't be passed to someone else.`);
+      const to = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
+      if (!to) return refuse("invalid_input", "Choose someone on People.");
+      if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They're already the one asked.");
+      const stops = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.sme_question_id, q.sme_question_id), eq(review_requests.status, "open"))).get();
+      return {
+        says: `Pass the expert question ${aboutOf(db, q, null)} to ${to.name}${stops ? ". Their earlier link for it stops working" : ""}`,
+        shows: { question: aboutOf(db, q), to: to.name },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: (i, { db, principal }) => {
+      if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
+      const moved = moveQuestionToExpert(db, { sme_question_id: i.sme_question_id, sme_person_id: i.sme_person_id, actor_id: principal.actor_id });
+      if (!moved.ok) return { ok: false, message: moved.error };
+      return { ok: true, message: expertMovedMessage(moved) };
+    },
+  }),
+
+  /**
+   * Approving a question puts it on its expert's one link for the RFP (D-212): the expert opens the questions on any
    * device and answers under their own name. With email on (D-142) the expert gets it by email;
    * either way the link is shown once for the approver to copy, under `path`, which `runAction`
    * keeps for the button (`TOKEN_KEYS`). An already approved question gets a new link. Sending
@@ -291,7 +334,7 @@ export const SME_ACTIONS = {
   sme_question_send: defineAction({
     name: "sme_question_send",
     title: "Approve sending a question to an expert",
-    describe: "Approves sending a drafted expert question and makes the expert's review link, emailed when email is on and shown once.",
+    describe: "Approves sending a drafted expert question and puts it on the expert's one link for the RFP, made and shown once if they have none.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -306,11 +349,18 @@ export const SME_ACTIONS = {
       if (!q.sme_person_id && !picked) return refuse("invalid_input", "Choose who to ask first.");
       const about = aboutOf(db, q, q.sme_person_id ?? picked ?? null);
       const how = emailOn(db) ? "emailed" : "shown once to paste";
+      const person = q.sme_person_id ?? picked ?? "";
+      const desk = openDeskFor(db, q.rfp_id, person);
+      const has = !!desk && !deskLapsed(desk);
+      const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
+      const onLink = has ? ", which they already have" : `, ${how}`;
       return {
         says:
           q.status === "pending_dispatch_approval"
-            ? `Approve sending the expert question ${about}, under your name, and make their review link, ${how}`
-            : `Make a new review link for the expert question ${about}, ${how}`,
+            ? `Approve sending the expert question ${about}, under your name, and put it on their link for this RFP${onLink}`
+            : out
+              ? `Make a new link for the expert question ${about}, ${how}. Their earlier link for this RFP stops working`
+              : `Put the expert question ${about} on their link for this RFP${onLink}`,
         shows: { question: about },
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
       };
@@ -328,8 +378,13 @@ export const SME_ACTIONS = {
       }
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
       if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
-      const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: expertQuestionText(q.subject), due_at: q.due_at });
+      const link = makeExpertRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: expertQuestionText(q.subject), due_at: q.due_at });
       if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
+      const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "them";
+      // D-212: they already have a link on this RFP, so the question is on it. Nothing new to hand over.
+      if (!link.path) {
+        return { ok: true, message: `On ${who}'s link for this RFP now, which works until ${monthDay(link.desk.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.desk.expires_at, emailed_to: null };
+      }
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {
         kind: "expert_question",
@@ -339,15 +394,15 @@ export const SME_ACTIONS = {
         review_ids: [link.request.review_id],
         rfp_id: q.rfp_id,
         due_at: q.due_at,
-        expires_at: link.request.expires_at,
+        expires_at: link.desk.expires_at,
         topic: expertQuestionText(q.subject),
         body: expertQuestionText(q.body),
       });
       return {
         ok: true,
-        message: `Link made. ${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
+        message: `${link.replaced ? `Link made. ${who}'s earlier link for this RFP stopped working. ` : "Link made. "}${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
         path: link.path,
-        expires_at: link.request.expires_at,
+        expires_at: link.desk.expires_at,
         emailed_to: mailed.sent ? mailed.to : null,
       };
     },

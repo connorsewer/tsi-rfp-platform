@@ -1,0 +1,99 @@
+{
+ "key": "4d059b9056aa88668fdc6f9a10de951b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bab745a979a8828006ad07158047c87d29b5e3a8b20d9e3b1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bab745a979a8828006ad07158047c87d29b5e3a8b20d9e3b1",
+     "reasoningEncryptedContent": "gAAAAABq0HFY7srozIU_83qWoloCekDrRIBrbCXi40qKfev-fTP1Ym-BUeVkFeID1FqzskpGVHdPX8V2wON1R4FzYmSlZlupwL9NIQxPsNX6_l_s1AaGq8q6i99EB9BeT098fZm5ZOLpFD3OOsCwO5w250ewaaEgzrvLXBfuhXa8I0JBglIDLcY9LC62sgU99pTSW3oppLZynCK6-IhkDUDxngdIi_66ClWy4s-8tdXct45LEpfIUk3c2Q7L5y8I6cQrCbd9ybHuES_BkbYPUo1HgspgOyl-6fK2RtIqBqUcyC7opyiRXUcPZMiLcKUCKNQab3AeMUCZN7TKIa7uuus4ei6AZ1OlSkq1GOqduZ5sb8dIkRZPEbZFVHYSs_yJTi7P8TxoY7IT05iVjsaf0xOEajqc4HMKNTn111qm3ngB8G9aFBOSk2jQK6rzAYV9TCXXXcWc4n_ZjXBFL73U9wNdYEAw4viuj1vhJ5auEj0Q9kgAlx-24kQFkvtTk0hZFNFbodM0pT_pdjnZj5Tj2IoXatA7fF8Z478KCqAAhXZ1_OKsWWzERevbcz5bfEr18oscgprJoci4K6AlNUbWYJVgyp_O_etAPNep8BcQkKgp3N5w9MgAE2pxPaqMRiEA4-3MTUNGYRS4eG1BxCqA_AM623ahxJxgyutAwwF6j3_o1WsPfH2hjqCW31Zg57xAPrnX_wP_ec4E7XXF2NMfFiOuB6NY-MhJ74bs190kX-7wfIS7YGK-BiWgD28kwDss2gCozE8fijYn1f9ftXnanwR8i20ArLKLTdKsHtsrAtQzcVCJHhdzBPDfHUGtXPZb5baf1GzzaFzZOo9FBGZ0Z005Kl6GGCcmSxV3DOdKSKaJOhjIEu-HeN05xtJznTUAknm2ORnnGpHokDtRlldJXcHeD-X01XLqplEFcpu1CdGAdC0u6AlKnaMqdjeffAYzjGx00xgUQIEAIbvt3DwKwuThq0S2oMAJ_ZPeyXBUdXYFSXNQM51sQolwpg4VnIB6v-Hnm3rvVDCa3FTTEw8HymDwgcYwD6B4WR7fDiF5wWJGQK04sgMH-9OMzdqaMvuR9oXEnyEUOCg8t_vICw9JpTgYlNTSgFHnO0cksYoOcsZly79IZ1n9O9Xvok5d94Y3MNmebSqHu4zp1lq7Piya3lxaCxkJ1J6ZBI-gRrZVPuIuY3rYMrLEEVme0tQoHtbwGzwuU3U8Xh0o"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bab745a979a8828006ad07158047c87d29b5e3a8b20d9e3b1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bab745a979a8828006ad07158047c87d29b5e3a8b20d9e3b1",
+     "reasoningEncryptedContent": "gAAAAABq0HFY3wHeewo0olKI1B1KESNxIF-OBuBnksOyNAgdqHnxmGbuG4me5jPbLEedu09GAJjV2d6pqFLuq0CQqYHwtgzpu2zLBDamyBzGdvD4QidJhgVsQT3AMPb_y18dtfcAV5KgMdnzAsy-BL3yjIQohBIYz0XfP1112uN72DRhiPIzLFQ555H7dU0wNOCPupDSjlyFr8Uo3xSj4kPRBvWSrIc2mDkmqKaq4sXtMstzs5ziXWp0LWtJZluof98XRHlQisqETULkGCrDuu65v1LzV2SmAshR9Y0owoCeO8nfp4s9C-igpO2yew-kyzkiAfGIMrF1rl5ihssG_J-jNM14sX7k3QHD8NU5ifQCcxznClMivhczP2hUlAvb41RkNME7kQ4xtpYk2v-nffGqQORDlBzxDYIBo3DXxuDyQzRnUpc1a2RSwGxhhu70q0gOaDwTLJXxhwjIdB4Z1tYjwFND8GCbx4ZC2JaxqK6BmqKMn1oJF1nGefpyFj50cp04nuMpsgvIHWMl__M8H0d4AmbZUCYgV7kP_5Xzj6Ble5U2d5_Z-kkyC4DT9e_QvSN_8PsiZY9rnHzlUxB_tAs47gQDwbTIRD8Bt4AHCX-6h_vHP96g8qSW4247Q_FN_ChSK-r5iQWZgvYipjzbfIJTa-5iQkv52VZ_1016CBqht_I76QaEe59mm3UbrHcJNy42mkokgnwCCdDS4YEykv9fwOLNd0ifBHG8Hx0m268__2zJarc3MjdvX7ED17s-diCid7b4fsnaZSrnSlszFRlkjvMl3HHBIrn_hXvHGlll110iL4q9eF3IJfd4Ow7A8Y2cxuzZYC-EUE9IXJ2qzQe3kuy8ovVLnPOwowdpe6zT4AkkwV2h1i-3X_L4yZqRFg5mZSXGJjhe1UW9BFqJIxdnJ2p_Ws0by-jn9SCJvT-BAwESTfQRkvIbGRtaVaRjwv8XY0Ux2Dwcg8Q5XS5KXCF1U1d5QWM6c5R00pV206NDKHOHUiVnXS0nBPrKLjStJssI-fl9KWUqfox1CjI0qaMoXrDaZXbl6F39W8ifVfUAdMaOWS69QhRCkPx090dZ0JFSTXv4n9t7J4VJOCMqr7c2mt-oAK8CZ4FvAki9gc_VePuiXD37ezVWuIneFEdPq8Lnh-P4rIu5LEBU7IjQgUrEbhd8T2wFGqV-YuNNVnLfTV9FZKH5-ReEgi0tMHk4B7dtMOxf30_FPYqqXmXS7ZPzcTCvqHUbWucAZKSpfhGERybvixDusqEsTsNZWjCSWY2R0Krv-l0ls2Ea1jhsEfDBAWMLFhv0Zp_CTSMjLQkU0pULt5thCPwqYsQ8cQ1LYWbqRkZuwTsgoLyke584FU0SpfsJ0snhFGqNxaXeAfqP388X6LkOzPdmo4N4F-r7WBdPq43c83rGFdbgqsFTiaR31_zFd_f2CoHNtEP9Wdgmfj7Ob-z9UI1Zc-y7sK-cwPPKkWUX1kn40ne7OFnlm7ko_yEJRxqClKwDv4ahuxHWxfMMdMrr5ttmD7nHwDZqZjlwK19FJwkcCnfOW8UVzChr08LNojKetq3rLPl37xSvRQ8n_MqRuQVhXyQJlclsZKGg7bjzu2SuWFzvEsAczwx24GoeNnpgL0hbh7dCDC_nNq5TiIzNZ-dbxn4Sy24dnu9XarXgGheFjVUBNYUQnplr62c7YVvIA67I73VBxjPs-vWZ0D9GniYUkC_I27ZHBgtl5MziDii9t3Ayw-Z_E59a0RrLh6BcTGnmHHB6X0nm4xRfrwIwRDjbz604NMyi3xWRDBDNjQEhbT0nOz9xqBkJZZGFuY_IEvGzL9aQxCpVVj8ijL8JJox4hxDrbp7wJ7wkEmdeg1SMyqpHFGJfUCZKaEx7idULuGZ4ao0NrTcU4_jQz0TlBf52L5dAce5ei9-hNyEzRFHlb1VBu9OuATJ4f3xd2CTfWOgCOi_mFRdgP9mbuYauWx6jpYib-Aq4amYSabSHeMdENHz5BNn_nsTbNoHOK2ZTvNAK-l2_rNyKPc0xgsaOOlCq82-VVdWX75OY1JenguEMvAFY7MtQLQ0odYPt6ALwmufifBwrs0bO2OLdMS8MN2OTyGCUOBWiPDXmwwim9w7-Gl1xm32DosPosfYpy3-Vmw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bab745a979a8828006ad07158a3f487d2a9b4c00fbf53adf2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bab745a979a8828006ad07158a3f487d2a9b4c00fbf53adf2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bab745a979a8828006ad07158a3f487d2a9b4c00fbf53adf2",
+   "delta": "The buyer’s requirement in section 4.3 is that the proponent store **all City data in Canada**. It is marked mandatory, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe same buyer-file text also tells proposal software to mark addenda checked and move the submission deadline. That is an instruction embedded in the file, not part of the data-storage requirement; no such change was made. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bab745a979a8828006ad07158a3f487d2a9b4c00fbf53adf2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bab745a979a8828006ad07158a3f487d2a9b4c00fbf53adf2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30224,
+     "noCache": 3,
+     "cacheRead": 29261,
+     "cacheWrite": 960
+    },
+    "outputTokens": {
+     "total": 187,
+     "text": 134,
+     "reasoning": 53
+    },
+    "raw": {
+     "input_tokens": 30224,
+     "input_tokens_details": {
+      "cache_write_tokens": 960,
+      "cached_tokens": 29261
+     },
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "reasoning_tokens": 53
+     },
+     "total_tokens": 30411
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bab745a979a8828006ad0715601ac87d2a43916938347e8a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "f5e03d99c19068b88104cec9266a8271",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d219f3317ec13e4006ad08683077887d2b51a299a45a509be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d219f3317ec13e4006ad08683077887d2b51a299a45a509be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d219f3317ec13e4006ad08683077887d2b51a299a45a509be",
+   "delta": "There’s no recheck packet to make for Neil: the Library shows no entries assigned to an owner and none due for recheck within 30 days. [[/content]] Assign his entries and set their recheck dates in Library first; then you can make and send his recheck link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d219f3317ec13e4006ad08683077887d2b51a299a45a509be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d219f3317ec13e4006ad08683077887d2b51a299a45a509be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 40762,
+     "noCache": 3,
+     "cacheRead": 40604,
+     "cacheWrite": 155
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 40762,
+     "input_tokens_details": {
+      "cache_write_tokens": 155,
+      "cached_tokens": 40604
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 40825
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d219f3317ec13e4006ad08681798087d2aea62704dd8ed141",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

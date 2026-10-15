@@ -219,7 +219,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                 ["Authorized by", `${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}`],
                 ["Method", label(authorization.submission_method)],
                 ["Package", authorization.package_version],
-                ["Checksum", <span key="c" className="font-mono text-meta break-all">{authorization.package_checksum}</span>],
+                ["Package fingerprint", <span key="c" className="text-meta break-all text-muted-foreground tabular-nums">{authorization.package_checksum}</span>],
                 ...(authorization.conditions.length ? ([["Conditions", authorization.conditions.join(" · ")]] as Array<[string, string]>) : []),
               ]}
             />

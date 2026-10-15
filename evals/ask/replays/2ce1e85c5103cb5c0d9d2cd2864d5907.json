@@ -1,0 +1,79 @@
+{
+ "key": "2ce1e85c5103cb5c0d9d2cd2864d5907",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_072005f0e13eb7bf006ad0871cc6a487d2bd0052280c8730ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072005f0e13eb7bf006ad0871cc6a487d2bd0052280c8730ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_072005f0e13eb7bf006ad0871cc6a487d2bd0052280c8730ff",
+   "delta": "Instruction #41 is still open; the Checklist does not yet show where it is met. [[⟨id:3⟩]] Fill in and press the card to record your confirmation under your name. Nothing has been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_072005f0e13eb7bf006ad0871cc6a487d2bd0052280c8730ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072005f0e13eb7bf006ad0871cc6a487d2bd0052280c8730ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30630,
+     "noCache": 3,
+     "cacheRead": 30390,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30630,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 30390
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30695
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_072005f0e13eb7bf006ad0871b3bac87d283c43affa4643521",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
