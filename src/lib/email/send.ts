@@ -66,7 +66,7 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
   const hi = `Hi ${firstName(input.to_name)},`;
   const due = input.due_at ? `It's due ${weekdayMonthDay(input.due_at)}. ` : "";
   const expiry = input.expires_at ? `The link is for you alone and works until ${monthDay(input.expires_at)}.` : "The link is for you alone.";
-  const close = `${due}${expiry} Reply to this email to reach ${input.from_name}.\n\nTSI RFX`;
+  const close = `${due}${expiry} Reply to this email to reach ${input.from_name}.\n\nSignet`;
   const topic = input.topic?.trim();
   switch (input.kind) {
     case "expert_question": {
@@ -173,7 +173,7 @@ export async function sendReminders(db: Db, deps: EmailDeps = {}): Promise<numbe
     const r = await m.send({
       to: person.email,
       subject: `Reminder: the ${what} from ${from.name} was due ${monthDay(open[0].due_at!)}`,
-      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you can't get to it.\n\nTSI RFX`,
+      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you can't get to it.\n\nSignet`,
       replyTo: from.email,
     });
     record(db, { type: "system", id: "email.sendReminders" }, r.ok, { kind: "reminder", person_id: person.person_id, review_ids: open.map((o) => o.review_id), rfp_id: e.rfp_id, reminder_of: e.event_id, message: r.ok ? undefined : r.message });
@@ -193,8 +193,8 @@ export async function sendTestEmail(db: Db, input: { to_name: string; to: string
   if (!input.to?.includes("@")) return { ok: false, message: "Your People row has no email address." };
   const r = await m.send({
     to: input.to,
-    subject: "TSI RFX test email",
-    text: `Hi ${firstName(input.to_name)},\n\nThis is the test you asked for from Settings › System. Links the app emails open at ${siteUrl(env)}.\n\nTSI RFX`,
+    subject: "Signet test email",
+    text: `Hi ${firstName(input.to_name)},\n\nThis is the test you asked for from Settings › System. Links the app emails open at ${siteUrl(env)}.\n\nSignet`,
   });
   return r.ok ? { ok: true, message: `Sent to ${input.to}. Check that it arrived, and not in junk.` } : { ok: false, message: `The relay refused it: ${r.message}` };
 }

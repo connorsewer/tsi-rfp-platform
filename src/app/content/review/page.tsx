@@ -25,7 +25,7 @@ import { recordReview } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 
-export const metadata = { title: "Review · Library · TSI RFX" };
+export const metadata = { title: "Review · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

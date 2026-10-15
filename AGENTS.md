@@ -1,4 +1,4 @@
-# TSI RFX Platform — agent contract
+# Signet (TSI RFP platform) — agent contract
 
 Canonical instructions for every agent that touches this repo. `CLAUDE.md` points here.
 Plan: the demo build plan of 2026-09-21, which wins over the master spec and the vault. It lives outside the repo; ask Connor for it. Board: `docs/STATUS.md`. Decisions: `docs/DECISIONS.md` (index at the top). The app's words: `docs/GLOSSARY.md`.

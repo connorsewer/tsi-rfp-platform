@@ -81,7 +81,7 @@ import { shownZone } from "@/lib/time/request-zone";
 import { firstName } from "@/lib/text/first-name";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Today · TSI RFX" };
+export const metadata = { title: "Today · Signet" };
 export const dynamic = "force-dynamic";
 
 function countdown(iso: string, now: Date, timezone: string | null): string | null {

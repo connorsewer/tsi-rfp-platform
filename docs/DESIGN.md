@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: TSI RFX
-description: Design language for the TSI RFX platform, the answer library and RFP workflow tool used by TSI's RFP team. Light theme is the default; dark values are in the Themes table.
+name: Signet
+description: Design language for Signet (formerly TSI RFX), the answer library and RFP workflow tool used by TSI's RFP team. Light theme is the default; dark values are in the Themes table.
 colors:
   gray-0: oklch(1 0 0)
   gray-25: oklch(0.988 0.002 257)
@@ -265,13 +265,13 @@ components:
     width: "{spacing.rail}"
 ---
 
-# TSI RFX design language
+# Signet design language
 
 ## Overview
 
-TSI RFX is a work instrument for the few people who read RFPs, check claims and sign their names to decisions all day, plus the experts who drop in to review one item. The interface is calm and structured so dense work reads at a glance: containers say what belongs together, colour says what kind of thing something is, and size says what leads. Evidence keeps the loudest marks. It's dense where data is dense (a library of thousands of answers, a long requirement list) and roomy everywhere else, and it explains itself to a new person until they say they've got it. Every AI output shows its evidence next to it. Every human decision is a named act with a form, an actor and a reason. The product is not a marketing surface: no gradients, glass, emoji or decorative motion on work screens.
+Signet is a work instrument for the few people who read RFPs, check claims and sign their names to decisions all day, plus the experts who drop in to review one item. The interface is calm and structured so dense work reads at a glance: containers say what belongs together, colour says what kind of thing something is, and size says what leads. Evidence keeps the loudest marks. It's dense where data is dense (a library of thousands of answers, a long requirement list) and roomy everywhere else, and it explains itself to a new person until they say they've got it. Every AI output shows its evidence next to it. Every human decision is a named act with a form, an actor and a reason. The product is not a marketing surface: no gradients, glass, emoji or decorative motion on work screens.
 
-TSI's brand rules don't bind this app (Connor, 2026-09-22). Two TSI colors stay as anchors: Dark Blue as the ink of primary actions and Bright Blue as the color of focus, selection and live system activity. The TSI logo sits in the rail.
+TSI's brand rules don't bind this app (Connor, 2026-09-22). Two TSI colors stay as anchors: Dark Blue as the ink of primary actions and Bright Blue as the color of focus, selection and live system activity. The Signet mark sits in the rail (D-227): two quarter-circles and two squares on a 2×2 grid, every corner 3.5 on a 64 grid, the top-right square in `blue-600`, the rest in `ink`, so it follows the theme. `components/brand/signet-mark.tsx` draws it; the favicon, home-screen icon and the SVG in `public/brand/` share its geometry. Smallest use is 16 px as an ink tile, 18 px bare. Under it, a TSI row (TSI's own symbol on a `surface` tile, "TSI", "RFP responses") says whose workspace this is and opens Settings › Organization; the collapsed rail keeps the tile. Sign-in reads "Signet | tsi" with TSI's wordmark. The TSI logo stays on the proposals the app builds for buyers, and Settings › Organization shows it as the proposal cover draws it.
 
 ## The screen rules (D-198, D-206)
 

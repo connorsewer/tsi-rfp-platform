@@ -22,7 +22,7 @@ import { confirmChecks, setMethodAction } from "../../package/actions";
 import { readResponseAgain, submitSignOffFinalQa, submitStartFinalQa } from "../../submission/actions";
 import { peopleNames } from "@/lib/people/roster";
 
-export const metadata = { title: "Final QA · TSI RFX" };
+export const metadata = { title: "Final QA · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

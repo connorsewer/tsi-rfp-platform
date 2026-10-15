@@ -115,7 +115,7 @@ export function sign(secret: string, timestamp: string, body: string): string {
 /** What a Claude routine reads. It arrives as untrusted context, so the routine's own prompt says to act on it. */
 export function routineText(p: WakePayload): string {
   const lines = [
-    p.test ? "TSI RFX test wake-up from Settings › Agents. Nothing to do: reply that you were woken." : `TSI RFX wake-up for agent ${p.agent}, working for ${p.on_behalf_of}.`,
+    p.test ? "Signet test wake-up from Settings › Agents. Nothing to do: reply that you were woken." : `Signet wake-up for agent ${p.agent}, working for ${p.on_behalf_of}.`,
   ];
   if (p.playbook) lines.push("", `Playbook: ${p.playbook.title} (${p.playbook.name})`, p.playbook.instructions);
   if (p.events.length) {
