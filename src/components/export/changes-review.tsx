@@ -153,8 +153,11 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
     ? placed.facts.map((f) => ({
         key: `fact:${f.fact_id}`,
         name: (
-          <span className="text-table">
-            {f.label}: <span className="text-muted-foreground line-through decoration-foreground/40">{f.was}</span> {f.now}
+          // The registry's fact row: the fact's name, its new figure, and the old one quietly after.
+          <span className="flex flex-wrap items-baseline gap-x-2 text-table">
+            <span className="font-semibold">{f.label}</span>
+            <span className="tabular-nums">{f.now}</span>
+            <span className="text-meta text-muted-foreground tabular-nums">was {f.was}</span>
           </span>
         ),
         note: f.update === "kb" ? "This fact comes from the KB registry file, so a new value goes in there." : undefined,

@@ -3,13 +3,14 @@
 import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
-import { Building2, CircleX } from "lucide-react";
+import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { flagSentence } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -144,10 +145,9 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           <ul className="flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
               <li key={i} className="flex items-start gap-2">
-                <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-                <span className="min-w-0 text-pretty">
-                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagSentence(f)}
-                </span>
+                {/* The chip the reviewer packet and Before you approve use, so a check reads the same everywhere. */}
+                <GovernanceChip {...encodeFlag(f)} className="mt-px shrink-0" />
+                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
               </li>
             ))}
           </ul>

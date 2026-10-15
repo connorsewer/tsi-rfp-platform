@@ -236,7 +236,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       <RailBlock id="verdict-h" label="Decision">
         {final ? (
           <>
-            <p className="text-title-sm font-semibold">{label(final.decision)}</p>
+            {/* The verdict is in the RFP header above; the rail says who, when and why. */}
             <p className="text-meta text-muted-foreground">
               {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
               {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
@@ -549,7 +549,14 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               </Section>
             )}
 
-            <Section n={nAudit} id="s-audit" title="Evidence and audit" ev={runEv}>
+            <Section
+              n={nAudit}
+              id="s-audit"
+              title="Evidence and audit"
+              ev={runEv}
+              // What has nothing in it is said in the band, so an empty section is its band alone.
+              meta={nothing.length > 0 ? `${nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.` : undefined}
+            >
               {hasAudit && (
               <ul className="flex flex-col gap-1 text-table">
                 {runs.map((r) => (
@@ -576,7 +583,6 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 ))}
               </ul>
               )}
-              {nothing.length > 0 && <Quiet>{nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.</Quiet>}
             </Section>
           </div>
 
