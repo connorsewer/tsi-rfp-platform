@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, MessageSquare, Minimize2, Pin as PinIcon, Plus, Users, X } from "lucide-react";
+import { Maximize2, MessageSquare, Minimize2, Paperclip, Pin as PinIcon, Plus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -11,7 +11,9 @@ import { useZone } from "@/components/shell/zone";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { note } from "@/lib/actions/refusals";
+import { FILES_PER_MESSAGE } from "@/lib/ask/file-part";
 import { queuedRunsAfter } from "@/lib/ask/queue";
+import { UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import type { TableBlock } from "@/lib/ask/block-shape";
 import type { TurnContext } from "@/lib/ask/turn";
 import { dotted } from "@/lib/shell/away-words";
@@ -22,6 +24,7 @@ import { Landing } from "./land";
 import { NEW_CONVERSATION, toSend, type AskOpening, type Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
 import { UndoTurn } from "./undo-turn";
+import { carriesFiles, filesToSend, shownFiles, takeFiles, uploadFile, uploading, type ComposerFile, type Outgoing } from "./attach";
 import { Composer, type Attached } from "./composer";
 import { Conversations, ConversationsColumn } from "./conversations";
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "./message-scroller";
@@ -85,6 +88,7 @@ interface Queued {
   message: string;
   context: TurnContext;
   mentions?: Mention[];
+  files?: Outgoing;
 }
 
 /** The live region keeps its last few lines; older ones have been heard. */
@@ -132,6 +136,13 @@ export function AskPanel({
   // The records pinned with "Add to Ask", for this conversation: each message carries them until they're removed.
   const [pins, setPins] = useState<Pin[]>([]);
   const [pinNote, setPinNote] = useState<string | null>(null);
+  // D-218: files attached to the next message, and Send pressed while one is still going up.
+  const [files, setFiles] = useState<ComposerFile[]>([]);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [sendWhenStored, setSendWhenStored] = useState(false);
+  // A drag of files over the panel: entering and leaving its children counts up and down, so the drop state holds until it leaves the panel.
+  const [dropping, setDropping] = useState(false);
+  const drags = useRef(0);
   // Conversations, open from History or by "g c" in the panel.
   const [listOpen, setListOpen] = useState(false);
   // The table opened wide. Panel state only, never the address: it goes with its conversation and with full size.
@@ -259,6 +270,8 @@ export function AskPanel({
     while (live.current && live.current.childElementCount > HEARD_KEPT) live.current.firstElementChild?.remove();
   }, []);
   const viewer = (ask.role ?? shell.onboarding.role) === "viewer";
+  // Attaching is for placing a file with an act, so only while Ask may act for the person, in their own conversation.
+  const canAttach = ask.acts && !viewer && !ask.shared;
 
   const contextNow = (): TurnContext => {
     const path = where();
@@ -288,9 +301,9 @@ export function AskPanel({
   );
 
   const start = useCallback(
-    async function run(message: string, context: TurnContext, replaces?: string | null, mentions?: Mention[]): Promise<void> {
+    async function run(message: string, context: TurnContext, replaces?: string | null, mentions?: Mention[], files?: Outgoing): Promise<void> {
       setError(null);
-      const sent = await send(message, context, replaces, mentions);
+      const sent = await send(message, context, replaces, mentions, files);
       if (!sent.ok) {
         setError(sent.message);
         setDraft((d) => d || message);
@@ -299,14 +312,14 @@ export function AskPanel({
       if (!waiting) return;
       next.current = null;
       setQueued(null);
-      if (sent.ok && queuedRunsAfter(sent.status)) return run(waiting.message, waiting.context, null, waiting.mentions);
+      if (sent.ok && queuedRunsAfter(sent.status)) return run(waiting.message, waiting.context, null, waiting.mentions, waiting.files);
       setDraft((d) => (d ? `${waiting.message}\n${d}` : waiting.message));
     },
     [send],
   );
 
   /** Sends a message now, or queues it behind the running turn; false when it can't go yet and stays in the field. */
-  const dispatch = (message: string, context: TurnContext, mentions: Mention[]): boolean => {
+  const dispatch = (message: string, context: TurnContext, mentions: Mention[], files?: Outgoing): boolean => {
     if (running) {
       // One message waits at a time: the field keeps the next words while "Queued" shows the first (a state, never a refusal; D-199).
       if (queued) {
@@ -318,8 +331,8 @@ export function AskPanel({
         setError(BUSY);
         return false;
       }
-      queue({ message, context, mentions });
-    } else void start(message, context, editing?.turn_id ?? null, mentions);
+      queue({ message, context, mentions, files });
+    } else void start(message, context, editing?.turn_id ?? null, mentions, files);
     return true;
   };
 
@@ -327,16 +340,47 @@ export function AskPanel({
     const message = draft.trim();
     // D-199: Send on an empty field is live and puts the person in the field; it needs no sentence.
     if (!message) return composer.current?.focus();
+    // A file still going up: the message goes once it is stored (the effect below sends it).
+    if (uploading(files)) return setSendWhenStored(true);
+    const outgoing = filesToSend(files).length ? { ids: filesToSend(files), shown: shownFiles(files) } : undefined;
     // Only the people picked from "@" whose names are still in the words (the server resolves them again).
-    if (!dispatch(message, contextNow(), mentionsIn(message, mentioned))) return;
+    if (!dispatch(message, contextNow(), mentionsIn(message, mentioned), outgoing)) return;
     setDraft("");
     // A pick rides on the message it was made in; a later message that only types the name mentions no one.
     setMentioned([]);
     setAttached({});
+    // The files rode on this message; one not added has had its say.
+    setFiles([]);
+    setFileNote(null);
     setEditing(null);
     // The line about a pin that came off is about the last press; the pins themselves stay.
     setPinNote(null);
   };
+
+  // Send pressed while a file was going up: once none is, the message goes as the person left it.
+  const sendStored = useEffectEvent(() => {
+    setSendWhenStored(false);
+    submit();
+  });
+  useEffect(() => {
+    if (sendWhenStored && !uploading(files)) sendStored();
+  }, [sendWhenStored, files]);
+
+  /** Files picked or dropped: each a chip at once, going up on its own, and said when stored or refused. */
+  const attach = (picked: File[]) => {
+    if (!canAttach || !picked.length) return;
+    const taken = takeFiles(files, picked, () => crypto.randomUUID());
+    setFiles((held) => [...held, ...taken.add]);
+    setFileNote(taken.note);
+    taken.add.forEach((chip, i) => {
+      if (chip.state !== "uploading") return say(`${chip.name}: ${chip.message}`);
+      void uploadFile(picked[i]).then((r) => {
+        setFiles((held) => held.map((f) => (f.key !== chip.key ? f : r.ok ? { ...f, state: "ready", file_id: r.file_id, name: r.name, type: r.type, size_bytes: r.size_bytes } : { ...f, state: "not_added", message: r.message })));
+        say(r.ok ? `Attached ${r.name}.` : `${chip.name}: ${r.message}`);
+      });
+    });
+  };
+  const dragHasFiles = (e: React.DragEvent) => canAttach && carriesFiles(e.dataTransfer?.types);
 
   // Today's Ask field: the person's press there sends their words as this conversation's turn, once, however often a panel mounts on it. Words that can't go yet come back to the field here.
   const sendOpening = useEffectEvent((message: string) => {
@@ -505,7 +549,33 @@ export function AskPanel({
           />
         </div>
       )}
-      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div
+        className="relative flex min-w-0 flex-1 flex-col"
+        onDragEnter={(e) => {
+          if (!dragHasFiles(e)) return;
+          e.preventDefault();
+          drags.current += 1;
+          setDropping(true);
+        }}
+        onDragOver={(e) => {
+          if (!dragHasFiles(e)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+        }}
+        onDragLeave={() => {
+          if (!dropping) return;
+          drags.current = Math.max(0, drags.current - 1);
+          if (!drags.current) setDropping(false);
+        }}
+        onDrop={(e) => {
+          if (!dragHasFiles(e)) return;
+          e.preventDefault();
+          drags.current = 0;
+          setDropping(false);
+          attach(Array.from(e.dataTransfer.files));
+          composer.current?.focus({ preventScroll: true });
+        }}
+      >
         <div ref={live} aria-live="polite" className="sr-only" />
         {/* Under a table opened wide, the conversation leaves the tab order and the reading order; the live region stays out, so a wide Copy still says "Copied." */}
         <div inert={overConversation || undefined} className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -632,6 +702,15 @@ export function AskPanel({
                 setPinNote(null);
               }}
               onDetach={(what) => setAttached((a) => ({ ...a, [what]: undefined }))}
+              files={files}
+              fileNote={fileNote}
+              canAttach={canAttach}
+              onAttach={attach}
+              onRemoveFile={(key) => {
+                setFiles((held) => held.filter((f) => f.key !== key));
+                setFileNote(null);
+              }}
+              waiting={sendWhenStored}
               editing={!!editing}
               editKeepsChanges={!!editing && (ask.undo[editing.turn_id]?.open ?? 0) > 0}
               onStopEditing={() => {
@@ -656,9 +735,21 @@ export function AskPanel({
           )}
         </div>
         {overConversation && <div className="absolute inset-0 z-10">{wideView("conversation")}</div>}
+        {dropping && <DropHere />}
       </div>
       {covering && canvas && createPortal(wideView("page"), canvas)}
     </aside>
+  );
+}
+
+/** While files are held over the panel: a dashed edge and what letting go does. Pointer only; the paperclip is the keyboard's way. */
+function DropHere() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-activity bg-surface">
+      <Paperclip className="size-5 text-muted-foreground" />
+      <p className="text-body font-semibold">Drop to attach</p>
+      <p className="text-meta text-tertiary">Up to {FILES_PER_MESSAGE} files, {UPLOAD_LIMIT_MB} MB each</p>
+    </div>
   );
 }
 

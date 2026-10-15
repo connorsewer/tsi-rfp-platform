@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardView } from "@/lib/actions/cards";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import type { ASK_TURN_STATUS } from "@/lib/domain/enums";
+import { FILES_PART } from "@/lib/ask/file-part";
 import { METER_PART, type Meter } from "@/lib/ask/meter";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
@@ -12,6 +13,7 @@ import type { TurnContext } from "@/lib/ask/turn";
 import type { FailedWrote, Kept, TurnUndo } from "@/lib/ask/undo";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { TouchedFact } from "@/lib/facts/fact-home";
+import type { Outgoing, ShownFile } from "./attach";
 import { savedConversation, type Pin } from "./open-ask";
 import type { TouchedEntry } from "@/lib/library/change-home";
 
@@ -48,6 +50,8 @@ export interface ShownTurn {
   context: TurnContext | null;
   /** The records pinned on this message, as they read when it was sent; null until the server's copy is read. */
   pinned?: Pinned[] | null;
+  /** D-218: the files attached to this message, by name, type and size. */
+  files?: ShownFile[];
   /** Ask's parts, step by step. */
   parts: Part[];
   /** Streaming now: its citations aren't checked yet, so none are drawn. */
@@ -154,6 +158,7 @@ function shown(t: SavedTurn): ShownTurn {
   const text = mine.find((p) => p.type === "text");
   const context = mine.find((p) => p.type === "data-context") as { data?: TurnContext } | undefined;
   const items = mine.find((p) => p.type === "data-items") as { data?: { items?: Array<{ kind: Pin["kind"]; label?: string | null }> } } | undefined;
+  const files = mine.find((p) => p.type === FILES_PART) as { data?: { files?: Array<{ name: { text: string } | null; type: string; size_bytes: number }> } } | undefined;
   return {
     turn_id: t.turn_id,
     status: t.status,
@@ -167,6 +172,7 @@ function shown(t: SavedTurn): ShownTurn {
     question: text && "text" in text ? text.text : "",
     context: context?.data ?? null,
     pinned: items?.data?.items?.map((i) => ({ kind: i.kind, label: i.label ?? null })) ?? [],
+    files: files?.data?.files?.map((f) => ({ name: f.name?.text || "a file", type: f.type, size_bytes: f.size_bytes })) ?? [],
     parts: t.parts.filter((p) => p.role === "assistant").map((p) => p.part),
     live: false,
     ...(t.waiting ? { waiting: t.waiting } : {}),
@@ -418,7 +424,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   );
 
   const send = useCallback(
-    async (message: string, context: TurnContext, replaces_turn_id?: string | null, mentions?: Array<{ person_id: string }>): Promise<Sent> => {
+    async (message: string, context: TurnContext, replaces_turn_id?: string | null, mentions?: Array<{ person_id: string }>, files?: Outgoing): Promise<Sent> => {
       const conversation_id = (!missing.current && savedConversation(id)) || undefined;
       const pending: ShownTurn = {
         turn_id: "pending",
@@ -434,6 +440,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         question: message,
         context,
         pinned: null,
+        files: files?.shown ?? [],
         parts: [],
         live: true,
       };
@@ -447,7 +454,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ conversation_id, message, context, replaces_turn_id: replaces_turn_id ?? null, ...(mentions?.length ? { mentions } : {}) }),
+        body: JSON.stringify({ conversation_id, message, context, replaces_turn_id: replaces_turn_id ?? null, ...(mentions?.length ? { mentions } : {}), ...(files?.ids.length ? { files: files.ids } : {}) }),
       }).catch(() => null);
       if (!res) {
         drop();

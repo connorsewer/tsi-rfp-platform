@@ -30,6 +30,7 @@ import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
 import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
+import { attachedLine } from "./attach";
 
 /**
  * One turn in the conversation: the person's message (with what they pointed at),
@@ -250,6 +251,7 @@ export const TurnView = memo(function TurnView({
           <p className="min-w-0 flex-1 text-body font-semibold text-pretty whitespace-pre-wrap">{turn.question}</p>
         </div>
         <PinnedLine turn={turn} />
+        {turn.files?.length ? <p className="text-meta text-tertiary">{attachedLine(turn.files)}</p> : null}
         {turn.context?.question_ids?.length ? (
           <p className="text-meta text-tertiary">{turn.context.question_ids.length === 1 ? "About 1 question" : `About ${turn.context.question_ids.length} questions`}</p>
         ) : null}

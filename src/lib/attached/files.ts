@@ -4,6 +4,7 @@ import path from "node:path";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ask_files } from "@/lib/domain/schema";
+import { FILES_PER_MESSAGE } from "@/lib/ask/file-part";
 import { formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { checkZip, DOCX_LIMITS, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { extensionOf } from "@/lib/retrieve/import/document-classify";
@@ -24,7 +25,7 @@ export const ASK_FILE_DIR = path.join("data", "ask");
 
 export const ASK_FILE_LIMITS = {
   /** Files on one message. */
-  message: 5,
+  message: FILES_PER_MESSAGE,
   /** One file: the most any page that takes a file from Ask takes (Files and checks, Intake). */
   bytes: UPLOAD_LIMIT_BYTES,
   /** One person's files in a day. A day of real work is a handful; these stop a loop or a script. */
