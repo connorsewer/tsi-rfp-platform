@@ -15,6 +15,7 @@ export function Card({
   className,
   bodyClassName,
   as: Tag = "section",
+  heading: Heading = "h2",
   attrs,
 }: {
   /** The heading's id; the card is labelled by it. */
@@ -31,6 +32,8 @@ export function Card({
   className?: string;
   bodyClassName?: string;
   as?: "section" | "div";
+  /** The title's level: h3 where the card sits under a panel's own h2 (Ask's cards). */
+  heading?: "h2" | "h3";
   /** More attributes for the card's own element: its id, tab stop or data hooks (a numbered stage section's). */
   attrs?: React.HTMLAttributes<HTMLElement> & { [data: `data-${string}`]: string | undefined };
 }) {
@@ -40,9 +43,9 @@ export function Card({
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-surface-subtle px-4 py-2">
           {/* The lead wraps under the title when the band is too narrow for both (a stage section on a phone). */}
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h2 id={id} className="text-table font-semibold">
+            <Heading id={id} className="text-table font-semibold">
               {title}
-            </h2>
+            </Heading>
             {lead && <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">{lead}</div>}
           </div>
           {(meta || actions) && (

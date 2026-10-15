@@ -6,6 +6,7 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { TABLES_ROUTE, useInsightsAdd } from "@/components/insights/add-provider";
 import { ChartColumn } from "@/components/shell/icons";
 import { useZone } from "@/components/shell/zone";
+import { Card } from "@/components/tsi/card";
 import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
@@ -129,28 +130,36 @@ export function TableBlockView({
   // Opened wide, no column drops and words take the width they need: the canvas has the room.
   const hides = wide ? [] : HIDES;
   return (
-    <section aria-label={block.title} className="flex flex-col rounded-md border border-border motion-safe:animate-in motion-safe:fade-in-0">
-      <header className="flex items-baseline gap-2 rounded-t-md border-b border-border bg-surface-subtle px-2.5 py-2">
-        <h3 className="min-w-0 flex-1 text-table font-semibold text-pretty">{block.title}</h3>
-        {/* The rows drawn, as a sheet takes them, on a press. */}
-        <CopyAction label="Copy the table" icon={<Copy />} text={() => tableTsv(block, zone)} say={say} className="self-center" />
-        {onWide && !wide && (
-          <Action label="Open wide" onClick={(e) => onWide(e.currentTarget)} className="self-center">
-            <Maximize2 />
-          </Action>
-        )}
-        {add && !wide && <AddToInsights turn_id={add.turn_id} call={add.call} say={say} />}
-        {remove && (
-          <Action label="Remove from Insights" onClick={remove} className="self-center text-foreground">
-            <ChartColumn />
-          </Action>
-        )}
-        <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta">
-          Open on the page
-        </TextLink>
-      </header>
+    // The shared card (D-206): the title and how many rows in the band with the table's acts; the rows run to its edges.
+    <Card
+      title={block.title}
+      heading="h3"
+      meta={block.rows.length === block.total ? `All ${block.total}` : `${block.rows.length} of ${block.total}`}
+      actions={
+        <>
+          {/* The rows drawn, as a sheet takes them, on a press. */}
+          <CopyAction label="Copy the table" icon={<Copy />} text={() => tableTsv(block, zone)} say={say} className="self-center" />
+          {onWide && !wide && (
+            <Action label="Open wide" onClick={(e) => onWide(e.currentTarget)} className="self-center">
+              <Maximize2 />
+            </Action>
+          )}
+          {add && !wide && <AddToInsights turn_id={add.turn_id} call={add.call} say={say} />}
+          {remove && (
+            <Action label="Remove from Insights" onClick={remove} className="self-center text-foreground">
+              <ChartColumn />
+            </Action>
+          )}
+          <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta">
+            Open on the page
+          </TextLink>
+        </>
+      }
+      attrs={{ "aria-label": block.title }}
+      className="motion-safe:animate-in motion-safe:fade-in-0"
+    >
       {/* Wide, the table takes its whole width and its frame scrolls sideways when the canvas is narrower (ui/table.tsx `scroll`). */}
-      <Table frameClassName="border-0" className={wide ? "min-w-max" : undefined}>
+      <Table inset="card" frameClassName="border-0" className={wide ? "min-w-max" : undefined}>
         <TableCaption className="sr-only">
           {block.title}, from {block.page}
         </TableCaption>
@@ -184,11 +193,8 @@ export function TableBlockView({
           ))}
         </TableBody>
       </Table>
-      <footer className="flex flex-wrap gap-x-2.5 gap-y-1 border-t border-border px-2.5 py-1.5 text-meta text-tertiary">
-        <span className="tabular-nums">{block.rows.length === block.total ? `All ${block.total}` : `${block.rows.length} of ${block.total}`}</span>
-        {block.quoted && <span className="text-pretty">{block.quoted}</span>}
-      </footer>
-    </section>
+      {block.quoted && <p className="border-t border-divider px-4 py-2 text-meta text-pretty text-tertiary">{block.quoted}</p>}
+    </Card>
   );
 }
 
@@ -198,12 +204,12 @@ export function TableBlockView({
  */
 export function TableBlockSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-2 rounded-md border border-border p-2.5">
+    <Card as="div" attrs={{ "aria-hidden": true }} bodyClassName="flex flex-col gap-2 p-4">
       <div className="h-4 w-2/5 rounded-sm bg-track" />
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="h-5 w-full rounded-sm bg-track" />
       ))}
-    </div>
+    </Card>
   );
 }
 

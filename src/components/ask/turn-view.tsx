@@ -361,7 +361,7 @@ function ClarifyView({ q, latest, idle, answered, send }: { q: Clarify; latest: 
  * The quiet actions under a settled answer. Copy the answer copies what the turn drew (and
  * only on a press); Edit your question is the latest turn's, while nothing runs; Ask again asks a
  * turn that changed nothing once more, from the page it was asked on. A
- * failed turn has only Edit: its Retry is in its ending. The latest turn's row always shows; an
+ * failed turn has neither: "Retry" and "Edit and retry" are in its ending, one decision. The latest turn's row always shows; an
  * earlier one's shows on hover or when focus is in the turn, and always on a touch screen, and its
  * buttons stay in the tab order either way.
  */
@@ -388,7 +388,8 @@ function TurnRow({
 }) {
   const failed = turn.status === "failed";
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
-  const edits = !readOnly && latest && idle;
+  // A failed turn's Edit sits in its ending, beside Retry, as "Edit and retry".
+  const edits = !readOnly && !failed && latest && idle;
   const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
   if (!copies && !edits && !again) return null;
   return (
@@ -488,11 +489,18 @@ function Ending({ turn, can, spend, zone, actions }: { turn: ShownTurn; can: boo
       return (
         <Note
           action={
-            can &&
-            turn.retries < MAX_RETRIES && (
-              <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
-                Retry
-              </Button>
+            can && (
+              <>
+                {turn.retries < MAX_RETRIES && (
+                  <Button size="sm" variant="outline" onClick={() => actions.retry(turn)}>
+                    Retry
+                  </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={() => actions.edit(turn)}>
+                  <Pencil aria-hidden />
+                  Edit and retry
+                </Button>
+              </>
             )
           }
         >
