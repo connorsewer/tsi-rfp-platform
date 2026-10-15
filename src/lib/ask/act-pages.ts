@@ -54,6 +54,10 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],
   insights_remove_table: ["/insights"],
+  // D-218: a file attached in Ask, placed where the page's own upload places one. A message that carries
+  // files offers these on every page (act-find.ts' `actsInHistory`).
+  library_add_document: ["/content"],
+  package_add_files: ["/rfps/[rfp_id]/package"],
 };
 
 /** Whether `route` (a page's or a layout's "/**") holds the page at `path`, its query aside. */

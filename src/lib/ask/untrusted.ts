@@ -17,6 +17,8 @@ export const UNTRUSTED_SOURCES = {
   crm_note: { says: "a CRM note", short: "CRM note's words", buyer: false },
   word_upload: { says: "a Word upload", short: "Word upload's words", buyer: false },
   agent_request: { says: "an outside agent's request", short: "outside agent's words", buyer: false },
+  // D-218: a file's name came with the file, often from a buyer.
+  ask_file: { says: "an attached file's name", short: "file's name", buyer: true },
 } as const satisfies Record<string, { says: string; short: string; buyer: boolean }>;
 
 export type UntrustedSource = keyof typeof UNTRUSTED_SOURCES;

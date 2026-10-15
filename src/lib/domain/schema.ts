@@ -1815,6 +1815,29 @@ export const insight_tables = sqliteTable(
 );
 
 /**
+ * D-218. A file a person attached in Ask, stored once at `data/ask/<file_id>/<file_id><ext>` (`lib/ask/files.ts`).
+ * The name it came with is kept only here, cleaned, and never makes a path. Only its person can name it in
+ * a message or an act; anyone else's id reads as missing. Ask never reads its words: an act its person
+ * presses puts it in the library or a package, held to that page's own limits. Never deleted.
+ */
+export const ask_files = sqliteTable(
+  "ask_files",
+  {
+    file_id: uuid().primaryKey(),
+    actor_id: text().notNull(),
+    name: text().notNull(),
+    /** The extension, lowercased with its dot (".pdf"), or "" for a name without one. */
+    ext: text().notNull(),
+    mime: text().notNull(),
+    size_bytes: integer().notNull(),
+    sha256: text().notNull(),
+    stored_path: text().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("ask_files_actor_idx").on(t.actor_id, t.created_at)],
+);
+
+/**
  * The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.

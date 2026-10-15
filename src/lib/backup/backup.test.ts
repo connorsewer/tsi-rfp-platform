@@ -139,6 +139,9 @@ describe("a backup and its restore test", () => {
     fs.writeFileSync(path.join(dataDir, "packages", "rfp-1", "answer.docx"), "word");
     fs.mkdirSync(path.join(dataDir, "library"));
     fs.writeFileSync(path.join(dataDir, "library", "deck.pdf"), "pdf");
+    // D-218: a file attached in Ask, kept in its own folder by its id.
+    fs.mkdirSync(path.join(dataDir, "ask", "f-1"), { recursive: true });
+    fs.writeFileSync(path.join(dataDir, "ask", "f-1", "f-1.pdf"), "attached");
     fs.writeFileSync(path.join(dataDir, "rfp.sqlite"), "the live file never goes in by name");
   });
 
@@ -157,7 +160,7 @@ describe("a backup and its restore test", () => {
     expect(backupState(db).last).toEqual(record);
 
     const check = await checkBackup(db, { cfg, now });
-    expect(check).toMatchObject({ key: record.key, ok: true, files: 2, problem: null });
+    expect(check).toMatchObject({ key: record.key, ok: true, files: 3, problem: null });
     expect(backupState(db).check).toEqual(check);
   });
 
@@ -184,7 +187,7 @@ describe("a backup and its restore test", () => {
     expect(ran).toMatchObject({ event_type: "backup.ran", actor_type: "system", actor_id: "backup", new_state: "ok", event_at: now.toISOString() });
     expect(ran.metadata).toMatchObject({ ok: true, day: keyFor(now).slice(PREFIX.length, PREFIX.length + 10), kept: expect.any(Number), bytes: expect.any(Number) });
     expect(checked).toMatchObject({ event_type: "backup.checked", actor_type: "user", actor_id: "nikki.parker", new_state: "ok" });
-    expect(checked.metadata).toMatchObject({ ok: true, files: 2, problem: null });
+    expect(checked.metadata).toMatchObject({ ok: true, files: 3, problem: null });
     const text = JSON.stringify(backupEvents(db));
     for (const secret of [cfg.bucket, cfg.endpoint, cfg.accessKeyId, cfg.secretAccessKey, PREFIX]) expect(text).not.toContain(secret);
   });

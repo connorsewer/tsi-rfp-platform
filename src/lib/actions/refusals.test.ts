@@ -101,6 +101,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   insight_unshown: [{ says: "Requirements has only 2 questions there, too few for a table." }],
   insight_missing: [],
   insight_kept: [{ title: "Requirements, Acme Freight" }],
+  ask_file_missing: [],
   insight_not_table: [],
 };
 

@@ -40,8 +40,11 @@ import { agentActsOn } from "./switch";
  * undo. Every event it writes is an integration's and names the person (`on_behalf_of`).
  */
 
-/** Acts on what is the person's own and nobody else's, which an agent, acting as itself, has none of: Ask's tables on their Insights (D-217). */
-const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table"]);
+/**
+ * Acts on what is the person's own and nobody else's, which an agent, acting as itself, has none of: Ask's
+ * tables on their Insights (D-217), and the files they attached in Ask (D-218).
+ */
+const PERSON_OWN = new Set(["insights_keep_table", "insights_remove_table", "library_add_document", "package_add_files"]);
 
 /** How a key takes an act: it runs, or it waits on a card for the key's person to press. */
 export type AgentDoor = "runs" | "card";

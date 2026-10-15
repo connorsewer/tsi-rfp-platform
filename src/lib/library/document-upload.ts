@@ -72,15 +72,26 @@ export function uploadFacts(input: Pick<DocumentUploadInput, "file_name" | "titl
   };
 }
 
+/**
+ * Why the library won't take a file of this name and size, in the page's words, or null when it will.
+ * Ask's act checks a file it holds here before its card is made, as this page's own upload does (D-218).
+ */
+export function libraryFileProblem(file_name: string, size_bytes: number): string | null {
+  const ext = extensionOf(safeFileName(file_name));
+  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return `${ext || "Files without an extension"} can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
+  if (!size_bytes) return "That file is empty.";
+  if (size_bytes > UPLOAD_MAX_BYTES) return `That file is ${Math.round(size_bytes / 1024 / 1024)} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.`;
+  return null;
+}
+
 export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now: Date = new Date()): Promise<DocumentUploadResult> {
   const actor = input.actor_id.trim();
   if (!actor) return { ok: false, message: "A person has to add the document." };
   if (!input.file_name.trim()) return { ok: false, message: "Choose a file." };
   const name = safeFileName(input.file_name);
   const ext = extensionOf(name);
-  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return { ok: false, message: `${ext || "Files without an extension"} can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.` };
-  if (!input.buffer.length) return { ok: false, message: "That file is empty." };
-  if (input.buffer.length > UPLOAD_MAX_BYTES) return { ok: false, message: `That file is ${Math.round(input.buffer.length / 1024 / 1024)} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.` };
+  const problem = libraryFileProblem(name, input.buffer.length);
+  if (problem) return { ok: false, message: problem };
   try {
     if (ext === ".docx" || ext === ".pptx") checkZip(input.buffer, DOCX_LIMITS, "This file");
     if (ext === ".xlsx") checkZip(input.buffer, XLSX_LIMITS, "This workbook");
@@ -155,7 +166,8 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
   };
 }
 
-function sameFile(db: Db, sha: string): { id: string; title: string } | null {
+/** The library document with these exact bytes, by their sha256, if there is one. */
+export function sameFile(db: Db, sha: string): { id: string; title: string } | null {
   for (const r of db
     .select({ id: content_items.content_item_id, title: content_items.title, metadata: content_items.metadata })
     .from(content_items)

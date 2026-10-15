@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ActionDef } from "@/lib/actions/define";
 import { pageActs } from "./act-pages";
 import { actWay } from "./acts";
+import { FILES_PART } from "./file-part";
 
 /**
  * D-214. A turn doesn't send the model every act the person may take: it starts with the acts of the page
@@ -84,10 +85,17 @@ function named(tool: string, output: unknown, acts: ReadonlySet<string>, into: S
   for (const found of (output as Partial<Found> | undefined)?.acts ?? []) if (acts.has(found?.name)) into.add(found.name);
 }
 
-/** The acts this conversation called or found before this turn, from its saved messages. */
+/** The acts that place a file the person attached (D-218), offered once a message in the conversation carries one. */
+export const FILE_ACTS: readonly string[] = ["library_add_document", "package_add_files"];
+
+/** The acts this conversation called or found before this turn, from its saved messages, and the file acts once the person attached a file. */
 export function actsInHistory(history: readonly UIMessage[], acts: ReadonlySet<string>): Set<string> {
   const out = new Set<string>();
-  for (const m of history) for (const p of m.parts) if (p.type.startsWith("tool-")) named(p.type.slice(5), (p as { output?: unknown }).output, acts, out);
+  for (const m of history)
+    for (const p of m.parts) {
+      if (p.type.startsWith("tool-")) named(p.type.slice(5), (p as { output?: unknown }).output, acts, out);
+      else if (p.type === FILES_PART && m.role === "user") for (const act of FILE_ACTS) if (acts.has(act)) out.add(act);
+    }
   return out;
 }
 
