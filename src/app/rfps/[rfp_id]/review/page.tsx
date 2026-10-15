@@ -97,7 +97,11 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         )}
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @2xl:px-6">
           <div className="flex max-w-3xl flex-col gap-6">
-            {reviewers.length === 0 && <EmptyState title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />}
+            {reviewers.length === 0 && (
+              <Card id="packets-h" title="Reviewer packets" bodyClassName="p-4">
+                <EmptyState title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
+              </Card>
+            )}
             {packet && (
               <section aria-labelledby="packet-h" className="flex flex-col gap-4">
                 <div>

@@ -25,7 +25,7 @@ const STATUS_WORD = { open: "Open", completed: "Recorded", revoked: "Withdrawn",
 export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
   return (
     // With none yet the band says so; the first link comes from asking an expert on an answer.
-    <Card id="links-h" title="Review links" meta={rows.length || "None yet"}>
+    <Card id="links-h" title="Review links" meta={rows.length || "None yet. Ask an expert from an answer to make one."}>
       {rows.length > 0 && (
         <Table inset="card">
           <TableHeader>
