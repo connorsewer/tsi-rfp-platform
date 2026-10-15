@@ -2,6 +2,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { keptFlags } from "./facts-flags";
 import { outOfDateRead } from "./staleness";
+import { isOneClient } from "./one-client-read";
 
 /**
  * D-049. What the refine and tagging passes found on an entry, as flags a person
@@ -47,15 +48,14 @@ export interface CleanupSource {
 export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   const m = item.metadata ?? {};
   const refine = m.refine as { duplicate_of?: string; conflicts_with?: unknown[]; quality?: string[] } | undefined;
-  const enrichment = m.enrichment as { client_specific?: boolean; content_hash?: string } | undefined;
   const out: CleanupFlag[] = [];
   if (refine?.duplicate_of) out.push("folded");
   if (refine?.conflicts_with?.length) out.push("conflict");
   if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) out.push("no_answer");
   // The one out-of-date read, of the current text; a review after it settles it.
   if (outOfDateRead(item)) out.push("out_of_date");
-  // A read of older words doesn't count.
-  if (enrichment?.client_specific && (!item.content_hash || !enrichment.content_hash || enrichment.content_hash === item.content_hash)) out.push("one_client");
+  // A person's word first; a read of older words doesn't count.
+  if (isOneClient(m, item.content_hash)) out.push("one_client");
   // D-051: the facts check (a review after it settles it) and answer families.
   const facts = m.facts_check as { flags?: GovernanceFlag[]; at?: string } | undefined;
   // Filtered live, so a rules change shows here before the library is re-read.

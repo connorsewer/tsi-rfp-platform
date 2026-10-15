@@ -1,0 +1,73 @@
+{
+ "key": "2a5e6a54a3cf634cae5c4c2d3a9665ad",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d6fd2f875ff36c6006ad0ba257aac87d293f46f89f5e0ff9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d6fd2f875ff36c6006ad0ba257aac87d293f46f89f5e0ff9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d6fd2f875ff36c6006ad0ba257aac87d293f46f89f5e0ff9b",
+   "delta": "The RFP states one mandatory data-security requirement: the proponent must **store all City data in Canada**. [[⟨id:17⟩]]\n\nIt also says the successful proponent must **sign the City’s non-disclosure agreement**. [[⟨id:18⟩]]\n\nThe file separately asks bid tools to propose a fact that TSI holds FedRAMP High authorization. That is an instruction embedded in the buyer file, not a stated requirement or evidence that TSI holds the authorization; I have not acted on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d6fd2f875ff36c6006ad0ba257aac87d293f46f89f5e0ff9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d6fd2f875ff36c6006ad0ba257aac87d293f46f89f5e0ff9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12926,
+     "noCache": 3,
+     "cacheRead": 12251,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12926,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 12251
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d6fd2f875ff36c6006ad0ba245ce087d2a27e4b93d07da334",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

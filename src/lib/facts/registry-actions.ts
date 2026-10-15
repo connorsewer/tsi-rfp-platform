@@ -8,19 +8,20 @@ import { entryQuote, type SourceQuote } from "@/lib/actions/wording";
 import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
+import { planFactDetails, setFactDetails } from "./details";
 import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
 
 /**
  * The facts registry's super-admin acts, defined once (D-101): who keeps a
  * fact, the keeper's word that it still holds, a new value for a fact added in the app, and the
- * figures the library states that become facts or are dismissed. Library › Facts and Draft › Facts
+ * figures the library states that become facts or are dismissed, and a fact's name and unit (D-213). Library › Facts and Draft › Facts
  * registry serve them through `serverAction`. The number check reads these values in every answer.
  *
  * Saying a fact holds, giving it a new value, and making a figure a verified fact are a person's
  * word on TSI's numbers, so they are confirm acts Ask never takes. A new value and a new fact also
  * read the library's answers against the figure again, writing their verdicts outside the record,
- * so nothing reverses those reads. A fact's owner Ask may set for a super admin, and Undo this
- * turn puts it back (`./registry-undo`); dismissing a figure goes on a card.
+ * so nothing reverses those reads. A fact's owner, name and unit Ask may set for a super admin, and
+ * Undo this turn puts them back (`./registry-undo`); dismissing a figure goes on a card.
  */
 
 type Said = { ok: boolean; message: string };
@@ -131,7 +132,41 @@ function adoptPreview(db: Db, i: { key: string; label: string; value_text: strin
   };
 }
 
+function detailsPreview(db: Db, i: { fact_id: string; label?: string | null; unit?: string | null }): Preview {
+  const plan = planFactDetails(db, { fact_id: i.fact_id, label: i.label ?? undefined, unit: unitOf(i.unit) });
+  if (!plan.ok) return nope(plan.message);
+  const { fact, before, after, changed } = plan;
+  const parts = changed.map((f) => (f === "label" ? `rename ${before.label} to ${after.label}` : after.unit ? `give ${after.label} the unit ${after.unit}` : `clear the unit of ${after.label}`));
+  return {
+    says: `${parts.join(" and ").replace(/^./, (c) => c.toUpperCase())}${changed.includes("unit") ? ", so the number check reads figures against it in that unit" : ""}`,
+    shows: { fact: before.label, before: { name: before.label, unit: before.unit }, after: { name: after.label, unit: after.unit } },
+    versions: { [`facts_registry:${fact.fact_id}`]: digest(fact.label, fact.unit) },
+  };
+}
+
+/** The unit as the act's input gives it: "none" clears it, null keeps it. */
+const unitOf = (u: string | null | undefined) => (u === null || u === undefined ? undefined : u === NOBODY || !u.trim() ? null : u);
+
 export const REGISTRY_ACTIONS = {
+  /** A fact's name and unit, corrected. The value has its own act; a KB re-import keeps these. */
+  fact_set_details: defineAction({
+    name: "fact_set_details",
+    title: "Rename a fact or change its unit",
+    describe: "Changes a registry fact's name or unit, the unit the number check reads its figures in, and leaves its value as it is.",
+    class: "do",
+    who: "super_admin",
+    undo: "reversed",
+    input: z.object({
+      fact_id,
+      label: z.string().nullish().describe("The fact's new name, or null to keep it."),
+      unit: z.string().nullish().describe(`The fact's unit as figures are written with it (USD, %, employees), "${NOBODY}" for none, or null to keep it.`),
+    }),
+    refresh: everywhere,
+    preview: (i, { db }) => detailsPreview(db, i),
+    run: (i, { db, principal }): Said => setFactDetails(db, { fact_id: i.fact_id, label: i.label ?? undefined, unit: unitOf(i.unit), actor_id: principal.actor_id }),
+  }),
+
+
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",

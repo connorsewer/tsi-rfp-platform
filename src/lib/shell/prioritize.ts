@@ -184,7 +184,7 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
     ? "Nothing is left to do on it but record the outcome."
     : row.next_action
     ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at)}` : "no due date set"}).`
-    : "No next action is recorded. Set one from the RFP header so the queue can order this row.";
+    : "No next action is recorded. Set one on the handoff card so the queue can order this row.";
   const blocked = row.blocker
     ? `Blocked: ${row.blocker}.`
     : (row.open_gate_count ?? 0) > 0

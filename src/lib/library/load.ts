@@ -59,6 +59,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
           'content_hash', json_extract(${content_items.metadata}, '$.enrichment.content_hash'),
           'at', json_extract(${content_items.metadata}, '$.enrichment.at')),
         'stale_read', json(json_extract(${content_items.metadata}, '$.stale_read')),
+        'one_client', json(json_extract(${content_items.metadata}, '$.one_client')),
         'facts_check', json_object(
           'flags', json(coalesce(json_extract(${content_items.metadata}, '$.facts_check.flags'), '[]')),
           'at', json_extract(${content_items.metadata}, '$.facts_check.at')),
@@ -74,13 +75,14 @@ function readLibraryRows(db: Db): LibraryRow[] {
         refine: Record<string, unknown>;
         enrichment: Record<string, unknown>;
         stale_read: Record<string, unknown> | null;
+        one_client: Record<string, unknown> | null;
         facts_check: Record<string, unknown>;
         family: Record<string, unknown>;
         not_in_export: number;
         image_dependent: number;
         heavy_use: number;
       };
-      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, ...(m.one_client ? { one_client: m.one_client } : {}), facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
       return {
         ...r,
         lob: r.lob ?? [],

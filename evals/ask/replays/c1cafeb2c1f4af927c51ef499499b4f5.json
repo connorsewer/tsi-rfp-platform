@@ -1,0 +1,73 @@
+{
+ "key": "c1cafeb2c1f4af927c51ef499499b4f5",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003d83c202db9586006ad0bba476a087d2b1d12f3498495072",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003d83c202db9586006ad0bba476a087d2b1d12f3498495072",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003d83c202db9586006ad0bba476a087d2b1d12f3498495072",
+   "delta": "#42 is **to draft**: it has no answer yet. You, Wyn Okafor, own it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003d83c202db9586006ad0bba476a087d2b1d12f3498495072",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003d83c202db9586006ad0bba476a087d2b1d12f3498495072",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10635,
+     "noCache": 3,
+     "cacheRead": 10356,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10635,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cached_tokens": 10356
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10682
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003d83c202db9586006ad0bba3a78087d2bd6cb9e560711c00",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

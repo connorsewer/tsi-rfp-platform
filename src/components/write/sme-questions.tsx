@@ -16,13 +16,26 @@ import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import {
+  ActFooter,
+  FIELD_LABEL,
+  HELP,
+  submitOnModEnter,
+  useActSubmit,
+  type ActResult,
+} from "@/components/tsi/human-act";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
+import {
+  SME_FILTERS,
+  inFilter,
+  isOverdue,
+  type SmeFilter,
+  type SmeRow,
+} from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
 import { usePolicy } from "@/components/policy/policy-provider";
 import { dayInZone, teamZone } from "@/lib/time/zone";
@@ -53,19 +66,38 @@ async function copyQuestion(r: SmeRow) {
     await navigator.clipboard.writeText(`${r.subject}\n\n${r.body}`);
     toast("Copied. Send it from your own mail.");
   } catch {
-    toast.error("The browser blocked the copy. Select the text and copy it by hand.");
+    toast.error(
+      "The browser blocked the copy. Select the text and copy it by hand.",
+    );
   }
 }
 
 /** Chips only where a row differs: waiting on you is a pill, overdue reads in emphasis, the rest are words. */
 function RowState({ row, now }: { row: SmeRow; now: Date }) {
-  if (row.status === "pending_dispatch_approval") return <StatePill mine>{statusWord(row, now)}</StatePill>;
-  return <span className={cn("shrink-0 text-meta", isOverdue(row, now) ? "font-semibold text-attention" : "text-muted-foreground")}>{statusWord(row, now)}</span>;
+  if (row.status === "pending_dispatch_approval")
+    return <StatePill mine>{statusWord(row, now)}</StatePill>;
+  return (
+    <span
+      className={cn(
+        "shrink-0 text-meta",
+        isOverdue(row, now)
+          ? "font-semibold text-attention"
+          : "text-muted-foreground",
+      )}
+    >
+      {statusWord(row, now)}
+    </span>
+  );
 }
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
 
-export type MadeLink = { id: string; path: string; expires_at?: string; emailed_to?: string | null };
+export type MadeLink = {
+  id: string;
+  path: string;
+  expires_at?: string;
+  emailed_to?: string | null;
+};
 
 export function ApproveDispatch({
   rfpId,
@@ -88,10 +120,22 @@ export function ApproveDispatch({
   const due = usePolicy("question_due_days");
   const emailOn = useEmailOn();
   const pickId = useId();
-  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to }), {
-    // The expert's link is shown once, so approving is written at once, never held (D-100).
-    hold: false,
-  });
+  const { pending, run } = useActSubmit(
+    rfpId,
+    approve,
+    (r) =>
+      r.path &&
+      onLink?.({
+        id: row.id,
+        path: r.path,
+        expires_at: r.expires_at,
+        emailed_to: r.emailed_to,
+      }),
+    {
+      // The expert's link is shown once, so approving is written at once, never held (D-100).
+      hold: false,
+    },
+  );
   // Nobody on file for this subject area, so the approver picks who to ask right here.
   const missing = row.person || who ? null : "Choose who to ask.";
   return (
@@ -111,7 +155,8 @@ export function ApproveDispatch({
       {!row.person && row.candidates && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={pickId} className={FIELD_LABEL}>
-            Who should answer? Nobody owns {label(row.domain).toLowerCase()} yet.
+            Who should answer? Nobody owns {label(row.domain).toLowerCase()}{" "}
+            yet.
           </label>
           <ChoiceSelect
             id={pickId}
@@ -124,7 +169,11 @@ export function ApproveDispatch({
               label: (
                 <span className="flex min-w-0 items-baseline gap-2">
                   <span className="truncate">{p.name}</span>
-                  {p.department && <span className="truncate text-meta text-muted-foreground">{p.department}</span>}
+                  {p.department && (
+                    <span className="truncate text-meta text-muted-foreground">
+                      {p.department}
+                    </span>
+                  )}
                 </span>
               ),
             }))}
@@ -135,23 +184,57 @@ export function ApproveDispatch({
         Approving starts the {due.value}-day clock
         {due.status === "pending_approval" && (
           <>
-            {" "}(<PendingApproval approver={due.approver} href="/policy#sme.default_question_due_days" className="align-baseline" />)
+            {" "}
+            (
+            <PendingApproval
+              approver={due.approver}
+              href="/policy#sme.default_question_due_days"
+              className="align-baseline"
+            />
+            )
           </>
         )}{" "}
-        and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device.{" "}
-        {emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}
+        {row.link.has
+          ? `and puts it on ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they already have. It doesn\u2019t send anything.`
+          : `and makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they can answer from on any device. ${emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}`}
       </p>
-      {row.marked && <p className={HELP}>Ask drafted this in a conversation that read text from outside TSI, so read it before you approve.</p>}
-      <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
+      {row.marked && (
+        <p className={HELP}>
+          Ask drafted this in a conversation that read text from outside TSI, so
+          read it before you approve.
+        </p>
+      )}
+      <ActFooter
+        act="Approve and make link"
+        actorName={actor}
+        pending={pending}
+        missing={missing}
+        error={error}
+      />
     </form>
   );
 }
 
-export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }: { rfpId: string; row: SmeRow; actorName: string; record: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef?: React.RefObject<HTMLTextAreaElement | null> }) {
+export function RecordAnswer({
+  rfpId,
+  row,
+  actorName: actor,
+  record,
+  focusRef,
+}: {
+  rfpId: string;
+  row: SmeRow;
+  actorName: string;
+  record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  focusRef?: React.RefObject<HTMLTextAreaElement | null>;
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const id = useId();
-  const { pending, run } = useActSubmit(rfpId, record, () => setText(""), { snapshot: () => text, restore: setText });
+  const { pending, run } = useActSubmit(rfpId, record, () => setText(""), {
+    snapshot: () => text,
+    restore: setText,
+  });
   const missing = text.trim() ? null : "Paste what they said.";
   return (
     <form
@@ -167,15 +250,25 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
       }}
     >
       <label htmlFor={id} className={FIELD_LABEL}>
-        Or paste what they said
+        Paste what they said
       </label>
-      <Textarea ref={focusRef} id={id} value={text} onChange={(e) => setText(e.target.value)} className="min-h-20" placeholder="Their answer, as they gave it" />
+      <Textarea
+        ref={focusRef}
+        id={id}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="min-h-20"
+        placeholder="Their answer, as they gave it"
+      />
       <p className={HELP}>
         Recording an answer doesn&rsquo;t approve the linked answer.{" "}
         {row.requirement_id ? (
           <>
             Approve it in{" "}
-            <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`}>
+            <TextLink
+              inline
+              href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`}
+            >
               its answer
             </TextLink>
             .
@@ -184,7 +277,13 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
           "Approval stays in Answers."
         )}
       </p>
-      <ActFooter act="Record answer" actorName={actor} pending={pending} missing={missing} error={error} />
+      <ActFooter
+        act="Record answer"
+        actorName={actor}
+        pending={pending}
+        missing={missing}
+        error={error}
+      />
     </form>
   );
 }
@@ -193,7 +292,17 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
  * When the question is due, changed where the date is shown. The
  * day picked means the end of that day; an open link on the question shows the new date too.
  */
-function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
+function DueEditor({
+  rfpId,
+  row,
+  now,
+  setDue,
+}: {
+  rfpId: string;
+  row: SmeRow;
+  now: Date;
+  setDue: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+}) {
   const today = dayInZone(now, teamZone());
   const [editing, setEditing] = useState(false);
   const [day, setDay] = useState("");
@@ -202,13 +311,25 @@ function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; no
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
   // Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys).
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "escape", label: "Cancel the new due date", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
+  useKeys(
+    [
+      {
+        keys: "escape",
+        label: "Cancel the new due date",
+        enabled: editing,
+        run: () => setEditing(false),
+      },
+    ],
+    { within: formRef, group: "Expert question" },
+  );
   if (!editing) {
     return (
       <button
         type="button"
         onClick={() => {
-          setDay(row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today);
+          setDay(
+            row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today,
+          );
           setError(null);
           setEditing(true);
         }}
@@ -232,14 +353,38 @@ function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; no
       }}
     >
       <label htmlFor={id}>Due by the end of</label>
-      <DatePicker id={id} min={today} value={day} autoFocus onChange={setDay} className="h-7 w-40 px-1.5 text-meta" />
-      <SubmitButton missing={day ? null : "Pick a day."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
+      <DatePicker
+        id={id}
+        min={today}
+        value={day}
+        autoFocus
+        onChange={setDay}
+        className="h-7 w-40 px-1.5 text-meta"
+      />
+      <SubmitButton
+        missing={day ? null : "Pick a day."}
+        pending={pending}
+        keys={null}
+        primary={false}
+        variant="outline"
+        className="h-6 gap-1 px-2 text-meta"
+        hintClassName="order-last basis-full"
+      >
         Save
       </SubmitButton>
-      <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost"
+        onClick={() => setEditing(false)}
+      >
         Cancel
       </Button>
-      {error && <FormError inline className="basis-full">{error}</FormError>}
+      {error && (
+        <FormError inline className="basis-full">
+          {error}
+        </FormError>
+      )}
     </form>
   );
 }
@@ -248,7 +393,15 @@ function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; no
  * D-210. Rewording a question before the expert answers: the subject and the words, in place. Once its link
  * is out, the link shows the new words and an email already sent keeps the earlier ones; the act says so.
  */
-function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; reword: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
+function WordsEditor({
+  rfpId,
+  row,
+  reword,
+}: {
+  rfpId: string;
+  row: SmeRow;
+  reword: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+}) {
   const [editing, setEditing] = useState(false);
   const [subject, setSubject] = useState(row.subject);
   const [body, setBody] = useState(row.body);
@@ -257,7 +410,17 @@ function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; rewor
   const bodyId = useId();
   const { pending, run } = useActSubmit(rfpId, reword, () => setEditing(false));
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "escape", label: "Cancel the rewording", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
+  useKeys(
+    [
+      {
+        keys: "escape",
+        label: "Cancel the rewording",
+        enabled: editing,
+        run: () => setEditing(false),
+      },
+    ],
+    { within: formRef, group: "Expert question" },
+  );
   if (!editing) {
     return (
       <>
@@ -278,7 +441,11 @@ function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; rewor
       </>
     );
   }
-  const missing = !subject.trim() ? "Give the question a subject." : !body.trim() ? "Write the question." : null;
+  const missing = !subject.trim()
+    ? "Give the question a subject."
+    : !body.trim()
+      ? "Write the question."
+      : null;
   return (
     <form
       ref={formRef}
@@ -297,14 +464,36 @@ function WordsEditor({ rfpId, row, reword }: { rfpId: string; row: SmeRow; rewor
       <label htmlFor={subjectId} className={FIELD_LABEL}>
         Subject
       </label>
-      <Input id={subjectId} value={subject} onChange={(e) => setSubject(e.target.value)} autoComplete="off" />
+      <Input
+        id={subjectId}
+        value={subject}
+        onChange={(e) => setSubject(e.target.value)}
+        autoComplete="off"
+      />
       <label htmlFor={bodyId} className={FIELD_LABEL}>
         Question
       </label>
-      <Textarea id={bodyId} value={body} onChange={(e) => setBody(e.target.value)} rows={8} autoFocus />
-      {row.dispatch && <p className="text-meta text-muted-foreground">Its link shows the new words. An email already sent keeps the earlier ones.</p>}
+      <Textarea
+        id={bodyId}
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        rows={8}
+        autoFocus
+      />
+      {row.dispatch && (
+        <p className="text-meta text-muted-foreground">
+          Its link shows the new words. An email already sent keeps the earlier
+          ones.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} variant="outline">
+        <SubmitButton
+          missing={missing}
+          pending={pending}
+          keys={null}
+          primary={false}
+          variant="outline"
+        >
           Save words
         </SubmitButton>
         <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
@@ -321,14 +510,25 @@ export interface ExpertChange {
   set: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   people: PersonChoice[];
   /** Left out for anyone but a super admin: adding someone new is theirs. */
-  addPerson?: (name: string, email: string) => Promise<{ ok: boolean; error?: string; person_id?: string }>;
+  addPerson?: (
+    name: string,
+    email: string,
+  ) => Promise<{ ok: boolean; error?: string; person_id?: string }>;
 }
 
 /**
  * Who is asked, changed beside the due date. A link already made was for the earlier expert, so
  * the message says it stopped. "Someone not listed" adds them to People first, with a name and an email.
  */
-function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; change: ExpertChange }) {
+function ExpertEditor({
+  rfpId,
+  row,
+  change,
+}: {
+  rfpId: string;
+  row: SmeRow;
+  change: ExpertChange;
+}) {
   const [editing, setEditing] = useState(false);
   const [who, setWho] = useState("");
   const [name, setName] = useState("");
@@ -336,9 +536,21 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
   const [error, setError] = useState<string | null>(null);
   const [adding, startAdd] = useTransition();
   const id = useId();
-  const { pending, run } = useActSubmit(rfpId, change.set, () => setEditing(false));
+  const { pending, run } = useActSubmit(rfpId, change.set, () =>
+    setEditing(false),
+  );
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "escape", label: "Cancel changing the expert", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
+  useKeys(
+    [
+      {
+        keys: "escape",
+        label: "Cancel changing the expert",
+        enabled: editing,
+        run: () => setEditing(false),
+      },
+    ],
+    { within: formRef, group: "Expert question" },
+  );
   if (!editing) {
     return (
       <button
@@ -354,7 +566,11 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
       </button>
     );
   }
-  const missing = !who ? "Choose who to ask." : who === NEW_PERSON && !name.trim() ? "Give their name." : null;
+  const missing = !who
+    ? "Choose who to ask."
+    : who === NEW_PERSON && !name.trim()
+      ? "Give their name."
+      : null;
   return (
     <form
       ref={formRef}
@@ -373,7 +589,8 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
         const add = change.addPerson;
         startAdd(async () => {
           const added = await add(name.trim(), email.trim());
-          if (!added.ok || !added.person_id) return setError(added.error ?? "They weren't added.");
+          if (!added.ok || !added.person_id)
+            return setError(added.error ?? "They weren't added.");
           send(added.person_id);
         });
       }}
@@ -393,24 +610,48 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
             label: (
               <span className="flex min-w-0 items-baseline gap-2">
                 <span className="truncate">{p.name}</span>
-                {p.hint && <span className="truncate text-meta text-muted-foreground">{p.hint}</span>}
+                {p.hint && (
+                  <span className="truncate text-meta text-muted-foreground">
+                    {p.hint}
+                  </span>
+                )}
               </span>
             ),
           })),
-          ...(change.addPerson ? [{ value: NEW_PERSON, label: <span className="text-muted-foreground">Someone not listed</span> }] : []),
+          ...(change.addPerson
+            ? [
+                {
+                  value: NEW_PERSON,
+                  label: (
+                    <span className="text-muted-foreground">
+                      Someone not listed
+                    </span>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
       {who === NEW_PERSON && (
         <div className="grid max-w-xl gap-3 @md:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className={FIELD_LABEL}>Name</span>
-            <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="off"
+            />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-1`}>
               Email <Optional />
             </span>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
+            />
           </label>
         </div>
       )}
@@ -418,14 +659,27 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
         {who === NEW_PERSON
           ? "They go on People with this name and email, with no sign-in."
           : row.status === "pending_dispatch_approval"
-          ? "The question stays as written and waits for your approval."
-          : "The link already made was for the earlier expert and stops working. Make a new one for them."}
+            ? "The question stays as written and waits for your approval."
+            : "A link already made was for the earlier expert and stops working. If they have a link for this RFP, it goes on that."}
       </p>
       <div className="flex items-center gap-2">
-        <SubmitButton missing={missing} pending={pending || adding} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
+        <SubmitButton
+          missing={missing}
+          pending={pending || adding}
+          keys={null}
+          primary={false}
+          variant="outline"
+          className="h-6 gap-1 px-2 text-meta"
+          hintClassName="order-last basis-full"
+        >
           Save
         </SubmitButton>
-        <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          onClick={() => setEditing(false)}
+        >
           Cancel
         </Button>
       </div>
@@ -440,7 +694,8 @@ function ExpertEditor({ rfpId, row, change }: { rfpId: string; row: SmeRow; chan
  * copy, and the two acts. Nothing here sends anything (rule 8).
  */
 /** D-022. The person asked is away today. */
-const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= dayInZone(now, teamZone());
+const awayNow = (r: SmeRow, now: Date) =>
+  !!r.person?.away_until && r.person.away_until >= dayInZone(now, teamZone());
 
 export function SmeQuestions({
   rfpId,
@@ -472,7 +727,13 @@ export function SmeQuestions({
 }) {
   const zone = useZone();
   const now = new Date(nowIso);
-  const [p, setP] = useQueryStates({ status: parseAsStringLiteral(FILTER_KEYS).withDefault("all"), q: parseAsString }, { history: "replace" });
+  const [p, setP] = useQueryStates(
+    {
+      status: parseAsStringLiteral(FILTER_KEYS).withDefault("all"),
+      q: parseAsString,
+    },
+    { history: "replace" },
+  );
   const router = useRouter();
   const approveRef = useRef<HTMLFormElement>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
@@ -485,24 +746,59 @@ export function SmeQuestions({
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
-  const counts = Object.fromEntries(SME_FILTERS.map((f) => [f.key, rows.filter((r) => inFilter(r, f.key, now)).length]));
+  const counts = Object.fromEntries(
+    SME_FILTERS.map((f) => [
+      f.key,
+      rows.filter((r) => inFilter(r, f.key, now)).length,
+    ]),
+  );
 
   const move = (d: 1 | -1) => {
     if (!shown.length) return;
     const at = open ? shown.findIndex((r) => r.id === open.id) : -1;
     const next = shown[Math.min(shown.length - 1, Math.max(0, at + d))];
     void setP({ q: next.id });
-    document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
+    document
+      .querySelector(`[data-row="${next.id}"]`)
+      ?.scrollIntoView({ block: "nearest" });
   };
-  const approveNow = () => approveRef.current?.querySelector<HTMLButtonElement>("button[type=submit]")?.focus();
+  const approveNow = () =>
+    approveRef.current
+      ?.querySelector<HTMLButtonElement>("button[type=submit]")
+      ?.focus();
   const answerNow = () => answerRef.current?.focus();
 
   usePaletteActs(
     open
       ? [
-          { id: "sme.copy", label: "Copy subject and body", shortcut: "C", run: () => void copyQuestion(open) },
-          ...(canWrite && open.status === "pending_dispatch_approval" ? [{ id: "sme.approve", label: "Approve and make link", shortcut: "A", run: approveNow }] : []),
-          ...(canWrite && !open.answer && open.status !== "pending_dispatch_approval" ? [{ id: "sme.answer", label: "Record answer", shortcut: "R", run: answerNow }] : []),
+          {
+            id: "sme.copy",
+            label: "Copy subject and body",
+            shortcut: "C",
+            run: () => void copyQuestion(open),
+          },
+          ...(canWrite && open.status === "pending_dispatch_approval"
+            ? [
+                {
+                  id: "sme.approve",
+                  label: "Approve and make link",
+                  shortcut: "A",
+                  run: approveNow,
+                },
+              ]
+            : []),
+          ...(canWrite &&
+          !open.answer &&
+          open.status !== "pending_dispatch_approval"
+            ? [
+                {
+                  id: "sme.answer",
+                  label: "Record answer",
+                  shortcut: "R",
+                  run: answerNow,
+                },
+              ]
+            : []),
         ]
       : [],
   );
@@ -515,14 +811,34 @@ export function SmeQuestions({
         keys: "enter",
         label: "Go to the open question",
         run: (e) => {
-          if (!open || (e.target as HTMLElement | null)?.closest?.("button,a")) return false;
+          if (!open || (e.target as HTMLElement | null)?.closest?.("button,a"))
+            return false;
           document.getElementById("sme-detail")?.focus();
         },
       },
-      { keys: "c", label: "Copy subject and body", enabled: !!open, run: () => void (open && copyQuestion(open)) },
-      { keys: "a", label: "Approve and make link", enabled: canWrite && open?.status === "pending_dispatch_approval", run: approveNow },
-      { keys: "r", label: "Record answer", enabled: canWrite && !!open && !open.answer, run: answerNow },
-      { keys: "p", label: "Go to review packets", run: () => router.push(`/rfps/${rfpId}/review?view=packets`) },
+      {
+        keys: "c",
+        label: "Copy subject and body",
+        enabled: !!open,
+        run: () => void (open && copyQuestion(open)),
+      },
+      {
+        keys: "a",
+        label: "Approve and make link",
+        enabled: canWrite && open?.status === "pending_dispatch_approval",
+        run: approveNow,
+      },
+      {
+        keys: "r",
+        label: "Record answer",
+        enabled: canWrite && !!open && !open.answer,
+        run: answerNow,
+      },
+      {
+        keys: "p",
+        label: "Go to review packets",
+        run: () => router.push(`/rfps/${rfpId}/review?view=packets`),
+      },
     ],
     { group: "Expert questions" },
   );
@@ -533,10 +849,13 @@ export function SmeQuestions({
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <StageActions>{toolbar}</StageActions>
       {rows.length === 0 && !canWrite ? (
-        <p className="px-6 py-8 text-body text-muted-foreground">No expert questions on this RFP.</p>
+        <p className="px-6 py-8 text-body text-muted-foreground">
+          No expert questions on this RFP.
+        </p>
       ) : rows.length === 0 ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
-          No expert questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
+          No expert questions on this RFP. Draft one from an answer&rsquo;s open
+          questions in{" "}
           <TextLink inline href={`/rfps/${rfpId}/drafting`}>
             Answers
           </TextLink>
@@ -550,14 +869,28 @@ export function SmeQuestions({
                 label="Status"
                 value={p.status}
                 onValueChange={(status) => void setP({ status, q: null })}
-                options={SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || counts[f.key] > 0).map((f) => ({ value: f.key, label: f.label, count: counts[f.key] }))}
+                options={SME_FILTERS.filter(
+                  (f) =>
+                    f.key === "all" || f.key === p.status || counts[f.key] > 0,
+                ).map((f) => ({
+                  value: f.key,
+                  label: f.label,
+                  count: counts[f.key],
+                }))}
               />
             </div>
-            <ul aria-label="Expert questions" className="min-h-0 flex-1 overflow-y-auto border-t border-border">
+            <ul
+              aria-label="Expert questions"
+              className="min-h-0 flex-1 overflow-y-auto border-t border-border"
+            >
               {shown.length === 0 && (
                 <li className="px-4 py-6 text-table text-muted-foreground">
                   {empty}{" "}
-                  <button type="button" onClick={() => void setP({ status: "all", q: null })} className={LINK_INLINE}>
+                  <button
+                    type="button"
+                    onClick={() => void setP({ status: "all", q: null })}
+                    className={LINK_INLINE}
+                  >
                     Show all
                   </button>
                 </li>
@@ -576,11 +909,19 @@ export function SmeQuestions({
                       )}
                     >
                       <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">{r.subject}</span>
+                        <span className="min-w-0 flex-1 truncate">
+                          {r.subject}
+                        </span>
                         <RowState row={r} now={now} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
-                        {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at, zone)}` : null].filter(Boolean).join(" · ")}
+                        {[
+                          r.requirement_label,
+                          r.person?.name ?? "No owner",
+                          r.due_at ? `due ${monthDay(r.due_at, zone)}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </button>
                   </li>
@@ -590,56 +931,121 @@ export function SmeQuestions({
           </div>
 
           {open && (
-            <article id="sme-detail" tabIndex={-1} aria-labelledby="sme-subject" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 outline-none @2xl:px-6">
+            <article
+              id="sme-detail"
+              tabIndex={-1}
+              aria-labelledby="sme-subject"
+              className="min-h-0 flex-1 overflow-y-auto px-4 py-4 outline-none @2xl:px-6"
+            >
               <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <h2 id="sme-subject" className="text-title font-semibold text-balance">
+                  <h2
+                    id="sme-subject"
+                    className="text-title font-semibold text-balance"
+                  >
                     {open.subject}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
-                    <StatePill mine={open.status === "pending_dispatch_approval"}>{statusWord(open, now)}</StatePill>
+                    <StatePill
+                      mine={open.status === "pending_dispatch_approval"}
+                    >
+                      {statusWord(open, now)}
+                    </StatePill>
                     {isOverdue(open, now) && open.due_at ? (
                       <span className="inline-flex items-center gap-1">
                         <ClockAlert aria-hidden className="size-3.5" />
-                        Due {monthDay(open.due_at, zone)}, no answer. The question stays open.
+                        Due {monthDay(open.due_at, zone)}, no answer. The
+                        question stays open.
                       </span>
                     ) : open.answer?.at ? (
-                      <span>Answered {formatDateTime(open.answer.at, zone)}</span>
+                      <span>
+                        Answered {formatDateTime(open.answer.at, zone)}
+                      </span>
                     ) : open.due_at ? (
                       <span>Due {formatDateTime(open.due_at, zone)}</span>
                     ) : (
                       <span>No due date yet.</span>
                     )}
-                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={`due-${open.id}`} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
-                    {expert && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <ExpertEditor key={`expert-${open.id}`} rfpId={rfpId} row={open} change={expert} />}
+                    {setDue &&
+                      !open.answer &&
+                      open.status !== "answered" &&
+                      open.status !== "withdrawn" && (
+                        <DueEditor
+                          key={`due-${open.id}`}
+                          rfpId={rfpId}
+                          row={open}
+                          now={now}
+                          setDue={setDue}
+                        />
+                      )}
+                    {expert &&
+                      !open.answer &&
+                      open.status !== "answered" &&
+                      open.status !== "withdrawn" && (
+                        <ExpertEditor
+                          key={`expert-${open.id}`}
+                          rfpId={rfpId}
+                          row={open}
+                          change={expert}
+                        />
+                      )}
                   </div>
                   <p className="text-table">
                     {open.person ? (
                       <>
                         To <b className="font-semibold">{open.person.name}</b>
-                        {open.person.title || open.person.department ? <span className="text-muted-foreground">, {open.person.title ?? open.person.department}</span> : null}
+                        {open.person.title || open.person.department ? (
+                          <span className="text-muted-foreground">
+                            , {open.person.title ?? open.person.department}
+                          </span>
+                        ) : null}
                         <span className="text-muted-foreground">
                           {" "}
                           · {label(open.domain)}
-                          {open.routing === "fallback" ? " (not the domain's primary owner)" : ""}
+                          {open.routing === "fallback"
+                            ? " (not the domain's primary owner)"
+                            : ""}
                         </span>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">To: no owner on file for {label(open.domain)}. Pick someone before approving.</span>
+                      <span className="text-muted-foreground">
+                        To: no owner on file for {label(open.domain)}. Pick
+                        someone before approving.
+                      </span>
                     )}
                   </p>
-                  {open.alternate && !open.answer && (isOverdue(open, now) || awayNow(open, now)) && (
-                    <p className="text-table text-muted-foreground">
-                      {awayNow(open, now) ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`, zone)}. ` : "No answer yet. "}
-                      {open.alternate.role === "backup" ? "Their backup" : "The subject owner"} is <span className="text-foreground">{open.alternate.name}</span>
-                      {[open.alternate.phone, open.alternate.email].filter(Boolean).length ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}` : ""}.
-                    </p>
-                  )}
+                  {open.alternate &&
+                    !open.answer &&
+                    (isOverdue(open, now) || awayNow(open, now)) && (
+                      <p className="text-table text-muted-foreground">
+                        {awayNow(open, now)
+                          ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`, zone)}. `
+                          : "No answer yet. "}
+                        {open.alternate.role === "backup"
+                          ? "Their backup"
+                          : "The subject owner"}{" "}
+                        is{" "}
+                        <span className="text-foreground">
+                          {open.alternate.name}
+                        </span>
+                        {[open.alternate.phone, open.alternate.email].filter(
+                          Boolean,
+                        ).length
+                          ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}`
+                          : ""}
+                        .
+                      </p>
+                    )}
                   {open.requirement_id && (
                     <p className="text-table text-muted-foreground">
                       On {open.requirement_label ?? "its requirement"}
-                      {open.response_version ? `, version ${open.response_version}` : ""}{" "}
-                      <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`}>
+                      {open.response_version
+                        ? `, version ${open.response_version}`
+                        : ""}{" "}
+                      <TextLink
+                        inline
+                        href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`}
+                      >
                         Open answer
                       </TextLink>
                     </p>
@@ -651,7 +1057,12 @@ export function SmeQuestions({
                   title="Question"
                   actions={
                     <Tip text="Copy subject and body · C">
-                      <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void copyQuestion(open)}
+                      >
                         <Copy aria-hidden />
                         Copy subject and body
                       </Button>
@@ -659,24 +1070,51 @@ export function SmeQuestions({
                   }
                   bodyClassName="flex flex-col items-start gap-3 p-4"
                 >
-                  {reword && !open.answer && open.status !== "answered" && open.status !== "withdrawn" ? (
-                    <WordsEditor key={open.id} rfpId={rfpId} row={open} reword={reword} />
+                  {reword &&
+                  !open.answer &&
+                  open.status !== "answered" &&
+                  open.status !== "withdrawn" ? (
+                    <WordsEditor
+                      key={open.id}
+                      rfpId={rfpId}
+                      row={open}
+                      reword={reword}
+                    />
                   ) : (
-                    <p className="text-body whitespace-pre-wrap text-pretty">{open.body}</p>
+                    <p className="text-body whitespace-pre-wrap text-pretty">
+                      {open.body}
+                    </p>
                   )}
                 </Card>
 
-                <Card id="sme-dispatch-h" title="Dispatch" bodyClassName="flex flex-col gap-2 p-4">
+                <Card
+                  id="sme-dispatch-h"
+                  title="Dispatch"
+                  bodyClassName="flex flex-col gap-2 p-4"
+                >
                   {open.dispatch ? (
                     <>
                       <p className="flex flex-wrap items-center gap-2 text-table">
-                        <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
+                        <GovernanceChip
+                          family="neutral"
+                          icon="user-check"
+                          label="Dispatch approved by"
+                          by={actorName(open.dispatch.by, names)}
+                        />
                         <span className="text-muted-foreground">
-                          {formatDateTime(open.dispatch.at, zone)}.{emailOn ? "" : " You send it from your own email."}
+                          {formatDateTime(open.dispatch.at, zone)}.
+                          {emailOn ? "" : " You send it from your own email."}
                         </span>
                       </p>
                       {made?.id === open.id ? (
-                        <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} emailedTo={made.emailed_to} />
+                        <LinkBox
+                          path={made.path}
+                          expiresAt={made.expires_at}
+                          who={
+                            open.person ? firstName(open.person.name) : "them"
+                          }
+                          emailedTo={made.emailed_to}
+                        />
                       ) : (
                         canWrite &&
                         !open.answer &&
@@ -692,47 +1130,110 @@ export function SmeQuestions({
                                   const fd = new FormData();
                                   fd.set("sme_question_id", open.id);
                                   const r = await approve(rfpId, fd);
-                                  if (!r.ok || !r.path) return void toast.error(r.message);
-                                  setMade({ id: open.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
+                                  if (!r.ok) return void toast.error(r.message);
+                                  if (r.path)
+                                    setMade({
+                                      id: open.id,
+                                      path: r.path,
+                                      expires_at: r.expires_at,
+                                      emailed_to: r.emailed_to,
+                                    });
+                                  else toast.success(r.message);
                                   router.refresh();
                                 })
                               }
                             >
-                              Make a link for {firstName(open.person.name)}
+                              {open.link.on
+                                ? "Make a new link"
+                                : open.link.has
+                                  ? `Put it on ${firstName(open.person.name)}\u2019s link`
+                                  : `Make a link for ${firstName(open.person.name)}`}
                             </Button>
+                            {open.link.on && (
+                              <p className="mt-1 text-meta text-muted-foreground">
+                                It&rsquo;s on {firstName(open.person.name)}
+                                &rsquo;s link for this RFP. A new link replaces
+                                the one they have, which stops working, so
+                                you&rsquo;d send them the new one.
+                              </p>
+                            )}
                           </div>
                         )
                       )}
                     </>
-                  ) : open.status === "pending_dispatch_approval" && !canWrite ? (
-                    <WhoCan action="app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch" lead="Waiting for approval to send." act="approve sending it" />
+                  ) : open.status === "pending_dispatch_approval" &&
+                    !canWrite ? (
+                    <WhoCan
+                      action="app/rfps/[rfp_id]/review/actions.ts approveQuestionDispatch"
+                      lead="Waiting for approval to send."
+                      act="approve sending it"
+                    />
                   ) : open.status === "pending_dispatch_approval" ? (
-                    <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} onLink={setMade} />
+                    <ApproveDispatch
+                      key={open.id}
+                      rfpId={rfpId}
+                      row={open}
+                      actorName={actor}
+                      approve={approve}
+                      focusRef={approveRef}
+                      onLink={setMade}
+                    />
                   ) : (
-                    <p className="text-table text-muted-foreground">No dispatch approval on the record.</p>
+                    <p className="text-table text-muted-foreground">
+                      No dispatch approval on the record.
+                    </p>
                   )}
                 </Card>
 
-                {open.status !== "pending_dispatch_approval" && open.status !== "withdrawn" && (
-                  <Card id="sme-answer-h" title="Their answer" bodyClassName="flex flex-col gap-2 p-4">
-                    {open.answer ? (
-                      <>
-                        <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
-                        <p className="text-meta text-muted-foreground">
-                          Recorded by {actorName(open.answer.by, names)}
-                          {open.answer.at ? `, ${formatDateTime(open.answer.at, zone)}` : ""}
-                        </p>
-                        {open.answer.note && (
-                          <p className={cn("text-table text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>
-                        )}
-                      </>
-                    ) : !canWrite ? (
-                      <WhoCan action="app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer" lead="No answer yet." act="record one" />
-                    ) : (
-                      <RecordAnswer key={open.id} rfpId={rfpId} row={open} actorName={actor} record={record} focusRef={answerRef} />
-                    )}
-                  </Card>
-                )}
+                {open.status !== "pending_dispatch_approval" &&
+                  open.status !== "withdrawn" && (
+                    <Card
+                      id="sme-answer-h"
+                      title="Their answer"
+                      bodyClassName="flex flex-col gap-2 p-4"
+                    >
+                      {open.answer ? (
+                        <>
+                          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
+                            {open.answer.text}
+                          </p>
+                          <p className="text-meta text-muted-foreground">
+                            Recorded by {actorName(open.answer.by, names)}
+                            {open.answer.at
+                              ? `, ${formatDateTime(open.answer.at, zone)}`
+                              : ""}
+                          </p>
+                          {open.answer.note && (
+                            <p
+                              className={cn(
+                                "text-table text-pretty",
+                                open.answer.note.tone === "contradicts"
+                                  ? "text-gov-contradicts"
+                                  : "text-gov-unverified",
+                              )}
+                            >
+                              {open.answer.note.text}
+                            </p>
+                          )}
+                        </>
+                      ) : !canWrite ? (
+                        <WhoCan
+                          action="app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer"
+                          lead="No answer yet."
+                          act="record one"
+                        />
+                      ) : (
+                        <RecordAnswer
+                          key={open.id}
+                          rfpId={rfpId}
+                          row={open}
+                          actorName={actor}
+                          record={record}
+                          focusRef={answerRef}
+                        />
+                      )}
+                    </Card>
+                  )}
               </div>
             </article>
           )}

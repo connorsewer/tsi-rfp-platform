@@ -1,0 +1,73 @@
+{
+ "key": "9296ad0bded41fa0c2a6a6cf32c45374",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c6192c5f419fea9006ad0b8ce4f7887d286232d5a5c8e5d82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6192c5f419fea9006ad0b8ce4f7887d286232d5a5c8e5d82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c6192c5f419fea9006ad0b8ce4f7887d286232d5a5c8e5d82",
+   "delta": "No rewording is recorded for this entry. It is at version 1, with no proposed changes or reviews shown. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c6192c5f419fea9006ad0b8ce4f7887d286232d5a5c8e5d82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6192c5f419fea9006ad0b8ce4f7887d286232d5a5c8e5d82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7242,
+     "noCache": 3,
+     "cacheRead": 6876,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7242,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 6876
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7297
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6192c5f419fea9006ad0b8cd6b9887d2b15d69bc674ef211",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

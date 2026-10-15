@@ -377,9 +377,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
               <LinkPreview db={db} act={act} actorId={actorId} />
               <p className="mt-4 text-table text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
             </div>
-            <div className="mt-5 rounded-md border border-border p-4">
-              <WriterBriefCard brief={brief} due={false} />
-            </div>
+            <WriterBriefCard brief={brief} due={false} className="mt-5" />
           </div>
         ) : (
           <>

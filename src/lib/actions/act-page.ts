@@ -31,6 +31,9 @@ export const ACT_PAGE: Record<string, string> = {
   fact_change_value: "/content/facts",
   fact_adopt_proposal: "/content/facts",
   fact_dismiss_proposal: "/content/facts",
+  fact_set_details: "/content/facts",
+  // D-213: a document's date, which can make an expired file read as current.
+  library_document_set_valid_through: "/content/[id]",
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
@@ -43,6 +46,7 @@ export const ACT_PAGE: Record<string, string> = {
   comment_reopen: "/rfps/[rfp_id]/drafting/document",
   comment_withdraw: "/rfps/[rfp_id]/drafting/document",
   sme_question_send: "/rfps/[rfp_id]/review",
+  sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
   buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
   buyer_answer_record: "/rfps/[rfp_id]/qa",

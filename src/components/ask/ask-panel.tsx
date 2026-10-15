@@ -359,7 +359,7 @@ export function AskPanel({
 
   // The same actions every render, so a finished turn doesn't draw again while another streams.
   // A press that ran changed the page under the panel, and the top bar's Needs you dot: the server's copy is read again.
-  const { press, undoTurn, decideChange } = ask;
+  const { press, undoTurn, decideChange, flagTurn } = ask;
   const pressCard = useCallback(
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>) => {
       // An always-human card's press carries the person's own fields and the records they kept.
@@ -384,9 +384,9 @@ export function AskPanel({
     setWide({ block, asked_at: turn.started_at, opener, settle: full, conversation: askId, awaitingFull: !full });
     if (!full) onSize("full", "click");
   };
-  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide });
+  const latest = useRef({ start, tryAgain, contextNow, pressCard, takeBack, decideChange, flagTurn, say, openWide });
   useEffect(() => {
-    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, say, openWide };
+    latest.current = { start, tryAgain, contextNow, pressCard, takeBack, decideChange, flagTurn, say, openWide };
   });
   const actions = useMemo<TurnActions>(
     () => ({
@@ -405,6 +405,7 @@ export function AskPanel({
       // The review refreshes the page under the panel itself once a decision lands.
       decideChange: (input) => latest.current.decideChange(input),
       undo: (turn_id) => latest.current.takeBack(turn_id),
+      flag: (turn_id, note) => latest.current.flagTurn(turn_id, note),
       wide: (block, turn, opener) => latest.current.openWide(block, turn, opener),
     }),
     [],
@@ -551,7 +552,7 @@ export function AskPanel({
                   </div>
                 )}
                 {/* With earlier turns above, the log is only as tall as its turns, so "Show earlier" and the turns scroll as one. */}
-                <MessageScrollerContent className={cn(full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
+                <MessageScrollerContent className={cn("gap-4", full ? "py-8" : "py-4", ask.earlier && "min-h-0", column)}>
                   {ask.turns.length === 0 && ask.missing ? (
                     <Missing message={ask.missing} />
                   ) : ask.turns.length === 0 ? (
@@ -592,6 +593,7 @@ export function AskPanel({
                             decideHere={ask.acts}
                             readFrom={ask.read_from}
                             undo={ask.undo[t.turn_id]}
+                            flag={ask.flags[t.turn_id]}
                             answered={ask.turns[i + 1]?.question ?? null}
                             actions={actions}
                             sharedBy={ask.shared?.by}
@@ -673,7 +675,12 @@ const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted
 function Lands({ turn, children }: { turn: ShownTurn; children: React.ReactNode }) {
   const [lands] = useState(turn.live);
   return (
-    <MessageScrollerItem messageId={turn.key ?? turn.turn_id} scrollAnchor className={cn(lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}>
+    // A hairline between turns groups each question with its answer (DESIGN.md Ask, turn rhythm).
+    <MessageScrollerItem
+      messageId={turn.key ?? turn.turn_id}
+      scrollAnchor
+      className={cn("border-t border-divider pt-4 first:border-t-0 first:pt-0 has-[[data-markers]]:border-t-0 has-[[data-markers]]:pt-0", lands && "animate-in fade-in-0 slide-in-from-bottom-1 duration-(--dur-2) ease-out-ui")}
+    >
       {children}
     </MessageScrollerItem>
   );
@@ -684,7 +691,7 @@ function Markers({ before, turn, zone }: { before: ShownTurn | null; turn: Shown
   const says = markersBefore(before, turn, zone, new Date());
   if (!says.length) return null;
   return (
-    <div className="mb-6 flex flex-col gap-2">
+    <div data-markers className="mb-4 flex flex-col gap-2">
       {says.map((words) => (
         <Marker key={words}>
           <MarkerContent>{words}</MarkerContent>

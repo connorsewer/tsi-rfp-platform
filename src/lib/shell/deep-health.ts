@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { jobs, settings } from "@/lib/domain/schema";
+import { jobs, requirement_gates, settings } from "@/lib/domain/schema";
 import { backupOn, backupState } from "@/lib/backup/backup";
 import { redact } from "@/lib/log/logger";
 import { stalledTasks, modelErrorsLastHour, type TaskHealth } from "./background-health";
@@ -21,6 +21,8 @@ export interface DeepHealth {
   backup: { on: boolean; last_at: string | null; age_hours: number | null };
   disk: { free_mb: number; total_mb: number; used_pct: number } | null;
   providers: Record<string, { key: boolean; reachable: boolean | null; ms: number | null }>;
+  /** Requirements holding more than one gate row: zero before the one-gate-per-requirement index can ship. */
+  requirements_with_two_gates: number;
 }
 
 /** Where each provider answers, keyless: any HTTP answer (a 401 included) means the network path is open. */
@@ -63,7 +65,13 @@ export async function deepHealth(db: Db, opts: { now?: Date; env?: Record<string
     backup,
     disk,
     providers,
+    requirements_with_two_gates: twoGates(db),
   };
+}
+
+function twoGates(db: Db): number {
+  const twice = db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).groupBy(requirement_gates.requirement_id).having(sql`count(*) > 1`).as("twice");
+  return db.select({ n: sql<number>`count(*)` }).from(twice).get()?.n ?? 0;
 }
 
 function diskOf(dir: string): DeepHealth["disk"] {

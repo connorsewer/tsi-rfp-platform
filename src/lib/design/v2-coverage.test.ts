@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FLAT_SECTIONS, HAND_BUILT_CARDS, OFF_SYSTEM_COLOURS, OWN_CARD_COMPONENTS, PAGE_COVERAGE, RAW_SHADOWS } from "./v2-coverage";
+import { ASK_HAND_BUILT, FLAT_SECTIONS, HAND_BUILT_CARDS, OFF_SYSTEM_COLOURS, OWN_CARD_COMPONENTS, PAGE_COVERAGE, RAW_SHADOWS } from "./v2-coverage";
 
 /**
  * D-206 everywhere (DESIGN.md, "The screen rules"): every page says whether it wears the visual system,
@@ -47,7 +47,7 @@ describe("design v2 coverage", () => {
   });
 
   it("keeps a page marked v2 out of every baseline", () => {
-    const baselines = new Set([...HAND_BUILT_CARDS, ...OWN_CARD_COMPONENTS, ...FLAT_SECTIONS, ...OFF_SYSTEM_COLOURS, ...RAW_SHADOWS]);
+    const baselines = new Set([...ASK_HAND_BUILT, ...HAND_BUILT_CARDS, ...OWN_CARD_COMPONENTS, ...FLAT_SECTIONS, ...OFF_SYSTEM_COLOURS, ...RAW_SHADOWS]);
     const known = new Set(files.map(({ file }) => file));
     // A page is what it draws, so its own .tsx imports count too, one level down (an `@/` path or one
     // beside it): a v2 page that still mounts a hand-built card isn't done.
@@ -77,6 +77,11 @@ describe("design v2 coverage", () => {
     // The card itself, the work panel the cards sit on, and the Document's sheet (paper, not a card).
     const own = new Set(["components/tsi/card.tsx", "components/shell/app-shell.tsx", "components/tsi/sheet.tsx"]);
     expect(offenders(handBuilt).filter((f) => !own.has(f))).toEqual([...HAND_BUILT_CARDS].sort());
+  });
+
+  it("draws Ask's cards with the shared Card", () => {
+    const boxed = (text: string) => strings(text).some((c) => /(?<![\w-])rounded-(md|lg|xl)(?![\w-])/.test(c) && has(c, "border"));
+    expect(offenders(boxed).filter((f) => f.startsWith("components/ask/"))).toEqual([...ASK_HAND_BUILT].sort());
   });
 
   it("has one card component", () => {

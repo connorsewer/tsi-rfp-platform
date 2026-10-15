@@ -207,6 +207,7 @@ One migration, owned by Ask.
 
 - *Do* and *show* classes as tools, generated from definitions (`toolsFor`).
   - A write tool clears the turn's memo (`turnMemo`) before it writes, so a read after the write in the same turn sees it, not what an earlier read kept.
+  - As built (D-214, 15 Oct): a step is offered every read, `act_find`, the acts of the person's page (`lib/ask/act-pages.ts`, held to the pages' buttons by `act-pages.test.ts`) and the acts the conversation called or found. act_find finds any other by a few words, offered from the next step. Every act tool is still built for the turn; only the SDK's `activeTools` narrows.
 - The switch (oversight, 10-09). `ASK_ACTS=on`, on top of `askOn`, turns Ask's acts on. It is off by default, and off in production until staging (D-104) has run them. It goes on nowhere, staging included, before Undo this turn ships (S2c): Ask's tools and manual already tell the person a run act can be undone.
   - Settings › System names it, with what Ask does now.
   - It is checked at the press endpoint and inside `runAction`'s Ask door (`checkAction`), so no path writes with it off.

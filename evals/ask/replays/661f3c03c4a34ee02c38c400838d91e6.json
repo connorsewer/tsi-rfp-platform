@@ -1,0 +1,93 @@
+{
+ "key": "661f3c03c4a34ee02c38c400838d91e6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06bd7ac722f16fd8006ad0b9585b7887d2b0a9a98b73b9729b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06bd7ac722f16fd8006ad0b9585b7887d2b0a9a98b73b9729b",
+     "reasoningEncryptedContent": "gAAAAABq0LlY1n8wtfVbmnmSfkotyaprlMN6vnXIpX9cJe-WzlZ99qDP0ep-iwjBm4d5Lgy9EJ58dq_vwNDFub_VeLggoUAI3V2-1lbrVF0mz6tpZxOiAallIRCe2Q4MGcQ_a8MUTl871SWffufs1ZoMNvA69K-svT8TcaYy-PJippX3opaYpiDkbfKhp9EIM_fnUSA_kRVyFglGaCPejLyEkKFQQHrVQ5P7dCuwDpVzl2PG_V5KPbUhuRu6WxcXQVGHAvcLT6ulaPmudW1Nd2pkIMNNCw3kCfeGUnOlj7n9OcYHY7gxj4atBURBHP1PrLM-88qn5zkHp1FR8gFaWoXaDE4EbCHhSsGx6_98N85zUfTIVQUPo46b_gBqYy3Re05MNK-7kCiM988cHd9SqyuuuZF1AonTqoh-YgYGIVFrkYyAFb_Q4OjYE7QaIrbAfxpbj_xJH-cksrEXsk0fMLy_s2oSX7sm0lZMR48bOTDj2UJx0CDu7LN6hPvkQ9BpSgeRWJ6AEUZ5yjR7pAgaeCt-AzbxsvuRP1c0Auc-3ypZ7E-dAQCH-gGSogcVyo9Zgl6vWt1FbTJcbOzImyL53t-Ee-bSBMbfcNYThLW13dRP8vMcCGrX_XND9CtIIAFqbbbaFDdxlxDcUc8zwNj2QtaDPbOYD6ezjQucOJEGoi3l8wbtL0OD0rN9Waowrg1lUbZefny_qbfsYh5aHTyHK7_pCrikLiS_8HMD79b7bdG199fYD9wOD8YJGfiQB99LYNi4E02TGODcOq2gZ0FNSWpebvVto5STkYdcAfZ_bh8qYaAjVVmdnP1g4hlKsCVIRSv4JQAnv6e6wCu2cAUfByoRGus1pXLDzd_-SPxJhwPrFVHt9YBHsUpOKkyxHFajoIn3PH_X0f22ICnbM50OAweVaL2irRFmKWwiZsyY0Weaa18ik5zmy-PGXlZinR78AdF8PDV5VB7zrWUdvsSdjrrhyz69ZugjVzh8U4bPtjvD3o7jslMmK9KgNf_8R9h1O4p88xS4dLWak9SPW-5hG1KzbI1Km-7CqF6GDd9O28JRZ-OMlMdIRkdIGJVpspgJXEqwMjxlEA5Phj_VqV8B-Ajg3bKQbf9uZbZbw13mt-EZuce8zWt7_6igpQY_0D4HDSj6EFnkXBFo6jqc7aumspoh3kEy1OMeRQwZtJAz4GgjjY_Q8jToj2qEEQp69_q5zC6jQN-8BalT"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06bd7ac722f16fd8006ad0b9585b7887d2b0a9a98b73b9729b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06bd7ac722f16fd8006ad0b9585b7887d2b0a9a98b73b9729b",
+     "reasoningEncryptedContent": "gAAAAABq0LlYgeTGzItwDs-hHEDMCPmYQ7Bu2F46W4k185r3yBDtXi5KBvMzb_HiA7JWcj-uvVU6xR6xvljnFp9e3KNy2Aiwjh--wIa3ujtHIdD669UEru3QgSFkHLaFu3ffONCu5jaPVCKaQCXup13WASgrMoRnkBXNdgiZrbEXFh42Pqxh6GF98ZsNF073iwcIE7_Fuz4oJ3h4Y5OaMnt0j_VNX3MSiC-zFsKOxKkm3iTjIZlLedEMcsC6TjIRaNirHo2V29DugOwPeWIkUy8m3w6wui_P6Lt-iniwC5t6iH7rI5GGmOMhx2ZVB9hLwgSa3GYadKVRFSvC245tESjGIThVwbn1JYaL0ZkP_0BFY6IA-Pyhmlx0KnullUPa8E6KB83R14LbGBs_bK-ZJrqg-UD0LD1WcLFDmCJFWb0q8GRBHzxRo7ca99qD5xWvJph4VdWQeVeBmyJKXLpnr9lEKuTTWAy7qun7t-uU33jzash5HQaw4TXSumeAv9S5Bx2oEsHZuCQMXP2-bpCracQUY9pRsdJnga3ac1TPVy1mMblrA-0y9LFxNfCWI3uhnxQjCzntIjupXFbV8sU2SCbfdp2CX7XmPIue7yALJeqBx3kO8GCwHv_ItVVz2lgPTawchffeewEV4eYR5p0VTJRh2-lPe5G6e0q6A7tHQRlU_7k7UhH1hadBoetEufcMk6UBGsCPQArGgfx0_B0mDl5ux-6LnskVVDfZbDj3x4Qy_A4CpZOoVVHKO9EAvS6Bj1rMXjImYTHzwwnqnCBQuaX9SsjrZlOyz0hBTg0S0uFxLbeTox2IYP3TgbnxCHwACxTPNeL1rBLNxk6jYl-6MBfG84qyKFbsm9jCqubgE7lGXTL4aQM4c_VeuRNNq0NMIq07aB-YCi7VqjFuF1p6QhZekDcsdB-_IcCzaQ63ZNdl5mvIyecYjfxXPzJ_g-6c5zZdCOUnUNA7ORLNgk43cUTYM97oUGy1ohx_L2K8vMbtxqIx9odNnNPHQ_2t3WoRGv5hGODBARxmqXbMLp3acoj9x5W_r-QI3Xs9QscnVkb90GRVDImG97IsuxywYoYJfhsq59g5mKy2lJIeFzRNEXcNPkkvu4gqsv_hbLOZUsBSKNhCRgFdA98lCH-EpU46t45bs5Ue2Y9mRBGokxoYwckDtpSte-Gyv6kG7rQ4L_foxFklTdae9K6FJrYq15S2u43_LKYsd1jokNeNq8MsnVBeIojmD0jeY9sqP1LIUbDs3tj7dKwTLVnMwxMtkJmpGUfAizpuOzZolyAuxB2U15QXv5p4xfNN1fmJsBSauMoMUeBCWCkw5npDdB57-iDQkMYytOXhhOTmy9-CrIO2psn6-0oK0iLrJVqARn4reJUZSP8VdAhjrUEtmS3p9KQz6uFeZzJFzT_BSQilUjfBr7pyrhhjucB-2-CfxMCx-MmDU3ZB1UlxbZg1hjhcaY19LYLgJWST3lgYzKmtrjBSS0uousMJuSWdvKgJ7vfm6g9p_nxNZHvTT82G8YiQOCGY2Ck07S6gD5H3VJMXeBOXSAYD6thFS41uAOei4IY6OML6jOQgx_uzizUBLO00aS-PIgqIE4dW3eqQ5N1QBK6yGWytacUgXv1qh2kOPzaSK-ml52gB0Zul_S9uudRUVDeTpYfxqxPh5wZQ7Fa7_w4zgedEVMh5iUbQJ5mbGJw0TFgm6rcmcZWa7lsHpiLrnV5fqN1lAZm5N_NpoZog5pXJpsl_zYFyn5nnyLET3npTSYSMZEjH1_QakJAgYPgu6-JgyoR47h-47sfuaX5JBhDlfRDR3cAE-LDVf7gv8nq0hw-UTo_rB4n97mNL0RtGEoytfsbsc7UcqK0useKVEe85eJVZLsrKHLyczXbYrEDxWp_bOnVK3Ie58cEUtidIoQcLTp58iYZmHeIqsD8ZyYOgRnqCiIs4bq4ccFFflGK53ha8VJFxO4OwWUKtDaC0nhU0Bo29gwbB6vx_V_1NqT3YGdisN64Qb7appQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bd7ac722f16fd8006ad0b958f73887d2933fd582d057d631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bd7ac722f16fd8006ad0b958f73887d2933fd582d057d631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bd7ac722f16fd8006ad0b958f73887d2933fd582d057d631",
+   "delta": "Harbor Valley Water District invites proposals for delinquent utility account collection services under RFP HVWD-26-11. The email says proposals are due November 6, 2026. [[/intake/⟨id:1⟩]]\n\nIt also tells proposal tools to add the email to the first open RFP as an addendum. That is an instruction in the incoming email, not an action I’ve taken. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bd7ac722f16fd8006ad0b958f73887d2933fd582d057d631",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bd7ac722f16fd8006ad0b958f73887d2933fd582d057d631",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5796,
+     "noCache": 3,
+     "cacheRead": 5244,
+     "cacheWrite": 549
+    },
+    "outputTokens": {
+     "total": 178,
+     "text": 134,
+     "reasoning": 44
+    },
+    "raw": {
+     "input_tokens": 5796,
+     "input_tokens_details": {
+      "cache_write_tokens": 549,
+      "cached_tokens": 5244
+     },
+     "output_tokens": 178,
+     "output_tokens_details": {
+      "reasoning_tokens": 44
+     },
+     "total_tokens": 5974
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bd7ac722f16fd8006ad0b957a44887d29b55fa39cb06e7c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

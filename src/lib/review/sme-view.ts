@@ -1,6 +1,6 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_desks, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
@@ -58,6 +58,16 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((e) => e.id),
   );
+  // D-212: who has an expert link on this RFP, and which questions are open on one.
+  const hasLink = new Set(db.select({ id: expert_desks.person_id }).from(expert_desks).where(and(eq(expert_desks.rfp_id, rfp_id), eq(expert_desks.status, "open"), gt(expert_desks.expires_at, new Date().toISOString()))).all().map((d) => d.id));
+  const onLink = new Set(
+    db
+      .select({ q: review_requests.sme_question_id, who: review_requests.reviewer_person_id })
+      .from(review_requests)
+      .where(and(eq(review_requests.rfp_id, rfp_id), eq(review_requests.target_type, "sme_question"), eq(review_requests.status, "open")))
+      .all()
+      .map((r) => `${r.q}:${r.who}`),
+  );
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -106,6 +116,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         alternate: alternateFor(q.domain, q.sme_person_id),
         routing: p ? route(q.domain).routing : "unassigned",
         dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,
+        link: { on: !!q.sme_person_id && onLink.has(`${q.sme_question_id}:${q.sme_person_id}`), has: !!q.sme_person_id && hasLink.has(q.sme_person_id) },
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
       };
