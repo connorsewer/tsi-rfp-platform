@@ -139,11 +139,11 @@ export default async function AgentsPage() {
         }
       />
 
-      <div>
+      <div className="flex flex-col gap-card-gap">
         {/* Approving for an agent is a writer's. */}
         {canMake && requests.length > 0 && (
           <SettingsGroup id="asks" title="Your agents ask" description="Things only a person may do. Approving answers here approves each one as you.">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col divide-y divide-divider">
               {requests.map((r) => (
                 <AgentRequestCard key={r.request_id} r={r} />
               ))}

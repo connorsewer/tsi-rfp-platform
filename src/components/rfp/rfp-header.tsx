@@ -112,9 +112,14 @@ export function RfpHeader({
     : null;
   return (
     <div data-tour="rfp-header" className="flex flex-col px-4 pt-4 pb-3 transition-[padding] duration-(--dur-2) ease-out-ui @xl:px-rfp @xl:group-data-condensed/head:py-2.5">
-      <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
-        {/* Phones: the name takes two lines and the tier wraps under it, rather than a clipped name. */}
-        <h1 className="min-w-0 truncate text-rfp-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
+      <div className="flex min-w-0 items-center gap-x-3 @max-3xl:flex-wrap @max-3xl:gap-y-1.5 @xl:group-data-condensed/head:flex-nowrap">
+        {/* A long name takes two lines beside the tags rather than a clipped one. In a narrow pane (a phone, or the
+            work panel beside a docked Ask or the evidence panel) it takes the whole row and the tags wrap under it.
+            Folded, the name row stays one line. */}
+        <h1
+          className="line-clamp-2 min-w-0 text-rfp-title font-semibold @max-3xl:basis-full @xl:group-data-condensed/head:line-clamp-1 @xl:group-data-condensed/head:basis-auto"
+          title={rfp.rfp_name}
+        >
           {rfp.rfp_name}
         </h1>
         {rfp.support_tier ? (

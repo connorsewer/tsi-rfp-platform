@@ -7,7 +7,8 @@
  *
  * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft (done); 3 Review, Q&A, Word changes and Activity (done);
  * 4 the places: Today, RFPs, Intake, the Library, People and Insights (done);
- * 5 Settings and the pages people outside the team see.
+ * 5 Settings and the pages people outside the team see (done). Every page is on v2, so a new page is
+ * listed as "v2" and every baseline below only ever stays empty or shrinks.
  */
 export type Coverage = "v2" | "redirect" | 1 | 2 | 3 | 4 | 5;
 
@@ -58,18 +59,18 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   people: "v2",
   insights: "v2",
 
-  settings: 5,
-  "settings/people": 5,
-  "settings/crm": 5,
-  "settings/agents": 5,
-  "settings/system": 5,
-  "settings/system/activity": 5,
-  "settings/system/cases": 5,
-  "settings/system/labels": 5,
-  policy: 5,
-  "r/[token]": 5,
-  "sign-in": 5,
-  "welcome/[token]": 5,
+  settings: "v2",
+  "settings/people": "v2",
+  "settings/crm": "v2",
+  "settings/agents": "v2",
+  "settings/system": "v2",
+  "settings/system/activity": "v2",
+  "settings/system/cases": "v2",
+  "settings/system/labels": "v2",
+  policy: "v2",
+  "r/[token]": "v2",
+  "sign-in": "v2",
+  "welcome/[token]": "v2",
 };
 
 /**
@@ -77,23 +78,13 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
  * shared `Card` (components/tsi/card.tsx). On v2 a white box on the work panel is a card, so it is one
  * component with one header band, edge, radius and shadow.
  */
-export const HAND_BUILT_CARDS = [
-  "app/r/[token]/entry-view.tsx",
-  "app/r/[token]/frame.tsx",
-  "app/r/[token]/intake-route-view.tsx",
-  "app/r/[token]/loading.tsx",
-  "app/r/[token]/page.tsx",
-  "components/review-link/link-comments.tsx",
-  "components/shell/guide-dialog.tsx",
-];
+export const HAND_BUILT_CARDS: string[] = [];
 
 /** A component of its own named `Card`: one card component draws every card. */
 export const OWN_CARD_COMPONENTS: string[] = [];
 
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
-export const FLAT_SECTIONS = [
-  "app/settings/system/page.tsx",
-];
+export const FLAT_SECTIONS: string[] = [];
 
 /** A colour that is not a token in globals.css: a Tailwind palette name the theme doesn't define, or a literal in brackets. */
 export const OFF_SYSTEM_COLOURS = ["components/extract/pdf-page.tsx"];

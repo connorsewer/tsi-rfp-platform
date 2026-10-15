@@ -48,7 +48,7 @@ export default async function CrmSettingsPage() {
         title="CRM"
         meta={`${linked > 0 ? `${linked.toLocaleString()} ${linked === 1 ? "RFP" : "RFPs"} linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}
       />
-      <div>
+      <div className="flex flex-col gap-card-gap">
         {connected && (
           <SettingsGroup
             id="sync"

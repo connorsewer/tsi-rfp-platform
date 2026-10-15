@@ -17,6 +17,7 @@ import { REVIEWER_ACTION_LABEL, type LinkState, type ReviewerAction, type Review
 import { expertQuestionFor, reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntryPath, type PacketEntry } from "@/lib/library/recheck-packets";
 import { actorName } from "@/lib/shell/people";
+import { Card } from "@/components/tsi/card";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import { recordExpertAnswerAction, recordReviewAction, replyOnLinkAction } from "./actions";
 import { LinkComments } from "@/components/review-link/link-comments";
@@ -109,7 +110,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   return (
     <Frame>
       {link.state === "completed" && (
-        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-surface-subtle p-5">
+        <Card as="div" attrs={{ role: "status" }} bodyClassName="flex flex-col gap-2 p-5">
           <h2 className="text-title-sm font-semibold">
             Thanks, {firstName(reviewer)}. {firstName(requester)} sees this now.
           </h2>
@@ -126,7 +127,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             ) : (
               <p className="text-body">That was the last one. All {entries.length} are done.</p>
             ))}
-        </section>
+        </Card>
       )}
       {back}
       <header className="flex flex-col gap-1.5">
@@ -195,11 +196,8 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
       )}
 
       {answer ? (
-        <section aria-labelledby="a-h" className="flex flex-col gap-3">
-          <h2 id="a-h" className="text-title-sm font-semibold">
-            {request.target_type === "response_item" ? "Our proposed answer" : "The library answer"}
-          </h2>
-          <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 font-reading text-reading text-pretty sm:p-5">
+        <div className="flex flex-col gap-3">
+          <Card id="a-h" title={request.target_type === "response_item" ? "Our proposed answer" : "The library answer"} bodyClassName="flex flex-col gap-4 p-4 font-reading text-reading text-pretty sm:p-5">
             {/* D-060: bold, italic and lists read as formatting; markers inside each run of words. */}
             <RichBlocks
               text={answer.text}
@@ -225,7 +223,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
                 )
               }
             />
-          </div>
+          </Card>
           {packet.characterLimit ? (
             shownLength > packet.characterLimit ? (
               <FormError quiet>
@@ -238,32 +236,34 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             )
           ) : null}
           {packet.sources.length > 0 ? (
-            <details className="group rounded-md border border-border bg-surface">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-                <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90" />
-                What the answer is based on ({packet.sources.length})
-              </summary>
-              <ol className="flex flex-col divide-y divide-border border-t border-border">
-                {packet.sources.map((s) => {
-                  const trust = encode("trust", s.trust_status);
-                  return (
-                    <li key={s.content_item_id} id={`source-${s.rank}`} className="flex flex-col gap-1.5 px-4 py-3 text-table">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-tertiary tabular-nums">{s.rank}</span>
-                        {/* A chip only where a source differs: approved is the norm. */}
-                        {s.trust_status !== "approved_trusted" && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
-                      </span>
-                      <span className="font-semibold text-pretty">{s.title}</span>
-                      <span className="line-clamp-6 text-pretty whitespace-pre-line text-muted-foreground">{s.excerpt}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </details>
+            <Card as="div">
+              <details className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90" />
+                  What the answer is based on ({packet.sources.length})
+                </summary>
+                <ol className="flex flex-col divide-y divide-divider border-t border-divider">
+                  {packet.sources.map((s) => {
+                    const trust = encode("trust", s.trust_status);
+                    return (
+                      <li key={s.content_item_id} id={`source-${s.rank}`} className="flex flex-col gap-1.5 px-4 py-3 text-table">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-tertiary tabular-nums">{s.rank}</span>
+                          {/* A chip only where a source differs: approved is the norm. */}
+                          {s.trust_status !== "approved_trusted" && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
+                        </span>
+                        <span className="font-semibold text-pretty">{s.title}</span>
+                        <span className="line-clamp-6 text-pretty whitespace-pre-line text-muted-foreground">{s.excerpt}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            </Card>
           ) : (
             request.target_type === "response_item" && <p className="text-table text-muted-foreground">No source was recorded for this answer.</p>
           )}
-        </section>
+        </div>
       ) : (
         <Notice level={2} title="The item behind this link is gone.">
           Ask {firstName(requester)} for a new link.
@@ -313,7 +313,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
   return (
     <Frame>
       {done && (
-        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-surface-subtle p-5">
+        <Card as="div" attrs={{ role: "status" }} bodyClassName="flex flex-col gap-2 p-5">
           <h2 className="text-title-sm font-semibold">
             Thanks, {who}. {firstName(requester)} sees your answer now.
           </h2>
@@ -321,7 +321,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           <p className="text-body text-muted-foreground">
             Recorded {formatDateTime(request.completed_at)}. If you need to add something, ask {firstName(requester)} for a new link.
           </p>
-        </section>
+        </Card>
       )}
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
@@ -337,12 +337,9 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
         {!done && <FirstTouch who={firstName(requester)} kind="question" />}
       </header>
 
-      <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">
-        <h2 id="ask-h" className="text-title-sm font-semibold text-pretty">
-          {p.question.subject}
-        </h2>
+      <Card id="ask-h" title={p.question.subject} bodyClassName="p-4 sm:p-5">
         <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
-      </section>
+      </Card>
 
       {p.requirement && (
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
@@ -364,15 +361,17 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
       )}
 
       {p.draft && (
-        <details className="group rounded-md border border-border bg-surface">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-            <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90" />
-            Our answer so far (version {p.draft.version})
-          </summary>
-          <div className="flex flex-col gap-4 border-t border-border p-4 font-reading text-reading text-pretty">
-            <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
-          </div>
-        </details>
+        <Card as="div">
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+              <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90" />
+              Our answer so far (version {p.draft.version})
+            </summary>
+            <div className="flex flex-col gap-4 border-t border-divider p-4 font-reading text-reading text-pretty">
+              <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
+            </div>
+          </details>
+        </Card>
       )}
 
       {!done && (

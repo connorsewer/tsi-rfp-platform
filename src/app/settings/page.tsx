@@ -72,7 +72,7 @@ export default async function SettingsPage() {
       <SectionKeys acts={[]} />
       <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-card-gap">
         <SettingsGroup
           id="sign-in"
           title="Sign-in"
