@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { toast } from "sonner";
 import { TableBlockView } from "@/components/ask/blocks/table-block";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import type { KeptTable } from "@/lib/insights/kept";
@@ -44,15 +45,12 @@ export function KeptTables({ tables }: { tables: KeptTable[] }) {
         t.shown.ok ? (
           <TableBlockView key={t.table_id} block={t.shown.block} say={(line) => toast(line)} remove={() => void remove(t.table_id)} />
         ) : (
-          <section key={t.table_id} aria-label={t.title} className="flex flex-col gap-1.5 rounded-md border border-border px-2.5 py-2">
-            <h3 className="text-table font-semibold text-pretty">{t.opens ? <TextLink href={t.opens}>{t.title}</TextLink> : t.title}</h3>
-            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-table text-muted-foreground">
-              <span className="text-pretty">{t.shown.says}</span>
-              <Button type="button" variant="outline" size="xs" onClick={() => void remove(t.table_id)}>
-                Remove
-              </Button>
-            </p>
-          </section>
+          <Card key={t.table_id} title={t.opens ? <TextLink href={t.opens}>{t.title}</TextLink> : t.title} heading="h3" oneRow attrs={{ "aria-label": t.title }} bodyClassName="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-3 text-table text-muted-foreground">
+            <span className="text-pretty">{t.shown.says}</span>
+            <Button type="button" variant="outline" size="xs" onClick={() => void remove(t.table_id)}>
+              Remove
+            </Button>
+          </Card>
         ),
       )}
     </div>
