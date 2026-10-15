@@ -224,6 +224,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-218 | 2026-10-15 | A person attaches files in Ask, and Ask places them where the app's own uploads do, on a card they press | here |  |
 | D-220 | 2026-10-15 | The support tier stays a person's to set after the plan, until the package goes out | here |  |
 | D-221 | 2026-10-15 | A Lead-in kind the response carries word for word, Finance as its own category, and Ask plain that answers hold no graphics | here | Amends D-208 |
+| D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -577,6 +578,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - No migration (`action` enum widened in TypeScript only), no new event type, no policy change.
 
 ## D-177 · 2026-10-08 · The branded proposal, in Draft from the day drafting starts
+- **Amended by D-225:** a super admin downloads it at any stage; before it opens, the file is marked DRAFT.
 - **Why.** Connor (8 Oct): Nikki reformats every export into her Word templates by hand. He wants the system's output "perfectly mapped" into those templates, and the branded package in Draft, not Submit, as soon as Plan & assign is closed out, so the team works on the full package while they write. Nikki picked the light editorial cover; the templates' KPI numbers are approved facts and stay as they are.
 - **Templates.** Five of Nikki's .dotx files ship read-only in `assets/proposal-templates/`, named by line of business: TSI (ARM, Healthcare RCM and CX BPO), DebtNext, TSI Canada, VetVantage, UAS (loan servicing). The TSI light cover can carry the ARM, Healthcare RCM or CX BPO lockup from tsico.com's brand guidelines. An RFP starts on its entity's template, then its line of business's.
 - **Fill.** The template's own XML is filled, never rebuilt (`lib/export/proposal/fill.ts`): one cover kept; every [bracket] the app has a value for filled in the body and running headers, words split across runs included; the letter signed by the brand's usual signer (Joel Petersen for TSI, Paul Goske for DebtNext) or a line-of-business owner (Jeff Mersmann, Angela Armstrong, Thad Rooney); the table of contents marked to rebuild when Word opens; the executive summary from the RFP's own executive summary answer; the response in the RFP's order and headings (Heading 2 to 4 under "Proposal response"), each question and answer cloned from the template's own sample paragraphs, bullets in its bullet styles; one appendix per exhibit sent with the bid. A bracket nobody gave a value for stays exactly as written and is listed, so nothing is guessed. Grey guidance goes once its part is filled.
@@ -586,6 +588,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - Two event types (`proposal.settings_saved`, `proposal.downloaded`). No migration, no policy change.
 
 ## D-178 · 2026-10-08 · Nikki's 8 Oct call: small fixes, $20 of OpenAI a person a week, drafting notes and one record for proposed changes
+- **Amended by D-225:** the RFP header's Export shows to a super admin at every stage.
 - **Amended by D-182:** the one weekly pool became a personal allowance with a quarter of each pool kept for system work.
 - **Why.** Nikki's call on 8 Oct, and Connor's go on waves 0 to 2 the same day.
 - **Ceiling.** OpenAI's weekly ceiling is now $20 for each person with a working writer or super admin sign-in (`policy.spend.per_user_usd`, approved by Connor). Viewers and turned-off accounts don't count, and the count is never below one. It is still one weekly pool checked before every call (D-158), not a separate allowance per person; `ai_runs` doesn't record who asked. `OPENAI_SPEND_CEILING_USD`, when set, still overrides it with a flat number, so the server variable has to be removed for this to apply. Settings › System shows the allowance a person and the count.
@@ -1095,3 +1098,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Finance.** `finance` joins the categories a row or a gate takes (`REQUIREMENT_CATEGORIES`), after pricing, and "finance" joins the finance domain's keywords, so a Finance row routes to the finance owner. The reading prompt's category list is unchanged.
 - **Graphics.** Ask's manual says an answer holds words only: a picture, chart or sample report can't go into one yet, Answers has no button for it, and it goes with the bid as an exhibit under Forms and exhibits on Requirements, where a library file attaches.
 - `src/lib/write/{lead-in,document}.ts`, `src/lib/extract/{edit,obligation,requirements,details}.ts`, `src/lib/export/{docx,word}.ts`, `src/lib/export/proposal/{build,fill}.ts`, `src/lib/ask/{manual,views/document}.ts`, `src/lib/retrieve/domains.ts`, `src/components/write/document-view.tsx`, `src/components/extract/{requirements-view,requirement-edit}.tsx`.
+
+## D-225 · 2026-10-15 · A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT
+- **Why.** Connor (15 Oct), after FAU was held up: a super admin must be able to export an RFP's drafts and content at any point, whatever state it is in, so a stuck RFP can still go out for a read. D-220 fixed FAU's one case; this covers the rest.
+- **What changed.** The Word working copy and the approved answers never had a stage gate. The branded proposal did: it opens only from Draft (D-177). Now:
+  - A super admin downloads the branded proposal in any state (`proposalTakeable`, the file route). Before it opens, the file is a draft: its name ends "proposal DRAFT.docx", a bold line leads the response ("DRAFT. Not ready to submit: taken before the tier and plan were confirmed…"), and every running header reads "DRAFT · <client>". A question with no answer is an empty box, tagged, so an edited copy can still come back. The cover is left as the template draws it.
+  - Draft › Proposal, closed, still names the step that opens it, and offers a super admin "Download as a draft" beside it. The details form stays closed: saving them still waits for the plan.
+  - The RFP header's Export shows to a super admin at every stage once questions exist, not only from Draft or the first draft (D-178).
+  - Ask's `word_copy` hands a super admin the same link, labelled as a draft. Its description is unchanged.
+- **What it doesn't do.** Exporting approves, saves, moves or confirms nothing. A writer's rules are unchanged.
+- **Record.** Each download is a `proposal.downloaded` event as before, once per distinct file, with `draft: true` on one taken before the proposal opened.
+- `src/lib/export/proposal/{build,fill}.ts`, `src/app/rfps/[rfp_id]/drafting/proposal/{page.tsx,file/route.ts}`, `src/components/rfp/rfp-header.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`, `src/lib/ask/{word-copy,tools}.ts`.
