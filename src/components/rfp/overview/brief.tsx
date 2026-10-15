@@ -16,7 +16,8 @@ import { SystemMark } from "./system-mark";
 export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed: boolean }) {
   const system = verdict.system;
   return (
-    <section aria-labelledby="ov-decision" className="flex flex-col gap-4 rounded-md border border-border bg-surface p-5 shadow-raised @xl:p-6">
+    // A card with no band: the decision word is its headline.
+    <Card attrs={{ "aria-labelledby": "ov-decision" }} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
       <div className="flex flex-col gap-1">
         <h2 id="ov-decision" className="text-meta text-muted-foreground">
           {closed ? "Outcome" : "Decision"}
@@ -46,7 +47,7 @@ export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed
           {verdict.read && <p className="max-w-measure text-table text-pretty text-muted-foreground">{verdict.read}</p>}
         </div>
       )}
-    </section>
+    </Card>
   );
 }
 

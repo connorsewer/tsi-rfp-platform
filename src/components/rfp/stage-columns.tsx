@@ -1,20 +1,20 @@
+import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
 
 /**
- * The read-and-act stage pages (Decide, Checklist, Export): the numbered sections on the
- * left, and a sticky rail on the right with the verdict, the counts and the act that is open
+ * The read-and-act stage pages (Decide, Checklist, Export): the numbered section cards on the
+ * left, and a sticky rail card on the right with the verdict, the counts and the act that is open
  * now, so the act never sits below the reading. Under 56rem the rail stacks above. The rail has
  * no scroller of its own: the page scrolls, and the rail rides along.
  */
 export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode; railLabel: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-x-10 gap-y-8 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-8 @4xl:order-first">{children}</div>
-      <aside
-        aria-label={railLabel}
-        className="order-first flex min-w-0 flex-col gap-5 @4xl:sticky @4xl:top-0 @4xl:order-none @4xl:self-start @4xl:pb-4"
-      >
-        {rail}
+    <div className="grid items-start gap-card-gap @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-card-gap @4xl:order-first">{children}</div>
+      <aside aria-label={railLabel} className="order-first min-w-0 @4xl:sticky @4xl:top-0 @4xl:order-none @4xl:self-start @4xl:pb-4">
+        <Card as="div" bodyClassName="flex flex-col gap-4 p-4">
+          {rail}
+        </Card>
       </aside>
     </div>
   );
@@ -23,7 +23,7 @@ export function StageColumns({ rail, railLabel, children }: { rail: React.ReactN
 /** One block of the rail: a quiet sentence-case label, then its content. Blocks after the first sit under a rule. */
 export function RailBlock({ id, label, children, className }: { id: string; label: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("flex flex-col gap-1.5 border-t border-border pt-5 first:border-t-0 first:pt-0", className)}>
+    <section aria-labelledby={id} className={cn("flex flex-col gap-1.5 border-t border-divider pt-4 first:border-t-0 first:pt-0", className)}>
       <h2 id={id} className="text-meta font-semibold text-muted-foreground">
         {label}
       </h2>

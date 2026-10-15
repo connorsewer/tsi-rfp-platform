@@ -5,7 +5,7 @@
  * a page marked "v2" may not appear in a baseline below, and a baseline can only shrink (an entry
  * whose file no longer needs it fails until it is taken off).
  *
- * The waves, most-used first: 1 Triage and Plan; 2 Draft; 3 Review, Submit, Debrief and Activity;
+ * The waves, most-used first: 1 Triage and Plan, and the stage pages that share their sections (done); 2 Draft; 3 Review, Submit, Debrief and Activity;
  * 4 the places (Today's detail pane, RFPs, Intake, the Library's lists, People, Insights);
  * 5 Settings and the pages people outside the team see.
  */
@@ -18,31 +18,31 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]": "redirect",
 
   "rfps/[rfp_id]/overview": "v2",
+  "rfps/[rfp_id]/decision": "v2",
+  "rfps/[rfp_id]/decision/summary": "v2",
+  "rfps/[rfp_id]/plan": "v2",
+  "rfps/[rfp_id]/package": "v2",
+  "rfps/[rfp_id]/drafting/proposal": "v2",
+  "rfps/[rfp_id]/review/final-qa": "v2",
+  "rfps/[rfp_id]/export": "v2",
+  "rfps/[rfp_id]/submission": "v2",
+  "rfps/[rfp_id]/submission/debrief": "v2",
+  // The workbenches: a full-bleed table and its detail pane, no cards (DESIGN.md, D-206 Elevation).
+  "rfps/[rfp_id]/requirements": "v2",
+  "rfps/[rfp_id]/extraction": "v2",
   "content/[id]": "v2",
   "content/[id]/compare/[other]": "v2",
-
-  "rfps/[rfp_id]/package": 1,
-  "rfps/[rfp_id]/requirements": 1,
-  "rfps/[rfp_id]/extraction": 1,
-  "rfps/[rfp_id]/decision": 1,
-  "rfps/[rfp_id]/decision/summary": 1,
-  "rfps/[rfp_id]/plan": 1,
 
   "rfps/[rfp_id]/drafting": 2,
   "rfps/[rfp_id]/drafting/document": 2,
   "rfps/[rfp_id]/drafting/library": 2,
   "rfps/[rfp_id]/drafting/registry": 2,
-  "rfps/[rfp_id]/drafting/proposal": 2,
   "rfps/[rfp_id]/drafting/changes": 2,
 
   "rfps/[rfp_id]/review": 3,
   "rfps/[rfp_id]/review/approve": 3,
-  "rfps/[rfp_id]/review/final-qa": 3,
   "rfps/[rfp_id]/qa": 3,
-  "rfps/[rfp_id]/submission": 3,
-  "rfps/[rfp_id]/export": 3,
   "rfps/[rfp_id]/export/changes/[import_id]": 3,
-  "rfps/[rfp_id]/submission/debrief": 3,
   "rfps/[rfp_id]/timeline": 3,
 
   today: 4,
@@ -99,8 +99,6 @@ export const HAND_BUILT_CARDS = [
   "components/library/owner-suggestions.tsx",
   "components/library/repeated-edits.tsx",
   "components/review-link/link-comments.tsx",
-  "components/rfp/overview/brief.tsx",
-  "components/rfp/overview/next-done.tsx",
   "components/shell/guide-dialog.tsx",
   "components/today/queue.tsx",
   "components/write/answer-acts.tsx",
@@ -114,14 +112,10 @@ export const OWN_CARD_COMPONENTS = ["components/insights/parts.tsx"];
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS = [
   "app/content/owners/page.tsx",
-  "app/rfps/[rfp_id]/decision/page.tsx",
   "app/rfps/[rfp_id]/export/changes/[import_id]/page.tsx",
-  "app/rfps/[rfp_id]/package/page.tsx",
-  "app/rfps/[rfp_id]/plan/page.tsx",
   "app/settings/people/page.tsx",
   "app/settings/system/page.tsx",
   "components/qa/buyer-qa-view.tsx",
-  "components/rfp/who-is-on-it.tsx",
   "components/write/review-links-panel.tsx",
 ];
 

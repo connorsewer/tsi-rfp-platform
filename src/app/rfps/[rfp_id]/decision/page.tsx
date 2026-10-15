@@ -17,7 +17,8 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
-import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { WhoCan } from "@/components/shell/who-can";
@@ -104,10 +105,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     if (!notes.length && !canAdd) return null;
     const late = after ? notesAfter(notes, after) : 0;
     return (
-      <section aria-labelledby="team-h" className="flex flex-col gap-3">
-        <h2 id="team-h" className="text-title-sm font-semibold">
-          From the team
-        </h2>
+      <Card id="team-h" title="From the team" bodyClassName="flex flex-col gap-3 p-4">
         <TeamNoteList notes={notes.map((n) => teamNoteWords(n, who, zone))} />
         {late > 0 && (
           <Quiet>
@@ -115,7 +113,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </Quiet>
         )}
         {canAdd && <AddPackageNote rfpId={rfp_id} actorName={signed.name} max={TEAM_NOTE_MAX} add={addPackageNote} />}
-      </section>
+      </Card>
     );
   };
 
@@ -142,10 +140,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     const passed = decisions[0] ?? null;
     const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
     return (
-      <PageFrame width="split">
+      <PageFrame width="split" className="gap-card-gap">
         {passed ? (
-          <section aria-labelledby="verdict-h" className="flex flex-col gap-1.5">
-            <h2 id="verdict-h" className="text-title-sm font-semibold">{label(passed.decision)}</h2>
+          <Card id="verdict-h" title={label(passed.decision)} bodyClassName="flex flex-col gap-1.5 p-4">
             <p className="text-meta text-muted-foreground">
               {who(passed.decision_owner_id)} · {formatDateTime(passed.decided_at)} · recorded without a decision package
             </p>
@@ -153,27 +150,25 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-table">
               <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
             </p>
-          </section>
+          </Card>
         ) : (
-          <EmptyState
-            variant="panel"
-            title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
-            action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
-          />
+          <Card id="package-h" title="Decision package" bodyClassName="px-4">
+            <EmptyState
+              variant="panel"
+              title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
+              action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
+            />
+          </Card>
         )}
         {fromTheTeam(null)}
         {canPass && (
-          <details className="group/pass border-t border-border pt-5">
-            <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none select-none focus-visible:focus-ring">Record no pursue now</summary>
-            <div className="mt-3">
-              <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
-            </div>
-          </details>
+          <Card id="pass-h" title="Record no pursue now" bodyClassName="p-4">
+            <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
+          </Card>
         )}
-        <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
-          <SectionHeading id="track-record-h" title="Similar past bids" />
+        <Card id="track-record-h" title="Similar past bids" bodyClassName="p-4">
           <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
-        </section>
+        </Card>
       </PageFrame>
     );
   }
@@ -283,7 +278,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       {!canDecide && leadership}
 
       {canDecide && (
-        <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
+        <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-divider pt-4">
           <h2 id="pursue-h" className="text-title-sm font-semibold">
             Record pursue decision
           </h2>
@@ -300,13 +295,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         </section>
       )}
       {!canDecide && !final && (
-        <Quiet className="border-t border-border pt-5">
+        <Quiet className="border-t border-divider pt-4">
           {rfp.lifecycle_state.endsWith("_closed") ? "This RFP closed without a pursue decision." : "No pursue decision is open on this RFP yet."}
         </Quiet>
       )}
 
       {canAuthorize && canWrite && (
-        <details className="group/pre border-t border-border pt-5">
+        <details className="group/pre border-t border-divider pt-4">
           <summary className="w-fit cursor-pointer rounded-xs text-table font-medium outline-none select-none focus-visible:focus-ring">Or authorize work before the decision</summary>
           <div className="mt-3">
             <PreDecisionForm
@@ -324,7 +319,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       )}
 
       {canAssignTier && (
-        <section aria-labelledby="tier-h" className="flex flex-col gap-3 border-t border-border pt-5">
+        <section aria-labelledby="tier-h" className="flex flex-col gap-3 border-t border-divider pt-4">
           {/* The tier is confirmed with the plan drafted for it, on Plan & assign. */}
           <h2 id="tier-h" className="text-title-sm font-semibold">
             Confirm tier and plan
@@ -360,13 +355,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const nothing = [!hasMissing && "no missing information or assumptions", !hasSimilar && "no similar past bids yet", !hasAudit && "no runs recorded for this decision yet"].filter(Boolean) as string[];
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="wide" className="gap-card-gap">
       <DecideKeys hasForm={canDecide && canWrite} />
-      <SectionHeading
-        title="Decision package"
-        meta={
-          <>
-            Version {pkg.version} · {formatDateTime(pkg.generated_at)}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-table text-muted-foreground tabular-nums">
+          <span className="font-semibold text-foreground">Decision package</span> · version {pkg.version} · {formatDateTime(pkg.generated_at)}
             {pkgRun && (
               <>
                 {" · "}
@@ -375,14 +368,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 </TextLink>
               </>
             )}
-          </>
-        }
-        actions={canWrite ? generate : undefined}
-      />
+        </p>
+        {canWrite && generate}
+      </div>
 
       <StageColumns rail={rail} railLabel="Recommendation and decision">
           {fromTheTeam(pkg.generated_at)}
-          <div className="border-t border-border">
+          <div className="flex flex-col gap-card-gap">
             <Section n={1} id="s-recommendation" title="Summary" ev={runEv}>
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
             </Section>
@@ -569,20 +561,25 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
             )}
             {nothing.length > 0 && (
-              <p className="border-t border-border py-4 pl-7 text-table text-pretty text-muted-foreground">
+              <p className="px-4 text-table text-pretty text-muted-foreground">
                 {nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.
               </p>
             )}
           </div>
 
           {/* The what-if weights are for the curious; they open on request. */}
-          <details className="group/whatif flex flex-col gap-3 border-t border-border pt-4">
-            <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none focus-visible:focus-ring">What-if weights</summary>
-            <p className="mt-1 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>
-            <div className="mt-3">
-              <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
-            </div>
-          </details>
+          <Card id="whatif-h" title="What-if weights" bodyClassName="px-4 py-3">
+            <details className="group/whatif">
+              <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                <span className="prose-link group-open/whatif:hidden">Try other weights</span>
+                <span className="prose-link hidden group-open/whatif:inline">Hide the weights</span>
+              </summary>
+              <p className="mt-2 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>
+              <div className="mt-3">
+                <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
+              </div>
+            </details>
+          </Card>
     </StageColumns>
     </PageFrame>
   );

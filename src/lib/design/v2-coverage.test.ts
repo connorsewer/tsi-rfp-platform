@@ -55,6 +55,9 @@ describe("design v2 coverage", () => {
   });
 
   it("draws every card with the shared Card", () => {
+    // A heuristic, read off class strings: a rounded-md/lg/xl box with a solid border and either the
+    // surface fill or the raised shadow. A dashed box (an empty or suggested state) and a pill are not
+    // cards; a card assembled across several strings or from a variable will pass unseen.
     const handBuilt = (text: string) =>
       strings(text).some(
         (c) => /(?<![\w-])rounded-(md|lg|xl)(?![\w-])/.test(c) && has(c, "border") && !has(c, "border-dashed") && (has(c, "bg-surface") || has(c, "shadow-raised")),
@@ -79,7 +82,7 @@ describe("design v2 coverage", () => {
   });
 
   it("raises things with the theme's two shadows", () => {
-    const raw = (text: string) => strings(text).some((c) => /(?<![\w-])shadow(?:-(?:xs|sm|md|lg|xl|2xl))?(?![\w-])/.test(c));
+    const raw = (text: string) => strings(text).some((c) => /(?<![\w-])shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner))?(?![\w-])/.test(c));
     expect(offenders(raw)).toEqual([...RAW_SHADOWS].sort());
   });
 });

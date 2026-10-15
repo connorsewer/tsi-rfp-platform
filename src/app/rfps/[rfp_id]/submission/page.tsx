@@ -127,7 +127,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           ))}
         </dl>
       </RailBlock>
-      <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+      <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {next && canWrite && (
           <Link href={next.href} className={buttonVariants({ variant: "default" })}>
             {next.label}
@@ -151,8 +151,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         ]}
       />
       <StageColumns rail={rail} railLabel="Readiness and the next act">
-        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
-        <div>
+        <div className="flex flex-col gap-card-gap">
         <Section n={1} id="s-ready" title="Readiness" aside={<span className="text-meta text-muted-foreground tabular-nums">{checklist.length} checks</span>}>
           <ul className="flex flex-col">
             {checklist.map((item) => {

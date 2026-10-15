@@ -126,7 +126,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
       </RailBlock>
       {canDownload && (
-        <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+        <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
           <Button
             type="button"
             pending={downloading}
@@ -162,8 +162,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
       }}
     >
       <StageColumns rail={rail} railLabel="What the proposal holds and the download">
-        {/* Change 16: no wrapper rule above Section 1; Section owns the separators. */}
-        <div>
+        <div className="flex flex-col gap-card-gap">
           <Section n={1} id="proposal-look" title="Template and look">
             <div className="flex flex-col gap-1.5">
               <label htmlFor={ids.template} className="text-table">
@@ -279,7 +278,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="closing_line" label="Closing line" hint="One line that points to the next step." area rows={2} {...field} />
           </Section>
         </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+        <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-4">
           <Button type="submit" variant="outline" pending={saving}>
             Save
           </Button>

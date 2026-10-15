@@ -11,7 +11,8 @@ import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -146,9 +147,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   );
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
-      <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
-      <Table fixed frameClassName="border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+      <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
@@ -156,7 +156,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {h}
               </TableHead>
             ))}
-            <TableHead className="w-13">
+            <TableHead className="w-17">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>
@@ -213,16 +213,19 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           })}
         </TableBody>
       </Table>
-      {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}
-    </section>
+      {canEdit && (
+        <div className="border-t border-divider px-4 py-3">
+          <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />
+        </div>
+      )}
+    </Card>
   );
 
   return (
-    <PageFrame>
+    <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
       {milestones.length > 0 && (
-        <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3">
-          <SectionHeading id="confirm-h" title="Confirm tier and plan" />
+        <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {canConfirm && planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
           ) : canConfirm ? (
@@ -271,7 +274,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   : "The tier and plan are confirmed once the RFP is pursued."}
             </p>
           )}
-        </section>
+        </Card>
       )}
 
       <WhoIsOnIt
@@ -299,8 +302,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         }
       />
 
-      <SectionHeading
+      <Card
+        id="plan-h"
         title={<span className="whitespace-nowrap">Project plan</span>}
+        bodyClassName="flex flex-col gap-4 p-4"
         meta={
           milestones.length
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline${planned ? ` for ${label(planned).toLowerCase()}` : ""}`
@@ -328,8 +333,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             />
           )
         }
-      />
-
+      >
       <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>
@@ -370,6 +374,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length === 0 ? (
         <EmptyState
           variant="panel"
+          className="border-t border-divider pb-0"
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
@@ -382,30 +387,30 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           }
         />
       ) : null}
+      </Card>
       {milestones.length === 0 && tasks.length > 0 && tasksSection}
       {milestones.length === 0 ? null : (
         <>
           {waived === null ? (
-            <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
-              <SectionHeading id="kickoff-h" title="Kick-off questions" />
+            <Card id="kickoff-h" title="Kick-off questions" bodyClassName="p-4">
               {kickoffForm}
-            </section>
+            </Card>
           ) : (
-            <details className="group/kickoff">
-              <summary className="flex w-fit cursor-pointer list-none items-baseline gap-2 rounded-xs outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-                <h2 className="text-title-sm font-semibold">Kick-off questions</h2>
-                <span className="text-meta text-muted-foreground">
-                  Waived{waived ? `: ${waived}` : ""} <span className="prose-link group-open/kickoff:hidden">Show</span>
-                </span>
-              </summary>
-              <div className="mt-3">{kickoffForm}</div>
-            </details>
+            <Card id="kickoff-h" title="Kick-off questions" meta={`Waived${waived ? `: ${waived}` : ""}`} bodyClassName="px-4 py-3">
+              <details className="group/kickoff">
+                <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                  <span className="prose-link group-open/kickoff:hidden">Show the questions</span>
+                  <span className="prose-link hidden group-open/kickoff:inline">Hide the questions</span>
+                </summary>
+                <div className="mt-3">{kickoffForm}</div>
+              </details>
+            </Card>
           )}
 
           {tasksSection}
 
-          <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} />
+          <div className="grid items-start gap-card-gap @4xl:grid-cols-2">
+          <Card id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} bodyClassName="flex flex-col gap-3 p-4">
             {forms.count === 0 && !forms.requirements.length ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
@@ -479,10 +484,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 )}
               </>
             )}
-          </section>
+          </Card>
 
-          <section aria-labelledby="timeline-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="timeline-h" title="Timeline" />
+          <Card id="timeline-h" title="Timeline" meta={milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
                 <MilestoneRow
@@ -503,8 +507,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 />
               ))}
             </ol>
-          </section>
-
+          </Card>
+          </div>
         </>
       )}
     </PageFrame>

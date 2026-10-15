@@ -10,10 +10,12 @@ export function Card({
   title,
   meta,
   lead,
+  actions,
   children,
   className,
   bodyClassName,
   as: Tag = "section",
+  attrs,
 }: {
   /** The heading's id; the card is labelled by it. */
   id?: string;
@@ -22,13 +24,17 @@ export function Card({
   meta?: React.ReactNode;
   /** Beside the title: a mark such as the system's. */
   lead?: React.ReactNode;
+  /** The band's acts, at the inline end after the meta: one primary at most (rule 10). */
+  actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
   as?: "section" | "div";
+  /** More attributes for the card's own element: its id, tab stop or data hooks (a numbered stage section's). */
+  attrs?: React.HTMLAttributes<HTMLElement> & { [data: `data-${string}`]: string | undefined };
 }) {
   return (
-    <Tag aria-labelledby={title && id ? id : undefined} className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-surface shadow-raised", className)}>
+    <Tag aria-labelledby={title && id ? id : undefined} {...attrs} className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-surface shadow-raised", className)}>
       {title && (
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-surface-subtle px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -37,7 +43,12 @@ export function Card({
             </h2>
             {lead}
           </div>
-          {meta && <div className="text-meta text-muted-foreground tabular-nums">{meta}</div>}
+          {(meta || actions) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {meta && <div className="text-meta text-muted-foreground tabular-nums">{meta}</div>}
+              {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            </div>
+          )}
         </div>
       )}
       <div className={bodyClassName}>{children}</div>
