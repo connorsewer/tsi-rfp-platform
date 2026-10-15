@@ -22,7 +22,7 @@ export const PAGE_ACT: Readonly<Record<string, { act: string; says: (shows: Show
     act: "owner_fill_from_areas",
     says: (s) => {
       const n = many(s, "questions");
-      return n === 1 ? "Assign the question without an owner by subject area" : n > 1 ? `Assign the ${n} questions without an owner by subject area` : null;
+      return n === 1 ? "Assign the question with no writer by subject area" : n > 1 ? `Assign the ${n} questions with no writer by subject area` : null;
     },
   },
   "/rfps/[rfp_id]/drafting": {

@@ -41,7 +41,7 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
 
   it("says how many the act would take, in the act's own terms, on Plan, Draft and Q&A", async () => {
     const { db, rfp_id } = setup();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the 3 questions without an owner by subject area");
+    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the 3 questions with no writer by subject area");
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting?q=1#a`, rfp_id)).toBe("Draft the 3 questions that have no draft yet");
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/qa`, rfp_id)).toBe("Suggest questions to ask the buyer");
   });
@@ -50,7 +50,7 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
     const { db, rfp_id, questions } = setup();
     db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[0].requirement_id)).run();
     db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[1].requirement_id)).run();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the question without an owner by subject area");
+    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the question with no writer by subject area");
     db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[2].requirement_id)).run();
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
   });
