@@ -72,8 +72,11 @@ export interface RequirementDetailsDraft {
   answer_cell: string;
 }
 
-/** The categories as a picker lists them, with the row's own kept when the reader gave one off the list. */
-export const categoryOptions = (current?: string) => [...new Set([...(current ? [current] : []), ...REQUIREMENT_CATEGORIES])].map((v) => ({ value: v, label: label(v) }));
+/** The categories as a picker lists them: A to Z with Other last, the row's own kept when the reader gave one off the list. */
+export const categoryOptions = (current?: string) =>
+  [...new Set([...(current ? [current] : []), ...REQUIREMENT_CATEGORIES])]
+    .map((v) => ({ value: v, label: label(v) }))
+    .sort((a, b) => Number(a.value === "other") - Number(b.value === "other") || a.label.localeCompare(b.label));
 const RESPONSE_OPTIONS = RESPONSE_TYPE.map((v) => ({ value: v, label: label(v) }));
 
 const BLANK: RequirementDraft = { text: "", label: "", mandatory_level: "mandatory", kind: "question", heading_level: "1" };
@@ -417,13 +420,42 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
 }
 
 /**
- * D-209: "Make this a gate", on a question or an instruction. The gate starts open, with no suggestion, and is
+ * D-209: "Make this a gate", on a question or an instruction: the open row from its pane, or the picked rows from
+ * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other.
  */
-export function MakeGate({ rfpId, requirementId, name, category, mark }: { rfpId: string; requirementId: string; name: string; category: string; mark: Act }) {
+export function MakeGate({ rfpId, rows, mark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string }>; mark: Act; onDone?: () => void }) {
+  const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState(category);
-  const { pending, error, setError, run } = useAct(rfpId);
+  const [picked, setPicked] = useState(first);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const names = rows.map((r) => r.name);
+  const named = names.length <= 3 ? names.join(", ") : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  const submit = () => {
+    setError(null);
+    start(async () => {
+      const failed: string[] = [];
+      let made = 0;
+      let last = "";
+      for (const r of rows) {
+        const fd = new FormData();
+        fd.set("requirement_id", r.id);
+        fd.set("gate_category", picked);
+        const res = await mark(rfpId, fd);
+        if (res.ok) {
+          made++;
+          last = res.message;
+        } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
+      }
+      router.refresh();
+      if (failed.length) return setError(failed.join(" "));
+      toast(made === 1 ? last : `${made} rows are gates now, waiting on a disposition.`);
+      setOpen(false);
+      onDone?.();
+    });
+  };
   return (
     <>
       <Button
@@ -431,7 +463,7 @@ export function MakeGate({ rfpId, requirementId, name, category, mark }: { rfpId
         size="sm"
         variant="ghost"
         onClick={() => {
-          setPicked(category);
+          setPicked(first);
           setError(null);
           setOpen(true);
         }}
@@ -445,15 +477,17 @@ export function MakeGate({ rfpId, requirementId, name, category, mark }: { rfpId
             onSubmit={(e) => {
               e.preventDefault();
               if (pending) return;
-              run(mark, { requirement_id: requirementId, gate_category: picked }, () => setOpen(false));
+              submit();
             }}
           >
             <DialogHeader>
-              <DialogTitle>Make {name} a gate</DialogTitle>
-              <DialogDescription>A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.</DialogDescription>
+              <DialogTitle>{rows.length === 1 ? `Make ${named} a gate` : `Make ${rows.length} rows gates`}</DialogTitle>
+              <DialogDescription>
+                {rows.length > 1 && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+              </DialogDescription>
             </DialogHeader>
             <FormField label="Category">
-              <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(category)} />
+              <ChoiceSelect value={picked} onValueChange={setPicked} options={categoryOptions(first)} />
             </FormField>
             {error && <FormError>{error}</FormError>}
             <DialogFooter>
@@ -461,7 +495,7 @@ export function MakeGate({ rfpId, requirementId, name, category, mark }: { rfpId
                 Cancel
               </Button>
               <SubmitButton missing={null} pending={pending} keys={null} primary={false}>
-                Make it a gate
+                {rows.length === 1 ? "Make it a gate" : `Make ${rows.length} gates`}
               </SubmitButton>
             </DialogFooter>
           </form>
