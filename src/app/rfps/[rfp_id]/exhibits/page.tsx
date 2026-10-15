@@ -5,6 +5,7 @@ import { isRetired } from "@/lib/domain/trust-sets";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Exhibits · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
  * numbered by where the response first refers to it, with what it is tied to.
  */
 export default async function ExhibitsPage({ params }: PageProps<"/rfps/[rfp_id]/exhibits">) {
+  await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
   const rows = exhibitsOf(db, rfp_id);

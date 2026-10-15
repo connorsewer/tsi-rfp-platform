@@ -36,7 +36,7 @@ function PickList({ rows, onPick, disabled }: { rows: ExhibitView[]; onPick: (e:
         <li key={e.exhibit_id}>
           <button type="button" disabled={disabled} onClick={() => onPick(e)} className={ROW_BUTTON}>
             <KindIcon kind={e.kind} />
-            <span className="min-w-0 flex-1 truncate font-medium">{e.name}</span>
+            <span className="min-w-0 flex-1 truncate">{e.name}</span>
             <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{e.ties.length ? `on ${e.ties.map((t) => t.label).join(", ")}` : "Not used yet"}</span>
           </button>
         </li>

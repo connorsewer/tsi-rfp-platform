@@ -125,7 +125,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
             <TableHeader sticky>
               <TableRow>
                 <TableHead className="w-[64px] @max-2xl:w-[48px]">
-                  <span title="Exhibits are numbered in the order the response first refers to them.">No.</span>
+                  No.
                 </TableHead>
                 <TableHead className="w-auto">Exhibit</TableHead>
                 <TableHead className="w-[200px] @max-xl:w-[112px]">Tied to</TableHead>

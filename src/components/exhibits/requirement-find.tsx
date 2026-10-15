@@ -61,7 +61,7 @@ export function RequirementFind({ questions, exclude = [], onPick, autoFocus }: 
               onClick={() => onPick(r)}
               className={cn("grid w-full cursor-pointer grid-cols-[52px_1fr] gap-2 px-2.5 py-2 text-left text-table", i === at && "bg-surface-hover")}
             >
-              <span className="font-medium tabular-nums">{r.label}</span>
+              <span className="tabular-nums">{r.label}</span>
               <span className="min-w-0 truncate text-muted-foreground">{r.text}</span>
             </li>
           ))}

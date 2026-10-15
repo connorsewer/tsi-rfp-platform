@@ -125,7 +125,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
             <ul aria-label="Versions" className="flex flex-col divide-y divide-divider">
               {data.versions.map((v) => (
                 <li key={v.version_id} className="flex flex-wrap items-baseline gap-x-2 py-1.5">
-                  <span className="font-medium tabular-nums">Version {v.n}</span>
+                  <span className="tabular-nums">Version {v.n}</span>
                   <span className="text-muted-foreground">
                     {v.by}, {day(v.at)} · {v.how}
                   </span>
@@ -195,7 +195,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           pdf.error ? (
             <p className="text-meta text-muted-foreground">The PDF didn&rsquo;t open here. Download it to read it.</p>
           ) : pdf.doc && w > 0 ? (
-            <div className="shadow-sm">
+            <div className="shadow-raised">
               <PdfPage doc={pdf.doc} page={Math.min(page, pdf.doc.numPages)} width={w} overlays={[]} active={new Set()} label={`${e.name}, page ${page}`} />
             </div>
           ) : (
