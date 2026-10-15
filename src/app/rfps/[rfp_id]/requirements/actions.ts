@@ -24,6 +24,24 @@ const requirementFields = (formData: FormData) => ({
   heading_level: level(formData),
 });
 
+/** A number the form sends, 0 when it was left blank (which takes it off), or left out when the form didn't send the field. */
+const amount = (formData: FormData, name: string) => {
+  if (!formData.has(name)) return undefined;
+  const v = field(formData, name).replace(/,/g, "").trim();
+  return v === "" ? 0 : Number(v);
+};
+const text = (formData: FormData, name: string) => (formData.has(name) ? field(formData, name) : undefined);
+/** D-209: the details the Correct form sends with the words. */
+const detailFields = (formData: FormData) => ({
+  category: text(formData, "category"),
+  response_type: text(formData, "response_type"),
+  character_limit: amount(formData, "character_limit"),
+  page_limit: amount(formData, "page_limit"),
+  evaluation_weight: amount(formData, "evaluation_weight"),
+  answer_sheet: text(formData, "answer_sheet"),
+  answer_cell: text(formData, "answer_cell"),
+});
+
 /** The only UI path to a final disposition. A person and a rationale, every time. */
 export const recordGateDisposition = serverAction("gate_record", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), final_disposition: field(formData, "final_disposition"), notes: field(formData, "notes") }));
 
@@ -45,7 +63,16 @@ export const attachKeyPersonnelAction = serverAction("artifact_attach_people", (
 export const addRequirementAction = serverAction("requirement_add", (rfp_id: string, formData: FormData) => ({ rfp_id, after: field(formData, "after") || null, ...requirementFields(formData) }));
 
 /** A question extraction got wrong, corrected in place. A re-run keeps the correction. */
-export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData) }));
+export const editRequirementAction = serverAction("requirement_edit", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), ...requirementFields(formData), ...detailFields(formData) }));
+
+/** D-209: a question or an instruction made a gate by hand. */
+export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), gate_category: field(formData, "gate_category") || null }));
+
+/** D-209: a gate a person made, taken off while nobody has decided it. */
+export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id") }));
+
+/** D-209: a gate's category. */
+export const gateCategoryAction = serverAction("gate_set_category", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), gate_category: field(formData, "gate_category") }));
 
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));

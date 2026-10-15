@@ -16,10 +16,18 @@ describe("act_find", () => {
   });
 
   it("finds an act by a few words for the change, best first", () => {
-    expect(findActs(acts, "assign a task")[0].name).toBe("plan_assign_task");
-    expect(findActs(acts, "record the buyer's answer").map((d) => d.name)).toContain("buyer_answer_record");
-    expect(findActs(acts, "mark section 5 ready").map((d) => d.name)).toContain("section_mark_ready");
-    expect(findActs(acts, "approve").length).toBeLessThanOrEqual(FOUND_MAX);
+    const found = (query: string) => findActs(acts, query).map((d) => d.name);
+    expect(found("assign a task")[0]).toBe("plan_assign_task");
+    expect(found("record the buyer's answer")).toContain("buyer_answer_record");
+    expect(found("mark section 5 ready")).toContain("section_mark_ready");
+    // Words a person uses for changes made on another page than the one they're on.
+    expect(found("make this requirement a gate")).toContain("gate_add");
+    expect(found("change the gate's category")).toContain("gate_set_category");
+    expect(found("add a task to the plan")).toContain("plan_add_task");
+    expect(found("ask an expert a question")).toContain("sme_question_draft");
+    expect(found("assign an owner to these rows")).toContain("owner_assign_rows");
+    expect(found("close the RFP")).toContain("rfp_close");
+    expect(found("approve").length).toBeLessThanOrEqual(FOUND_MAX);
   });
 
   it("finds nothing for words that don't say which act", () => {

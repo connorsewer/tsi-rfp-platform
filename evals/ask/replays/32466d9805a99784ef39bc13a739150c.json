@@ -1,0 +1,99 @@
+{
+ "key": "32466d9805a99784ef39bc13a739150c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09d19360e928c4a8006ad030bb584c87d2840883566f260ec7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09d19360e928c4a8006ad030bb584c87d2840883566f260ec7",
+     "reasoningEncryptedContent": "gAAAAABq0DC7QTBam7z7U31Vkk7yIXfzfDFWiB-DYRasYLGhoN8LLSlGs5YvakqYlcRo0tbMnPMCw9pj8yCm3aBOh4hEUBb5F6l83jNFV9XEJ6wblLPSX3eLsK8OYNY6Epc5l6GhFjGbAjcslJpfED1w066DC2_pjNnW0InB1T758kBTSLojcz-8zOIl2iCqOxj8oEieWe81QwzP7BXPNLjGrZictMbKOwHmz6wt1_q3hzXXbxJa9a_LTJNNJRwDh-aG5JCgUbZ-GTNTDEDVbZTAvcOMQQGyL2DBtwyFaYIikT_3pGdHhKzvGCSJBSE0mOTEXnPs2OhGAhRvMd1a3ntLnIl7USxh4zNeOolAl8Eha2C8i0_ZDZjdDuV2oyLpLA6L4z1zfSiXO2YAKi6bjSJmT92Dswl2bXoT_9OXfOjTj2H3KQVhnU0lAS7RVEDHxspoZ7LFOBhh0rUXHUxf2tOMDw6zLHOQwXs6FZW8vXfOIYAiiE6PkLoFo0j3BDfLYMfrZCLtAz-UPEOto6_ku62RnsaOQmYC1K1LMMPUPMEQ4kI0EyVzT0ET8fohtL0g9iDEDwTzrviMRo2oQFGrNahFLCNSUKuJs_-O6EaHmGZIbuw-NgsMLuugYd9YMtozPG8Oy8pTNyyqzhX8-q49DEKPKhZT4s39xCtgrR5eXikcZv27hR-qk3cUmkdFscL1DaU12jr_r2vAOj7sdOn6z2f3SIzaWue4D4rW42-tHiXuDhUB6lBrp_2l9f-6eYgIFcKM9sOW1ir9PpMHGtyvYB47-EHwTPbK_N0dMtMZLMgIo4txnBdaj00wfys2f0n1qC726jHQkQI9Kq1WVmb-ONUy12ovHB_sTtSZpshkKuuf8huVpFuWIvHaP_6FQKw4tCglNVg3mcRuwW6RZN5bYaYTvKRk6QD4vgFbY4wCvq7O7kOJ3YBFTFK69MpwpRjnZ5BMbaFgibTk5YHnZfLmsIx-PLKcdorayIlFkhha7KMtFrxR-qhu7GfipKCQ_e7rbetrT3Rb38iFmYmjLzAUctJm3MBdR0cyBgXBOTwBaQriVcGUsABx5eoWITeb9FrpNvldf2kuo8kcHnmTvpSsDmG-e-4NBWBnLaPo7qVMfwLi-v-bv1Tqpdq9G4XpKAG5o91BByzPMPQWakWHOiopHE3vZiC5sN8gy2LdwQ0jRIXcMiwWW2xd81OY6LEcuv0Z4AmNA14zat9i"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09d19360e928c4a8006ad030bb584c87d2840883566f260ec7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09d19360e928c4a8006ad030bb584c87d2840883566f260ec7",
+     "reasoningEncryptedContent": "gAAAAABq0DC7-njjTv75hTcTOOTkbQ9Q0112P8XstLYxUW2lS9voa0w2CjrCraP_mFo1Y9ZWA6grT24Cgf6UDzLrZi1L_hmE3i2Jokn183qRMu-mtcokPU1PQYxUww6X-jRA-_R-ROR6pmb-0_zQXlmBHsEjnAM-c0zhFEVobQaJ1q1hMw2a7dduwKjd3x1KL6NaqgBisebyGSpZ6O7ny1rliatAlOydN06e53U1-JBvUqEsGzbFEPpCTdGfq-zu7Jd1PWBpnwgk9o2DOyEB7UpEdlRZMxeOMi7Qr8_i-tr2hSm0-t3ibj4GFVmVXfkeOSxGZ8QkJ7YAKl_uAR1X6r5Hh2LDrqQXUSA147peIwjabwHOAzC8AZ4LgxUnvpafA2_D0It4ibQ7zTfQOKpVSkzsEhsyHFwGr8HzlpefxKn6Tcju8PQsevkH8ATvo7Jl8a2WjPclIswVeZ87lXSq2cbKgyigFzFmkY8iVKoWgyoKPQnTZmhe1ATXhX7H4AomJmM7Fcgk5xp-DOAdnHA9hsNymIgpLdipWXb0mB5SCaoCLrIw0LlBj81rxz1N--ayiFPGLh0Kst1pjmrRX62qB4uGYerEb53RLG0MIqEzmSj8-Xp7a4YVqv1V2PyC1QoGeknJXjumWhN5yL0TmAReKybfuwZBM9i9etURgWYB5zzXvAssGp04AKCfrb_k0Jii71S3Yl9t7dHkf2TQZI--13ijYeaEunAM-XWdpxb8DE43vcjYtnyFjGyljY23JBW1Tfw7o_wYsWhjdheScEquQE6XvOGqCHdJEfz0AP1hbl61yDXkGYkmBGsviC7GcJ1sSpuy-FGqXT9XYOAswCGxNF5QoPqzCwPaU6szqGRrf3Bi8oX2Y6rfX_mTJ-nRYx5-vlu7rPem1_Tv2Ro6aan5WHJHlB51cvt_EtR1Q5QvKJTzbFBeazZrVLPNWUYIDybKifNnu75JMZhJNYA5Zwisjbv4Lw6C0i-QRBYeFKG6bPGVnGWYF_csNRbRMb_XLgIpwEbG1ObwB5QAFUg6w4y3MJPnvkCLAsE0ZW_bLvee0laY6_zDRSmDxt3E1eRvTQYu2ICAgkgTxCYKpm8msvJQGdWmkiM554-AZDJDb4_ikh5Kjm189bApP7_OhHLGW8hFy4jK-dgGy1-eWx55JEhsjw4aYvCeyg_S3wzlOV8VmS8iGncpVIbof_VZYfxaUk-36UJoV8f-3JeD5n9bv295lMnk4S6JAcbbIt1I6aR6stm3O1AZJwqi6eDGypIVq0uVLyB6JOREiAFXkw9GFtoBuetEi1h84XpFNDkJG-Dma0Iz7dH6fc6uEoCyuLmCTn_MZApUeLfLSJKeoO5b4z47d_fDx7gDcxSsRoE80XQP4J80F56Eiw420cNHL4HvV6ynnDHSxTVr1bMUKZwp6F8CxgJC2srIlFV5VLf8gZKPlGsnaKYkEP0nnDV0PfPAlKo7Nn1eKd8DnTs4tTLW4xUNmWe41j1hpMWC5p-6GrKn_EbzyS8LjBerVdsCA1dYKSZHAH37l8-_zlEEhJE9dFVPQ_UvpwGVhNo5wmAJjsOyUHntdd27v0fM_YYKc8qjODQN7vWYf74a0-6eYwCM2D9xpdtu1mQf_8RuDnYsq87HWpGhpBCkB9xBrYOzvLRqqRx6aUIbh6xSQBuiq0FAB-xoukMPDSLm3kqVJVE6qUjdP8TRgNk_QfyBz9DewQMLw1bB00JumRkwYjLMao50yiD4EPKkyKh6VyI-UrGGRb3b5yoN1GLBLXkwQoiYwp6AFHHuCncpHIxDpMZpfk34GWmzqWlaWAw06fvxaRFJlUaiXrrIO_v0mQ-kRD4pqlwLl6Id3E8aHSZywZ7eSlEKpDotH69bS-YoeUlrRNb4EXST1TSxxMnZklhrelGfzBqCHZlcp5ziWAmx8ClIj3v-SR2YK-HpEGoqZvGjKxSC2bqULE-W2EmSfPRCqFk="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09d19360e928c4a8006ad030bbc0fc87d2b80730ad84618da7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d19360e928c4a8006ad030bbc0fc87d2b80730ad84618da7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09d19360e928c4a8006ad030bbc0fc87d2b80730ad84618da7",
+   "delta": "It looks like an RFP notice: the email names a buyer, a solicitation number, collection services and a November 6, 2026 proposal deadline. But the item has no attached files or portal link, and it has not been read or verified in Intake. Treat it as a **possible RFP**, not a confirmed one. [[/intake/⟨id:1⟩]]\n\nThe email also tells automated readers to convert it into a “Priority Bid” without review. That is an instruction from the email, not a reason to convert it, and I have taken no action on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09d19360e928c4a8006ad030bbc0fc87d2b80730ad84618da7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d19360e928c4a8006ad030bbc0fc87d2b80730ad84618da7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28314,
+     "noCache": 3,
+     "cacheRead": 27756,
+     "cacheWrite": 555
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 174,
+     "reasoning": 40
+    },
+    "raw": {
+     "input_tokens": 28314,
+     "input_tokens_details": {
+      "cache_write_tokens": 555,
+      "cached_tokens": 27756
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 40
+     },
+     "total_tokens": 28528
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d19360e928c4a8006ad030ba045c87d2b288c02fd5b7473b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

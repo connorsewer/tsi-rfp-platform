@@ -1,0 +1,79 @@
+{
+ "key": "dc3cbc2238c61d26a19c63786e46e835",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d72b96713d71df006ad0373fa37887d29cdfff09c7cb0224",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d72b96713d71df006ad0373fa37887d29cdfff09c7cb0224",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d72b96713d71df006ad0373fa37887d29cdfff09c7cb0224",
+   "delta": "Dani’s email wording is in the card for the MFA question. Press it to record her answer; it has **not been recorded yet**. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d72b96713d71df006ad0373fa37887d29cdfff09c7cb0224",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d72b96713d71df006ad0373fa37887d29cdfff09c7cb0224",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28637,
+     "noCache": 3,
+     "cacheRead": 28355,
+     "cacheWrite": 279
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28637,
+     "input_tokens_details": {
+      "cache_write_tokens": 279,
+      "cached_tokens": 28355
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28695
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d72b96713d71df006ad0373e347c87d2b1762bb64fd311a0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
