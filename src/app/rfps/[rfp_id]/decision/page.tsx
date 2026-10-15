@@ -98,11 +98,14 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
   /**
    * D-194 "From the team": above the package, the team's notes in their own
-   * words, and the one link that adds one. Not drawn when there is nothing to show and nothing to add.
+   * words, and the one link that adds one. Drawn once there is a note; until then the link stands alone.
    */
+  const canAddNote = canWrite && !closed;
+  const addNote = canAddNote ? <AddPackageNote rfpId={rfp_id} actorName={signed.name} max={TEAM_NOTE_MAX} add={addPackageNote} /> : null;
+  // With no notes yet, "Add a note for the package" sits at the foot of the page's first card: a card holding only that link would be a single line in a box.
+  const firstNoteLink = notes.length ? null : addNote && <div className="border-t border-divider pt-3">{addNote}</div>;
   const fromTheTeam = (after: string | null) => {
-    const canAdd = canWrite && !closed;
-    if (!notes.length && !canAdd) return null;
+    if (!notes.length) return null;
     const late = after ? notesAfter(notes, after) : 0;
     return (
       <Card id="team-h" title="From the team" bodyClassName="flex flex-col gap-3 p-4">
@@ -112,7 +115,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {late === notes.length ? (late === 1 ? "This note came" : "These notes came") : `${late} of these notes came`} after this version of the package. Generate a new version for the package to weigh {late === 1 ? "it" : "them"}.
           </Quiet>
         )}
-        {canAdd && <AddPackageNote rfpId={rfp_id} actorName={signed.name} max={TEAM_NOTE_MAX} add={addPackageNote} />}
+        {addNote}
       </Card>
     );
   };
@@ -150,6 +153,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-table">
               <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
             </p>
+            {firstNoteLink}
           </Card>
         ) : (
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
@@ -158,6 +162,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
+            {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
           </Card>
         )}
         {fromTheTeam(null)}
@@ -343,7 +348,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </>
   );
 
-  // A section with nothing in it folds into one quiet line at the end, so
+  // A section with nothing in it folds into one quiet line at the foot of Evidence and audit, so
   // the page leads with what decides.
   const hasMissing = pkg.missing_information.length > 0 || pkg.material_assumptions.length > 0;
   const hasSimilar = record.lines.length > 0 || !!last;
@@ -351,14 +356,14 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   let tailN = 7;
   const nMissing = hasMissing ? ++tailN : undefined;
   const nSimilar = hasSimilar ? ++tailN : undefined;
-  const nAudit = hasAudit ? ++tailN : undefined;
+  const nAudit = ++tailN;
   const nothing = [!hasMissing && "no missing information or assumptions", !hasSimilar && "no similar past bids yet", !hasAudit && "no runs recorded for this decision yet"].filter(Boolean) as string[];
 
   return (
     <PageFrame width="wide" className="gap-card-gap">
       <DecideKeys hasForm={canDecide && canWrite} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="text-table text-muted-foreground tabular-nums">
+        <h2 className="text-table font-normal text-muted-foreground tabular-nums">
           <span className="font-semibold text-foreground">Decision package</span> · version {pkg.version} · {formatDateTime(pkg.generated_at)}
             {pkgRun && (
               <>
@@ -368,7 +373,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 </TextLink>
               </>
             )}
-        </p>
+        </h2>
         {canWrite && generate}
       </div>
 
@@ -377,6 +382,18 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <div className="flex flex-col gap-card-gap">
             <Section n={1} id="s-recommendation" title="Summary" ev={runEv}>
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
+              {/* The what-if weights are for the curious: they open on request, under the suggestion they move. */}
+              <details className="group/whatif border-t border-divider pt-3">
+                <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                  <span className="prose-link group-open/whatif:hidden">Try other weights</span>
+                  <span className="prose-link hidden group-open/whatif:inline">Hide the weights</span>
+                </summary>
+                <p className="mt-2 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>
+                <div className="mt-3">
+                  <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
+                </div>
+              </details>
+              {firstNoteLink}
             </Section>
 
             <Section n={2} id="s-deadline" title="Deadline and SLA" aside={sla.status === "pending_approval" ? <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" /> : undefined}>
@@ -532,8 +549,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               </Section>
             )}
 
-            {hasAudit && (
             <Section n={nAudit} id="s-audit" title="Evidence and audit" ev={runEv}>
+              {hasAudit && (
               <ul className="flex flex-col gap-1 text-table">
                 {runs.map((r) => (
                   <li key={r.id}>
@@ -558,28 +575,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   </li>
                 ))}
               </ul>
+              )}
+              {nothing.length > 0 && <Quiet>{nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.</Quiet>}
             </Section>
-            )}
-            {nothing.length > 0 && (
-              <p className="px-4 text-table text-pretty text-muted-foreground">
-                {nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.
-              </p>
-            )}
           </div>
 
-          {/* The what-if weights are for the curious; they open on request. */}
-          <Card id="whatif-h" title="What-if weights" bodyClassName="px-4 py-3">
-            <details className="group/whatif">
-              <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-                <span className="prose-link group-open/whatif:hidden">Try other weights</span>
-                <span className="prose-link hidden group-open/whatif:inline">Hide the weights</span>
-              </summary>
-              <p className="mt-2 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>
-              <div className="mt-3">
-                <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
-              </div>
-            </details>
-          </Card>
     </StageColumns>
     </PageFrame>
   );

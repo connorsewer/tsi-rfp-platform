@@ -30,8 +30,6 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   // The workbenches: a full-bleed table and its detail pane, no cards (DESIGN.md, D-206 Elevation).
   "rfps/[rfp_id]/requirements": "v2",
   "rfps/[rfp_id]/extraction": "v2",
-  "content/[id]": "v2",
-  "content/[id]/compare/[other]": "v2",
 
   "rfps/[rfp_id]/drafting": 2,
   "rfps/[rfp_id]/drafting/document": 2,
@@ -50,6 +48,10 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   intake: 4,
   "intake/[intake_event_id]": 4,
   content: 4,
+  // The entry and compare pages set the D-206 look but still frame a list or two by hand (History,
+  // Proposed changes, the compare columns); they finish with the Library's lists.
+  "content/[id]": 4,
+  "content/[id]/compare/[other]": 4,
   "content/review": 4,
   "content/inbox": 4,
   "content/facts": 4,
@@ -89,7 +91,6 @@ export const HAND_BUILT_CARDS = [
   "app/rfps/[rfp_id]/export/changes/[import_id]/page.tsx",
   "components/agents/agent-request-card.tsx",
   "components/export/changes-review.tsx",
-  "components/go-no-go/share-summary.tsx",
   "components/library/ask.tsx",
   "components/library/compare-view.tsx",
   "components/library/detail/content-editor.tsx",

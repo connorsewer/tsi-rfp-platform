@@ -224,11 +224,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   return (
     <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
-      {milestones.length > 0 && (
+      {milestones.length > 0 && canConfirm && (
         <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
-          {canConfirm && planRunning ? (
+          {planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
-          ) : canConfirm ? (
+          ) : (
             <>
               <div className="flex flex-col gap-1 text-table">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -265,14 +265,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 <WhoCan action="app/rfps/[rfp_id]/plan/actions.ts submitTierAndPlan" act="confirm the tier and plan" />
               )}
             </>
-          ) : (
-            <p className="text-table text-muted-foreground">
-              {approved && history[0]
-                ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
-                : approved
-                  ? "Confirmed. The plan is the plan of record."
-                  : "The tier and plan are confirmed once the RFP is pursued."}
-            </p>
           )}
         </Card>
       )}
@@ -334,6 +326,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           )
         }
       >
+      {/* Once there is nothing to confirm, where the tier and plan stand is one line here, not a card of its own. */}
+      {milestones.length > 0 && !canConfirm && (
+        <p className="text-table text-pretty text-muted-foreground">
+          {approved && history[0]
+            ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
+            : approved
+              ? "Confirmed. The plan is the plan of record."
+              : "The tier and plan are confirmed once the RFP is pursued."}
+        </p>
+      )}
       <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>

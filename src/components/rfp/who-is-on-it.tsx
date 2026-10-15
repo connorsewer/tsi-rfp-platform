@@ -38,6 +38,8 @@ export function WhoIsOnIt({
     <Card
         id="who-h"
         title="Who's on it"
+        // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
+        attrs={{ "data-tour": "who" }}
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
         actions={
           <>
@@ -51,7 +53,7 @@ export function WhoIsOnIt({
           </>
         }
       >
-      <div data-tour="who" className="@container">
+      <div className="@container">
       <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
         <div>
           <dt className="text-meta text-muted-foreground">Opportunity owner</dt>

@@ -114,7 +114,7 @@ export function ShareSummary({ people, sequence, share }: { people: Array<{ id: 
 
 const STATE: Record<ShownLink["state"], string> = { open: "Open", expired: "Expired", revoked: "Withdrawn" };
 
-/** Who the summary was shared with, newest first. Writers can withdraw an open link. */
+/** Who the summary was shared with, newest first. Writers can withdraw an open link. Rows run flush to the foot of the Share card's padded body (D-206: rows live in the card, split by divider). */
 export function SharedLinks({ links, withdraw }: { links: ShownLink[]; withdraw: ((review_id: string) => Promise<Said>) | null }) {
   const zone = useZone();
   const router = useRouter();
@@ -122,7 +122,7 @@ export function SharedLinks({ links, withdraw }: { links: ShownLink[]; withdraw:
   const [busy, setBusy] = useState<string | null>(null);
   if (!links.length) return null;
   return (
-    <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+    <ul className="-mx-4 -mb-4 flex flex-col divide-y divide-divider border-t border-divider">
       {links.map((l) => (
         <li key={l.review_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-table">
           <span className="min-w-0 flex-1">

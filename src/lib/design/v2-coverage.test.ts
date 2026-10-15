@@ -48,10 +48,22 @@ describe("design v2 coverage", () => {
 
   it("keeps a page marked v2 out of every baseline", () => {
     const baselines = new Set([...HAND_BUILT_CARDS, ...OWN_CARD_COMPONENTS, ...FLAT_SECTIONS, ...OFF_SYSTEM_COLOURS, ...RAW_SHADOWS]);
+    const known = new Set(files.map(({ file }) => file));
+    // A page is what it draws, so its own .tsx imports count too, one level down (an `@/` path or one
+    // beside it): a v2 page that still mounts a hand-built card isn't done.
+    const drawn = (page: string) => {
+      const text = readFileSync(join(src, page), "utf8");
+      const imports = [...text.matchAll(/from\s+"(@\/[^"]+|\.\.?\/[^"]+)"/g)].map((m) => {
+        const spec = m[1];
+        const base = spec.startsWith("@/") ? spec.slice(2) : join(page, "..", spec).split(sep).join("/");
+        return [`${base}.tsx`, `${base}/index.tsx`].find((f) => known.has(f));
+      });
+      return [page, ...imports.filter((f): f is string => !!f)];
+    };
     const done = Object.entries(PAGE_COVERAGE)
       .filter(([, c]) => c === "v2")
-      .map(([route]) => `app/${route ? `${route}/` : ""}page.tsx`);
-    expect(done.filter((file) => baselines.has(file))).toEqual([]);
+      .flatMap(([route]) => drawn(`app/${route ? `${route}/` : ""}page.tsx`).map((file) => `${route}: ${file}`));
+    expect(done.filter((entry) => baselines.has(entry.split(": ")[1]))).toEqual([]);
   });
 
   it("draws every card with the shared Card", () => {
