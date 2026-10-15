@@ -75,7 +75,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   // lifts the layout's record frame: its forms and "Only … can" lines stay.
   return (
     <RecordFrame closed={false}>
-    <div className="@container flex w-full max-w-split flex-col gap-4">
+    <div className="@container flex w-full max-w-split flex-col gap-card-gap">
       {/* No intro paragraph and no heading: the tab says Debrief (rule 15). The marked count sits on the answers section. */}
       {canEdit && receipt && leftToFill && (
         <ReadNotes
@@ -87,7 +87,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         />
       )}
 
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-card-gap">
         <Section
           n={outcomeOnly ? undefined : 1}
           id="d-outcome"

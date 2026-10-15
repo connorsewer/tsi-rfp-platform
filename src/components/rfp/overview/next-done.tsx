@@ -19,7 +19,8 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
  */
 export function YourMove({ move, id = "ov-move" }: { move: NextItem; id?: string }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 shadow-raised">
+    // A card with no band: its heading is the blue "Your move" label.
+    <Card attrs={{ "aria-labelledby": id }} bodyClassName="flex flex-col gap-2 p-4">
       <h2 id={id} className="flex items-center gap-2 text-meta font-semibold text-blue-text">
         <span aria-hidden className="size-1.5 rounded-full bg-activity" />
         Your move
@@ -29,7 +30,7 @@ export function YourMove({ move, id = "ov-move" }: { move: NextItem; id?: string
       <Link href={move.href} className={cn(buttonVariants({ size: "sm" }), "mt-1 h-auto min-h-7 w-fit py-1 whitespace-normal")}>
         {move.title}
       </Link>
-    </section>
+    </Card>
   );
 }
 

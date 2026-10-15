@@ -7,6 +7,7 @@ import { SummaryDocument, SummaryPrintStyle } from "@/components/go-no-go/summar
 import { FileText } from "lucide-react";
 import { Quiet } from "@/components/decide/section";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/tsi/card";
 import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { canMakeGoNoGo } from "@/lib/decide/go-no-go";
@@ -48,14 +49,15 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   if (!latest) {
     return (
       <PageFrame width="wide">
-        <div className="flex max-w-[68ch] flex-col gap-4">
-          <h1 className="text-title font-semibold">Go/no-go summary</h1>
+        <Card id="gng-h" title="Go/no-go summary" className="max-w-[68ch]" bodyClassName="flex flex-col gap-3 p-4">
           <Quiet>
             One page for sales and leadership: the recommendation or decision first, then fit, value, risks, effort and what&rsquo;s still open, each line with the page it came from. It&rsquo;s made from the decision package and the RFP&rsquo;s records, with no AI run of its own.
           </Quiet>
           {canMakeGoNoGo(db, rfp_id) ? (
             canMake ? (
-              <MakeSummaryButton make={make} label="Make summary" />
+              <div>
+                <MakeSummaryButton make={make} label="Make summary" />
+              </div>
             ) : (
               <Quiet>No summary has been made yet. A writer can make one.</Quiet>
             )
@@ -64,7 +66,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
               It opens once the decision package is made or a decision is recorded. <TextLink href={`/rfps/${rfp_id}/decision`}>Go to Decision</TextLink>
             </Quiet>
           )}
-        </div>
+        </Card>
       </PageFrame>
     );
   }
@@ -79,7 +81,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   return (
     <PageFrame width="wide">
       <SummaryPrintStyle />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-card-gap">
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           {canMake && <MakeSummaryButton make={make} label="Refresh" hint="Makes a new version from the records as they stand. Anything already shared keeps its own." />}
           {takesWord(signed.role) && (
@@ -92,19 +94,13 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
           {!takesWord(signed.role) && <Quiet>A Word copy is for writers and super admins; Print or save as PDF gives the same page.</Quiet>}
         </div>
         <SummaryDocument words={words} cites="link" />
-        <section aria-labelledby="gng-share" className="flex max-w-[68ch] flex-col gap-3 border-t border-border pt-6 print:hidden">
-          <h2 id="gng-share" className="text-title-sm font-semibold">
-            Share
-          </h2>
+        <Card id="gng-share" title="Share" className="max-w-[68ch] print:hidden" bodyClassName="flex flex-col gap-3 p-4">
           <Quiet>A read-only link to this version for someone on the People list, to open on any device with no account. It shows the summary and nothing else.</Quiet>
           {writes ? <ShareSummary people={directory} sequence={latest.sequence} share={shareGoNoGoAct.bind(null, rfp_id)} /> : <Quiet>A writer or super admin makes or withdraws a link.</Quiet>}
           <SharedLinks links={links} withdraw={writes ? unshareGoNoGoAct.bind(null, rfp_id) : null} />
-        </section>
+        </Card>
         {note && (
-          <section aria-labelledby="gng-crm" className="flex max-w-[68ch] flex-col gap-3 border-t border-border pt-6 print:hidden">
-            <h2 id="gng-crm" className="text-title-sm font-semibold">
-              Add to the CRM
-            </h2>
+          <Card id="gng-crm" title="Add to the CRM" className="max-w-[68ch] print:hidden" bodyClassName="flex flex-col gap-3 p-4">
             <Quiet>A note on the RFP&rsquo;s CRM record with this summary and a link back here. It sits beside earlier notes and changes no CRM field.</Quiet>
             {note.ok ? (
               <CrmNote
@@ -118,7 +114,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
             ) : (
               <Quiet>{note.message}</Quiet>
             )}
-          </section>
+          </Card>
         )}
       </div>
     </PageFrame>

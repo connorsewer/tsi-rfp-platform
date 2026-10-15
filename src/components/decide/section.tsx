@@ -1,50 +1,41 @@
-import type { FactorLine } from "@/lib/decide/decision-view";
+import { Card } from "@/components/tsi/card";
 import { cn } from "@/lib/utils";
+import type { FactorLine } from "@/lib/decide/decision-view";
 import { TextLink } from "@/components/tsi/text-link";
 
 /**
- * One numbered section of the Decision column (decide.md Layout). Focusable, so J and
- * K can land on it; `ev` is what E opens in the evidence panel. A lone section goes
- * unnumbered (`n` left out): "1" with nothing after it counts nothing, and it then leaves
- * the number column and starts at the content's edge. A view with one section has no heading
- * either: leave `title` out and give `label`, the name the section carries for assistive tech.
+ * One numbered section of a read-and-act stage page (Decision, Checklist, Export, Debrief, Final QA,
+ * Proposal): a card (D-206) whose header band carries the number, the title and an aside. Focusable,
+ * so J and K can land on it; `ev` is what E opens in the evidence panel. A lone section goes
+ * unnumbered (`n` left out): "1" with nothing after it counts nothing. A view with one section has no
+ * heading either: leave `title` out and give `label`, the name the section carries for assistive tech;
+ * the card then has no band.
  */
 export function Section({ n, id, title, label, aside, ev, children }: { n?: number; id: string; title?: React.ReactNode; label?: string; aside?: React.ReactNode; ev?: string; children: React.ReactNode }) {
-  const numbered = n !== undefined;
-  const head =
-    title !== undefined || aside ? (
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        {title !== undefined && (
-          <h2 id={`${id}-h`} className="text-title-sm font-semibold">
-            {title}
-          </h2>
-        )}
-        {aside}
-      </div>
-    ) : null;
   return (
-    <section
-      id={id}
-      data-section
-      data-ev={ev}
-      tabIndex={-1}
-      aria-labelledby={title !== undefined ? `${id}-h` : undefined}
-      aria-label={title === undefined ? label : undefined}
-      className={cn(
-        "group/section grid scroll-mt-4 border-t border-border py-5 outline-none transition-shadow duration-(--dur-1) ease-out-ui first:border-t-0 focus:shadow-[inset_2px_0_0_var(--activity)]",
-        numbered ? "grid-cols-[1.75rem_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
-      )}
+    <Card
+      id={`${id}-h`}
+      title={
+        title !== undefined ? (
+          <span className="flex items-baseline gap-2">
+            {n !== undefined && (
+              <span aria-hidden className="font-normal text-tertiary tabular-nums group-focus/section:text-activity">
+                {n}
+              </span>
+            )}
+            {title}
+          </span>
+        ) : undefined
+      }
+      lead={title !== undefined ? aside : undefined}
+      attrs={{ id, tabIndex: -1, "data-section": "", "data-ev": ev, "aria-label": title === undefined ? label : undefined }}
+      className="group/section scroll-mt-4 outline-none transition-colors duration-(--dur-1) ease-out-ui focus:border-focus"
+      bodyClassName="flex min-w-0 flex-col gap-2.5 p-4"
     >
-      {numbered && (
-        <span aria-hidden className="pt-0.5 pl-1.5 text-meta text-tertiary tabular-nums group-focus/section:text-activity">
-          {n}
-        </span>
-      )}
-      <div className="flex min-w-0 flex-col gap-2.5">
-        {head}
-        {children}
-      </div>
-    </section>
+      {/* With no band, the aside leads the body. */}
+      {title === undefined && aside && <div className="flex flex-wrap items-center gap-2">{aside}</div>}
+      {children}
+    </Card>
   );
 }
 

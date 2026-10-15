@@ -1,5 +1,5 @@
 /**
- * Screenshots for a design review: each page in light and dark, at 1280 and 400 px wide, full length.
+ * Screenshots for a design review: each page in light and dark, at 1280 and 400 px wide, the whole page.
  * UI work tool, not part of the app. Run it against the built app on the UI fixture:
  *
  *   npm run build && scripts/fixture-server.sh 3300 /tmp/fixture.sqlite      # in another shell
@@ -56,7 +56,19 @@ const name = (url: string) => url.replace(/^\//, "").replace(`rfps/${SGI}/`, "rf
         }
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(800);
-        await page.screenshot({ path: path.join(out, `${name(url)}-${width}-${theme}.png`), fullPage: true });
+        // The page scrolls inside the work panel (or a pane in it), not the window, so the window grows by
+        // what the longest scroller holds beyond its height.
+        const extra = await page.evaluate(() => {
+          let most = 0;
+          for (const el of Array.from(document.querySelectorAll("*"))) {
+            const overflow = getComputedStyle(el).overflowY;
+            if ((overflow === "auto" || overflow === "scroll") && el.clientHeight > 300) most = Math.max(most, el.scrollHeight - el.clientHeight);
+          }
+          return most;
+        });
+        if (extra > 0) await page.setViewportSize({ width, height: Math.min(900 + extra, 8000) });
+        await page.screenshot({ path: path.join(out, `${name(url)}-${width}-${theme}.png`) });
+        await page.setViewportSize({ width, height: 900 });
       }
       await context.close();
     }
