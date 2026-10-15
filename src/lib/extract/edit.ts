@@ -23,7 +23,7 @@ import { changedDetails, detailColumns, detailsOf, type RequirementDetails } fro
  * already seen, so the model's original wording isn't added back as a new question.
  */
 
-export const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
+export const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 export type RequirementKind = (typeof KINDS)[number];
 export type MandatoryLevel = (typeof MANDATORY_LEVEL)[number];
 
@@ -211,7 +211,7 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
 
-export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", boilerplate: "Boilerplate", heading: "Heading" };
+export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question to answer", instruction: "Instruction", lead_in: "Lead-in", boilerplate: "Boilerplate", heading: "Heading" };
 
 /**
  * Several requirements' kind at once in one call, not one Edit each. Each change is its own `requirement.edited` event, as one Edit

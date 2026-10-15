@@ -8,12 +8,22 @@ import { labelFixer } from "@/lib/rfp/source-label";
  * only with them, so Draft's Document, the expert links and Answers show them above it, read
  * only. They are never answered, never exported and never drafted from; boilerplate stays out of
  * the response. Words after a question belong to nothing here.
+ *
+ * D-221. A row a person marks Lead-in ("The Contractor shall:") is different: it is part of the
+ * response, word for word, above the bullets it introduces. It governs every question after it
+ * until the next heading or the next lead-in, so each of those shows it, and the Document and every
+ * export write it once, above the first of them. It is never answered and never on the matrix.
  */
+
+/** D-221: the kind a person marks a lead-in that goes into the response. */
+export const LEAD_IN = "lead_in";
 
 export interface LeadIn {
   requirement_id: string;
   label: string | null;
   text: string;
+  /** D-221: a row marked Lead-in, which the Document writes as part of the response. */
+  marked?: boolean;
 }
 
 interface Row {
@@ -31,12 +41,17 @@ export function leadIns(rows: readonly Row[], label: (raw: string | null) => str
   const out = new Map<string, LeadIn[]>();
   let run: LeadIn[] = [];
   let open = false;
+  let marked: LeadIn | null = null;
   for (const r of rows) {
     if (isHeading(r)) {
       run = [];
       open = true;
+      marked = null;
+    } else if (r.kind === LEAD_IN) {
+      if (r.requirement_text.trim()) marked = { requirement_id: r.requirement_id, label: label(r.source_label), text: r.requirement_text.trim(), marked: true };
     } else if (r.kind === "question") {
-      if (open && run.length) out.set(r.requirement_id, trim(run));
+      const lead = [...(open ? trim(run) : []), ...(marked ? [marked] : [])];
+      if (lead.length) out.set(r.requirement_id, lead);
       run = [];
       open = false;
     } else if (open && (r.kind === "boilerplate" || r.kind === "instruction") && r.requirement_text.trim()) {
@@ -61,4 +76,15 @@ function trim(run: LeadIn[]): LeadIn[] {
 /** One question's lead-in, for a page that shows a single question (an expert's link, Answers). */
 export function leadInOf(db: Db, rfp_id: string, requirement_id: string): LeadIn[] {
   return leadIns(inDocumentOrder(db, rfp_id), labelFixer(db, rfp_id)).get(requirement_id) ?? [];
+}
+
+/**
+ * D-221. The marked lead-in to write above a question, once: the first time a question it governs
+ * comes up. `written` carries the ones already written, as `headingsToWrite` carries headings.
+ */
+export function leadInToWrite(leads: ReadonlyMap<string, LeadIn[]>, requirement_id: string, written: Set<string>): LeadIn | null {
+  const lead = leads.get(requirement_id)?.find((l) => l.marked);
+  if (!lead || written.has(lead.requirement_id)) return null;
+  written.add(lead.requirement_id);
+  return lead;
 }

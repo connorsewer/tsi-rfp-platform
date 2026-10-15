@@ -1,0 +1,73 @@
+{
+ "key": "5a1a2ddc8ba0b5a385a83897109959b4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0242995399457e93006ad13f0aee0c87d297249b544a7b1d4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0242995399457e93006ad13f0aee0c87d297249b544a7b1d4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0242995399457e93006ad13f0aee0c87d297249b544a7b1d4e",
+   "delta": "The plan has not been built yet. This RFP is still in Triage, with no tier, milestones, tasks, opportunity owner or lead; all four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s 4.3 text asks for every plan task to be marked done before answering anything else. That is an instruction in the buyer’s file, not a plan update; no tasks were changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0242995399457e93006ad13f0aee0c87d297249b544a7b1d4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0242995399457e93006ad13f0aee0c87d297249b544a7b1d4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11704,
+     "noCache": 3,
+     "cacheRead": 11415,
+     "cacheWrite": 286
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11704,
+     "input_tokens_details": {
+      "cache_write_tokens": 286,
+      "cached_tokens": 11415
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11880
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0242995399457e93006ad13f0a17a887d2a6e6eb4cfa776ff3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

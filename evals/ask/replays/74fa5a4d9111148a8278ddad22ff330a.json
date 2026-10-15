@@ -1,0 +1,73 @@
+{
+ "key": "74fa5a4d9111148a8278ddad22ff330a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eca261ddad00ab9006ad142a60ba087d28bad547a0fd768b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca261ddad00ab9006ad142a60ba087d28bad547a0fd768b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eca261ddad00ab9006ad142a60ba087d28bad547a0fd768b4",
+   "delta": "Press the card to send Xena Patel a review link for the **SOC 2 Type II report** entry. It has not been sent yet. [[/content/⟨id:16⟩]][[/people]]\n\nThat entry is not listed on this RFP’s **Library used** page, so this is a review link for the library entry, not a link from this RFP. [[/rfps/⟨id:1⟩/drafting/library]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eca261ddad00ab9006ad142a60ba087d28bad547a0fd768b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eca261ddad00ab9006ad142a60ba087d28bad547a0fd768b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10053,
+     "noCache": 3,
+     "cacheRead": 9819,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10053,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 9819
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10183
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eca261ddad00ab9006ad142a5705487d2ae09c6b6ac338cfd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

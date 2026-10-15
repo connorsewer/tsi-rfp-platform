@@ -7,6 +7,7 @@ import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/sche
 import { summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, textForMode } from "../word-tags";
@@ -255,17 +256,21 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
   return { ok: true, message: "Saved." };
 }
 
-/** The response in the RFP's order: its headings, each once, above the questions under them. */
+/** The response in the RFP's order: its headings and marked lead-ins (D-221), each once, above the questions under them. */
 export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): BodyItem[] {
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
   const paths = headingPaths(rows);
   const written = new Set<string>();
+  const leads = leadIns(rows, fix);
+  const leadsWritten = new Set<string>();
   const body: BodyItem[] = [];
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levelOf(h), text: h.requirement_text });
+    const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
+    if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
