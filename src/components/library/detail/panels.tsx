@@ -124,7 +124,7 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
   // The rows the "Correct details" form edits: hidden while it is open, so each field shows once.
   const EDITED = new Set(["For", "Person", "Valid through"]);
   return (
-    <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
+    <section aria-labelledby="doc-h" className="mb-5 border-b border-divider pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="doc-h" className="min-w-0 text-table font-semibold break-words">
           {m.file.name}

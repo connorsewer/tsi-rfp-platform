@@ -27,6 +27,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
 import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
+import { FormEdit } from "@/components/decide/form-edit";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
@@ -39,6 +40,8 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
   moveFormAction,
+  editFormAction,
+  unmergeFormAction,
   runPlanGeneration,
   sortFormsAction,
   submitKickoffAnswers,
@@ -445,6 +448,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         <FormList
                           forms={g.forms}
                           move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
+                          edit={canEdit}
                           rfp_id={rfp_id}
                         />
                       </div>
@@ -459,7 +463,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       </h3>
                       {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />}
                     </div>
-                    <FormList forms={forms.unsortedForms} move={null} rfp_id={rfp_id} />
+                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
                   </div>
                 )}
                 {forms.requirements.length > 0 && (
@@ -519,19 +523,26 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
 /** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
 /** One group's rows: the name, the case when only if, where it was asked for, and whether it is in the package. */
-function FormList({ forms, move, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; rfp_id: string }) {
+function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string }) {
   return (
     <ul className="flex flex-col text-table">
       {forms.map((a) => (
-        <li key={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
+        <li key={a.id} data-row={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="text-pretty">{a.name}</span>
             {a.condition && <span className="text-meta text-muted-foreground">{a.condition.charAt(0).toUpperCase() + a.condition.slice(1)}</span>}
+            {/* D-210: what the sort folded in as a repeat, so a wrong fold can be seen and separated. */}
+            {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
           </span>
           <span className="flex shrink-0 flex-col items-end gap-1">
             <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
-            {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
+            {(edit || move) && (
+              <span className="flex flex-wrap items-start justify-end gap-1">
+                {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
+                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
+              </span>
+            )}
           </span>
         </li>
       ))}

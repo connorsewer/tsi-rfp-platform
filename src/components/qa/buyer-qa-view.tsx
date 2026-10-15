@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { CHECKBOX, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
-import { SectionHeading } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Spinner } from "@/components/ui/spinner";
@@ -93,7 +93,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
   const drop = useActSubmit(rfpId, acts.withdraw);
   const canWrite = useCanWrite();
   return (
-    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
+    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 px-4 py-3">
       {!canWrite ? (
         <QuestionText q={q} />
       ) : editing ? (
@@ -138,7 +138,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
   const drop = useActSubmit(rfpId, acts.withdraw);
   const canWrite = useCanWrite();
   return (
-    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
+    <li data-row={q.buyer_question_id} className="flex flex-col gap-1.5 px-4 py-3">
       <QuestionText q={q} />
       <p className="text-meta text-muted-foreground">Sent {q.sent_at ? day(q.sent_at) : ""}, no answer yet</p>
       {!canWrite ? null : open ? (
@@ -199,7 +199,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
   const keep = useActSubmit(rfpId, acts.keep);
   const drop = useActSubmit(rfpId, acts.dropSuggestion);
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <li className="flex flex-col gap-1.5 px-4 py-3">
       {editing ? (
         <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => keep.run(fd, setError)}>
           <input type="hidden" name="key" value={s.key} />
@@ -264,7 +264,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
     </label>
   );
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <li className="flex flex-col gap-1.5 px-4 py-3">
       <QuestionText q={{ label: a.label, question_text: a.question }} />
       <p className="text-meta text-pretty text-muted-foreground">
         {a.logged_question && a.logged_question !== a.question ? <>Answers your question &ldquo;{a.logged_question}&rdquo;</> : a.buyer_question_id ? "Answers your question" : "Asked by another bidder"}
@@ -385,6 +385,7 @@ export function BuyerQaView({
   const canWrite = useCanWrite();
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
+  const deadlineWords = deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline";
   const nothing = !fromAddenda.length && !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
   const copy = () =>
     void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
@@ -393,110 +394,103 @@ export function BuyerQaView({
     );
 
   return (
-    <div className="flex max-w-split flex-col gap-8">
-      {/* DESIGN.md Page frame: one line of facts; how sending works is the page hint. */}
-      <p className="text-table text-muted-foreground tabular-nums">
-        {deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline"}
-      </p>
-
+    <div className="flex max-w-split flex-col gap-6">
       {canWrite && fromAddenda.length > 0 && (
-        <section aria-labelledby="qa-from-addenda-h" className="flex flex-col gap-1">
-          <SectionHeading id="qa-from-addenda-h" title="Answers in the addenda" meta={String(fromAddenda.length)} />
-          <p className={HELP}>Read from the addenda. Record the ones that hold; nothing goes in the log until you do.</p>
-          <ul className="flex flex-col divide-y divide-border">
+        <Card id="qa-from-addenda-h" title="Answers in the addenda" meta={String(fromAddenda.length)}>
+          <p className={cn(HELP, "px-4 pt-3")}>Read from the addenda. Record the ones that hold; nothing goes in the log until you do.</p>
+          <ul className="flex flex-col divide-y divide-divider">
             {fromAddenda.map((a) => (
               <AddendumAnswerRow key={a.key} rfpId={rfpId} a={a} acts={acts} />
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       {canWrite && suggestions.open.length > 0 && (
-        <section aria-labelledby="qa-suggested-h" className="flex flex-col gap-1">
-          <SectionHeading id="qa-suggested-h" title="Suggested questions" meta={String(suggestions.open.length)} />
-          <p className={HELP}>From what the RFP leaves unclear. Add the ones worth asking; they join the questions to send.</p>
-          <ul className="flex flex-col divide-y divide-border">
+        <Card id="qa-suggested-h" title="Suggested questions" meta={String(suggestions.open.length)}>
+          <p className={cn(HELP, "px-4 pt-3")}>From what the RFP leaves unclear. Add the ones worth asking; they join the questions to send.</p>
+          <ul className="flex flex-col divide-y divide-divider">
             {suggestions.open.map((s) => (
               <SuggestionRow key={s.key} rfpId={rfpId} s={s} acts={acts} />
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
-      <section aria-labelledby="qa-send-h" className="flex flex-col gap-3">
-        <SectionHeading
-          id="qa-send-h"
-          title={qa.drafts.length ? "To send" : "Ask the buyer"}
-          meta={qa.drafts.length ? String(qa.drafts.length) : undefined}
-          actions={
-            canWrite &&
-            qa.drafts.length > 0 && (
-              <>
-                <Button type="button" size="sm" variant="outline" onClick={copy}>
-                  <Copy aria-hidden />
-                  Copy all
+      <Card
+        id="qa-send-h"
+        title={qa.drafts.length ? "To send" : "Ask the buyer"}
+        // The deadline is the fact the asking hangs on; how sending works is the page hint.
+        meta={[qa.drafts.length ? String(qa.drafts.length) : null, deadlineWords].filter(Boolean).join(" · ")}
+        actions={
+          canWrite &&
+          qa.drafts.length > 0 && (
+            <>
+              <Button type="button" size="sm" variant="outline" onClick={copy}>
+                <Copy aria-hidden />
+                Copy all
+              </Button>
+              <form action={(fd) => sent.run(fd, setError)}>
+                {qa.drafts.map((q) => (
+                  <input key={q.buyer_question_id} type="hidden" name="id" value={q.buyer_question_id} />
+                ))}
+                <Button type="submit" size="sm" pending={sent.pending}>
+                  {qa.drafts.length === 1 ? "Mark sent" : `Mark ${qa.drafts.length} sent`}
                 </Button>
-                <form action={(fd) => sent.run(fd, setError)}>
-                  {qa.drafts.map((q) => (
-                    <input key={q.buyer_question_id} type="hidden" name="id" value={q.buyer_question_id} />
-                  ))}
-                  <Button type="submit" size="sm" pending={sent.pending}>
-                    {qa.drafts.length === 1 ? "Mark sent" : `Mark ${qa.drafts.length} sent`}
-                  </Button>
-                </form>
-              </>
-            )
-          }
-        />
-        {error && (
-          <FormError>
-            {error}
-          </FormError>
-        )}
+              </form>
+            </>
+          )
+        }
+      >
         {qa.drafts.length > 0 && (
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
+          <ul className="flex flex-col divide-y divide-divider border-b border-divider">
             {qa.drafts.map((q) => (
               <DraftRow key={q.buyer_question_id} rfpId={rfpId} q={q} acts={acts} />
             ))}
           </ul>
         )}
-        {nothing && !canWrite && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
-        {nothing && canWrite && (
-          <p className="text-table text-pretty text-muted-foreground">
-            No questions for the buyer yet. Ask from a question in{" "}
-            <Link href={`/rfps/${rfpId}/drafting`} className="prose-link focus-visible:focus-ring">
-              Draft
-            </Link>{" "}
-            when its wording leaves something open, or write one here.
-          </p>
-        )}
-        {canWrite ? (
-          <>
-            <Composer rfpId={rfpId} ask={acts.ask} about={about} />
-            <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
-          </>
-        ) : (
-          <WhoCan action="app/rfps/[rfp_id]/qa/actions.ts askBuyerAction" act="ask the buyer questions and record the answers" />
-        )}
-      </section>
+        <div className="flex flex-col gap-3 p-4">
+          {error && (
+            <FormError>
+              {error}
+            </FormError>
+          )}
+          {nothing && !canWrite && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
+          {nothing && canWrite && (
+            <p className="text-table text-pretty text-muted-foreground">
+              No questions for the buyer yet. Ask from a question in{" "}
+              <Link href={`/rfps/${rfpId}/drafting`} className="prose-link focus-visible:focus-ring">
+                Draft
+              </Link>{" "}
+              when its wording leaves something open, or write one here.
+            </p>
+          )}
+          {canWrite ? (
+            <>
+              <Composer rfpId={rfpId} ask={acts.ask} about={about} />
+              <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
+            </>
+          ) : (
+            <WhoCan action="app/rfps/[rfp_id]/qa/actions.ts askBuyerAction" act="ask the buyer questions and record the answers" />
+          )}
+        </div>
+      </Card>
 
       {qa.sent.length > 0 && (
-        <section aria-labelledby="qa-wait-h" className="flex flex-col gap-1">
-          <SectionHeading id="qa-wait-h" title="Waiting on the buyer" meta={String(qa.sent.length)} />
-          <ul className="flex flex-col divide-y divide-border">
+        <Card id="qa-wait-h" title="Waiting on the buyer" meta={String(qa.sent.length)}>
+          <ul className="flex flex-col divide-y divide-divider">
             {qa.sent.map((q) => (
               <SentRow key={q.buyer_question_id} rfpId={rfpId} q={q} acts={acts} sources={qa.addenda} day={day} />
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       {qa.answered.length > 0 && (
-        <section aria-labelledby="qa-answered-h" className="flex flex-col gap-1">
-          <SectionHeading id="qa-answered-h" title="Answered" meta={String(qa.answered.length)} />
-          <ul className="flex flex-col divide-y divide-border">
+        <Card id="qa-answered-h" title="Answered" meta={String(qa.answered.length)}>
+          <ul className="flex flex-col divide-y divide-divider">
             {qa.answered.map((q) => (
-              <li key={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
+              <li key={q.buyer_question_id} className="flex flex-col gap-1.5 px-4 py-3">
                 <QuestionText q={q} />
                 <blockquote className="border-l-2 border-activity pl-3 font-reading text-reading text-pretty whitespace-pre-line">{q.answer_text}</blockquote>
                 <p className="text-meta text-muted-foreground">
@@ -505,15 +499,14 @@ export function BuyerQaView({
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       {qa.addenda.length > 0 && (
-        <section aria-labelledby="qa-addenda-h" className="flex flex-col gap-1">
-          <SectionHeading id="qa-addenda-h" title="Addenda" meta={String(qa.addenda.length)} />
-          <ul className="flex flex-col divide-y divide-border">
+        <Card id="qa-addenda-h" title="Addenda" meta={String(qa.addenda.length)}>
+          <ul className="flex flex-col divide-y divide-divider">
             {qa.addenda.map((a) => (
-              <li key={a.package_item_id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 text-table">
+              <li key={a.package_item_id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 py-2.5 text-table">
                 <span className="min-w-0 break-all">{a.name}</span>
                 <span className="text-meta text-muted-foreground">
                   Arrived {day(a.added_at)} ·{" "}
@@ -528,7 +521,7 @@ export function BuyerQaView({
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       {qa.withdrawn > 0 && <EmptyState title={`${qa.withdrawn} ${qa.withdrawn === 1 ? "question" : "questions"} dropped`} body="They stay on the record in Activity." />}

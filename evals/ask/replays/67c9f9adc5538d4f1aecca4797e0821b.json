@@ -1,0 +1,79 @@
+{
+ "key": "67c9f9adc5538d4f1aecca4797e0821b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_073990f80d5155a5006ad048ef5be887d2b649d9b3843b85bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073990f80d5155a5006ad048ef5be887d2b649d9b3843b85bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_073990f80d5155a5006ad048ef5be887d2b649d9b3843b85bc",
+   "delta": "I added **Signed addenda acknowledgement** to the required documents. Undo this turn reverses that addition. [[⟨id:9⟩]]\n\nIt is not sorted yet. Press the card to move it into **Forms**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073990f80d5155a5006ad048ef5be887d2b649d9b3843b85bc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073990f80d5155a5006ad048ef5be887d2b649d9b3843b85bc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30380,
+     "noCache": 3,
+     "cacheRead": 30185,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30380,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 30185
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30482
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_073990f80d5155a5006ad048ede68c87d29e801cc17c27b0d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

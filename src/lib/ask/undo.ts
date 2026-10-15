@@ -12,6 +12,8 @@ import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
+import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
@@ -64,6 +66,8 @@ import { withdrawDraft, withdrawRestored } from "./draft-undo";
 export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   ...REQUIREMENT_REVERSERS,
+  ...GATE_REVERSERS,
+  ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
@@ -190,6 +194,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the kind of ${row}` : `Corrected ${row}`;
     case "requirement.removed":
       return typeof m.joined_into === "string" ? `Took ${row} off the list, joined into ${answer(m.joined_into)}` : `Removed ${row}`;
+    case "requirement_gate.added":
+      return `Made ${q} a gate`;
+    case "requirement_gate.removed":
+      return `Took ${q} off the gates`;
+    case "requirement_gate.category_changed":
+      return `Changed the category of ${q}'s gate`;
     case "required_artifact.added":
       return `Added ${quoted(m.artifact)} to the forms`;
     case "required_artifact.removed":
@@ -201,6 +211,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "required_artifact.edited":
+      return typeof m.renamed_to === "string" ? `Renamed the form ${quoted(m.artifact)} to ${quoted(m.renamed_to)}` : `Corrected the form ${quoted(m.artifact)}`;
+    case "required_artifact.unmerged":
+      return `Listed ${quoted(m.artifact)} on its own, apart from ${quoted(m.kept)}`;
+    case "sme_question.words_changed":
+      return "Changed an expert question's words";
     case "sme_question.due_changed":
       return "Moved an expert question's due date";
     case "buyer_question.drafted":

@@ -8,15 +8,17 @@ export type DetailSection = { id: string; title: string; count?: number; body: R
  * sections that have something in them; the empty ones share one quiet line at the foot
  * instead of each being a tab that opens onto "No … yet". D-206: each section is a card with its
  * header band, and what the entry is (owner, tags, review and use) is the properties card beside them.
- * The answer stays bare: its document card is its own.
+ * The answer is the first card, titled by `contentTitle` ("Answer", or "Document" for a file on a shelf).
  */
 export function DetailPage({
   content,
+  contentTitle = "Answer",
   sections,
   empty,
   side,
 }: {
   content: React.ReactNode;
+  contentTitle?: string;
   sections: DetailSection[];
   /** What has nothing recorded yet, in words: "No sources or trust decisions recorded yet." */
   empty?: string | null;
@@ -26,7 +28,9 @@ export function DetailPage({
     <div className="@container">
       <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-card-gap @max-4xl:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-card-gap">
-          <div>{content}</div>
+          <Card id="answer-h" title={contentTitle} bodyClassName="p-4 @4xl:px-5">
+            {content}
+          </Card>
           {sections.map((s) => (
             <Card key={s.id} id={`${s.id}-h`} title={s.title} meta={s.count ? s.count : undefined} bodyClassName={s.flush ? undefined : "p-4"}>
               {s.body}

@@ -1,0 +1,99 @@
+{
+ "key": "f3354cac4cfafc93fa787bd98ff33304",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06bb33f3bcf49012006ad042f1a65887d2b7ad4debb0a075e6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06bb33f3bcf49012006ad042f1a65887d2b7ad4debb0a075e6",
+     "reasoningEncryptedContent": "gAAAAABq0ELxiaftUV0afBJWSshHWXJ9jNFAFM4X9QunopF38Z6evb1bw6q06-TnXjsmnFLwuhzcr--aAuzkof2-2dXuyvbmtOSjHtKCBEfdG5yYcZr6uf9gvU7swbS_CZRzjTq7NOAtnOlXM2XarHrCrKzcY_IJKgLXb5PGIsguIxVQdJv80IxyiUswnVvKDb2gD_9Nyxq7IEmuRoMQLi7yD7tGNTw4Ia2I35V9Q0n14oi2yIQir1oM4cFlW8lDFYunW1sLIJ3e5khsRhRqodVCAzi7wHg35Y3r-tcU8wESrBir9HATB3VrgGXrQq5bbco7tu97WdCwtB9nIEWSGGvdwbYhFPYcuVuiRXGl8kO9AAbhYF01dHOhZ6hGcUYSSKFpng3XdgnjkW_GcHcP_vENDzxpwv4ql7SqC81YLZ1fkRQty38n_zSoUeSVjbows0j598xbN0qXLpctZZnOB_xqQKNqzN5fq3gGgToJWKVsPcZJy9XeMU4HWMQNkmfFRnW-4KdvFlOyYu_oUWOXc7_QCr8Ww9DGwX0balZv9EJeAO7c7Tkq9DH8cnoxPJYk4YNV9JjYWykHE7NvDvRMQmoJAhnso8vbYhWxGVHPT920Sg7iglA7GIOYrKijyI2f4QPZ2jLGmRbkHJfX8pySbNQNorn17-LfMuaNHtXpjKacrxI92IFYLEAjAhri_TZT0DAYhOZAAtDvDY8coapfFgcK_L_K-mjdsKvd2eVHzZav1r08kkOGkKyPg9u-uKZiKAnjWlFfc5L_zyLKOxo1PidAxl4UjuZWPSZczWnUl4DmUPSrVM7sCRkkmIYsHFVnnwT8XeDYr8kADps94I2PsweAqH7KCAZH9zyDpap-nBRBjUP_tkTCiFjmYfGZ-ii2UfD0XCzfdymVYHSn01_daG2-0JTjsEogs197wVxiabFJoPUSGBOoEaSYF2lEcBpmy6jswOxCnh6xbPwsqY9pt7qCcfIdw5BMhx2V8fRzRfXToXVZ3D5U3vd8vzJpRN5s0iD_4scqc-mjnWDmvz2kBCFSTViGP2swgJ8JIuPFT530ESJ4FmD7XptbZLBiOPBGhWGwaKyQmPn1F-nJ_EWadj1xRydbhHZDoO3qCZuSKEPWOPMeEhfochNjBKXvzIWZFzADfq_WZxftc5WAOdaJYiCbbJqqZKBCSrpGlkHcrRnhXCKGB4_nUjjtx383K1w58CReTNrW2ls2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06bb33f3bcf49012006ad042f1a65887d2b7ad4debb0a075e6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06bb33f3bcf49012006ad042f1a65887d2b7ad4debb0a075e6",
+     "reasoningEncryptedContent": "gAAAAABq0ELzTR3IvbmK-lWYr_JgLmWznUXJiCqb2GmMTzZ27wORRIEBRIMqPSMqq_2zTymZ05HGMr07Y5yP3zAiunnRT217rjmn6nONqViBfo3oxA-p39lPK3fbiQtK2cYLv-ax2IXcjn4uEqFCs9xRkeCQIvk-5Qy_fZJvoj3GyKrO_Fnx8AXI7fxb3fX2a9O02Z43I4QhrIH5rJ3QuX2hOm2NSD8KZlqJm_1cleg-a29dxd0z7zaBK-32xeazB5FBuVG0OKtkM1gpHPXZcVhgGbXmDlKwGxPwkf7YmZnp1XiFd9bJNjg4cgUmEwxh9ZRtP8OaxPOUPOiIIKvcuNBjHWYGFIhbbWgVVgkTjUb43id2vwYgBcToEilU4Np74eE-eBvgM4citGJJLrIOi2FePHTIgePBOSCF4K__5GkncW_ehSipoa87TdrSMfU4XtVHE6NbFA6AmL7u6sx0kArvbxIQ1z7sEYdSXIGuTCO-BXPyDoJf6cu-yko9fx-2Kptqhq6opaMA01gm1kUiq1qmpO3dToFl9EMWLUWU8-LRvLK42AboogG4ZDyUW7VIouHk-PgFV-WM7TV54eTFWgwHINlXhS91Fs5uvSVEy5jfKrj6GRpp622GUPf-CPX9qhyB0piOPtsjdrE5F7Lcdri6MirhZL3NAoCpzk7aQwDb-QUMBe-oI6h4moWPjPZGyFQkTPNwnk0Am-GXmWT5vIpRDkUEI6mDG9XlNsHvzYuQ6P9WtcixcBZ9JtTpgj-yyJ9vRP4Ig2q6FfdWQ7lmZ3xcjdqsr-RSxQ5UJl_jtMVbx_8J-Wv0HNQakoKhNGDMz6RIQNppqKQ_IyOaZs95fHmo15ZQ3vWYYBkYqpfc9EjBqeDvjZmuW2yVBpaYDM2lxhtnIFMS1o7ZVJZHKjjnLrRQJhVm5jewzHVLHwClSLVukTYCP-g7K6pxoaMKr7UB830WomeZR_EuJGkyKwQp3DXk-Fpsdx6US8S75_cefqWCxPTeFR4dd-3DzDKDKuxtfEDB9BkqIUk50kMWC2J_1vcLIZ7tZyYE_lfcBdzDTP2X6Onfv35LC0iGMWrgEs2c2VMsPpquYFY-Ys73xaijkTwUUcDOT014Y2JfqGPMY3481XWkuT-AwFZ2JBeUtoxfpLGp1Q74UHU4GljP4L2uw5KDqTKl-pxRNCcbYC3Ssj5havlclc2zM5YCRcMXYAQb-VELfdILLqjg_E9zplpd5Weml7MGBuSUQHKRETz_daAaIkR58vU06dBb32cTBZjNzrZh4kp4FOo_wNg14wMhWsvaIKKwr7hmF_hJE0shUm3aGT2z0mqLzz0Kcz33Zkz9cTfqEZZ4GAW-0GVaXLDnsdRHwZFY2PLX7Eo1RxSnHg7RQyoCJcurFar_Pa-KdsySCwlFkcdleVTXeJgTXIq238d9bb5U_P9byqJmgfiLDvLgzpxROm_O-XRaeYDBI9HJWzUV75kHw7Mr6pq-1S2B_SOssq4gk0X4-xqXzkE8LQHvHyacti59ldKa__yxVdPbuQLlRneaK2zi0JsFDFvHMGZnKHRaJRMPGajdu_NemqWi7XRIHN_jFOZPzDnSVdJR935rOmaKO6m9PVD6cmXizDW_UIH2_zVfNRU5peD8n6iyEG9gB3xnbsYC4KGxbimKZo7wzWNjm_J1TrTd12OVSwg327CpeoNmvoMIalKdFXAZVDhJ_Moy06mcSlJ3g40l6GHIrutwCIAeH12aDvPLt6XL0TZJbHA4RZ0FPdpQqXEht6EWfMVj-cWnSUDNc-teTEOqVa4n9EfaaeS_QnpRSqf_D2ygSyH8d0MFXgYCEAxAxgrvj_3f5YPhWbzIXOkN9CA3va64n3jrZAWTEUCmFsM51CxyKa2JVu_V4bHGhh0PIuEUYFm-itVsId05uEnOs3HEXAmsxf88jGyc9xPKtQbjIRi-toiL9gHZQjZx9nUCO9xX9o67vxyPx4v36SnoOhTM1wa82pbQZvpk7Rqj0OAORIaMYXJu272TJItocOjqpdOCPFTigX5Kt5FBwixPRhvIJPzFXCGDDV_TQFfG_H4cPlUdishxFGx4kgBXgeZmLNBO01eFWGSY94atIwnSV0AtHH9v09xOYgb6TxV1W7TJHaxIpA_E_ULQPYFCA-1xofaGeRomXTHAKHlUvixEXBa-K0JqfonwtgGk31KCapYffCHNFDLFTjism7FzJgyMFHUSjv1h7rAkM_7MPoX5HDy9lJTLfNh2iC34CXdCPjj9rkQ9TXtA8L7tV1ygGKDDc-HWsKmemHtBq46ZWeAA31NdhXoXou-VbWWBvys4DGaDQ30eTm4ijd3NYB_uzQlLfxl3BBThzsNEUlTQoD-8NR0TP_YFZbuQurhGbjsODcGJADvJ-nYmUb1zgigCTe_4qSzx9SBIRUUvLP-0TV7ANvkvmwQh7ewRabw5ZZDaZ81_um3auLBtCk4pemgiDrc6UWIhNzOai3-MKoySLVXOKK491ZObOA4orX2_aFZfI17M_NnnJ6DCMoPZhKJBRJmGVqHEY2wB8qnPO0NBJi4_bRjVgrn8AkoRrZ0be8V6yghFfXqj0DoYrLgWqtKmRU94c9mcDIPkop7rmAcVI-uD4QpK6WN80jYNReAU7aS0GhRWH8nQ3t5iQWssevpnGJL20xT3lxP1U45XVjm49Y0z29OxFSCYZ-Hul1q4r0UWPc06m9NJzJcNrlmaKyH2DypxjqF_nGIBvbruZGFrKhARvWGtp5kHVPnpskHosZp0MkIqylAGglBRth2rcN7nrj8C9eMwJBPzpU1yjOspYRB_6gjxZUSVPnjTJmORFDp8bAazyurLbPSzh3vO8KuVC4IpLV50mGmX_bS952eAE_dxOjrMYs2g285RVHYUhL3oCL46WxF3WEkTf0-OepfaPnQyodhr-7UkLgkgbeyZAeCOj1yk-_8Z0xO1WiFgCyMguyswUU8_XSCyxkocIkc5o23d9cLD9eUjbLDoCc2UO0oO7F2KqRLFgMLn-NHx1F7cZO_3rsAR3XC8xbwyEf72TlutSRTxNhpBro9GByoeeTXqnxi564pvLXDqm9_JOwLOY4kBi-EDl3F7Z5Ms37YNeWxtB7P9PleTRf1r6pi7oWQ1pbAFzLHbIki7sLvGs5GKOOTUqzF6hgk_fx-r1KwTkapQ-1CjpCrPgGLwqfMdkAvRZMdautGiQg0_lwSzyUxlW2NUXz3smb0pbRTpTStrNpBQM-TIRYTSRfI="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bb33f3bcf49012006ad042f389e087d2ad24046af7f849ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bb33f3bcf49012006ad042f389e087d2ad24046af7f849ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bb33f3bcf49012006ad042f389e087d2ad24046af7f849ff",
+   "delta": "Joanna Budish could be a **candidate to ask**, because this entry refers to a client financial-assistance policy and she is Chief Compliance Officer. That is a suggestion based on her title, not a confirmed assignment. [[/content/⟨id:1⟩]][[/people]]\n\nThe entry has no owner, and the expert map has no one covering its *service_and_solution* topic. I’d confirm who owns HCRCM payment-plan policy before assigning it. [[/content/⟨id:1⟩]][[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bb33f3bcf49012006ad042f389e087d2ad24046af7f849ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bb33f3bcf49012006ad042f389e087d2ad24046af7f849ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29539,
+     "noCache": 3,
+     "cacheRead": 28624,
+     "cacheWrite": 912
+    },
+    "outputTokens": {
+     "total": 281,
+     "text": 147,
+     "reasoning": 134
+    },
+    "raw": {
+     "input_tokens": 29539,
+     "input_tokens_details": {
+      "cache_write_tokens": 912,
+      "cached_tokens": 28624
+     },
+     "output_tokens": 281,
+     "output_tokens_details": {
+      "reasoning_tokens": 134
+     },
+     "total_tokens": 29820
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bb33f3bcf49012006ad042f032bc87d2b9d1e54c39eecc9b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

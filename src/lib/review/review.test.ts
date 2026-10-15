@@ -17,7 +17,7 @@ import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } fro
 import { policy } from "@/config/policy";
 import { approveResponse, editResponse, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
-import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert } from "./sme";
+import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
 import { reviewerPacket } from "./packets";
 
@@ -321,6 +321,26 @@ describe("Expert questions", () => {
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()).toMatchObject({ sme_person_id: teresa.person_id, status: "awaiting_response" });
     expect(db.select().from(review_requests).where(eq(review_requests.sme_question_id, id)).all().map((r) => r.status)).toEqual(["revoked"]);
     expect(eventTypes(db)).toContain("sme_question.expert_changed");
+  });
+
+  // D-210: a person rewords a drafted question; after the link is out the link shows the new words, and an answered one keeps its words.
+  it("rewords a question until it is answered, and says when the link was out already", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: "test" });
+    if (!d.ok) throw new Error(d.error);
+    const id = d.question.sme_question_id;
+    expect(setQuestionWords(db, { sme_question_id: id, subject: "  MFA  coverage ", body: " Does MFA cover every admin account? ", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true, sent: false });
+    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()).toMatchObject({ subject: "MFA coverage", body: "Does MFA cover every admin account?" });
+    expect(eventTypes(db)).toContain("sme_question.words_changed");
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Does MFA cover every admin account?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: false });
+    expect(setQuestionWords(db, { sme_question_id: id, body: " ", actor_id: "nikki.parker" }).ok).toBe(false);
+    expect(setQuestionWords(db, { sme_question_id: id, body: "x", actor_id: " " }).ok).toBe(false);
+
+    approveDispatch(db, { sme_question_id: id, approved_by: "nikki.parker" });
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Does MFA cover every admin and service account?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true, sent: true });
+    db.update(sme_questions).set({ status: "answered" }).where(eq(sme_questions.sme_question_id, id)).run();
+    expect(setQuestionWords(db, { sme_question_id: id, body: "Changed.", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "This question is answered, so its words stay as they were asked." });
   });
 
   it("drops evidence ids the drafter echoed from what an expert reads", async () => {

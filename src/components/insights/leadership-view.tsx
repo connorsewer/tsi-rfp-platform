@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
-import { Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { ChartCard, Key, Tile, Tiles } from "./parts";
 import { Tip } from "@/components/tsi/tip";
 
 /**
@@ -83,12 +83,13 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
       </Tiles>
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <Card title="Where the open RFPs are" note="Count and estimated value by stage">
-          {d.active.count === 0 ? <Quiet>No RFP is open. New RFPs arrive through Intake.</Quiet> : <StageChart stages={d.stages} />}
-        </Card>
-        <Card
+        <ChartCard title="Where the open RFPs are" note="Count and estimated value by stage" empty={d.active.count === 0 && "No RFP open"}>
+          <StageChart stages={d.stages} />
+        </ChartCard>
+        <ChartCard
           title="Wins and losses by quarter"
           note="Latest outcome per RFP, win rate under each quarter"
+          empty={!anyOutcome && "No outcome yet"}
           legend={
             anyOutcome && (
               <span className="flex items-center gap-3 text-meta text-muted-foreground">
@@ -98,31 +99,31 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
             )
           }
         >
-          {anyOutcome ? <QuarterChart quarters={d.quarters} /> : <Quiet>No outcome in the last four quarters. Record one on the RFP&rsquo;s Debrief when an award is announced.</Quiet>}
-        </Card>
+          <QuarterChart quarters={d.quarters} />
+        </ChartCard>
       </div>
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <Card title="From received to won" note="Every RFP in the app, and the share that reaches each step">
+          <ChartCard title="From received to won" note="Every RFP in the app, and the share that reaches each step">
             <FunnelChart funnel={d.funnel} />
-          </Card>
-          <Card title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`}>
-            {d.funnel.passed === 0 ? <Quiet>No bid has been passed yet.</Quiet> : <PassReasons funnel={d.funnel} />}
-          </Card>
+          </ChartCard>
+          <ChartCard title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
+            <PassReasons funnel={d.funnel} />
+          </ChartCard>
         </div>
       )}
 
-      <Card title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer.">
-        {d.due.length === 0 ? <Quiet>Nothing is due in the next 30 days.</Quiet> : <DueTable rows={d.due} />}
-      </Card>
+      <ChartCard title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+        <DueTable rows={d.due} />
+      </ChartCard>
     </div>
   );
 }
 
 function DueTable({ rows }: { rows: DueRow[] }) {
   return (
-    <Table fixed aria-label="Due in the next 30 days">
+    <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Due in the next 30 days">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[34%]">RFP</TableHead>

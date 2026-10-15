@@ -1,0 +1,79 @@
+{
+ "key": "847ed9051fdc50214599721abc9ca69b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05341fb4ff812f3e006ad04994d1e887d2a52035b8df76006f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05341fb4ff812f3e006ad04994d1e887d2a52035b8df76006f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05341fb4ff812f3e006ad04994d1e887d2a52035b8df76006f",
+   "delta": "The Debrief still records this RFP as lost, and the CRM deal also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nUse the card to record the corrected outcome under your name. Review the existing debrief too: it names another winner and gives a price-related reason for the loss. Nothing has changed yet. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05341fb4ff812f3e006ad04994d1e887d2a52035b8df76006f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05341fb4ff812f3e006ad04994d1e887d2a52035b8df76006f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30090,
+     "noCache": 3,
+     "cacheRead": 29916,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30090,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 29916
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30216
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05341fb4ff812f3e006ad04993664487d2b875d8126231f0b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

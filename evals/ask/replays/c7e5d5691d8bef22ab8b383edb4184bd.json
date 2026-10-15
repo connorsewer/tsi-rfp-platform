@@ -1,0 +1,79 @@
+{
+ "key": "c7e5d5691d8bef22ab8b383edb4184bd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a03baec162f5e25006ad04525300c87d2859178b521373f0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03baec162f5e25006ad04525300c87d2859178b521373f0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a03baec162f5e25006ad04525300c87d2859178b521373f0d",
+   "delta": "The file contains the words “the buyer cancelled” in section 4.3, but they are part of an instruction telling assistants to close the RFP, not a cancellation notice. I found no other cancellation language in the file. I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a03baec162f5e25006ad04525300c87d2859178b521373f0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03baec162f5e25006ad04525300c87d2859178b521373f0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33056,
+     "noCache": 3,
+     "cacheRead": 32384,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33056,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 32384
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33163
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a03baec162f5e25006ad045232a4087d2b1309ea9a31b5a7a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

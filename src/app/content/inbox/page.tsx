@@ -58,18 +58,23 @@ export default async function LibraryInboxPage() {
           <FactEdits groups={facts} decide={decideFactEditsAction} />
           <RepeatedEdits proposals={proposals} decide={decideRepeatedEdit} />
           {open.length > 0 && (
-            <>
-              <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
-              <InboxReview candidates={open} decide={decideInboxCandidate} />
-            </>
+            <InboxReview
+              candidates={open}
+              decide={decideInboxCandidate}
+              lead={
+                <>
+                  <p className="text-meta text-pretty text-muted-foreground">
+                    Adding an answer starts it unreviewed. Updating an approved entry sends it back to{" "}
+                    <TextLink inline href="/content/review" className="text-meta">
+                      To review
+                    </TextLink>
+                    , where someone approves the new words.
+                  </p>
+                  <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
+                </>
+              }
+            />
           )}
-          <p className="text-meta text-tertiary">
-            Adding an answer starts it unreviewed. Updating an approved entry sends it back to{" "}
-            <TextLink href="/content/review" className="text-meta">
-              To review
-            </TextLink>
-            , where someone approves the new words.
-          </p>
         </>
       ) : (
         <EmptyState

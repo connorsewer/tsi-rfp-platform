@@ -9,6 +9,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
+import { personGatedRows } from "./gate-mark";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
@@ -82,6 +83,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
       .all()
       .filter((r) => r.owner || r.status !== "unreviewed"),
   );
+  // D-209: a row someone made a gate.
+  add(personGatedRows(db, rfp_id).map((id) => ({ id })));
   return ids;
 }
 
