@@ -55,6 +55,11 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
   });
 
+  it("groups a long count, as the pages do", () => {
+    expect(PAGE_ACT["/rfps/[rfp_id]/plan"].says({ questions: 1240 })).toBe("Assign the 1,240 questions with no writer by subject area");
+    expect(PAGE_ACT["/rfps/[rfp_id]/drafting"].says({ answers: 1240 })).toBe("Draft the 1,240 questions that have no draft yet");
+  });
+
   it("gives nothing on a page without one, on another RFP's page, or where Ask can't act for the person", async () => {
     const { db, rfp_id } = setup();
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/requirements`, rfp_id)).toBeNull();

@@ -3,6 +3,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import { countGrouped } from "@/lib/format/count";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { actDefsFor } from "./acts";
@@ -22,14 +23,14 @@ export const PAGE_ACT: Readonly<Record<string, { act: string; says: (shows: Show
     act: "owner_fill_from_areas",
     says: (s) => {
       const n = many(s, "questions");
-      return n === 1 ? "Assign the question with no writer by subject area" : n > 1 ? `Assign the ${n} questions with no writer by subject area` : null;
+      return n === 1 ? "Assign the question with no writer by subject area" : n > 1 ? `Assign the ${countGrouped(n, "question")} with no writer by subject area` : null;
     },
   },
   "/rfps/[rfp_id]/drafting": {
     act: "draft_all",
     says: (s) => {
       const n = many(s, "answers");
-      return n === 1 ? "Draft the question that has no draft yet" : n > 1 ? `Draft the ${n} questions that have no draft yet` : null;
+      return n === 1 ? "Draft the question that has no draft yet" : n > 1 ? `Draft the ${countGrouped(n, "question")} that have no draft yet` : null;
     },
   },
   // Suggestions already open are the page's to read; asking again would replace them.

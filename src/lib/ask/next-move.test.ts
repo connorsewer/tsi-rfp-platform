@@ -94,6 +94,7 @@ describe("the ghost next move", () => {
   it("puts the page's next act first among the empty state's suggestions, keeping two questions (D3)", () => {
     expect(panel).toMatch(/const \{ next: ghost, act: nextAct \} = useGhost\(/);
     expect(panel).toMatch(/act=\{nextAct\}/);
+    expect(panel).toMatch(/ghost=\{ask\.turns\.length === 0 && nextAct \? null : ghost\}/);
     expect(panel).toMatch(/const moves = act \? \[act, \.\.\.asks\.filter\(\(m\) => m !== act\)\.slice\(0, 2\)\] : asks;/);
   });
 });

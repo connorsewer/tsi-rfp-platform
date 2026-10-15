@@ -725,7 +725,8 @@ export function AskPanel({
               onSubmit={submit}
               onStop={() => void stop()}
               questions={questions}
-              ghost={ghost}
+              // D3: while the empty state offers the page's own act, that is the one next step on screen, so no ghost competes with it.
+              ghost={ask.turns.length === 0 && nextAct ? null : ghost}
               people={people}
               onMention={(person) => setMentioned((m) => (m.some((p) => p.person_id === person.person_id) ? m : [...m, person]))}
               workflows={workflows}
