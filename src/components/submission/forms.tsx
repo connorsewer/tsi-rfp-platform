@@ -155,7 +155,8 @@ export function AuthorizationForm({
           <p className="font-semibold">Every blocking item is met.</p>
         )}
         <p className="text-muted-foreground">
-          Package checksum <span className="font-mono text-meta text-foreground">{checksum.slice(0, 16)}</span> over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
+          {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. */}
+          Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>, taken over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
         </p>
       </div>
       <Choices legend="Submission method" name="method" options={methods} value={method} onChange={setMethod} suggested={suggestedMethod} />

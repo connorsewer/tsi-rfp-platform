@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 import type { WriterBrief } from "@/lib/write/brief";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -13,6 +14,7 @@ export function WriterBriefCard({
   brief,
   due = true,
   yours = null,
+  bare = false,
   className,
 }: {
   brief: WriterBrief;
@@ -20,27 +22,24 @@ export function WriterBriefCard({
   due?: boolean;
   /** The person's own questions on the Document, so the brief says what to do first. */
   yours?: { count: number; undrafted: number } | null;
+  /** In the Document's outline rail, a plain block with its own heading; everywhere else a card with a band. */
+  bare?: boolean;
   className?: string;
 }) {
   const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
-  return (
-    <section aria-labelledby="brief-h" className={cn("flex flex-col gap-3 text-meta", className)}>
-      <div className="flex flex-col gap-0.5">
-        <h2 id="brief-h" className="text-table font-semibold">
-          The brief
-        </h2>
-        {yours && (
-          <span className="text-pretty text-secondary-text">
-            Assigned to you: {yours.count}
-            {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
-          </span>
-        )}
-        {facts.map((f) => (
-          <span key={f} className="text-pretty text-tertiary">
-            {f}
-          </span>
-        ))}
-      </div>
+  const assigned = yours && (
+    <>
+      Assigned to you: {yours.count}
+      {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
+    </>
+  );
+  const factLines = facts.map((f) => (
+    <span key={f} className="text-pretty text-tertiary">
+      {f}
+    </span>
+  ));
+  const body = (
+    <>
       {!brief.notes && !brief.themes.length ? (
         // Change 11: with neither set, one line says so and links to both.
         <p className="text-pretty text-tertiary">
@@ -84,6 +83,25 @@ export function WriterBriefCard({
       </div>
       </>
       )}
+    </>
+  );
+  if (!bare)
+    return (
+      <Card id="brief-card-h" title="The brief" meta={assigned} className={className} bodyClassName="flex flex-col gap-3 p-4 text-meta">
+        {factLines.length > 0 && <div className="flex flex-col gap-0.5">{factLines}</div>}
+        {body}
+      </Card>
+    );
+  return (
+    <section aria-labelledby="brief-h" className={cn("flex flex-col gap-3 text-meta", className)}>
+      <div className="flex flex-col gap-0.5">
+        <h2 id="brief-h" className="text-table font-semibold">
+          The brief
+        </h2>
+        {assigned && <span className="text-pretty text-secondary-text">{assigned}</span>}
+        {factLines}
+      </div>
+      {body}
     </section>
   );
 }
