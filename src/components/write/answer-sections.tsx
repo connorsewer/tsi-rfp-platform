@@ -27,23 +27,26 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   const overWords = over ? ` over ${over} ${blocked + red === 1 ? "claim" : "claims"}` : "";
   return (
     // A card with no band, its edge a step stronger: the decision is the pane's record.
-    <Card attrs={{ "aria-label": "Decision" }} className="border-border-strong" bodyClassName="flex gap-3 p-4">
-      <Avatar name={name} size="lg" decorative />
-      <div className="min-w-0 flex-1 text-table">
-        <p>
-          <b className="font-semibold">
-            Approved version {version}
-            {overWords}
-          </b>{" "}
-          <span className="text-muted-foreground">
-            · {name}, {formatDateTime(approval.at)}
-          </span>
-        </p>
-        {approval.override_reason && <p className="mt-1 text-muted-foreground">Reason: &ldquo;{approval.override_reason}&rdquo;</p>}
-        {/* Null where no one can edit (a viewer, a closed RFP): the line is about an act. */}
-        {nextVersion !== null && <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>}
+    <Card attrs={{ "aria-label": "Decision" }} className="border-border-strong" bodyClassName="@container p-4">
+      {/* The counts sit beside the words, or under them on a phone so the words keep their width. */}
+      <div className="grid grid-cols-[auto_1fr] gap-3 @md:grid-cols-[auto_1fr_auto]">
+        <Avatar name={name} size="lg" decorative />
+        <div className="min-w-0 text-table">
+          <p>
+            <b className="font-semibold">
+              Approved version {version}
+              {overWords}
+            </b>{" "}
+            <span className="text-muted-foreground">
+              · {name}, {formatDateTime(approval.at)}
+            </span>
+          </p>
+          {approval.override_reason && <p className="mt-1 text-muted-foreground">Reason: &ldquo;{approval.override_reason}&rdquo;</p>}
+          {/* Null where no one can edit (a viewer, a closed RFP): the line is about an act. */}
+          {nextVersion !== null && <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>}
+        </div>
+        <VerdictRollup blocked={blocked} contradicts={red} className="col-start-2 self-start @md:col-start-3 @md:row-start-1" />
       </div>
-      <VerdictRollup blocked={blocked} contradicts={red} className="self-start" />
     </Card>
   );
 }
@@ -71,6 +74,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
     <Card
       id="checks-h"
       title="Checks"
+      meta={flags.length === 0 && checked ? "Nothing to flag" : undefined}
       lead={
         <>
           <VerdictRollup {...counts} />
@@ -79,7 +83,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
         </>
       }
     >
-      {(!checked || reduced.length > 0 || (flags.length === 0 && checked)) && (
+      {(!checked || reduced.length > 0) && (
         <div className="flex flex-col gap-2 p-4">
           {!checked && (
             // An approved version never says it can't be approved.
@@ -92,7 +96,6 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
           {reduced.length > 0 && (
             <p className="text-table text-muted-foreground">Some checks ran in reduced mode: {reduced.join(", and ")}. Treat those verdicts as a first look.</p>
           )}
-          {flags.length === 0 && checked && <p className="text-table text-muted-foreground">Checks ran on this version and found nothing to flag.</p>}
         </div>
       )}
       {flags.length > 0 && (
@@ -138,34 +141,32 @@ export function Claims({ detail, checked = true }: { detail: AnswerDetail; check
   if (!checked && item.claims.length === 0) {
     return <p className="text-table text-muted-foreground">Each sentence of this version is read against its sources once the checks run.</p>;
   }
+  // No sentence long enough to carry a claim: Confidence already says "No claims to check".
+  if (item.claims.length === 0) return null;
   return (
     <Card id="claims-h" title="Claims" meta={item.claims.length}>
-      {item.claims.length === 0 ? (
-        <p className="p-4 text-table text-muted-foreground">No sentence here is long enough to carry a claim.</p>
-      ) : (
-        <ol className="flex flex-col divide-y divide-divider">
-          {item.claims.map((claim, i) => {
-            const flag = citationFlags.filter((f) => f.claim_text === claim.claim_text).sort((a, b) => WORST[a.verdict] - WORST[b.verdict])[0];
-            const enc = flag && encodeFlag(flag);
-            return (
-              <li key={i} className="flex gap-3 px-4 py-2.5 text-table">
-                <span className="w-4 shrink-0 text-right text-meta text-tertiary tabular-nums">{i + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-pretty">{claim.claim_text}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5">
-                    {enc && <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} />}
-                    {byRank(claim.source_ids.map((id) => ({ content_item_id: id, rank: rank.get(id) ?? null }))).map((t) => (
-                      <CitationRef key={t.content_item_id} target={t} responseItemId={item.response_item_id} />
-                    ))}
-                  </p>
-                  {/* What the sentence check found, in the open rather than a title. */}
-                  {flag && flag.verdict !== "green" && <p className="mt-1 text-pretty text-muted-foreground">{plainDetail(flag.detail)}</p>}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      <ol className="flex flex-col divide-y divide-divider">
+        {item.claims.map((claim, i) => {
+          const flag = citationFlags.filter((f) => f.claim_text === claim.claim_text).sort((a, b) => WORST[a.verdict] - WORST[b.verdict])[0];
+          const enc = flag && encodeFlag(flag);
+          return (
+            <li key={i} className="flex gap-3 px-4 py-2.5 text-table">
+              <span className="w-4 shrink-0 text-right text-meta text-tertiary tabular-nums">{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-pretty">{claim.claim_text}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {enc && <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} />}
+                  {byRank(claim.source_ids.map((id) => ({ content_item_id: id, rank: rank.get(id) ?? null }))).map((t) => (
+                    <CitationRef key={t.content_item_id} target={t} responseItemId={item.response_item_id} />
+                  ))}
+                </p>
+                {/* What the sentence check found, in the open rather than a title. */}
+                {flag && flag.verdict !== "green" && <p className="mt-1 text-pretty text-muted-foreground">{plainDetail(flag.detail)}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </Card>
   );
 }

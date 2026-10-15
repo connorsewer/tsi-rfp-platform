@@ -83,6 +83,11 @@ describe("design v2 coverage", () => {
     expect(offenders((text) => /(?:function|const)\s+Card\b/.test(text)).filter((f) => f !== "components/tsi/card.tsx")).toEqual([...OWN_CARD_COMPONENTS].sort());
   });
 
+  it("keeps the Document's sheet to the Document", () => {
+    // The sheet is exempt from the card check above; a second user would make it a card by another name.
+    expect(offenders((text) => /from "@\/components\/tsi\/sheet"/.test(text))).toEqual(["components/write/document-view.tsx"]);
+  });
+
   it("puts sections in cards, not straight on the panel", () => {
     expect(offenders((text) => /<SectionHeading[\s>]/.test(text))).toEqual([...FLAT_SECTIONS].sort());
   });

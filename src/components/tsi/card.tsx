@@ -26,7 +26,8 @@ export function Card({
   lead?: React.ReactNode;
   /** The band's acts, at the inline end after the meta: one primary at most (rule 10). */
   actions?: React.ReactNode;
-  children: React.ReactNode;
+  /** Left out, the card is its band alone: a fact that fits in the band's meta. */
+  children?: React.ReactNode;
   className?: string;
   bodyClassName?: string;
   as?: "section" | "div";
@@ -52,7 +53,7 @@ export function Card({
           )}
         </div>
       )}
-      <div className={bodyClassName}>{children}</div>
+      {children != null && children !== false && <div className={bodyClassName}>{children}</div>}
     </Tag>
   );
 }
