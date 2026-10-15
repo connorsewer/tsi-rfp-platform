@@ -415,9 +415,10 @@ function TurnRow({
   );
 }
 
+/** How a turn ended. A hairline sets it off from an answer above it; straight under the question (a turn that failed before it said anything) it reads as part of that turn, with no line. */
 function Note({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground">
+    <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-table text-muted-foreground [div:first-child+&]:border-t-0 [div:first-child+&]:pt-0">
       <div className="text-pretty">{children}</div>
       {action && <div className="flex flex-wrap gap-1.5">{action}</div>}
     </div>

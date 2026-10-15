@@ -134,6 +134,7 @@ export function TableBlockView({
     <Card
       title={block.title}
       heading="h3"
+      oneRow
       meta={block.rows.length === block.total ? `All ${block.total}` : `${block.rows.length} of ${block.total}`}
       actions={
         <>
@@ -150,8 +151,9 @@ export function TableBlockView({
               <ChartColumn />
             </Action>
           )}
-          <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta">
-            Open on the page
+          {/* "Go to it", as on an act card's band: short enough that the band stays one row in the narrowest dock. */}
+          <TextLink href={keepAsk(block.opens, ask)} className="shrink-0 text-meta" aria-label={`Go to it: ${block.title} on ${block.page}`}>
+            Go to it
           </TextLink>
         </>
       }

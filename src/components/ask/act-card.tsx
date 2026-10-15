@@ -168,8 +168,10 @@ export function ActCard({
     <Card
       title={card?.lands_on ? place(card.lands_on) : waiting ? "Waiting for you" : "Decided"}
       heading="h3"
+      oneRow
       actions={card?.lands_on && <GoToIt to={card.lands_on} />}
-      attrs={{ "aria-label": waiting ? "A change waiting for you" : "A change you decided" }}
+      // Named by the change too, so two cards waiting at once read apart.
+      attrs={{ "aria-label": `${waiting ? "A change waiting for you" : "A change you decided"}: ${card?.says ?? says}` }}
       className={cn(waiting && "border-dashed border-border-strong")}
       bodyClassName="flex flex-col gap-2 px-4 py-3"
     >
