@@ -36,7 +36,7 @@ const label = (k: string) => {
   const w = k.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
-const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject" };
+const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject", package_out: "When the package goes out", approved: "As soon as it's approved" };
 
 export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
   const zone = useZone();

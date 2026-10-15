@@ -149,6 +149,12 @@ export const policy = {
      * Entries a check flags (out of date, in conflict, folded, no usable answer) never go in bulk.
      */
     bulk_approve_max: pending(100, "Connor Laughlin", "Connor chose bulk with a note (2026-09-24). Each entry still gets its own ledger row under the person who approved it, with their note."),
+    /**
+     * D-226. When a person's approval of an RFP answer reaches the library: "package_out" when the
+     * submission receipt names the version, "approved" as soon as it is approved, for a team that
+     * answers the same questions on several RFPs at once.
+     */
+    carry_rfp_approvals: approved<"package_out" | "approved">("package_out", "Connor Laughlin", "2026-10-15", "Connor chose the package going out; Nikki may switch to as soon as it's approved, since her RFPs often share questions."),
     /** D-027. Jev's read that one library answer can stand in for another folds them at or above this. The Inbox uses it too. */
     fold_accept: pending(0.85, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
     /** D-027. Jev's read that two answers to one question state different facts marks a conflict at or above this. */
