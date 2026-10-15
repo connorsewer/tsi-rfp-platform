@@ -149,6 +149,13 @@ export function reuseSource(db: Db, rfp_id: string): LastBid | null {
   return sent ? describeBid(db, sent, true) : null;
 }
 
+/** The bids these matches start from, the cancelled one first: "the cancelled 2026 bid and the 2023 submission". */
+export function matchesFrom(lt: Pick<LastTime, "bid">, matches: ReadonlyArray<Pick<LastTimeMatch, "from">>): string {
+  const words = [...new Set(matches.map((m) => sourceWords(m.from)))];
+  const first = sourceWords(lt.bid);
+  return words.length ? words.sort((x, y) => Number(y === first) - Number(x === first)).join(" and ") : first;
+}
+
 /** "the 2023 submission", or "the cancelled 2026 bid" for one that never went out. */
 export function sourceWords(b: Pick<LastBid, "year" | "went_out">): string {
   return b.went_out ? `the ${b.year} submission` : `the cancelled ${b.year} bid`;
@@ -232,6 +239,8 @@ export interface LastTimeMatch {
   rework: boolean;
   /** This RFP already has a draft for the question. */
   drafted: boolean;
+  /** The bid the match is from: the cancelled bid, or the last submission for a question the cancelled bid has no approved answer to (D-224). */
+  from: LastBid;
 }
 
 export interface LastTime {
@@ -243,14 +252,12 @@ export interface LastTime {
   ready: number;
 }
 
-/** The last bid to this client, and which of this RFP's questions it already answered. */
-export function lastTime(db: Db, rfp_id: string): LastTime | null {
-  const bid = reuseSource(db, rfp_id);
-  if (!bid) return null;
-  const questions = (id: string) =>
-    db.select().from(requirements).where(and(eq(requirements.rfp_id, id), eq(requirements.kind, "question"))).orderBy(asc(requirements.ordinal)).all();
-  const mine = questions(rfp_id);
-  const theirs = questions(bid.rfp_id).map((q) => {
+const questionsOf = (db: Db, rfp_id: string) =>
+  db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).orderBy(asc(requirements.ordinal)).all();
+
+/** Each of these questions matched against one earlier bid, with what that bid sent or approved for it. */
+function matchBid(db: Db, mine: Array<typeof requirements.$inferSelect>, bid: LastBid, drafted: Set<string>): Map<string, LastTimeMatch> {
+  const theirs = questionsOf(db, bid.rfp_id).map((q) => {
     const text = q.normalized_requirement || q.requirement_text;
     return { q, text, words: questionWords(text) };
   });
@@ -268,9 +275,8 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   }
   const marks = new Map<string, string>();
   for (const m of db.select().from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, bid.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all()) marks.set(m.requirement_id, m.mark);
-  const drafted = new Set(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
 
-  const matches: LastTimeMatch[] = [];
+  const matches = new Map<string, LastTimeMatch>();
   for (const q of mine) {
     const text = q.normalized_requirement || q.requirement_text;
     const words = questionWords(text);
@@ -281,13 +287,38 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
     }
     if (!best) continue;
     const sent = sentBy.get(best.id);
-    matches.push({
+    matches.set(q.requirement_id, {
       requirement_id: q.requirement_id,
       prior_requirement_id: best.id,
       sent: sent ? { response_item_id: sent.response_item_id, response_text: sent.response_text } : null,
       rework: marks.get(best.id) === "rework",
       drafted: drafted.has(q.requirement_id),
+      from: bid,
     });
+  }
+  return matches;
+}
+
+/**
+ * The last bid to this client, and which of this RFP's questions it already answered. When that
+ * bid is a cancelled one (D-224), a question it has no approved answer to falls back to the last
+ * submission's, so a cancelled bid with a few answers approved never hides what was sent before.
+ */
+export function lastTime(db: Db, rfp_id: string): LastTime | null {
+  const bid = reuseSource(db, rfp_id);
+  if (!bid) return null;
+  const mine = questionsOf(db, rfp_id);
+  const drafted = new Set(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
+  const first = matchBid(db, mine, bid, drafted);
+  const sentBid = bid.went_out ? null : lastBid(db, rfp_id);
+  const fallback = sentBid ? matchBid(db, mine, sentBid, drafted) : new Map<string, LastTimeMatch>();
+
+  const matches: LastTimeMatch[] = [];
+  for (const q of mine) {
+    const a = first.get(q.requirement_id);
+    const b = fallback.get(q.requirement_id);
+    const m = a?.sent ? a : b?.sent ? b : (a ?? b);
+    if (m) matches.push(m);
   }
   return {
     bid,
@@ -325,6 +356,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
       .map((r) => [r.response_item_id, r] as const),
   );
   let started = 0;
+  const bySource = new Map<string, number>();
   const refused: string[] = [];
   for (const m of todo) {
     const prior = priors.get(m.sent!.response_item_id)!;
@@ -362,10 +394,10 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           requirement_id: m.requirement_id,
           version: 1,
           source: "last_time",
-          from_rfp_id: lt.bid.rfp_id,
-          from_rfp_name: lt.bid.rfp_name,
-          from_year: lt.bid.year,
-          ...(lt.bid.went_out ? {} : { from_cancelled: true }),
+          from_rfp_id: m.from.rfp_id,
+          from_rfp_name: m.from.rfp_name,
+          from_year: m.from.year,
+          ...(m.from.went_out ? {} : { from_cancelled: true }),
           from_response_item_id: prior.response_item_id,
           // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft.
           ...(turnPerson() ? turnDrafted(db, m.requirement_id, prior.response_text) : {}),
@@ -373,14 +405,17 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
       });
       db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();
     });
-    if (written.ok) started++;
+    if (written.ok) {
+      started++;
+      bySource.set(sourceWords(m.from), (bySource.get(sourceWords(m.from)) ?? 0) + 1);
+    }
     else refused.push(written.error);
   }
   if (!started) return { ok: false, message: refused[0] ?? "Nothing was started." };
   const rest = lt.new_questions;
   return {
     ok: true,
-    message: `${started} ${started === 1 ? "answer starts" : "answers start"} from ${sourceWords(lt.bid)}. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.${
+    message: `${[...bySource].sort((x, y) => Number(y[0] === sourceWords(lt.bid)) - Number(x[0] === sourceWords(lt.bid))).map(([from, n], i) => (i ? `${n} from ${from}` : `${n} ${n === 1 ? "answer starts" : "answers start"} from ${from}`)).join(" and ")}. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.${
       refused.length ? ` ${refused.length} ${refused.length === 1 ? "question was" : "questions were"} drafted by someone else meanwhile and kept their version.` : ""
     }`,
   };

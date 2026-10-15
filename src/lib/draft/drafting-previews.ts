@@ -18,7 +18,7 @@ import { notesPlan, NOTES_CHARS, NOTES_SAME } from "./notes";
 import { revisedFrom } from "./revise";
 import { sentBackNote } from "@/lib/write/answers";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
-import { lastTime, sourceWords } from "@/lib/write/last-time";
+import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
 
@@ -96,11 +96,15 @@ export function reusePreview(db: Db, i: { rfp_id: string }): Preview {
   const lt = lastTime(db, i.rfp_id);
   if (!lt) return nope("TSI hasn't submitted to this client before.");
   const held = heldByList(db, i.rfp_id);
-  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id)).map((m) => m.requirement_id);
+  const ready = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id));
+  const todo = ready.map((m) => m.requirement_id);
+  const others = ready.filter((m) => m.from.rfp_id !== lt.bid.rfp_id);
   if (!todo.length) return nope(`Every question that matches ${sourceWords(lt.bid)} already has a draft.`);
-  const what = lt.bid.went_out ? "what was sent in" : "the approved answers in";
+  const what = (b: LastBid) => (b.went_out ? `what was sent in ${b.rfp_name} (${b.year})` : `the approved answers in ${b.rfp_name} (${b.year}, cancelled before it went out)`);
+  const fromFirst = todo.length - others.length;
+  const where = others.length ? `, ${fromFirst} from ${what(lt.bid)} and ${others.length} from ${what(others[0].from)}` : ` from ${what(lt.bid)}`;
   return {
-    says: `Start ${count(todo.length, "question")} from ${what} ${lt.bid.rfp_name} (${lt.bid.year}${lt.bid.went_out ? "" : ", cancelled before it went out"}), each as a draft that is checked and approved like any other`,
+    says: `Start ${count(todo.length, "question")}${where}, each as a draft that is checked and approved like any other`,
     shows: { from: { rfp: lt.bid.rfp_name, year: lt.bid.year, ...(lt.bid.went_out ? {} : { cancelled_before_submission: true }) }, answers: todo.length, rework_skipped: lt.matches.filter((m) => m.sent && m.rework && !m.drafted).length },
     versions: { [`last_time:${i.rfp_id}`]: digest(lt.bid.rfp_id, [...todo].sort()) },
   };

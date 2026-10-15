@@ -207,20 +207,39 @@ describe("a bid the client cancelled before it went out (D-224)", () => {
   }
 
   it("starts from its approved answers when it came after the last submission", () => {
-    const { db, now, fau, exp, staff } = reissue();
+    const { db, now, fau, exp, rates, staff } = reissue();
     expect(reuseSource(db, now.rfp_id)).toMatchObject({ rfp_id: fau.rfp_id, year: "2026", went_out: false, outcome: "cancelled" });
     // The decision page's "last bid" is still the last one TSI submitted.
     expect(lastBid(db, now.rfp_id)).toMatchObject({ year: "2023", went_out: true });
     const lt = lastTime(db, now.rfp_id)!;
     expect(lt.matches.map((m) => [m.requirement_id, m.sent?.response_text ?? null])).toEqual([
       [exp.requirement_id, "TSI has collected for 45 cities since 1990."],
+      // The cancelled bid didn't ask this one, so the 2023 submission's answer stands (still marked for rework).
+      [rates.requirement_id, "18% contingency."],
       [staff.requirement_id, null],
     ]);
     expect(sourceWords(lt.bid)).toBe("the cancelled 2026 bid");
     const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);
-    expect(r).toEqual({ ok: true, message: "1 answer starts from the cancelled 2026 bid. 2 new questions are left to draft." });
+    expect(r).toEqual({ ok: true, message: "1 answer starts from the cancelled 2026 bid. 1 new question is left to draft." });
     const [item] = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, now.rfp_id)).all();
     expect(reusedFrom(db, item.response_item_id)).toMatchObject({ rfp_id: fau.rfp_id, year: "2026", went_out: false });
+  });
+
+  it("falls back to the last submission for a question the cancelled bid has no approved answer to", () => {
+    const { db, now, fau, approved, draft, exp, rates, staff } = reissue();
+    db.update(S.response_items).set({ status: "drafted" }).where(eq(S.response_items.response_item_id, approved.response_item_id)).run();
+    db.update(S.response_items).set({ status: "approved" }).where(eq(S.response_items.response_item_id, draft.response_item_id)).run();
+    const lt = lastTime(db, now.rfp_id)!;
+    expect(lt.bid.rfp_id).toBe(fau.rfp_id);
+    expect(lt.matches.filter((m) => m.sent).map((m) => [m.requirement_id, m.sent!.response_text, m.from.year])).toEqual([
+      [exp.requirement_id, "TSI has collected for 40 cities since 1990.", "2023"],
+      [rates.requirement_id, "18% contingency.", "2023"],
+      [staff.requirement_id, "Eight collectors.", "2026"],
+    ]);
+    const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);
+    expect(r.message).toBe("1 answer starts from the cancelled 2026 bid and 1 from the 2023 submission. 1 new question is left to draft.");
+    const items = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, now.rfp_id)).all();
+    expect(items.map((i) => reusedFrom(db, i.response_item_id)?.went_out).sort()).toEqual([false, true]);
   });
 
   it("never treats an export of a cancelled bid as what went out: only approved answers count", () => {

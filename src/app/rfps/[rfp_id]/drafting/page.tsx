@@ -40,7 +40,7 @@ import { SUMMARY_MIN_ANSWERS } from "@/lib/draft/summary";
 import { maybeLinkReworded } from "@/lib/write/reworded";
 import type { AnswerNote } from "@/lib/write/answer-notes";
 import { answersPage } from "@/lib/write/answers-page";
-import { sourceWords } from "@/lib/write/last-time";
+import { matchesFrom, sourceWords } from "@/lib/write/last-time";
 import { matchesFilter } from "@/lib/write/answer-filters";
 import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -368,7 +368,7 @@ export default async function WriteAnswersPage({
               running={drafting}
               draftAll={draftRemainingAnswers}
               stop={stopDraftingRun}
-              lastTime={last && last.ready > 0 ? { from: sourceWords(last.bid), ready: last.ready } : null}
+              lastTime={last && last.ready > 0 ? { from: matchesFrom(last, last.matches.filter((m) => m.sent && !m.rework && !m.drafted)), ready: last.ready } : null}
               startFromLastTime={startFromLastTimeAction}
               clean={clean}
               approveClean={approveCleanAnswersAction}
