@@ -1,0 +1,79 @@
+{
+ "key": "69c11c9ab4728835f8580ec03b3ba183",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de1cead5c16255c006ad049a06dbc87d2a8f960d199eca398",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de1cead5c16255c006ad049a06dbc87d2a8f960d199eca398",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de1cead5c16255c006ad049a06dbc87d2a8f960d199eca398",
+   "delta": "Final QA is not ready for sign-off: 16 of 20 questions have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]] Start with the remaining answers on **To approve**. Once Final QA is ready, you record your own sign-off there with a note on what you checked."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de1cead5c16255c006ad049a06dbc87d2a8f960d199eca398",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de1cead5c16255c006ad049a06dbc87d2a8f960d199eca398",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30685,
+     "noCache": 3,
+     "cacheRead": 30482,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30685,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 30482
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30779
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de1cead5c16255c006ad0499e93cc87d2b17eaa8a9274643d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

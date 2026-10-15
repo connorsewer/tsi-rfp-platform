@@ -1,0 +1,79 @@
+{
+ "key": "1ae2b25921d352eac6e321995c6ec02e",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0894b2c807ff61ff006ad04a01f3dc87d2af1af5076f6465b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0894b2c807ff61ff006ad04a01f3dc87d2af1af5076f6465b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0894b2c807ff61ff006ad04a01f3dc87d2af1af5076f6465b7",
+   "delta": "The review card is ready for the **SOC 2 Type II report** entry. [[⟨id:1⟩]] Press it to send Xena Patel a review link. [[⟨id:4⟩]] It has **not been sent yet**, so I can’t confirm delivery."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0894b2c807ff61ff006ad04a01f3dc87d2af1af5076f6465b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0894b2c807ff61ff006ad04a01f3dc87d2af1af5076f6465b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29040,
+     "noCache": 3,
+     "cacheRead": 28834,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29040,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cached_tokens": 28834
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29133
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0894b2c807ff61ff006ad04a00778887d2a348ead9c81a2c1a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
