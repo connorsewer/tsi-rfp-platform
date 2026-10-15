@@ -383,14 +383,14 @@ export function RequirementsView({
       )}
 
       {edit && picked.size > 0 && p.filter !== "artifacts" && (
-        <div role="toolbar" aria-label="Change the picked requirements" className="flex h-11 shrink-0 items-center gap-2 border-t border-border bg-selection/40 px-4 text-table @xl:px-6">
-          <span aria-live="polite" className="truncate font-semibold">
+        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-6">
+          <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size} picked
           </span>
           <button type="button" onClick={() => setPicked(new Set())} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
             Clear
           </button>
-          <span className="ml-auto flex items-center gap-2">
+          <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} onDone={() => setPicked(new Set())} />}
             <MarkPickedAs rfpId={rfpId} ids={[...picked]} change={edit.kinds} onDone={() => setPicked(new Set())} />
