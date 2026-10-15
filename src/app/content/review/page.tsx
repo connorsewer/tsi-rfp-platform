@@ -19,7 +19,8 @@ import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
-import { saveContentEdit } from "../[id]/actions";
+import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
+import { askOwner } from "@/lib/library/owner-suggest";
 import { recordReview } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -167,6 +168,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 history={versionLines(db, item, detail.roster)}
                 save={saveContentEdit.bind(null, item.content_item_id)}
                 wordHref={`/content/${item.content_item_id}/word`}
+                review={canWrite ? { people: detail.people, create: createItemReviewLink.bind(null, item.content_item_id), owner: askOwner(item.owner_id, signed.personId, detail.roster) } : undefined}
               >
                 <ContentPanel item={item} />
               </ContentEditor>

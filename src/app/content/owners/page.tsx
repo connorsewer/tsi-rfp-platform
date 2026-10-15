@@ -1,12 +1,12 @@
-import { OwnerSuggestionList } from "@/components/library/owner-suggestions";
+import { AssignEverySuggestion, OwnerSuggestionList } from "@/components/library/owner-suggestions";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, topicLabel } from "@/components/library/labels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
-import { ownerSuggestions } from "@/lib/library/owner-suggest";
-import { acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
+import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
+import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -22,7 +22,10 @@ export default async function SuggestedOwnersPage() {
   await showViewerTimes();
   // A viewer sees the suggestions; assigning owners is a writer's.
   const canWrite = await seesWriterEdits();
-  const s = ownerSuggestions(getDb());
+  const db = getDb();
+  const s = ownerSuggestions(db);
+  // After every suggestion is assigned the map still has people on it; only an empty map sends you to the expert list.
+  const mapped = anyoneOnMap(db);
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (
     <PageFrame width="pane">
@@ -31,7 +34,7 @@ export default async function SuggestedOwnersPage() {
         meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
       />
       {s.groups.length ? (
-        <Card id="experts-h" title="By expert" meta={s.groups.length}>
+        <Card id="experts-h" title="By expert" meta={s.groups.length} actions={canWrite && s.groups.length > 1 ? <AssignEverySuggestion count={s.suggested} experts={s.groups.length} accept={acceptEverySuggestedOwner} /> : undefined}>
           <p className="border-b border-divider px-4 py-3 text-meta text-pretty text-muted-foreground">
             Each match comes from the entry&rsquo;s subject area or its first topic on the expert map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.
           </p>
@@ -48,8 +51,8 @@ export default async function SuggestedOwnersPage() {
         <Card
           id="experts-h"
           title="By expert"
-          meta={uncovered.length > 0 ? "No experts on the list for these topics yet" : "Every entry the expert map covers has an owner"}
-          actions={uncovered.length > 0 ? <TextLink href="/settings/people">Open the expert list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
+          meta={mapped ? "Every entry the expert map covers has an owner" : "No experts on the list for these topics yet"}
+          actions={mapped ? <TextLink href="/content">Open the Library</TextLink> : <TextLink href="/settings/people">Open the expert list</TextLink>}
         />
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (

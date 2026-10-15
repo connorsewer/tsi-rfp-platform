@@ -193,3 +193,55 @@ export function acceptOwnerSuggestions(
   });
   return assigned ? { ok: true, assigned, batch_id } : { ok: false, message: "Nothing left to assign to them." };
 }
+
+/** Every unowned entry the map has someone for, with that person: what "Assign all" would do. */
+export function everySuggested(db: Db, now = new Date()): Array<{ id: string; title: string; person_id: string; name: string }> {
+  const cover = cachedCover(db, now);
+  const subjects = subjectDomains(db);
+  const out: Array<{ id: string; title: string; person_id: string; name: string }> = [];
+  for (const item of unowned(db)) {
+    const s = suggestFor(item, cover, subjects);
+    if (s) out.push({ id: item.id, title: item.title, person_id: s.person_id, name: s.name });
+  }
+  return out;
+}
+
+/**
+ * B6. A person accepts every expert's current suggestions in one press: the same assignments
+ * the per-expert rows make, under the actor and as one bulk batch, so one Undo takes them all back.
+ */
+export function acceptEveryOwnerSuggestion(db: Db, input: { actor_id: string; now?: Date }): { ok: true; assigned: number; people: number; batch_id: string } | { ok: false; message: string } {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const cover = cachedCover(db, input.now ?? new Date());
+  const subjects = subjectDomains(db);
+  const batch_id = newBatchId();
+  const people = new Set<string>();
+  let assigned = 0;
+  db.transaction(() => {
+    for (const item of unowned(db)) {
+      const s = suggestFor(item, cover, subjects);
+      if (!s) continue;
+      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}`, batch_id });
+      if (r.ok) {
+        assigned++;
+        people.add(s.person_id);
+      }
+    }
+  });
+  return assigned ? { ok: true, assigned, people: people.size, batch_id } : { ok: false, message: "Every entry the expert map covers has an owner." };
+}
+
+/**
+ * B6: whom "Have <owner> confirm" goes to on an entry. The owner, when they are on the People
+ * list and aren't the person looking; an owner records the decision themselves.
+ */
+export function askOwner(owner_id: string | null | undefined, viewer_id: string, roster: Map<string, string>): { id: string; name: string } | null {
+  if (!owner_id || owner_id === viewer_id) return null;
+  const name = roster.get(owner_id);
+  return name ? { id: owner_id, name } : null;
+}
+
+/** Whether anyone is on the expert map now, so an empty By expert card can say which empty it is. */
+export function anyoneOnMap(db: Db): boolean {
+  return !!db.select({ id: domain_owners.domain_owner_id }).from(domain_owners).where(isNull(domain_owners.effective_to)).get();
+}

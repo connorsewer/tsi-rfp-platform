@@ -87,6 +87,9 @@ export async function suggestedEntriesFor(person_id: string): Promise<SuggestedE
  */
 export const acceptSuggestedOwners = serverAction("library_owners_accept_suggestions", (person_id: string, content_item_ids?: string[]) => ({ person_id, content_item_ids: content_item_ids ?? null }));
 
+/** B6: every expert's current suggestions at once, one batch under the actor. */
+export const acceptEverySuggestedOwner = serverAction("library_owners_accept_every_suggestion", () => ({}));
+
 /** D-070: the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */
 export const runLibraryCleanup = serverAction("library_cleanup_run", () => ({}));
 

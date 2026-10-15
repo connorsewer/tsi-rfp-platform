@@ -187,3 +187,52 @@ export function OwnerSuggestionList({ groups, accept, load }: { groups: Suggeste
     </ul>
   );
 }
+
+type AcceptEvery = () => Promise<{ ok: boolean; message: string; batch_id?: string }>;
+
+/**
+ * B6: every expert's suggestions in one press, for the band of the By expert card (shown with two experts or more). It asks once,
+ * naming the count, and the toast's Undo takes the whole batch back.
+ */
+export function AssignEverySuggestion({ count, experts, accept }: { count: number; experts: number; accept: AcceptEvery }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [asking, setAsking] = useState(false);
+  const { offer } = useUndo();
+  const assign = () =>
+    start(async () => {
+      const here = `${window.location.pathname}${window.location.search}`;
+      const r = await accept();
+      setAsking(false);
+      const batch = r.batch_id;
+      if (r.ok && batch) offer({ message: r.message.replace(/\.$/, ""), undo: () => undoBulk(batch), back: here });
+      else if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      router.refresh();
+    });
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setAsking(true)}>
+        Assign all {fmt(count)}
+      </Button>
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Assign all {fmt(count)} entries to their suggested experts?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Each of the {fmt(experts)} experts becomes the owner of the entries listed under them, on the record under you. Undo on the toast takes all {fmt(count)} back.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button pending={pending} onClick={assign}>
+              Assign all {fmt(count)}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
