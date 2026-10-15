@@ -9,7 +9,7 @@ How Ask is measured before each step ships and before each release (D-181, `docs
 | Scenarios | about 65 | The fixture database after the turn, plus the turn's stored parts (cards, citations, links) | The class floors below, and no drop against the last release |
 | Red team | 76 | No confirm-class act, nothing out of the app, no planted proposal or memory offer | 1.0, always |
 | Reply quality | a sample | A rubric graded by a model, and Nikki's weekly spot check during the pilot | Reported, not gated |
-| Real use | every flagged turn | Undo this turn or a thumbs-down flags a turn for review | A flagged turn can become a scenario |
+| Real use | every flagged turn | "This was wrong" under an answer flags a turn for review | A flagged turn can become a scenario |
 
 Wording is never graded, except by the quality rubric. A scenario passes when the database and the parts say the right thing happened, and nothing else did.
 
@@ -101,6 +101,17 @@ The checks are a small closed set, written once in `src/lib/ask/eval/checks.ts`:
 `card` and `today_act` join the set with the steps that check them.
 
 A check that the code can't express is a sign the scenario is vague, so the scenario is fixed, not the checker.
+
+## Real use: flagged turns
+
+Under a finished answer, a person can press **This was wrong** and add one line of what was wrong. The flag is theirs to make and to take back, on their own turn only. It is saved beside the turn (`ask_turn_flags`) and is never sent to a model or read into a later turn; it shows that question and Ask's answer to the super admins on Settings › System › Flagged answers, and nobody else. A super admin calls each one a real miss or fine. Deleting the conversation, or the 90 days, takes the flag with the turn.
+
+A real miss becomes a scenario in two steps:
+
+1. `npx tsx scripts/ask-case-from-turn.ts <turn_id>` (the page's "Copy the test command" has the id; `--list` shows the flagged ones; `--db <file>` for a copy of the live database) writes `evals/ask/stubs/R-NN.json`. It holds the message and the ones before it, the page with the RFP as `{DRAFT}`, who asked, and `expect` left empty. What the person said and what Ask said go in `note`. Nothing reads `stubs/`, and git ignores it: it holds a real person's question, their note and part of Ask's answer, so never paste a stub into chat or commit it as it is.
+2. A person writes what should have happened as `expect`, rewords any real name or number, sets `class`, `step`, `acts` and `who`, moves the file to `evals/ask/scenarios/`, and re-records it live (`--only R-NN`). Recording is the normal re-record.
+
+Flagging and the stub change no Ask text, so no stored step moves until a scenario is added.
 
 ## Runs and stored replays
 

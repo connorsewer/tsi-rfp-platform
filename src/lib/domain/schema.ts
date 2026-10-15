@@ -1806,6 +1806,29 @@ export const ask_parts = sqliteTable(
 );
 
 /**
+ * "This was wrong." A person's flag on one of their own finished turns, with an optional line of what
+ * was wrong. It is the person's choice to show that question and Ask's answer to the people who
+ * tune Ask (a super admin on Settings › System), and nothing else: it is never sent to a model and
+ * never read into a turn. Deleting the turn (the 90 days, the person deleting the conversation)
+ * takes the flag. `label` is a super admin's call once they have looked: a real miss, or fine.
+ */
+export const ask_turn_flags = sqliteTable(
+  "ask_turn_flags",
+  {
+    turn_id: text()
+      .primaryKey()
+      .references(() => ask_turns.turn_id, { onDelete: "cascade" }),
+    actor_id: text().notNull(),
+    note: text(),
+    flagged_at: now().notNull(),
+    label: text({ enum: E.ASK_FLAG_LABEL }),
+    labeled_by: text(),
+    labeled_at: text(),
+  },
+  (t) => [index("ask_turn_flags_flagged_idx").on(t.flagged_at)],
+);
+
+/**
  * D-188. Every RFP a conversation's turns read or changed, so Conversations can list "This
  * RFP". Written from saved parts only, in the same transaction, once per RFP; never a practice RFP.
  * Deleting the conversation or the RFP takes its rows.
