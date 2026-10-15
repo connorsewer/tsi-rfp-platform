@@ -88,7 +88,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         </ChartCard>
       </div>
 
-      <ChartCard title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out" empty={d.most_used.length === 0 && "None used yet"}>
+      <ChartCard title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
         <UsedTable rows={d.most_used} />
       </ChartCard>
 
@@ -168,7 +168,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
 
 function UsedTable({ rows }: { rows: UsedAnswer[] }) {
   return (
-    <Table fixed aria-label="Most used answers">
+    <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Most used answers">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[44%]">Answer</TableHead>

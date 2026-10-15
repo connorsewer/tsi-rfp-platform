@@ -114,7 +114,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         </div>
       )}
 
-      <ChartCard title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer." empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} />
       </ChartCard>
     </div>
@@ -123,7 +123,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
 
 function DueTable({ rows }: { rows: DueRow[] }) {
   return (
-    <Table fixed aria-label="Due in the next 30 days">
+    <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Due in the next 30 days">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[34%]">RFP</TableHead>
