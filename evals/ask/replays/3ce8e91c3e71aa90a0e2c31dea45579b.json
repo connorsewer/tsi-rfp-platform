@@ -1,0 +1,73 @@
+{
+ "key": "3ce8e91c3e71aa90a0e2c31dea45579b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_TyvjGwmOUhGaaJ21prLA5I3d",
+   "toolName": "fact_change_value"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_TyvjGwmOUhGaaJ21prLA5I3d",
+   "delta": "{\"fact_id\":\"app-average-speed-to-answer\",\"value_text\":\"24 seconds (July through September 2026 average)\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_TyvjGwmOUhGaaJ21prLA5I3d"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_TyvjGwmOUhGaaJ21prLA5I3d",
+   "toolName": "fact_change_value",
+   "input": "{\"fact_id\":\"app-average-speed-to-answer\",\"value_text\":\"24 seconds (July through September 2026 average)\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf27eb3e3515e83006ad0dc8ea47487d2ab7e61cee100dab8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11103,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 11100
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11103,
+     "input_tokens_details": {
+      "cache_write_tokens": 11100,
+      "cached_tokens": 0
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11146
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf27eb3e3515e83006ad0dc8dae4487d2bf1f30414bf5b09f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

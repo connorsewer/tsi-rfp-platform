@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_IxYINSIO6RJ7I5B1ZP5N4LpP",
+   "id": "call_JXDv34yVk2H3yWAOXkEyTeQE",
    "toolName": "app_search"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_IxYINSIO6RJ7I5B1ZP5N4LpP",
+   "id": "call_JXDv34yVk2H3yWAOXkEyTeQE",
    "delta": "{\"query\":\"Riverbend County\",\"rfp_id\":\"\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_IxYINSIO6RJ7I5B1ZP5N4LpP"
+   "id": "call_JXDv34yVk2H3yWAOXkEyTeQE"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_IxYINSIO6RJ7I5B1ZP5N4LpP",
+   "toolCallId": "call_JXDv34yVk2H3yWAOXkEyTeQE",
    "toolName": "app_search",
    "input": "{\"query\":\"Riverbend County\",\"rfp_id\":\"\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_077bb324bec3da18006ad0c8a2e20087d283f9547b1b0f2dc0"
+     "itemId": "fc_0b83e74dfd229341006ad0dc98cf4087d2815e6a03b1518203"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_077bb324bec3da18006ad0c8a23ddc87d2b462dd28d69502d7",
+     "responseId": "resp_0b83e74dfd229341006ad0dc97fbf887d2a3158db9c079b196",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

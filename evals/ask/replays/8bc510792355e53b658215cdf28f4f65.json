@@ -1,0 +1,73 @@
+{
+ "key": "8bc510792355e53b658215cdf28f4f65",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067bda7983687432006ad0d8244c6487d2b557bdfa4e7dee71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067bda7983687432006ad0d8244c6487d2b557bdfa4e7dee71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067bda7983687432006ad0d8244c6487d2b557bdfa4e7dee71",
+   "delta": "The buyer wants an **electronic upload through the City’s BC Bid portal** by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067bda7983687432006ad0d8244c6487d2b557bdfa4e7dee71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067bda7983687432006ad0d8244c6487d2b557bdfa4e7dee71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11453,
+     "noCache": 3,
+     "cacheRead": 10779,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11453,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 10779
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11578
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067bda7983687432006ad0d822de9087d2b1bd2300ab54b238",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

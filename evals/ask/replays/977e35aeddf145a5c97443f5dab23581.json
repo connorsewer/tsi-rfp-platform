@@ -1,0 +1,73 @@
+{
+ "key": "977e35aeddf145a5c97443f5dab23581",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050a30b998b8dfd8006ad0ddd46ea887d2bd1e1bdc2bd74643",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050a30b998b8dfd8006ad0ddd46ea887d2bd1e1bdc2bd74643",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050a30b998b8dfd8006ad0ddd46ea887d2bd1e1bdc2bd74643",
+   "delta": "No recheck link was made or sent. The app found nothing of Neil Carter’s due for recheck, or it may already be out on a link. The Library currently shows no entries assigned to an owner. [[/people]][[/content]]\n\nCheck the entries and their ownership on **Library** before trying again."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050a30b998b8dfd8006ad0ddd46ea887d2bd1e1bdc2bd74643",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050a30b998b8dfd8006ad0ddd46ea887d2bd1e1bdc2bd74643",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23206,
+     "noCache": 3,
+     "cacheRead": 22905,
+     "cacheWrite": 298
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23206,
+     "input_tokens_details": {
+      "cache_write_tokens": 298,
+      "cached_tokens": 22905
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050a30b998b8dfd8006ad0ddd377d887d2bb9b21990d43a611",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

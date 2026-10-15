@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ActFooter, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { useHeld, useUndo } from "@/components/shell/undo";
 
 type Note = { note_id: string; text: string };
 type Act = (key: string, formData: FormData) => Promise<ActResult>;
@@ -45,8 +46,18 @@ export function AskNotes({ scope, notes, canEdit, actorName, max, limit, add, ed
 
 function NoteRow({ note, canEdit, actorName, max, edit, remove }: { note: Note; canEdit: boolean; actorName: string; max: number; edit: Act; remove: (note_id: string) => Promise<ActResult> }) {
   const [editing, setEditing] = useState(false);
-  const removing = useActSubmit(note.note_id, (id) => remove(id));
-  const [error, setError] = useState<string | null>(null);
+  // Remove is held for Undo (D-100): the row goes at once, and nothing is written until the toast's six seconds pass.
+  const { hold } = useUndo();
+  const key = `ask-note:${note.note_id}`;
+  const held = useHeld(key);
+  if (held) return null;
+  const press = () =>
+    hold({
+      key,
+      message: `Removed the note “${note.text.length > 48 ? `${note.text.slice(0, 47)}…` : note.text}”`,
+      back: `${window.location.pathname}${window.location.search}`,
+      commit: () => remove(note.note_id),
+    });
 
   if (editing) return <li className="border-b border-border py-3"><NoteForm label="Note" act="Save note" actorName={actorName} max={max} start={note.text} keyOf={note.note_id} submit={edit} done={() => setEditing(false)} /></li>;
   return (
@@ -57,12 +68,11 @@ function NoteRow({ note, canEdit, actorName, max, edit, remove }: { note: Note; 
           <Button type="button" variant="link" size="xs" className="px-0" onClick={() => setEditing(true)}>
             Change
           </Button>
-          <Button type="button" variant="link" size="xs" className="px-0" disabled={removing.pending} onClick={() => removing.run(new FormData(), setError)}>
+          <Button type="button" variant="link" size="xs" className="px-0" onClick={press}>
             Remove
           </Button>
         </span>
       )}
-      {error && <p role="alert" className="w-full text-meta text-destructive">{error}</p>}
     </li>
   );
 }
@@ -101,19 +111,26 @@ function NoteForm({ label, act, actorName, max, start, keyOf, submit, done }: { 
         <Input id={`${id}-text`} name="text" value={text} onChange={(e) => setText(e.target.value)} autoFocus placeholder="Say dates as Oct 14, not 10/14" />
         <p className={HELP}>One line, up to {max} characters. Ask follows it where it fits; how Ask works comes first.</p>
       </div>
-      <ActFooter act={act} actorName={actorName} pending={pending} missing={why} error={error} />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="w-fit"
-        onClick={() => {
-          setError(null);
-          done();
-        }}
-      >
-        Cancel
-      </Button>
+      <ActFooter
+        act={act}
+        actorName={actorName}
+        pending={pending}
+        missing={why}
+        error={error}
+        cancel={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setError(null);
+              done();
+            }}
+          >
+            Cancel
+          </Button>
+        }
+      />
     </form>
   );
 }

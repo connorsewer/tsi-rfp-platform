@@ -30,6 +30,8 @@ export type Note = { note_id: string; scope: NoteScope; text: string };
 
 /** Who a list is for, in the app's words. */
 export const FOR: Record<NoteScope, string> = { mine: "for you", team: "for everyone" };
+/** Each list's name on Settings, as a refusal points to it. */
+export const GROUP: Record<NoteScope, string> = { mine: "Your notes for Ask", team: "Everyone's notes for Ask" };
 
 /** A note's words as they're kept: one line, its spaces evened out. */
 export const noteText = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -61,7 +63,7 @@ export function wordsRefused(db: Db | Tx, actor_id: string, scope: NoteScope, te
   if (!text) return refusal("ask_note_words", { did, why: "it has no words" });
   if (text.length > NOTE_MAX) return refusal("ask_note_words", { did, why: `a note is one line of up to ${NOTE_MAX} characters` });
   const same = notesFor(db, actor_id)[scope].find((n) => n.note_id !== except && n.text.toLowerCase() === text.toLowerCase());
-  return same ? refusal("ask_note_same", { did, for: FOR[scope] }) : null;
+  return same ? refusal("ask_note_same", { did, for: FOR[scope], group: GROUP[scope] }) : null;
 }
 
 /** The event a note's change writes: the person's own, under no RFP, with the words before and after. */
@@ -84,7 +86,7 @@ export function addNote(db: Db, p: Principal, scope: NoteScope, words: string): 
     const did = "That note wasn't kept";
     const refused = wordsRefused(tx, p.actor_id, scope, text, did);
     if (refused) return refused;
-    if (notesFor(tx, p.actor_id)[scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[scope] });
+    if (notesFor(tx, p.actor_id)[scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[scope], group: GROUP[scope] });
     const row = tx
       .insert(ask_notes)
       .values({ scope, owner_id: scope === "mine" ? p.actor_id : null, text, created_by: p.actor_id })

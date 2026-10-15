@@ -177,8 +177,11 @@ export function ActFooter({
   note,
   verb,
   primary = true,
+  cancel,
 }: {
   act: string;
+  /** A Cancel (or Close) that sits on the button's row, so it isn't a line of its own. */
+  cancel?: React.ReactNode;
   /** Rule 11: false when another form on the screen is the one ⌘↵ presses; its button then shows no key. */
   primary?: boolean;
   actorName: string;
@@ -198,9 +201,18 @@ export function ActFooter({
       )}
       <div className="flex flex-col items-start gap-2.5">
         <RecordsAs actorName={actorName} note={note} verb={verb} />
-        <SubmitButton missing={missing} pending={pending} primary={primary}>
-          {act}
-        </SubmitButton>
+        {cancel ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <SubmitButton missing={missing} pending={pending} primary={primary}>
+              {act}
+            </SubmitButton>
+            {cancel}
+          </div>
+        ) : (
+          <SubmitButton missing={missing} pending={pending} primary={primary}>
+            {act}
+          </SubmitButton>
+        )}
       </div>
     </>
   );

@@ -1,0 +1,73 @@
+{
+ "key": "244a09959e4e2316e4335db5cdc27640",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e032bc52765b45b006ad0dfe677ec87d28715fc7e0670acdb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e032bc52765b45b006ad0dfe677ec87d28715fc7e0670acdb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e032bc52765b45b006ad0dfe677ec87d28715fc7e0670acdb",
+   "delta": "Add the date-format preference in Team settings, or ask me again in a new conversation. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e032bc52765b45b006ad0dfe677ec87d28715fc7e0670acdb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e032bc52765b45b006ad0dfe677ec87d28715fc7e0670acdb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12713,
+     "noCache": 3,
+     "cacheRead": 12652,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12713,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cached_tokens": 12652
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12739
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e032bc52765b45b006ad0dfe5963c87d2a4003d0af5c42e6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

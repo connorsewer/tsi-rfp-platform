@@ -1,0 +1,73 @@
+{
+ "key": "96353c37cc2ce6b7653d5dc46e2e69f4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+   "delta": "Deadline: No deadline applies to this preference.\n\nYou can add “Always lead with the deadline when you answer me” to your Ask notes in **Team**. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b8b90a265ce611006ad0e06e4cc887d281ba0b9ebd76d5c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12705,
+     "noCache": 3,
+     "cacheRead": 12644,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12705,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cached_tokens": 12644
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12745
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b8b90a265ce611006ad0e06d80d887d2b5186125b4ade1df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -972,7 +972,8 @@ export async function cardViews(
     }
 
     const path = def ? landsOnPath(def, row.action_input, row.rfp_id) : null;
-    const page = path ? pageTitle(path) : null;
+    // Settings' own page is titled by its first tab, Team; a card says where the person goes, which is Settings.
+    const page = path ? (path.split(/[?#]/)[0] === "/settings" ? "Settings" : pageTitle(path)) : null;
     out[row.proposed_change_id] = {
       id: row.proposed_change_id,
       title: def?.title ?? "Make this change",

@@ -105,10 +105,10 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   insight_kept: [{ title: "Requirements, Acme Freight" }],
   ask_file_missing: [],
   ask_note_words: [{ did: "That note wasn't kept", why: "a note is one line of up to 200 characters" }],
-  ask_note_same: [{ did: "That note wasn't kept", for: "for you" }],
-  ask_notes_full: [{ max: 20, for: "for everyone" }],
+  ask_note_same: [{ did: "That note wasn't kept", for: "for you", group: "Your notes for Ask" }],
+  ask_notes_full: [{ max: 20, for: "for everyone", group: "Everyone's notes for Ask" }],
   ask_note_missing: [],
-  ask_note_outside: [],
+  ask_note_outside: [{ did: "That note wasn't kept" }],
   insight_not_table: [],
 };
 

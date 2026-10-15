@@ -1,0 +1,73 @@
+{
+ "key": "ade1e481bab04f2ac6a5f5039f0032d8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c22d7488c34e4e006ad0de5c6ba487d2982c68f53654e2c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c22d7488c34e4e006ad0de5c6ba487d2982c68f53654e2c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c22d7488c34e4e006ad0de5c6ba487d2982c68f53654e2c3",
+   "delta": "Cedar Plains is **not ready to submit**: 16 of 20 answers lack approval, Final QA is not signed off, and the required forms and pricing package have not been confirmed. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blockers on **Checklist**, then you authorize the submission there and submit the exported package to Cedar Plains yourself. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c22d7488c34e4e006ad0de5c6ba487d2982c68f53654e2c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c22d7488c34e4e006ad0de5c6ba487d2982c68f53654e2c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13104,
+     "noCache": 3,
+     "cacheRead": 12860,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13104,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 12860
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13245
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c22d7488c34e4e006ad0de5b85c087d29518ff63a00bbcba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

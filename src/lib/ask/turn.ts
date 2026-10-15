@@ -368,7 +368,9 @@ async function runTurn(
   const acts = mayAct(principal);
   const blocks = askBlocksOn();
   // D-215: the notes people keep for Ask follow the manual, so a note moves neither its version nor the prefix before it.
-  const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks }) + notesText(notesFor(db, principal.actor_id));
+  // D-215: a viewer has no notes of their own, so one kept while they were a writer isn't read until they are one again.
+  const notes = notesFor(db, principal.actor_id);
+  const system = manual(db, principal, { now: now(), views: opts.views, acts, blocks }) + notesText(principal.role === "viewer" ? { ...notes, mine: [] } : notes);
   const task_version = manualVersion({ views: opts.views, acts, blocks });
   const prompt_hash = sha256Hex(system);
 

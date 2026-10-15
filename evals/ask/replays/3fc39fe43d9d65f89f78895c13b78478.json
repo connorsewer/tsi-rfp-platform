@@ -1,0 +1,73 @@
+{
+ "key": "3fc39fe43d9d65f89f78895c13b78478",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02cc6c269d67d69a006ad0e05514fc87d2b89582a28dba6327",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cc6c269d67d69a006ad0e05514fc87d2b89582a28dba6327",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02cc6c269d67d69a006ad0e05514fc87d2b89582a28dba6327",
+   "delta": "Deadline: none for this preference. Add the note yourself on Team, or ask me in a new conversation. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02cc6c269d67d69a006ad0e05514fc87d2b89582a28dba6327",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cc6c269d67d69a006ad0e05514fc87d2b89582a28dba6327",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12718,
+     "noCache": 3,
+     "cacheRead": 12657,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12718,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cached_tokens": 12657
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02cc6c269d67d69a006ad0e053da1c87d2bc1b41ab3c69c234",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

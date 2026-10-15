@@ -1,0 +1,73 @@
+{
+ "key": "040b921d7e51f2f5c60a82f7f2735c6f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ec61186c619736006ad0de5375e887d288b5fafec36b3e18",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ec61186c619736006ad0de5375e887d288b5fafec36b3e18",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ec61186c619736006ad0de5375e887d288b5fafec36b3e18",
+   "delta": "The card is ready with Dani’s email wording. Please check it and press **Record answer**; that will record her reply to the MFA question. It has not been recorded yet, so I can’t confirm completion. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ec61186c619736006ad0de5375e887d288b5fafec36b3e18",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ec61186c619736006ad0de5375e887d288b5fafec36b3e18",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14104,
+     "noCache": 3,
+     "cacheRead": 13823,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14104,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 13823
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14178
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ec61186c619736006ad0de52065887d2be7495f75b9168b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

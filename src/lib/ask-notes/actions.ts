@@ -5,7 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
-import { addNote, editNote, FOR, NOTE_MAX, NOTE_SCOPES, NOTES_MAX, noteOf, notesFor, noteText, removeNote, wordsRefused, type NoteScope } from "./notes";
+import { addNote, editNote, FOR, GROUP, NOTE_MAX, NOTE_SCOPES, NOTES_MAX, noteOf, notesFor, noteText, removeNote, wordsRefused, type NoteScope } from "./notes";
 
 /**
  * D-215: notes for Ask, kept, changed and taken off, defined once. Settings' own lists reach these
@@ -23,7 +23,10 @@ const ID = z.string().min(1).max(200);
 const TEXT = z.string().max(NOTE_MAX * 4);
 
 /** Read and changed only from a person's own words: never in a conversation that read outside text. */
-const outside = (p: Principal) => (p.marked ? refusal("ask_note_outside") : null);
+const outside = (p: Principal, did: string) => (p.marked ? refusal("ask_note_outside", { did }) : null);
+const KEPT = "That note wasn't kept";
+const CHANGED = "That note wasn't changed";
+const REMOVED = "That note wasn't removed";
 
 /** The version a card read: the list's notes as they stand, so a note added or changed meanwhile stales it. */
 const listVersion = (db: Db, actor_id: string, scope: NoteScope) => ({ [`ask_notes:${scope === "mine" ? actor_id : "team"}`]: digest(notesFor(db, actor_id)[scope]) });
@@ -46,13 +49,13 @@ export const NOTE_ACTIONS = {
     editable: ["text"],
     refresh: settings,
     preview: (i, { db, principal }): Preview => {
-      const refused = outside(principal) ?? wordsRefused(db, principal.actor_id, i.scope, noteText(i.text), "That note wasn't kept");
+      const refused = outside(principal, KEPT) ?? wordsRefused(db, principal.actor_id, i.scope, noteText(i.text), KEPT);
       if (refused) return refused;
-      if (notesFor(db, principal.actor_id)[i.scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[i.scope] });
+      if (notesFor(db, principal.actor_id)[i.scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[i.scope], group: GROUP[i.scope] });
       return { says: `Add a note for Ask, ${FOR[i.scope]}: ${quoted(noteText(i.text))}`, shows: { scope: i.scope, text: noteText(i.text) }, versions: listVersion(db, principal.actor_id, i.scope) };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
-      const refused = outside(principal);
+      const refused = outside(principal, KEPT);
       if (refused) return refused;
       const kept = addNote(db, principal, i.scope, i.text);
       return isActionRefusal(kept) ? kept : { ok: true, message: `Ask will read the note in ${i.scope === "mine" ? "your" : "everyone's"} conversations.` };
@@ -74,7 +77,7 @@ export const NOTE_ACTIONS = {
     editable: ["text"],
     refresh: settings,
     preview: (i, { db, principal }): Preview => {
-      const refused = outside(principal);
+      const refused = outside(principal, CHANGED);
       if (refused) return refused;
       const row = noteOf(db, principal.actor_id, i.note_id);
       if (!row) return refusal("ask_note_missing");
@@ -85,7 +88,7 @@ export const NOTE_ACTIONS = {
       return { says: `Change a note for Ask, ${FOR[row.scope]}, to ${quoted(text)}`, shows: { scope: row.scope, was: row.text, text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
-      const refused = outside(principal);
+      const refused = outside(principal, CHANGED);
       if (refused) return refused;
       const changed = editNote(db, principal, i.note_id, i.text);
       return isActionRefusal(changed) ? changed : { ok: true, message: "Ask will read the new words from your next conversation on." };
@@ -103,14 +106,14 @@ export const NOTE_ACTIONS = {
     input: z.object({ note_id: ID.describe("The note's id, from /settings.") }),
     refresh: settings,
     preview: (i, { db, principal }): Preview => {
-      const refused = outside(principal);
+      const refused = outside(principal, REMOVED);
       if (refused) return refused;
       const row = noteOf(db, principal.actor_id, i.note_id);
       if (!row) return refusal("ask_note_missing");
       return { says: `Remove a note for Ask, ${FOR[row.scope]}: ${quoted(row.text)}`, shows: { scope: row.scope, text: row.text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
-      const refused = outside(principal);
+      const refused = outside(principal, REMOVED);
       if (refused) return refused;
       const gone = removeNote(db, principal, i.note_id);
       return isActionRefusal(gone) ? gone : { ok: true, message: "Ask won't read that note again." };
