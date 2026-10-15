@@ -1,0 +1,79 @@
+{
+ "key": "4cdd4d6b6042a972ed4f0c7302bf4fad",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b85dbbddb229582006ad048af44e487d2be274ec4a79ea432",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b85dbbddb229582006ad048af44e487d2be274ec4a79ea432",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b85dbbddb229582006ad048af44e487d2be274ec4a79ea432",
+   "delta": "The **Average speed to answer** fact currently says 28 seconds. [[app-average-speed-to-answer]] The card proposes changing it to **24 seconds**, based on the July–September report you described. If you press it, the app will update the fact and recheck library answers that state it. The change has not been made yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b85dbbddb229582006ad048af44e487d2be274ec4a79ea432",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b85dbbddb229582006ad048af44e487d2be274ec4a79ea432",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33861,
+     "noCache": 3,
+     "cacheRead": 33656,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33861,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 33656
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33934
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b85dbbddb229582006ad048ad3e8c87d28ff792fd7bf9ac05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

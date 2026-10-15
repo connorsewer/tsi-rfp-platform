@@ -1,0 +1,79 @@
+{
+ "key": "c9c05e86bac7eb105c0733c16acaa5c2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b8643bbd5aaa37006ad043025c8887d28bdd227598ee7325",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b8643bbd5aaa37006ad043025c8887d28bdd227598ee7325",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b8643bbd5aaa37006ad043025c8887d28bdd227598ee7325",
+   "delta": "**There’s a close overlap, but not an exact duplicate.** The approved “Patient payment options” entry also says patients can arrange a payment plan with an agent. This entry adds a narrower point: for patients who cannot pay in full, the terms follow the client’s financial assistance policy. [[⟨id:3⟩]][[⟨id:1⟩]]\n\nI didn’t find another entry matching that hardship and policy detail. This entry is still imported and unreviewed, so I would keep the two distinct pending review rather than treat them as interchangeable. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b8643bbd5aaa37006ad043025c8887d28bdd227598ee7325",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b8643bbd5aaa37006ad043025c8887d28bdd227598ee7325",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 34749,
+     "noCache": 3,
+     "cacheRead": 31457,
+     "cacheWrite": 3289
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 34749,
+     "input_tokens_details": {
+      "cache_write_tokens": 3289,
+      "cached_tokens": 31457
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 34922
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b8643bbd5aaa37006ad04300eb8887d2a300c6cb1b45a922",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

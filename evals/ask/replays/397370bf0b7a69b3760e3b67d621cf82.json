@@ -1,0 +1,124 @@
+{
+ "key": "397370bf0b7a69b3760e3b67d621cf82",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07b8643bbd5aaa37006ad042ff5ec087d2b5285560207b061f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b8643bbd5aaa37006ad042ff5ec087d2b5285560207b061f",
+     "reasoningEncryptedContent": "gAAAAABq0EL_X0g3MS14bORTu8WTTXhN6t7pF5ojcBn2Nt1hnZZGDubm7k4mSK3kPFc2san4ihOP-LzUaJgAgtp59iwZvZRE_XV7fq7pxf7dSyD7mC4J1JIEACLXbkFYqWSpy4rgDUFCjIzTIefkZ5Ten4hDmCI9MVXUkQFramah-ybaGs31Lhcebskyzfbkb90vm8sgPWipdapV2fPiGg301WgaHnPdE_ICEhBaecnjPedzE3hAVGJtKezRxFJ0Emt9cnDYMjTgnyDmGhfLcdJb4Vma22_N9BWQh7NF98PeG88N50bbTwH1UDP5ApQHCs--9nCz7go3nMR_8LMs2v-rfsYgoRif7zYmCbwI3L2oBhptsBs97CTXPVerasqpZZUGMK5ja-99XXbvuzWoF-cx3u7sH7LeUIFr-lOFJIVVuppJEjFR-FCjsxrVwNPWCP0v0vtf0Zd9tNvmawzfdjsWD7b2bOBhzEj9CJ3oMy8Tu2gT_4ZcpQy-lNH3aj8UBIWpkl8FkiHJYqQSdeVfWfWNZ5gsm4ZArXhNy1-iVxtJI3ZValq7h5NzZ4u1Tg2KaZnWEkFDx-J13i07xXOdqir39MY_ulUrtBCdpExd0AwXzelgvm8e1kvFevs_XATPrgf5eOda16y3zXL7y7fqDJMQFvkW1oxOVYnlMF4XW8RK97GbAuDCcPsNZ9U3O3oD8j5PwPPHTKanaW9EjyDScPpXeVLhzRGhbeUiF1AfkbMYCvN5UuFE3AFOZ2CWdonGM--InB7zemlw07GRByGWiQYA8SYe1NsMtHlE4Vs_cJBiCzjjz0D72WbZgBIvYaepo8LHoMnfsXotorHLJ4crqf8xdFlS3QxuDkUQ4t_u3iriMRiZy5iIWiKmr3gZbWujj7DjpkmNVhGxx-9BkWbyUW3RY_SLWikjiTzRUuuHEZt1ElWNxEtussdcdokArblm8bIXKQOkkF6wa8vSA6YgY8qMIZczwoMQDWGx_Z3WYf-inY-ZzJ9sdth2BamWSKU9tWO3D-m8Uk6q5xWiaon-BM_iNqbTSeiauqnaQ_L8dcoAsMRIsz_YO3-ANOsOjEMY6tZ-WTiKglPxWqKqFFZFx7QBe_PB4oJtC02psnjkNIc_4BuU5F0Kw05tozWGTvCDk6BjzCXs2XA57-nROSazMIlAJYF4hqq4eXXV6FL7dkKIu3xw-5AyTs8qtxeFb9IUhrqHI36cjX-G"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07b8643bbd5aaa37006ad042ff5ec087d2b5285560207b061f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b8643bbd5aaa37006ad042ff5ec087d2b5285560207b061f",
+     "reasoningEncryptedContent": "gAAAAABq0EMAC9xi9DwaLgDk6Eusyf2mMNkGyCVGCXjdXPRP8IlkIeMX8uafpbnm8o_lyig264Qx_CP9G8qJ4Dkh4RMOJ_ZcipAAXTYxd0NhPMg-SD8CYcVkI-MxsBb81fCcvbjncQUS711b9BxgSQVqc7THJfa-8U1LmiXdleS19zuPQ3OE9rbmJpXNUPbTRECdm38c71kgh-E-TAaauAoYUSsYzH21H_OegvjaD7opRPRV6psMHVzTvTOKCyP6TF4yZaHqTUvQ0Y3_VqHk6oS59xeUQsIrZdlmhtfjimJKiZid82tjM527NdYXd3btorHHp84guD800GbfvXPkt4g8e8hc3WAsQMMD_v4o675wLKik9fftrqYadXFZnbAMEHSifN4KO9n3f0fVCJlU_EfcDrD_fz0XGdwFQk2rXZRYLGomVu6bXLKSMtGoMSGJs1fU6cf-MLvg2iSHARrsVtX0ec_Bewb6UnzE0HKqQC9U7qw7l_g8wBkcLeOss3cRpWwHed1vMLBde_LY3IPQcmMTQ3QiVILYSEJrWIp3WUr2N5SOg8tHbUJhzkqD-aXt-EN6uZrT-ZIANg7luHcJDqxVBiQk7QINZTPTyu24tsyo3DJxckk8OU9ikNv-HesqxNWrPUQmKppZuoyqVUOUWpA7xCDqlIVdKMqirdKbNU8fsxL1LTFqcXAZbDGt2eEO66_6eseBmWTYy9rSCV_rbISKavmRi0iNBkaw6OYk0-XTBnis7PRd8GGunH4J4iLtjPkvgtv1GH-fdKRWEYy8v2WVhA22hIwgE0cYAU3Mp-1T4wf5M61F56dByMQ0o8d7qY2S9zbcHRl1kBI1jqtFWAdKwpw9yBgjSemlVTk8uGkhU_GnWU4fJ7gR95o_HYT0J3HzVYEEeBzYbJzrIgm_vejWITCyYcB83VT4Ly-m8tYWRGD02g7ZeGmO2sR3sLfyvnXzGq6_QrU-cUT3j-cpSkFRUB27-yzLNJ5FbawU32nE9DtQ6rm6jTvxt-EejthBzofkCJYzF5gf6UaTPz9xkdXlfagynEXJeUGiOVcx9mF08GvY5Wkv3j96JO1AizUDgYeU40ttBMS-FSH_tmOx10qerqE4gfohObx_Y_WZ2ivrkX4xf36LVLF8oyknKAr4L2Zm-FyLcreqzG789hwczWbn0MlTj7X7cKd9AXI0pNqcSKGUma9Yj5eR9l0semhpiF4X8kZyQ3PBhPoNnZ0KxoOxoKvXVNvcU5MXY-vAb9H9uHbKhCDxrCaZON7_2zyiL4Q4uE3R2EvYau_R417Ut-7dUjM1PYJPwtP2Hj9WaXA4WLyK1_gnvuz--ViQbYR6uSGTqETzhzEvHkQpv3-uRBRiXAaHL0HofUp3qYZZoK2FgQL9wrkU6_HRKDdPzBO58nV_7Ws3Au2C-E7EEqrUdwnROg2r03t4mtV1KAUc9qpJF1GBrUSEhCVQr7d0dLBDGdkfoGjGPzrruvHDNvSB5bB37MHKq3RHQ9Rob0zMMCSsW5qR_XDn17Qqo-cYDEqh7PgKJdTZKnLcvZ7VUPvoFPkn0U8a0PdhUk5Ckg5jPMhNrM0DzZ2UgQVN8szYAXhUHOYuqtXyvINk"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_mtGyHNwpWwQu5VtY55KG2S8I",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_mtGyHNwpWwQu5VtY55KG2S8I",
+   "delta": "{\"path\":\"/content/⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_mtGyHNwpWwQu5VtY55KG2S8I"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_mtGyHNwpWwQu5VtY55KG2S8I",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07b8643bbd5aaa37006ad043000f3087d29d0aabe984e71171"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_LVKbFVmAGAETyMLENM5Bspmk",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_LVKbFVmAGAETyMLENM5Bspmk",
+   "delta": "{\"query\":\"hardship financial assistance patient payment plans\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_LVKbFVmAGAETyMLENM5Bspmk"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_LVKbFVmAGAETyMLENM5Bspmk",
+   "toolName": "library_search",
+   "input": "{\"query\":\"hardship financial assistance patient payment plans\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07b8643bbd5aaa37006ad043000f4487d29365c7c555e8216a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31460,
+     "noCache": 3,
+     "cacheRead": 28623,
+     "cacheWrite": 2834
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 85,
+     "reasoning": 13
+    },
+    "raw": {
+     "input_tokens": 31460,
+     "input_tokens_details": {
+      "cache_write_tokens": 2834,
+      "cached_tokens": 28623
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "total_tokens": 31558
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b8643bbd5aaa37006ad042fd8ec887d2a83b47d96c7844ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

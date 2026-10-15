@@ -13,6 +13,7 @@ import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
+import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
@@ -65,6 +66,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...PLAN_REVERSERS,
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
+  ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
@@ -203,6 +205,12 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     }
     case "required_artifact.cleared":
       return `Cleared ${quoted(m.artifact)}`;
+    case "required_artifact.edited":
+      return typeof m.renamed_to === "string" ? `Renamed the form ${quoted(m.artifact)} to ${quoted(m.renamed_to)}` : `Corrected the form ${quoted(m.artifact)}`;
+    case "required_artifact.unmerged":
+      return `Listed ${quoted(m.artifact)} on its own, apart from ${quoted(m.kept)}`;
+    case "sme_question.words_changed":
+      return "Changed an expert question's words";
     case "sme_question.due_changed":
       return "Moved an expert question's due date";
     case "buyer_question.drafted":

@@ -7,6 +7,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { people, project_milestones, required_artifacts, rfp_opportunities, tasks } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
+import { formEditOf, unmergeOf, type FormEdit } from "@/lib/extract/form-edit";
 import { staleKindForms, unsortedForms } from "@/lib/extract/required-forms";
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { label } from "@/lib/rfp/labels";
@@ -101,6 +102,38 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
     says: `Move ${quoted(a.name)} to ${where}`,
     shows: { document: a.name, before: a.kind === "form" ? "Forms" : a.kind === "document" ? "Exhibits" : "Not sorted", after: where },
     versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.timing) },
+    from: "buyer_file",
+  };
+}
+
+const DUE_WORDS: Record<string, string> = { with_bid: "with the bid", on_award: "on award", only_if: "only if" };
+const dueWords = (timing: string | null, condition: string | null) => (timing ? `${DUE_WORDS[timing] ?? timing}${timing === "only_if" && condition ? ` ${condition}` : ""}` : "not sorted");
+
+/** D-210: a form's name, when it is due and its case. */
+export function formEditPreview(db: Db, i: { rfp_id: string; required_artifact_id: string } & FormEdit): Preview {
+  const r = formEditOf(db, i);
+  if (!r.ok) return nope(r.message);
+  if (!r.changed.length) return nope(`Nothing changed: ${quoted(r.row.name)} already reads that way.`);
+  const parts = [
+    r.changed.includes("name") ? `rename it ${quoted(r.after.name)}` : null,
+    r.changed.includes("timing") || r.changed.includes("condition") ? `make it due ${dueWords(r.after.timing, r.after.condition)}` : null,
+  ].filter(Boolean);
+  return {
+    says: `For ${quoted(r.row.name)}: ${parts.join(" and ")}`,
+    shows: { document: r.row.name, before: { name: r.row.name, due: dueWords(r.row.timing, r.row.condition) }, after: { name: r.after.name, due: dueWords(r.after.timing, r.after.condition) } },
+    versions: { [`required_artifacts:${r.row.required_artifact_id}`]: digest(r.row.name, r.row.kind, r.row.timing, r.row.condition) },
+    from: "buyer_file",
+  };
+}
+
+/** D-210: a row folded into another as a repeat, back on the list on its own. */
+export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
+  const r = unmergeOf(db, i);
+  if (!r.ok) return nope(r.message);
+  return {
+    says: `List ${quoted(r.row.name)} on its own, apart from ${quoted(r.keep.name)}`,
+    shows: { document: r.row.name, folded_into: r.keep.name },
+    versions: { [`required_artifacts:${r.row.required_artifact_id}`]: digest(r.row.name, r.row.merged_into) },
     from: "buyer_file",
   };
 }
