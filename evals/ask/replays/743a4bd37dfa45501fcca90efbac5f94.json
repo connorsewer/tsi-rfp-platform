@@ -1,0 +1,118 @@
+{
+ "key": "743a4bd37dfa45501fcca90efbac5f94",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ed5d11fe83cec20006ad056d33fac87d2a03160b0ad5eec29:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ed5d11fe83cec20006ad056d33fac87d2a03160b0ad5eec29",
+     "reasoningEncryptedContent": "gAAAAABq0FbTM-F9dK70M-Cd52tNYfEdkYcZYNqL6CljHXtasJQj9E6XyKl5tHV0juZTuGXHvuTHRX8fkz9vCO5uDXzgNco5mdRv_OhJmXlcnnkjn1lqi9J7iWjU5tn4wlGWmFPIIvih7xcIb8RLgEximVeUbKJC7CuU_XK_NhVt47_H3ioeY1Ka0Si7vDWvU6fTI5bCupowoMd857IzrFfKxSCIZ207H-38vd3JZuu11g6FPuw56sI7_K2yAKZGQEnJz4AqQRNsSMZ_cBVC4CYV4_sI0rL6DuYxMhNekZN-jxnFuGtVgE6M-yb0RYSL_ohzVATUir4R8pySk_980d8eCPHrkx0GJzZi9IEf_wYM8F-tRlvqlvQ-lyhhwDe66WygO1Fc8x-Gowco6MxWaz2XIRNzZQl3DxCCynOtzKEEvOFJBqpJwyC19Z9L0otgML5AWYhKEqCHCp1gHKH4-zuNF8i5q6RhfZx1npPgHrPMmr1hOxDl-RumWk4RXCEIjruMqAC0evHd-HFdwquIs_V4tnX2gKJ2oPPyGL068_-mORyooDhsqsrDfzeSaEaeSnp4ubKj0LKZOjS0n_H7B-__0-sTwcI7YN9xGMozi52AYxQ2gFWSgiFgE9zspl4ohFwBJHawC-nrQJ7YfOyqqKARsHA8E4mriR7KY1E7nUtAWtk5zBqvvbalwnJ8mGE6wMPK-SokyjWZoXyJGiW4Wr1J-pixvbJU8wx3e07Q25LAGukIf_o-TmREw7pfWeayJHH909IE7MYT46BISdlFJYG-OFEdBKVDmHKvVjwsxqX9G90IpG7fW3M2uVa7UreBoOtC2hb4CixtBLMMdaAaTkgfN7Y_aMflm5rrCBlk7QL7ZJ52Th2hLp1_pUzD43ETeIMMTUoy7wWerGcmgAEa5pdmPfg9oJAJ-YJbvJPV29aeno-ZKRo8VT6DYKFq85nUSnavvIu2jhSLSbGG3y8xprM9cRNKjONobDHGKOBgwIPJvUP9HCTfWIGbMAViGqNMHCOZ4bR2mQDjJuhpzs0JhEpijhcsGD388T2mPwqv_08xjnZDiCfCUCBcEqO1TqEkgiPFTSxWrReFQw0zPLaPysMRxJMZQ3r_YwzT5oWrCHAWldxbfGPD2KuDJ3TQ6iHJWIotrAmWLL7PmRVIO2KArwgD2YBEy7c0GEKM79pwdVXLtWNjFaIPCXHxFv-E1Gol7doS3tzs0atD"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ed5d11fe83cec20006ad056d33fac87d2a03160b0ad5eec29:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ed5d11fe83cec20006ad056d33fac87d2a03160b0ad5eec29",
+     "reasoningEncryptedContent": "gAAAAABq0FbTpzlKsOO6KckvrgmZJwlNlwckV3pf8IypROolAEpV9EGjN-llQY3S4_ta23JKIMa1dwdDxdhT1R_GM0aW-jstyEfFgCGcr8NR_idc3JRwCT4gZZwpVmXCzrQtkrwt_NmYHgI-6nTs_wjay6WqfaL_kbkVVQHqvzLlf9W-FzFqADBy6SHq9ely6UTUyVdQijA3fxV_CADjMz1YDysjW-IYYz-5g0Cqn4Q5TVWPpVRguMMgYhWOHDDAKugprgdFZhrI4XfZVe3RyFwQXRAowPTTfB1sPF7ctqsvl_y8K15B_vkTau-pDdry3UNmnLpjC9cHUW_kGV6hpayRRcugJjCWpFPENniS-SdffifwVRfrRldDf9aQqqh9gWWGgqsPqwTcbkEwy9DOI5mT_r11IlhguvzcT0GJY-Fv6t3f4MfSEfAKuvo56sJNWdd1DyCPHpBBotjcrDahlK_LfgnlqzAYGvyj_g_OLAuh7Dg5jDWfmqbD59hVy83fgW8qkYD5aUziIQXi0dsxnjZEQJg7GjHa39e76R0rnz4whbqiSZsijy_2-nf2eyNyYscnqS02JQhwFmSpeZP5dqXGYnNefC-Crr4xulwDWT9F7ns-WOeLOxLLm-g1ogAlKxDvW4SSW2nSwacYnQfCICwLDqrOhT_qFVdFRT0crBdrszy_ZHuNWUe26P2Z4qdUCX_lunUeQlvZCOcQ1FinAdgxbi_B5wIq1bSrluTY5syYLX6Ob1DGTLt4VbCUrE1Gcc79izXqPfdkBInjElSoSxURSeCTnKztRUu9swghsZJeRJ6XCvJ3OxnxfGFRZKzU2L5iMRFs0ZDqGG2V_LZaSaFeH0Z6rMnofLgr2RH24V2CsnKBIkPvCBXluZIlNwRvCy2vA_DJBCseKOIo3WIySo_vuEvJ3_1O0eJUMMMDTLCpoowqoFcLSzy_o_EukZp_y512z3fmUTcDFGvWPjFoxH6PQXbK_WaQRBWuf4jpVGVLj2ExW_R2kUQBHa-uKA9Z6TxAxRKlTjRAOoJk0XQMM1S5dbp5McOahk2IDWaap1kmNZ9rVVl5epT1loEfqAbMRkQumNS9IHyMmZXLkkEP8O93Ca7_58e0DxBfe2xHiX2PgqieaevbzwaqLr03dvmVIj6tEAYvTiLtrsrjEZeRaz4Ww6EayYdaDuDNs-bRtcFlQsfNSXCNMsTlrqWRO-oWutR1dmld2Mh_YNtrxtfq7h5Nxqo9XVm5_AJs8jC-07nQcS0sCDgzl4__TJHgpOTLcg_cBNB7GNkuPtCNFXliwqVez37P5i5nC8AUAnRdLaL0SlOvG9ICjSzWX4lm9k0kcVlZ-0wJ6K5isUjYFJL_ucZZ0uSzkGcxhEqjjKwtFWzWQOZuyZowx3qONB0ZT-5eLScrDP_St6Q-bcVW68Jew2_JNxwt8SJjMqzLeFYJfxJlrERo-GI0eVWkAwkonB9AWfrSSR0lJMyN1Nk8e4CjA4aSdV5zw1QSznZRNrrhhFpDCrg3W7FtqKkA9LDyXFxc8zp-SaNPfxAqqRiFbFY5Qx5lbYmWtgOWcA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed5d11fe83cec20006ad056d3528c87d2a0da062183825c76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed5d11fe83cec20006ad056d3528c87d2a0da062183825c76",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed5d11fe83cec20006ad056d3528c87d2a0da062183825c76",
+   "delta": "There are 83 requirements marked both mandatory and question. The table shows the first 25. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed5d11fe83cec20006ad056d3528c87d2a0da062183825c76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed5d11fe83cec20006ad056d3528c87d2a0da062183825c76",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_iX1W9FkTuu4UExHLPlthS4yf",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_iX1W9FkTuu4UExHLPlthS4yf",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"response\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_iX1W9FkTuu4UExHLPlthS4yf"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_iX1W9FkTuu4UExHLPlthS4yf",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?kind=question&mandatory=mandatory\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"response\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ed5d11fe83cec20006ad056d3b9bc87d2a3d675817aabe0ae"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15084,
+     "noCache": 3,
+     "cacheRead": 11650,
+     "cacheWrite": 3431
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 144,
+     "reasoning": 12
+    },
+    "raw": {
+     "input_tokens": 15084,
+     "input_tokens_details": {
+      "cache_write_tokens": 3431,
+      "cached_tokens": 11650
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 12
+     },
+     "total_tokens": 15240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed5d11fe83cec20006ad056d29eb887d2859e030fba329c18",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

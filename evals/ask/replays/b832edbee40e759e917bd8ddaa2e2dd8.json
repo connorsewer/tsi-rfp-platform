@@ -1,0 +1,79 @@
+{
+ "key": "b832edbee40e759e917bd8ddaa2e2dd8",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ae6ace417dc6360006ad0574e8e1c87d29ef2d92ab725c443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae6ace417dc6360006ad0574e8e1c87d29ef2d92ab725c443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ae6ace417dc6360006ad0574e8e1c87d29ef2d92ab725c443",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is measured, including whether the period is monthly or quarterly. It waits on Expert questions for a person to approve sending it. [[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ae6ace417dc6360006ad0574e8e1c87d29ef2d92ab725c443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae6ace417dc6360006ad0574e8e1c87d29ef2d92ab725c443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32538,
+     "noCache": 3,
+     "cacheRead": 32186,
+     "cacheWrite": 349
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32538,
+     "input_tokens_details": {
+      "cache_write_tokens": 349,
+      "cached_tokens": 32186
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae6ace417dc6360006ad0574cff2087d28638c62f86be1837",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

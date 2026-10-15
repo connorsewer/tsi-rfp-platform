@@ -37,6 +37,7 @@ import { label } from "@/lib/rfp/labels";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
+import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "./draft-undo";
 
 /**
@@ -87,6 +88,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
   ...PROPOSE_REVERSERS,
+  // D-211: comments Ask wrote, changed or settled as the person.
+  ...COMMENT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -163,6 +166,18 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
+    case "comment.added":
+      return `Commented on ${q}`;
+    case "comment.replied":
+      return `Replied to a comment on ${q}`;
+    case "comment.edited":
+      return `Changed a comment's words on ${q}`;
+    case "comment.resolved":
+      return `Resolved a comment on ${q}`;
+    case "comment.reopened":
+      return `Opened a comment on ${q} again`;
+    case "comment.withdrawn":
+      return `Withdrew a comment on ${q}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
     case "package.missing_handled":

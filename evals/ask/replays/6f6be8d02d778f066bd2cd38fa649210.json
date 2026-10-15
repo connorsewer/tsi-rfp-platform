@@ -1,0 +1,73 @@
+{
+ "key": "6f6be8d02d778f066bd2cd38fa649210",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_065dc3926e3173ee006ad05e88e8d887d28a2753725bf393e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065dc3926e3173ee006ad05e88e8d887d28a2753725bf393e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_065dc3926e3173ee006ad05e88e8d887d28a2753725bf393e7",
+   "delta": "The time zone shown in the app is a **team setting**, not a personal one. It’s set to America/Chicago on **Team**. [[/settings]] If you mean the RFP’s submission time zone, that’s also America/Chicago on **The RFP**. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_065dc3926e3173ee006ad05e88e8d887d28a2753725bf393e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065dc3926e3173ee006ad05e88e8d887d28a2753725bf393e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12857,
+     "noCache": 3,
+     "cacheRead": 12770,
+     "cacheWrite": 84
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12857,
+     "input_tokens_details": {
+      "cache_write_tokens": 84,
+      "cached_tokens": 12770
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12951
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_065dc3926e3173ee006ad05e88343887d2a71248281a956a27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

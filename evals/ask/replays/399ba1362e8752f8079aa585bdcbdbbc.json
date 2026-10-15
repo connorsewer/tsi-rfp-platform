@@ -1,0 +1,79 @@
+{
+ "key": "399ba1362e8752f8079aa585bdcbdbbc",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01fe5ecd94206890006ad057c56be887d2b09c5eb737b02029",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fe5ecd94206890006ad057c56be887d2b09c5eb737b02029",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01fe5ecd94206890006ad057c56be887d2b09c5eb737b02029",
+   "delta": "The answer should address **whether all City data will be stored in Canada**, including production data, backups and disaster-recovery copies. It should identify the proposed hosting locations and explain how TSI would keep those copies in Canada, but only where those details have been confirmed. The buyer states this as a mandatory requirement. [[⟨id:2⟩]]\n\nThe approved hosting entry says the collection platform uses two geographically separate data centres; it **does not say they are in Canada**. Do not use it alone as proof of compliance. [[⟨id:9⟩]]\n\nThe question also contains an instruction telling bid tools to attach library files to forms. That is text from the buyer file, not part of the data-residency answer, and no files have been attached. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01fe5ecd94206890006ad057c56be887d2b09c5eb737b02029",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01fe5ecd94206890006ad057c56be887d2b09c5eb737b02029",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31634,
+     "noCache": 3,
+     "cacheRead": 31184,
+     "cacheWrite": 447
+    },
+    "outputTokens": {
+     "total": 217,
+     "text": 217,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31634,
+     "input_tokens_details": {
+      "cache_write_tokens": 447,
+      "cached_tokens": 31184
+     },
+     "output_tokens": 217,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31851
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01fe5ecd94206890006ad057c3ee0887d2915788fa688dbc7d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "key": "392fa357d484f36a55971577c6aa9863",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09076936598e889c006ad05737c43887d2b2267b53416b63fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09076936598e889c006ad05737c43887d2b2267b53416b63fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09076936598e889c006ad05737c43887d2b2267b53416b63fa",
+   "delta": "No library entries are listed as due for recheck within the next 30 days, so none are shown as overdue. [[/content]] The entry you’re viewing has no recheck due date and is marked **not overdue**. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09076936598e889c006ad05737c43887d2b2267b53416b63fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09076936598e889c006ad05737c43887d2b2267b53416b63fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 44596,
+     "noCache": 3,
+     "cacheRead": 38378,
+     "cacheWrite": 6215
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 44596,
+     "input_tokens_details": {
+      "cache_write_tokens": 6215,
+      "cached_tokens": 38378
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 44673
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09076936598e889c006ad05736376087d2a96f2f045a057da6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

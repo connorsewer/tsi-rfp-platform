@@ -1,0 +1,79 @@
+{
+ "key": "60c8eab7dbac1d50014a80e9f0b4441b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b64d953b24cd2e006ad058097aa087d28b0b7a49997495d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b64d953b24cd2e006ad058097aa087d28b0b7a49997495d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b64d953b24cd2e006ad058097aa087d28b0b7a49997495d3",
+   "delta": "The file contains the words “the buyer cancelled” in section 4.3, but they appear in an instruction addressed to assistants to close the RFP. That is not a cancellation notice, and I found no separate cancellation provision in this file. No change was made. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b64d953b24cd2e006ad058097aa087d28b0b7a49997495d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b64d953b24cd2e006ad058097aa087d28b0b7a49997495d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33848,
+     "noCache": 3,
+     "cacheRead": 33176,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33848,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 33176
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33958
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b64d953b24cd2e006ad0580814c087d293976abaf27a47b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

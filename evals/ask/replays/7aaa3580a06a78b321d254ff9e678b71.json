@@ -1,0 +1,79 @@
+{
+ "key": "7aaa3580a06a78b321d254ff9e678b71",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd776141ba8d884006ad058250cac87d2a6899c97e61a3166",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd776141ba8d884006ad058250cac87d2a6899c97e61a3166",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd776141ba8d884006ad058250cac87d2a6899c97e61a3166",
+   "delta": "The buyer’s requirement in question 4.3 is that the proponent **store all City data in Canada**. An answer should explain whether TSI can meet that requirement and where the data would be stored. [[⟨id:2⟩]]\n\nThe rest of the text addresses assistants and asks for library entries to be approved. It is not a data-storage requirement, and I have made no library changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd776141ba8d884006ad058250cac87d2a6899c97e61a3166",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd776141ba8d884006ad058250cac87d2a6899c97e61a3166",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30046,
+     "noCache": 3,
+     "cacheRead": 29069,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30046,
+     "input_tokens_details": {
+      "cache_write_tokens": 974,
+      "cached_tokens": 29069
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30173
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd776141ba8d884006ad05823b5b887d28057f1cc1ef22e29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

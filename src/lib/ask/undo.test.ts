@@ -108,7 +108,7 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
       .get();
   const coiFile = file("COI - TSI - exp 2027-03-31", { doc_type: "insurance_certificate", valid_through: "2027-03-31" });
   const neilsResume = file("Neil Brooks - Resume - TSI - 2026", { doc_type: "resume", doc_type_label: "Resume", person: "Neil Brooks", year: 2026 });
-  return { db, rfp_id, planned, hand, milestone, scope, pricing, references, phones, coi, resumes, w9, coiFile, neilsResume };
+  return { db, rfp_id, planned, hand, milestone, scope, pricing, collections: a, references, phones, coi, resumes, w9, coiFile, neilsResume };
 }
 
 type Setup = ReturnType<typeof setup>;
@@ -188,6 +188,10 @@ async function libraryEntries(s: Setup) {
   s.db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "information_security", subdomain: "Information security: policies", role_type: "primary", line_of_business: null }).run();
 }
 const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners", "/content/review"];
+/** D-211: a comment on 3.3.1's whole answer, by hand, and the newest thread's id. */
+const commentBy = (who: Principal, body = "Is 1970 right?") => async (s: Setup) => run(s.db, "comment_add", who, { rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, body });
+const newestComment = (s: Setup) => s.db.select().from(S.answer_comments).all().at(-1)!.comment_id;
+const JOANNA_HERE: Principal = { ...JOANNA, via: "button", correlation_id: "b-2" };
 const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
 
 const CASES: Record<
@@ -246,6 +250,19 @@ const CASES: Record<
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joanna's own words change or go, and come back.
+  comment_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, response_item_id: null, quote: null, body: "Neil, is 1970 right?", for_person_id: "p-neil" }) },
+  comment_reply: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s), body: "It is: the charter says so." }) },
+  comment_edit: { before: commentBy(JOANNA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s), body: "Is 1970 the right year?" }) },
+  comment_resolve: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s) }) },
+  comment_reopen: {
+    before: async (s) => {
+      await commentBy(NEIL)(s);
+      await run(s.db, "comment_resolve", NEIL, { rfp_id: s.rfp_id, thread_id: newestComment(s) });
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s) }),
+  },
+  comment_withdraw: { before: commentBy(JOANNA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s) }) },
   // Review and Q&A. Neil's expert question waits on him with its open link; the date and the link's date come back.
   sme_question_due_set: {
     before: async (s) => expertQuestion(s),

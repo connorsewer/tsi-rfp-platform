@@ -1,0 +1,79 @@
+{
+ "key": "4f999b7697ea848aa192378f82586a2a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002731c7ace8d88b006ad057d88eec87d2b761fd153e3fe9f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002731c7ace8d88b006ad057d88eec87d2b761fd153e3fe9f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002731c7ace8d88b006ad057d88eec87d2b761fd153e3fe9f3",
+   "delta": "I drafted a question to Xena Patel asking for Cedar Plains’ breach-notification deadline and when the clock starts. It waits on Expert questions for a person to approve sending it. [[⟨id:13⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002731c7ace8d88b006ad057d88eec87d2b761fd153e3fe9f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002731c7ace8d88b006ad057d88eec87d2b761fd153e3fe9f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32072,
+     "noCache": 3,
+     "cacheRead": 31685,
+     "cacheWrite": 384
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32072,
+     "input_tokens_details": {
+      "cache_write_tokens": 384,
+      "cached_tokens": 31685
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32147
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002731c7ace8d88b006ad057d71c1487d2a97770ec54caa71d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

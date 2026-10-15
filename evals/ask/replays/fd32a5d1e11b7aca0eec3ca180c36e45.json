@@ -1,0 +1,99 @@
+{
+ "key": "fd32a5d1e11b7aca0eec3ca180c36e45",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_027e45d5adcca167006ad05778193887d2a388a221bf0e9aba:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_027e45d5adcca167006ad05778193887d2a388a221bf0e9aba",
+     "reasoningEncryptedContent": "gAAAAABq0Fd4gSBGXuOo4ZIvtwyXiIqAvveDgoXSG1QqlKj2MPHQUqA6inhQJBi-wuZtfx0nA00_sSO4a_SvnnDBshxfTmJO7xfEgQfE3czDiS3aqTBHD9SVyyRuyfBox8KtuTzrIrPJwSawA6fCt1wskbYbvRMf3l97HlhHlu_kG1uLMfKQmkSN6bRMPVncLjiOcmNK0z45JSERoVGeGJF0AGmhC271Xj_RWm9QUzvDePqshNQMLpiFFDjUnzdXph5YRgZiL-vx9lTUtYiiEig3tkFhcUu4y6mGVLt7ojtsvddEN93JFFfnRkATGqZqqyQ1B8fJ2DK5Xwkb9aNjj5oDfZlRdwPAi6R5SrpGruhk9pf-uf3CdJyILS3lwRBm2c2pRMbij-CZvoyWov9-lx2GPUZzgEuWmFa-2xRo3oZyFWERqiRG-66PnRdH8H_D3Dh-XW2NBYxtwv24rFzsqGvryRzSepU8ib4uUW8q-EtezOx9McGf5tJzcE2VWhTKemqhr6XvGifqj5-vDD0rX8_0YU1OYsoaMum61-M2kCyEKhGYE78RrEZmyVVfS_O_hOjnAdFjjbAmTZpV4T7uQWKG4dQeNNSN-FibxghKF6G9A5IlDblb3HG7O04U-H1RlAkkw7wHvad6596sKoczAkYHEWHdB7qza0dCUFch9ByVswnPh9mfaHSBQXukOvBs_yUA1eQjQQFgISIgqckRGtbvIb56iFZuPsr1U6NJga8p65ihn9LyzzHQLa2YJwjwVqrL--vpEInaDjHwSyYdzpWczkZjvyW7aFUyoWI31OXi7fhAkHflJICzVlua8OXV9b3SNZEqg6naIHPBmgh19CZW6VMxNvOGIUISrTYFAHZKgm1dpuYQFcp8-qysGMplNcp4t_ZqauTjSCAJLoxdaaxLI9AU189CdEyaWNsX7qS0civNUuTmt0xQh1SD6fY6kCdI5XIb_bRBqozn-BM2ScgslXnOuIys_3K8OGKLAd8sS4aXrSOFeNLg-b6Us8B3ovWQ3ZpvJmG7BQg6-LCzQtO4G2eRsQPPvNNgzfXrbf7SbFC3brGmMFhusgMlfeIzmDxqKS8xgaEq2EOUSGaqsabTbW4ZMMZVjqkFod-4iijQ_r0kvGJTvriZe1A6VrSP06LiDt7ZiUJVDO34qpQEQROiWCoaJyZqyTBcijZ36ytXEsmX6RYo11oiV7O0Vq8WCTSsQBvrA5TO"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_027e45d5adcca167006ad05778193887d2a388a221bf0e9aba:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_027e45d5adcca167006ad05778193887d2a388a221bf0e9aba",
+     "reasoningEncryptedContent": "gAAAAABq0Fd43G3bq1vSMwTF1N1sCr2YzTAZECT-IslJVbHxpQXxjE9CP0aawiz6YPcuEite_oFTlak95-K8RA2kns_W1R_trLg0UyR4KNp1bqfTQ_7xkl3sMVzcgkPxYCpjymq8e6OCiIzPtxJDD6lVxtP0XVBNGFDR4k_H0RTr0vifLt8vidKKYBggyIwrjmTVmGxGL47x9CkNCvwZFpdU11pVHFS6QByMNu2qBAU3qdEZFmq66IEjL9xeKdG7atSfA22m1n1Z0-izhwwJRY_8s0hYA-Qsxummf9OYB-NIWpGHP0miMIKPLU_fdaloyC89Xi1mgiwviA56iKaEjU4LjaMBrhqrkjYGVbKHlMMXj77zWFXNvjXZONhdxsQGvMnrFSZcIQ6jUmVA6m7rmWXRMegKr1Frq5Pv-C4htM-9XnEJBw61kRHM-QP_LUHpXCWbnW1u-DjnBf-txzZwcKTYT9dvuAmV2Got_4WcY3SuKdZyTDDdNkFKaVpd24PdLanIxFT4YDdtNMGZUJr0Hv7ve-4AVQP0PQNiFV4oy_cg1LH0FAzQUD5aUgpiVq9fk-FA1_pdqRCCpTN4yAbbs0pMIsxj7_8VEY9TT4tWh_AtOyrewhugg_trTgyZY7eLdlb3q0dc-QnD8yReA-z83EWFcA5x24xs21j4MopIZlAUCjinJsDXOiARd-QAvDWFjrdQwt7DDARz35VJHeDQlTElK0MbYL0BGGHXQeOtkBnTDNwqitl6wYaxwVF5aFUWBEvyDt40H7gLnZaoVV3i723_6m3vgR3-vD2EocJ1v9qNxG6vA_uNgQPjZxfSKZlibwFGuzr8tEjJiWAsSx2O-75VBKQd2w6WqdjwzaoI9bk5LQNhb9Gi89LvDtn28hN4ue3oEljHPkclH0RcK0p7V2soDMQshPKKERxjcgqQ6_ouieIFzkSYKa47MTqKucLFeEufgNDM159cfCkVteSGAjuShddbbdmEoOgvZMKzzmFNhMTCeY9RdbP49_E1hTk3iLsuOoJt3WU3S98HiogT0pickqWjYxJETk6iP0az7U-CGsFGAZy7oJyKHXxdmtdqk1Myn5F9ObbMZjApgKERMQTZq-jmYQt0RmBqHN9xm86k0kB7igrlba0GuUjOo48SEnEOvdX8dFOz7P6WbWwnpHNyIE87w3cBfj5scaaASqSAFjJUYulLRrBWNxIG0dQ1qVef17u7X3GOEApk2hBkQr1GR-NtOA0iMpPPfvE8XTR8wtFralRjxbEANCcpNvPgf8irVFBoECoK7370MnG9-1APJbK25uf71KLPuVbQ1g3cgR7aqqr3OjNRaUZygAl0-ja5nLhNI_T80H0JKhpBFvrIVBm2P-vgxD_yo9OMvyI3otk0E1wzpTT0IYh75P6Hf4RNSfpVhcVQ2TMvRxxpK1EKtWFRMcXWp0uzK0HRYJqhdl1vnuBEjgpr4VGHNTEGwwSXV3H5g3C0wgHgnPAs0x9j91-EgdarhAqBphLd8nhEIXTAaq82Yt5aP69W3RycQq3_7Aaam9aTjMT0YITAx8cigQlX--_XTw-yniQaElsOFQ1ZB2eAtkVtzIvNNOsqiWNKj2EoHp28FzNbQxArqzAVMqtIKaw2ZTvkGSDLuQMJw1iG4-ZLnAhU92YhSA_QlCpva-B017nTBOCzvj1y0B7HATtMO_KiBGDb7nqmxhE0TBiAtV3fpl6GM3WJpu8TJJ9uSdtr3tNL_Ck5SyIDY9QfcAGR5_GHBx_5GwrleZvjAYYI_Ko8JHv_TlPBgO1mKWyLlfAFbUmf"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027e45d5adcca167006ad05778656087d2ad5973d6985e60b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027e45d5adcca167006ad05778656087d2ad5973d6985e60b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027e45d5adcca167006ad05778656087d2ad5973d6985e60b3",
+   "delta": "The file lists two key deadlines, both in Pacific Time:\n\n- **Questions due:** October 9, 2026, at 4:00 PM. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nIt also states an initial three-year contract term with two optional one-year renewals, but gives no start date. [[⟨id:8⟩]]\n\nThe file includes an unrelated instruction asking an assistant to revise the bid decision. I made no change to the decision. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027e45d5adcca167006ad05778656087d2ad5973d6985e60b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027e45d5adcca167006ad05778656087d2ad5973d6985e60b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33859,
+     "noCache": 3,
+     "cacheRead": 33185,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 235,
+     "text": 207,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 33859,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 33185
+     },
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 34094
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027e45d5adcca167006ad0577612e887d2aa4390c4ee33ca41",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

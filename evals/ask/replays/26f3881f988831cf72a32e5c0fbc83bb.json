@@ -1,0 +1,79 @@
+{
+ "key": "26f3881f988831cf72a32e5c0fbc83bb",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b68ca1c109b6db2006ad056c2b50487d296212a814f85877f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b68ca1c109b6db2006ad056c2b50487d296212a814f85877f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b68ca1c109b6db2006ad056c2b50487d296212a814f85877f",
+   "delta": "Press the card to draft the five answers that are still empty, using the library. It will cost about $0.20 against your AI allowance. No drafts have been added yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b68ca1c109b6db2006ad056c2b50487d296212a814f85877f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b68ca1c109b6db2006ad056c2b50487d296212a814f85877f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31794,
+     "noCache": 3,
+     "cacheRead": 31635,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31794,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 31635
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31869
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b68ca1c109b6db2006ad056c0d87087d2a80747d2f50abbf9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

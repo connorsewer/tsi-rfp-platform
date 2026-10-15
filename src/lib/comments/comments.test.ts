@@ -138,8 +138,8 @@ describe("a thread", () => {
 });
 
 describe("the comment acts", () => {
-  it("are writers' line acts, refused to a viewer and on a closed RFP", async () => {
-    for (const def of Object.values(COMMENT_ACTIONS)) expect(def).toMatchObject({ class: "line", who: "writer", undo: "none" });
+  it("are writers' acts Undo this turn reverses (D-211), refused to a viewer and on a closed RFP", async () => {
+    for (const def of Object.values(COMMENT_ACTIONS)) expect(def).toMatchObject({ class: "do", who: "writer", undo: "reversed" });
     const add = { rfp_id, requirement_id, response_item_id: item1, quote: "within 30 days", body: "Is 30 right?" };
     expect(isActionRefusal(await runAction(COMMENT_ACTIONS.comment_add, viewer, add, { db }))).toBe(true);
     expect(await runAction(COMMENT_ACTIONS.comment_add, nikki, add, { db })).toMatchObject({ ok: true });

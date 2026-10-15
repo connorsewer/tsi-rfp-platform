@@ -1,3 +1,5 @@
+import { threadsByQuestion, type ThreadView } from "@/lib/comments/comments";
+import type { Db } from "@/lib/domain/db";
 import { clipAtWord } from "@/lib/text/clip";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
@@ -5,7 +7,7 @@ import { answersPage } from "@/lib/write/answers-page";
 import { stripMarkers } from "@/lib/write/citations";
 import { declineWords } from "@/lib/write/starts";
 import { actorName } from "@/lib/shell/people";
-import { outside } from "../untrusted";
+import { outside, typed } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
 import { entryWords } from "./library";
 import { rfpLines } from "./lines";
@@ -140,9 +142,32 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             open_until: q.status === "completed" ? null : q.expires_at,
           })),
           notes: p.notes.map(aboutNote),
+          comments: commentThreads(db, params.rfp_id, r.requirement_id, [principal.person_id, principal.actor_id]),
           next_to_read: p.next ? { requirement_id: p.next.requirement_id, label: p.next.label } : null,
         },
   };
+}
+
+/**
+ * D-211: the comment threads on a question's answer, open first, as its margin draws them, with the
+ * ids the comment acts take. Every comment's words come back marked: a Word file's and a review
+ * link's are from outside TSI, and the team's own are typed onto the record as a team note is, so
+ * they can quote a buyer's file (D-194). The quoted words are the answer's own.
+ */
+export function commentThreads(db: Db, rfp_id: string, requirement_id: string, viewer: readonly string[]) {
+  const threads = threadsByQuestion(db, rfp_id, viewer, { requirement_ids: [requirement_id] }).get(requirement_id) ?? [];
+  const says = (c: ThreadView["comments"][number]) => (c.via === "word" ? outside("word_upload", c.body) : c.via === "review_link" ? outside("expert_reply", c.body) : typed(c.body));
+  return [...threads]
+    .sort((a, b) => Number(!!a.resolved) - Number(!!b.resolved))
+    .map((t) => ({
+      thread_id: t.thread_id,
+      on: t.was ? null : t.quote || "the whole answer",
+      was_on: t.was,
+      for: t.for_name,
+      for_you: t.for_me,
+      resolved: t.resolved ? { by: t.resolved.by, when: t.resolved.when, note: t.resolved.note } : null,
+      comments: t.comments.map((c) => ({ comment_id: c.comment_id, by: c.author, when: c.when, from: c.via, yours: c.mine, may_withdraw: c.withdrawable, says: says(c) })),
+    }));
 }
 
 /**
