@@ -37,14 +37,15 @@ const WORDS = new Set<ColumnType>(["text", "outside"]);
 
 /**
  * In a narrow dock the row's name takes two fifths of the width and wraps to two lines before it clips;
- * the other word columns keep one line. (line-clamp sets its own display, so "two" carries no `block`.)
+ * the other word columns keep one line. A clipped line shows its whole text on hover (`title`).
+ * (line-clamp sets its own display, so "two" carries no `block`.)
  */
 const LINE = { one: "block truncate", two: "line-clamp-2 text-pretty" } as const;
 
 function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: ColumnType; zone: string; lines?: keyof typeof LINE }) {
   if (cell === null) return null;
   // The buyer's words take the reading face and its size together (DESIGN.md Typography).
-  if (isOutsideCell(cell)) return <span className={`${LINE[lines]} font-reading text-reading`}>{cell.text}</span>;
+  if (isOutsideCell(cell)) return <span className={`${LINE[lines]} font-reading text-reading`} title={cell.text}>{cell.text}</span>;
   if (typeof cell === "number") return <>{cell.toLocaleString("en-US")}</>;
   switch (type) {
     case "state":
@@ -54,7 +55,7 @@ function CellView({ cell, type, zone, lines = "one" }: { cell: Cell; type: Colum
     case "id":
       return <span className="whitespace-nowrap tabular-nums">{cell}</span>;
     default:
-      return <span className={LINE[lines]}>{cell}</span>;
+      return <span className={LINE[lines]} title={cell}>{cell}</span>;
   }
 }
 
