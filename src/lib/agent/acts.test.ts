@@ -528,6 +528,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       library_pair_resolve: { a: "c-1", b: "c-2", act: "keep_both", merged_text: null, base_version: null },
       library_entry_review_link: { content_item_id: "c-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
+      // D-213: a document's date, on its own page.
+      library_document_set_valid_through: { content_item_id: "c-1", valid_through: "2027-01-31" },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());

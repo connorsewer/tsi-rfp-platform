@@ -53,13 +53,15 @@ export const setRestrictedAction = serverAction("library_entry_set_restricted", 
 /** D-213: whether the entry was written for one client, or null to follow the tagging pass's read again. */
 export const setOneClientAction = serverAction("library_entry_set_one_client", (content_item_id: string, one_client: boolean | null) => ({ content_item_id, one_client }));
 
-/** D-213: a document's valid-through date, entity and person, as the importer read them from its file name, corrected. */
-export const setDocumentDetailsAction = serverAction("library_document_set_details", (content_item_id: string, input: { valid_through?: string | null; entity?: "TSI" | "TSI Canada"; person?: string | null }) => ({
+/** D-213: a document's entity and person, as the importer read them from its file name, corrected. */
+export const setDocumentDetailsAction = serverAction("library_document_set_details", (content_item_id: string, input: { entity?: "TSI" | "TSI Canada"; person?: string | null }) => ({
   content_item_id,
-  valid_through: keepOrClear(input.valid_through),
   entity: input.entity ?? null,
   person: keepOrClear(input.person),
 }));
+
+/** D-213: the date a document is good through; null for no expiry. */
+export const setValidThroughAction = serverAction("library_document_set_valid_through", (content_item_id: string, valid_through: string | null) => ({ content_item_id, valid_through: valid_through || "none" }));
 
 export const acceptSuggestionsAction = serverAction("library_entry_accept_suggestions", (content_item_id: string) => ({ content_item_id }));
 

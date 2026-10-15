@@ -24,13 +24,16 @@ export function DocumentDetailsEditor({
   validThrough,
   entity,
   person,
-  save,
+  saveFields,
+  saveDate,
 }: {
   /** `YYYY-MM-DD`, else empty. */
   validThrough: string;
   entity: Entity;
   person: string;
-  save: (input: { valid_through?: string | null; entity?: Entity; person?: string | null }) => Promise<Result>;
+  saveFields: (input: { entity?: Entity; person?: string | null }) => Promise<Result>;
+  /** A person's own press: a new date can make an expired file read as current (D-213). */
+  saveDate: (valid_through: string | null) => Promise<Result>;
 }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(validThrough);
@@ -61,12 +64,12 @@ export function DocumentDetailsEditor({
     );
   }
 
-  const input = {
-    ...(date !== validThrough ? { valid_through: date || null } : {}),
+  const fields = {
     ...(who !== entity ? { entity: who } : {}),
     ...(name.trim() !== person ? { person: name.trim() || null } : {}),
   };
-  const changed = Object.keys(input).length > 0;
+  const dateChanged = date !== validThrough;
+  const changed = dateChanged || Object.keys(fields).length > 0;
   return (
     <form
       data-editing
@@ -75,9 +78,17 @@ export function DocumentDetailsEditor({
         e.preventDefault();
         if (pending) return;
         start(async () => {
-          const r = await save(input);
-          if (!r.ok) return setError(r.message);
-          toast(r.message);
+          const said: string[] = [];
+          for (const step of [Object.keys(fields).length ? () => saveFields(fields) : null, dateChanged ? () => saveDate(date || null) : null]) {
+            if (!step) continue;
+            const r = await step();
+            if (!r.ok) {
+              router.refresh();
+              return setError(r.message);
+            }
+            said.push(r.message);
+          }
+          toast(said.join(" "));
           setOpen(false);
           setError(null);
           router.refresh();

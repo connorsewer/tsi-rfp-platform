@@ -30,6 +30,10 @@ describe("a fact's name and unit (D-213)", () => {
     expect(setFactDetails(db, { fact_id: "certs", label: "Certs", actor_id: "c.l" }).ok).toBe(false);
     expect(setFactDetails(db, { fact_id: "up", label: "certifications", actor_id: "c.l" }).ok).toBe(false);
     expect(setFactDetails(db, { fact_id: "hc", label: "Headcount", actor_id: "c.l" }).ok).toBe(false);
+    // The overlay finds its KB row by name, even before an import brings the overlay row in.
+    db.insert(facts_registry).values({ fact_id: "kb-hc", label: "Company headcount", value_text: "4,900", source: "registry", governance: "verified" }).run();
+    expect(setFactDetails(db, { fact_id: "kb-hc", label: "Staff", actor_id: "c.l" })).toMatchObject({ ok: false, message: "The overlay replaces this fact by its name, so that name stays." });
+    expect(setFactDetails(db, { fact_id: "up", label: "Company headcount", actor_id: "c.l" }).ok).toBe(false);
     expect(setFactDetails(db, { fact_id: "up", label: "employees", actor_id: "c.l" })).toMatchObject({ ok: false, message: 'The registry already has "Employees". Pick another name.' });
     expect(setFactDetails(db, { fact_id: "up", label: "Uptime", unit: "hours", actor_id: "c.l" })).toMatchObject({ ok: false, message: "Nothing changed." });
     expect(setFactDetails(db, { fact_id: "up", label: "", actor_id: "c.l" }).ok).toBe(false);

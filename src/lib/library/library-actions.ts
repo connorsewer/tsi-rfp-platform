@@ -620,21 +620,38 @@ export const LIBRARY_ACTIONS = {
 
   library_document_set_details: defineAction({
     name: "library_document_set_details",
-    title: "Correct a library document's date, entity or person",
-    describe: "Corrects a library document's valid-through date, entity or person, which the importer read from its file name; a field left out stays.",
+    title: "Correct a library document's entity or person",
+    describe: "Corrects the entity a library document is for, or the person it is about, which the importer read from its file name.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       content_item_id,
-      valid_through: z.string().nullish().describe(`The date it is good through as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
       entity: z.enum(DOCUMENT_ENTITIES).nullish().describe("TSI or TSI Canada, or null to keep it."),
       person: z.string().nullish().describe(`The person it is about, by name, "${NONE}" for nobody in particular, or null to keep it.`),
     }),
-    refresh: (i) => [...entryPages(i.content_item_id), "/rfps"],
+    refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => documentPreview(db, i),
-    run: (i, { db, principal }) =>
-      said(setDocumentDetails(db, { content_item_id: i.content_item_id, valid_through: keepOrClear(i.valid_through), entity: i.entity ?? undefined, person: keepOrClear(i.person), actor_id: principal.actor_id })),
+    run: (i, { db, principal }) => said(setDocumentDetails(db, { content_item_id: i.content_item_id, entity: i.entity ?? undefined, person: keepOrClear(i.person), actor_id: principal.actor_id })),
+  }),
+
+  /** D-213: a new date can make an expired certificate read as current, so a person presses it. */
+  library_document_set_valid_through: defineAction({
+    name: "library_document_set_valid_through",
+    title: "Correct a library document's valid-through date",
+    describe: "Sets the date a library document is good through, which the importer read from its file name, and its recheck date with it.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      content_item_id,
+      valid_through: z.string().min(1).describe(`The date it is good through as YYYY-MM-DD, or "${NONE}" for no expiry.`),
+    }),
+    refresh: (i) => [...entryPages(i.content_item_id), "/rfps"],
+    person: [],
+    preview: (i, { db }) => documentPreview(db, i),
+    lasting: "The document reads as good through that date, and current or expired by it, until a person changes it.",
+    run: (i, { db, principal }) => said(setDocumentDetails(db, { content_item_id: i.content_item_id, valid_through: keepOrClear(i.valid_through), actor_id: principal.actor_id })),
   }),
 
   library_entry_edit: defineAction({

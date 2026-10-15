@@ -33,6 +33,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setEntryTypeAction: ["writer"],
     setOneClientAction: ["writer"],
     setRestrictedAction: ["writer"],
+    setValidThroughAction: ["writer"],
   },
   "app/content/actions.ts": {
     acceptSuggestedOwners: ["writer"],

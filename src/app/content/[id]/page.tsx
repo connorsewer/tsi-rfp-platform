@@ -32,6 +32,7 @@ import {
   setDocumentDetailsAction,
   setEntryRecheckAction,
   setOneClientAction,
+  setValidThroughAction,
   setRestrictedAction,
   setEntryTagsAction,
   setEntryTypeAction,
@@ -75,7 +76,8 @@ function correctDocument(item: typeof content_items.$inferSelect) {
       validThrough={typeof m.valid_through === "string" ? m.valid_through.slice(0, 10) : ""}
       entity={m.entity === "TSI Canada" ? "TSI Canada" : "TSI"}
       person={typeof m.person === "string" ? m.person : ""}
-      save={setDocumentDetailsAction.bind(null, item.content_item_id)}
+      saveFields={setDocumentDetailsAction.bind(null, item.content_item_id)}
+      saveDate={setValidThroughAction.bind(null, item.content_item_id)}
     />
   );
 }

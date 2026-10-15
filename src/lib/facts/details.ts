@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 
 /**
  * D-213. A registry fact's name and unit, corrected by a super admin. The number check reads a
@@ -10,8 +11,9 @@ import { recordEvent } from "@/lib/domain/events";
  * what every page and flag calls the fact. The value stays the KB's or its own act's
  * (`changeFactValue`). The KB import keeps a name or unit set here (`facts_registry.set_in_app`).
  *
- * Two names stay as they are: the certifications row, which the certification check finds by name,
- * and a name two rows share, where an overlay row replaces the KB's by name.
+ * Some names stay as they are: the certifications row, which the certification check finds by name,
+ * and any name an overlay row replaces by (the overlay's own names, and a name two rows share), so a
+ * rename never leaves a KB row the overlay no longer finds.
  */
 
 const CERTIFICATIONS = "Certifications";
@@ -42,6 +44,8 @@ export function planFactDetails(db: Db, input: { fact_id: string; label?: string
   if (changed.includes("label")) {
     const rows = db.select({ fact_id: facts_registry.fact_id, label: facts_registry.label }).from(facts_registry).all();
     if (fact.label === CERTIFICATIONS || label!.toLowerCase() === CERTIFICATIONS.toLowerCase()) return { ok: false, message: "The certification check finds the certifications fact by its name, so that name stays." };
+    const overlaid = new Set(demoOverlayRows().map((r) => r.label));
+    if (overlaid.has(fact.label) || overlaid.has(label!)) return { ok: false, message: "The overlay replaces this fact by its name, so that name stays." };
     if (rows.some((r) => r.fact_id !== fact.fact_id && r.label === fact.label)) return { ok: false, message: "Another row shares this name and replaces it by name, so the name stays." };
     const clash = rows.find((r) => r.fact_id !== fact.fact_id && r.label.toLowerCase() === label!.toLowerCase());
     if (clash) return { ok: false, message: `The registry already has "${clash.label}". Pick another name.` };
