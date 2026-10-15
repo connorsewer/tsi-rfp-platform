@@ -583,7 +583,9 @@ function Detail({
   const zone = useZone();
   const g = row.gate;
   const heading = row.kind === "heading";
-  const meta = [heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
+  const lead = row.kind === "lead_in";
+  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : label(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}

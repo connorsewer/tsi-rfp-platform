@@ -1,0 +1,73 @@
+{
+ "key": "612889b96def8f8f933e4fb3f0b3b6f7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e42b7ed19eb3d63006ad13bd907b487d281514106dbf9ba3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42b7ed19eb3d63006ad13bd907b487d281514106dbf9ba3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e42b7ed19eb3d63006ad13bd907b487d281514106dbf9ba3f",
+   "delta": "It **overlaps with, but is not an exact duplicate of, “Patient payment options.”** Both say an agent can set up a payment plan. This entry adds that the terms follow the client’s financial assistance policy for patients who cannot pay in full; the approved entry instead lists the broader ways patients can pay. I found no exact duplicate in the library search. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e42b7ed19eb3d63006ad13bd907b487d281514106dbf9ba3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e42b7ed19eb3d63006ad13bd907b487d281514106dbf9ba3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12103,
+     "noCache": 3,
+     "cacheRead": 10664,
+     "cacheWrite": 1436
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12103,
+     "input_tokens_details": {
+      "cache_write_tokens": 1436,
+      "cached_tokens": 10664
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12229
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e42b7ed19eb3d63006ad13bd599f487d2a232414f56c1b339",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
