@@ -7,6 +7,7 @@ import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { recheckDue } from "@/lib/library/review-cadence";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
+import { dayInZone, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { libraryGaps, type GapGroup } from "./gaps";
 
 /**
@@ -57,7 +58,12 @@ export interface LibraryInsights {
   most_used: UsedAnswer[];
   /** D-028: questions drafting found no source for, by subject area. */
   gaps: GapGroup[];
+  /** B6: the validation pace. Entries in use a person has decided on, of all in use, and how many of those were checked since Monday. */
+  reviewed: { done: number; total: number; this_week: number };
 }
+
+/** The decided statuses Today's top-100 review counts as reviewed (REVIEWED in today/acts.ts), less the retired ones this page leaves out. */
+const DECIDED = new Set(["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific"]);
 
 export const TOPIC_LIMIT = 8;
 const MONTHS = 6;
@@ -144,6 +150,12 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       signal: signals.get(i.id) ?? none,
     }));
 
+  // The week starts Monday in the team's zone, as Today's weekly acts do.
+  const weekday = new Date(`${dayInZone(now, teamZone())}T00:00:00Z`).getUTCDay();
+  const monday = startOfDayIn(now, teamZone(), -((weekday + 6) % 7)).getTime();
+  const decided = items.filter((i) => DECIDED.has(i.trust));
+  const reviewed = { done: decided.length, total: items.length, this_week: decided.filter((i) => i.last_reviewed && new Date(i.last_reviewed).getTime() >= monday).length };
+
   const health = { ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested };
-  return { health, overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now) };
+  return { health, overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now), reviewed };
 }
