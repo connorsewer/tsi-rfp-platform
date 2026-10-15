@@ -7,6 +7,7 @@ import { refusal } from "@/lib/actions/refusals";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { ANSWER_OUTCOME_MARK } from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -177,7 +178,7 @@ export const DEBRIEF_ACTIONS = {
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission/debrief`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
-      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance");
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       try {
         const r = await readOutcomeNotes(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, text: i.notes, actor_id: principal.actor_id, correlation_id: `outcome-notes-${i.rfp_id}-${Date.now()}` });
         if (!r.ok) return { ok: false, message: r.error };

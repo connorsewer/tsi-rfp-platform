@@ -1,0 +1,79 @@
+{
+ "key": "298bb36918357d750d55853486c8211c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_087382019ac6436c006acffc3f951487d292a054d8240bfb6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087382019ac6436c006acffc3f951487d292a054d8240bfb6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_087382019ac6436c006acffc3f951487d292a054d8240bfb6e",
+   "delta": "You submit the Cedar Plains RFP and record its receipt on **Checklist**; submission is a person’s act. It is still in Draft, with 16 of 20 questions lacking approved answers. Final QA, the pricing form, and the signed forms are also unmet submission checks. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks before authorizing and submitting it. The **Checklist** button below takes you to the first unmet check."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_087382019ac6436c006acffc3f951487d292a054d8240bfb6e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_087382019ac6436c006acffc3f951487d292a054d8240bfb6e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30560,
+     "noCache": 3,
+     "cacheRead": 30413,
+     "cacheWrite": 144
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30560,
+     "input_tokens_details": {
+      "cache_write_tokens": 144,
+      "cached_tokens": 30413
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30679
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_087382019ac6436c006acffc3e112887d28e0c6bdd3b6a8180",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

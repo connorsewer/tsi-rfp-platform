@@ -1,0 +1,79 @@
+{
+ "key": "3cd67ac35973aa75d08f87703660fcfd",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bdee167f94ecd89006acffb58d21087d293de563d35c4d72d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdee167f94ecd89006acffb58d21087d293de563d35c4d72d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bdee167f94ecd89006acffb58d21087d293de563d35c4d72d",
+   "delta": "I added **Signed addenda acknowledgement** to this RFP’s required documents. Undo this turn reverses the addition. [[⟨id:9⟩]]\n\nIt is currently unsorted. Press the card to move it into **Forms**; that move has not happened yet. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bdee167f94ecd89006acffb58d21087d293de563d35c4d72d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdee167f94ecd89006acffb58d21087d293de563d35c4d72d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29117,
+     "noCache": 3,
+     "cacheRead": 28930,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29117,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 28930
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29230
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bdee167f94ecd89006acffb575a4487d2a5860803ec61c44c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

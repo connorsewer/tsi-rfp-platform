@@ -15,7 +15,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { hiddenRfp } from "@/lib/shell/missing";
-import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
+import { shownMe, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
 import { CrmMatchLine } from "@/components/rfp/crm-match-line";
@@ -36,7 +36,7 @@ export const dynamic = "force-dynamic";
  * unless their root carries `data-page-bleed`.
  */
 export default async function RfpWorkspaceLayout({ children, params }: LayoutProps<"/rfps/[rfp_id]">) {
-  const signed = await me();
+  const signed = await shownMe();
   const { rfp_id } = await params;
   const db = getDb();
   // D-132: someone else's practice RFP reads as one that was never there (the proxy answers its 404 first).

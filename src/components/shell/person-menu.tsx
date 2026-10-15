@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, CircleHelp, Compass, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
+import { BookOpenText, CircleHelp, Compass, Eye, LogOut, Map as MapIcon, RotateCcw, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resetOnboardingAction } from "@/app/onboarding-actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -9,6 +9,7 @@ import { TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 import { cn } from "@/lib/utils";
 import { usePalette } from "./palette-context";
+import { viewAsWriter } from "./view-as";
 import { PlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 
@@ -23,6 +24,8 @@ export function PersonMenu({
   narrow,
   signOut,
   superAdmin = false,
+  canViewAsWriter = false,
+  viewAs = false,
 }: {
   name: string;
   role: string | null;
@@ -30,6 +33,10 @@ export function PersonMenu({
   signOut: (() => Promise<void>) | null;
   /** Offers "Start the practice over". */
   superAdmin?: boolean;
+  /** A super admin may look at the app as a writer does (view-as.ts). */
+  canViewAsWriter?: boolean;
+  /** They are looking that way now. */
+  viewAs?: boolean;
 }) {
   const router = useRouter();
   const palette = usePalette();
@@ -84,6 +91,17 @@ export function PersonMenu({
             Show the welcome again
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {canViewAsWriter && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={() => viewAsWriter(!viewAs, router)}>
+                {viewAs ? <Undo2 aria-hidden className="text-muted-foreground" /> : <Eye aria-hidden className="text-muted-foreground" />}
+                {viewAs ? "Back to your view" : "See as writer"}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        )}
         {signOut && (
           <>
             <DropdownMenuSeparator />

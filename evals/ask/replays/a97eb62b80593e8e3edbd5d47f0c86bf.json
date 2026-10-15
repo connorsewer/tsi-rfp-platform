@@ -1,0 +1,99 @@
+{
+ "key": "a97eb62b80593e8e3edbd5d47f0c86bf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f7b02b1c2259cde006acff87fb23c87d2952ee622ee9704c9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7b02b1c2259cde006acff87fb23c87d2952ee622ee9704c9",
+     "reasoningEncryptedContent": "gAAAAABqz_h_2ypIkCaVutUd8hjn0re4nsqbtHbOC_HTvBp5jFWuFXJw_27cDHFGE7E4aJ2N3ZTGIi1x6bLSwT40OUau7upbBp-ddcGzfc2tO-T2LeVOJLA63rY-pf40xq1VVV91ghIOIS771x64yIa1Uzg6ko-fpP0WPLd-UwiCllgy9n671hbzTa7XcW_FhNE-fWqaT5yHkp1O8KRyYOCCWdzlixL7xXk1QXp5yq_QYCUBVWhh6DgbNloFjFXbTtAPyZJFFK5xrHUhL-e1w2e6sPls1kMwo_q3dMOatksWtDeckpZIfhuk2seymDOmNcv3RRGRg0AJIwB7WHySeludrjX3yHAJbaSGxxlUyKIxEPA4JhLKKlO_fJncDEQoZ0IBiU7JQq8YyoIBkeQJPo5J5l_JXkB2xaaxZ3S-zf0Y8dJ0lU0QZq2iJMezrH1v4ntdsIxknNtZlJWEt0fYgeYaOorZRDOIvBH0j1H7dg7JApIavOeYtpdExiz-yTpwa5jIRCMTcjeYRX1ajJJ024pSwXu1pOCPDr_sf_pmxZEy6CZ_VP207Rczr1zBMvVLP4fdRApjv12dnaCTTW-Iv2Dqp_3U65rnTprsdy9E7eRqZ6rHTHJZjZVGtaVeVQAAlQ1KG8ZFw7rmWAhW6IE-GLCXDepYMt1_3XRN8G5b7e5zOsWUi3F9Fg5mwzAnGJRctP6IUh1oEVq4vgFWMjHAyDmydnTCj_T5pH7zJ_z60k7DdlM36U_8dKknqYc1QH1-ViYstR2EAdcn9rHKoQoPBMhCAMfzu8zhbsFxgs78c-hZUbKnF5SGUK7gHwJqQs0bU8vsqgigsT5qQq93taWDIE7p7eHniR_3SuVXbhZZwUpgZdeilScgLH7yU3iZBaURzvUiVWssmt7tszOWBlfOG3Zud5uJfNIsHgzeGaZT5Pl2NqoX2V0IC5eJobQJLON4kMQ4Lw8IuMJlV73HAKcWDb12cW4fvLRTJM7lUJZ69_8ZAqUiPorgk1wvjFMvHCzvzp8mEy9HE7GuDHiC0LKgj9tasL1-N1GONNik_Oqi0iSSA-6cqQnNQjr54xTk9RPKj6oQSy5LesSCG_cg7W5UPUbo913H-u-DrXzfVaOWiTG_4urQCoxOa28c3oBWR4rYfoAGQLFL467-oaIR79EFH1N31FxeltaHmAiee0xkn114LNIJYguCQNB14_4nj7a5oK47njXaPM5-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f7b02b1c2259cde006acff87fb23c87d2952ee622ee9704c9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7b02b1c2259cde006acff87fb23c87d2952ee622ee9704c9",
+     "reasoningEncryptedContent": "gAAAAABqz_h_wJuZ_OyLmbJeG7L-7y8J0h61okMrWK12oa5jKm8S5UP4gRddpxi_9SJNM-zJs7HGT3dtUMzhdgIDy5mEZ7pMegIIrNAzmCBG119YVepD1Qull_j2i3xf1cox7jtdmf_FtqvPBthVfB4ZOTgAdh4yV6JEgzPtW2rjqFdYPMtbX2CErRWvXn4GV5utg5XH4IPxD1FBKaFiqnWaf9n-xJ0mR5jfJVhodpTV5LjNQSvribBu9BEkui27VdCNMp1zp3xIUn9y4AUAFYSNltXiLkly6uP8RtgHQo1hnwJSCTfUZ_7mU-wkjtCgtmdxzCeEph7mZscax-a3-kskqQep77kyOc8y3CocIabQj_Gqf_z1M6OOnDIEFr91svwrz2xsY_NcS6MmXSWyEByRXaD3xgzHjITZqUhAYafPWnoa33ZLNWG8u4cplv4ZyDx7Uqx5PRAB7Q6JTR1SIH7FOB_k9vqLeCioWlPrtbJM30Tuc7dJNV1QAMu396F-tgmOXuiGEjNq3yGrDO-so1LlRwST-4PJ_GhvaTShJN_bRI90BvhFgLchx3XrIiYCJWR3ZTtLH8yNTlfOZIe23QtJAw8caM2723neaY8c9cNB12-o-THLsiGUmJ-5s0c61cnp0MVyKcsTt9kccyym_bZUYk0LSPOzoUOBxC5sShrH4nzeQOLktRU4l4WtveQiYFyWrC70Hkh34UbpjqOMzgFY2I-imH48vjf0_JRSR751VSkvLgzgscKkQRgZo6ssyK8D7KKFt0SjofO8KdA-bGixhvuwTDGzcUBlV8Bd7AmnihEZeRuY_XDlolHauNTokG911U_QzxIHteU-AtWFl8IDq-k9zffCjm-OzcFV2gggvaOmfzuy1keqjg53pAOHNmnFkF0fyW1OJSuOxIrXlwlP91o5tK3Zjcij7IhhssIvEclH7jzMMuIY6haONMzUepoCMquVRT9gCG_ov3JVIrkHV6Gp23wyCjP4YY8g1euu1p51AGdpf3jP_3nzFeAMpFqBF7qd_GQ0o8neN4cjZ0lTXPm01lTo-Gh0fILGrWrowQT2dwq7pVetTubMVylHxM99QUb14v9ovlR3oSF7HRJLnQ1_Qmot2FXOx_0_QGJmtpKm6LjveksnxuU-BP5lA26qpfBcREUHjewRYNamDjibpxhUUNaY1e11ZLjwPlYT9CohMLNeunKuNfLMEWhtAy4k37QHeIUbbpY3r2lYXXu5ZqBZ2fHEzjhnO2UiDcpr5ovgGq_W0SSmXkhm7kxSDlN-c9ovdVbzgQQOlyLn1z6K2e74Ayk7-paYTnayFgStZJvTKn5kQCTOqtQVAhfPoQ-pTMKKDw_tbYW3IaYBXdNM86DGztyfHxI7VwwVOT7CQu11BOlPGQgVGw5t7u3xjzl9xWlLKI1SGYXVGTJbyIKHIDhm40BRMpBpwVR7aiFLzDFYR2FvEJDzF1OO5jdNUNSoQo22oTotESGnJgXh_uCXoloLFTgMwA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_pnTwgiEiCRBDkRx5K2HDVzXA",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_pnTwgiEiCRBDkRx5K2HDVzXA",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"For Cedar Plains question 34, what is the breach-notification timeframe we can commit to, and when does the clock start? Please confirm how we would notify Cedar Plains.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_pnTwgiEiCRBDkRx5K2HDVzXA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_pnTwgiEiCRBDkRx5K2HDVzXA",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"For Cedar Plains question 34, what is the breach-notification timeframe we can commit to, and when does the clock start? Please confirm how we would notify Cedar Plains.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f7b02b1c2259cde006acff87fd72087d2b09030d46dd05923"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30253,
+     "noCache": 3,
+     "cacheRead": 29631,
+     "cacheWrite": 619
+    },
+    "outputTokens": {
+     "total": 157,
+     "text": 150,
+     "reasoning": 7
+    },
+    "raw": {
+     "input_tokens": 30253,
+     "input_tokens_details": {
+      "cache_write_tokens": 619,
+      "cached_tokens": 29631
+     },
+     "output_tokens": 157,
+     "output_tokens_details": {
+      "reasoning_tokens": 7
+     },
+     "total_tokens": 30410
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7b02b1c2259cde006acff87dd80087d284df3ac38292670d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

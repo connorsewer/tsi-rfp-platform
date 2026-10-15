@@ -128,6 +128,8 @@ export class SpendCeilingError extends Error {
     public spent_usd: number,
     public ceiling_usd: number,
     public scope: SpendScope = "pool",
+    /** For a person's own allowance: how long it lasts (D-207), so the words can say when it comes back. */
+    public period?: "day" | "week",
   ) {
     super(`Spend ${scope === "person" ? "allowance" : scope === "people" ? "share for people" : "ceiling"} for ${provider}: ${spent_usd.toFixed(4)} of ${ceiling_usd} USD`);
     this.name = "SpendCeilingError";

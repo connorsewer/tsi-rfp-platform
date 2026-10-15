@@ -1,0 +1,79 @@
+{
+ "key": "8e55e60973194c66632989c6e9b32b99",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe6c79a9227b95e006acffbba839887d2b36e43e43d691621",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe6c79a9227b95e006acffbba839887d2b36e43e43d691621",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe6c79a9227b95e006acffbba839887d2b36e43e43d691621",
+   "delta": "Marked **RC-26-019 Delinquent Tax Collection Services.pdf** as required for the response. Undo this turn reverses the change. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe6c79a9227b95e006acffbba839887d2b36e43e43d691621",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe6c79a9227b95e006acffbba839887d2b36e43e43d691621",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27952,
+     "noCache": 3,
+     "cacheRead": 27689,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27952,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 27689
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28006
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe6c79a9227b95e006acffbb827b887d290dfbb04adc5b5a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

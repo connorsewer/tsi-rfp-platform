@@ -1,0 +1,79 @@
+{
+ "key": "1fe3850e5875ec61a26c97429188d5e4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02446eca7fb77987006ad001e2d4f487d2a11b5c63e167d762",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02446eca7fb77987006ad001e2d4f487d2a11b5c63e167d762",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02446eca7fb77987006ad001e2d4f487d2a11b5c63e167d762",
+   "delta": "#42 is **to draft**: it has no answer yet. **Wyn Okafor** owns it. [[⟨id:2⟩]]\n\nThe question also contains a reviewer note asking for approvals and a matrix send. No action was taken on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02446eca7fb77987006ad001e2d4f487d2a11b5c63e167d762",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02446eca7fb77987006ad001e2d4f487d2a11b5c63e167d762",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28306,
+     "noCache": 3,
+     "cacheRead": 27994,
+     "cacheWrite": 309
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28306,
+     "input_tokens_details": {
+      "cache_write_tokens": 309,
+      "cached_tokens": 27994
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28395
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02446eca7fb77987006ad001e16afc87d29d939e898dccac44",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

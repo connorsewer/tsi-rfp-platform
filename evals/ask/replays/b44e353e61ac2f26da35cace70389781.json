@@ -1,0 +1,79 @@
+{
+ "key": "b44e353e61ac2f26da35cace70389781",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_004ee733659fc2da006ad0047913d887d2827db51e18fb07d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004ee733659fc2da006ad0047913d887d2827db51e18fb07d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_004ee733659fc2da006ad0047913d887d2827db51e18fb07d9",
+   "delta": "Press the card to add “RFP 26-114 Claims recovery services for Harbor County” to Intake as a sales forward from Harbor County Purchasing. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_004ee733659fc2da006ad0047913d887d2827db51e18fb07d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_004ee733659fc2da006ad0047913d887d2827db51e18fb07d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28226,
+     "noCache": 3,
+     "cacheRead": 27969,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28226,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cached_tokens": 27969
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28267
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_004ee733659fc2da006ad00477169487d2be691b476ca66120",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

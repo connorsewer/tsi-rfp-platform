@@ -6,7 +6,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { proposalSettings } from "@/lib/export/proposal/build";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
-import { me as signedIn } from "@/lib/shell/me";
+import { shownMe as signedIn } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { documentOf } from "@/lib/write/document";
 import { writerBrief } from "@/lib/write/brief";

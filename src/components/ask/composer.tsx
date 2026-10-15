@@ -343,7 +343,8 @@ function Chip({ children, onRemove, label }: { children: React.ReactNode; onRemo
 /** D-182. "AI spend", not "Ask spend": the allowance counts everything the person starts. */
 function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
   const zone = useZone();
-  const resets = new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
+  // A super admin's allowance is a day's and comes back at midnight (D-207); a writer's comes back on Monday.
+  const resets = spend.period === "day" ? "at midnight" : new Date(spend.resets_at).toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
   const line = (
     <span className={cn("ml-auto inline-flex items-center gap-1.5 tabular-nums", spend.this_week_usd >= spend.allowance_usd && "text-muted-foreground")}>
       <SpendRing used={spend.this_week_usd} allowance={spend.allowance_usd} />
@@ -361,7 +362,7 @@ function Spend({ spend, turn }: { spend: MySpend; turn: ShownTurn | null }) {
           </span>
         )}
         <span className="flex justify-between gap-3">
-          <span>Your AI spend this week</span>
+          <span>{spend.period === "day" ? "Your AI spend today" : "Your AI spend this week"}</span>
           <span className="tabular-nums">
             {usd(spend.this_week_usd)} of {usdGrouped(spend.allowance_usd)}
           </span>

@@ -1,0 +1,79 @@
+{
+ "key": "65049c5930216b7bd6aeff3efdf7ccc4",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_092888ff5c3e86a3006acffbc0f2f087d284930387326c3077",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092888ff5c3e86a3006acffbc0f2f087d284930387326c3077",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_092888ff5c3e86a3006acffbc0f2f087d284930387326c3077",
+   "delta": "A super admin closes the withdrawn Cedar Plains RFP by hand on **The RFP**. It is currently in Draft and remains open. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_092888ff5c3e86a3006acffbc0f2f087d284930387326c3077",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092888ff5c3e86a3006acffbc0f2f087d284930387326c3077",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28065,
+     "noCache": 3,
+     "cacheRead": 27818,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28065,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 27818
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28129
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_092888ff5c3e86a3006acffbbf842887d2bafedade0b519f0b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

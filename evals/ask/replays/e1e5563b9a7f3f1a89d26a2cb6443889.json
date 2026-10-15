@@ -1,0 +1,79 @@
+{
+ "key": "e1e5563b9a7f3f1a89d26a2cb6443889",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a58ba23628f2257006acffb3c4a0887d29a0ccdf971a83827",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a58ba23628f2257006acffb3c4a0887d29a0ccdf971a83827",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a58ba23628f2257006acffb3c4a0887d29a0ccdf971a83827",
+   "delta": "Marked Cedar Plains’ Information security section ready for review. One of its four questions still needs a draft. [[⟨id:31⟩]][[/rfps/⟨id:10⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a58ba23628f2257006acffb3c4a0887d29a0ccdf971a83827",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a58ba23628f2257006acffb3c4a0887d29a0ccdf971a83827",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32417,
+     "noCache": 3,
+     "cacheRead": 32191,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32417,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cached_tokens": 32191
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32507
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a58ba23628f2257006acffb3a297887d2be25dac4a5d26937",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

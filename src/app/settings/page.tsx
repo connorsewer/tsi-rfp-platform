@@ -14,7 +14,7 @@ import { getDb } from "@/lib/domain/db";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { adminGateOn } from "@/lib/shell/admin-gate";
 import { signInOn } from "@/lib/shell/actor";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { shownMe, seesSuperAdminEdits } from "@/lib/shell/me";
 import { DisplayForm, ZoneForm } from "./settings-forms";
 import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
@@ -48,7 +48,7 @@ const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b bo
 export default async function SettingsPage() {
   await showViewerTimes();
   const signedIn = signInOn();
-  const viewer = await me();
+  const viewer = await shownMe();
   const accounts = signedIn ? [...accountsByPerson(getDb()).values()] : [];
   const live = accounts.filter((a) => a.state === "active");
   const byRole = (r: Role) => live.filter((a) => a.role === r).length;

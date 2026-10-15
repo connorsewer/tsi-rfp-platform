@@ -1,5 +1,5 @@
 import { appHref, parseAnswer, type Block, type Inline } from "@/lib/ask/markdown";
-import { NOTES, note } from "@/lib/actions/refusals";
+import { note } from "@/lib/actions/refusals";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { MySpend } from "@/lib/ask/spend";
 import type { FailedWrote } from "@/lib/ask/undo";
@@ -61,12 +61,12 @@ export function proposedFor(p: ToolPart): string | null {
   return p.output?.ok && typeof proposed?.label === "string" ? proposed.label : null;
 }
 
-/** "Monday at 12:00 AM CT". */
-export function resetWords(iso: string, zone: string): string {
-  const d = new Date(iso);
-  const day = d.toLocaleDateString("en-US", { weekday: "long", timeZone: zone });
-  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" }).replace(/\b([CEMP])[SD]T\b/, "$1T");
-  return `${day} at ${time}`;
+/** "Ask is paused until tomorrow" for a day allowance (a super admin's, D-207); for a week's, until the day it comes back: Monday, or tomorrow when that is Sunday night. */
+export function pausedWords(spend: Pick<MySpend, "resets_at" | "period">, zone: string, now: Date = new Date()): string {
+  if (spend.period === "day") return "Ask is paused until tomorrow.";
+  const reset = new Date(spend.resets_at);
+  const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
+  return `Ask is paused until ${day(reset) === day(new Date(now.getTime() + 86_400_000)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
 }
 
 /** What a "Needs you" ending asks for, and where to go: the last page the turn linked or read, else the page the question was asked on. */
@@ -96,7 +96,7 @@ const FAILED_LEFT: Record<FailedWrote, string> = {
  * How a turn ended, in the words the panel shows under it: the sentence, and a quieter second
  * line when there is one. Null while it runs and for an answer that simply ended.
  */
-export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string): { says: string; more?: string } | null {
+export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string, now: Date = new Date()): { says: string; more?: string } | null {
   switch (turn.status) {
     case "stopped":
       return { says: "Stopped. Nothing after this point ran." };
@@ -108,7 +108,7 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
     }
     case "over_allowance":
       // DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
-      return { says: spend ? `${NOTES.over_allowance.did}: ${NOTES.over_allowance.why}. It starts again ${resetWords(spend.resets_at, zone)}.` : note("over_allowance") };
+      return { says: spend ? pausedWords(spend, zone, now) : note("over_allowance") };
     case "interrupted":
       return { says: "Interrupted by an update." };
     case "failed": {
