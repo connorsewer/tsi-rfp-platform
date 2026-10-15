@@ -102,7 +102,7 @@ type Result = { ok: boolean; message: string; path?: string; expires_at?: string
 /**
  * D-018. A review link for one answer version and one named reviewer. The link is shown
  * once; with email on (D-142) it also goes to the reviewer by email. The reviewer is chosen by a
- * person, never preselected, unless the person pressed "Ask <owner> to confirm" (`preset`).
+ * person, never preselected, unless the person pressed "Have <owner> confirm" (`preset`).
  */
 export function ReviewLinkForm({
   people,
@@ -116,7 +116,7 @@ export function ReviewLinkForm({
   /** What the link opens, in the copy: an RFP answer or a library entry. */
   noun?: "answer" | "entry";
   create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result>;
-  /** The reviewer and the ask the person picked by pressing "Ask <owner> to confirm". */
+  /** The reviewer and the ask the person picked by pressing "Have <owner> confirm". */
   preset?: { reviewer: string; ask: string };
 }) {
   const zone = useZone();

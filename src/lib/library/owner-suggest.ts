@@ -232,7 +232,7 @@ export function acceptEveryOwnerSuggestion(db: Db, input: { actor_id: string; no
 }
 
 /**
- * B6: whom "Ask <owner> to confirm" goes to on an entry. The owner, when they are on the People
+ * B6: whom "Have <owner> confirm" goes to on an entry. The owner, when they are on the People
  * list and aren't the person looking; an owner records the decision themselves.
  */
 export function askOwner(owner_id: string | null | undefined, viewer_id: string, roster: Map<string, string>): { id: string; name: string } | null {

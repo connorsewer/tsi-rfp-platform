@@ -71,7 +71,7 @@ export function ContentEditor({
   copy?: { trustStatus: string; conditions: string | null };
   wordHref?: string;
   /** Send this version to an expert by review link, from More; the sheet is held here so it outlives the menu.
-   * `owner`: the entry's owner when it isn't the person looking, for "Ask <owner> to confirm" (B6). */
+   * `owner`: the entry's owner when it isn't the person looking, for "Have <owner> confirm" (B6). */
   review?: { people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null };
   /** The entry's own acts (Record decision) end the same row. */
   actions?: React.ReactNode;
@@ -192,7 +192,7 @@ export function ContentEditor({
                   {review?.owner && (
                     <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
                       <UserCheck aria-hidden />
-                      Ask {review.owner.name} to confirm…
+                      Have {review.owner.name} confirm…
                     </DropdownMenuItem>
                   )}
                   {review && (
@@ -350,7 +350,7 @@ function ReviewSheet({ open, onOpenChange, version, people, create, owner }: { o
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
-          <SheetTitle>{owner ? `Ask ${owner.name} to confirm` : "Send for review"}</SheetTitle>
+          <SheetTitle>{owner ? `Have ${owner.name} confirm` : "Send for review"}</SheetTitle>
           <SheetDescription className="text-table">
             {owner
               ? `${owner.name} opens version ${version} of this entry on any device without a login. Their edit becomes a new version; trust changes when they, as its owner, record a decision.`
