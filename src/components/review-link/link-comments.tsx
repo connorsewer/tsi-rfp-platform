@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { COMMENT_MAX } from "@/lib/comments/limits";
 import type { LinkThread } from "@/lib/comments/link";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/tsi/card";
 
 /**
  * D-204, PR C: the team's open comments on the question a review link is about, for an expert who
@@ -60,7 +61,7 @@ function Thread({ t, replyingAs, reply }: { t: LinkThread; replyingAs: string | 
     });
   };
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-surface p-3 text-body sm:p-4">
+    <Card as="div" bodyClassName="flex flex-col gap-2 p-3 text-body sm:p-4">
       {t.on && <p className="line-clamp-2 text-table text-tertiary">{t.on}</p>}
       {t.comments.map((c, i) => (
         <div key={i} className={cn("flex flex-col gap-1", i > 0 && "ml-3 border-l border-border pl-3")}>
@@ -131,6 +132,6 @@ function Thread({ t, replyingAs, reply }: { t: LinkThread; replyingAs: string | 
             Reply
           </button>
         ))}
-    </div>
+    </Card>
   );
 }

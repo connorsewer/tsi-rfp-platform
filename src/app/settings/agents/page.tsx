@@ -2,7 +2,6 @@ import { count } from "@/lib/format/count";
 import { monthDay, monthDayTime } from "@/lib/format/date";
 import { headers } from "next/headers";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
-import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -139,11 +138,11 @@ export default async function AgentsPage() {
         }
       />
 
-      <div>
+      <div className="flex flex-col gap-card-gap">
         {/* Approving for an agent is a writer's. */}
         {canMake && requests.length > 0 && (
           <SettingsGroup id="asks" title="Your agents ask" description="Things only a person may do. Approving answers here approves each one as you.">
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col divide-y divide-divider">
               {requests.map((r) => (
                 <AgentRequestCard key={r.request_id} r={r} />
               ))}
@@ -172,9 +171,10 @@ export default async function AgentsPage() {
           id="routines"
           title="Routines"
           description="Wake your agent when something happens, or at a set time. It gets a playbook, the TSI way of doing that job, and does the work with its key. Nothing here does the work for it."
+          meta={liveKeys.length === 0 ? "No live keys" : undefined}
         >
           {liveKeys.length === 0 ? (
-            <EmptyState variant="inline" title="No live keys" body="Make a key below, then choose what wakes it." />
+            <p className="text-meta text-muted-foreground">Make a key below, then choose what wakes it.</p>
           ) : (
             <div className="flex flex-col gap-8">
               {liveKeys.map((k) => {
@@ -230,9 +230,9 @@ export default async function AgentsPage() {
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task.">
+        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length === 0 ? "None yet" : keys.length}>
           {keys.length === 0 ? (
-            <EmptyState variant="inline" title="No keys yet" body="Make one above for each agent you connect." />
+            <p className="text-meta text-muted-foreground">Make one above for each agent you connect.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>

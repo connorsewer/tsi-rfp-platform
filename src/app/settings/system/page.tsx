@@ -8,7 +8,8 @@ import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
-import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -141,7 +142,8 @@ export default async function SystemSettingsPage() {
         }
       />
 
-      <div className="flex flex-col">
+      {/* Every group here folds to one line, so they are rows in one card. */}
+      <Card as="div">
         <SettingsGroup id="models" title="Models" summary={kept ? keptBy(kept) : summary.models} description="Which model runs each kind of work. A change applies to the next call.">
           {kept ? <KeptLine who={kept} /> : <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />}
         </SettingsGroup>
@@ -404,7 +406,7 @@ export default async function SystemSettingsPage() {
           }
           aside={ceilings.status === "pending_approval" ? <PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} /> : undefined}
         >
-          <Table aria-label="Spend against each provider's ceiling">
+          <Table fixed aria-label="Spend against each provider's ceiling">
             <TableHeader>
               <TableRow>
                 <TableHead>Provider</TableHead>
@@ -430,7 +432,7 @@ export default async function SystemSettingsPage() {
                   <TableCell>
                     {s.ceiling_usd > 0 ? (
                       <>
-                        <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} />
+                        <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} className="flex-wrap gap-y-1" />
                         {s.people_usd > 0 && (
                           <p className="mt-1.5 text-meta text-muted-foreground">
                             Work people started: {usd(s.people_usd)} of {usd(s.people_limit_usd)}
@@ -466,7 +468,7 @@ export default async function SystemSettingsPage() {
                   <span className="ml-1.5 text-meta text-muted-foreground">last 24 hours</span>
                 </TableRowHead>
                 <TableCell>
-                  <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} />
+                  <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} className="flex-wrap gap-y-1" />
                   <p className="mt-1.5 text-meta text-muted-foreground">
                     {view.jev.by_feature.length > 0 ? `Most: ${view.jev.by_feature.slice(0, 3).map((f) => `${JEV_FEATURE_LABEL[f.feature] ?? f.feature} ${f.calls.toLocaleString()}`).join(", ")}. ` : ""}
                     Library work stops at {view.jev.batch_limit.toLocaleString()}, so live RFPs keep the rest.
@@ -503,7 +505,7 @@ export default async function SystemSettingsPage() {
             <p className="text-meta text-muted-foreground">A provider at its ceiling refuses new calls until its ceiling is raised.</p>
           )}
 
-          <SectionHeading as="h3" title="This week by person" className="mt-2" />
+          <h3 className="mt-2 text-table font-semibold">This week by person</h3>
           <Table aria-label="This week's spend by person">
             <TableHeader>
               <TableRow>
@@ -525,7 +527,7 @@ export default async function SystemSettingsPage() {
                   </TableRowHead>
                   <TableCell>
                     {o.allowance_usd !== null && o.allowance_usd > 0 ? (
-                      <Meter value={o.usd} max={o.allowance_usd} label={`${o.name}'s spend ${o.period === "day" ? "today" : "this week"} against their allowance`} valueText={`${usd(o.usd)} of ${usd(o.allowance_usd)}`} />
+                      <Meter value={o.usd} max={o.allowance_usd} label={`${o.name}'s spend ${o.period === "day" ? "today" : "this week"} against their allowance`} valueText={`${usd(o.usd)} of ${usd(o.allowance_usd)}`} className="flex-wrap gap-y-1" />
                     ) : (
                       <span className={o.usd > 0 ? undefined : "text-muted-foreground"}>{usd(o.usd)}</span>
                     )}
@@ -547,7 +549,9 @@ export default async function SystemSettingsPage() {
             </TableBody>
           </Table>
 
-          <SectionHeading as="h3" title="By RFP" meta={view.by_rfp.length > 0 ? view.by_rfp.length : undefined} className="mt-2" />
+          <h3 className="mt-2 text-table font-semibold">
+            By RFP {view.by_rfp.length > 0 && <span className="font-normal text-muted-foreground tabular-nums">{view.by_rfp.length}</span>}
+          </h3>
           {view.by_rfp.length === 0 ? (
             <p className="text-table text-muted-foreground">No model spend yet.</p>
           ) : (
@@ -626,9 +630,9 @@ export default async function SystemSettingsPage() {
           </SettingsGroup>
         )}
 
-        {/* The commit the site runs; the promote workflow's live-… release names it. */}
-        <p className="border-t border-border pt-3.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
-      </div>
+        {/* The commit the site runs; the promote workflow's live-… release names it. The card's last row. */}
+        <p className="border-t border-divider px-4 py-2.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
+      </Card>
     </PageFrame>
   );
 }

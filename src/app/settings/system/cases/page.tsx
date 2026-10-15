@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
-import { EmptyState } from "@/components/tsi/empty-state";
+import { Card } from "@/components/tsi/card";
 import { LabelCase } from "@/components/evals/label-case";
 import { getDb } from "@/lib/domain/db";
 import { caseProgress, lastLabeledCase, nextCase } from "@/lib/evals/jev-cases";
@@ -36,10 +36,12 @@ export default async function LabelCasesPage() {
       {item ? (
         <LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} />
       ) : (
-        <EmptyState
-          variant="panel"
-          title={progress.total ? "Every read is labeled. New ones are sampled as the app works." : "No reads to label yet. They're sampled as the app reads RFPs and library entries."}
-          action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
+        // Nothing left to label: the band says so, with the way back to Check accuracy as its act.
+        <Card
+          id="label-h"
+          title="Reads to label"
+          meta={progress.total ? "Every read is labeled" : "None to label yet"}
+          actions={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
         />
       )}
     </PageFrame>

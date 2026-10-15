@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/tsi/card";
 
 /**
  * The review link's own shell: no workspace nav, since the link can open nothing else. The privacy
@@ -20,10 +21,11 @@ export function Frame({ children, kind = "Review request" }: { children: ReactNo
 export function Notice({ title, children, level = 1 }: { title: string; children?: ReactNode; level?: 1 | 2 }) {
   const H = level === 1 ? "h1" : "h2";
   return (
-    <section className="rounded-md border border-border bg-surface p-5">
+    // The shared Card with no band: the notice is the heading of the page, so it carries its own h1.
+    <Card bodyClassName="p-5">
       <H className="text-title-sm font-semibold">{title}</H>
       {children && <div className="mt-1.5 text-body text-muted-foreground">{children}</div>}
-    </section>
+    </Card>
   );
 }
 
