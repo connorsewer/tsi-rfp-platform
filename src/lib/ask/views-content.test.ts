@@ -142,7 +142,7 @@ describe("the Library's views", () => {
       detail: 'The answer says "4,900". Employees in the facts registry is 10,000+.',
     });
     expect(flagOf({ kind: "trust_status", verdict: "amber", claim_text: "Call recording", detail: "Not approved: imported_unreviewed. Call recording" }, as)).toMatchObject({ flag: "Unreviewed", detail: "Library entry \u201cCall recording\u201d, not yet reviewed by TSI." });
-    expect(flagOf({ kind: "d3", verdict: "blocked", claim_text: "HITRUST certified", detail: '"HITRUST" may not be asserted (D3, Budish sign-off).' }, as)).toMatchObject({ flag: "Blocked claim", detail: '"HITRUST" can\u2019t go in an answer (set by Budish sign-off).' });
+    expect(flagOf({ kind: "d3_certification", verdict: "blocked", claim_text: "HITRUST certified", detail: '"HITRUST" may not be asserted (D3, Budish sign-off).' }, as)).toMatchObject({ flag: "Blocked claim", detail: '"HITRUST" can\u2019t go in an answer (set by Budish sign-off).' });
   });
 
   it("name each entry From RFPs offers to change by its title, an unreviewed import's marked", async () => {
