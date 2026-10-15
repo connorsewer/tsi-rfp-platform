@@ -1,0 +1,73 @@
+{
+ "key": "d6c0dc373b5d6308c3b81d4697b3c6c0",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_057d0a4c3325047f006ad13ba62e4487d2865d555639ac404d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057d0a4c3325047f006ad13ba62e4487d2865d555639ac404d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_057d0a4c3325047f006ad13ba62e4487d2865d555639ac404d",
+   "delta": "No one is assigned as owner of the 41 Library entries tagged **Information security**. [[/content?topic=information_security]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_057d0a4c3325047f006ad13ba62e4487d2865d555639ac404d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057d0a4c3325047f006ad13ba62e4487d2865d555639ac404d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13124,
+     "noCache": 3,
+     "cacheRead": 12976,
+     "cacheWrite": 145
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13124,
+     "input_tokens_details": {
+      "cache_write_tokens": 145,
+      "cached_tokens": 12976
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13155
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057d0a4c3325047f006ad13ba5896487d2917ebbacda5791dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
