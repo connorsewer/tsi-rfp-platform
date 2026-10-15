@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, draftQuestion, recordQuestionAnswer } from "./actions";
+import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -53,6 +53,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
+        reword={canEdit ? changeQuestionWords : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         toolbar={
           // The act sits at the end of the stage's sub-nav row.

@@ -224,6 +224,15 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id }),
   },
   artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
+  // D-210: a form renamed and made due only if comes back as it was, unsorted; a repeat separated folds back in.
+  plan_edit_form: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id, name: "Form W-9", timing: "only_if", condition: "if paid by cheque" }), pages: (s) => [`/rfps/${s.rfp_id}/plan`] },
+  plan_unmerge_form: {
+    before: async (s) => {
+      s.db.update(S.required_artifacts).set({ merged_into: s.coi.required_artifact_id }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/plan`],
+  },
   // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
@@ -241,6 +250,12 @@ const CASES: Record<
   sme_question_due_set: {
     before: async (s) => expertQuestion(s),
     input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, due: "2027-03-15" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/review`],
+  },
+  // D-210: Neil's expert question gets its earlier words back.
+  sme_question_edit: {
+    before: async (s) => expertQuestion(s),
+    input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, subject: "Claims volumes", body: "How many claims a month did the 2025 pilot handle?" }),
     pages: (s) => [`/rfps/${s.rfp_id}/review`],
   },
   // A question for the buyer Ask adds comes off; one Neil drafted gets his words back, or comes back from dropped, times and all.

@@ -1,0 +1,79 @@
+{
+ "key": "d1ac2a4896457dac8bfdc5ff1488ed7d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd1df34b8a33ab5006ad04a1930fc87d2ae74fbc2bd28a57d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd1df34b8a33ab5006ad04a1930fc87d2ae74fbc2bd28a57d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd1df34b8a33ab5006ad04a1930fc87d2ae74fbc2bd28a57d",
+   "delta": "The Decision card will record your pursue decision under your name when you fill it in and press it. Enter your rationale there; nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd1df34b8a33ab5006ad04a1930fc87d2ae74fbc2bd28a57d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd1df34b8a33ab5006ad04a1930fc87d2ae74fbc2bd28a57d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29093,
+     "noCache": 3,
+     "cacheRead": 28871,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29093,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 28871
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29159
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd1df34b8a33ab5006ad04a1799d487d289acc61ba6a7f6a9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

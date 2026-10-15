@@ -1,0 +1,79 @@
+{
+ "key": "1b9e725302cd8bf45e7a743b3265fab9",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_095130ed0d925d07006ad049891b1487d283a21b2192e28a4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095130ed0d925d07006ad049891b1487d283a21b2192e28a4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_095130ed0d925d07006ad049891b1487d283a21b2192e28a4a",
+   "delta": "Marked the RC-26-019 Delinquent Tax Collection Services RFP file as required for the response. Undo this turn reverses it. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_095130ed0d925d07006ad049891b1487d283a21b2192e28a4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095130ed0d925d07006ad049891b1487d283a21b2192e28a4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29194,
+     "noCache": 3,
+     "cacheRead": 28937,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29194,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cached_tokens": 28937
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_095130ed0d925d07006ad04987521c87d28c9ccb0e75a66dda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
