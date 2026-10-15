@@ -535,7 +535,7 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
             {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
             {(edit || move) && (
-              <span className="flex flex-wrap items-center gap-1 pt-0.5">
+              <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
                 {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
                 {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
               </span>
