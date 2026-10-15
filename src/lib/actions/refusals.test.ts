@@ -68,6 +68,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   signed_out: [],
   conversation_missing: [],
   turn_missing: [],
+  flag_unfinished: [],
+  flag_note_long: [],
   message_empty: [],
   edit_unfinished: [],
   retry_not_failed: [],

@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, Copy, Download, Pencil, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, Pencil, RotateCcw, ThumbsDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
@@ -13,6 +13,7 @@ import { appHref, citesIn, parseAnswer } from "@/lib/ask/markdown";
 import { MAX_RETRIES } from "@/lib/ask/retry";
 import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
+import type { TurnFlag } from "@/lib/ask/flag-shape";
 import type { TurnUndo } from "@/lib/ask/undo";
 import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
@@ -22,13 +23,14 @@ import { Action, Actions, CopyAction } from "./actions";
 import { BlockBoundary, BlockSays, TableBlockSkeleton, TableBlockView } from "./blocks/table-block";
 import { AnswerText, keepAsk, type Cites } from "./answer";
 import { cardSays, endingWords, needsYou } from "./announce";
+import { FlagForm } from "./flag-turn";
 import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
 import { land, landAfter } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
-import type { Decided, Part, Pressed, ShownTurn, Undid } from "./use-ask";
+import type { Decided, FlagResult, Part, Pressed, ShownTurn, Undid } from "./use-ask";
 import { isAct, isTool, toolName, WorkLine, type ToolPart } from "./work-line";
 
 /**
@@ -182,6 +184,8 @@ export interface TurnActions {
   decideChange: (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Decided>;
   /** Takes back what a turn changed (Undo this turn). */
   undo: (turn_id: string) => Promise<Undid>;
+  /** "This was wrong": flags a finished turn with an optional line, or (`"remove"`) takes the flag back. */
+  flag: (turn_id: string, note: string | null | "remove") => Promise<FlagResult>;
   /** Sets a drawn table on full size's canvas, every column shown; `opener` gets focus back when it's put away. */
   wide?: (block: TableBlock, turn: ShownTurn, opener: HTMLElement) => void;
 }
@@ -197,6 +201,7 @@ export const TurnView = memo(function TurnView({
   decideHere,
   readFrom,
   undo,
+  flag,
   answered,
   actions,
   sharedBy,
@@ -217,6 +222,8 @@ export const TurnView = memo(function TurnView({
   readFrom: string | null;
   /** Where this turn's changes stand for Undo this turn; none when it changed nothing Undo takes back. */
   undo: TurnUndo | undefined;
+  /** The person's "This was wrong" flag on this turn, if they made one. */
+  flag?: TurnFlag;
   /** The question asked next, after this turn: on an earlier turn, the choice it took, if it was one. */
   answered: string | null;
   actions: TurnActions;
@@ -285,7 +292,7 @@ export const TurnView = memo(function TurnView({
 
       {used.length > 0 && <Sources list={used} />}
 
-      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} actions={actions} readOnly={!mine} />}
+      {!turn.live && turn.status !== "running" && <TurnRow turn={turn} shown={shown} sources={sources} latest={latest} idle={idle} acted={!!undo || !!changes?.length} flag={flag} actions={actions} readOnly={!mine} />}
 
       {!turn.live && <TurnChanges rows={changes ?? NO_ROWS} left={left} decideHere={decideHere} decide={actions.decideChange} />}
 
@@ -372,6 +379,7 @@ function TurnRow({
   latest,
   idle,
   acted,
+  flag,
   actions,
   readOnly = false,
 }: {
@@ -382,6 +390,7 @@ function TurnRow({
   idle: boolean;
   /** The turn changed something, or proposed new words: asking it again could do that twice. */
   acted: boolean;
+  flag: TurnFlag | undefined;
   actions: TurnActions;
   /** A teammate's shared conversation, where only Copy is the reader's. */
   readOnly?: boolean;
@@ -390,13 +399,21 @@ function TurnRow({
   const copies = !failed && shown.some((p) => p.kind === "text" || p.kind === "clarify" || p.kind === "card" || p.kind === "block" || p.kind === "block-says");
   const edits = !readOnly && latest && idle;
   const again = !readOnly && !failed && idle && !acted && (turn.status === "done" || turn.status === "stopped") && !shown.some((p) => p.kind === "card");
-  if (!copies && !edits && !again) return null;
+  // "This was wrong" is the owner's, on an answer that finished; a flag already made keeps the row showing, so it is never a hidden state.
+  const wrong = !readOnly && (turn.status === "done" || turn.status === "stopped");
+  const [asking, setAsking] = useState(false);
+  const opener = useRef<HTMLDivElement>(null);
+  if (!copies && !edits && !again && !wrong) return null;
   return (
+    <>
     <Actions
       aria-label="This answer"
+      ref={opener}
       className={cn(
         "-ml-1 -mt-1",
         !latest && "opacity-0 transition-opacity duration-(--dur-1) ease-out-ui group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 [@media(hover:none)]:opacity-100",
+        // A flag already made, or the form open, keeps the row showing.
+        (flag || asking) && "opacity-100",
       )}
     >
       {copies && <CopyAction label="Copy the answer" icon={<Copy />} text={() => answerText(shown, sources)} say={actions.say} />}
@@ -410,7 +427,25 @@ function TurnRow({
           <RotateCcw aria-hidden />
         </Action>
       )}
+      {wrong && (
+        <Action label={flag ? "Flagged as wrong. Change or take back" : "This was wrong"} aria-pressed={!!flag} aria-expanded={asking} onClick={() => setAsking((a) => !a)} className={cn(flag && "text-foreground")}>
+          <ThumbsDown aria-hidden className={cn(flag && "fill-current")} />
+        </Action>
+      )}
     </Actions>
+    {wrong && asking && (
+      <FlagForm
+        flag={flag}
+        save={(note) => actions.flag(turn.turn_id, note)}
+        remove={() => actions.flag(turn.turn_id, "remove")}
+        say={actions.say}
+        close={() => {
+          setAsking(false);
+          opener.current?.querySelector<HTMLElement>("[aria-pressed]")?.focus();
+        }}
+      />
+    )}
+    </>
   );
 }
 
