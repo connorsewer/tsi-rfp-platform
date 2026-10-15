@@ -1,0 +1,93 @@
+{
+ "key": "4499f44659b9aebf5218d68f1ad970e2",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01bf476d2f5e830d006ad0dd5ee31087d28941386dfe630d3f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01bf476d2f5e830d006ad0dd5ee31087d28941386dfe630d3f",
+     "reasoningEncryptedContent": "gAAAAABq0N1e1TaErq0tXqlQED5DgxS0IOGYYKl-b2pkT6QBiLDvig_2UoozA7DWqrfAUcUrQD9YIe44L4uNvRfNqB049hHb5KuUB64fUbVpDFAuKPPSZ8nqMfxTP-59fd9tRbx34BiqgCqrfHUFx-Z8t1tfND-tCxPnOTW74823XI_5ncJ-Kf4VjrFnZ_Zis41kwBRkHvBVINNmz8pZ_zeAcAO7DWrxgofPG4638Q4DtzPJbdI1nwbiAnQW3L-nwC2ks0Dk1KGAYAIvBrdBtK1blxk65a0ZyC7g41TJQw6GkrUGR80LW21OhscH8ciA0ZpZFV9nBmk3YZr8lF4XLsFPL-3rCO5bdQZGY1C6Rn3J6KSFxqPhutsRUoKo7Shdet2h6l59OOHhIEr-VaBS3PrkdacNGkcONnB8sOtAG4uWd7__-RL50h9xivOCJdKZO05c2_CS38xuo1etvUpMRiqVJu9wzhJSwGnT5VB7v5Jo_EIqWidCGoGbtn0h8YLibS9OUdvVTKwe-HmcNQy7hNZVKaWwjjR2Hb-9yLt6iTvvUIcdkD1otkXzWZlaPvRkoB4DQLSNxWCpSIxoobVMGDdePjLleoPJCpIhkVPGI3Qa3-ByOwB1VjHjjJpr3EHpGnDioxxQ6MSvlUV67u0oZDRuyzeBSdUDoW6G4idyXjradpjPKDCPNEWSP5oo96QdjU9seVVPh4wnyHdS9ER5LD4Koe7b_qq1rVqtUoPF_c9TLIQPAQZASMt-GAoKnWETX2stKetRw3srgcImL07k7IPVf_i3hKls4phwwbXCwLoySSgeUJ_C0_8eI-suKFtlbpjgfrEdpvYu3atjExYqGPItOFGhggsQuDjhT3GA_uxNnSeuE8x2gRM9XqOdcygaXa3U01cgvnykHzUhszI3nwT7nh42vgqoexSdWwOYDRKsmTfFwn0LSJCGhq87d-iC1wSLgU-_xpkyG9CCJqZGOKmQij7l998cfDsAkuiUs9POZZA9y5Kbx6JFi-H_XLhcR6TvG9e0SN_EpGoOIblms9jBmj89qzCky2YQHuTM2VgKhgrx7IkHzSxLnAaMDWjxGUujUd-RYfayy7_-1OhbrMX0HjABTEfQA4zgSqF0dLiYDoozyB3egufSwUKFN2xapuzdYJ5HUWWjgXlacoEwOhcSrqX-_uiVhi6DH69AS0IzkgRsX_poCc5PsV2k0bSksMEpntIZqjeJ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01bf476d2f5e830d006ad0dd5ee31087d28941386dfe630d3f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01bf476d2f5e830d006ad0dd5ee31087d28941386dfe630d3f",
+     "reasoningEncryptedContent": "gAAAAABq0N1h6niZ1nJjsGYEfSSrxY8Llm9vJsZW4bVnxpyEba4zqGWI_FILndxCnK-r0CLLWdvvzk8dxJpal17pZIasl8wBTz2nVv3p9AGWrdxNvSyMWVqX1fOajMhhBr8cdpAWi2PBqagU1h1_gEY1gixvfrK0UOt8PEYEnswKApQgI8NdV-JRVKzy17m6XBFJeD6EJmLkfqIE6HBwgX6CZdPbuAAoYIbfI_sBy_KQt-Tu3yugbv3aoI6eh_W-Feu1GMoNUqWtDB7Jp5P-sm4vOrG5a8ClsXEECAdTqb3ZyPfnp1mkPI6YA6Rv5R32RxreXWaTxNKQfWsxdElq72IakVObCMjd6ptElJoM1pcQ-s9mCLYVqX1hd1KqeuIo80qzcteV2-_PirH2gSEtPcCXzXbDP3h-a3vgSFd7legZdgs_OL8GJZ2l2ei3DXf0ikO5KS88mz__tFUmxg4jRq4Xr_vonro3mAB7HvE2HCf9YmijeIQbdjJQeGQZPGudGUmEcap1t45GtL1QGwX4SWOLTj7YQ1Z6VhtJbid7gRCkOlDDwb6jNwLoTCfXPTAiSwjvXlk8MyZHWMNDbZ2Y2WlUBm8wG-X42Ig5pSWP6u-_aWLY3iTql0MWMY22YLe-R0yK4C6z1NMVCrhg3GeTs7wGaZ9eLfTMEZQF2IwIecgX5_eMmwDheDQJpjfjsdaoGAXL84HXkS8PUvV2obVOwn7k4KA5LkXILSZ8-hnrHjuphIDH9PHfRKodgthsfLht2bHQ_xRMZHWz-cK7N1CaJGkT2tU6TZPkgme-0N3LeICHBpyFOWpIQiWbhRHI0ziQ_0dAy877Cw1jIyeTn1UnqX8SQnVDIpKIADQsj9SOLySkV4wbk8YKSu0_IDorAbuwDVDspvdN9sRQbbc1lhpP0PsZSdKzpKH2IGpt-468x7Xi54hnKK96coMYHAnWiAP26VdeuFkSt72By5y_xf6GMrCwIr95ZXMCtAEvs1ITGrJAWp6uYZDXCte-mXKWLWE0T76S855dlZ779O5fPwpOm3uKy9e7Lu6J0y7WdQovvaDWs44ldJgsZPbCkWOeKMUS7hVoZmOpr7jkTQQL0rY2hCthChbdZhlwDlz38zDEw1v1LVbtX7zRzr5I46igsu3I_Q0bO-W0Tg5oHIPQzmHQOgJV_KVHNOdzyHNoMTf2QTyvi9LB8n3ZGXyXz-0JjmTy4rYGsCXdOytz-YcJB7pZFHsZ8K-WHrK058ghxuWpS-XUEA-C_NEoXo9PAFvEfkHg4-5DCMVEyYpLKEn0gLV6ACAHoVATFdTaXC27st9NXZQQuC1oWkaQA0yHQfko3VTt4FmXUmWVgwZHkozVy6IOd59PVxzzgt7_mHBOfDqB1hqIwKU7i0ScMZy4lg8B18GjLgEZ314lBcM6_XRT8hEvQ-J2j_ROFfGOt5L754LeSBmZ2Mm81xlV_ROPTNofdNdAXS3-pO8yrea_8ldad6iDsmvF9lwwejkPLL9VAmtm6ycvNNnWCu9dyAUeavnrjDi3UR-haEFPtoHWgAlPsAyEtjKwlu4sLtpfPNmtLImnC_CFuoAl0WyhSTFurD8ILVIpOKzl3YMb5sWGvI0Nm5T4I7UhRQJlUkH1U1Xe1TgjJ9hkA_qHMXUNdxdo8r9lR7SP3E3NwVMUn5AtbViLKtLU8kdUHFp6H6mlFg0ykSBGD4Z8yIBRyljDtLbVwDyHgLBXHquOaOubvN6Lj_8VX31qFdASRi39kL7Hwd_NVLR07zJw1K1t0-FLQ1Zks1hPljDDzayw7IlQF-6DAAytaG9vr25td8Tl4KZdu-zJrhjrh4fxPQaOnAliuPVGgpR8CTtKZpEntNlPFinfQ5OPMaXVtFd1hX6cNeqjrghPGCa8JSWzfBjE48cOQe-eUwPO7E0aMobxUgAMQmqOHGdHb5q_gQJ6v7uUvtStZTZI75oE_c9godXkCC_1YgHb1d4tantrbnsNJ1lVmJ-Goj5_rvUxodOo-ZqchKw58ndudwxMoo9uJBTZ5gGjbMz2VqX8DdyeQI_Gg13uRZOs1l2-FsXog6UU1sISlx_xkBkXu7A38nMzYuhlpK4OgGNhYdvTva0CH3oqnMz0xb1kgyokfgYddGacJoEkaS3_BFP7kgp42qmjRq0XpabVshID8RzTHDu7w-KDX3oBNm03REyjKW41_lk2QOWlTeqZRaVY63zvhhw2nEVJHUW0kLBXX0WlH5GSrhk7D4xj03SiK_YAVi1aXAJKHE8tfc0FQH_ffg6oBfnt7S9b3ojoHYLFYeIQP1oXnTc0sQeIUYoJJmB94QSs1ljy_Ge4HSI4A-XNIkGspqSEvmx_E2LWIPOf_3wLSj51qTo0JrbR59Uj3hzkW-mZXXX0fx13JGT8-hfGOTsdd6rxsphbCECotLD75r29RWRHsz35A9cCjz4AbLAsSsFgftzxzftdoYsCplJf6tCjdrcAGffBWOr7T9sM2sITlTjx4FbYhUaMcUJJcU03KAGxO9nSmaDK63OlwoSINO9d0MO_1qjbru_TIJE0oZ8CPmMfj3FV8yswy-o8C8TryTEYpWYrhPzCjcmtyTuP4S0hC3CVOpJsCgLXwDqK4f1rgLVnOzcb8G01grAlT1saFyTZSwfAb-SRJgLpPJTB_phi4nO8j9Ab20V8q4boxlOjTFEfkpJ0-4DxZG4PsZY-ICaQMgfktWuTpF9xK_OIZzxbOQzfySLansx2wY_3Ee5kni4psd66so9IqKrywTBMF9v_FpMyZb1amvR2co81OY7y4mBM_jhmTO0-5enHJJWltWJwt4MVjzYOhRMyCW2JVaIMkmxJvbCyiR4jhritUgZ3DECesbF69xqPl70vHYOa88SGOFsMjJB9hppDbEeyFzeif0wAU0LBHrBPitoyg2royPYrq_d7Q9_Nx7e0klEW8NR4ovzuRDZ602sZffv2lvbAAEN97bYbhODuyCw2VQxoyA2hHYT--vrOXDuzbv1pgtU0XttaeCHo19cw2aU5c4yQeHS0Y5ekUkybKZMOQRPbd2ppCKICUojOUn4UsvPzXRA2L_--rtRYkMkfQsNXYqow60zzi33CHn4EOEhBCacsoV2sFSmhO3yW1P52vBs_B7HEOnAkXdlueTAfiUHnxy2FnoAfcPl3yFA_gt05SEBjDPNkOawSVB_rHhdBeki6SDWhB-hF7KqfUFY_So9PVS1G7j4NXbTXcczLQprfBv6BBvCsqqKuD7Egg0neVyB3qZ_PhtIY2WKlca-xqjaLnDNN4xZHrJHy4RX8efuK82pygueDNpYWaLGrQr4w0MVBeiJXu430Lh3mN-8QQH5khdoxKppf1_lvrQgQxw0OIBh7g0D_BoTibsMUU6Achm1sBkXO_50J1EVOcOxDBdbJDD5KKN1vQ4AP3yWUJRVkn4QQ7zl-srhqEhUC83gQgZmPjSjf1pzkqcfzajQ0oxLYZp2d-3IHEIXpgqvuAWhIJwKxKQZFODG1Eft0WLvUhBMZEOGQi1HvrXPij1B92L3MpM0D4fE6cs_kBb1Cx_fQ1abFP_-RZr_8ziXTTPQ9dYhE1RtIBFRsgmwqlCzDXNFmjvZLLWrZI5YdMTztFd0IHRvft0ks2odFOWhvwDfihAsnkI07DWaTGdNQdxkRCW28vlcjdqny6smQQTb3qGt2dPHp3tiJx2r8qX0_3K8loKV9WQQ0SjSTn1bDUrvHQJ4BcnNXO2i60q-68iaFT85IAXjSFTM6FTDokm12C4_E3JpG8bDjja2A7YpwZrkOnoGRc0bV-lREdfyJIs8RlXxYS7JC_KvhD2-xmP3F3JfTLHYPDCRyxs8ke0wxZ5QDDUfxzYgTPGdatdUveUdXYVdC1gJy_ULAcoElhr2hX1k="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BUBMeNkuhh8WZmXDcomg17hu",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BUBMeNkuhh8WZmXDcomg17hu",
+   "delta": "{\"query\":\"write proposal executive summary\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BUBMeNkuhh8WZmXDcomg17hu"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BUBMeNkuhh8WZmXDcomg17hu",
+   "toolName": "act_find",
+   "input": "{\"query\":\"write proposal executive summary\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01bf476d2f5e830d006ad0dd619e3087d295f18d000af15b27"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6392,
+     "noCache": 3,
+     "cacheRead": 5920,
+     "cacheWrite": 469
+    },
+    "outputTokens": {
+     "total": 211,
+     "text": 23,
+     "reasoning": 188
+    },
+    "raw": {
+     "input_tokens": 6392,
+     "input_tokens_details": {
+      "cache_write_tokens": 469,
+      "cached_tokens": 5920
+     },
+     "output_tokens": 211,
+     "output_tokens_details": {
+      "reasoning_tokens": 188
+     },
+     "total_tokens": 6603
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01bf476d2f5e830d006ad0dd5de0a887d288b5ec91ee248f24",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

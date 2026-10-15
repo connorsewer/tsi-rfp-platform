@@ -1,0 +1,93 @@
+{
+ "key": "51362b405a8cd4792d7729e1626ec960",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04994a6368429047006ad0dba0953c87d2b00f13f0a1deaa17:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04994a6368429047006ad0dba0953c87d2b00f13f0a1deaa17",
+     "reasoningEncryptedContent": "gAAAAABq0NugZHoupT73Jqljma2r0DKy5uhg4PYDWISvziDs--lb6OSpvlSrHlkROh_Tvd8jutY-fUht9Zj717Q0HiInyTaBCuy50gR-303YSfWhF3nQlo_AuLzQgPoq1Lz1ZkZR91C-p3NheGCPOrbXOxc6e-5hbxyg5rBob1dgEL6t-DqRAoDU-cQufH0xYcKMUwJs7S9jHsKCJQGfqBORjQw1tC7UYNMj4sxRlEoJum6NCiiITQvgTl2LiV6YQa0BU1F10_Q2TjEjDRaBRwUqnadJw_cv0-YQc7EPn4Ex0EOJIm9OsaScm4YRiItlc8ZHoYAtv28NySKqK_y2F10X2mv_MFzLGYOCAoHWXNiWFW9QXs3zIJRGq2Tb9oXih0VQCvmU7cv7VJklOZaRZ9dLxpaKBMCF_VXMlLsERPtJvAH4LajMN0KnbfG7gB6IrYykfPQj10C2_8V0XO78qhgcbrVpHNIs0E-IHbzZZsiPFpNfzZ1nvDscfuAoFlYw7gLO2XOw4BxI3GiJAGA1NzZZSRyag46p8ZneyX1YuQyoyXsIAFJXWiI9_g42vpxMjvab0Y1vY2pEirT6szBN_At0usSOaHGo6fJPJ0PlfSySJq0xgdIAV_nyRd7cSbHOZB1HEHjzFlMjRUs8GR6f1O34m7FH7SSdKnktH7AsmzUFP_ME2HZ8CYshPHd2s6rDYwdmxOkOj9ZjIQnhxK7k_FOoPxkq0ufq2_aquI4SXU9Oh3TM3FydaAWB0m_MwGsxRqGRJoUwhCE7QY-vyEtR3szfjX2mk-uPMlXq8STNgu-B4sEa6qdYwhbxyZqrVQu9x9csSZcSaTeE3pALMKw6XkCCrF2Fi_F5t6UExJuAxV3Kz0qBT53V832jAwXuYL-1mNIZ6Vc6QwwAAWr5pGOZ1NGGhfE4lGEk0YRzYrkOVvUQxzD933lBzNzTwlO9LRGzP3EKb9AoI6cnvWtVsFzuGuDpZgzmvcCLEyOabepAVhPAXviJA8AkrYDA7id8HS6ZlZaX0uF26hpBITsKjUM0E1Bj80UISFCQoRf5C567XwmXTlYEBS99IG7eZGvLSz32TBXF13irisLv80ZnbQt9-82Itqw2Vxfft-6T_b4GdiivKhqEDpkssq0Ic-MT79Yx98bcAaA2j6c_GPvAXs2K71_ctqAITR8DUOb2vgFZqbpyY9-xXHSa8fAsFBLAUayGg5Z3zdAyvLxe"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04994a6368429047006ad0dba0953c87d2b00f13f0a1deaa17:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04994a6368429047006ad0dba0953c87d2b00f13f0a1deaa17",
+     "reasoningEncryptedContent": "gAAAAABq0NuiuM8lTqphbsdIbuexe8ReUAVPKBsqwJAJv1WR3PrP5oaU61YEPZ6Ir2r2cClPjUtXWrd8ByVgsaGzmU_ofXxHqKOs_RYafbqVQQhkmzpJJ05_nwee4OAFds79G48PTEEALY7ku1yVBsF2rvhj1rtBq_7YirO89RvSibSFes42mBGDzxYZlwmpK9WRVjaOkdzmMtIaxko0rmY5TPcVI2prt6ZM6AevsaULINvYt59n4o9Hh3nyaBHB8kgIVRrhwTPpD9FrYJP_iI0Mkt2rDz4ix-CzOkm0eKhU5blh1BzhPrhofTsDEkk002clmCHFtIVrJEk0U1QOkJcTJj0WLbwVO-R88mb1kArHiEUEuUt1toPUyy-eZm2ZIIryrq2mvqKBtrWrzZHjSRtKEjF0Jyzx2fiFpeoLsCEInfNA5w-TpN3o2u8O6VIyx1f4JTPTFVVLK9nMttObTn13xQoEWW4iyHwBFQ7RVXlGAMg42Q4drWd9FPuk5UaWvYkFHWdw9_xHo7JVtcX7rA8qIRrNGvZk3gCc1sFH5tRy3RD6TcpdwydP8josjbR2cZPkw67SugQy_SGc_UhC5dPp3yViVIEUgeqpxAYAeFmcCQf7U-9LkbqOaazEUw-MwTEurxR3CsLATVkPdiQ1h6vMoPI_zn18CpCaMi0wumocNIcrb5oLtj-RbUkIahlvDfoQrVKcNi6C7xOlagpHlTcIcDQslar5AISGBmIA_2TIaL6DIW8XfAZIQhXDpuGOtsgvmQiUgHxXoeB7pZCOcAb6B4r9dbJHv0sfPli2PMZRVDLB5OACTEQaiRaNPJXpfvB8XTObaB9EPLjvOS_KRtZpkESws15UxVZasx5aMA08tGtMjfY0HXpoeWbnkcqfp0LgwtLZviQ-YQaTg6xJHdxQBL-eB8Uj0r6uNd4pdencZnlghKVG4Q6zmElzIIzTkrrz7O0xbcyK9KjVqa8mQACQd_pRzrsC-DNbkqAGZL3AiLepoP_FJazGgkF-pIviLxw2pkL3UGGr_FgB4zqVu2IyQaR3FXoshCtjJSWG1b4gq9EZeRY115eWtI9Do6Rp180i_uFUKdrZ0e6CdtH3XSahlbGKFie6sAKe5kLZVGG5S4AFQgnDs3vXYYu_Ptouxk5aFyzVcp5O-YuduhyZoN99GRK-HFigtGJ1YlGISBfzqpARTjjXJCBkaI0CTXzU9vALMbqObyDhhmti3tq0aBQ-ubORMmSQTVJG0wjNfi_YDgk-beTpBw4HtjdGoEXaHQcIKJEKSZ7MRfAtKchz5iYoGCIiJd4wBq1MVkdLyeFne8Vblxlqcsq38Its7Ni_9P_rs4RPU1w6E-k-CIpuaIixXmtKbue2uSZwErHnEjlVXO9AmtteLvsM6ifxz1U5fpYJAhjsPaR4wZtd6m1cejjZImZ8olKNyI4G0KU1UceHmL33Bm9I2AapTZuIzuyc4OmyZCNm5wa0q0og5CluhkugCO-QUZlmhbEsPE5I929-u6KLYRx9lap7fGRWMz-N98hFpEHAL7lphmlPjMUVZz0y7Umfm8iV4ZvjSQSDDkkTGiLmmEe_7d_P1c9EbH3wwr0WSdwll7lZdU9t7yaCBE9AKgWUFwQspq6On0AAwbnAOSqd5-ZhRgAEZhogtiZTjdVwsr1ZnYzxh3arZGF3BPOKFXvAW1oLriZ6_xSzmRoLWRT-y9pQN0KbeP5R8-qFmxNHL72U058JQW7Cl2sjVjElTO9lW3iqnNbc41-W7jC-p5DDUHW3DC-pCSsQnOvJM9YXQ0Ay8BAcyRntgiArlZiv_HHpPBrrFhxixM6tIQSwtjTr1EU4VA-ulX0HjyGy-1IdkAXjuSnmwfOqVMkTV5vkoi_sFTKZAEWNDBBs-YRAq1tQBr2b4buXHNKATSUlBvy8L5bv1mDniLzJQeOoPe1L6Lm_woyMambQ3SWyNdYVVd4oXf5tlObhIBTzoZxJwrMaq7Qme6ExfOjbxbDE4M64pI6ve1jUcFmhSyJCwwbFAzBbkInEJ_ltWSTO60uoYgiIXsBmp-ISZMcSZvnvojZXRKHIePf-KtlL_CmS81yIKnHXMD3JbiVP2lIlQM_euoz_JN4BWSe9pN9G_neCWGzFkWtQH-A5bzW3jT8zELtKMrAcKTksoKT5wgRhvKHHcjbnzGaZ4uTPlArwg3MG2opPKBvvLew019IqcM7PMvqDyYp0-XgP94ilt7wnpj3hmxvS1LUOjknN6S_4Mx7OQhCY7maquwrxwmIdUOW-MSkBvi0kRCdAa0ar-GFi9aR_gRp4ZirN_q6SS6CvFINSfpZErCy8Jlj9MCZGAnxOx8HAJg8iedvdHCy4M_ZPD8r24bsidHr4pANYtQYtLCObQrQLINfPEYUXB6OsrRJCC6aGELewUKFQcEzrFgL3sL2tMRVHHR3WiYPChvgKGJWsKLORTwvRWUIB2o4UTiLeXySgz7j0skgQlAV92P1wFN3y0fFInqa2IjE3NyWR2vMvd9c-XqkRDIqkvpqNiw1R_5ryI4VhDZc7-v_yk_WR2QfC9_UzparXRtJ_ljtzZZ7mLOFM1dDbeYES7eRA5A0ma1d8VicqzUKzXJXSFcVL02xz37gNralHSqsQJesfr3rzAWPXj6J3CBFuwuk-LbgLGZDaM_7ASHwE7hyYFr6cUIWgACiBcOuSPWAoYxNP1x3Uqdre82Q_77dR36LCokc1cXEW2pbiPHT1EtqEpewKyhK8tzHeKHxoltFWPv3xjcCLwnQWFDQ66CQZ3haMgtbFWK3MKfm6bdbWWphzfTUhIiVpQ_mFsuOtSIXJ"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04994a6368429047006ad0dba2148087d2855c24ccefef02da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04994a6368429047006ad0dba2148087d2855c24ccefef02da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04994a6368429047006ad0dba2148087d2855c24ccefef02da",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP is in Draft.** Sadie Adams recorded a pursue decision, and the response is due Friday, October 16, through the buyer’s supplier portal. Sadie leads the bid; you and Walt Brennan are its writers. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/overview]]\n\n- **Scope:** The 20 questions cover company background, collections, information security, compliance, technology and service levels, and references. The retention question says it is scored against Exhibit Q. [[/rfps/⟨id:1⟩/drafting]][[⟨id:38⟩]]\n- **Progress:** 4 answers are approved, 11 drafts await review, and 5 have no draft. Three of the undrafted questions are yours: breach notification, call-recording consent, and data retention; the other two are unassigned reference questions. [[/rfps/⟨id:1⟩/drafting]]\n- **Watch the claims:** Two answers are flagged. Your recovery-results draft promises a 30% first-year increase; its check marks that claim “Not in registry” and “Expands promise.” Treat it as a draft claim, not an established result. [[⟨id:17⟩]][[/rfps/⟨id:1⟩/review/approve]]\n- **Submission blockers:** Checklist shows 5 of 13 readiness checks met. Approval and Final QA remain outstanding; forms and exhibits have not been confirmed, and no package item is marked as a pricing or submission form. The package currently lists one RFP PDF, so the solicitation’s reference to Exhibit Q is worth checking against what was received. [[/rfps/⟨id:1⟩/submission]][[/rfps/⟨id:1⟩/package]][[⟨id:38⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04994a6368429047006ad0dba2148087d2855c24ccefef02da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04994a6368429047006ad0dba2148087d2855c24ccefef02da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12866,
+     "noCache": 3,
+     "cacheRead": 11320,
+     "cacheWrite": 1543
+    },
+    "outputTokens": {
+     "total": 704,
+     "text": 590,
+     "reasoning": 114
+    },
+    "raw": {
+     "input_tokens": 12866,
+     "input_tokens_details": {
+      "cache_write_tokens": 1543,
+      "cached_tokens": 11320
+     },
+     "output_tokens": 704,
+     "output_tokens_details": {
+      "reasoning_tokens": 114
+     },
+     "total_tokens": 13570
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04994a6368429047006ad0db9fd42887d2bc408fbbef1b422a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

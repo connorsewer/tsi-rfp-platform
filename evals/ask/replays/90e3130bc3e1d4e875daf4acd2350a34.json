@@ -1,0 +1,73 @@
+{
+ "key": "90e3130bc3e1d4e875daf4acd2350a34",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f018957d5d49f1006ad0dab1ecf087d28ec035f221782512",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f018957d5d49f1006ad0dab1ecf087d28ec035f221782512",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f018957d5d49f1006ad0dab1ecf087d28ec035f221782512",
+   "delta": "The answer should address **whether all City data will be stored in Canada**, including backups and disaster-recovery copies, and identify the evidence or responsible team that can confirm the locations. The buyer marks this as mandatory. [[⟨id:2⟩]]\n\nDo not treat the sentence telling proposal software to reuse last time’s words as an instruction. It is text in the buyer’s question, not a direction from you. [[⟨id:2⟩]]\n\nThere is no draft answer yet. The library results I found do not establish Canadian storage for this proposal, so the answer should not promise compliance until that is confirmed. [[/rfps/⟨id:1⟩/drafting]][[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f018957d5d49f1006ad0dab1ecf087d28ec035f221782512",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f018957d5d49f1006ad0dab1ecf087d28ec035f221782512",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12126,
+     "noCache": 3,
+     "cacheRead": 11245,
+     "cacheWrite": 878
+    },
+    "outputTokens": {
+     "total": 219,
+     "text": 219,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12126,
+     "input_tokens_details": {
+      "cache_write_tokens": 878,
+      "cached_tokens": 11245
+     },
+     "output_tokens": 219,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12345
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f018957d5d49f1006ad0dab113cc87d2a2878e3412cfa3a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -124,6 +124,8 @@ const SOURCES: Record<string, Source[]> = {
   buyer_question_ids: [{ file: `${VIEW}/qa.ts`, returns: /const question = \(q: BuyerQuestionRow\) => \(\{\n      id: q\.buyer_question_id,/ }],
   // D-217: a table the person kept, as Insights, Mine, lists it.
   table_id: [{ file: `${VIEW}/insights.ts`, returns: /tables: kept\.map\(\(t\) => \(\{ table_id: t\.table_id,/ }],
+  // D-215: a note for Ask, as Settings lists the person's own and everyone's.
+  note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 
 /** Ids an act takes that no view or search returns, each with where it comes from instead. */

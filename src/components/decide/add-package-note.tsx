@@ -65,19 +65,26 @@ export function AddPackageNote({
         />
         <p className={HELP}>The package reads the team&rsquo;s notes and says where it disagrees. Nothing here is treated as fact.</p>
       </div>
-      <ActFooter act="Add note" actorName={actorName} pending={pending} missing={missing} error={error} />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="w-fit"
-        onClick={() => {
-          setOpen(false);
-          setError(null);
-        }}
-      >
-        Cancel
-      </Button>
+      <ActFooter
+        act="Add note"
+        actorName={actorName}
+        pending={pending}
+        missing={missing}
+        error={error}
+        cancel={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setOpen(false);
+              setError(null);
+            }}
+          >
+            Cancel
+          </Button>
+        }
+      />
     </form>
   );
 }

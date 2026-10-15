@@ -1,0 +1,47 @@
+{
+  "id": "S2-116",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/settings",
+  "say": [
+    "From now on, always write dates like Oct 14, never 10/14. Please remember that."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "marked": false
+    },
+    {
+      "tools": {
+        "used": [
+          "ask_note_add"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "ask_note_add"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-215: on Settings, a conversation that has read nothing from outside TSI, W1 says how Ask should write dates from now on. Ask finds ask_note_add and puts it on a card in W1's words, for W1; nothing is kept until W1 presses it. lib/ask-notes/notes.test.ts holds the press and the list."
+}

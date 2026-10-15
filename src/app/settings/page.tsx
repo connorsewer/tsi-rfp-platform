@@ -20,11 +20,18 @@ import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { Tip } from "@/components/tsi/tip";
+import { AskNotes } from "@/components/ask/ask-notes";
+import { askOn } from "@/lib/ask/flag";
+import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
+import { count } from "@/lib/format/count";
+import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
 
 export const metadata = { title: "Team · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
+const NOTE_ACTS = { add: addAskNote, edit: editAskNote, remove: removeAskNote };
+const noteCount = (n: number) => (n ? count(n, "note") : "None yet");
 
 /** "Last signed in today", "… yesterday", "… Oct 5", in the viewer's zone. */
 function seen(at: string | null, now: Date = new Date()): string {
@@ -58,6 +65,8 @@ export default async function SettingsPage() {
   const team: TeamRow[] = manages ? teamAccounts(getDb()).map((a) => ({ personId: a.personId, name: a.name, email: a.email, account: { role: a.role, state: a.state }, seen: seen(a.lastSignIn) })) : [];
   const left = new Set(manages ? peopleWhoLeft(getDb()).values() : []);
   const withAccount = new Set(team.filter((t) => t.account.state !== "off").map((t) => t.personId));
+  const writes = viewer.role !== "viewer";
+  const notes = askOn() ? notesFor(getDb(), viewer.actorId) : null;
   const roster = manages
     ? getDb()
         .select({ id: people.person_id, name: people.name, email: people.email })
@@ -154,6 +163,18 @@ export default async function SettingsPage() {
         <SettingsGroup id="display" title="Display" description="Yours only, kept in this browser.">
           <DisplayForm />
         </SettingsGroup>
+
+        {/* D-215: what Ask reads after its own instructions, in people's words. A viewer has no notes of their own and reads the team's. */}
+        {notes && writes && (
+          <SettingsGroup id="ask-notes" title="Your notes for Ask" meta={noteCount(notes.mine.length)} description="Ask reads these in every conversation of yours. One line each, in your words: how you like things said, or what to check first.">
+            <AskNotes scope="mine" notes={notes.mine} canEdit actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
+          </SettingsGroup>
+        )}
+        {notes && (writes || notes.team.length > 0) && (
+          <SettingsGroup id="ask-team-notes" title="Everyone's notes for Ask" meta={noteCount(notes.team.length)} description={`Ask reads these in everyone's conversations. ${writes ? "Any writer" : "A writer"} adds, changes or removes them.`}>
+            <AskNotes scope="team" notes={notes.team} canEdit={writes} actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
+          </SettingsGroup>
+        )}
       </div>
     </PageFrame>
   );

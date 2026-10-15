@@ -5,7 +5,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
-import { accounts, agent_keys, ask_turns, content_items, domain_owners, fact_stewardship, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, fact_stewardship, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
@@ -53,6 +53,10 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["answer_outcome_marks", "marked_by"],
   ["ask_conversations", "actor_id"],
   ["ask_files", "actor_id"],
+  ["ask_notes", "owner_id"],
+  ["ask_notes", "created_by"],
+  ["ask_notes", "edited_by"],
+  ["ask_notes", "removed_by"],
   ["ask_turns", "actor_id"],
   ["ask_turn_flags", "actor_id"],
   ["ask_turn_flags", "labeled_by"],
@@ -334,6 +338,8 @@ export function erasePerson(
       revokeKeysFor(tx, account.actor_id, input.actor_id, "erased", now);
       tx.delete(sessions).where(eq(sessions.person_id, p.person_id)).run();
       tx.delete(insight_tables).where(eq(insight_tables.actor_id, account.actor_id)).run();
+      // Their own notes for Ask are read by nobody else (D-215); notes they kept for the team stay, under their new name.
+      tx.delete(ask_notes).where(and(eq(ask_notes.scope, "mine"), eq(ask_notes.owner_id, account.actor_id))).run();
       tx.update(accounts)
         .set({ turned_off_at: account.turned_off_at ?? now.toISOString(), password_hash: null, password_set_at: null, invite_hash: null, invite_expires_at: null })
         .where(eq(accounts.person_id, p.person_id))

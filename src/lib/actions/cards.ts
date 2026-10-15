@@ -707,6 +707,10 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_repeated_edit_decide: () => "/content/inbox",
   library_fact_edits_decide: () => "/content/inbox",
   library_inbox_read: () => "/content/inbox",
+  // D-215: a note for Ask is kept in Settings.
+  ask_note_add: () => "/settings",
+  ask_note_edit: () => "/settings",
+  ask_note_remove: () => "/settings",
 };
 
 /**
@@ -972,7 +976,8 @@ export async function cardViews(
     }
 
     const path = def ? landsOnPath(def, row.action_input, row.rfp_id) : null;
-    const page = path ? pageTitle(path) : null;
+    // Settings' own page is titled by its first tab, Team; a card says where the person goes, which is Settings.
+    const page = path ? (path.split(/[?#]/)[0] === "/settings" ? "Settings" : pageTitle(path)) : null;
     out[row.proposed_change_id] = {
       id: row.proposed_change_id,
       title: def?.title ?? "Make this change",

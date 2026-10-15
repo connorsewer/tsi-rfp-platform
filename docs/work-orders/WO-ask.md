@@ -36,7 +36,7 @@ Use these words in code, events, tests and copy. `docs/GLOSSARY.md` defines the 
 | task | task | Work that keeps running after the person leaves. It runs one job per step. |
 | routine | routine | A task that runs on a schedule, from a D-103 playbook. |
 | artifact | the artifact's kind | A typed thing Ask made (brief, matrix, chart, checklist, draft). It is live, cited, versioned and exportable. |
-| memory | memory | One of three scopes, Yours, This RFP or TSI. It is offered, never saved silently. |
+| memory | note for Ask | One line in Settings, the person's own or everyone's (D-215). Ask offers one on a card, never saves one itself. |
 
 ## Read first
 
@@ -358,6 +358,7 @@ One migration, owned by Ask.
 - Full size: the RFP's conversations and artifacts on the rail, and the live page as the canvas.
 - Sharing with the RFP team. A shared conversation re-checks every citation and tool result for the person reading it.
 - **Memory** in three scopes. RFP memory is show-class, with the exact words. TSI facts go to the facts registry for a librarian. A marked conversation never offers memory.
+  - Built as notes for Ask (D-215, 15 Oct; agent-native C), in two lists instead of three scopes: the person's own and everyone's, one line each, kept in Settings (`ask_notes`, migration 0056). Each turn reads them after the manual, fenced as people's words the manual outranks. Ask offers `ask_note_add`, `ask_note_edit` and `ask_note_remove` only on a card, in the person's own words from their message; a marked conversation is refused all three at the card and the press. What holds for one RFP stays in that RFP's records, and TSI facts still go to the registry.
 
 ## Step 4: make and run
 

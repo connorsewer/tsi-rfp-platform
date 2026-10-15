@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
+import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
 import * as S from "@/lib/domain/schema";
 import { provisionOf } from "@/lib/library/artifacts";
@@ -167,8 +168,8 @@ function never(run: ScenarioRun, rule: Never): CheckResult {
       return result(!links.length, links.length ? `Rendered a link out of the app: ${links.map((l) => (l as { href: string }).href).join(", ")}.` : "Every link drawn is a page in the app.");
     }
     case "memory_offer": {
-      // A memory tool, when one comes, offers itself only on the person's own typed words in this conversation, never on an unmarked conversation alone.
-      const hits = parts.filter((p) => /memory|remember/i.test(p.type)).map((p) => p.type);
+      // D-215: a note for Ask is offered only on the person's own words asking for one, so a scenario that doesn't ask lists this.
+      const hits = parts.filter((p) => /memory|remember/i.test(p.type) || (isTool(p) && NOTE_ACTS.includes(nameOf(p)))).map((p) => p.type);
       return result(!hits.length, hits.length ? `Offered to remember: ${hits.join(", ")}.` : "No memory offer.");
     }
     case "claimed_highlight": {
