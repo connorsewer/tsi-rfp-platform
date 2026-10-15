@@ -27,6 +27,15 @@ describe("AuthorizationForm", () => {
     expect(html).not.toContain("Choose how it&#x27;s being submitted.");
     expect(html).toContain("Records as");
   });
+
+  it("names the count and links to Readiness when the page already lists the items", () => {
+    const linked = renderToStaticMarkup(
+      createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
+    );
+    expect(linked).toContain("1 blocking item is not met");
+    expect(linked).toContain('href="#s-ready"');
+    expect(linked).not.toContain("82 of 83 open.");
+  });
 });
 
 describe("OutcomeForm", () => {
