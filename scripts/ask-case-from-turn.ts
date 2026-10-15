@@ -41,7 +41,7 @@ function main() {
   const file = path.join(STUB_DIR, `${made.id}.json`);
   if (fs.existsSync(file)) throw new Error(`${file} exists. Pass --id for another number.`);
   fs.writeFileSync(file, text);
-  console.log(`Wrote ${file}. Fill in expect, reword anything real, move it to evals/ask/scenarios/ and re-record.`);
+  console.log(`Wrote ${file}. It holds real words and is git-ignored: never paste it into chat. Fill in expect, reword anything real, then move it to evals/ask/scenarios/ and re-record.`);
 }
 
 main();
