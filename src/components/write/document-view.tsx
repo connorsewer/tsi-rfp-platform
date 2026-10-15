@@ -223,7 +223,7 @@ export function DocumentView({
                   {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it&rsquo;s done.
                 </p>
               )}
-              <div className="mt-4 flex flex-col gap-6">
+              <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>
                 {s.blocks.map((b) =>
                   b.kind === "heading" ? (
                     <h3 key={b.requirement_id} className={cn("mt-2", print ? "text-title-sm font-semibold text-[color:var(--paper-ink)]" : "font-reading text-title font-semibold")}>

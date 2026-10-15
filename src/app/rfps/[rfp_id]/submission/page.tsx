@@ -228,10 +228,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
           )}
         </Section>
 

@@ -11,7 +11,7 @@ import type { LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
 import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
@@ -66,10 +66,13 @@ export function AuthorizationForm({
   files,
   submit,
   primary = true,
+  unmetListedAt,
 }: {
   rfpId: string;
   actorName?: string;
   methods: readonly string[];
+  /** Where the page already lists the unmet items (Readiness): the form names the count and links there instead of listing them again. */
+  unmetListedAt?: string;
   /** Rule 11: false while another form on the page is the one ⌘↵ presses. */
   primary?: boolean;
   /** What the package says about the method: a dashed mark, never a preselection. */
@@ -126,19 +129,27 @@ export function AuthorizationForm({
         run(fd, setError);
       }}
     >
-      <div className="flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-table">
+      {/* Plain lines, not a box: the form already sits in its section's card. */}
+      <div className="flex flex-col gap-1.5 text-table">
         {unmet.length > 0 ? (
           <>
             <p className="font-semibold">
               {unmet.length} blocking {unmet.length === 1 ? "item is" : "items are"} not met
+              {unmetListedAt && (
+                <span className="font-normal">
+                  . <TextLink inline href={unmetListedAt}>See them under Readiness</TextLink>
+                </span>
+              )}
             </p>
-            <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
-              {unmet.map((u) => (
-                <li key={u.label} className="text-pretty">
-                  {u.label}. <span className="text-muted-foreground">{u.detail}</span>
-                </li>
-              ))}
-            </ul>
+            {!unmetListedAt && (
+              <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+                {unmet.map((u) => (
+                  <li key={u.label} className="text-pretty">
+                    {u.label}. <span className="text-muted-foreground">{u.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </>
         ) : (
           <p className="font-semibold">Every blocking item is met.</p>

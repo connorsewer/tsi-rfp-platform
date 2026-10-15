@@ -69,12 +69,12 @@ export function AwayControl({
   return away ? (
     <span className="flex items-center justify-end gap-2">
       <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
-      <Button type="button" size="sm" variant="ghost" pending={pending} onClick={() => send(null)}>
+      <Button type="button" size="sm" variant="outline" pending={pending} onClick={() => send(null)}>
         Back now
       </Button>
     </span>
   ) : (
-    <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
+    <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
       Mark away
     </Button>
   );
