@@ -6,7 +6,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { buildProposal, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { EARLY_DRAFT_NOTE, buildProposal, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -267,5 +267,32 @@ describe("an RFP's proposal", () => {
   it("refuses before Plan & assign is done", () => {
     const { db, rfp_id } = seed({ state: "planning" });
     expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki", choices: {} }).ok).toBe(false);
+  });
+
+  it("goes to a super admin before Plan & assign is done, marked as a draft on every page (D-225)", async () => {
+    expect(proposalTakeable("planning", "writer")).toBe(false);
+    expect(proposalTakeable("planning", "super_admin")).toBe(true);
+    expect(proposalTakeable("drafting", "writer")).toBe(true);
+    const { db, rfp_id } = seed({ state: "planning" });
+    const built = await buildProposal(db, rfp_id);
+    expect(built).toMatchObject({ draft: true, questions: 3, answered: 2, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal DRAFT.docx" });
+    const { zip, xml } = await docOf(built.buffer);
+    expect(xml).toContain(EARLY_DRAFT_NOTE.replace("&", "&amp;"));
+    const headers = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
+    expect(headers.some((h) => h.includes("DRAFT · Saskatchewan Government Insurance"))).toBe(true);
+    // The question with no answer yet is an empty box, still tagged so an edit can come back.
+    const { items } = await readTaggedDocx(built.buffer);
+    expect(items).toHaveLength(3);
+    // Taking it is recorded, once per distinct file, and changes nothing else.
+    recordProposalDownload(db, rfp_id, "connor.laughlin", built);
+    recordProposalDownload(db, rfp_id, "connor.laughlin", built);
+    const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.rfp_id, rfp_id)).all();
+    expect(events.map((e) => [e.event_type, e.actor_id, (e.metadata as { draft?: boolean }).draft])).toEqual([["proposal.downloaded", "connor.laughlin", true]]);
+    expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).get()?.lifecycle_state).toBe("planning");
+    // Once open, the same RFP's file is the plain proposal again.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    const open = await buildProposal(db, rfp_id);
+    expect(open.draft).toBe(false);
+    expect((await docOf(open.buffer)).xml).not.toContain("DRAFT.");
   });
 });
