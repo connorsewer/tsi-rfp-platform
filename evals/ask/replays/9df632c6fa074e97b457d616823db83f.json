@@ -1,0 +1,79 @@
+{
+ "key": "9df632c6fa074e97b457d616823db83f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ff17be6c906f7bd006acfff5424fc87d2b2efe60f0c9f8446",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff17be6c906f7bd006acfff5424fc87d2b2efe60f0c9f8446",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ff17be6c906f7bd006acfff5424fc87d2b2efe60f0c9f8446",
+   "delta": "For the bid, the **Form of Proposal (Appendix B)** must be signed. The RFP asks for Appendix A and the Pricing Schedule (Appendix C) to be completed, but does not say they need signatures. The successful proponent would also have to sign the City’s non-disclosure agreement later. [[⟨id:15⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ff17be6c906f7bd006acfff5424fc87d2b2efe60f0c9f8446",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff17be6c906f7bd006acfff5424fc87d2b2efe60f0c9f8446",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29700,
+     "noCache": 3,
+     "cacheRead": 29026,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29700,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 29026
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29795
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff17be6c906f7bd006acfff524bdc87d2918d76d6442c8e10",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

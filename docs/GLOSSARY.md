@@ -59,7 +59,11 @@ _Avoid_: OCR (the engine's name, never the product's word); "sure" (the reader's
 Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done. The requirements read has its own count: every passage of a file is a row's, page furniture, or "not read yet", and the read isn't done while any is left (D-195).
 
 **Confirm kind**:
-A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196).
+A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196). A row read as boilerplate whose words tell the bidder what to do carries the same mark and stays boilerplate until a person picks its kind (D-208).
+
+**Lead-in**:
+The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208).
+_Avoid_: context, preamble
 
 **Confirmed by**:
 A person's word that a file's requirements list matches the RFP, given on Requirements with the file's pages beside the list, once the file is read whole and every kind is settled. A new read of the file asks for a fresh confirm. Draft waits for it (D-196).
@@ -87,7 +91,7 @@ A person at TSI who answers a question in their area, often through a review lin
 _Avoid_: SME (on screen)
 
 **Owner**:
-The person a question, section or library entry belongs to.
+The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
 
 ## Work
 

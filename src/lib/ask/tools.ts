@@ -300,11 +300,11 @@ export function askTools(ctx: ToolContext): ToolSet {
   });
 
   const spend_mine = tool({
-    description: "What the person has spent on AI this week (since Monday 00:00 TSI time) against their allowance, and what this turn has spent so far. AI spend counts everything they start, not only Ask.",
+    description: "What the person has spent on AI in their allowance period against that allowance, and what this turn has spent so far. A writer's or viewer's period is the week (since Monday 00:00 TSI time); a super admin's is the day (since midnight on the team's clock). AI spend counts everything they start, not only Ask.",
     inputSchema: z.object({}),
     execute: async () => {
-      const { since, this_week_usd, allowance_usd } = await spendOf(ctx.db, ctx.principal.actor_id, now());
-      return { ok: true as const, since, this_week_usd, allowance_usd, this_turn_usd: turnSpend(ctx.db, [ctx.turn_id]).get(ctx.turn_id) ?? 0 };
+      const { since, period, this_week_usd, allowance_usd } = await spendOf(ctx.db, ctx.principal.actor_id, now());
+      return { ok: true as const, since, period, this_week_usd, allowance_usd, this_turn_usd: turnSpend(ctx.db, [ctx.turn_id]).get(ctx.turn_id) ?? 0 };
     },
   });
 

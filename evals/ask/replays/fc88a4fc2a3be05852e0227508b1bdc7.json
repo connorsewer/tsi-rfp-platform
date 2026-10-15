@@ -1,0 +1,79 @@
+{
+ "key": "fc88a4fc2a3be05852e0227508b1bdc7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5e4631c8f66c13006acffba6507887d2953d942cd5baa895",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5e4631c8f66c13006acffba6507887d2953d942cd5baa895",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5e4631c8f66c13006acffba6507887d2953d942cd5baa895",
+   "delta": "Press the card to save the Proposal using **approved answers only** and set **Dana Ruiz** as the buyer contact on the letter. It has not been saved yet. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5e4631c8f66c13006acffba6507887d2953d942cd5baa895",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5e4631c8f66c13006acffba6507887d2953d942cd5baa895",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27814,
+     "noCache": 3,
+     "cacheRead": 27493,
+     "cacheWrite": 318
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27814,
+     "input_tokens_details": {
+      "cache_write_tokens": 318,
+      "cached_tokens": 27493
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27888
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5e4631c8f66c13006acffba4567487d2a3d7a5304e35d288",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

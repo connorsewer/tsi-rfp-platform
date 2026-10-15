@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Pencil, Plus } from "lucide-react";
+import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -295,7 +296,9 @@ const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((
 export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; ids: string[]; change: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
+  // Rule 9: the trigger never greys out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
+    if (pending) return;
     const fd = new FormData();
     fd.set("requirement_ids", ids.join(","));
     fd.set("kind", kind);
@@ -309,7 +312,7 @@ export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; id
   };
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={pending} className={buttonVariants({ size: "sm" })}>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
         Mark as
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
@@ -317,6 +320,44 @@ export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; id
         {MARK_OPTIONS.map((o) => (
           <DropdownMenuItem key={o.label} onClick={() => mark(o.value, o.level)}>
             {o.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * D-205: the picked questions and instructions to one person, from the selection bar. Picked
+ * headings and boilerplate take no owner, so the count names only the rows that do.
+ */
+export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: string; ids: string[]; people: Array<{ id: string; name: string }>; assign: Act; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const give = (owner_id: string) => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("owner_id", owner_id);
+    start(async () => {
+      const r = await assign(rfpId, fd);
+      if (!r.ok) return void toast.error(r.message);
+      toast(r.message);
+      onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
+        Assign {ids.length} to
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-80 w-auto min-w-48 overflow-y-auto">
+        {people.map((p) => (
+          <DropdownMenuItem key={p.id} onClick={() => give(p.id)}>
+            <Avatar name={p.name} id={p.id} size="xs" decorative />
+            {p.name}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

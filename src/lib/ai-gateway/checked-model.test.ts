@@ -3,7 +3,7 @@ import type { LanguageModel } from "ai";
 import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs } from "@/lib/domain/schema";
+import { accounts, ai_runs, people } from "@/lib/domain/schema";
 import { checkedModel } from "./checked-model";
 import { SpendCeilingError } from "./contracts";
 import { embedTexts } from "./embed";
@@ -47,6 +47,9 @@ const refusedRows = () => db.select().from(ai_runs).all().filter((r) => r.status
 
 beforeEach(() => {
   db = openDb(":memory:");
+  // A writer: a week's $20. With no account a person reads as the demo super admin, whose allowance is a day's $50.
+  const joanna = db.insert(people).values({ name: "Joanna Neal" }).returning().get();
+  db.insert(accounts).values({ person_id: joanna.person_id, actor_id: "joanna.neal", role: "writer" }).run();
   providerCalls.mockReset();
   embedManyMock.mockReset();
   vi.stubEnv("AI_DEFAULT_PROVIDER", undefined);

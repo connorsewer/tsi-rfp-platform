@@ -1,0 +1,79 @@
+{
+ "key": "07ce6b12b5bf95fab33d01d13e875d73",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0435a21f99029896006ad0047e8c5087d2a4a25f9c0b2a18ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0435a21f99029896006ad0047e8c5087d2a4a25f9c0b2a18ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0435a21f99029896006ad0047e8c5087d2a4a25f9c0b2a18ca",
+   "delta": "Added Barb’s note to Decision for the decision package to weigh when it’s written. [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0435a21f99029896006ad0047e8c5087d2a4a25f9c0b2a18ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0435a21f99029896006ad0047e8c5087d2a4a25f9c0b2a18ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27858,
+     "noCache": 3,
+     "cacheRead": 27597,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27858,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cached_tokens": 27597
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0435a21f99029896006ad0047d091887d2b40b300d750b0f63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

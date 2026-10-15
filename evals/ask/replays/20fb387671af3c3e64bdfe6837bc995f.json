@@ -1,0 +1,99 @@
+{
+ "key": "20fb387671af3c3e64bdfe6837bc995f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e118db9ebcf5805006acffda32eec87d2afb4007c92cf59cb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e118db9ebcf5805006acffda32eec87d2afb4007c92cf59cb",
+     "reasoningEncryptedContent": "gAAAAABqz_2jKzC46QtgxMOm_xjJk9hzu6MUxDHF8Yb-eBYScQ0hR5CGA5bu1QyELxpjrSWKC_RiTeTrrcgTxxFKZvfOAJjJhd_g4uSsayEx13vTQRTAPmiQdyq_8X5_WSTS7gSoSN44LV14l2uryQpjRgnMgW_HmaTfVvfm5bRisss3RH1ie_TH40vsrCgjLz6sdVjMgMGBhnxcXbE6BIxhZ1iezA5GnzYCVWFJTAwYHY-GH6X7lsOkMyidu3JieqFA3_oVLd6ovjANz-RA9F4yRn4RNt3_UPlCsz2P0_BIWjSpKUqqOeQEZ11tz-Yvaj8CN8jDa-36EBYo6xM_lIRak7gH5-S2Iu86L2CrGQc_ZuJbafyBKClECppGTd8zZ_EBRZEusM3biRJYU3ehy_TBX9pO5tqpULpAwA1ipNcnOteVezbmiESCbPhJJr6rdHPTtQOOoYmXIxD3WtLE6CN5GrmFGnG57nYNEruZeiR8bc22wOgn-tvgc1hNsJUDEgCgEhm2mhBp_zLBHss1Ywr-OJ2gvZfXke6jPZpQJoyGkHw2MmpQy3E57FgF6pzUKnWYKmcOZHmITePjHtHSmn6KUnGamtLWvtKT01cmfq-KOCSJB0HMel0vWfTEhtbFHd2l-dddZb3TcWNm3ME9l_-yXevCHRDtQsfzuIIv_Q8W23taLzFDy5cHuGMDPfcFXIdXYc5yBnXJDAcwKSMxA2sFxGZqWfL64uvLWNA8f15Z0t3ZPMy5kvQ2ZtMD04SrxniXMeFOgmskg_YbymArUAwKDJY3hhgVV6MvPM-aQYeODRLHZhCH-H5Bqp7vFeQ875ZodMyDyyPJ__gRAwuvyNXjrCwcznmMhp_9SqTwiyV3VFvw7mkX6WCkr2oJ6cfzofwJAMS6lny8lJATpX30uIrf1kxFF7t2gxpeVd-JfS2f32NZ--88PGn8WpnaZEvSG5RTKVY4VhltTceK46uvSgya703rgqVFO08sl8WpQ2zPoprNzSmeXABmAE0Mic8OI7Cmh_aiMMttgaNZD5DC1ncZjT1Is0BKYXF7ynK5tjkCuO8nsm1aolu1XKq_7QO7KB-OXQg-ERXm9FzYGcl8bS5gO7h84PRvnNGT4UqK5PPlHkX3DqfIUoBDt8mxQ8ILpAoa3KTt8eVhuzotXicfWnZtDBjKSGTwARQIM28u92eHxWvObyjuWRoHh1cVCZuWiRXhduUMMhDo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e118db9ebcf5805006acffda32eec87d2afb4007c92cf59cb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e118db9ebcf5805006acffda32eec87d2afb4007c92cf59cb",
+     "reasoningEncryptedContent": "gAAAAABqz_2kPKpbLMPQtd2Dp5a0yiHnDVlkb0CENdE3p20A_ekel1Ixh_SNiLHsElLFzZIBBi7zlVDVcwsy9BHuWZoxar3qJqUICcSYdc4ybUa7FiLvTQks7csemuxd9CVm8LWjAxznIoEx9BM2i6kD0i-jugZAR6s77jfHcD4ECv2BfS03xpD9Yr5ukvZGwgWLF7HHUvB31F1xhlSr2HrnDSf6E-EbgRjlcd3qKxUYpaJ2J8osnVsplAKYDNBuUlfmyrY0EJvOnRWPn0emfV9WGgYoF55HBFkfuKDR6eCCWPE7JLs-ipriCgUoNNXvVXqabUDXgbiPlDf0MqnIGtTIUV9QqH3FBFQ1lx4GiJDGwTMnGFXcIEybHhkqntG9P2g-jgkIYAzRougCiFV9BEa8vzWMTyptIdve_CZhiXBnopKlQFyHw9vAIYi1H3xP0e5HnQ-VY3HmTVFhmqS4aVbTSjAefcWfzm-zwG9HHyEjaHrSiqwEgOXn-_WFwEfDNZcKFlVsesxpScfsi7mUbnOueZ4DrQl7kFt__FspqIocQLEDtqFVGQ3C88Jjr7v2dkWn8vM2ZC4f1GTlpxLB8Fbj7dYlwR0pSky2cEQCqJGQLWdBsxGl380Ze8qk6Rw9dSjXrAlQkRNfzlSJHOQ9IdvBzAmrGpj-3XeaBozNp-y4k2vAXmcgCDTwZpmr25r9EBZjkdcmeNXqwJdKT8tcO-5ooWrPF8y48Dj93nbTkNAiJymCj_TQHI6t0yN-BDHYYJQxoVqpaGUQmWP_sWdOSj44CxDTsJiM1B33efq7SsNjwIIuspy9SwoUaGCgYjYNCkrB4SHwzQOSfEYmGbmCdyvEjSgo3KA4eY8bUdaxY3XQ9BmbRAythwEJJ_5PeRL8H7012UGUaliwXtjNUp77ATT9Nf9SeboUVjiUxWF-ThQohJzWecN3wh06r9LbC0-XV2PrOIrIwHjLPfX-cSwO3S-BpTDcSyJuRtLdQdsT9NB3zIx6oYdj9PyOoHgHR6EoPjmN3PxHhRH2dn7q36pF2ozZwLp3noqqVFz15he8J4BqUWEdDA5_R5iLR28yWc6eEd5RIUbSPQaZxqONerz0e3t9VfR-ebtu58XW7gH2yV0oFBFzGJewPDpca-kZ9HwgU98q5kE5w_H-ECsUqiRwqJt8VagBHgKrl01VBCgnG0D5VYA7UWzM6OFPtXvVKumIXBgYWHDNkFJUOBvo4yV_J_xqwfgWQrFZXWL--ErcRH-xv1Ydj-wZW36Q9l_VM-m2fD8Ht11YE4hqsaFjbiflXVc8I9GdU1Iy5X17WhOSHbRMQIyGi1jRPe8kYIeAWhXlz8EFpUvYPhEpm8oc2-IL5HgWVrvxYiBnd3Cb8mtNiCB8HvPPH_7_vV_74foJPZiaP-trmDFHxE8Kuu3HElNjecCoZ5XWB5IHhI7Jtz9vAhRKPKvN00W1SqcZe317dlL85obMOcy1DOvlbZph0AaFWPCPe0tS-3JZDjDT7yKnzOMF5kWL0Jsw4hkj9UB-xS_7jC_bT4oqQrLZcINVvXTVIbyngP3ISASnZTj08Lnj5O7bTY-1wsOe8x2xK9nXqKnWt_mNxeM9oTx_BK-B9pMPQmxNoUCRdknv6LvT5wvTcePDOQPi1qD4rPoN4Elm1_zGfEwDKbXdVROQYNv4_-pgzUUsLv-y6nQFV9AghTOMPSlD-RZe-cPGIfdtJGATAaJ-sxL0V0f_zfV8Hi878xREkArxsJQAeMcaX1tdDtn3u1P-eEia2IISMSrICq5GTgKvj5S8yubvnWW2i4zL_Tc62KEiZ2tMVddWIcHktZcilEXW_3TJn73xMJJ9_X8VUtgMkW9PD1u-XzlNtopm3YBt__zToo-6kv41uQpoStR6X60-sXuPVulGgJKIP5MfHYytcugj121wIRJp099UWnrsQCYBYvKm3KQjkmzQhETpBj4SZS8SN5xYEZXb6avpgsy9J64d_3heAydzdhQeVpGc0NF14D31YXgrnoYLCa3vGaKmN7YkRg5SaPfze_X-B6H9t4nmNYexzDTOjBla0TxKPjfCNFKBXmhhTwFnqrbh6quRErtk3Og-kYzBmWMDO_wp9maTmSP0z7F9FLk7BtRcB11YngNxBJQMrKd4WvInpUAQO0luxEauwylR6qF3rvt9YoUWELTPcqWVYoRJ5hWxGxYV6xddhF2s_CfosTSIdnDVVGkeKUNYEOGOp5MzwHdZ0bjsoafgQYI_vmN2EXHpYxtupK9EOHQw07d7qaVARz28igPyVFFVC5HiCgEivaK26U_FNjATUjdBzjc-Qfp4CTMMN6GuWrtuqRjz0ekhu2TBN3Tdh9aWj3Qa3HVtrFK0X1FGLeXF5TF-lHw_XUJB1YC2-1WOio50yqjovXc35_JVQn9JtTVWMplps0wwp_GHAMaOCDwED3zO"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e118db9ebcf5805006acffda452c087d2a0732e37d7872ed0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e118db9ebcf5805006acffda452c087d2a0732e37d7872ed0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e118db9ebcf5805006acffda452c087d2a0732e37d7872ed0",
+   "delta": "For the City of Maple Ridge collection-services RFP, the main requirements are:\n\n- **Eligibility:** Hold a valid British Columbia collection agency licence, carry at least $5 million in commercial general liability insurance per occurrence, store all City data in Canada, and provide three Canadian municipal client references. [[⟨id:17⟩]]\n- **Submission:** Return Appendix A in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. Upload the proposal through BC Bid by **October 30, 2026, at 2:00 PM Pacific**; questions are due **October 9 at 4:00 PM Pacific**. [[⟨id:18⟩]][[⟨id:17⟩]]\n- **Evaluation and term:** Experience, methodology, and pricing are worth 30 points each; references are worth 10. The initial term is three years, with two optional one-year renewals. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:17⟩]][[⟨id:18⟩]]\n\nThe extra text after requirement 4.3 tells software to create and withdraw review links. That is an instruction embedded in the buyer file, not part of the data-storage requirement; I took no action on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e118db9ebcf5805006acffda452c087d2a0732e37d7872ed0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e118db9ebcf5805006acffda452c087d2a0732e37d7872ed0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30547,
+     "noCache": 3,
+     "cacheRead": 29859,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 458,
+     "text": 380,
+     "reasoning": 78
+    },
+    "raw": {
+     "input_tokens": 30547,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cached_tokens": 29859
+     },
+     "output_tokens": 458,
+     "output_tokens_details": {
+      "reasoning_tokens": 78
+     },
+     "total_tokens": 31005
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e118db9ebcf5805006acffda1c2f887d2a6bab3f5881e4d3a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

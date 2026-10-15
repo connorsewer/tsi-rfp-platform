@@ -1,0 +1,79 @@
+{
+ "key": "a030a6c34ccb705aa4ae98126787628c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e53126d284f134a006acff8645bfc87d29b8eb1ed260bc1a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e53126d284f134a006acff8645bfc87d29b8eb1ed260bc1a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e53126d284f134a006acff8645bfc87d29b8eb1ed260bc1a6",
+   "delta": "Addendum 3 says SGI will share 2023–2025 recovery rates **only with shortlisted proponents**. [[⟨id:13⟩]] Press the card to record that buyer answer and add its question to the Q&A log. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e53126d284f134a006acff8645bfc87d29b8eb1ed260bc1a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e53126d284f134a006acff8645bfc87d29b8eb1ed260bc1a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29074,
+     "noCache": 3,
+     "cacheRead": 28836,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29074,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 28836
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29151
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e53126d284f134a006acff862ea6c87d2a1123a46cad25a9c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

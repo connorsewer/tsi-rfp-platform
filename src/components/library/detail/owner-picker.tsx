@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
+import { useKeys } from "@/components/shell/keymap";
 import { LINK_INLINE } from "@/components/tsi/text-link";
+import { Avatar } from "@/components/tsi/avatar";
 import { cn } from "@/lib/utils";
 
 type Result = { ok: boolean; message: string };
@@ -20,15 +22,21 @@ type Result = { ok: boolean; message: string };
  */
 export function OwnerPicker({
   ownerName,
+  ownerId,
   people,
   assign,
   suggestion,
+  openKey,
 }: {
   ownerName: string | null;
+  /** D-206: the owner's id, so their disc keeps the hue it has everywhere else. */
+  ownerId?: string | null;
   people: Array<{ id: string; name: string; department: string | null }>;
   assign: (input: { owner_id: string | null; reason?: string }) => Promise<Result>;
   /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner. */
   suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
+  /** A key that opens the picker while it is closed ("o" on Triage's Requirements). Save is then outline: the pane holds its own primary. */
+  openKey?: string;
 }) {
   const canWrite = useCanWrite();
   const [open, setOpen] = useState(false);
@@ -56,14 +64,26 @@ export function OwnerPicker({
     });
   };
 
+  useKeys(openKey ? [{ keys: openKey, label: "Assign the owner", enabled: canWrite && !open, run: () => setOpen(true) }] : [], { group: "Owner" });
+
+  // D-206: the owner as a person, their disc beside the name; the name is printed, so the disc stays quiet.
+  const shown = ownerName ? (
+    <span className="inline-flex items-center gap-1.5 self-center">
+      <Avatar name={ownerName} id={ownerId} size="xs" decorative />
+      {ownerName}
+    </span>
+  ) : (
+    <span className="text-muted-foreground">No owner yet</span>
+  );
+
   // A viewer reads who owns it; changing it is a writer's act.
-  if (!canWrite) return <span>{ownerName ?? "No owner yet"}</span>;
+  if (!canWrite) return shown;
 
   if (!open) {
     return (
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span>{ownerName ?? "No owner yet"}</span>
+          {shown}
           <button type="button" onClick={() => setOpen(true)} className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']")}>
             {ownerName ? "Change" : suggestion ? "Someone else" : "Assign"}
           </button>
@@ -127,7 +147,7 @@ export function OwnerPicker({
         </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <SubmitButton missing={owner ? null : "Choose a person to save."} pending={pending && !clearing} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
+        <SubmitButton missing={owner ? null : "Choose a person to save."} pending={pending && !clearing} keys={null} primary={false} variant={openKey ? "outline" : undefined} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save owner
         </SubmitButton>
         {ownerName && (

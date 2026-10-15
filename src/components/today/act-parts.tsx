@@ -1,4 +1,5 @@
 import {
+  MessageSquareText,
   MessageSquareShare,
   MessagesSquare,
   BadgeCheck,
@@ -46,6 +47,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   review_answers: FileText,
   section_returned: Undo2,
   draft_assigned: PenLine,
+  comment_for_you: MessageSquareText,
   recheck_override: OctagonX,
   approve_dispatch: MessageCircleQuestion,
   attest_package: FolderOpen,

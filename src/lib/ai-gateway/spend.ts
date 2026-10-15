@@ -8,7 +8,7 @@ import { accounts, ai_runs } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { SpendCeilingError, type SpendScope } from "./contracts";
 import { getSpendWindowStart } from "./settings";
-import { dayInZone, startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone, startOfDayIn, teamZone, TSI_ZONE } from "@/lib/time/zone";
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
@@ -17,7 +17,7 @@ type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
  * every provider call: as model middleware before each step of a language-model call
  * (`./checked-model`) and directly before each embedding batch (`./embed`). It holds three limits,
  * checked in this order, so a refusal names the person's own week when that is what ran out:
- * - a person's own week: $20 for a writer or super admin, $5 for a viewer;
+ * - a person's own week: $20 for a writer, $50 for a super admin, $5 for a viewer;
  * - the pool: each provider's weekly ceiling, from env or the per-person amount times the seats;
  * - people's share: work anyone starts stops at 75% of the pool, so system work keeps the rest.
  */
@@ -32,22 +32,41 @@ const envCeiling = (provider: AiProvider): number | null => {
   return envVal !== undefined && envVal !== "" ? Number(envVal) : null;
 };
 
-/** People the per-person allowance counts: a working writer or super admin sign-in. At least one. */
-export function aiSeats(db: Db): number {
-  const row = db
-    .select({ n: sql<number>`count(*)` })
+/** Working sign-ins the per-person allowance counts, by kind. */
+export function aiSeatCounts(db: Db): { writers: number; superAdmins: number } {
+  const rows = db
+    .select({ role: accounts.role, n: sql<number>`count(*)` })
     .from(accounts)
     .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
-    .get();
-  return Math.max(1, row?.n ?? 0);
+    .groupBy(accounts.role)
+    .all();
+  const of = (role: string) => rows.find((r) => r.role === role)?.n ?? 0;
+  return { writers: of("writer"), superAdmins: of("super_admin") };
 }
 
-/** The week's ceiling: the env override, else the per-person allowance times the seats (D-178), else the policy's flat number. */
+/** People the per-person allowance counts: a working writer or super admin sign-in. At least one. */
+export function aiSeats(db: Db): number {
+  const { writers, superAdmins } = aiSeatCounts(db);
+  return Math.max(1, writers + superAdmins);
+}
+
+/** A super admin's allowance is for a day and comes back at midnight on the team's clock; a writer's and a viewer's are for the week (D-207). */
+export const DAYS_IN_POOL_WEEK = 7;
+
+/**
+ * The week's ceiling: the env override, else what the working sign-ins may spend between them (D-178),
+ * else the policy's flat number. A writer counts for their week; a super admin for every day of the
+ * week at their daily amount, so the pool is never what stops them before their own day does (D-207).
+ */
 export function ceilingFor(provider: AiProvider, db: Db = getDb()): number {
   const env = envCeiling(provider);
   if (env !== null) return env;
   const each = policy.spend.per_user_usd.value[provider];
-  if (each !== undefined) return each * aiSeats(db);
+  if (each !== undefined) {
+    const { writers, superAdmins } = aiSeatCounts(db);
+    // With no one signed in yet the pool is one person's, as before.
+    return writers + superAdmins === 0 ? each : each * writers + Math.max(each, policy.spend.super_admin_usd.value * DAYS_IN_POOL_WEEK) * superAdmins;
+  }
   return policy.spend.ceilings_usd.value[provider] ?? 0;
 }
 
@@ -133,10 +152,6 @@ export function spendWindowStart(stored: string | null | undefined, now: Date = 
   return stored && stored > week ? stored : week;
 }
 
-async function windowStart(db: Db): Promise<string> {
-  return spendWindowStart(await getSpendWindowStart(db));
-}
-
 /** Jev reads have their own daily limit and never count against a ceiling or an allowance. */
 const COUNTED = sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`;
 
@@ -150,8 +165,8 @@ async function spentSince(db: Db, since: string, which: SQL | undefined): Promis
 }
 
 /**
- * D-182. A person's week, one amount across every provider: a viewer's Ask allowance, or the
- * per-person amount for a writer or super admin. `per_user_usd` is keyed by provider because it
+ * D-182. A person's allowance, one amount across every provider: a viewer's Ask allowance, a super
+ * admin's own amount (a day's, D-207), or the per-person amount for a writer. `per_user_usd` is keyed by provider because it
  * sizes each provider's pool (D-178); a person still has the one $20, so the amounts are never
  * added: the largest one set is theirs. Someone with no account is the demo super admin (sign-in
  * off); a turned-off account has nothing.
@@ -160,7 +175,29 @@ export function allowanceFor(db: Db, owner: string): number {
   const account = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, owner)).get();
   if (account?.off) return 0;
   if (account?.role === "viewer") return policy.spend.viewer_ask_usd.value;
-  return Math.max(0, ...Object.values(policy.spend.per_user_usd.value).map((usd) => usd ?? 0));
+  const writer = Math.max(0, ...Object.values(policy.spend.per_user_usd.value).map((usd) => usd ?? 0));
+  return !account || account.role === "super_admin" ? Math.max(writer, policy.spend.super_admin_usd.value) : writer;
+}
+
+export type AllowancePeriod = "day" | "week";
+
+/** D-207. How long a person's allowance lasts: a super admin's is a day, everyone else's a week. Someone with no account is the demo super admin. */
+export function allowancePeriod(db: Db, owner: string): AllowancePeriod {
+  const account = db.select({ role: accounts.role }).from(accounts).where(eq(accounts.actor_id, owner)).get();
+  return !account || account.role === "super_admin" ? "day" : "week";
+}
+
+/** Where a person's count starts: this week's start, or for a day allowance today's on the team's clock, whichever is later; a stored later start still wins. */
+export function personWindowStart(stored: string | null | undefined, period: AllowancePeriod, now: Date = new Date()): string {
+  const week = spendWindowStart(stored, now);
+  if (period === "week") return week;
+  const day = startOfDayIn(now, teamZone(), 0).toISOString();
+  return day > week ? day : week;
+}
+
+/** When a person's allowance starts again: midnight on the team's clock for a day allowance, else next Monday 00:00 (D-158). */
+export function personResetsAt(period: AllowancePeriod, now: Date = new Date()): string {
+  return period === "day" ? startOfDayIn(now, teamZone(), 1).toISOString() : weekStart(new Date(weekStart(now).getTime() + 8 * 86_400_000)).toISOString();
 }
 
 /** D-182. The share of each pool kept for system work, between 0 and 1. */
@@ -203,12 +240,13 @@ interface Refusal {
   scope: SpendScope;
   spent: number;
   limit: number;
+  period?: AllowancePeriod;
 }
 
-const REFUSED: Record<SpendScope, (provider: AiProvider, owner: string) => string> = {
+const REFUSED: Record<SpendScope, (provider: AiProvider, owner: string, period?: AllowancePeriod) => string> = {
   pool: (provider) => `Spend ceiling for ${provider}`,
   people: (provider) => `People's share of the ${provider} pool (the rest is kept for system work)`,
-  person: (_provider, owner) => `${owner}'s allowance this week, all providers`,
+  person: (_provider, owner, period) => `${owner}'s allowance ${period === "day" ? "today" : "this week"}, all providers`,
 };
 
 /**
@@ -226,7 +264,8 @@ export async function ensureSpendAllowed(
 ): Promise<void> {
   const charge = chargeOf(ctx);
   const owner = charge.spend_owner;
-  const since = await windowStart(db);
+  const stored = await getSpendWindowStart(db);
+  const since = spendWindowStart(stored);
   const pool = ceilingFor(provider, db);
   const over = (spent: number, limit: number) => spent + estimateUsd > limit;
 
@@ -234,8 +273,9 @@ export async function ensureSpendAllowed(
   // An unpriced model's estimate is Infinity: that is the pool's refusal, not anyone's week.
   if (isPerson(owner) && Number.isFinite(estimateUsd)) {
     const allowance = allowanceFor(db, owner);
-    const mine = await spentSince(db, since, eq(ai_runs.spend_owner, owner));
-    if (over(mine, allowance)) refusal = { scope: "person", spent: mine, limit: allowance };
+    const period = allowancePeriod(db, owner);
+    const mine = await spentSince(db, personWindowStart(stored, period), eq(ai_runs.spend_owner, owner));
+    if (over(mine, allowance)) refusal = { scope: "person", spent: mine, limit: allowance, period };
   }
   if (!refusal) {
     const all = await spentSince(db, since, eq(ai_runs.provider, provider));
@@ -268,12 +308,12 @@ export async function ensureSpendAllowed(
     latency_ms: 0,
     status: "refused_ceiling",
     output: null,
-    error: `${REFUSED[refusal.scope](provider, owner)}: ${refusal.spent.toFixed(4)} + est ${estimateUsd.toFixed(4)} > ${refusal.limit.toFixed(4)} USD`,
+    error: `${REFUSED[refusal.scope](provider, owner, refusal.period)}: ${refusal.spent.toFixed(4)} + est ${estimateUsd.toFixed(4)} > ${refusal.limit.toFixed(4)} USD`,
     spend_owner: owner,
     via: charge.via,
   });
 
-  throw new SpendCeilingError(provider, refusal.spent, refusal.limit, refusal.scope);
+  throw new SpendCeilingError(provider, refusal.spent, refusal.limit, refusal.scope, refusal.period);
 }
 
 

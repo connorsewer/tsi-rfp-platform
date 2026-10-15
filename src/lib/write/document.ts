@@ -12,6 +12,7 @@ import { draftDeclines } from "@/lib/draft/draft";
 import { holdsByRow } from "@/lib/extract/list-gate";
 import { answerNotes, notesContext } from "./answer-notes";
 import { declineWords } from "./starts";
+import { leadIns, type LeadIn } from "./lead-in";
 import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
@@ -51,6 +52,8 @@ export interface DocumentAnswer {
   /** Parsing step 4: it is held for a check of its scanned words, not (only) for the list's confirm. */
   held_words: boolean;
   held_list: boolean;
+  /** D-208: the RFP's words between its heading and this question, read only. */
+  lead_in: LeadIn[];
   /** The same notes Answers shows under the answer: changed sources, addenda, the buyer, restricted entries, repeats. */
   about: AboutNote[];
   /** Who an expert question about it goes to today, and its subject area: the selection bar's "Ask Ryan". */
@@ -121,12 +124,13 @@ export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; c
 
 /**
  * Draft › Document: the proposal as one page, in the order the buyer reads it. Questions sit
- * under the headings set in Requirements; instructions and boilerplate stay off the page, and a
- * heading shows only when something is under it. `ids`: the person's People row and sign-in id.
+ * under the headings set in Requirements; instructions and boilerplate stay off the page, apart from a
+ * lead-in shown read only above its question (D-208), and a heading shows only when something is under it. `ids`: the person's People row and sign-in id.
  */
 export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
-  const rows = inDocumentOrder(db, rfpId).filter((r) => isHeading(r) || r.kind === "question");
+  const inOrder = inDocumentOrder(db, rfpId);
+  const rows = inOrder.filter((r) => isHeading(r) || r.kind === "question");
   const paths = headingPaths(rows);
   const latest = new Map<string, typeof response_items.$inferSelect>();
   for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
@@ -134,6 +138,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   }
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
+  const leads = leadIns(inOrder, fix);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);
   const holding = holdsByRow(db, rfpId);
@@ -195,6 +200,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       held: hasText ? null : (holding.get(q.requirement_id)?.file ?? null),
       held_words: hasText ? false : (holding.get(q.requirement_id)?.words ?? false),
       held_list: hasText ? false : (holding.get(q.requirement_id)?.list ?? false),
+      lead_in: leads.get(q.requirement_id) ?? [],
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
       expert: cover ? { domain: cover.domain, name: cover.ask?.name ?? null } : null,
       item: hasText

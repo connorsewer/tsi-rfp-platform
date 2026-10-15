@@ -1,0 +1,93 @@
+{
+ "key": "aba7adbbca680b8025eef5e0215ea321",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09b534594f15e078006acff735a22c87d2b49afc69aa93df6f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b534594f15e078006acff735a22c87d2b49afc69aa93df6f",
+     "reasoningEncryptedContent": "gAAAAABqz_c1QYR3GI8FFN6XxmVJW6iRmePvsITyctHNlawgNOfIWA_QDFVqsE5SOXj-mwS3stohJMiRdmR3PXSzpouZNnpdtEZVZNLocqKk0wtJpSwrWgQU2d4lL3nVCBIVR364jolFLdr7puVDUmjh-vtZukmBFhCHD54AnKdqjO6JlcvORzQDLEAvTVoW2YfozfK84IpdWHRzFJUF7wAH3614b2KXhI1klI48hQMr9eqqSxvxLoJplKWwD7WOj6i_ukSLNTT6eMRgM4wp_0HPF7YU_njCpnZXNlVhJEBt6Aj2c0sVNvYBnLcFBcw5HrRpjKntOn20vfpkKCQHdfr4GvtONvC0guKb1kOTy7vABEdCJ6_Fr5xEUFHrpASsCG9VtCVwCpNRdkXpp8eguYsg9IIHo_Dk6LjKxfkVKapCZM6JHN3y2BJElWkKUfldZDmYmKQjvzRe8n9Tj4PXN2dbRUC3Tx93sAofZNHYOt08uqM3_FFU9fjm0jG4gY_9_h2cQCf4cqkMItXLPF3KK45l9S1jLMMYyiKWt1LiUj9jq0x3tblcFVYlAausaHZELUP_hCKNtRIWKlCoZ6oVxv2YFNECfXggZV4_D8QY3HbvFfJv7QJN1bY2BAvsbCBjc1NbmRDAHWWJmU7Pkh9KYLduRkl1DzIlr5iFCG__fU3jux4F7dl3SXmEjQYLKVza-3xuC_7qA65HhhFWJqkd2cCW8Gs0jw685o3rC_6nxqjCnpjGvTeTPiqvdObav9m4CT6Dde2oUsg_VWoC--XYLI6sI2NI3ekCbf4eN7TcgzGxiQ_pyUgOyHius7xz-rnVF3-dfbqVJaGZ7Wjm1SRP5A-Vt75wVOdzMqsPFD2hHX1p6m13-Gy4YLDUpD6U8WFABIQ-wXKjbs3j9HF9Hy9x8iiYBPKDAEeAFbsvjFz_YbkVhtae3wVKX_IubiOeGCU4BwYKmo-_G0eb_8lsH9lxFTw8JXzBLPNrSpyKBKK16MArUcRnGVYiElnMlXqxG2RRGLAqYMZHaH_bTdps7Sw8ULcQjOFGor5X1rCDCXxG8fU-yhiz87g2P9loGECKezZkrcbRhHAlLx5_2KJcpsR00QguP3t1de6zkT6uSHwYBVWamZbJkUZt2Fe02p5Otr0RJVuzVaooOuLcJhu825WBlAK41d3g3Tgc3PsO8PBuFehK1eKfEIWsXGrDarOKtE4WzMXTx83CtxrU"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09b534594f15e078006acff735a22c87d2b49afc69aa93df6f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b534594f15e078006acff735a22c87d2b49afc69aa93df6f",
+     "reasoningEncryptedContent": "gAAAAABqz_c2oaO0NV4UuiBFRRMncpbCucPo1Pqfj6aW3FVj591bKVBNsifSgRjqpZXSAz3uN877YrPBeR5FsaVSQNrsbEFmL1xtXKCyxs1hb0UPd2gSauyeMsjeqVtmZ1vyAxaMSue1mBUFZvONNC8uvIQFziJ3cWU2TBmmSBY_3C83Ua50wBNvlD6YE-PdGdyutllSUaH-tEA07uuchDs73C--jY13zZe7V_QCvRDWSgABxqDncfEsCycWKywvtAsXOG-TVqka3dNnvPk2joKz9Td2IF-sq-wedmQHiK02Vh6NQs07A-7qv_mvFQZHh_0qVTpGjAVyI4GLx-J9b9Jy3jsHk7k1txX60EJl5wHUNxa_sPqy14Gb6QX_R1yOB03qkjB0pM16Bc1jj0pRACeG8sV5agk8HVsty1SWGJZX58ftCoQCWeQgFFrowTYUAhvqTZNtOgyfpIxKlQaoKjJeNYc3lsRe3uGvxd7JqJWO9GJflwG5Inxz-3eyxXg1MgcfAJxRLduBzLp2WHvuqLhEj682EraO7uCgbc7EXFFi-0dD1XClzHJKBXrXJ40cndYMtrug-unYRNfRBOScmdzAPzI1-S-53Isgb4dLHhP8neoiVzWI8CdXm2TbS2a0RPUOYF60X1c1kZnNtOq-X8AKoYa2c9ye2EJw3L6RfRv9bnmtUqAjwpb6LzlJoSwJLCWMeqAyaqmgUmYa_PK0xOihBYXBDPSOE_uMqNT5WivBXqsCGUYTLwAZCkJQwjcK_nHdag8wvM_ZxARZHMBQyhEFtufMzdmtNEiIG1IrHaGBxmk7Zu0CUZdxpg81YR41ghQY4nKFMAbR08hXNS8KJ72djl3CRTopjgZzzYpFv6hwo_u0xLzSWTIxhY0eXjBgB89JqtS7G8l4wkryH5z_RX-mBNKvoWrdjMb2nZenx2gSDpNJxEQ6qBOGt6b4pS-dw-j8aCpiCffnZ2l2H6QFKkfkYlMjkkducJFoublbBVmaQMDJKVTRZmLppxGPqUjTEGfnkrP5DvyHGX1eppNxpk1FQYGsqTGHtUsEmD-It1szR7-ocvG1gmlRsXl-nMZM5J5D9U-y7oB5BSDAr9qmKahV4u1nguFdG8oiBN5fijlpsoZ71IMrzOb0xpHsRGDS0WzghOYKMxSJ8PFgSipD_8xk4oqL5WQsXBZc_aqt-IGRaayxXpvxXWdosNS_xFW1gBLWNPrbXQb-zJXOhzsWyfU8ZPVZliGMbUASpJ5BV9ZKGsaES3DLSKk4wjFYgUDz-u8GEBeBow3yO13IG2nAnKeL3lxSbZlYqYoYDEJNYsNjRLxFbAjkoSF0Z5GPjlVl8n2xdHIO1R2Jb6JykAUwe9w892vqlhndZZLyVM-U9GDRvAw9nWiU3ju5EtsOs2HwDse4SeFG4Vn3l6WODkWmRLLZ8iE9hza3uxnSgmy31cr-tq7SRxbw6VNMEWk_bEQR8ncCnW0DtX8peoaKpSHwY9fQzxV-x0r6kkBaMwmytEW_cZiuP-rnD5kPdhQAKPiIan8iU7EvMf_kdEZFNVpSzwhuEyXCUISwdjK08_r7TOK5HuF7nSaNQ1uFF_JQdjMiT77NdKF8Sg47awh-QRRPFv_himVsAJKFvo7VIIduFxqqkRjxTJMuRqyOMPy9HGjOidCHOcNlwE3bWBPIHJgSUBFDJ9wtydvTobagDd1aYpDN4ZNOcjno6FTwpYC9vBwucrJFSG2FhrRjxhx0bIZwWM4xt-Xqla5-p4DHf-BPqgdK0O2t_X1-VUnxZNDC9xq9MDRE_UoA9H3jCHvFhov4hJyXZWuldOLXZ9auKpgtLDpNAsiWeLJVxtmR9pwnYEbtuN-Plfn74Ha8mBP-W1MVZCezCMeOJCEt5Fz6Doryy68h6oqwhPnbJehTfsHJcuZADydwAAXZfr_ya6LjSfoATV3Q_Fm_bwTo6Lee5jiFsxyPSq-WwNuthlpIfvtz-Vpt8qIIGex2hmle6gSm069A6bwNzXs_q6YVgBAhq827biNVuf_6SkLkZnC7cnu7Q5ShiqxzPVcXAbCbqjHCvNZY_4eDoQvp6fOLXjyQGD9Y6AnT_J3JumVmrVbpVGl8IwR5MnzAK7zeJ-WOyjEqZToy051a6VepEo6BlrOFBIQwHLSb0Id7H11YpK8b4t6Wv9Gb_sHhTr7pKSlPcAWeZDf4kJ_jsIWzSh85l2D4prdIWLbd2Ds7hLIQl2LwB9AdYyudULqEcPJqO8cXhGrrpEp7YILLGLqute1EQdP5Up_YSOwl2HOa_3CQATk="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b534594f15e078006acff736cdf887d2ac3e2acd3a1ca921",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b534594f15e078006acff736cdf887d2ac3e2acd3a1ca921",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b534594f15e078006acff736cdf887d2ac3e2acd3a1ca921",
+   "delta": "In the Lakeview proposal, we said agents give the recording disclosure at the start of every inbound and outbound call. In two-party consent states, they do not continue without the patient’s consent, which they note on the account. [[⟨id:21⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b534594f15e078006acff736cdf887d2ac3e2acd3a1ca921",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b534594f15e078006acff736cdf887d2ac3e2acd3a1ca921",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8920,
+     "noCache": 3,
+     "cacheRead": 7898,
+     "cacheWrite": 1019
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 75,
+     "reasoning": 69
+    },
+    "raw": {
+     "input_tokens": 8920,
+     "input_tokens_details": {
+      "cache_write_tokens": 1019,
+      "cached_tokens": 7898
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 69
+     },
+     "total_tokens": 9064
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b534594f15e078006acff735038c87d295efb3127745216e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

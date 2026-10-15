@@ -17,9 +17,10 @@ import { assignQuestionOwners, questionsInScope, undoOwnerBatch, type OwnerScope
 import { peopleNames } from "@/lib/people/roster";
 
 /**
- * Question owners, defined once: the Draft page's owner picker, Plan's bulk
+ * Requirement owners, defined once: the Draft page's owner picker, Plan's bulk
  * assign, its Undo and Fill from areas serve these through `serverAction` in
- * `app/rfps/[rfp_id]/drafting/owner-actions.ts`; Ask runs the same definitions. A person's own
+ * `app/rfps/[rfp_id]/drafting/owner-actions.ts`, and Triage's owner through
+ * `app/rfps/[rfp_id]/requirements/actions.ts`; Ask runs the same definitions. A person's own
  * assign, one question or a group, comes back with Undo this turn (`lib/draft/drafting-undo.ts`);
  * the fill places owners by its own reading, so it can't be undone and says so on its card. The
  * page's Undo for a bulk assign stays the page's: the batch it takes back is in no view.
@@ -52,7 +53,7 @@ function scopeOf(group: string): OwnerScope | null {
 }
 
 const scopeWords = (scope: OwnerScope, n: number) =>
-  scope.kind === "unassigned" ? `the ${count(n, "question")} without an owner` : scope.kind === "all" ? `all ${count(n, "question")}` : scope.kind === "section" ? `the ${count(n, "question")} in ${scope.section}` : count(n, "question");
+  scope.kind === "unassigned" ? `the ${count(n, "question")} without an owner` : scope.kind === "all" ? `all ${count(n, "question")}` : scope.kind === "section" ? `the ${count(n, "question")} in ${scope.section}` : count(n, scope.kind === "rows" ? "requirement" : "question");
 
 /** What an assign would do, or why it can't, read the way `assignQuestionOwners` reads it. */
 function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, scope: OwnerScope, principal: Principal, one?: string): Preview {
@@ -62,9 +63,11 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   if (owner && owner !== principal.actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner)).get()) return nope("That person isn't in the roster.");
   const questions = questionsInScope(db, i.rfp_id, scope);
   if (scope.kind === "questions" && questions.length !== new Set(scope.requirement_ids).size) return nope("That isn't a question on this RFP. Read the Draft page again for its id.");
+  if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
   if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);
-  if (!changing.length) return nope(owner ? `${questions.length === 1 ? "That question already has" : "Those questions already have"} that owner.` : "Nothing to clear. No owner is set.");
+  const noun = scope.kind === "rows" ? "requirement" : "question";
+  if (!changing.length) return nope(owner ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that owner.` : "Nothing to clear. No owner is set.");
   const who = nameOf(db, owner, principal);
   const taken = changing.filter((q) => q.proposed_domain_owner_id).length;
   const what = one ?? scopeWords(scope, changing.length);
@@ -80,8 +83,9 @@ function assign(db: Db, principal: Principal, i: { rfp_id: string; owner_id?: st
   const owner = i.owner_id?.trim() || null;
   const result = assignQuestionOwners(db, { rfp_id: i.rfp_id, scope, owner_id: owner, actor_id: principal.actor_id, reason: i.reason ?? undefined });
   if (!result.ok) return { ok: false, message: result.error };
-  const what = scope.kind === "questions" && result.changed === 1 ? "this question" : count(result.changed, "question");
-  const kept = result.unchanged ? ` ${count(result.unchanged, "question")} already had that owner.` : "";
+  const noun = scope.kind === "rows" ? "requirement" : "question";
+  const what = (scope.kind === "questions" || scope.kind === "rows") && result.changed === 1 ? `this ${noun}` : count(result.changed, noun);
+  const kept = result.unchanged ? ` ${count(result.unchanged, noun)} already had that owner.` : "";
   return { ok: true, message: owner ? `Assigned ${what} to ${nameOf(db, owner, principal)}.${kept}` : `Cleared the owner of ${what}.`, batch: result.correlation_id };
 }
 
@@ -103,6 +107,34 @@ export const OWNER_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }) => assign(db, principal, i, { kind: "questions", requirement_ids: [i.requirement_id] }),
+  }),
+
+  /**
+   * D-205: Triage's owner, on one row or the rows picked there. A question's owner writes it; an
+   * instruction's owner confirms TSI can comply. The same owner Draft and Plan & assign read.
+   */
+  owner_assign_rows: defineAction({
+    name: "owner_assign_rows",
+    title: "Assign requirements' owner",
+    describe: "Names who owns questions or instructions from the Requirements page, or clears it: who writes a question, or who confirms TSI can comply.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each question's or instruction's id, from the RFP's Requirements page (rows[].id)."),
+      owner_id,
+      reason,
+    }),
+    preview: (i, { db, principal }) => {
+      const scope: OwnerScope = { kind: "rows", requirement_ids: i.requirement_ids };
+      const rows = questionsInScope(db, i.rfp_id, scope);
+      const one = rows.length === 1 && i.requirement_ids.length === 1 ? (rows[0].source_label ?? `#${rows[0].ordinal + 1}`) : undefined;
+      return assignPreview(db, i, scope, principal, one);
+    },
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }) => assign(db, principal, i, { kind: "rows", requirement_ids: i.requirement_ids }),
   }),
 
   /** The bulk act: a whole section, every question without an owner, or every question, to one person. */

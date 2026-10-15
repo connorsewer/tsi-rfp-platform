@@ -230,7 +230,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               />
             }
             unfold={canWrite && <NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
-            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
+            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} ownerId={item.owner_id} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
           {deletable && (
             <DeleteRecord

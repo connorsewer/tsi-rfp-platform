@@ -254,6 +254,9 @@ describe("the other intake cards", () => {
 describe("reads charged to the presser (intake_classify, intake_classify_waiting, intake_check_mailbox)", () => {
   it("refuses to read once the presser's week is used up, before anything is read", async () => {
     const { db, id, itemOf } = setup();
+    // A writer's allowance is a week's $20; with no account a person reads as the demo super admin (a day's $50).
+    const joanna = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
+    db.insert(S.accounts).values({ person_id: joanna.person_id, actor_id: JOANNA.actor_id, role: "writer" }).run();
     db.insert(S.ai_runs)
       .values({ correlation_id: "spent", task_id: "AI-TASK-001", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: 25, spend_owner: JOANNA.actor_id, via: "ask" })
       .run();

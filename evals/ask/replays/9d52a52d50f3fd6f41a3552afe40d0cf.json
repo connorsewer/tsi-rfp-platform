@@ -1,0 +1,79 @@
+{
+ "key": "9d52a52d50f3fd6f41a3552afe40d0cf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e636b2c6b2444b1006acff856827c87d2956b0096c0ec66f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e636b2c6b2444b1006acff856827c87d2956b0096c0ec66f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e636b2c6b2444b1006acff856827c87d2956b0096c0ec66f4",
+   "delta": "The Fields card is ready for you to confirm the submission method under your name; nothing has been confirmed yet. The field’s source excerpt says to submit one PDF through the Cedar Plains Health System supplier portal, not by email or on paper. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e636b2c6b2444b1006acff856827c87d2956b0096c0ec66f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e636b2c6b2444b1006acff856827c87d2956b0096c0ec66f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29899,
+     "noCache": 3,
+     "cacheRead": 29649,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29899,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cached_tokens": 29649
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29975
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e636b2c6b2444b1006acff853171087d2b7f07506992a1aef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

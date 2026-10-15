@@ -97,6 +97,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     recordExpertAnswerAction: [],
     recordReviewAction: [],
     recordRouteAnswerAction: [],
+    replyOnLinkAction: [],
   },
   "app/rfps/[rfp_id]/chain-actions.ts": {
     dismissStepAction: ["writer"],
@@ -225,6 +226,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     withdrawAction: ["writer"],
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
+    assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     proposeFactAction: ["writer"],
@@ -394,6 +396,7 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts recordReviewAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
+  "app/r/[token]/actions.ts replyOnLinkAction": "authenticated by the review link's token, and scoped to the open threads on its own question (D-046, D-204)",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };
 

@@ -1210,7 +1210,8 @@ export const document_imports = sqliteTable(
     uploaded_by: text().notNull(),
     uploaded_at: now().notNull(),
     /** Items found, unchanged, changed, and tags the app no longer knows. */
-    summary: json<{ found: number; unchanged: number; changed: number; unknown: number }>().notNull(),
+    /** D-204: `comments` counts what the file's comments did to the threads (comments/word.ts). */
+    summary: json<{ found: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
   },
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );

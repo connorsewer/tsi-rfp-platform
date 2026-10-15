@@ -180,7 +180,14 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
-export type DecisionInput = { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number };
+export type DecisionInput = {
+  change_id: string;
+  decision: "accepted" | "rejected";
+  edited_text?: string;
+  seen_version?: number;
+  /** D-204: "Accept and resolve". The act reads it itself; `pageDecision` never carries it to the record. */
+  resolve?: boolean;
+};
 
 /**
  * The fields a page's decision may carry into `decideProposed`, picked one by one and checked: a

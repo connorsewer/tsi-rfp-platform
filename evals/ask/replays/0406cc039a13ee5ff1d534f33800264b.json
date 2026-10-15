@@ -1,0 +1,79 @@
+{
+ "key": "0406cc039a13ee5ff1d534f33800264b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d9e5aae3ddff8be006ad004b6ca3c87d29655b77de49cef75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9e5aae3ddff8be006ad004b6ca3c87d29655b77de49cef75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d9e5aae3ddff8be006ad004b6ca3c87d29655b77de49cef75",
+   "delta": "The trust-decision card is ready. Choose **Approve** and enter your note there, then press the card to record the decision under your name. The entry is still marked **review needed**. [[⟨id:1⟩]]\n\nThe entry says findings are tracked to closure, but it does not establish that all of last year’s findings are closed. Please verify that claim before putting it in the note. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d9e5aae3ddff8be006ad004b6ca3c87d29655b77de49cef75",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9e5aae3ddff8be006ad004b6ca3c87d29655b77de49cef75",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27641,
+     "noCache": 3,
+     "cacheRead": 27441,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27641,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 27441
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d9e5aae3ddff8be006ad004b50b2c87d299557703d6dff154",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
