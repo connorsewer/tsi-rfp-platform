@@ -21,4 +21,8 @@ describe("the cited passage marks in the source", () => {
   it("still marks a sentence inside a longer plain run, and nothing outside it", () => {
     expect(marked("First sentence stays plain. The cited sentence is right here. Last one stays plain too.", "The cited sentence is right here.")).toBe("The cited sentence is right here.");
   });
+
+  it("keeps the mark to whole words when the passage window cuts the last one", () => {
+    expect(marked("- Methods include hardware tokens for admins and OTP-based MFA for employees.", "Methods include hardware tokens for admins and OTP-base…")).toBe("Methods include hardware tokens for admins and");
+  });
 });

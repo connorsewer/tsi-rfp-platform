@@ -76,10 +76,15 @@ export function passageLeaf(passage: string | undefined): Leaf | undefined {
         out.push(lead, mark(part.slice(lead.length, part.length - tail.length), `${key}-${n++}`), tail);
         return;
       }
-      const hit = pieces.find((p) => part.includes(p));
-      if (!hit) return void out.push(part);
-      const at = part.indexOf(hit);
-      out.push(part.slice(0, at), mark(hit, `${key}-${n++}`), part.slice(at + hit.length));
+      const found = pieces.find((p) => part.includes(p));
+      if (!found) return void out.push(part);
+      // A passage window can cut a word ("OTP-base" of "OTP-based"): the mark keeps to whole words.
+      let at = part.indexOf(found);
+      let end = at + found.length;
+      if (/\w/.test(part[end] ?? "")) end = part.lastIndexOf(" ", end);
+      if (at > 0 && /\w/.test(part[at - 1])) at = part.indexOf(" ", at) + 1 || end;
+      if (end - at < SENTENCE_MIN) return void out.push(part);
+      out.push(part.slice(0, at), mark(part.slice(at, end), `${key}-${n++}`), part.slice(end));
     });
     return out;
   };
