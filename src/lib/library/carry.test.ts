@@ -5,7 +5,13 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
 import { approveResponse } from "@/lib/review/states";
-import { carryApprovals, trustedFor } from "./carry";
+import { ai_runs, content_item_versions, workflow_events } from "@/lib/domain/schema";
+import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
+import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import { carryApprovals, carryLine, takenFromRfps, trustedFor, undoCarry } from "./carry";
+import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
+import { editContentItem } from "./edit";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -179,5 +185,118 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     policy.library.carry_rfp_approvals.value = "approved";
     approveResponse(db, { response_item_id: b.response_item_id, actor_id: "nikki.parker" });
     expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
+  });
+});
+
+const MFA_NEWER =
+  "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using phishing-resistant FIDO2 hardware keys since January 2026.";
+
+/** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
+const storingJudge =
+  (db: Db, p: number): InboxJudge =>
+  async (state, questions): Promise<JudgeResult> => {
+    const answers = questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: p }));
+    db.insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } })
+      .run();
+    return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
+  };
+
+/** An improved answer drafted from the entry, approved and shipped, with Jev's read of the pair stored. */
+async function improved(db: Db, opts: { p?: number; text?: string; by?: string; read?: boolean } = {}) {
+  const s = seed(db);
+  ensureFts(db);
+  reindexAll(db);
+  const a = s.answer(opts.text ?? MFA_NEWER, { owner_approved_by: opts.by ?? "nikki.parker", created_at: "2026-10-19T09:00:00.000Z" });
+  if (opts.read !== false) await readInboxMatches(db, storingJudge(db, opts.p ?? 0.95), "t");
+  return { ...s, a };
+}
+
+describe("carryApprovals: approved words become the next version (D-226)", () => {
+  it("writes the entry's next version and keeps its approval, now the approver's", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    const r = carryApprovals(db);
+    expect(r.revised).toEqual([{ content_item_id: s.entry.content_item_id, response_item_id: s.a.response_item_id, actor_id: "nikki.parker", version: 2 }]);
+    const after = entryOf(db, s.entry.content_item_id);
+    expect(after).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted", approver_id: "nikki.parker" });
+    const ledger = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all();
+    expect(ledger.map((l) => l.to_trust_status)).toEqual(["approved_trusted"]);
+    expect(ledger[0].note).toContain("Version 2 approved as 3.1 in FAU collections");
+    expect(db.select().from(content_item_versions).all().find((v) => v.version === 2)).toMatchObject({ actor_id: "nikki.parker", related_object_id: s.a.response_item_id });
+    // The Inbox doesn't offer it again, and a second run changes nothing.
+    expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.a.response_item_id}`)).toBeUndefined();
+    expect(carryApprovals(db).revised).toHaveLength(0);
+  });
+
+  it("leaves it in the Inbox when Jev hasn't read the pair, read it as different, or someone else approved it", async () => {
+    for (const opts of [{ read: false }, { p: 0.3 }, { by: "neil.writer" }]) {
+      const db = openDb(":memory:");
+      const s = await improved(db, opts);
+      s.ship([s.a.response_item_id]);
+      expect(carryApprovals(db).revised).toHaveLength(0);
+      expect(entryOf(db, s.entry.content_item_id).version).toBe(s.entry.version);
+    }
+  });
+
+  it("leaves it in the Inbox when it names the client or the entry changed after it was drafted", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: `${MFA_NEWER} Florida Atlantic University staff use the same keys.` });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(0);
+
+    const db2 = openDb(":memory:");
+    const t = await improved(db2);
+    editContentItem(db2, { content_item_id: t.entry.content_item_id, body: `${MFA} Reviewed yearly.`, actor_id: "nikki.parker" });
+    t.ship([t.a.response_item_id]);
+    expect(carryApprovals(db2).revised).toHaveLength(0);
+  });
+
+  it("respects Keep for this RFP only: a dismissed answer stays on its RFP", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    decideCandidate(db, { candidate_id: `response_item:${s.a.response_item_id}`, decision: { as: "dismiss" }, actor_id: "nikki.parker" });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(0);
+    expect(db.select().from(workflow_events).all().some((e) => e.event_type === "content.edited")).toBe(false);
+  });
+});
+
+
+describe("takenFromRfps and undoCarry", () => {
+  it("lists what the library took, and the entry's owner can take it back as a new version", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    const [t] = takenFromRfps(db);
+    expect(t).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2, rfp_name: "FAU collections", label: "3.1", by: "Nikki Parker", current: true });
+    expect(t.parts.some((p) => p.kind === "add")).toBe(true);
+
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "neil.writer" }).ok).toBe(false);
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Took it back. Version 3 has the words from before." });
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ version: 3, content_text_or_reference: MFA, trust_status: "approved_trusted" });
+    expect(takenFromRfps(db)[0].current).toBe(false);
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" }).ok).toBe(false);
+    // Taking it back doesn't make the library take it again.
+    expect(carryApprovals(db).revised).toHaveLength(0);
+  });
+});
+
+describe("carryLine", () => {
+  it("says the library will take the words, then that it took them; a kept answer says so", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", content_item_id: s.entry.content_item_id, version: 2, when: "package_out" });
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 2 });
+
+    const db2 = openDb(":memory:");
+    const t = await improved(db2);
+    decideCandidate(db2, { candidate_id: `response_item:${t.a.response_item_id}`, decision: { as: "dismiss", note: "Kept for this RFP only." }, actor_id: "nikki.parker" });
+    expect(carryLine(db2, t.a.response_item_id)).toEqual({ state: "kept", candidate_id: `response_item:${t.a.response_item_id}` });
+    expect(carryLine(db2, t.answer("Unrelated words about onboarding.").response_item_id)).toBeNull();
   });
 });

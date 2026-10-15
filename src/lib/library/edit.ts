@@ -55,6 +55,8 @@ export function editContentItem(
     batch_id?: string;
     /** A person's own Save on the entry's page (WO-ask slice B): the one edit Undo this turn takes back, so its event keeps what to put back. */
     entry_save?: true;
+    /** D-226: the new words come with their approval (an owner's on an RFP), which the caller records, so the entry keeps its trust. */
+    keep_trust?: true;
   },
 ): EditContentResult {
   const actor = input.actor_id.trim();
@@ -106,7 +108,7 @@ export function editContentItem(
       })
       .run();
 
-    const demoted = (APPROVED_TRUST as readonly string[]).includes(item.trust_status);
+    const demoted = !input.keep_trust && (APPROVED_TRUST as readonly string[]).includes(item.trust_status);
     // The refine pass's marks (folded as a duplicate, conflicts, no real answer) were
     // read from the old words. They're kept for the record but no longer apply, so drafting can
     // use the new words, and the next refine run reads the entry again.
