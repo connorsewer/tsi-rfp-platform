@@ -1,7 +1,7 @@
 import { and, eq, gte, inArray, isNull, or, gt } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { accounts, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { accounts, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
@@ -109,6 +109,15 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
     .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
 }
 
+/** Whether anyone saved a version of the entry after this time. */
+function editedSince(db: Db, content_item_id: string, at: string): boolean {
+  return !!db
+    .select({ v: content_item_versions.version })
+    .from(content_item_versions)
+    .where(and(eq(content_item_versions.content_item_id, content_item_id), gt(content_item_versions.created_at, at)))
+    .get();
+}
+
 /**
  * Carries the due approvals to the library. Safe to run again: an entry reviewed after the
  * approval (by this or by a person) is skipped.
@@ -128,6 +137,8 @@ export function carryApprovals(db: Db, opts: { response_item_ids?: string[]; rfp
       // An expert's "can't support" waits for a person's own decision on the entry.
       if ((e.metadata as Record<string, unknown> | null)?.expert_hold) continue;
       if (e.last_reviewed_at && e.last_reviewed_at >= approved_at) continue;
+      // The approver vouched for the words as they stood; an entry edited since waits for a person.
+      if (editedSince(db, e.content_item_id, approved_at)) continue;
       if (jaccard(words, shingles(e.content_text_or_reference)) < SAME_WORDS) continue;
       if (!trustedFor(db, actor_id, e)) continue;
       const conditions = e.trust_status === "approved_with_conditions" ? approvalConditions(db, e.content_item_id) : null;
