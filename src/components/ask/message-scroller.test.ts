@@ -28,7 +28,7 @@ describe("Ask's message scroller", () => {
   });
 
   it("anchors every turn, so a new question is pinned near the top while its answer grows", () => {
-    expect(panel).toMatch(/<MessageScrollerItem messageId=\{turn\.key \?\? turn\.turn_id\} scrollAnchor/);
+    expect(panel).toMatch(/<MessageScrollerItem\s+messageId=\{turn\.key \?\? turn\.turn_id\}\s+scrollAnchor/);
   });
 
   it("keys a sent turn by the key it was sent with, so its id arriving doesn't remount it", () => {

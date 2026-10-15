@@ -81,6 +81,14 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
  */
 export const HAND_BUILT_CARDS: string[] = [];
 
+/**
+ * Ask's panel parts (components/ask) hold to a stricter test: any rounded box with a border, dashed or
+ * not and whatever its fill, is a card there, so the act card, the always-human card and the table
+ * block stay on the shared `Card` and a new part can't hand-build one. Still drawn by hand: the
+ * choice Ask asks for and the Word copy it hands over.
+ */
+export const ASK_HAND_BUILT: string[] = ["components/ask/turn-view.tsx"];
+
 /** A component of its own named `Card`: one card component draws every card. */
 export const OWN_CARD_COMPONENTS: string[] = [];
 

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
 import { CHECKBOX, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
+import { Card } from "@/components/tsi/card";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -163,11 +164,17 @@ export function ActCard({
   );
 
   return (
-    <section
-      aria-label={waiting ? "A change waiting for you" : "A change you decided"}
-      className={cn("flex flex-col gap-2 rounded-md border p-3", waiting ? "border-dashed border-border-strong" : "border-border")}
+    // The shared card (D-206): the band names where it acts with Go to it; a dashed edge while it waits.
+    <Card
+      title={card?.lands_on ? place(card.lands_on) : waiting ? "Waiting for you" : "Decided"}
+      heading="h3"
+      oneRow
+      actions={card?.lands_on && <GoToIt to={card.lands_on} />}
+      // Named by the change too, so two cards waiting at once read apart.
+      attrs={{ "aria-label": `${waiting ? "A change waiting for you" : "A change you decided"}: ${card?.says ?? says}` }}
+      className={cn(waiting && "border-dashed border-border-strong")}
+      bodyClassName="flex flex-col gap-2 px-4 py-3"
     >
-      {card?.lands_on && <LandsOn to={card.lands_on} />}
       {read.length > 0 && <ReadLine read={read} />}
       <p className="text-body text-pretty">{card?.says ?? says}</p>
       {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
@@ -238,7 +245,7 @@ export function ActCard({
       )}
       {link && <LinkBox path={link.path} expiresAt={link.expires_at} emailedTo={link.emailed_to} />}
       {links.length > 0 && <LinkList links={links} />}
-    </section>
+    </Card>
   );
 }
 
@@ -510,17 +517,13 @@ function ItemList({ items, unchecked, disabled, toggle }: { items: NonNullable<C
  * The RFP and the page the act changes, by their names,
  * with "Go to it" unless the person is on that page already. A link, so it moves the page only when pressed.
  */
-function LandsOn({ to }: { to: NonNullable<CardView["lands_on"]> }) {
+const place = (to: NonNullable<CardView["lands_on"]>) => (to.rfp ? `${to.rfp} · ${to.page}` : to.page);
+
+/** "Go to it" in the card's band, unless the page it acts on is the one open. */
+function GoToIt({ to }: { to: NonNullable<CardView["lands_on"]> }) {
   const [ask] = useQueryState("ask");
-  const here = usePathname() === to.href;
-  return (
-    <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
-      <span className="min-w-0">{to.rfp ? `${to.rfp} · ${to.page}` : to.page}</span>
-      {!here && (
-        <TextLink href={keepAsk(to.href, ask)}>Go to it</TextLink>
-      )}
-    </p>
-  );
+  if (usePathname() === to.href) return null;
+  return <TextLink href={keepAsk(to.href, ask)}>Go to it</TextLink>;
 }
 
 /** "It read Plan & assign and The RFP.": the pages the turn read before it made the card, each a link by its title, never a path. */
