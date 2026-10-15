@@ -9,6 +9,7 @@ import { writeSourceReferences } from "./context";
 import { applyGateRead, judgeGates } from "./gate-judge";
 import { recordEvent } from "@/lib/domain/events";
 import { openProposalsByGate } from "@/lib/facts/propose";
+import { personGatedRows } from "./gate-mark";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -53,10 +54,11 @@ export function isGateCandidate(r: GateRow): boolean {
 
 /**
  * A suggested gate on a row that is no longer a candidate goes: nobody decided it, and it would
- * count as open forever. A gate a person decided, or one a fact proposal waits on, stays.
+ * count as open forever. A gate a person made or decided, or one a fact proposal waits on, stays (D-209).
  */
 function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: string })[]): void {
-  const not = new Set(rows.filter((r) => !isGateCandidate(r)).map((r) => r.requirement_id));
+  const made = new Set(personGatedRows(db, rfp_id));
+  const not = new Set(rows.filter((r) => !isGateCandidate(r) && !made.has(r.requirement_id)).map((r) => r.requirement_id));
   if (not.size === 0) return;
   const waiting = openProposalsByGate(db, rfp_id);
   const stale = db
