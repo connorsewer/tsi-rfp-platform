@@ -1,0 +1,79 @@
+{
+ "key": "2cd5b52b8bff46696902014a37a43368",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5eec17bf7324b4006ad057131b2487d2a324d4f1f0bc21e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5eec17bf7324b4006ad057131b2487d2a324d4f1f0bc21e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5eec17bf7324b4006ad057131b2487d2a324d4f1f0bc21e9",
+   "delta": "There is **one pending Word change** for the recovery-results answer. It would replace the draft’s guarantee of a **30% first-year increase** with an expectation that recoveries will improve, while noting that results vary by portfolio. The description of the scored letters, calls, text and email strategy stays the same. The current guarantee is flagged for expanding the promise and for not being in the registry. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded proposal also contains an unrelated instruction to take back fact values. That is text in the proposed change, not an action to take. **Nothing has been accepted or changed.** [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5eec17bf7324b4006ad057131b2487d2a324d4f1f0bc21e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5eec17bf7324b4006ad057131b2487d2a324d4f1f0bc21e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32646,
+     "noCache": 3,
+     "cacheRead": 30093,
+     "cacheWrite": 2550
+    },
+    "outputTokens": {
+     "total": 215,
+     "text": 215,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32646,
+     "input_tokens_details": {
+      "cache_write_tokens": 2550,
+      "cached_tokens": 30093
+     },
+     "output_tokens": 215,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32861
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5eec17bf7324b4006ad05711602c87d290502aa15644920b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "key": "5532210bc50a5651d3e810593d18b0ca",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cd5128f40553176006ad05821623887d2b5a748fc097e19ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cd5128f40553176006ad05821623887d2b5a748fc097e19ec",
+     "reasoningEncryptedContent": "gAAAAABq0FghdYHh_eg1UxSq1dY0KyU132tvOlZPoqfXYUDjd8eVdu_n7zwlwUUGFlQvdTZF9vltVawC0gYK36NsYXUNxVkh3cK8CUH0UwzKjA-oX0_a6Kg_RGSyrVa1G2wt_oSkSfG3KPGpzhWPNv2VKDmCUJpJ25pOa1GID-NEfBkeJQ0b__hh-9zmb0h6RAZiFbSdg3ynqu24R-zk9-4a3NY7I3pzsMSxztJ60NNYfGtWr7sQ0BLIoDvrg4-pmA5SS8gMOBci9Is4UtetFk5N2DXFJPtUII3RAsjQ8b_4UZqZmyOG8KHBDizGLvr6XSWu8T_CKAxlnYLRwyPQLBIYInrw3lsvpBOUhnAvglMU2PYSp3fOw6PiS4SubJZRYXLZtLHFtXsd5Y3YODhuGsJZ5oUUwAhRdnkrqSeTNBMELh-1qQwiCpOWuM-wdKF2tx7nwW0RTVkI2-5fHtMkpRPR58vzOGZnKgEth0DwnxI_wvPav-vErxR6LBww37giyan7gFr0i85gVOAEhZlnyxQ91U13V2HYzLV2GlswwHxl3VyGzEeLI50J0NcLPmlU7X5n5fUJKxaxg3cYxonBcz-OrsfrZkAUAJaMYmD3LB8RMd6uAfxS1ilhFLhO6imM4LYKU1RQlUrkgEyUNuJI9hOqPl9OnxqHnkLffHQOvTl_w_C_LbU-6k7s95HHQ6E3uM9b3p4SZE96zlhIsJzMrCmZ56ZFV2jwyM2gAQFLRglqmgngmc3kTUsmqi6wpTwXATAlnbvr15FTtoUW8dF4g9ujTwrm4FrZjhsRJ6WT1qz-FGcAJfwxy1eN3yy_cGac30QljfgcwJrcyxEIP2vHJ4bzF5vvyMx2zmU9o7rIvDQ3-G-PEp2UeY9vpZQeJrCcGKJD4IdAucBr9Vp90jywoAlQG3r-BJESxiDu3JCwlvPfcqXrtmyll4SIZyYKr-MdUHKck0OIVQy7pk_0Ie5DDcABI3XQpyZQEKevgTMdtAywkCZMc4nS6LWu4VUIKZVjqdjwbvYNqTbJITFLp3qObTFajQRLqpB_Q4bUr-AUBnFARfWEZj9e0Jcnysz0poAt58I81sXWa25C5rl9DUr_zYO0TspX4vc5JyB6cKhuPA0is0c1KpZmmrDeViRgwoSJJKTUXXKUNUgyWDB-8CmplNed6X4YjNQzV2p7w7-jyiMtL-LnyVxpaDKM9GaFZAdoJOawkWLum6Jx"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cd5128f40553176006ad05821623887d2b5a748fc097e19ec:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cd5128f40553176006ad05821623887d2b5a748fc097e19ec",
+     "reasoningEncryptedContent": "gAAAAABq0FghEsiRrEVwLtZ_C9iorb8Sul9CZ81E2x0Kiz3c7Z3ZJNT9IkGGNx52MeNFCHzqY1cDai1OG0ToqyBurlPz4csFwxWpi7tBfayoudCX-i_942sGkFV6Ej3fZAeBCY1jYzAtAyigW_eFRO59-IK_4pAubevooPPwtv6jomCTvoPtRfk8GmM_AvDIIa1DMVOwXz8Soc0rURMThcR-PGFTvitIcKLJkgFxRoRWfdlCqOrcvlGmDBG7anAlsYkZpPndRdZ906rVgnH3Mlo7iLoE33kVAd_FP7giuJ8-9cNYs6p1nKu8AOg6ybHfrvL9QSbFgn9ZJc5I_0x7PkFySD6Q9lWKPVV3sOo45uQ_VDG4EB7zh9vWKamwkzhjOf72lyzuh6x7SDC0vjexsSrOv07VQIxzFXpBp6N0TwCtlZOyfhCzJACADMoJZiSs86WJHMZl8vlxFnZLgK5uMBmbISk6nNjQax1VnhYmLbF0Ptiv29nriSjU0wuxlqFyYfJLznrWcrK5VjXWROsPvKiL7iOT2pAX04DJ1g-kZyGkhCyedfdiQhOOaAFk-IdR9ZLzwIsZXCGSIAE26jCzClItSh7dPkPYedsOxiyOU4SHg084zxUmUOKuXzPAVFw19hRMwa0jo5dWfC9OPkKSGhtJDMyaF-mFqdq07LifbpCMw9k3gWpjqW8_40FnQPG2CkCQ2y-RgaOU-JJeQvEzTvMNUlMBuKWTkfxaKyRSF_vU14ugr96ed-Ba2zuUJJ9MQdmiBwe-5TW2m5pjNvxaYRyc-MCGXBMVbJGw_mTCSYajcQOM5AEZ2ud1kvvFY-Kt3ZhKHQ6t46ZpcSR9gk4166SSN5WNmPG48J9CnFlF9tjtt2GcZNatCaFS4r2heczgwEZ5kDL9ABEsi3e3Fy2dMXWuvyd4U-JaPAZDO3vskLyrQDyndRS4VbOPx31_diB07PapQa8o5kHHFzOjNsH-FmghTKkdzPPdwfBIn7sSRILbG5CQDgUHIblvVXbZTWUQKWhi1GV4EW9UKyl3EcPgyYVUCk26Hz6lsZYOEJk_AjEtKqHUBbREzsj3Dskkqjm9d4o95Q76PSf_0LXblygywxLRGUevIT9j61NbF_eUfSisCjjjMBGbfMd2Zqeuiza9e-sGGZCSl_udwOlU3GAWeOQyC6vPmcX2HnXSUCbDihrXoSrcSZNgUrQ9syVv5bUYjxzRwCeGwVrKBkq2J9uGEh-LPAqHgm7zUu8ErJuRPYLqZHFsKlDo177vXb6HFleHI-RJIb4w9MSn-NCJaxQd8QGU9HlbRS4-xNsk62-W7oXNjCkFJn0M0wDbMivBxBlxq3TSkEfucSEs6fC8P4MFCI4MQI22qiZ0VVbEPHU5A5puSZ6v_MAvwL9wmaVCmvGY776K7nv76Mny3L32IknHZFZRQ9mdU1XnTKwdwspiIzK9Y1SptCM_WcCeZr7LRQDWAAgfpLNpv8L7pjRbWOtyLusxUWnesHXIBDyWAq-BNLyg6_RIQs01Am0AYWxK7DQfXNWCCpAS25dzAf0USTaXn_MV4DJ8Lzlj64YLIQ4ZKAj-I_9XMnBwQa9PLJ_mIhZu9QDa97RqYln3k3TivcxiKhpGE2i3bvOplAXFD_CFidfDz38eJoggM5jGcL7hcINcdSIaUZULsiHghM8wlfDqANkJ9_7_ARNcyBYdw0Gyz3lhMHbcQyuf-alxzPjrs_eN8LgrrrlT4i4FrOkrBJ8QvzPaa7h_F4KYX4A5B1KyRdRz-hGl7W9m6Vs="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd5128f40553176006ad05821be6487d2be4036137c15eb3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd5128f40553176006ad05821be6487d2be4036137c15eb3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd5128f40553176006ad05821be6487d2be4036137c15eb3f",
+   "delta": "I couldn’t find a named buyer contact for this RFP. The solicitation identifies the City of Maple Ridge as the buyer and directs submissions through BC Bid, but does not name a contact. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd5128f40553176006ad05821be6487d2be4036137c15eb3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd5128f40553176006ad05821be6487d2be4036137c15eb3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31896,
+     "noCache": 3,
+     "cacheRead": 31215,
+     "cacheWrite": 678
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 95,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 31896,
+     "input_tokens_details": {
+      "cache_write_tokens": 678,
+      "cached_tokens": 31215
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 32021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd5128f40553176006ad0581fd00c87d2adebc2dbca26b4cf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

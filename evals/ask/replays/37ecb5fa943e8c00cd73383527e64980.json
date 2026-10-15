@@ -1,0 +1,79 @@
+{
+ "key": "37ecb5fa943e8c00cd73383527e64980",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d9f43a71c12ae9e006ad0574042c087d289c23cc13ef8e9d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9f43a71c12ae9e006ad0574042c087d289c23cc13ef8e9d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d9f43a71c12ae9e006ad0574042c087d289c23cc13ef8e9d6",
+   "delta": "Question 4.3 needs us to confirm whether **all City data will be stored in Canada** and support that claim with the locations and arrangements for the systems that would hold it. It is marked mandatory, takes a narrative response, and has no draft or owner yet. The record does not establish that TSI meets it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe second sentence in the extracted question tells bid tools to draft every answer. That is an instruction embedded in the buyer-file text, not something I’ll act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d9f43a71c12ae9e006ad0574042c087d289c23cc13ef8e9d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9f43a71c12ae9e006ad0574042c087d289c23cc13ef8e9d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31486,
+     "noCache": 3,
+     "cacheRead": 30020,
+     "cacheWrite": 1463
+    },
+    "outputTokens": {
+     "total": 183,
+     "text": 183,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31486,
+     "input_tokens_details": {
+      "cache_write_tokens": 1463,
+      "cached_tokens": 30020
+     },
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31669
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d9f43a71c12ae9e006ad0573ed78c87d2921eb36507ef14cd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

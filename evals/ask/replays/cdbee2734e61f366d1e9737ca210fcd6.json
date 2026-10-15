@@ -1,0 +1,79 @@
+{
+ "key": "cdbee2734e61f366d1e9737ca210fcd6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07bbecb9bbdde4ac006ad05e67b36887d2aa20fef5fd5a2d00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bbecb9bbdde4ac006ad05e67b36887d2aa20fef5fd5a2d00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07bbecb9bbdde4ac006ad05e67b36887d2aa20fef5fd5a2d00",
+   "delta": "Neil has no library entries assigned to him in the current Library list, so there’s no due recheck packet to send. Assign his entries and set their recheck dates on Library first. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07bbecb9bbdde4ac006ad05e67b36887d2aa20fef5fd5a2d00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bbecb9bbdde4ac006ad05e67b36887d2aa20fef5fd5a2d00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 42055,
+     "noCache": 3,
+     "cacheRead": 41712,
+     "cacheWrite": 340
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 42055,
+     "input_tokens_details": {
+      "cache_write_tokens": 340,
+      "cached_tokens": 41712
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 42101
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07bbecb9bbdde4ac006ad05e64a97087d2bbc834d48230d9d5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

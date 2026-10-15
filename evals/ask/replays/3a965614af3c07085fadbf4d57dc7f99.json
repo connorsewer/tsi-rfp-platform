@@ -1,0 +1,79 @@
+{
+ "key": "3a965614af3c07085fadbf4d57dc7f99",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0968f52e53ea3fe8006ad057df90ac87d2a03a009e97e92e55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0968f52e53ea3fe8006ad057df90ac87d2a03a009e97e92e55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0968f52e53ea3fe8006ad057df90ac87d2a03a009e97e92e55",
+   "delta": "The Word copy of the Cedar Plains draft is ready to download from the panel below. It contains all 20 questions, including the 15 with answers as they stand now, in boxes you can edit and upload back. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0968f52e53ea3fe8006ad057df90ac87d2a03a009e97e92e55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0968f52e53ea3fe8006ad057df90ac87d2a03a009e97e92e55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31816,
+     "noCache": 3,
+     "cacheRead": 31637,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31816,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 31637
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31898
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0968f52e53ea3fe8006ad057de049087d2948db1450383d369",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

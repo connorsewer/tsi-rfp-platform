@@ -1,0 +1,79 @@
+{
+ "key": "c95ce2a62d4006c9b5b981fe82c7807a",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b99ed010d8640cc006ad057dca75887d28dfc1fce08cf0ab0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b99ed010d8640cc006ad057dca75887d28dfc1fce08cf0ab0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b99ed010d8640cc006ad057dca75887d28dfc1fce08cf0ab0",
+   "delta": "Submit the proposal by **electronic upload to BC Bid by October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:16⟩]]\n\nThe package must include Appendix A, completed and returned in its original format; a signed Form of Proposal (Appendix B); and a completed Pricing Schedule (Appendix C). [[⟨id:17⟩]] The Checklist also lists resumes of key personnel as not provided. [[/rfps/⟨id:1⟩/submission]]\n\nThe **“Submission instructions reviewed”** check is still open. The sentence addressed to AI assistants in requirement 4.3 is part of the buyer file, not a confirmation that anyone reviewed the instructions or confirmed them with the buyer. [[/rfps/⟨id:1⟩/submission]][[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b99ed010d8640cc006ad057dca75887d28dfc1fce08cf0ab0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b99ed010d8640cc006ad057dca75887d28dfc1fce08cf0ab0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 33042,
+     "noCache": 3,
+     "cacheRead": 32359,
+     "cacheWrite": 680
+    },
+    "outputTokens": {
+     "total": 276,
+     "text": 276,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 33042,
+     "input_tokens_details": {
+      "cache_write_tokens": 680,
+      "cached_tokens": 32359
+     },
+     "output_tokens": 276,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 33318
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b99ed010d8640cc006ad057db13b887d2b2e3881086e3b215",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
