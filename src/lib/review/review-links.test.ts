@@ -5,6 +5,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expertQuestionFor } from "./review-packet";
+import { setQuestionWords } from "./sme";
 import { createReviewRequest, hashToken, recordExpertAnswer, recordReview, resolveReviewLink, reviewRequestsFor, revokeReviewRequest } from "./review-links";
 
 const T0 = new Date("2026-09-23T12:00:00.000Z");
@@ -181,5 +183,26 @@ describe("review links (D-018)", () => {
     const review = createReviewRequest(db, { target_type: "response_item", target_id: answer.response_item_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: T0 });
     if (!review.ok) throw new Error(review.message);
     expect(recordExpertAnswer(db, { token: review.token, answer_text: "Hi", now: T0 })).toMatchObject({ ok: false });
+  });
+
+  it("tells the expert the question was reworded after their link was made, not before", () => {
+    const { db, rfp, answer, dani } = seed();
+    const q = db
+      .insert(sme_questions)
+      .values({ rfp_id: rfp.rfp_id, requirement_id: answer.requirement_id, domain: "security", sme_person_id: dani.person_id, subject: "MFA coverage", body: "Is MFA enforced?", status: "awaiting_response" })
+      .returning()
+      .get();
+    // Reworded before the link exists: the expert only ever sees these words.
+    expect(setQuestionWords(db, { sme_question_id: q.sme_question_id, body: "Is MFA enforced for admins?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true });
+    const later = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: new Date(Date.now() + 60_000) });
+    if (!later.ok) throw new Error(later.message);
+    expect(expertQuestionFor(db, later.request).question?.updated_at).toBeNull();
+
+    const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: T0 });
+    if (!link.ok) throw new Error(link.message);
+    expect(setQuestionWords(db, { sme_question_id: q.sme_question_id, body: "Is MFA enforced for admins and service accounts?", actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: true });
+    const shown = expertQuestionFor(db, link.request).question!;
+    expect(shown.body).toBe("Is MFA enforced for admins and service accounts?");
+    expect(shown.updated_at).toEqual(expect.any(String));
   });
 });

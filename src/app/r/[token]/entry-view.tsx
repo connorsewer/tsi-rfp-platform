@@ -337,7 +337,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
         {!done && <FirstTouch who={firstName(requester)} kind="question" />}
       </header>
 
-      <Card id="ask-h" title={p.question.subject} bodyClassName="p-4 sm:p-5">
+      <Card id="ask-h" title={p.question.subject} meta={p.question.updated_at ? `Updated ${formatDeadlineTime(p.question.updated_at, null)}` : undefined} bodyClassName="p-4 sm:p-5">
         <p className="font-reading text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
       </Card>
 
