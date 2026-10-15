@@ -17,6 +17,8 @@ import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
+import { Card } from "@/components/tsi/card";
+import { Sheet } from "@/components/tsi/sheet";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
@@ -198,10 +200,12 @@ export function DocumentView({
 
         {brief && !print && (
           // Without an outline (or on a narrow page), the brief sits above the page instead.
-          <WriterBriefCard brief={brief} yours={yours} className={cn("rounded-md border border-border bg-surface p-4", outline && "@4xl:hidden")} />
+          <Card as="div" className={cn(outline && "@4xl:hidden")} bodyClassName="p-4">
+            <WriterBriefCard brief={brief} yours={yours} />
+          </Card>
         )}
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
-        <article ref={keepPlace} className={cn("w-full min-w-0 rounded-md border border-border py-10", print ? "paper mx-auto max-w-[51rem] px-6 shadow-raised @3xl:px-18" : "max-w-[72rem] bg-surface px-6 @2xl:px-12")}>
+        <Sheet ref={keepPlace} print={print}>
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
               {s.title && (
@@ -259,7 +263,7 @@ export function DocumentView({
               </div>
             </section>
           ))}
-        </article>
+        </Sheet>
       </div>
     </div>
   );

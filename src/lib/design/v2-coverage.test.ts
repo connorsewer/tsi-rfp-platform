@@ -74,8 +74,8 @@ describe("design v2 coverage", () => {
       strings(text).some(
         (c) => /(?<![\w-])rounded-(md|lg|xl)(?![\w-])/.test(c) && has(c, "border") && !has(c, "border-dashed") && (has(c, "bg-surface") || has(c, "shadow-raised")),
       );
-    // The card itself, and the work panel the cards sit on.
-    const own = new Set(["components/tsi/card.tsx", "components/shell/app-shell.tsx"]);
+    // The card itself, the work panel the cards sit on, and the Document's sheet (paper, not a card).
+    const own = new Set(["components/tsi/card.tsx", "components/shell/app-shell.tsx", "components/tsi/sheet.tsx"]);
     expect(offenders(handBuilt).filter((f) => !own.has(f))).toEqual([...HAND_BUILT_CARDS].sort());
   });
 

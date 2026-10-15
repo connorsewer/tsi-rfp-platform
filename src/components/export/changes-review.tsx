@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/tsi/card";
 import { Check, ChevronRight, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -470,7 +471,8 @@ export function ChangesReview({
         </div>
       ))}
       {rows.length > 0 && (
-        <ul className={cn(framed && "rounded-md border border-border bg-surface px-4")}>
+        <Framed on={framed}>
+        <ul className={cn(framed && "px-4")}>
           {rows.map((row) => (
             <ChangeCard
               key={row.change_id}
@@ -489,7 +491,13 @@ export function ChangesReview({
             </ChangeCard>
           ))}
         </ul>
+        </Framed>
       )}
     </div>
   );
+}
+
+/** On a page of its own, the list sits in a card (D-206); inside another card (an entry's Proposed changes) it doesn't. */
+function Framed({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return on ? <Card as="div">{children}</Card> : <>{children}</>;
 }
