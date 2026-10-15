@@ -18,7 +18,7 @@ import { DeleteRecord } from "@/components/shell/delete-record";
 import { deleteContentAction } from "@/app/work/delete-actions";
 import { contentDeletePreview } from "@/lib/library/delete";
 import { actorName } from "@/lib/shell/people";
-import { suggestOwner } from "@/lib/library/owner-suggest";
+import { askOwner, suggestOwner } from "@/lib/library/owner-suggest";
 import {
   acceptSuggestionsAction,
   assignOwner,
@@ -152,7 +152,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               saveAndApprove={approved ? saveAndApprove.bind(null, item.content_item_id) : undefined}
               copy={item.origin === "document_library" ? undefined : { trustStatus: item.trust_status, conditions: detail.conditions }}
               wordHref={`/content/${item.content_item_id}/word`}
-              review={canWrite ? { people: detail.people, create: createItemReviewLink.bind(null, item.content_item_id) } : undefined}
+              review={canWrite ? { people: detail.people, create: createItemReviewLink.bind(null, item.content_item_id), owner: askOwner(item.owner_id, signed.personId, roster) } : undefined}
               actions={
                 !canWrite ? (
                   <WhoCan action="app/content/[id]/actions.ts saveContentEdit" act="edit, send for review or decide trust" />

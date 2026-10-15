@@ -230,3 +230,18 @@ export function acceptEveryOwnerSuggestion(db: Db, input: { actor_id: string; no
   });
   return assigned ? { ok: true, assigned, people: people.size, batch_id } : { ok: false, message: "Every entry the expert map covers has an owner." };
 }
+
+/**
+ * B6: whom "Ask <owner> to confirm" goes to on an entry. The owner, when they are on the People
+ * list and aren't the person looking; an owner records the decision themselves.
+ */
+export function askOwner(owner_id: string | null | undefined, viewer_id: string, roster: Map<string, string>): { id: string; name: string } | null {
+  if (!owner_id || owner_id === viewer_id) return null;
+  const name = roster.get(owner_id);
+  return name ? { id: owner_id, name } : null;
+}
+
+/** Whether anyone is on the expert map now, so an empty By expert card can say which empty it is. */
+export function anyoneOnMap(db: Db): boolean {
+  return !!db.select({ id: domain_owners.domain_owner_id }).from(domain_owners).where(isNull(domain_owners.effective_to)).get();
+}

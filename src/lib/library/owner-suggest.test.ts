@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, domain_owners, people, workflow_events } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
+import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, askOwner, everySuggested, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
 import { undoBulkChange } from "./bulk";
 
 function seed(db: Db) {
@@ -145,5 +145,17 @@ describe("owner suggestions (D-042)", () => {
     expect(ownerOf(s.soc.content_item_id)).toBeNull();
     expect(ownerOf(s.audited.content_item_id)).toBeNull();
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [] })).toEqual({ ok: false, message: "Pick at least one entry." });
+  });
+});
+
+describe("Ask the owner to confirm (B6)", () => {
+  const roster = new Map([["p-ana", "Ana Ruiz"]]);
+  it("names the owner when they are someone else on the People list", () => {
+    expect(askOwner("p-ana", "p-me", roster)).toEqual({ id: "p-ana", name: "Ana Ruiz" });
+  });
+  it("offers nothing to the owner themselves, for no owner, or for someone no longer listed", () => {
+    expect(askOwner("p-ana", "p-ana", roster)).toBeNull();
+    expect(askOwner(null, "p-me", roster)).toBeNull();
+    expect(askOwner("p-gone", "p-me", roster)).toBeNull();
   });
 });
