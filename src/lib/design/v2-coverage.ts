@@ -66,6 +66,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "settings/agents": 5,
   "settings/system": 5,
   "settings/system/activity": 5,
+  "settings/system/ask-flags": 5,
   "settings/system/cases": 5,
   "settings/system/labels": 5,
   policy: 5,

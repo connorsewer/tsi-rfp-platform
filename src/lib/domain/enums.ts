@@ -279,6 +279,8 @@ export const ASK_SCOPE = ["rfp", "across", "library"] as const;
 export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interrupted", "needs_you", "over_allowance", "failed"] as const;
 /** Whose words a saved part is: the person's message, or Ask's answer. */
 export const ASK_ROLE = ["user", "assistant"] as const;
+/** What a super admin decides about a turn a person flagged as wrong: a real miss to make a test of, or an answer that was fine. */
+export const ASK_FLAG_LABEL = ["miss", "fine"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
 export const CONTENT_TYPE = [

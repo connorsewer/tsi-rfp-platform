@@ -70,6 +70,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/people/actions.ts addPersonFile": FILE,
   "app/settings/people/actions.ts savePerson": OPERATOR,
   "app/settings/people/actions.ts setPersonLeft": OPERATOR,
+  "app/settings/system/ask-flags/actions.ts labelFlagAction": "a super admin's own call on whether Ask's answer was a miss (D-116's rule: the label is the person's own read); Ask never reads the page",
   "app/settings/system/cases/actions.ts labelCaseAction": LABEL,
   "app/settings/system/cases/actions.ts undoCaseAction": LABEL,
   "app/settings/system/email-actions.ts sendTestEmailAction": ADMIN,

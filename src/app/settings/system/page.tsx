@@ -41,6 +41,7 @@ import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
 import { wordDeskLine, wordDeskOn } from "@/lib/write/word-out";
 import { askTrace } from "@/lib/ask/trace";
+import { openFlagCount } from "@/lib/ask/turn-flags";
 import { runningVersion, versionLine } from "@/lib/settings/version";
 import { cspMode } from "@/lib/shell/csp";
 import { cspReportCounts } from "@/lib/shell/csp-report";
@@ -86,6 +87,7 @@ export default async function SystemSettingsPage() {
   const kept = operatorEmails() !== null && !isOperator ? operatorWhoCan() : null;
   // Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
   const trace = (await superAdmin()).ok ? await askTrace(db) : null;
+  const flagged = trace ? openFlagCount(db) : 0;
   // What Ask may do here, named with the switch for the next thing.
   const ask = askMode();
   // What the page script policy blocked this week, per rule.
@@ -585,9 +587,14 @@ export default async function SystemSettingsPage() {
             id="ask"
             title="Ask"
             summary={[ASK_MODE[ask.mode], trace.turns ? traceSummary(trace) : null].filter(Boolean).join(" · ")}
-            description={`${askModeLine(ask)} Below, each turn Ask ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation.`}
+            description={`${askModeLine(ask)} Below, each turn Ask ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation or flagged an answer as wrong.`}
           >
             <TraceTable trace={trace} />
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link href="/settings/system/ask-flags" className={buttonVariants({ size: "sm", variant: flagged > 0 ? "default" : "secondary" })}>
+                {flagged > 0 ? `Look at ${flagged} flagged ${flagged === 1 ? "answer" : "answers"}` : "Flagged answers"}
+              </Link>
+            </div>
           </SettingsGroup>
         )}
 

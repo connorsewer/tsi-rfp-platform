@@ -325,6 +325,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setAreaCover: ["superAdmin"],
     setPersonLeft: ["operator", "superAdmin"],
   },
+  "app/settings/system/ask-flags/actions.ts": {
+    labelFlagAction: ["superAdmin"],
+  },
   "app/settings/system/backup-actions.ts": {
     backupNowAction: ["operator"],
     checkBackupAction: ["operator"],

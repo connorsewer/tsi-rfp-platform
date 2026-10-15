@@ -213,6 +213,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-207 | 2026-10-14 | A super admin's AI allowance is $50 a day, and a super admin can see the app as a writer (Nikki's 14 Oct call) | here |  |
 | D-208 | 2026-10-14 | Where the RFP's words reach the page: lead-ins above their question, boilerplate that asks something confirmed, instructions checked against drafts | here | Amends D-121 |
 | D-209 | 2026-10-14 | A person makes a gate, a routed instruction becomes one, and the reader's details on a row are correctable | here |  |
+| D-216 | 2026-10-15 | "This was wrong": a person flags an Ask answer, a super admin turns real misses into eval cases | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -951,3 +952,13 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Read again** keeps a row someone made a gate (`touchedRequirementIds`).
 - Red-team row R-257. No migration.
 - `src/lib/extract/{details,gate-mark,edit,requirement-actions,requirement-previews,requirement-undo,requirements-view,reread}.ts`, `src/lib/write/owners.ts`, `src/lib/ask/{undo,views/requirements}.ts`, `src/components/extract/{requirement-edit,requirements-view}.tsx`, `src/app/rfps/[rfp_id]/requirements/`
+
+## D-216 · 2026-10-15 · "This was wrong": a person flags an Ask answer, a super admin turns real misses into eval cases
+- **Why.** Ask's evals are written from what we expect people to ask. The misses that matter are the ones people hit, and until now nothing carried one from a conversation to a test. (Borrowed from the agent-native review, 15 Oct; Connor approved it with the other two.)
+- **The flag.** Under a finished answer (done or stopped) the person presses **This was wrong** and may add one line (500 characters). It is theirs: they can change the line or take the flag back, on their own turns only, viewers included (`/api/ask/flag`, outside the parity scan like Conversations' pin and share; `turn-flags.ts`). It is not a change to a record, so it writes no workflow event and Ask has no act for it.
+- **Who sees it.** The panel says so beside the line: flagging shows that question and Ask's answer to the people who check Ask. They are the super admins, on Settings › System › Flagged answers (`ask_turn_flags`, migration 0054). No other page reads another person's words. The flag is never sent to a model and never read into a later turn (a test holds `historyFor`).
+- **Looking at it.** A super admin calls each flag a real miss or fine (`label`, one call each, and "Look at it again" puts it back; the person changing their line also puts it back). It is the person's own read, so Ask has no act for it (parity `ASK_EXCLUDED`) and the page has no Ask view (`NO_VIEW`, cap 8 to 9).
+- **Into a test.** `scripts/ask-case-from-turn.ts <turn_id>` writes `evals/ask/stubs/R-NN.json`: the message and up to four before it, the page (the RFP as `{DRAFT}`), who asked by role, `expect` empty, and what the person and Ask said in `note`. Nothing reads `stubs/`. A person writes `expect`, rewords any real name or number, moves it to `evals/ask/scenarios/` and re-records it; until then no Ask key moves.
+- **Kept and gone.** The flag lives and dies with its turn: the 90 days, or the person deleting the conversation, takes it (`ON DELETE CASCADE`); erasing a person deletes their conversations and so their flags.
+- No Ask text, tool or view changes, so no stored step moves (`EMBEDDINGS=off eval:ci`: 0 not scored).
+- `src/lib/ask/{turn-flags,case-stub}.ts`, `src/app/api/ask/flag/`, `src/app/settings/system/ask-flags/`, `src/components/ask/{flag-turn,flag-review,turn-view}.tsx`, `scripts/ask-case-from-turn.ts`, `docs/evals/ask.md` › Real use

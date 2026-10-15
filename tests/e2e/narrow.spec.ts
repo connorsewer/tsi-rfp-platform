@@ -37,6 +37,7 @@ const PAGES = [
   "/settings/agents",
   "/settings/system",
   "/settings/system/activity",
+  "/settings/system/ask-flags",
   "/settings/system/cases",
   "/settings/system/labels",
   ...STAGES.map((s) => `/rfps/${SGI}/${s}`),
