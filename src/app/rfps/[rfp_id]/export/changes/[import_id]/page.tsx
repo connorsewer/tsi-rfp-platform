@@ -2,7 +2,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
 import { formatDateTime } from "@/components/rfp/dates";
-import { SectionHeading } from "@/components/tsi/page-header";
+import { Card } from "@/components/tsi/card";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
 import { decideRfpChange, placeChangeAction, placeFactAction } from "../../../drafting/actions";
@@ -29,25 +29,30 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   // D-204: the file's comments are on their threads now, so here they are a count, not a list.
   const fromWord = fromWordLine(view.import.summary.comments);
   return (
-    <div className="flex max-w-[76ch] flex-col gap-3">
-      <div className="flex flex-col gap-0.5">
-        {/* The RFP header owns the page's h1; this is the stage's section title. */}
-        <SectionHeading title={<>Changes from {view.import.file_name}</>} />
-        <p className="text-table text-muted-foreground">
-          Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
+    <div className="flex max-w-[76ch] flex-col gap-4">
+      {/* The RFP header owns the page's h1; the file is this card's title. */}
+      <Card
+        id="from-file-h"
+        title={<>Changes from {view.import.file_name}</>}
+        actions={
           <TextLink inline href={`/rfps/${rfp_id}/export#s-word`}>
             Back to Export
           </TextLink>
+        }
+        bodyClassName="flex flex-col gap-1 p-4 text-table text-pretty text-muted-foreground"
+      >
+        <p>
+          Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged
         </p>
-      </div>
-      {fromWord && (
-        <p className="text-table text-pretty text-muted-foreground">
-          {fromWord}.{" "}
-          <TextLink inline href={`/rfps/${rfp_id}/drafting/document`}>
-            Read them on the Document
-          </TextLink>
-        </p>
-      )}
+        {fromWord && (
+          <p>
+            {fromWord}.{" "}
+            <TextLink inline href={`/rfps/${rfp_id}/drafting/document`}>
+              Read them on the Document
+            </TextLink>
+          </p>
+        )}
+      </Card>
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
       <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
     </div>
@@ -82,13 +87,8 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: Pick<WordExtras,
   };
   const parts = [`${count(extras.loose.length, "paragraph")} typed outside the answer boxes`];
   return (
-    <section aria-labelledby="also-in-file" className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
-      <div className="flex flex-col gap-0.5">
-        <h2 id="also-in-file" className="text-table font-semibold">
-          Also in the file
-        </h2>
-        <p className="text-table text-pretty text-muted-foreground">{parts.join(" and ")}. They don&rsquo;t change any answer; they&rsquo;re here so nothing written in Word is lost. Work what matters into its answer.</p>
-      </div>
+    <Card id="also-in-file" title="Also in the file" meta={extras.loose.length} bodyClassName="flex flex-col gap-3 p-4">
+      <p className="text-table text-pretty text-muted-foreground">{parts.join(" and ")}. They don&rsquo;t change any answer; they&rsquo;re here so nothing written in Word is lost. Work what matters into its answer.</p>
       <ul className="flex flex-col gap-3">
         {extras.loose.map((l, i) => (
           <li key={`l${i}`} className="flex flex-col gap-1 border-l-2 border-border-strong pl-3 text-table">
@@ -97,6 +97,6 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: Pick<WordExtras,
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

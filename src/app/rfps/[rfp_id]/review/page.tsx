@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
+import { Card } from "@/components/tsi/card";
 import { notFound } from "next/navigation";
 import { dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -108,8 +109,17 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                   </p>
                 </div>
                 {packet.items.map((entry) => (
-                  <article key={entry.response_item.response_item_id} className="flex flex-col gap-2 border-t border-border pt-4 text-table">
-                    <p className="text-meta text-muted-foreground">{fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}</p>
+                  <Card
+                    key={entry.response_item.response_item_id}
+                    as="div"
+                    title={fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}
+                    actions={
+                      <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`}>
+                        Open in Answers
+                      </TextLink>
+                    }
+                    bodyClassName="flex flex-col gap-2 p-4 text-table"
+                  >
                     <p className="text-pretty">{entry.requirement.requirement_text}</p>
                     <h3 className={H3}>What they&rsquo;re asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">
@@ -133,10 +143,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       ))}
                       {entry.evidence.length === 0 && <li>No source was recorded for this answer.</li>}
                     </ul>
-                    <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`} className="self-start">
-                      Open in Answers
-                    </TextLink>
-                  </article>
+                  </Card>
                 ))}
               </section>
             )}
