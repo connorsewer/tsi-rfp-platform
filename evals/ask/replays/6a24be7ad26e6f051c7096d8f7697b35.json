@@ -1,0 +1,73 @@
+{
+ "key": "6a24be7ad26e6f051c7096d8f7697b35",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d153946b30b5c19006ad1e41704e887d292c364276dad585d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d153946b30b5c19006ad1e41704e887d292c364276dad585d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d153946b30b5c19006ad1e41704e887d292c364276dad585d",
+   "delta": "The authorization card is ready. Enter the work and hour cap, then press it to authorize pre-decision work under your name. Nothing has been authorized yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d153946b30b5c19006ad1e41704e887d292c364276dad585d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d153946b30b5c19006ad1e41704e887d292c364276dad585d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6969,
+     "noCache": 3,
+     "cacheRead": 6769,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6969,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 6769
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7036
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d153946b30b5c19006ad1e416675487d28b782ff0223e6a97",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

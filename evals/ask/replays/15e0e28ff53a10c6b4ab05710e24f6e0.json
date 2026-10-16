@@ -1,0 +1,73 @@
+{
+ "key": "15e0e28ff53a10c6b4ab05710e24f6e0",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e7b548c874f623006ad1e1741b9087d2a2619ad2b5d517e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e7b548c874f623006ad1e1741b9087d2a2619ad2b5d517e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e7b548c874f623006ad1e1741b9087d2a2619ad2b5d517e4",
+   "delta": "Addendum 2 makes four changes to SGI RFP 26-26:\n\n- Questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal, rather than on award**. [[⟨id:9⟩]]\n- Proponents must describe how they would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e7b548c874f623006ad1e1741b9087d2a2619ad2b5d517e4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e7b548c874f623006ad1e1741b9087d2a2619ad2b5d517e4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5875,
+     "noCache": 3,
+     "cacheRead": 5334,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 205,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5875,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 5334
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e7b548c874f623006ad1e173917887d28226655d09d133db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
