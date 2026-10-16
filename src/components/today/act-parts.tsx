@@ -1,5 +1,6 @@
 import {
   MessageSquareText,
+  MessageSquareReply,
   MessageSquareShare,
   MessagesSquare,
   BadgeCheck,
@@ -75,6 +76,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   crm_create: Link2,
   background_stalled: TimerOff,
   sign_in_locked: LockKeyhole,
+  feedback_answered: MessageSquareReply,
 };
 
 /**

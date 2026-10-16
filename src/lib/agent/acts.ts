@@ -94,6 +94,7 @@ export function agentPrincipal(db: Db, agent: AgentIdentity, correlation_id: str
 export const KEPT_OPS: Readonly<Record<string, string>> = {
   ask_library: "A library search that spends: Ask reads the library through a page view, and an agent keeps this read.",
   ask_person: "The request lane itself (D-079).",
+  feedback_reply: "Answers a person's feedback note as Signet (D-239): a note to the sender about the app, not an act on a record.",
 };
 
 /** The ops a definition serves in place of while the switch is on, and what an agent calls instead. */

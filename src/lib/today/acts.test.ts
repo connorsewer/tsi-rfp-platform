@@ -192,6 +192,9 @@ describe("openActs", () => {
     const asked = db.select().from(S.requirements).where(eq(S.requirements.rfp_id, sgiId)).get()!;
     const thread = crypto.randomUUID();
     db.insert(S.answer_comments).values({ comment_id: thread, thread_id: thread, rfp_id: sgiId, requirement_id: asked.requirement_id, body: "Nikki, is this still right?", author_id: "neil.carter", author_name: "Neil Carter", for_person_id: NIKKI }).run();
+    // feedback_answered needs an answer on a note Nikki sent that she hasn't opened (D-239).
+    const note = db.insert(S.feedback_notes).values({ actor_id: NIKKI, kind: "bug", body: "The gate toggle is missing", via: "button" }).returning().get();
+    db.insert(S.feedback_replies).values({ note_id: note.note_id, author_id: "agent.triage", body: "Fixed." }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));

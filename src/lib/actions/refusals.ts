@@ -294,6 +294,12 @@ export const REFUSALS = {
     next: "Add or change it yourself in Settings, Everyone's notes for Signet.",
   }),
 
+  feedback_empty: () => ({ code: "invalid_input", did: "That feedback wasn't sent", why: "it has no words", next: "Say what's wrong or what you'd like, then send it." }),
+  feedback_long: (a: { max: number }) => ({ code: "invalid_input", did: "That wasn't sent", why: `feedback is ${a.max.toLocaleString("en-US")} characters at most`, next: "Say it shorter, or send it as two notes." }),
+  feedback_picture: () => ({ code: "invalid_input", did: "That feedback wasn't sent", why: "the screenshot isn't a PNG or JPEG of 10 MB or less", next: "Take the screenshot again, or send the note without it." }),
+  feedback_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that feedback isn't yours to answer, or it no longer exists", next: "Open My feedback to see your notes." }),
+  feedback_today: (a: { max: number }) => ({ code: "invalid_input", did: "That feedback wasn't sent", why: `one person sends ${a.max} notes a day at most`, next: "Send the rest tomorrow, or put them in one note." }),
+
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Signet can't act here." }),
   as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),

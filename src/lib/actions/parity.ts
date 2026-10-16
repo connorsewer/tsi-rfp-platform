@@ -28,6 +28,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/actions.ts uploadLibraryCopy": FILE("library_upload_copy"),
   "app/content/bulk-actions.ts replacePreview": PREVIEW,
   "app/content/search/actions.ts composeLibraryAnswer": "composes an answer from the entries the person picked on the page; Ask answers from the library itself with library_search",
+  "app/feedback/actions.ts answerFeedbackAction": "an answer on a feedback note is the sender's own words or the team's, can't be taken back, and says where the note stands; Ask never answers or settles one on anyone's behalf (D-239)",
   "app/intake/actions.ts addRoutePerson": "adds the someone new an intake item's routing names, the step before the routing it serves; Ask adds a person with person_add, on a card",
   "app/intake/actions.ts importEmailFiles": FILE("intake_import_emails"),
   "app/onboarding-actions.ts answerHowAction": TOUR,
