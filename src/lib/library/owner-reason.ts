@@ -23,3 +23,6 @@ export function suggestionReason(s: SuggestionBasis): string {
 export function rfpLead(s: Pick<SuggestionBasis, "basis" | "rfp">): string | null {
   return s.basis === "rfp" && s.rfp ? `who ${s.rfp.how} it in ${s.rfp.name}` : null;
 }
+
+/** The reason on the record when the Undo on a "Make … owner" toast takes the suggestion back. */
+export const UNDO_REASON = "Undid the suggested owner";
