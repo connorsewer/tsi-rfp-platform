@@ -108,6 +108,11 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   ask_note_same: [{ did: "That note wasn't kept", for: "for you", group: "Your notes for Signet" }],
   ask_notes_full: [{ max: 20, for: "for everyone", group: "Everyone's notes for Signet" }],
   ask_note_missing: [],
+  feedback_empty: [],
+  feedback_long: [{ max: 4000 }],
+  feedback_picture: [],
+  feedback_missing: [],
+  feedback_today: [{ max: 30 }],
   ask_note_outside: [{ did: "That note wasn't kept" }],
   insight_not_table: [],
 };
