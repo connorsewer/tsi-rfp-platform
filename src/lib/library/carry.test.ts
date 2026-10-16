@@ -585,7 +585,7 @@ describe("watching the loop (D-226 step 6)", () => {
     const calls: string[] = [];
     const judge = storingJudge(db, 0.9);
     const read = await readContradictions(db, { judge: async (state, questions, o) => (calls.push(questions[0].id), judge(state, questions, { ...o, cache: true })) }, { since: "2026-10-01T00:00:00.000Z" });
-    expect(read).toMatchObject({ entries: 1, judge_calls: 1, conflicts: 1, capped: false });
+    expect(read).toMatchObject({ entries: 1, judge_calls: 1, conflicts: 1, capped: false, failed: 0 });
     expect(calls).toHaveLength(1);
     const flagged = (id: string) => ((entryOf(db, id).metadata as { refine?: { conflicts_with?: Array<{ id: string }> } }).refine?.conflicts_with ?? []).map((c) => c.id);
     expect(flagged(s.entry.content_item_id)).toEqual([rival.content_item_id]);
@@ -594,6 +594,18 @@ describe("watching the loop (D-226 step 6)", () => {
     // Read again, it costs nothing: the verdict is cached for these words.
     expect((await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-01T00:00:00.000Z" })).judge_calls).toBe(0);
     // Nothing taken since: nothing read.
-    expect(await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-23T00:00:00.000Z" })).toEqual({ entries: 0, judge_calls: 0, conflicts: 0, capped: false });
+    expect(await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-23T00:00:00.000Z" })).toEqual({ entries: 0, judge_calls: 0, conflicts: 0, capped: false, failed: 0 });
+  });
+
+  it("says when Jev couldn't read, rather than reading as clean", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    const OPTIONAL = "Multi-factor authentication is optional for remote staff and is not used on client-facing systems at this time.";
+    db.insert(content_items).values({ title: "Do you require multi-factor authentication?", content_type: "atomic_answer", content_text_or_reference: OPTIONAL, content_hash: contentHash("mfa2", OPTIONAL), origin: "app", trust_status: "approved_trusted" }).run();
+    const read = await readContradictions(db, { judge: async () => { throw new Error("Jev is down"); } }, { since: "2026-10-01T00:00:00.000Z" });
+    expect(read).toMatchObject({ entries: 1, conflicts: 0, failed: 1 });
+    expect(read.failed).toBe(read.judge_calls);
   });
 });

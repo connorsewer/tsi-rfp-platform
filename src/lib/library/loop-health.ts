@@ -114,6 +114,8 @@ export interface ContradictionRead {
   conflicts: number;
   /** Jev's cap stopped the read before it finished. */
   capped: boolean;
+  /** Pairs Jev couldn't read (no key, or Jev down). When every call failed, the card says the check did not run. */
+  failed: number;
 }
 
 /** Jev calls one weekly read may make. Each is one pair; the cache means a pair is read once per wording. */
@@ -122,12 +124,14 @@ export const CONTRADICTION_CAP = 100;
 /**
  * Step 6's contradiction read, run by the weekly sweep: Jev reads whether each entry the library
  * took words into since `since` contradicts another approved entry, with the refine pass's own
- * conflict question and cache. It only flags (the Library's "Conflicting facts"); a person decides.
- * Nothing runs when the library took nothing.
+ * conflict question and cache. Jev only flags (the Library's "Conflicting facts"); a person decides.
+ * The pass itself is the full model-free refine write that import and compare already make (lexical
+ * folds, quality flags, variant tags, a reindex where those change). Nothing runs when the library
+ * took nothing.
  */
 export async function readContradictions(db: Db, deps: RefineDeps, opts: { since: string; cap?: number; correlation_id?: string }): Promise<ContradictionRead> {
   const ids = carriedEntries(db, opts.since);
-  if (!ids.size) return { entries: 0, judge_calls: 0, conflicts: 0, capped: false };
+  if (!ids.size) return { entries: 0, judge_calls: 0, conflicts: 0, capped: false, failed: 0 };
   const r = await refineLibrary(db, deps, { judgeOnly: ids, maxJudgeCalls: opts.cap ?? CONTRADICTION_CAP, concurrency: 4, correlation_id: opts.correlation_id ?? randomUUID() });
   const conflicts = db
     .select({ meta: content_items.metadata, trust: content_items.trust_status })
@@ -135,5 +139,5 @@ export async function readContradictions(db: Db, deps: RefineDeps, opts: { since
     .where(inArray(content_items.content_item_id, [...ids]))
     .all()
     .filter((x) => !isRetired(x.trust) && ((x.meta as { refine?: Refine } | null)?.refine?.conflicts_with?.length ?? 0) > 0).length;
-  return { entries: ids.size, judge_calls: r.judge_calls, conflicts, capped: r.stopped === "judge_cap" };
+  return { entries: ids.size, judge_calls: r.judge_calls, conflicts, capped: r.stopped === "judge_cap", failed: r.failed };
 }
