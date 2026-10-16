@@ -74,7 +74,7 @@ describe("a flagged turn as a scenario stub", () => {
     });
     const note = String(made.stub.note);
     expect(note).toContain("They said: It's Walt.");
-    expect(note).toContain("Ask said: Neil does.");
+    expect(note).toContain("Signet said: Neil does.");
     expect(note).toContain("Tools it called: page_read.");
     expect(note).not.toContain(wrong);
     expect(note).not.toContain(rfp_id);

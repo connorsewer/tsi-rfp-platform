@@ -94,7 +94,7 @@ describe("keeping a table on Insights, as an act (D-217)", () => {
     expect(removeTable(db, atButton("W1"), row.table_id)).toMatchObject({ ok: true });
   });
 
-  it("keeps only a table Ask drew in the person's own conversation", async () => {
+  it("keeps only a table Signet drew in the person's own conversation", async () => {
     const t = await turn("W1");
     const w2: Principal = { ...t.asAsk, ...principalFor(fx, "W2") };
     for (const r of [await preview(KEEP, w2, { call: t.call }), await runAction(KEEP, w2, { call: t.call }, { db })]) expect(said(r)).toBe(sentence(REFUSALS.conversation_missing()));

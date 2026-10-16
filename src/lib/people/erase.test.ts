@@ -206,11 +206,11 @@ describe("erasePerson", () => {
     expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, maya.person_id)).get()!.actor_id).toBe(actor);
   });
 
-  it("waits while Ask is still answering them", () => {
+  it("waits while Signet is still answering them", () => {
     const { db, maya, actor } = seed();
     const t = askTurn(db, actor, maya.person_id, "Still going");
     db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, t.turn_id)).run();
-    expect(eraseBlockers(db, maya.person_id, NOW)).toEqual([{ text: "Ask is still answering them. Try again once it finishes.", href: null }]);
+    expect(eraseBlockers(db, maya.person_id, NOW)).toEqual([{ text: "Signet is still answering them. Try again once it finishes.", href: null }]);
   });
 
   it("refuses when the app records its own work under the same id", () => {

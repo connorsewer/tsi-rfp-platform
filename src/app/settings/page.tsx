@@ -185,12 +185,12 @@ export default async function SettingsPage() {
 
         {/* D-215: what Ask reads after its own instructions, in people's words. A viewer has no notes of their own and reads the team's. */}
         {notes && writes && (
-          <SettingsGroup id="ask-notes" title="Your notes for Ask" meta={noteCount(notes.mine.length)} description="Ask reads these in every conversation of yours. One line each, in your words: how you like things said, or what to check first.">
+          <SettingsGroup id="ask-notes" title="Your notes for Signet" meta={noteCount(notes.mine.length)} description="Signet reads these in every conversation of yours. One line each, in your words: how you like things said, or what to check first.">
             <AskNotes scope="mine" notes={notes.mine} canEdit actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
           </SettingsGroup>
         )}
         {notes && (writes || notes.team.length > 0) && (
-          <SettingsGroup id="ask-team-notes" title="Everyone's notes for Ask" meta={noteCount(notes.team.length)} description={`Ask reads these in everyone's conversations. ${writes ? "Any writer" : "A writer"} adds, changes or removes them.`}>
+          <SettingsGroup id="ask-team-notes" title="Everyone's notes for Signet" meta={noteCount(notes.team.length)} description={`Signet reads these in everyone's conversations. ${writes ? "Any writer" : "A writer"} adds, changes or removes them.`}>
             <AskNotes scope="team" notes={notes.team} canEdit={writes} actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
           </SettingsGroup>
         )}

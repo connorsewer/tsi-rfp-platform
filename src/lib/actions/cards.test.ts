@@ -161,7 +161,7 @@ describe("press", () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
     vi.stubEnv("ASK_ACTS", "");
-    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button." });
     expect(runs).toBe(0);
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
     expect(events("proposed_change.accepted")).toEqual([]);
@@ -427,7 +427,7 @@ describe("cardViews", () => {
   it("holds every card once Ask can't act, so no button presses into a refusal", async () => {
     const { db, turn_id, card_id } = await onTurn();
     vi.stubEnv("ASK_ACTS", "");
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.");
+    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.");
   });
 
   it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {

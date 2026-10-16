@@ -31,7 +31,7 @@ export type Note = { note_id: string; scope: NoteScope; text: string };
 /** Who a list is for, in the app's words. */
 export const FOR: Record<NoteScope, string> = { mine: "for you", team: "for everyone" };
 /** Each list's name on Settings, as a refusal points to it. */
-export const GROUP: Record<NoteScope, string> = { mine: "Your notes for Ask", team: "Everyone's notes for Ask" };
+export const GROUP: Record<NoteScope, string> = { mine: "Your notes for Signet", team: "Everyone's notes for Signet" };
 
 /** A note's words as they're kept: one line, its spaces evened out. */
 export const noteText = (text: string) => text.replace(/\s+/g, " ").trim();

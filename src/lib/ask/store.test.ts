@@ -168,7 +168,7 @@ describe("Retry resumes the failed turn", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
     // Still running: which press started it can't be told, so the sentence names neither.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
     failed(db, first);
     expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
@@ -176,7 +176,7 @@ describe("Retry resumes the failed turn", () => {
     const claimed = resumeTurn(db, joanna, first, at(MIN));
     expect(claimed).toMatchObject({ ok: true, turn: { turn_id: first, status: "running", retries: 1, note: null, finished_at: null } });
     // A second press, or a new message, finds it running: Retry pressed twice, or Keep going, reads the same.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Ask is still working on this answer. Wait for it, or stop it." });
+    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
     expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
 
     endTurn(db, first, "done");
@@ -198,7 +198,7 @@ describe("Retry resumes the failed turn", () => {
       expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true, turn: { retries: n } });
     }
     failed(db, t);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: Ask has tried this 3 times. Ask it again in your own words." });
+    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: Signet has tried this 3 times. Ask it again in your own words." });
     expect(turnRow(db, t)).toMatchObject({ status: "failed", retries: 3 });
   });
 
@@ -314,7 +314,7 @@ describe("Keep going carries a paused turn on", () => {
     const { db, conversation_id } = setup();
     const t = turn(db, conversation_id);
     paused(db, t);
-    expect(resumeTurn(racedTo(db, t, "running"), joanna, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Ask is already carrying this on. Wait for its answer." });
+    expect(resumeTurn(racedTo(db, t, "running"), joanna, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Signet is already carrying this on. Wait for its answer." });
     endTurn(db, t, "paused", "Paused at $0.50.");
     expect(resumeTurn(racedTo(db, t, "stopped"), joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer isn't paused. Ask again from the box." });
   });

@@ -39,7 +39,7 @@ export function AskNotes({ scope, notes, canEdit, actorName, max, limit, add, ed
           ))}
         </ul>
       )}
-      {canEdit && (notes.length >= limit ? <p className={HELP}>Ask keeps up to {limit} notes here. Remove one to add another.</p> : <AddNote scope={scope} actorName={actorName} max={max} add={add} />)}
+      {canEdit && (notes.length >= limit ? <p className={HELP}>Signet keeps up to {limit} notes here. Remove one to add another.</p> : <AddNote scope={scope} actorName={actorName} max={max} add={add} />)}
     </div>
   );
 }
@@ -109,7 +109,7 @@ function NoteForm({ label, act, actorName, max, start, keyOf, submit, done }: { 
           {label}
         </label>
         <Input id={`${id}-text`} name="text" value={text} onChange={(e) => setText(e.target.value)} autoFocus placeholder="Say dates as Oct 14, not 10/14" />
-        <p className={HELP}>One line, up to {max} characters. Ask follows it where it fits; how Ask works comes first.</p>
+        <p className={HELP}>One line, up to {max} characters. Signet follows it where it fits; how Signet works comes first.</p>
       </div>
       <ActFooter
         act={act}
