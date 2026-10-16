@@ -27,7 +27,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           as="h1"
           title={<>Signet was updated</>}
           body={
-            <span role="alert">A new version was released while this page was open, so your last change didn&rsquo;t go through. Copy anything you typed first, then reload the page and make the change again.</span>
+            <span role="alert">A new version was released while this page was open. Copy anything you typed first, then reload the page. If you were saving a change, make it again.</span>
           }
           action={
             <Button type="button" onClick={() => window.location.reload()}>
