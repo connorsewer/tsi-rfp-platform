@@ -73,6 +73,7 @@ const EVENT_LABEL: Record<string, string> = {
   "required_artifact.kind_changed": "Moved between forms and exhibits",
   "required_artifact.edited": "Required form corrected",
   "required_artifact.unmerged": "Required form separated from a repeat",
+  "exhibit.place_set": "Where an exhibit goes out set",
   "package_item.corrected": "Package file details corrected",
   "decision_package.generated": "Decision package generated",
   "bid_decision.recorded": "Bid decision recorded",

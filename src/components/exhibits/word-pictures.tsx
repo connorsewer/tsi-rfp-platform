@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { decidePictureAction } from "@/app/rfps/[rfp_id]/exhibits/actions";
-import { ChangesReview, type Decide, type Place, type PlaceFact } from "@/components/export/changes-review";
+import { ChangesReview, type AcceptApprove, type Decide, type Place, type PlaceFact } from "@/components/export/changes-review";
 import { Card } from "@/components/tsi/card";
 import { Button } from "@/components/ui/button";
 import { useCanWrite } from "@/components/shell/who-can";
@@ -45,12 +45,14 @@ export function WordChanges({
   decide,
   place,
   placeFact,
+  acceptApprove,
 }: {
   rfpId: string;
   importId: string;
   pictures: PictureView[];
   rows: ChangeRow[];
   decide: Decide;
+  acceptApprove?: AcceptApprove;
   place?: Place;
   placeFact?: PlaceFact;
 }) {
@@ -121,7 +123,7 @@ export function WordChanges({
         </Card>
       )}
       {rows.length > 0 ? (
-        <ChangesReview rows={rows} decide={decide} place={place} placeFact={placeFact} resolves also={{ count: open.length, run: acceptAll }} />
+        <ChangesReview rows={rows} decide={decide} acceptApprove={acceptApprove} place={place} placeFact={placeFact} resolves also={{ count: open.length, run: acceptAll }} />
       ) : (
         canWrite &&
         open.length > 1 && (

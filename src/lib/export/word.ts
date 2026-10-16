@@ -5,9 +5,10 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { parseInline } from "@/lib/text/rich";
+import { parseInline, plainText } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { destinations, fillsSheet } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
@@ -269,6 +270,8 @@ export async function answersWorkingCopy(
   // D-233: the pictures the answers show, read once.
   const figures = figureFiles(db, rfp_id);
   let people = 0;
+  // D-250: an answer bound for the buyer's spreadsheet says which sheet and cell, so the person in Word knows where it lands.
+  const places = destinations(db, rfp_id);
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
@@ -308,7 +311,8 @@ export async function answersWorkingCopy(
       if (!box.placed.has(i)) whole.push(r.ids);
     });
     body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
-    const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
+    const cell = q.answer_slot && fillsSheet(places.get(q.requirement_id)) ? `Goes in the buyer's spreadsheet, sheet ${q.answer_slot.sheet}, cell ${q.answer_slot.cell}` : null;
+    const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null, cell].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
     // The page's own sentence, approved or not; it never says "approved".
     if (answer && untouched.has(answer.response_item_id)) body.push(para(AI_UNTOUCHED_LINE, { size: 17, color: GREY, italics: true, after: 80 }));
@@ -361,4 +365,42 @@ export async function libraryWorkingCopy(db: Db, content_item_ids: string[]): Pr
   );
   const file_name = one ? `${safeName(one.title)} - ${day()}.docx` : `Library entries (${editable.length}) - ${day()}.docx`;
   return { buffer, file_name, count: editable.length };
+}
+
+/**
+ * D-250: the Portal answers document. Each question whose answer goes in the buyer's portal, in the RFP's
+ * order, its answer as plain text to copy into the portal's field, with its length against any limit.
+ * Nothing in it comes back: the portal is where the words go, so it carries no answer boxes.
+ */
+export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: readonly string[]): Promise<{ buffer: Buffer; file_name: string; count: number; approved: number }> {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error("No such RFP.");
+  const wanted = new Set(requirement_ids);
+  const questions = inDocumentOrder(db, rfp_id).filter((r) => wanted.has(r.requirement_id) && r.kind === "question");
+  if (!questions.length) throw new Error("No answers go in the buyer's portal.");
+  const latest = latestResponses(db, rfp_id);
+  const fix = labelFixer(db, rfp_id);
+  const body: Paragraph[] = [];
+  let approved = 0;
+  for (const q of questions) {
+    const answer = latest.get(q.requirement_id);
+    const ok = answer?.status === "approved" || answer?.status === "final";
+    if (ok) approved++;
+    const words = answer ? textForMode(plainText(answer.response_text), "s").trim() : "";
+    const length = words.length;
+    const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
+    body.push(heading([fix(q.source_label), q.requirement_text].filter(Boolean).join(" · "), 2));
+    body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
+    for (const block of (words || " ").split(/\n{2,}/)) body.push(new Paragraph({ spacing: { after: 120 }, children: block.split("\n").map((line, i) => new TextRun({ text: xmlSafe(line), break: i > 0 ? 1 : undefined })) }));
+  }
+  const buffer = await brandedDocx(
+    {
+      title: rfp.rfp_name,
+      subtitle: "Portal answers",
+      lines: [`${day()}.`, "Each answer that goes in the buyer's portal, as plain text to copy into its field. Edits made here don't come back to the RFP: change an answer in Signet and download this again."],
+    },
+    body,
+  );
+  const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - portal answers - ${day()}.docx`;
+  return { buffer, file_name, count: questions.length, approved };
 }

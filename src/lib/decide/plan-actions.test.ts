@@ -29,6 +29,7 @@ function inputs(ids: { rfp_id: string; task_id: string; milestone_id: string }):
     plan_draw: { rfp_id },
     plan_sort_forms: { rfp_id },
     plan_move_form: { rfp_id, required_artifact_id: "ra-1", kind: "form" },
+    exhibit_place_set: { rfp_id, required_artifact_id: "ra-1", goes_in: "upload" },
     plan_edit_form: { rfp_id, required_artifact_id: "ra-1", name: "Signed addenda", timing: null, condition: null },
     plan_unmerge_form: { rfp_id, required_artifact_id: "ra-1" },
     plan_confirm: { rfp_id, tier: "standard", override_reason: "", kickoff_waiver_reason: "" },

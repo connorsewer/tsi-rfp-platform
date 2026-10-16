@@ -21,6 +21,13 @@ export const moveFormAction = serverAction("plan_move_form", (rfp_id: string, re
   kind: kind === "form" ? "form" : "document",
 }));
 
+/** D-250: an exhibit goes in the Word appendices or is a file we upload; an empty value hands it back to the suggestion. */
+export const exhibitPlaceAction = serverAction("exhibit_place_set", (rfp_id: string, required_artifact_id: string, goes_in: string) => ({
+  rfp_id,
+  required_artifact_id,
+  goes_in: goes_in === "upload" || goes_in === "appendix" ? goes_in : null,
+}));
+
 /** D-210: a writer corrects a form's name, when it is due, or its case. */
 export const editFormAction = serverAction("plan_edit_form", (rfp_id: string, required_artifact_id: string, formData: FormData) => {
   const timing = String(formData.get("timing") ?? "");

@@ -29,6 +29,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
 import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
+import { EXHIBIT_PLACE_WORDS } from "@/lib/exhibits/exhibit-place";
 import { FormEdit } from "@/components/decide/form-edit";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
@@ -43,6 +44,7 @@ import { cn } from "@/lib/utils";
 import {
   moveFormAction,
   editFormAction,
+  exhibitPlaceAction,
   unmergeFormAction,
   runPlanGeneration,
   sortFormsAction,
@@ -566,10 +568,23 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
             {/* D-210: what the sort folded in as a repeat, so a wrong fold can be seen and separated. */}
             {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
+            {/* D-250: an exhibit goes in the Word appendices unless it is a file we upload to the buyer apart. */}
+            {a.place && (a.place.from === "own" || a.place.value === "upload") && (
+              <span className="text-meta text-pretty text-muted-foreground">
+                Goes in: {EXHIBIT_PLACE_WORDS[a.place.value]} · {a.place.from === "own" ? `set by ${a.place.by ?? "a person"}` : `suggested: ${a.place.reason.replace(/^./, (c) => c.toLowerCase())}`}
+              </span>
+            )}
             {(edit || move) && (
               <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
                 {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
                 {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
+                {edit && a.place && (
+                  <FormMove
+                    label={a.place.value === "upload" ? "Put it in the appendices" : "Upload it separately"}
+                    move={exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload")}
+                  />
+                )}
+                {edit && a.place?.from === "own" && <FormMove label="Back to the suggestion" move={exhibitPlaceAction.bind(null, rfp_id, a.id, "")} />}
               </span>
             )}
           </span>

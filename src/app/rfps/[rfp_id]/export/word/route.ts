@@ -7,6 +7,7 @@ import { docxResponse } from "@/lib/export/download";
 import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { wordRefused } from "@/lib/export/takes-word";
 import { answersWorkingCopy } from "@/lib/export/word";
+import { exportPlaces } from "@/lib/export/places";
 import { writer } from "@/lib/shell/me";
 import { documentOf } from "@/lib/write/document";
 import { wordDeskOn, wordNotes } from "@/lib/write/word-out";
@@ -34,7 +35,10 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
       const file = await exportApprovedDocx(db, rfp_id, actor, { reuse: true });
       return docxResponse(fs.readFileSync(file), path.basename(file));
     }
-    const requirement_ids = url.searchParams.getAll("requirement").filter(Boolean);
+    // D-250: `?place=spreadsheet_via_word` is the working copy of the answers worked in Word, then filled into the buyer's spreadsheet.
+    const viaWord = url.searchParams.get("place") === "spreadsheet_via_word";
+    const requirement_ids = viaWord ? exportPlaces(db, rfp_id).viaWord : url.searchParams.getAll("requirement").filter(Boolean);
+    if (viaWord && !requirement_ids.length) return new Response("No answers are worked in Word for the buyer's spreadsheet.", { status: 404 });
     const signed = gate.me;
     const desk = wordDeskOn();
     const out = desk && url.searchParams.get("out") === "1";

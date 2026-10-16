@@ -634,6 +634,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   plan_draw: (r) => r && `/rfps/${r}/plan`,
   plan_sort_forms: (r) => r && `/rfps/${r}/plan`,
   plan_move_form: (r) => r && `/rfps/${r}/plan`,
+  exhibit_place_set: (r) => r && `/rfps/${r}/plan`,
   plan_save_kickoff_answers: (r) => r && `/rfps/${r}/plan`,
   // Every plan asks them, so they land on the list of RFPs, as the act refreshes.
   plan_set_kickoff_questions: () => "/rfps",

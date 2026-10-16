@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@/components/tsi/card";
-import { Check, ChevronRight, Pencil, X } from "lucide-react";
+import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -16,6 +16,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
+
+/** D-250: "Accept and approve", one press for a change to an approved answer. */
+export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
 export type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
@@ -190,10 +193,12 @@ function ChangeCard({
   setEditing,
   compact,
   resolves,
+  acceptApprove,
   children,
 }: {
   row: ChangeRow;
   decide: Decide;
+  acceptApprove?: AcceptApprove;
   onPlaced: (placed: Placed) => void;
   busy: boolean;
   locked: boolean;
@@ -207,11 +212,11 @@ function ChangeCard({
 }) {
   const canWrite = useCanWrite();
   // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
-  const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
+  const [chose, setChose] = useState<"accepted" | "rejected" | "approved" | null>(null);
   const [open, setOpen] = useState(false);
   // The person can change the proposal in the preview before it is saved.
   const [text, setText] = useState(row.editable);
-  const on = (d: "accepted" | "rejected") => busy && chose === d;
+  const on = (d: "accepted" | "rejected" | "approved") => busy && chose === d;
   const act = (decision: "accepted" | "rejected") => {
     setChose(decision);
     onDecide(row.change_id, async () => {
@@ -221,6 +226,16 @@ function ChangeCard({
         if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
         toast(r.message);
       } else toast.error(r.message);
+    });
+  };
+  // D-250: accepts, waits while the checks read the new words, then approves them where Approve would.
+  const acceptAndApprove = () => {
+    if (!acceptApprove) return;
+    setChose("approved");
+    onDecide(row.change_id, async () => {
+      const r = await acceptApprove({ change_id: row.change_id, seen_version: row.current_version });
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
     });
   };
   // D-204: "Accept and resolve" is one press and one Undo: nothing is written while the toast offers Undo.
@@ -302,6 +317,13 @@ function ChangeCard({
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : "Accept"}
           </Button>
+          {/* D-250: only on a change to approved words, so they aren't approved twice; the edit box offers plain Accept. */}
+          {acceptApprove && row.approved && !editing && (
+            <Button size="sm" variant="outline" disabled={locked || (busy && !on("approved")) || row.blocked.length > 0} pending={on("approved")} onClick={acceptAndApprove}>
+              {!on("approved") && <CheckCheck aria-hidden className="size-3.5" />}
+              Accept and approve
+            </Button>
+          )}
           {/* Shown only when the change rewrites words an open thread is on; the edit box reads its own words, so it offers plain Accept. */}
           {resolves && row.threads > 0 && !editing && (
             <Button size="sm" variant="outline" disabled={locked || busy || row.blocked.length > 0} onClick={acceptAndResolve}>
@@ -366,9 +388,12 @@ export function ChangesReview({
   framed = true,
   resolves = false,
   also,
+  acceptApprove,
 }: {
   rows: ChangeRow[];
   decide: Decide;
+  /** D-250: offered on each change to an approved answer. */
+  acceptApprove?: AcceptApprove;
   place?: Place;
   placeFact?: PlaceFact;
   layout?: "list" | "table";
@@ -503,6 +528,7 @@ export function ChangesReview({
               setEditing={edit(row.change_id)}
               compact={layout === "table"}
               resolves={resolves}
+              acceptApprove={acceptApprove}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>
