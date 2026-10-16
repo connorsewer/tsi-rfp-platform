@@ -524,6 +524,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
+      // D-235: open gates to their experts, from Requirements.
+      gate_ask_experts: { ...any, requirement_ids: ["q-1"], sme_person_id: null },
       // The library's confirm acts: no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },

@@ -266,7 +266,18 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
 export const NO_MARKERS = "No answers from this app were found in that file. Upload a copy that was downloaded from here; a file that was retyped or pasted into a new document loses the markers.";
 
 export type UploadResult =
-  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts; pictures: number }
+  | {
+      ok: true;
+      document_import_id: string;
+      found: number;
+      unchanged: number;
+      changed: number;
+      unknown: number;
+      comments?: FromWordCounts;
+      pictures: number;
+      /** Answers or entries whose box held a picture the upload can't bring back, so the words say so (D-236). */
+      pictures_left: number;
+    }
   | { ok: false; message: string };
 
 const latestAnswer = (db: Db, requirement_id: string) =>
@@ -306,6 +317,9 @@ export async function importEditedDocument(
   let unchanged = 0;
   // D-233: pictures in the answers' boxes that differ from their graphics, each a row to decide.
   const pictureRows: ReturnType<typeof picturesToDecide> = [];
+  // D-236: a box whose picture has nothing to be decided against (a library entry, or an answer the
+  // copy had no version of) keeps its words only; the upload counts it so nobody thinks it was saved.
+  let left = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -325,6 +339,7 @@ export async function importEditedDocument(
         continue;
       }
       // D-233: the box's pictures are compared with the answer's graphics on their own rows; the words without them.
+      if (!base && item.pictures.length) left++;
       const shown = base?.response_text ?? "";
       const pics = base ? picturesToDecide(db, { rfp_id: req.rfp_id, requirement_id: req.requirement_id, base_text: shown, base_version: base.version, pictures: item.pictures }) : [];
       pictureRows.push(...pics);
@@ -354,6 +369,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
+      if (item.pictures.length) left++;
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;
@@ -415,7 +431,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures: pictureRows.length };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures: pictureRows.length, pictures_left: left };
 }
 
 /** One upload with its proposed changes, for the review page. */

@@ -9,6 +9,7 @@ import { decideProposed as decideChange } from "@/lib/changes/proposed";
 import { changeRows } from "./changes-view";
 import { documentImport, importEditedDocument, readTaggedDocx } from "./upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "./word";
+import { libraryCopyOutcome, rfpCopyOutcome } from "./upload-lines";
 import { PLACEHOLDER, citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
@@ -31,6 +32,14 @@ function seed() {
 }
 
 /** Plays the part of Word: swaps text inside the document XML, optionally as a tracked insertion. */
+/** D-236: a picture pasted into a box, drawn from a picture the package already holds (the cover's). */
+async function pastedPicture(buffer: Buffer): Promise<string> {
+  const rels = await (await JSZip.loadAsync(buffer)).file("word/_rels/document.xml.rels")!.async("string");
+  const rId = /<Relationship\b[^>]*Id="([^"]+)"[^>]*Target="media\/[^"]+"/.exec(rels)?.[1];
+  expect(rId).toBeTruthy();
+  return `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:docPr id="99" name="Pasted"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${rId}"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+
 async function editInWord(buffer: Buffer, edits: Array<[string, string]>, tracked?: { insert: string; after: string; author: string }): Promise<Buffer> {
   const zip = await JSZip.loadAsync(buffer);
   let xml = await zip.file("word/document.xml")!.async("string");
@@ -203,6 +212,43 @@ describe("Word round trip", () => {
     const [change] = documentImport(db, r.document_import_id)!.changes;
     expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
+  });
+
+  it("says when a new answer came back with a picture, on the page and on Ask's card alike (D-236)", async () => {
+    const { db, rfp_id, q3 } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const picture = await pastedPicture(buffer);
+    // 4.03 had no answer: Word writes one over its placeholder, with a picture beside the words.
+    const zip = await JSZip.loadAsync(buffer);
+    let xml = await zip.file("word/document.xml")!.async("string");
+    const tag = formatTag({ target_type: "response_item", target_id: q3.requirement_id, version: 0, mode: "w" });
+    const at = xml.indexOf(tag);
+    const content = xml.indexOf("<w:sdtContent>", at) + "<w:sdtContent>".length;
+    const contentEnd = xml.indexOf("</w:sdtContent>", content);
+    xml = `${xml.slice(0, at)}${xml.slice(at, content).replace("<w:showingPlcHdr/>", "")}<w:p><w:r><w:t>Sessions time out.</w:t></w:r>${picture}</w:p>${xml.slice(contentEnd)}`;
+    zip.file("word/document.xml", xml);
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, changed: 1, pictures: 0, pictures_left: 1 });
+    if (!r.ok) throw new Error(r.message);
+    // One line for the Upload edited copy and for Ask's card, which both say rfpCopyOutcome.
+    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toBe("1 answer changed, 2 unchanged. 1 answer in the file had a picture the app didn't keep. Keep the Word file for it.");
+  });
+
+  it("says when a library entry came back with a picture, which an entry's upload doesn't keep (D-236)", async () => {
+    const { db, entry } = seed();
+    const { buffer } = await libraryWorkingCopy(db, [entry.content_item_id]);
+    const picture = await pastedPicture(buffer);
+    const file = await editInWord(buffer, [["Mail, phone and online.</w:t></w:r>", `Mail, phone and online.</w:t></w:r>${picture}`]]);
+    expect((await readTaggedDocx(file)).items.find((i) => i.tag.target_id === entry.content_item_id)?.pictures).toHaveLength(1);
+    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: file, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, unchanged: 1, changed: 0, pictures: 0, pictures_left: 1 });
+    if (!r.ok) throw new Error(r.message);
+    expect(libraryCopyOutcome(r).message).toBe("No entry changed, 1 unchanged. 1 entry in the file had a picture the app didn't keep. Keep the Word file for it.");
+    // Nothing left behind, nothing said.
+    expect(libraryCopyOutcome({ ...r, pictures_left: 0 }).message).toBe("No entry changed, 1 unchanged.");
+    expect(libraryCopyOutcome({ ...r, pictures_left: 2 }).message).toContain("2 entries in the file had a picture the app didn't keep. Keep the Word file for those.");
   });
 
   it("carries bold, italic and bullets to Word and back unchanged (D-060)", async () => {

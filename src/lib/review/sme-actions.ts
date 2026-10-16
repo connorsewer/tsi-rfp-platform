@@ -18,6 +18,7 @@ import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { deskLapsed, expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
 import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
+import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -408,6 +409,78 @@ export const SME_ACTIONS = {
     },
   }),
 
+  /**
+   * D-235. Open gates picked on Triage > Requirements go to the experts who own their rows (or one person the
+   * card names), one expert question per gate, all on each person's one link for the RFP (D-212). The question's
+   * words are the app's (`gateQuestion`), the press approves sending them, and a new link is shown once per person
+   * under `packets`, which only the button and the card's maker read (`TOKEN_KEYS`). Deciding the gate stays a
+   * person's act on its own form.
+   */
+  gate_ask_experts: defineAction({
+    name: "gate_ask_experts",
+    title: "Send gates to their experts",
+    describe: "Sends open gates to the experts who own their rows, as expert questions on each person's one link for the RFP.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1, { error: "Pick at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
+      sme_person_id: z.string().min(1).nullish().describe("One person on the People list to send every gate to, or null to send each gate to its row's owner."),
+    }),
+    person: [],
+    preview: (i, { db }) => {
+      const plan = planGateAsk(db, i);
+      if (!plan.ok) return refuse("invalid_input", plan.message);
+      if (!plan.items.length) return refuse("invalid_input", `Nothing to send. ${leftOut(plan.skipped)}`);
+      const per = new Map<string, { name: string; n: number }>();
+      for (const it of plan.items) {
+        const p = per.get(it.person.person_id) ?? { name: it.person.name, n: 0 };
+        p.n += 1;
+        per.set(it.person.person_id, p);
+      }
+      const how = emailOn(db) ? "emailed" : "shown once to paste";
+      const to = [...per.values()].map((p) => `${p.n === 1 ? "1 gate" : `${p.n} gates`} to ${p.name}`).join(", ");
+      return {
+        says: `Send ${to} as expert questions, under your name, on their links for this RFP. A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
+        shows: { gates: plan.items.map((it) => `${it.label} to ${it.person.name}`) },
+        versions: Object.fromEntries(plan.items.map((it) => [`requirement_gates:${it.gate.gate_id}`, digest(it.gate.final_disposition, it.person.person_id)])),
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: async (i, { db, principal }) => {
+      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id ?? null, actor_id: principal.actor_id });
+      if (!sent.ok) return { ok: false, message: sent.message };
+      if (!sent.sent.length) return { ok: false, message: `Nothing was sent. ${leftOut(sent.skipped)}` };
+      const packets: { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null }[] = [];
+      const lines: string[] = [];
+      for (const s of sent.sent) {
+        const gates = s.labels.length === 1 ? `Gate ${s.labels[0]}` : `${s.labels.length} gates`;
+        if (!s.path) {
+          lines.push(`${gates} on ${s.name}'s link for this RFP, which works until ${monthDay(s.desk.expires_at)}. Tell them it's there.`);
+          continue;
+        }
+        const mailed = await emailLink(db, {
+          kind: "expert_question",
+          person_id: s.person_id,
+          path: s.path,
+          requested_by: principal.actor_id,
+          review_ids: s.review_ids,
+          rfp_id: i.rfp_id,
+          due_at: s.due_at,
+          expires_at: s.desk.expires_at,
+          topic: s.labels.length === 1 ? s.topic : `${s.labels.length} gates: can TSI meet them?`,
+          body: s.labels.length === 1 ? s.body : `Gates ${s.labels.join(", ")} are on your link. Each says what the RFP asks and what we need to know.`,
+        });
+        packets.push({ path: s.path, expires_at: s.desk.expires_at, reviewer: s.name, gates: s.labels.length, emailed_to: mailed.sent ? mailed.to : null });
+        // The link's own note says to paste it when nothing was emailed, so the message doesn't say it twice.
+        lines.push(`${gates} for ${s.name}: ${s.replaced ? "new link, and their earlier one for this RFP stopped working." : "link made."} ${linkNote(mailed, "")}`.trim());
+      }
+      return { ok: true, message: [...lines, sent.skipped.length ? leftOut(sent.skipped) : ""].filter(Boolean).join(" "), packets };
+    },
+  }),
+
   /** What the expert said, pasted by a person. D-037: the reply is read against the question and its draft before it is recorded. */
   sme_answer_record: defineAction({
     name: "sme_answer_record",
@@ -466,4 +539,12 @@ function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string
   const who = person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.name : null;
   const r = q.requirement_id ? db.select({ source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
   return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
+}
+
+const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", no_owner: "no owner", already_asked: "already out to them", not_a_gate: "not a gate" };
+
+/** "Left out: 4.2 (no owner), 4.5 (already decided)." */
+function leftOut(skipped: GateAskSkipped[]): string {
+  if (!skipped.length) return "";
+  return `Left out: ${skipped.map((s) => `${s.label} (${WHY[s.why]})`).join(", ")}.`;
 }
