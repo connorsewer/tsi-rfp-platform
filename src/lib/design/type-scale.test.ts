@@ -85,6 +85,9 @@ describe("type scale", () => {
       // D-222: an exhibit's name is its row's title cell; Upload's "Tie to a requirement" is a control label.
       "components/exhibits/answer-exhibits.tsx",
       "components/exhibits/exhibits-view.tsx",
+      // D-233: "Graphic" and "Place it after" are control labels; a picture row's title is its row's title cell.
+      "components/exhibits/put-graphic.tsx",
+      "components/exhibits/word-pictures.tsx",
       "components/write/facts-registry.tsx",
     ]);
     const src = join(process.cwd(), "src");

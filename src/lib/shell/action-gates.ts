@@ -200,6 +200,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     uploadExhibitVersion: ["writer"],
     uploadExhibits: ["writer"],
     restoreExhibitVersion: ["writer"],
+    // D-233: a graphic in an answer, and a picture from a Word copy.
+    putFigureAction: ["writer"],
+    takeFigureOutAction: ["writer"],
+    moveFigureAction: ["writer"],
+    decidePictureAction: ["writer"],
   },
   "app/rfps/[rfp_id]/package/actions.ts": {
     addFiles: ["acting"],

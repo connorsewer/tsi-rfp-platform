@@ -73,3 +73,7 @@ export const untieExhibitAction = serverAction("exhibit_untie", (rfp_id: string,
 export const takeOffExhibitAction = serverAction("exhibit_take_off", (rfp_id: string, exhibit_id: string) => ({ rfp_id, exhibit_id }));
 export const putBackExhibitAction = serverAction("exhibit_put_back", (rfp_id: string, exhibit_id: string) => ({ rfp_id, exhibit_id }));
 export const restoreExhibitVersion = serverAction("exhibit_use_version", (rfp_id: string, exhibit_id: string, version_id: string) => ({ rfp_id, exhibit_id, version_id }));
+export const putFigureAction = serverAction("answer_figure_insert", (rfp_id: string, requirement_id: string, exhibit_id: string, after: number | null) => ({ rfp_id, requirement_id, exhibit_id, after }));
+export const takeFigureOutAction = serverAction("answer_figure_remove", (rfp_id: string, requirement_id: string, exhibit_id: string) => ({ rfp_id, requirement_id, exhibit_id }));
+export const moveFigureAction = serverAction("answer_figure_move", (rfp_id: string, requirement_id: string, exhibit_id: string, way: "up" | "down") => ({ rfp_id, requirement_id, exhibit_id, way }));
+export const decidePictureAction = serverAction("word_picture_decide", (rfp_id: string, picture_id: string, decision: "accepted" | "rejected") => ({ rfp_id, picture_id, decision }));

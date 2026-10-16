@@ -51,9 +51,12 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
   const [show, setShow] = useState<Show>("all");
   const [find, setFind] = useState("");
   const canWrite = useCanWrite();
-  const loose = rows.filter((e) => e.ties.length === 0).length;
+  // D-233: a graphic inside an answer is used there; one used nowhere is "not used yet".
+  const unused = (e: ExhibitView) => e.ties.length === 0 && e.in_answers.length === 0;
+  const loose = rows.filter(unused).length;
+  const answerOnly = rows.filter((e) => e.number === null).length;
   const needle = find.trim().toLowerCase();
-  const shown = rows.filter((e) => (show === "all" || (show === "tied" ? e.ties.length > 0 : e.ties.length === 0)) && (!needle || e.name.toLowerCase().includes(needle)));
+  const shown = rows.filter((e) => (show === "all" || (show === "tied" ? !unused(e) : unused(e))) && (!needle || e.name.toLowerCase().includes(needle)));
   const nameOf = (actor: string) => names[actor] ?? actor;
 
   const acts = canWrite && (
@@ -93,7 +96,8 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
         <>
           <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @2xl:px-6">
             <p className="text-table text-muted-foreground tabular-nums">
-              <span className="text-foreground">{rows.length === 1 ? "1 exhibit" : `${rows.length} exhibits`}</span>
+              <span className="text-foreground">{rows.length - answerOnly === 1 ? "1 exhibit" : `${rows.length - answerOnly} exhibits`}</span>
+              {answerOnly > 0 && <> · {answerOnly === 1 ? "1 graphic only in an answer" : `${answerOnly} graphics only in answers`}</>}
               {loose > 0 && (
                 <>
                   {" "}
@@ -108,7 +112,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
                 onValueChange={(v) => setShow(v as Show)}
                 options={[
                   { value: "all", label: `All exhibits · ${rows.length}` },
-                  { value: "tied", label: `Tied · ${rows.length - loose}` },
+                  { value: "tied", label: `Used · ${rows.length - loose}` },
                   { value: "loose", label: `Not used yet · ${loose}` },
                 ]}
                 className="h-7 w-auto"
@@ -128,7 +132,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
                   No.
                 </TableHead>
                 <TableHead className="w-auto">Exhibit</TableHead>
-                <TableHead className="w-[200px] @max-xl:w-[112px]">Tied to</TableHead>
+                <TableHead className="w-[200px] @max-xl:w-[112px]">Used on</TableHead>
                 <TableHead hide="3xl" className="w-[170px]">
                   Type
                 </TableHead>
@@ -152,13 +156,18 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
                     </span>
                   </TableCell>
                   <TableCell top className="max-w-0 tabular-nums">
-                    {e.ties.length === 0 ? (
+                    {unused(e) ? (
                       <span className="font-semibold">Not used yet</span>
                     ) : (
                       <span className="flex min-w-0 flex-col @xl:flex-row @xl:flex-wrap @xl:gap-x-2">
                         {e.ties.map((t) => (
                           <a key={t.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className={cn(LINK_ALONE, "w-fit")}>
                             {t.label}
+                          </a>
+                        ))}
+                        {e.in_answers.map((t) => (
+                          <a key={`in-${t.requirement_id}`} href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className={cn(LINK_ALONE, "w-fit")}>
+                            {t.label} in the answer
                           </a>
                         ))}
                       </span>

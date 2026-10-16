@@ -14,6 +14,8 @@ import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
 import { initialsOf, threadsForWord } from "@/lib/comments/word";
 import { APP_AUTHOR } from "./word-extras";
+import { figureOf } from "@/lib/exhibits/figures";
+import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -92,11 +94,17 @@ export interface WordRange {
  * comes back unedited matches its words exactly. D-204: each range whose words are inside one
  * paragraph carries its comments on those words; `placed` says which ones found their words.
  */
-function bodyParagraphs(body: string, ranges: readonly WordRange[] = []): { paragraphs: Paragraph[]; placed: Set<number> } {
+function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures?: ReadonlyMap<string, FigureFile>): { paragraphs: Paragraph[]; placed: Set<number> } {
   const placed = new Set<number>();
-  const blocks = xmlSafe(body).split(/\n{2,}/).filter((b) => b.trim());
+  // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
+  const blocks = xmlSafe(body)
+    .split(/\n{2,}/)
+    .filter((b) => b.trim())
+    .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
   const paragraphs = blocks.map((block) => {
+    const figure = figureOf(block);
+    if (figure) return figureParagraph(figures!.get(figure)!);
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -139,10 +147,24 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = []): { para
   return { paragraphs, placed };
 }
 
-/** An item's words inside a tagged content control, so an edited copy can be matched back. */
-export function taggedBody(tag: Parameters<typeof formatTag>[0], alias: string, words: string, ranges: readonly WordRange[] = []): { paragraphs: Paragraph[]; placed: Set<number> } {
+/** D-233: a graphic in an answer, its own paragraph, with alt text naming the exhibit so it is known when the file comes back. */
+function figureParagraph(f: FigureFile): Paragraph {
+  return new Paragraph({
+    spacing: { after: 120 },
+    children: [new ImageRun({ type: f.type, data: f.bytes, transformation: shownSize(f), altText: { name: f.name, title: f.name, description: figureAlt(f.exhibit_id) } })],
+  });
+}
+
+/** An item's words inside a tagged content control, so an edited copy can be matched back. Its graphics go in at their spots (D-233). */
+export function taggedBody(
+  tag: Parameters<typeof formatTag>[0],
+  alias: string,
+  words: string,
+  ranges: readonly WordRange[] = [],
+  figures?: ReadonlyMap<string, FigureFile>,
+): { paragraphs: Paragraph[]; placed: Set<number> } {
   const marker = (t: string) => new Paragraph({ children: [text(t)] });
-  const { paragraphs, placed } = bodyParagraphs(textForMode(words, tag.mode), ranges);
+  const { paragraphs, placed } = bodyParagraphs(textForMode(words, tag.mode), ranges, figures);
   return { paragraphs: [marker(START(formatTag(tag), alias)), ...paragraphs, marker(END)], placed };
 }
 
@@ -243,6 +265,8 @@ export async function answersWorkingCopy(
   const keys = new Map<number, string>();
   // D-204: every open thread goes out as Word comments under their authors, on its words in the box.
   const threads = threadsForWord(db, rfp_id, questions.map((q) => q.requirement_id));
+  // D-233: the pictures the answers show, read once.
+  const figures = figureFiles(db, rfp_id);
   let people = 0;
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
@@ -277,7 +301,7 @@ export async function answersWorkingCopy(
       if (t.quote && answer) ranges.push({ quote: t.quote, ids });
       else whole.push(ids);
     }
-    const box = taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? "", ranges);
+    const box = taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? "", ranges, figures);
     // Words no longer in one paragraph of the box: the thread goes on the question line, as a whole-answer one does.
     ranges.forEach((r, i) => {
       if (!box.placed.has(i)) whole.push(r.ids);

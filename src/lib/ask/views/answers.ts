@@ -10,7 +10,8 @@ import { actorName } from "@/lib/shell/people";
 import { outside, typed } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
 import { entryWords } from "./library";
-import { exhibitsFor } from "@/lib/exhibits/read";
+import { exhibitsFor, figureNamer } from "@/lib/exhibits/read";
+import { figuresAsWords, withoutFigures } from "@/lib/exhibits/figures";
 import { exhibitsForAsk } from "./exhibits";
 import { rfpLines } from "./lines";
 
@@ -35,6 +36,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
   const r = detail.requirement;
   const lines = rfpLines(db, params.rfp_id);
   const item = detail.item;
+  const graphic = figureNamer(db, params.rfp_id);
 
   const sections = new Map<string, AnswerRow[]>();
   for (const row of p.rows.filter((x) => matchesFilter(x, filter, query.q))) sections.set(row.section, [...(sections.get(row.section) ?? []), row]);
@@ -102,8 +104,9 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
                 latest_version: detail.latestVersion,
                 versions: detail.versions,
                 status: item.status,
-                text: stripMarkers(item.response_text),
-                characters: item.response_text.length,
+                // D-233: a graphic reads as "[Graphic: name]"; the count is the words'.
+                text: stripMarkers(figuresAsWords(item.response_text, graphic)),
+                characters: withoutFigures(item.response_text).length,
                 by: item.edited_by ? name(item.edited_by) : item.ai_run_id ? "first draft" : null,
                 restored_from: item.restored_from,
                 reused_from: p.reused,

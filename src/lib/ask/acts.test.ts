@@ -212,6 +212,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_copy_same: { row: "the question copied into", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_restore: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  // D-233: a graphic put in, taken out or moved is a new version of the answer, on its question's row.
+  answer_figure_insert: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_figure_remove: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_figure_move: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

@@ -13,6 +13,8 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
+import { figureFiles } from "@/lib/exhibits/figure-files";
+import { figureIds } from "@/lib/exhibits/figures";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -57,8 +59,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const aiLine = policy.export.ai_unedited_line.value;
   const aiUnedited = rows.filter((r) => untouched.has(r.answer.response_item_id)).length;
 
+  // D-233: the pictures the approved answers show; a new version of one is a new file.
+  const figures = figureFiles(db, rfp_id, [...new Set(rows.flatMap((r) => figureIds(r.answer.response_text)))]);
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.requirement_text}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id)]);
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -78,7 +82,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
     children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
-    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text).paragraphs);
+    children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     const cited = answer.source_content_item_ids
       .map((id) => sources.get(id))

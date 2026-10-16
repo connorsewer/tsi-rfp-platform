@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { RequirementFind } from "./requirement-find";
 import { typeWords, ACCEPT } from "./exhibits-view";
 import { useExhibitActs } from "./use-exhibit-acts";
+import { useFigureActs } from "./answer-figure";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
 const size = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
@@ -26,6 +27,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
   const e = data.exhibit;
   const canWrite = useCanWrite();
   const acts = useExhibitActs(data.rfp_id, onChanged);
+  const figureActs = useFigureActs(data.rfp_id);
   const [page, setPage] = useState(1);
   const [tying, setTying] = useState(false);
   const [all, setAll] = useState(false);
@@ -103,6 +105,30 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           </div>
         )}
       </section>
+
+      {e.in_answers.length > 0 && (
+        <section aria-labelledby="in-answers-h" className="flex flex-col gap-1.5 border-t border-divider pt-3">
+          <h3 id="in-answers-h" className="text-table font-semibold">
+            In answers
+          </h3>
+          <ul className="flex flex-col">
+            {e.in_answers.map((t) => (
+              <li key={t.requirement_id} className="grid grid-cols-[1fr_auto] items-start gap-2 py-1 text-table">
+                <Link href={`/rfps/${data.rfp_id}/drafting?requirement=${t.requirement_id}`} className={cn(LINK_ALONE, "w-fit tabular-nums")}>
+                  {t.label}&rsquo;s answer
+                </Link>
+                {canWrite ? (
+                  <button type="button" disabled={figureActs.pending} onClick={() => figureActs.takeOut(t.requirement_id, e.exhibit_id, onChanged)} aria-label={`Take it out of ${t.label}'s answer`} className={X_BUTTON}>
+                    <X aria-hidden className="size-3.5" />
+                  </button>
+                ) : (
+                  <span />
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {data.versions.length > 1 && current && (
         <div className="flex flex-col gap-1.5 border-t border-divider pt-3 text-table">

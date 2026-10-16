@@ -1962,7 +1962,7 @@ export const exhibit_versions = sqliteTable(
     sha256: text().notNull(),
     stored_path: text().notNull(),
     /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
-    how: text({ enum: ["upload", "library", "ask_file"] }).notNull(),
+    how: text({ enum: ["upload", "library", "ask_file", "word_import"] }).notNull(),
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
@@ -1983,6 +1983,40 @@ export const exhibit_ties = sqliteTable(
     untied_at: text(),
   },
   (t) => [index("exhibit_ties_requirement_idx").on(t.requirement_id), index("exhibit_ties_exhibit_idx").on(t.exhibit_id)],
+);
+
+/**
+ * D-233. A picture in an answer's box of an uploaded Word copy that differs from the answer's
+ * graphics, compared by sha256: a different picture where a graphic sits (a new version), a new
+ * picture, or a graphic taken out. Each waits on the Changes from Word page beside the words until a
+ * person accepts or keeps it. The picture's bytes stay in the uploaded file (`media`, its part).
+ */
+export const word_pictures = sqliteTable(
+  "word_pictures",
+  {
+    picture_id: uuid().primaryKey(),
+    document_import_id: text().notNull(),
+    rfp_id: text().notNull(),
+    requirement_id: text().notNull(),
+    kind: text({ enum: ["new_version", "new_graphic", "taken_out"] }).notNull(),
+    /** The graphic it is about; null for a new picture. */
+    exhibit_id: text(),
+    /** The answer's version the copy was made from. */
+    base_version: integer().notNull(),
+    /** A new picture: how many paragraphs of words stand before it in the box. */
+    after: integer(),
+    /** The picture's part in the uploaded file ("word/media/image3.png"); null when taken out. */
+    media: text(),
+    name: text(),
+    sha256: text(),
+    decision: text({ enum: ["pending", "accepted", "rejected"] }).notNull().default("pending"),
+    decided_by: text(),
+    decided_at: text(),
+    /** What accepting made: the exhibit a new picture became, or the version number. */
+    result: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("word_pictures_import_idx").on(t.document_import_id), index("word_pictures_requirement_idx").on(t.requirement_id)],
 );
 
 /**

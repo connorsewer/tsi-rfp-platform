@@ -171,6 +171,9 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       if (m.source === "last_time") return `Started ${q} from the ${typeof m.from_year === "string" ? `${m.from_year} ` : ""}submission`;
       return typeof m.version === "number" && m.version > 1 ? `Drafted version ${m.version} of ${q}` : `Drafted ${q}`;
     case "response_item.edited":
+      if (m.figure === "inserted") return `Put ${quoted(m.exhibit)} in ${q}'s answer`;
+      if (m.figure === "removed") return `Took ${quoted(m.exhibit)} out of ${q}'s answer`;
+      if (m.figure === "moved") return `Moved ${quoted(m.exhibit)} in ${q}'s answer`;
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;

@@ -73,6 +73,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["exhibit_ties", "tied_by"],
   ["exhibit_ties", "untied_by"],
   ["exhibit_versions", "added_by"],
+  ["word_pictures", "decided_by"],
   ["extracted_fields", "confirmed_by"],
   ["fact_requests", "requested_by"],
   ["fact_requests", "decided_by"],

@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
 import { PLACEHOLDER } from "../word-tags";
+import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
   blanked,
   esc,
@@ -86,6 +87,8 @@ export interface ProposalInput {
   body: BodyItem[];
   /** Exhibit names, in order: Appendix A, B, … */
   appendices: string[];
+  /** D-233: the pictures the answers show, by exhibit id; each goes in where its line stands. */
+  figures?: ReadonlyMap<string, FigureFile>;
   /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
   draft?: string;
 }
@@ -239,14 +242,77 @@ function protosOf(blocks: Block[], styles: string): Protos {
   };
 }
 
+/** Pixels to the EMUs Word sizes a picture in, at 96 pixels an inch. */
+const EMU = 9525;
+let figureDocPr = 9100;
+
+/**
+ * D-233. The answers' graphics as the document's own pictures: each picture used gets one media part
+ * and one relationship, and each spot it stands is an inline drawing whose alt text names the exhibit,
+ * so a copy that comes back is matched to its graphic again. A graphic not on the RFP isn't written.
+ */
+export class FigureParts {
+  readonly used = new Map<string, { rId: string; f: FigureFile }>();
+  constructor(private readonly files: ReadonlyMap<string, FigureFile> = new Map()) {}
+
+  /** The paragraph that shows one graphic, or null when there is no picture for it. */
+  paragraph(id: string, pPr: string): string | null {
+    const f = this.files.get(id);
+    if (!f) return null;
+    let use = this.used.get(id);
+    if (!use) {
+      use = { rId: `rIdSignetFigure${this.used.size + 1}`, f };
+      this.used.set(id, use);
+    }
+    const { width, height } = shownSize(f);
+    const cx = width * EMU;
+    const cy = height * EMU;
+    const name = esc(xmlChars(f.name));
+    const n = figureDocPr++;
+    const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    const PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+    return (
+      `<w:p>${pPr}<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
+      `<wp:docPr id="${n}" name="${name}" descr="${figureAlt(f.exhibit_id)}" title="${name}"/>` +
+      `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+      `<a:graphic xmlns:a="${A}"><a:graphicData uri="${PIC}"><pic:pic xmlns:pic="${PIC}"><pic:nvPicPr><pic:cNvPr id="0" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+      `<pic:blipFill><a:blip r:embed="${use.rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+      `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+    );
+  }
+
+  /** Writes each picture used, its relationship, and the types Word needs to open them. */
+  async write(zip: JSZip): Promise<void> {
+    if (!this.used.size) return;
+    const relsFile = "word/_rels/document.xml.rels";
+    let rels = (await zip.file(relsFile)?.async("string")) ?? "";
+    for (const [id, { rId, f }] of this.used) {
+      const media = `media/signet-figure-${id}.${f.type === "png" ? "png" : "jpeg"}`;
+      zip.file(`word/${media}`, f.bytes);
+      rels = rels.replace("</Relationships>", `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${media}"/></Relationships>`);
+    }
+    zip.file(relsFile, rels);
+    let types = (await zip.file("[Content_Types].xml")?.async("string")) ?? "";
+    for (const [ext, mime] of [["png", "image/png"], ["jpeg", "image/jpeg"]] as const) {
+      if (!new RegExp(`Extension="${ext}"`, "i").test(types)) types = types.replace("</Types>", `<Default Extension="${ext}" ContentType="${mime}"/></Types>`);
+    }
+    zip.file("[Content_Types].xml", types);
+  }
+}
+
 /**
  * An answer's paragraphs in the template's looks. Bullets take the template's bullet sample (and
  * its second level), the last line of a list the sample's last line; a numbered line keeps its
  * typed number with a hanging indent, so numbering never runs on from one answer to the next.
  */
-export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS): string[] {
+export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, figures?: FigureParts): string[] {
   const out: string[] = [];
   for (const block of parseBlocks(xmlChars(md))) {
+    if (block.type === "figure") {
+      const p = figures?.paragraph(block.id, protos.body.pPr);
+      if (p) out.push(p);
+      continue;
+    }
     if (block.type === "p") {
       out.push(protoParagraph(protos.body, runsOf(block.text)));
       continue;
@@ -269,9 +335,9 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS): s
 let controlId = 7100;
 
 /** One answer in a tagged control (word-tags.ts): its paragraphs, or grey words to type over when it is empty. */
-function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos): string {
+function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, figures?: FigureParts): string {
   const words = client.trim() ? a.text.replace(CLIENT_TOKEN, client.trim()) : a.text;
-  const paras = words.trim() ? answerParagraphs(words, protos) : [];
+  const paras = words.trim() ? answerParagraphs(words, protos, figures) : [];
   const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${controlId++}"/><w:lock w:val="sdtLocked"/>`;
   if (!paras.length) {
     const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: PLACEHOLDER }]);
@@ -281,7 +347,7 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
 }
 
 /** The response: the RFP's headings under "Proposal response" (so one level down), questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts): Block[] {
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
@@ -295,7 +361,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: words }]) });
-      blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos) });
+      blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, figures) });
     }
   }
   return blocks;
@@ -372,6 +438,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const parts = splitBody(await docFile.async("string"));
   let blocks = parts.blocks;
   const protos = protosOf(blocks, styles);
+  const figureParts = new FigureParts(input.figures);
 
   // Cover: the first section is the light editorial cover, the second the full-bleed one.
   const breaks = blocks.map((b, i) => (hasSectionBreak(b) && b.kind === "p" ? i : -1)).filter((i) => i >= 0);
@@ -413,7 +480,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
-  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, f.client, protos));
+  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, f.client, protos, figureParts));
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));
@@ -479,6 +546,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     zip.file(name, xml);
     unfilled.push(...leftovers(xml));
   }
+
+  await figureParts.write(zip);
 
   // A document, not a template, that rebuilds its contents when it opens.
   const types = (await zip.file("[Content_Types].xml")?.async("string")) ?? "";

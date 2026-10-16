@@ -11,7 +11,8 @@ import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { RichTextEditor, type EditorFigures } from "@/components/tsi/rich-text-editor";
+import { hasFigures } from "@/lib/exhibits/figures";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -154,10 +155,13 @@ export function EditableBody({
   children,
   characterLimit,
   sourceSet,
+  figures,
 }: {
   children: React.ReactNode;
   characterLimit: number | null;
   sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
+  /** D-233: the answer's graphics, blocks the editor moves but can't type into. */
+  figures?: EditorFigures;
 }) {
   const { mode, text, setText, editorEscapeRef } = useActs();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
@@ -165,9 +169,9 @@ export function EditableBody({
   const count = stripMarkers(plainText(text)).length;
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
-      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} contentClassName="min-h-80 font-reading text-reading" />
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} contentClassName="min-h-80 font-reading text-reading" />
       <p className="text-meta tabular-nums text-tertiary">
-        <Count count={count} limit={characterLimit} />. Citations move and delete as one piece.
+        <Count count={count} limit={characterLimit} />. Citations move and delete as one piece{hasFigures(text) ? "; drag a graphic to move it" : ""}.
       </p>
     </div>
   );

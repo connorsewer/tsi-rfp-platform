@@ -1,6 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
-import { ChangesReview } from "@/components/export/changes-review";
+import { WordChanges } from "@/components/exhibits/word-pictures";
+import { picturesOf } from "@/lib/exhibits/word-pictures";
 import { formatDateTime } from "@/components/rfp/dates";
 import { Card } from "@/components/tsi/card";
 import { getDb } from "@/lib/domain/db";
@@ -28,6 +29,8 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   const extras = await alsoInFile(view.import.file_path, rfp_id);
   // D-204: the file's comments are on their threads now, so here they are a count, not a list.
   const fromWord = fromWordLine(view.import.summary.comments);
+  // D-233: the pictures that differ from the answers' graphics, beside the words.
+  const pictures = picturesOf(db, import_id);
   return (
     <div className="flex max-w-[76ch] flex-col gap-4">
       {/* The RFP header owns the page's h1; the file is this card's title. */}
@@ -45,7 +48,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged
         </p>
         {/* A file with no edits says so here, not as a list's lone line under the card. */}
-        {view.rows.length === 0 && <p>Nothing in it changes an answer.</p>}
+        {view.rows.length === 0 && pictures.length === 0 && <p>Nothing in it changes an answer.</p>}
         {fromWord && (
           <p>
             {fromWord}.{" "}
@@ -56,7 +59,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         )}
       </Card>
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
-      {view.rows.length > 0 && <ChangesReview rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />}
+      <WordChanges rfpId={rfp_id} importId={import_id} pictures={pictures} rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
     </div>
   );
 }

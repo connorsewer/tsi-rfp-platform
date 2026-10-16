@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
 import { requirements, response_items } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
@@ -101,6 +102,28 @@ export function restoreVersion(db: Db, input: { response_item_id: string; actor_
   return nextVersion(db, { latest, from: older, response_text: older.response_text, actor_id: input.actor_id, restored: true });
 }
 
+/** D-233: a graphic put in, taken out or moved, which Undo withdraws as it withdraws restored words. */
+export interface FigureChange {
+  figure: "inserted" | "removed" | "moved";
+  exhibit_id: string;
+  /** The exhibit's name, for the history and Undo's list. */
+  exhibit: string;
+}
+
+/**
+ * D-233. The answer's next version with a graphic put in, taken out or moved: the words stay as
+ * they are. Like an edit, it clears an approval, and the checks read it again. It records what Undo
+ * checks before it withdraws it, on a page or in an Ask turn.
+ */
+export function changeFigures(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; change: FigureChange } & EventActor): StateResult {
+  const previous = load(db, input.response_item_id);
+  if (!previous) return { ok: false, error: "No such answer." };
+  if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
+  const stale = staleVersion(db, previous);
+  if (stale) return { ok: false, error: stale };
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, figure: input.change, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
+}
+
 /**
  * Words restored in an Ask turn record what Undo this turn checks before it withdraws
  * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
@@ -112,13 +135,35 @@ function restoredInTurn(db: Db, row: ResponseItemRow): { text_sha256: string; re
   return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
 }
 
+/** The checks read the version before, and the words are the same: this version counts as checked too. */
+function carryChecks(db: Db, from: ResponseItemRow, row: ResponseItemRow) {
+  recordEvent(db, {
+    correlation_id: correlationFor(row.response_item_id),
+    rfp_id: row.rfp_id,
+    event_type: "response_item.governance_checked",
+    actor_type: "system",
+    actor_id: "governance.runGovernance",
+    previous_state: row.status,
+    new_state: row.status,
+    related_object_type: "response_item",
+    related_object_id: row.response_item_id,
+    metadata: { ...countVerdicts(row.governance_flags), risk_score: row.risk_score, carried_from_version: from.version },
+  });
+}
+
+/** What Undo checks before it takes a graphic's change back, on a page or in a turn: the text it left and the question's status. */
+function figureUndo(db: Db, row: ResponseItemRow) {
+  const status = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.status;
+  return { text_sha256: sha256Hex(row.response_text), requirement_status: status ?? null };
+}
+
 /**
  * Writes the version after `latest` with these words. Everything else rides along from `from`,
  * the version the words came from: an edit's own version, or the older one a restore brings back.
  */
 function nextVersion(
   db: Db,
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; by?: EventActor },
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -133,12 +178,17 @@ function nextVersion(
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
-        governance_flags: [],
-        risk_score: null,
-        // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
-        confidence_profile: null,
-        // So were its claims: the sentence check fills them from these words.
-        claims: [],
+        // D-233: a graphic put in, out or moved leaves the words as they were, so what the checks found on them stays.
+        ...(input.figure
+          ? {}
+          : {
+              governance_flags: [],
+              risk_score: null,
+              // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
+              confidence_profile: null,
+              // So were its claims: the sentence check fills them from these words.
+              claims: [],
+            }),
         response_item_id: crypto.randomUUID(),
         created_at: at,
         version: latest.version + 1,
@@ -156,7 +206,9 @@ function nextVersion(
       version: row.version,
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
+      ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
     }, input.by);
+    if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
   });
   return written.ok ? { ok: true, response_item: written.value } : written;

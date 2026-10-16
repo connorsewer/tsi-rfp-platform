@@ -1,7 +1,10 @@
 
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/answer-exhibits";
-import { exhibitsOf, questionsOf } from "@/lib/exhibits/read";
+import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
+import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
+import { PutAGraphic } from "@/components/exhibits/put-graphic";
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -161,6 +164,8 @@ export default async function WriteAnswersPage({
   const exhibits = exhibitsOf(db, rfp_id);
   const tiedHere = exhibits.filter((e) => e.ties.some((t) => t.requirement_id === r.requirement_id));
   const otherExhibits = exhibits.filter((e) => !tiedHere.includes(e));
+  // D-233: the graphics the answers can show, and the editor too.
+  const figures = figuresOf(db, rfp_id);
   const reqOption = { requirement_id: r.requirement_id, label: r.label, text: r.text };
   const threads = threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId], { requirement_ids: [r.requirement_id] }).get(r.requirement_id) ?? [];
   const today = now.toISOString().slice(0, 10);
@@ -332,6 +337,7 @@ export default async function WriteAnswersPage({
     }));
 
   return (
+    <FiguresProvider rfpId={rfp_id} figures={figures}>
     <div data-page-bleed className="@container h-full min-h-0">
       <AutoRefresh active={drafting || checkingNow || draftingNotes.running || consistency.running} />
       <WriteSplit
@@ -535,10 +541,10 @@ export default async function WriteAnswersPage({
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}
-                          {item.response_text.length.toLocaleString()}{" "}
+                          {withoutFigures(item.response_text).length.toLocaleString()}{" "}
                           characters
                           {r.character_limit &&
-                          item.response_text.length > r.character_limit
+                          withoutFigures(item.response_text).length > r.character_limit
                             ? " (over the limit)"
                             : ""}
                           {item.edited_by
@@ -559,6 +565,7 @@ export default async function WriteAnswersPage({
                           <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
                         )}
                         {canWrite && <TieAnExhibit key={`tie-${r.requirement_id}`} rfpId={rfp_id} req={reqOption} others={otherExhibits} questions={questionsOf(db, rfp_id)} />}
+                        {canWrite && item.version === detail.latestVersion && <PutAGraphic key={`put-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={reqOption.label} text={item.response_text} />}
                         {takesWord(signed.role) && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
@@ -585,7 +592,8 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }}>
+                        <AnswerFigures requirementId={r.requirement_id} text={item.response_text} canWrite={canWrite && item.version === detail.latestVersion}>
                         <AnswerBody
                           text={item.response_text}
                           responseItemId={item.response_item_id}
@@ -613,6 +621,7 @@ export default async function WriteAnswersPage({
                             })),
                           ]}
                         />
+                        </AnswerFigures>
                       </EditableBody>
                     </Card>
 
@@ -676,5 +685,6 @@ export default async function WriteAnswersPage({
         )}
       </WriteSplit>
     </div>
+    </FiguresProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { picturesOf } from "@/lib/exhibits/word-pictures";
 import { changesView } from "@/lib/export/changes-view";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
@@ -6,7 +7,8 @@ import { entryWords } from "./library";
 /**
  * D-178. Export › Changes from Word: what an edited working copy brought back for this RFP's
  * answers, each change waiting, accepted or rejected on its own, and whether it adds a claim TSI
- * can't make. The questions are the buyer's; the file, its edited words and the authors its tracked
+ * can't make. D-233: each picture the file changed, added or took out, which only a person decides
+ * on this page (`word_picture_decide` is the page's own). The questions are the buyer's; the file, its edited words and the authors its tracked
  * changes name are whoever edited it's; an unreviewed import's title is its document's. All come
  * back marked.
  */
@@ -40,6 +42,14 @@ export const wordChangesView = defineView({
         decision: c.decision,
         decided_by: c.decided,
         saved_as_version: c.result_version,
+      })),
+      // A graphic's name came with its file; a picture's name in the copy is whoever edited it's.
+      pictures: picturesOf(db, params.import_id).map((p) => ({
+        answer: p.label,
+        kind: p.kind,
+        graphic: p.exhibit ? outside("ask_file", p.exhibit.name) : null,
+        in_the_file: p.name ? outside("word_upload", p.name) : null,
+        decision: p.decision,
       })),
     };
   },

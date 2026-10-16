@@ -480,6 +480,10 @@ const OWN_FILE: Record<string, string> = {
   exhibit_take_off: "../exhibits/exhibits.test.ts",
   exhibit_put_back: "../exhibits/exhibits.test.ts",
   exhibit_use_version: "../exhibits/exhibits.test.ts",
+  // D-233: a graphic's act saves a version, which Undo this turn withdraws as it does a restore.
+  answer_figure_insert: "../exhibits/figure-acts.test.ts",
+  answer_figure_remove: "../exhibits/figure-acts.test.ts",
+  answer_figure_move: "../exhibits/figure-acts.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

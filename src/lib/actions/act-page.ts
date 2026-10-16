@@ -22,6 +22,8 @@ export const ACT_PAGE: Record<string, string> = {
   answer_revise_version: "/rfps/[rfp_id]/drafting",
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
+  // D-233: a picture from a Word copy is decided on its upload's Changes from Word, never in Ask.
+  word_picture_decide: "/rfps/[rfp_id]/export/changes/[import_id]",
   // Review links, and the registry's super-admin acts (listed for a writer too).
   review_link_create: "/rfps/[rfp_id]/drafting",
   review_link_send_entries: "/rfps/[rfp_id]/drafting/library",

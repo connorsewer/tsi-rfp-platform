@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
 
-type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
+export type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
-type Place = (change_id: string, content_item_id: string, home: ChangeHome) => Promise<{ ok: boolean; message: string }>;
-type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => Promise<{ ok: boolean; message: string }>;
+export type Place = (change_id: string, content_item_id: string, home: ChangeHome) => Promise<{ ok: boolean; message: string }>;
+export type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => Promise<{ ok: boolean; message: string }>;
 /** What an accepted change touched: library entries, and registry facts it gave a new figure. */
 type Placed = { entries: TouchedEntry[]; facts: TouchedFact[] };
 
@@ -350,6 +350,12 @@ function ChangeCard({
  * `layout="table"` draws each change as one line that opens to read (Ask's panel, for a turn that
  * proposed several). What Accept all couldn't accept is listed once it finishes, with why.
  */
+/** Rows beside the words' that Accept all accepts too: how many wait, and the run that accepts them. */
+export interface AlsoAccept {
+  count: number;
+  run: () => Promise<{ accepted: number; refused: Array<{ change_id: string; title: string; why: string }> }>;
+}
+
 /** `framed`: the list draws its own bordered box; false where it already sits in a card (D-206: no card in a card). */
 export function ChangesReview({
   rows,
@@ -359,6 +365,7 @@ export function ChangesReview({
   layout = "list",
   framed = true,
   resolves = false,
+  also,
 }: {
   rows: ChangeRow[];
   decide: Decide;
@@ -368,6 +375,8 @@ export function ChangesReview({
   framed?: boolean;
   /** D-204: `decide` takes `resolve`, so a change on words an open thread is on offers "Accept and resolve". */
   resolves?: boolean;
+  /** D-233: more rows on the page that Accept all takes too (the pictures from Word), and how to accept them. */
+  also?: AlsoAccept;
 }) {
   const router = useRouter();
   const canWrite = useCanWrite();
@@ -435,6 +444,11 @@ export function ChangesReview({
           else toast.error(k.message);
         }
       }
+      if (also?.count) {
+        const more = await also.run();
+        saved += more.accepted;
+        refused.push(...more.refused);
+      }
       if (saved) toast(`${saved} ${saved === 1 ? "change" : "changes"} accepted and saved as new versions.${kept ? ` ${kept} changed ${kept === 1 ? "figure is" : "figures are"} kept for this RFP alone; Facts lists ${kept === 1 ? "it" : "them"} under values for one RFP.` : ""}`);
       setNotAccepted(refused);
       setBusy(null);
@@ -445,12 +459,12 @@ export function ChangesReview({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        {canWrite && ready.length > 1 && (
+        {canWrite && ready.length + (also?.count ?? 0) > 1 && (
           <Button disabled={(pending && busy !== "all") || editing.size > 0} pending={pending && busy === "all"} onClick={acceptAll}>
-            Accept all {ready.length}
+            Accept all {ready.length + (also?.count ?? 0)}
           </Button>
         )}
-        {canWrite && ready.length > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
+        {canWrite && ready.length + (also?.count ?? 0) > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
           {rows.length === 0 ? "Nothing is waiting." : open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
