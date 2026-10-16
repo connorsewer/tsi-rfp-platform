@@ -2022,8 +2022,8 @@ export const word_pictures = sqliteTable(
 /**
  * D-234. What the AI read in a picture, once per picture by its sha256 (AI-TASK-038), so the same
  * bytes in another answer or RFP cost nothing. The description and words stand in for the picture
- * where Ask, drafting and library search read text. A failed read keeps its sentence; reading again is
- * a person's step (the backfill script), never automatic.
+ * where Ask and library search read text. A failed read keeps its sentence and is not read again;
+ * nothing retries it on its own.
  */
 export const picture_reads = sqliteTable("picture_reads", {
   sha256: text().primaryKey(),

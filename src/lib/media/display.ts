@@ -14,7 +14,7 @@ export const DISPLAY_DIR = path.join("data", "display");
 export const DISPLAY_MAX_PX = 2000;
 export const DISPLAY_QUALITY = 82;
 /** Pictures with more pixels than this aren't decoded (a decompression bomb), and keep no copy. */
-const MAX_INPUT_PIXELS = 100_000_000;
+const MAX_INPUT_PIXELS = 50_000_000;
 
 const SHA = /^[a-f0-9]{64}$/;
 const DISPLAYED = new Set(["image/png", "image/jpeg"]);

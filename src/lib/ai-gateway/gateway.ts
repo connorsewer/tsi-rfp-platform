@@ -149,7 +149,7 @@ export async function generate<TInput, TOutput>(
   // D-234: with pictures the prompt is one user message, its words first and the pictures after.
   const asked = (text: string) =>
     images?.length
-      ? { messages: [{ role: "user" as const, content: [{ type: "text" as const, text }, ...images.map((i) => ({ type: "image" as const, image: i.data, mediaType: i.mediaType }))] }] }
+      ? { messages: [{ role: "user" as const, content: [{ type: "text" as const, text }, ...images.map((i) => ({ type: "file" as const, data: i.data, mediaType: i.mediaType }))] }] }
       : { prompt: text };
 
   const t0 = performance.now();

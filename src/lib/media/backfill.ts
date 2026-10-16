@@ -3,7 +3,7 @@ import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
-import { content_items, exhibit_versions } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, rfp_exhibits } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import { LIBRARY_FILE_DIR } from "@/lib/retrieve/import/documents";
 import { DISPLAY_DIR, displayBytes, hasDisplayCopy, makeDisplayCopy } from "./display";
@@ -51,9 +51,10 @@ export function picturesOnVolume(db: Db, opts: { libraryDir?: string } = {}): Pi
       out.set(sha, { sha256: sha, file: path.join(opts.libraryDir ?? LIBRARY_FILE_DIR, stored), mime, name: item.title, items: [item.id], rfp_id: null });
     }
   }
+  const rfpOf = new Map(db.select({ exhibit_id: rfp_exhibits.exhibit_id, rfp_id: rfp_exhibits.rfp_id }).from(rfp_exhibits).all().map((e) => [e.exhibit_id, e.rfp_id]));
   for (const v of db.select().from(exhibit_versions).all()) {
     if (!hasDisplayCopy(v.mime) || out.has(v.sha256)) continue;
-    const rfp_id = v.stored_path.split(path.sep).at(-3) ?? null;
+    const rfp_id = rfpOf.get(v.exhibit_id) ?? null;
     out.set(v.sha256, { sha256: v.sha256, file: v.stored_path, mime: v.mime, name: v.name, items: [], rfp_id });
   }
   return [...out.values()];
