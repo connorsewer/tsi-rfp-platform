@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { packageExhibits, packageWords } from "@/lib/exhibits/package";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
@@ -85,6 +86,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
+  // D-238: the exhibits tied to a requirement go out with the response; the files that aren't pictures go beside the Word document.
+  const exhibits = packageExhibits(db, rfp_id);
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
@@ -149,6 +152,18 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   </a>
                 )}
               </FileRow>
+              {exhibits.length > 0 && (
+                <FileRow
+                  name="Exhibits"
+                  what={packageWords(exhibits)}
+                >
+                  {word && (
+                    <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Download the package (.zip)
+                    </a>
+                  )}
+                </FileRow>
+              )}
               {questionnaires.map((q) => {
                 const f = filled.get(q.package_item_id);
                 return (

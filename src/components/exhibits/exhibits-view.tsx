@@ -25,6 +25,8 @@ export interface LibraryOption {
   content_item_id: string;
   title: string;
   meta: string;
+  /** D-141: "Restricted: a client reference with named contacts", when the library marked it. */
+  restricted?: string;
 }
 
 /** The file types an exhibit takes, for the picker (`EXHIBIT_ACCEPT` in lib/exhibits/store). */
@@ -321,6 +323,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
                       <span className="flex min-w-0 flex-col">
                         <span className="font-medium break-words">{d.title}</span>
                         <span className="text-meta text-muted-foreground">{d.meta}</span>
+                        {d.restricted && <span className="text-meta text-ink">{d.restricted}</span>}
                       </span>
                     </button>
                   </li>
