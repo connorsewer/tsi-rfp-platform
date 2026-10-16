@@ -1,0 +1,73 @@
+{
+ "key": "8e61cc3c27a37069d2c38db39bbb5a6f",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05909bf0db6f7cfe006ad2b7326c8087d289c2d76f1d79671f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05909bf0db6f7cfe006ad2b7326c8087d289c2d76f1d79671f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05909bf0db6f7cfe006ad2b7326c8087d289c2d76f1d79671f",
+   "delta": "A super admin closes the Cedar Plains RFP by hand on **The RFP**. It is still open. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05909bf0db6f7cfe006ad2b7326c8087d289c2d76f1d79671f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05909bf0db6f7cfe006ad2b7326c8087d289c2d76f1d79671f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6729,
+     "noCache": 3,
+     "cacheRead": 6523,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6729,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cached_tokens": 6523
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6788
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05909bf0db6f7cfe006ad2b7314ca087d2a3c2d1935949b095",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

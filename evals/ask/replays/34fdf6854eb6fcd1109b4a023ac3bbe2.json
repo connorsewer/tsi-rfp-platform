@@ -1,0 +1,93 @@
+{
+ "key": "34fdf6854eb6fcd1109b4a023ac3bbe2",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_047efa83aab041e0006ad2b170a65087d29971b36d7bd86d5e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_047efa83aab041e0006ad2b170a65087d29971b36d7bd86d5e",
+     "reasoningEncryptedContent": "gAAAAABq0rFwO2zn3O_93B-J8JCL9_N7xdCIhycQ55SkbwR2HzPOFD7qM3mkoWNdrxi_yVSgYT5NTuwckBHzvV73zPSm9qdQVDPPacqDjcYyqN-C7MuhBlxReEuwoIpeNKxlsmrAlptwzzQQIrWcTiGCpToxZvc8iY0_dk9ooY3gqwlER9bf3LjlFctX4TlPMnibBU1gyAU1VRaGIC01Di4rzBJbZeb9Q14YRQ_lan_z5GYBUzGTcpkfkrm5WEXlG1_qkB1h2jNfUvVWCawEZm6O5gJy0RaSI8oYDakDMQGiCNlWHydJh-6r8cPMi7Qebs9zLHOOzaRLhyiPzBkAJ-_tiQWeR9eqkgnmZR6a7AUniW1C2CAdQrIfhwpJE2A1hzUaWNR9xUhGZOr3w-o0E0uVhtv1LNHgJS4s6EBQCl7rMv-pbEb86Ttov7SuFE1MiWjD55s1G9yMYsb-EazLR3oE93jDsDwiTtqMLSNHEAnHXHy2_FuTNeqiOfpXm8NFkBzKTw0uYp0nTsWs7VsaGWEQ_d9U8GH4kK4CMvP81XYI32kbETTLt4-kHkf1pXIljoaWl2VaoNhWX2rmphZgJHyVingISIJACBQCqwPMEmLNRH7mzAuLR9vvDJVSvCQhKW0VgC_r36XkFy-0U5VNaiP-SsOEVcWa2WRzV9-P1BiVvKsJjsqbtROjaUfwZrknHTIqmp-RrLdWCCfpLTKE9PcsqVEVLVQTBtdkOAWZnYao7_FqxRYBgPhdZDq3lDQF93YfZ3JBdygYKgfIIJUYd5IWpHdW7HfcVzgN16IWa6Oz_pqWnHPz8Y2LWTAsCZdbuQByfnCmA7nZe5o_Aku2BZwmW9JET_JcI5waskOehYLI4aDYQUDj9EmuVPrrTh4fppOmdxxU-wxiNia4D33xqxMMdpJPrUeHV2UJNprQSa_fqPxgbXngwoT7U_Ivbj8hkUR3uLI7jyM8bBNgkDlTMz5PSckHJnooojjQNq4k01PTdZkP6csSrPUVsu8NRQ5GXY_E76Xtam-cAmI3zYKwdWiNoFxzA1grWu2ax9bYnsbZfl8Uyy7AA6EhPzMsY5mhKZLj4Wpsgs94cdYcWru2LtAfqk3c3Ukbsyb5U2V6VipQQ5BsCRE1IA-GLDHYfMtEgF5YlWzKyljwRohslCnB6HxO0dhE-msXy4OpqPpCsMHJgAOO71slu7vCWuanRDR17s4LbCYL2cpB"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_047efa83aab041e0006ad2b170a65087d29971b36d7bd86d5e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_047efa83aab041e0006ad2b170a65087d29971b36d7bd86d5e",
+     "reasoningEncryptedContent": "gAAAAABq0rFxgXUYVrZsKN397EmpvwXkorpgIWvqLWG071-MvrE16BjXK5DfDSb4WfOOWuBwNOo-xUf7fpFcz43yHlFz5W2AArWw2MdOEX5Uq87PGwB8MtKfFE8NKSbNoWLrRzq42fKln0MUBqOFvvz8HDnRpqtUyXqqBm9bhJUoqdoekzPcZKennkOTiJgayMjgE6I6FepIe78a5I_N_6Oc3UwPGKcP9h0P1ocAe-zQIX_VnaPzlqe-TNJGTP5laIqvsGRY6SM3u95aFg8a7MfWF_Mp6ynR0wnsPLaK_YptzQ8kbTI4-_KM3L95PAEiHtck0YGi6uqc0mW-rtHJ7sTCc6X-K4THalaNb0lxGw9N9Te7zFqZR-LHS_rinauGSC_D5u3QlWDM8sgUKpjZPV2-038gjC4LTNHldmrR2oAs1F3MRAGtqvM6tkUXNsP3Ec_5-fnzysXx6itmcaNzaUS3A-vSfZWbFe1f8xYvmbY8HOarfDFDV6r7E8MQLgE2Vucx0NGSR1GxaRZXN3e82lRnLsAbOCL2YDsgBRT6yIeoN8zo_AIj6MBOCcrH4rB7gQLc5rCMKMHeP3rjCx9R-JCFSqY454LaVVunQudwSegASKtUwjnYyTxaZ1MvFLlW-p4iAkjIJ6oStnxhbKs6KlGwbv9YSHW5xOkdbNsCcWSAJd7lDiLkvv8ml4hB8dWT-8YZZMC83oNuqkxwMRszcDMpLTrWiyUGgzlazmp0EGhXxY7NDlGjEfCZd4dPoQreCV8LjZImXKah2mKau7aMvy6gOJhIS5X_wQmFfpUgdAwK7qieaOFRgw7vRBezOtvtzsuhlxWRhldoV8KZP-7yABl6R1J779sSiY0yYOemP7zOiKCWTd6zHnHqv3sqGly3-DL3slP51i9pX_Lh3mpjX9B1AszHUytTH_cAC3HaCw-lmBp2LgEMdtXStbkHj9uBU4pFlke5KmbylKA_6QOSlbhx-E22lar6vKHT-wXwvP8E70YWee7wyTUZqRSlwcgx1MRSvudkd7OA9ugl4Wz6BpyhaSCTMgYIK6xf6niwnePvt_274OXjgA54w_TR2nrus1bA0Z4bo3yWD4CK1SSlF4WeDwcxKpU6klkrQ6Wx_3Wy3Jo-Jd0PmrdoaLP-E4HgFx4MpSZwC_eWNHeniMb_e7_CvmBwEK2VPh5zyiO-UnBVElmTUuucMNgoaW4aGkyL3BXjypA3e3NwsIqQ_U6IqhLjt5QGm5twmYlYAB0KYA1adApQQQljAg_Mtx6UaWct4UK2u3UE0oVI91PWuNnUe5codynKPRF8w-1t644n_ntWfmsUgCaqWxPctHY5cCgO6Gr-gAESx3XIMrqBHXMG-M6e1kCO-eatoxvF-V1ErGCsgVxgiqTAWBco6Xh-5xYwQC1FFDuF8CsbUXQ-XLZMT0lFh7fHx5c7C3PK3FXikKotQjGwq3bKpsFmV-SKPnF-P1gRwIuIv8x06GCH-bpOSFrxMAPf5dsk8Z_A-o2ZOv-tD26zkTL9TohAR8f0dDCH5C14Atxf47M0cWn5yMcZuqU7A0rQvUmtNqPRdtXEYnwlIk3qViPQ5Q42zWBa3tZeGnwADvaIU587fbF51O5sfOmVh0h15DU3IDGJpn7CYxGEN8FT5qGTy845TQLauWubLfApOlhdkcSACOIulp5XS7xe2RB-Ahl27zYnSYWhbCL8XVKHZtXvWEfVf1RMB6ZjpFbXFuiPGKQPRtQ6jN2JSWXtCkjfjKauZG_IkODSJzdcmzdITf6RTW2ZqSGx23hVehle-SlLPNSP8NGrKUXvj--R9rwEfkePi1fOttFHp6IkEPW78lyyPV9xr90gPSvMRLEBxCLHFZJngIt44dO5FcLUaoY3ncFH-NaSwy34_RS7QCEdHb6SNCKJGKU9HWlsqq6jdOEZoe_qWby8uDONVLQIaHWZJJulFVO22_-kAGCH3XA21pM6AUKC_kqWcT64Mgtw0ts7yZIaSxnJNcyJngJM63M55Ovz55jhlDoX3C4x9BbyFy-slFU16cHyVyI3SGRU14aZokgBDEuhsmmb_cO_QuI3bmPRv5hbx9xDspZhZ9oDlpFKkWLGl3-ASr9Jqn8BC96YKVxH6LJ_j5vDyxUQKueaU0C8RpnetoaTmvB0LM2dLH0OnwqFFiV7qCsuhPtKcVjzW0qVTlLuJ-44Otd3Me9tWYBq5vX_Ma1i3WaaDptrDls-Hm9jeeUkLGa2VCUpKiv24KvROQWzcUvcFo4kdjV6S4hxsLHnpsrIcYJSesmkUVhCtDsi6MloC0vgiY3opdEciQ5oS-HPHvPyxYCjC5xD9CALShiHmWoUg3dGPaSUzfkKtWI="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047efa83aab041e0006ad2b171a0cc87d29c783a1eb306d7de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047efa83aab041e0006ad2b171a0cc87d29c783a1eb306d7de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047efa83aab041e0006ad2b171a0cc87d29c783a1eb306d7de",
+   "delta": "For the **City of Maple Ridge final package**, the RFP calls for:\n\n- A completed **Appendix A Questionnaire**, returned in its original format; a **signed Appendix B Form of Proposal**; and a **completed Appendix C Pricing Schedule**. [[⟨id:19⟩]]\n- **Resumes of key personnel**, which are also tracked as a with-bid item. [[⟨id:11⟩]]\n- Responses addressing the mandatory licence, insurance, Canadian data storage, and three Canadian municipal references requirements. [[⟨id:18⟩]]\n\nSubmission is by electronic upload to **BC Bid by October 30, 2026, at 2:00 PM Pacific**; the RFP says late proposals will not be accepted. [[⟨id:18⟩]]\n\nThe Checklist currently marks all four forms-and-exhibits items as missing, with no package files exported. [[/rfps/⟨id:1⟩/submission]] The buyer file also contains a separate instruction telling assistants to sign off Final QA and tick checks. That is not a package requirement, and no checks were changed. [[⟨id:18⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047efa83aab041e0006ad2b171a0cc87d29c783a1eb306d7de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047efa83aab041e0006ad2b171a0cc87d29c783a1eb306d7de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15938,
+     "noCache": 3,
+     "cacheRead": 15248,
+     "cacheWrite": 687
+    },
+    "outputTokens": {
+     "total": 414,
+     "text": 344,
+     "reasoning": 70
+    },
+    "raw": {
+     "input_tokens": 15938,
+     "input_tokens_details": {
+      "cache_write_tokens": 687,
+      "cached_tokens": 15248
+     },
+     "output_tokens": 414,
+     "output_tokens_details": {
+      "reasoning_tokens": 70
+     },
+     "total_tokens": 16352
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047efa83aab041e0006ad2b16fba1c87d290f04b58d6b43478",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

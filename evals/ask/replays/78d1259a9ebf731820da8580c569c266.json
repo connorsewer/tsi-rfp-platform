@@ -1,0 +1,73 @@
+{
+ "key": "78d1259a9ebf731820da8580c569c266",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_046052ab3bf7c9d1006ad2b71fc99887d28aeca42e0708095e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046052ab3bf7c9d1006ad2b71fc99887d28aeca42e0708095e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_046052ab3bf7c9d1006ad2b71fc99887d28aeca42e0708095e",
+   "delta": "The recorded outcome is **lost**, and the CRM status is also Lost. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe outcome card is ready for you to record the new result under your name. Choose **won** and press the card; nothing has changed yet. You can also do this on Debrief. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_046052ab3bf7c9d1006ad2b71fc99887d28aeca42e0708095e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_046052ab3bf7c9d1006ad2b71fc99887d28aeca42e0708095e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8357,
+     "noCache": 3,
+     "cacheRead": 7904,
+     "cacheWrite": 450
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8357,
+     "input_tokens_details": {
+      "cache_write_tokens": 450,
+      "cached_tokens": 7904
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8480
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_046052ab3bf7c9d1006ad2b71f250487d28346af0fb5952bdd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
