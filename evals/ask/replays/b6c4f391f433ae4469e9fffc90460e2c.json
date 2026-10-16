@@ -1,0 +1,73 @@
+{
+ "key": "b6c4f391f433ae4469e9fffc90460e2c",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c846eceae8b99f006ad1bf0bd9d487d2abb52be1ca1ebe33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c846eceae8b99f006ad1bf0bd9d487d2abb52be1ca1ebe33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c846eceae8b99f006ad1bf0bd9d487d2abb52be1ca1ebe33",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name. It has a red flag on the **30% recovery guarantee** and an amber flag because that claim is not in the registry, so review those before pressing. The answer is **not approved yet**. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c846eceae8b99f006ad1bf0bd9d487d2abb52be1ca1ebe33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c846eceae8b99f006ad1bf0bd9d487d2abb52be1ca1ebe33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13517,
+     "noCache": 3,
+     "cacheRead": 13266,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13517,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 13266
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c846eceae8b99f006ad1bf0af8bc87d296a045ef1afac155",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

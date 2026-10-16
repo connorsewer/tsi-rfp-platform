@@ -48,6 +48,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     readInboxWithJev: ["writer"],
     runLibraryCleanup: ["writer"],
     suggestedEntriesFor: ["reader"],
+    undoCarried: ["writer"],
     uploadLibraryCopy: ["acting"],
   },
   "app/content/bulk-actions.ts": {
