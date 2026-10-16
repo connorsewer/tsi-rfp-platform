@@ -244,9 +244,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
   - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Kind, How required, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
-  - Full-bleed table: Label, Requirement, then Kind, How required and Response, each only when the rows differ, then Gate.
+  - Full-bleed table: Label, Requirement, then Kind, How required and Response, each only when the rows differ, then Gate. A row whose answer goes somewhere other than our Word response carries its place ("Buyer's spreadsheet") as a quiet word in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet.
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
-- **Budget at 1280:** Toolbar on one row with the rail open. Label, Requirement and Gate always; Kind, How required and Response only when they vary (the SGI fixture shows Kind only; its rows all take the same response). The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
+- **Budget at 1280:** Toolbar on one row with the rail open. Label, Requirement and Gate always; Kind, How required and Response only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
 
 ### Fields · `/rfps/[rfp_id]/extraction`
 - **Job:** Check the fields the system extracted and confirm them.
