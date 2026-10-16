@@ -1,0 +1,73 @@
+{
+ "key": "e2a4e557d3bdf88a76c8d2295c89c880",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ca37fda4a2f567e006ad1d04287e487d28182f84f4e9b6098",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ca37fda4a2f567e006ad1d04287e487d28182f84f4e9b6098",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ca37fda4a2f567e006ad1d04287e487d28182f84f4e9b6098",
+   "delta": "Press the card and enter what you checked in the solicitation. It will record under your name that this RFP asks for no separate forms or exhibits. Nothing has been marked yet. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ca37fda4a2f567e006ad1d04287e487d28182f84f4e9b6098",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ca37fda4a2f567e006ad1d04287e487d28182f84f4e9b6098",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7327,
+     "noCache": 3,
+     "cacheRead": 7108,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7327,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cached_tokens": 7108
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7401
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ca37fda4a2f567e006ad1d041f11087d28ee8e720d1f254f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

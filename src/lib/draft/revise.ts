@@ -4,6 +4,7 @@ import { buyer_questions, requirements, sme_questions, workflow_events } from "@
 import { currentResponse } from "@/lib/domain/latest-version";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { textForMode } from "@/lib/export/word-tags";
 import type { ResponseItemRow } from "./draft";
 import { clip as clipTo } from "@/lib/text/clip";
@@ -87,7 +88,8 @@ export function personNote(text: string, actor_id: string): RevisionNote | null 
 /** The drafter's revision input: the answer as it stands and the notes, both fenced. */
 export function revisionInput(item: ResponseItemRow, notes: RevisionNote[]): { current_answer: UntrustedText; notes: UntrustedText[] } {
   return {
-    current_answer: { source_object_type: "current_answer", source_object_id: item.response_item_id, text: item.response_text },
+    // D-233: the words only; its graphics stay where they are, whatever the drafter writes.
+    current_answer: { source_object_type: "current_answer", source_object_id: item.response_item_id, text: withoutFigures(item.response_text) },
     notes: notes.map((n) => ({ source_object_type: "revision_note", source_object_id: n.id, text: n.text })),
   };
 }

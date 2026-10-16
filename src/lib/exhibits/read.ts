@@ -2,6 +2,8 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { exhibit_ties, exhibit_versions, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { figureIds } from "./figures";
 import type { ExhibitVersionRow } from "./store";
 
 /**
@@ -26,7 +28,8 @@ export interface ExhibitTieView {
 export interface ExhibitView {
   exhibit_id: string;
   rfp_id: string;
-  number: number;
+  /** Null for a graphic used only inside answers: it is no exhibit until it is tied (D-233). */
+  number: number | null;
   /** The version in use's name. */
   name: string;
   kind: ExhibitKind;
@@ -40,6 +43,8 @@ export interface ExhibitView {
   added_by: string;
   added_at: string;
   ties: ExhibitTieView[];
+  /** D-233: the answers whose latest version shows it inside their words, in the RFP's order. */
+  in_answers: ExhibitTieView[];
 }
 
 export const kindOf = (mime: string): ExhibitKind => (mime === "application/pdf" ? "pdf" : mime === "image/png" || mime === "image/jpeg" ? "image" : "other");
@@ -65,6 +70,15 @@ export function exhibitsOf(db: Db, rfp_id: string): ExhibitView[] {
     .where(and(inArray(exhibit_ties.exhibit_id, ids), isNull(exhibit_ties.untied_at)))
     .all();
   const fix = labelFixer(db, rfp_id);
+  // D-233: where each graphic sits inside an answer's words.
+  const shownIn = new Map<string, ExhibitTieView[]>();
+  const reqs = new Map(db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, r]));
+  for (const a of latestResponses(db, rfp_id).values()) {
+    if (!a.response_text.includes("[[figure:")) continue;
+    const r = reqs.get(a.requirement_id);
+    if (!r) continue;
+    for (const id of figureIds(a.response_text)) shownIn.set(id, [...(shownIn.get(id) ?? []), { requirement_id: a.requirement_id, label: fix(r.label) ?? `#${r.ordinal + 1}`, ordinal: r.ordinal }]);
+  }
   const tiesOf = (id: string) =>
     ties
       .filter((t) => t.exhibit_id === id)
@@ -90,12 +104,16 @@ export function exhibitsOf(db: Db, rfp_id: string): ExhibitView[] {
         added_by: r.added_by,
         added_at: r.added_at,
         ties: tiesOf(r.exhibit_id),
+        in_answers: (shownIn.get(r.exhibit_id) ?? []).sort((a, b) => a.ordinal - b.ordinal),
       } satisfies ExhibitView,
     ];
   });
-  // Tied ones by their first reference; untied ones after, in the order they came (a stable sort keeps it).
-  const first = (e: ExhibitView) => (e.ties.length ? e.ties[0].ordinal : Number.POSITIVE_INFINITY);
-  return views.sort((a, b) => first(a) - first(b)).map((e, i) => ({ ...e, number: i + 1 }));
+  // Tied ones by their first reference; untied ones after, in the order they came (a stable sort keeps it);
+  // a graphic only inside answers last, with no number (D-233).
+  const answerOnly = (e: ExhibitView) => !e.ties.length && e.in_answers.length > 0;
+  const first = (e: ExhibitView) => (e.ties.length ? e.ties[0].ordinal : answerOnly(e) ? Number.MAX_VALUE : Number.MAX_SAFE_INTEGER);
+  let n = 0;
+  return views.sort((a, b) => first(a) - first(b)).map((e) => ({ ...e, number: answerOnly(e) ? null : ++n }));
 }
 
 /** The exhibits tied to one requirement, numbered as the RFP's list numbers them. */
@@ -135,4 +153,43 @@ export function questionsOf(db: Db, rfp_id: string): Array<{ requirement_id: str
     .orderBy(asc(requirements.ordinal))
     .all()
     .map((q) => ({ requirement_id: q.requirement_id, label: fix(q.label) ?? `#${q.ordinal + 1}`, text: q.text }));
+}
+
+/** D-233: a graphic as an answer shows it, on the RFP or taken off since. */
+export interface FigureInfo {
+  exhibit_id: string;
+  name: string;
+  /** The version in use: the picture the answer shows. */
+  version_id: string;
+  n: number;
+  /** Its exhibit number when it is also tied to a requirement. */
+  number: number | null;
+  image: boolean;
+  /** False once it is taken off the RFP: the answer says so instead of showing it. */
+  on: boolean;
+}
+
+/** Every graphic the RFP's answers can show, by exhibit id, for the pages that draw answers. */
+export function figuresOf(db: Db, rfp_id: string): Record<string, FigureInfo> {
+  const rows = db.select().from(rfp_exhibits).where(eq(rfp_exhibits.rfp_id, rfp_id)).all();
+  if (!rows.length) return {};
+  const numbered = new Map(exhibitsOf(db, rfp_id).map((e) => [e.exhibit_id, e]));
+  const versions = new Map(db.select().from(exhibit_versions).where(inArray(exhibit_versions.version_id, rows.map((r) => r.version_id))).all().map((v) => [v.version_id, v]));
+  const out: Record<string, FigureInfo> = {};
+  for (const r of rows) {
+    const v = versions.get(r.version_id);
+    if (!v) continue;
+    const e = numbered.get(r.exhibit_id);
+    out[r.exhibit_id] = { exhibit_id: r.exhibit_id, name: v.name, version_id: v.version_id, n: v.n, number: e?.ties.length ? e.number : null, image: kindOf(v.mime) === "image", on: !r.taken_off_at };
+  }
+  return out;
+}
+
+/** Each graphic's name as Ask reads an answer ("[Graphic: name]"), for the ones still on the RFP. */
+export function figureNamer(db: Db, rfp_id: string): (exhibit_id: string) => string | undefined {
+  const figures = figuresOf(db, rfp_id);
+  return (id) => {
+    const f = figures[id];
+    return f?.on ? f.name.replace(/[\[\]]/g, "").slice(0, 80) : undefined;
+  };
 }

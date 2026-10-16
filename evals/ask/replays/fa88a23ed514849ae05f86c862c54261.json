@@ -1,0 +1,73 @@
+{
+ "key": "fa88a23ed514849ae05f86c862c54261",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068cc0f443d5cbd8006ad1d083104887d287c78a82d37bc0d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068cc0f443d5cbd8006ad1d083104887d287c78a82d37bc0d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068cc0f443d5cbd8006ad1d083104887d287c78a82d37bc0d4",
+   "delta": "No recheck link was created or sent for Neil Carter. The Library shows no entries with an owner and none due for recheck within 30 days, so there is no due packet to make for him. [[/content]] Check ownership and recheck dates on Library before trying again."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068cc0f443d5cbd8006ad1d083104887d287c78a82d37bc0d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068cc0f443d5cbd8006ad1d083104887d287c78a82d37bc0d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28576,
+     "noCache": 3,
+     "cacheRead": 28399,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28576,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 28399
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28638
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068cc0f443d5cbd8006ad1d082532887d2888ff3ba3b56df0e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

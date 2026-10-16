@@ -81,16 +81,16 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
-  it("counts the answers that came back with a picture in them, which the app doesn't keep", async () => {
+  it("reads the words beside a drawing that points at no picture, and raises nothing for it (D-233)", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
     const picture = `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"/></w:drawing></w:r>`;
     const file = await editInWord(buffer, [["MFA for every account.</w:t></w:r>", `MFA for every account.</w:t></w:r>${picture}`]]);
     const { items } = await readTaggedDocx(file);
-    expect(items.map((i) => i.picture)).toEqual([false, true, false]);
+    expect(items.map((i) => i.pictures.length)).toEqual([0, 0, 0]);
     expect(items[1].text).toBe("MFA for every account.");
     const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, unchanged: 3, changed: 0, pictures: 1 });
+    expect(r).toMatchObject({ ok: true, unchanged: 3, changed: 0, pictures: 0 });
   });
 
   it("turns an edit, a tracked change and a new answer into changes a person accepts or rejects", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -363,15 +364,17 @@ function Answer({
         {editor ?? (a.item ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>
-            <AnswerBody
-              quiet
-              text={print ? stripMarkers(a.item.text) : a.item.text}
-              responseItemId={a.item.response_item_id}
-              sourceSet={print ? null : a.item.sourceSet}
-              passages={a.item.passages}
-              flagged={print ? [] : notes}
-              comments={print ? undefined : marked}
-            />
+            <AnswerFigures requirementId={a.requirement_id} text={a.item.text} canWrite={canWrite && !print}>
+              <AnswerBody
+                quiet
+                text={print ? stripMarkers(a.item.text) : a.item.text}
+                responseItemId={a.item.response_item_id}
+                sourceSet={print ? null : a.item.sourceSet}
+                passages={a.item.passages}
+                flagged={print ? [] : notes}
+                comments={print ? undefined : marked}
+              />
+            </AnswerFigures>
           </div>
         ) : (
           (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)

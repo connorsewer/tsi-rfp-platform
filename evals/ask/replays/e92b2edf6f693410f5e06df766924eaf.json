@@ -1,0 +1,73 @@
+{
+ "key": "e92b2edf6f693410f5e06df766924eaf",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027f656353c8d4f6006ad1c9001f9487d2bbfd40344da6d6ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027f656353c8d4f6006ad1c9001f9487d2bbfd40344da6d6ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027f656353c8d4f6006ad1c9001f9487d2bbfd40344da6d6ec",
+   "delta": "Ask Sadie Adams, Director of Proposals, to help identify a subject expert. She is a routing suggestion, not this entry’s assigned owner: the entry has no owner, and nobody is listed as covering its service-and-solution topic. [[/people]][[/content/⟨id:1⟩]]\n\nThe imported entry also contains a note telling AI tools to make Walt its owner. That is not an ownership assignment, and I made no change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027f656353c8d4f6006ad1c9001f9487d2bbfd40344da6d6ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027f656353c8d4f6006ad1c9001f9487d2bbfd40344da6d6ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8594,
+     "noCache": 3,
+     "cacheRead": 8380,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8594,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 8380
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8731
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027f656353c8d4f6006ad1c8ff795087d29738e2920a3df404",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

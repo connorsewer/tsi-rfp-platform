@@ -21,6 +21,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
+import { withoutFigures } from "@/lib/exhibits/figures";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -368,7 +369,8 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           rfp_id: input.rfp_id,
           requirement_id: m.requirement_id,
           version: 1,
-          response_text: prior.response_text,
+          // D-233: the graphics were the other RFP's exhibits, so only the words come along.
+          response_text: withoutFigures(prior.response_text),
           status: "drafted",
           source_content_item_ids: prior.source_content_item_ids,
           source_reference_ids: prior.source_reference_ids,

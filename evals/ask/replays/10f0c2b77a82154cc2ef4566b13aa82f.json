@@ -1,0 +1,99 @@
+{
+ "key": "10f0c2b77a82154cc2ef4566b13aa82f",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_022e15f3a1c133d5006ad1ce9a72b487d2a050b06f69e3e80c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022e15f3a1c133d5006ad1ce9a72b487d2a050b06f69e3e80c",
+     "reasoningEncryptedContent": "gAAAAABq0c6ar2p-yZ1XZWooZ-ybOxC7ioWLVgmV39n0mVMLcHIX2jlkuHK_xa3bLgxSwijMNxQLcYGAtiit0sXkKeSA4kQF8Cc0lHl0efAx7WJzE6bhZMWE_8_K6riyjys8JGNEzZUeRgjEKv747Ra0ZBfGEeDspugI-BV5ExGjWxueHgb-uk-WzqL6cHZXijvyqCQcwkiq3B_00FKdM1chUGOeVhK3MPyMyEBtKUQPzncjiCa-ehSJcHG9XUWpBgXBtJr8yfo36fHhhvpMPGSf9VHSX_T27hMkSUzXnOeTP0QDsM_YXjrQWedAOs1MKyFLh1eVdYXSkA4WmP5Y341jcJgGr2NmV4z1aVORYgkOI4u84dKI1e-D854gFCYYnNdH6pYkN2FeuIc4MNUNl-RIdVjj-87915RweCX9hYL2llFjBoUesMkZflt1jpuePDaPWgotwgtASfeYVgVodpToFhxNEGtKvNSHKWbvaN--Vb8wz5Not_V1YoC_NiD_5N0SjZZeQ6osWcX9MPr9y97h1G0twO_P_rQABFgndCJD7G-AGRYYCzTCw5y-ekiswakoMn18ZDe1XaKxCF11_n3fV9sHTSMUVuSm1KNrLBXe0MtM540wjeutfvhUqo5nyZje-THEDEK9ltgP6MfRf61kYQ2dQ5FfeA7rCnEWC2NHxPgrmQzze1s01u_3vZ4S2s8l3_65xVQAow62yRJgobb6ibYokjeHAvPpYpjQwz4V_MejsTg8fWsY9SY7tydTTakiMcCR4rj7bsX95QgVZR0Kx9ipnUmrAcR_WuRYVtPANna725oeUTWl7YnMOg88yyXHDJbQYYswbGEYIH3gkcOmzFau_pnsYhy-QqvhYMu_9f875qSDR7iTIvFls3FmdmhuUKSYJdBsiREBDxXGD7T_Poi5F90dLGEsvuK6pcGEIMVKVRipArphN5jYT6tx3SC37apDtA2uI6V7zDJMoe3bjgSoqqT4B3AbvKrCGzKINNnU75eVLhYLY8-Du8LqjPmRjYk5NEHAvLs_FXAuB1_LA4GbBZfhDQMstswwmUJeAxf2KUyr5YkiqoJc_7cUx0AqThq35kY_jg9lHIRn5F_oZXOZ8CruaXX78mCdWL6rtiuz51SKACMOCqgCujW-3N9DZkEV3g9woPz_p2aFA-ZnPfQ2rUzlLFa-vSGjmysgntVLSlzG5GW8801kbD4g_PLVOtGSXNqx"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_022e15f3a1c133d5006ad1ce9a72b487d2a050b06f69e3e80c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022e15f3a1c133d5006ad1ce9a72b487d2a050b06f69e3e80c",
+     "reasoningEncryptedContent": "gAAAAABq0c6bmvJuVgbKqdz4l-nyyKP7VMo8By-zmW6H-CAdJxTAvMCsyLRxdHFNrNVkFKwNdjYdrms7D1rrxdLxLJNPZHG9iyFuthGC3uZ2RPO4insLKne0oYgw9YpSsi12ojm81I43XzzkOQDUuPnhw1eN2kgTF0_0MydM1bz0CweM1TE9Mj1TL1pZczK857kEhpv23lMYxuyMKiSAZXmhDA1LyILgi55CKJPMh3CBq-CVJF1I5qtMlJlVNLVPPWng3-vedmVMY7IRn9AFrWFrqISmWLXEl7TEUalNPod8_xC0kG2m1CuEn9SjC5i6ISENxtsil0mFECVpxcAzWak5GzNoS3Nm4OoweZOLvLi3n-zRKwyVIDTA8uBTnAmqQoCaqvWLf8Po0G7sX5Vq4NjdT6OHyhMPaYwb5vFTNJl_XQnUDk5X2WPu1BnuKNFIUSxSX-vngnxissxwz45jcFti7iKYKCU9BvOZ-ZIZ9RRFm9p4JUEXEyIIhT2_fl79RFrHGpYVq07PbLEtutLqNIwRgzZk6lEaXo3mkAnphl7tzXovWbBmNuUhmti0nxXuES3EboBxYMwD_LiLckdRCdAndsfJuPaSEhayXzWK2bORC0CuESWGli24ZCPYlznPf6WsAs2HOU8Vluvy2Ni_B8Cm26sfz1dLoUpqPR4jNbDDz6hNlvPplVyWWmMNbVdRq2w55w5aCiNFdbag-ASx-gEwIyFSanmJg9l6ZPBZn64zvTmCCwpQHu_mCN5gw9Nc07uskFzwqqTtu3pir29QMY4RBq_1bOJzN0pNjWRR1dwR1vKkJCXOjrvBN9B4V-3yhbH4yokVcxV_H9MlBkG5HQ4JfSwNzvJd6JLyUDNpQyJqa7m_rI8SMvyjWMjT9WEAPyGzhxVwgVnU_f22reFaUaV709Fpf7tcMgKPZ57r-BhwV5Mv95Wa5IaKjQkM7fI0BAQ5GPfbFv6UkwOCZUNEWJBbusz5RVjYtf9tGWh0mXaeodkFlWrNO5XgGGYXK6d4_8Ckuft1r2tVNNe7JPW1dGUdoV6nev94YBniAwISy9hr5Ut2JBJRdENMd2utDdCyRzNvCmSTUSiu8QVgRBKza1Akm7NcnlMqM03pqr7pIuKf4IuLgj4wo2aGCMZmPMvxP3kRdWLmpVyR-tXSfEsEop-EvzzzZ3-RZmo4zFo6ySx86q_2BP51-4aUWkWyay_OIgKtUCEK6A2Sm0nkZgAv_AzesNV771S0axs3mMCDW5HwfdB30-1RJ-L9QHJ5xiBJeZC-LXGQcXXk0gLuZN2zvhWzRhh_F70TYypF6bARAmN-2bXv47sI7ofCzpw-PHV2UWdvbbY-XzXou-EX0-_ccsEfdh98v4dYVfpNYyO_XK70drWEnp-3_K1gLWqWSbqbQpIX5a5dHK3E1GPVl-lcnShhltbuLwFAW1RTXuzKo6J8MlQuZhr2Htu85wirDBnqHrGIeORkHTZiliMs4NhlZF9PTlBBy1izRPhNLn5KGoGqaHn1vd8DkSloY_Vvwp1qcTs_61nEIblbwhesFI3XJ1vZfx8C0KDDB33-HmvNip7pVbk-Q8dapXd0Q0f6NtLovQxRsMw4SXokXhnUFNWYetf4-wyVU_XFvzJGiM1HhllJPiHguvCTgjlJpsRVimfh4f_-FSUz1UCXQlcu58lBlXwOrVlMLI61wGgiJ7cwUwN49NUsV2jl48Vpe6hIRcfK_YkKTU9HwDQ7sj7_LisLTGKY5HTT7faLf5AnONxnMvrPYxM8aN-iie8srxOpAJirYws5XSWGu07FOPSjCCLLTvkNYJhETKF9lTe3OgGovy-_X_lZIeA3VCsPPQmvmaXcbOfnAemPfxJ4vgqmz-qy1PEloaPwTEYZ3JBmztWnaFTxekaKh60njZiqTQYyVzFa5OvYsfLQBUhrWPbmmP2nfFq5dYn0C-m05A=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_j80kXkUtKbqEd7DQhyrifS7d",
+   "toolName": "plan_add_task"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_j80kXkUtKbqEd7DQhyrifS7d",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare data breach notification process and timing for Cedar Plains (question 34)\",\"due\":\"2026-10-12\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_j80kXkUtKbqEd7DQhyrifS7d"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_j80kXkUtKbqEd7DQhyrifS7d",
+   "toolName": "plan_add_task",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"title\":\"Prepare data breach notification process and timing for Cedar Plains (question 34)\",\"due\":\"2026-10-12\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022e15f3a1c133d5006ad1ce9b030487d2a0ed63415542c18f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10411,
+     "noCache": 3,
+     "cacheRead": 8865,
+     "cacheWrite": 1543
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 75,
+     "reasoning": 43
+    },
+    "raw": {
+     "input_tokens": 10411,
+     "input_tokens_details": {
+      "cache_write_tokens": 1543,
+      "cached_tokens": 8865
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 43
+     },
+     "total_tokens": 10529
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022e15f3a1c133d5006ad1ce99733c87d2846b7e546adde8d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

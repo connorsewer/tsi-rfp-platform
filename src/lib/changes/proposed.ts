@@ -13,6 +13,7 @@ import { editResponse, writeResponse } from "@/lib/review/states";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { changeOrder, unnumberedMarkers } from "@/lib/export/word-tags";
 import { recordEvent } from "@/lib/domain/events";
+import { keepFigures } from "@/lib/exhibits/figures";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -288,14 +289,16 @@ export function decideProposed(
       if (input.decision === "accepted") {
         if (change.target_type === "response_item") {
           const latest = t.select().from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get();
-          if (latest?.response_text === words) {
+          // D-233: proposed words carry no graphics; the answer's stay after the same paragraph.
+          const kept = latest ? keepFigures(latest.response_text, words) : words;
+          if (latest?.response_text === kept) {
             // Nothing to write, and nothing left to decide: it no longer holds up the next pass.
             version = latest.version;
             already = true;
           } else {
             const req = t.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, change.target_id)).get();
             const r = latest
-              ? editResponse(t, { response_item_id: latest.response_item_id, response_text: words, actor_id: input.actor_id, correlation_id })
+              ? editResponse(t, { response_item_id: latest.response_item_id, response_text: kept, actor_id: input.actor_id, correlation_id })
               : writeResponse(t, { rfp_id: req?.rfp_id ?? "", requirement_id: change.target_id, response_text: words, actor_id: input.actor_id });
             if (!r.ok) throw new Refusal(r.error);
             version = r.response_item.version;

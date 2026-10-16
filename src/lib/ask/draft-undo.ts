@@ -115,6 +115,12 @@ export const withdrawDraft: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** Older words a turn brought back come off the same way. Only a restore: a person's own edit is never a turn's. */
+/**
+ * Older words a turn brought back come off the same way, and so does a graphic it put in, took out
+ * or moved (D-233). Only those: a person's own edit is never a turn's.
+ */
 export const withdrawRestored: Reverser = (db, e, by) => withdrawDraft(db, e, by);
-withdrawRestored.takes = (e) => typeof (e.metadata as { restored_from?: unknown } | null)?.restored_from === "number";
+withdrawRestored.takes = (e) => {
+  const m = e.metadata as { restored_from?: unknown; figure?: unknown } | null;
+  return typeof m?.restored_from === "number" || typeof m?.figure === "string";
+};

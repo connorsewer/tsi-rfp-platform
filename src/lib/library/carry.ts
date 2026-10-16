@@ -10,6 +10,7 @@ import { DAY_MS } from "@/lib/time/day";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
@@ -162,7 +163,8 @@ function recheck(db: Db, a: Answer, report: CarryReport): boolean {
   const actor_id = r.owner_approved_by!;
   const cited = [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])];
   if (!cited.length) return false;
-  const words = shingles(stripMarkers(r.response_text));
+  // D-233: a graphic in the answer is the RFP's exhibit, not words the entry could share.
+  const words = shingles(withoutFigures(stripMarkers(r.response_text)));
   let any = false;
   for (const e of db.select().from(content_items).where(inArray(content_items.content_item_id, cited)).all()) {
     if (!carriesTo(e) || jaccard(words, shingles(e.content_text_or_reference)) < SAME_WORDS) continue;

@@ -1,3 +1,5 @@
+import { FiguresProvider } from "@/components/exhibits/answer-figure";
+import { figuresOf } from "@/lib/exhibits/read";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
@@ -67,6 +69,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const { fix, reviewers, personId, packet, linkRows, untouched } = page;
 
   return (
+    <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
         {/* No packets yet: no empty column, the note sits above the links instead. */}
@@ -174,5 +177,6 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         </div>
       </div>
     </div>
+    </FiguresProvider>
   );
 }
