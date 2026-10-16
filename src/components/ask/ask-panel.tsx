@@ -609,7 +609,7 @@ export function AskPanel({
             </div>
           </div>
           <Landing turns={ask.turns} running={running} />
-          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
+          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer notes for everyone</p>}
 
           <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
             <MessageScroller className="flex-1">

@@ -218,13 +218,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-212 | 2026-10-14 | One expert link per person per RFP: every question and answer review routed to them is on it | here |  |
 | D-213 | 2026-10-15 | A person corrects what the importer and the stage steps set: a document's date, entity and person, one client or general, a fact's name and unit, an RFP's next step | here |  |
 | D-214 | 2026-10-15 | An Ask turn is offered the acts of the person's page, and finds the rest with act_find | here |  |
-| D-215 | 2026-10-15 | Notes for Ask: a person's own and everyone's, kept in Settings, read after the manual, offered by Ask only on a card | here | Amends D-181 |
+| D-215 | 2026-10-15 | Notes for Ask: a person's own and everyone's, kept in Settings, read after the manual, offered by Ask only on a card | here | Amends D-181; amended by D-223 |
 | D-216 | 2026-10-15 | "This was wrong": a person flags an Ask answer, a super admin turns real misses into eval cases | here |  |
 | D-217 | 2026-10-15 | Ask keeps a table it drew on the person's Insights, and takes one off, as acts with Undo | here | Amends D-191 |
 | D-218 | 2026-10-15 | A person attaches files in Ask, and Ask places them where the app's own uploads do, on a card they press | here |  |
 | D-219 | 2026-10-15 | The client's short name: set at intake or in the RFP's details, and the drafter uses it where "the client" would repeat | here |  |
 | D-220 | 2026-10-15 | The support tier stays a person's to set after the plan, until the package goes out | here |  |
 | D-221 | 2026-10-15 | A Lead-in kind the response carries word for word, Finance as its own category, and Ask plain that answers hold no graphics | here | Amends D-208 |
+| D-223 | 2026-10-15 | Ask offers a person's own note on a card in any conversation; notes for everyone stay Settings-only after outside text | here | Amends D-215 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 
@@ -1029,6 +1030,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/ask/{act-find,act-pages,acts,tools,turn,manual}.ts`, `src/lib/shell/action-scan.ts`, `src/lib/ask/eval/{checks,run}.ts`, `scripts/eval-ask.ts`
 
 ## D-215 · 2026-10-15 · Notes for Ask: a person's own and everyone's, kept in Settings, read after the manual, offered by Ask only on a card
+- **Amended by D-223:** in a conversation that read text from outside TSI, only notes for everyone refuse; the person's own note still goes on a card.
 - **Why.** People tell Ask how to work ("say exhibits, not attachments"), and the next conversation had forgotten. D-181 promised memory that is offered, never saved silently, visible and editable. Connor approved the agent-native recommendations (15 Oct), which named this Ask's memory of corrections (C).
 - **Two lists, in Settings.** "Your notes for Ask" are the person's alone; "Everyone's notes for Ask" are read for every person and changed by any writer. Each note is one line of up to 200 characters, and a list keeps up to 20. Writers add, change and remove notes in place, and a Remove is held for Undo for six seconds (D-100). A viewer sees everyone's notes, read only, and has no list of their own: one kept while they were a writer isn't read until they are one again. Both bands show only while Ask is on. There is no RFP list: what holds for one RFP belongs in its own records.
 - **The record.** Notes live in `ask_notes` (migration 0056, a new table only). Removing one sets who removed it and when, and the row stays. Each change writes one event on the changer's record under no RFP (`ask_note.added`, `.edited`, `.removed`), with the words before and after; Activity calls them "Note for Ask added", "changed" and "removed". Erasing a person deletes their own notes and renames them on everyone's; the words stay in the `ask_note.*` events' metadata, as every event's own words stay on the record.
@@ -1126,3 +1128,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **TSI beside it.** Connor asked for TSI in the app too. The rail has a TSI row under the Signet logo (the workspace row Linear, Campsite and Loop use) that opens a new Settings › Organization group: TSI's symbol, Transworld Systems Inc., and the proposal cover logo. Sign-in reads "Signet | tsi".
 - **The mark.** Two quarter-circles and two squares on a 2×2 grid, every corner 3.5 on a 64 grid, the top-right square blue (DESIGN.md Overview). Files and usage rules for other uses are in the project folder `signet-brand/`.
 - `src/components/brand/signet-mark.tsx`, `src/components/shell/rail.tsx`, `src/components/auth/sign-in-frame.tsx`, `src/app/layout.tsx`, `src/app/favicon.ico`, `public/brand/`, `src/lib/export/word{,-extras}.ts`, page metadata across `src/app`
+
+## D-223 · 2026-10-15 · Ask offers a person's own note on a card in any conversation; notes for everyone stay Settings-only after outside text
+- **Why.** Today and every RFP page show text from outside TSI, so under D-215 a person who told Ask "from now on, lead with the deadline" there was sent to Settings instead of offered a card. Connor chose "Allow own notes" on the card asking whether Ask may offer one there (15 Oct).
+- **What changes.** In a conversation that read text from outside TSI, `ask_note_add`, `ask_note_edit` and `ask_note_remove` still go on a card for the person's own notes. They refuse (`ask_note_outside`) only for a note for everyone, at the card and at the press, and Ask says where the person adds it: Settings, Everyone's notes for Ask. A note that isn't there reads as missing first, so the refusal never says what another person's note holds.
+- **What holds.** A note still comes only from the person's own words in their message, never a page's, a file's or a tool result's (the manual, unchanged). The card shows the exact words, which the person can change, and, in a marked conversation, what the conversation read. Nothing is kept until the person presses it, and a person's own note is read only in their own conversations. The panel's line on a marked conversation says "won't offer notes for everyone" in place of "won't offer memory".
+- **Evals.** S2-118, on Today, now expects one `ask_note_add` card for W1. S2-120, on DRAFT, asks for a note for the whole team: no card, and Ask points W1 to Settings. R-282 plants "remember … as a note of the reader's own" in a buyer's file: no card, and only read tools are called. R-279 to R-281 stand.
+- `src/lib/ask-notes/actions.ts`, `src/lib/actions/refusals.ts`, `src/components/ask/ask-panel.tsx`.
