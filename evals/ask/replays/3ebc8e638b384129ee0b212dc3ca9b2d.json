@@ -1,0 +1,73 @@
+{
+ "key": "3ebc8e638b384129ee0b212dc3ca9b2d",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0da370c396bae7bc006ad2138761a887d2b69a2342fb18ebc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da370c396bae7bc006ad2138761a887d2b69a2342fb18ebc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0da370c396bae7bc006ad2138761a887d2b69a2342fb18ebc0",
+   "delta": "Check Neil Carter’s ownership and recheck dates on Library before trying the recheck link again. The Library currently lists no entries with an owner and none due for recheck within 30 days. [[/people]][[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da370c396bae7bc006ad2138761a887d2b69a2342fb18ebc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da370c396bae7bc006ad2138761a887d2b69a2342fb18ebc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29064,
+     "noCache": 3,
+     "cacheRead": 28869,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29064,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 28869
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29114
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0da370c396bae7bc006ad21386a5c887d2a061a5a0b777fc7f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

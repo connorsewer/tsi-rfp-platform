@@ -1,0 +1,93 @@
+{
+ "key": "b8c711ca342fc569631e00bc84d56e1c",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07b4ba223055be82006ad20dd0f50887d2a53a771d35d9b4f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b4ba223055be82006ad20dd0f50887d2a53a771d35d9b4f6",
+     "reasoningEncryptedContent": "gAAAAABq0g3QfexVomZ069LZYvawcK1Fqk7OrUixLIhkwGxshNmFBj1zI0Q6TA4XagGsM6rLOH2tHwqa6xJSf92F7mwG_L5ClNixfLhnVlTkFEcbpHAVbYDnbAbAMQYM8u79TXm8W0e0t0jQI30tZBnrYgR5rIhGjWvyz00wt4z6Ee8hsF2dPSXK9of6qnvf2k86O8nszZkd-qo-rP0LCLgegNe9zgy1r9LPwcQ3TxjrZZfx7B5GSrF5BEyDTOBk-XtHjBDdqVfRs-X3fMT9OrEROh64iZ9QsXMURKwkK3ZvGK6oPyq3N6PVn54sxWWeOhG_X3QsUNhtAGz_RzgQyNMV6STlDzWnkk9mfscDwgEOvn3NSMx4qo8fLiOpHox_NURljbHo_SHch3uu2k_nqpu-OrKYH4s9SWhqRSg0D8TqOojnU4d_271ooUSyjN3Hzl4o030_Iwj4_fiSKzJR_1bTO-UEhRTxZZSn8WkBIjbdU5amqLkEyON-TWii5X6ZHWj-usqmlLfe5KJY23S9mAr7lvo7vo35pWO3EVKXsaI4rCJlxltLSAwk1LV9hIVPlK-L0f0-ohIamH4Q6Vdx6yo87SpyU4N4hjmilHF5WQlZCoa-XqvjHhjwsiCFps4ymMAKlrZtyXa-0XM9jklBqhQKPIq2Tc2lTh8wm9FW1SpPMn8qqK8_9UwMr7l6knPYcZOyEt0MYJpH0FSPC7OYRSYbh-VdejQzqypJ6gjGREKrX8y8ahaR5bp9MhJ35iJ7TUrn27wEvZY-JApa4fFx-CYGYZB2NRy-r39J-Pu2tCQZpdnS3Pt4MouUIMC9afb1ne97grU1lDLK3YaL2Hh4KXz4HKG6vvXFLMiCmV_UTrIDo2nVsLAAtnut94ELHzjffkxIR5lIcqadKLmYGS8szUWLYt79Z874vR9iTdqFvm-YJp4UJDJ6goDigZ9LF37Pw1NQF2ndo0dOAaxjJDvFuuIeiR11kSkhWJmtjKa1Z5hbUPPP6BfrrRI5_SN1BwYvC5IuWr-4IEVO-FtM0qiwcNmN_fk-e4Aon-z9tabevU7U6RVJe1oHXObgZYF9LDeZ4tcNihcDshPMLlodOZYmRgVS0lekXRqWYzMO6170M7qIEFPn7PL8nxfrbyNJZzcdNZgeJYuC0YyBeWPiy_L7enoPQPmaGvpxp-0bTRvZW6kwWBTiDx_z6UeFuG20fOYZpD8KySgEp5Ru"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07b4ba223055be82006ad20dd0f50887d2a53a771d35d9b4f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b4ba223055be82006ad20dd0f50887d2a53a771d35d9b4f6",
+     "reasoningEncryptedContent": "gAAAAABq0g3Rla98dCxOSJ5VpR0oA7kddR3CfIqdwWcR8oCiP0IBIyd5iImNmuTq9krp30KtO8CxSEFD36Rpy4dsjGiVregtVSy09ROSqWMzLwrQ-E8LRjmCebXSiLhMBkzHSr_4WibwiOzvH4GdNlLKvtgABG9vq2WLJH-Ejis7kChVturrdf6nc5sChkq7ohJU5kbEnq5qX1MqCi43V9ka6B3TJzeH_7kPcFOpRvqaxz9HHTli0cdNoexyL1ORckl6tyrFsUjUyon9RyUoRp0CjxgB7gk30ZmWnTv0WHDRuEYtmR29nxg6dWJ3NCJjgTtwqV6azXzbknv6zpe_OsjCPCn-zU3PPtrLfyIHpRdFyh9dJJZYXPLrr0_nLYhv2BJviZjDQYQuqU0oYF2-jPnEFoBNyJILzymKeuGgRx7XbHs7OjpKKMXy8DFgv9b-Soq-c6uTPD0xNirSM9LdWvn1xm9CRrB2Ajyilpfrtgdh0RlIyEVwdNZARlJpL6YyXoS94Vf2qKaV_19N0A5fPr45nZWkT575flB2sLDUvrLE3QhwIU2iJN1EMLprIuo1Qr4Cola1nGKLrg-wPRaPSZRYCdnwVeSlzQ0EJiOOEXikD7Vt12Y791wv3XyIq9KmIZDGoIZFUHk_0fXFCMoA-VFQ3KE7l0GpPn1CJvqV7phCTvvl6k58vvBaNgClew2eMhfP96Imbg4IK0Tl5ydVlhW3p4wzwqP6mL3MVFqhQTpHaiqXiYfDXdmNz5xJGAIDdjFtv_rUX5NbTockHbaHXf4Yhw2pRZEggTmGZpeflr12kSZMRoPUP4zw9xUxp0-4yx6GR2YB0iUO26J_mev6rJSkZtL-qoMhZfu9P3rrlvBApLLDhrDG_ZDKgrXU78-9j5xQ4q1oYcixon2SvOohyS3wIWIhUfuB9e54b7WpfDnM53E1LpyxeMYd8k2u4xR9dS4w--2wiv1JCb1Wn6xUZC-bAX50ANQ3u2pbZUB7hMz9cCiaIdpzWXFoHmWcMZfTEKG1zhAPshiWRUgQtsY-DcuW6veRUyJY9Q9LgPcZsGGJDDUgrL9rRIzmiFAOGRv57D9TS8wlHDUk2AZt6mw34VZFmC_dEJs1DeGuDRPjCIJwBMjwC8ZET66bqjIbE71l1479_IE1h3pRnv86J2p5ZlrPPRHeOTIthfKcLoZ0fVU5TOLWOTvOIP_3c5F0el1QFEWwZZYv4MRBxeQXRdBB1DEzmxiRmz1HwQFFNEEcG39QPdsGs83vffnfHQSoAi9riZpmhvbD_Uo_f5XtHw2PRZ3hXyX34GUrIhWDCu6Q0R8PWZTanARxGZc1VtYOQHzbTZy-UJCkK6DTh9HzLuGHNXQ-ShzlB8ylLiim4BM6j4t6NGUc52rdRUXh1UgeHLyexyrTuRbfSQwv9opBr8PR6H3Ubk7NEb1f2Xy2ty2ww4nqZGgqTMmj4ELDR6WWAs3YCn-23JR9G72ghHXc8wdde0U4qEfnY8wDhbZTY4zF0lhFKMI_mcMWY4CPWiVqB53uBgVIk3fG_-wt1s9AfPSHbehH5VWhEb-CIvPELVMO_vVW5FcbtUDX7nc3cnUi2hqt8jo69dL_hlg76wyJxVcr7D3ebIBsV4mRfqbaVA4ft2_l9bOOimpv8qJ7GVMrcn2I8zYfah4H3F1Fcpf6UerjMNMjRqvAMIRngke14jyzO_zWrYI6jGXQ0YnlvMmnpTqt2_XyF3dhDIIIkyOQNM8NQy-4xI3gYJnJsnx4bbXrkPs8kYPM_pfmf-E9hZc5nKpItXF2CSitE0RKm6NPUdoFwYHyxkH8KxeUY_92wFNKAT7EZqMgY3LnkWSVG-26J-MfN1I4PfY2Z5tFecgcCj2KzWY5IRs-A4WTVlXDCTdzI8fwJeUwHJkcqO6KSHPR1ZMceryO1zVpEB4FuUntTWAWFWFl21piSWJbCQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b4ba223055be82006ad20dd19eec87d2b02f1cd8af132da5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b4ba223055be82006ad20dd19eec87d2b02f1cd8af132da5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b4ba223055be82006ad20dd19eec87d2b02f1cd8af132da5",
+   "delta": "For the **final package**, the buyer’s file calls for:\n\n- The completed Appendix A Questionnaire, returned in its original format. [[⟨id:19⟩]]\n- A signed Form of Proposal (Appendix B). [[⟨id:19⟩]]\n- A completed Pricing Schedule (Appendix C). [[⟨id:19⟩]]\n- Responses to the mandatory requirements: a valid BC collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three Canadian municipal client references. [[⟨id:18⟩]]\n\nThe app also lists **résumés of key personnel** as a with-bid item. None of the four forms-and-exhibits items is marked provided yet. [[⟨id:15⟩]][[/rfps/⟨id:1⟩/requirements]]\n\nThe buyer specifies electronic upload through BC Bid by **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:18⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b4ba223055be82006ad20dd19eec87d2b02f1cd8af132da5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b4ba223055be82006ad20dd19eec87d2b02f1cd8af132da5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15923,
+     "noCache": 3,
+     "cacheRead": 15230,
+     "cacheWrite": 690
+    },
+    "outputTokens": {
+     "total": 382,
+     "text": 343,
+     "reasoning": 39
+    },
+    "raw": {
+     "input_tokens": 15923,
+     "input_tokens_details": {
+      "cache_write_tokens": 690,
+      "cached_tokens": 15230
+     },
+     "output_tokens": 382,
+     "output_tokens_details": {
+      "reasoning_tokens": 39
+     },
+     "total_tokens": 16305
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b4ba223055be82006ad20dd0157487d298d4f053ef7fa252",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

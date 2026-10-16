@@ -1,20 +1,27 @@
-# Every pull request that is ready for review, and every push to main, is type-checked, linted, tested
-# and built. A draft PR runs nothing: threads check locally while they iterate (docs/WORKFLOW.md "Usage"), and
-# marking the PR ready starts the full run. GitHub won't merge a draft, so no PR merges unchecked.
-# A draft shows check and security as skipped, by design. When main gets a branch rule, it requires
-# check and security: marking a draft ready always starts a new run on that commit, and its result
-# (green, failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip
-# unless the ready run also runs it.
+# Every pull request that is ready for review, and every push to main, is type-checked, linted, tested,
+# built, audited and scanned for secrets, all in one job, `check`. A draft PR runs nothing: threads check
+# locally while they iterate and review, and mark the PR ready only when it holds the merge slot, with main
+# merged in (docs/WORKFLOW.md "Usage"), so a PR normally gets one full run. GitHub won't merge a draft, so
+# no PR merges unchecked. A draft shows check as skipped, by design. If main gets a branch rule, it
+# requires check: marking a draft ready always starts a new run on that commit, and its result (green,
+# failed, or cancelled) replaces the skipped one. Never add a required job that drafts skip unless the
+# ready run also runs it.
 # Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 #
-# Actions minutes are paid for past the plan's allowance, so `check` does the full run only when it
-# has something new to prove. It passes without the long steps when either:
-#   - the exact tree it would test already passed `check` (a squash merge of a PR whose last green run
-#     had main merged in tests byte-for-byte the same files; each green run leaves a
-#     `check-passed-<tree>` marker), or
+# Actions minutes are paid for past the plan's allowance (about 9,500 a week in mid October, D-237), so
+# `check` does the full run only when it has something new to prove. It passes without the long steps
+# when either:
+#   - the exact tree it would test already passed `check` (the merge of a PR whose last green run had
+#     main merged in tests byte-for-byte the same files; each green run leaves a `check-passed-<tree>`
+#     marker), or
 #   - every changed file is Markdown outside src/, evals/, scripts/ and docs/recon/ (tests read
 #     docs/recon/; nothing else reads a .md) and the base it changed already passed `check`.
-# Its summary says which. `security` always runs in full: it is a minute, and a secret can land in a doc.
+# Its summary says which. The secret scan runs either way: it takes seconds, and a secret can land in a
+# doc. The audit gate runs with the long steps; security.yml re-runs both on main each week, for
+# advisories published after a tree passed.
+# Until D-237 the audit gate and secret scan were a second job, `security`. A job is billed by the
+# started minute, so it cost a minute on every run; promote.yml and rollback.yml still read it on the
+# commits whose ci.yml had it.
 name: CI
 
 on:
@@ -25,7 +32,7 @@ on:
     branches: [main]
 
 # A new push to a PR cancels that PR's stale run. Every commit on main keeps its own run to the end:
-# promote.yml and the Markdown-only rule above read check and security per main commit. (One group
+# promote.yml and the Markdown-only rule above read check per main commit. (One group
 # for main without cancelling would still drop queued runs, so each main commit gets its own group.)
 concurrency:
   group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
@@ -97,6 +104,17 @@ jobs:
           [ "$state" = success ] || full "only Markdown changed, but check on base ${base} is '${state:-unknown}', not green"
           skip "Skipped the long steps: only Markdown changed, on base ${base}, whose check is green."
 
+      # G-06, every run, the skipping ones too: the tree scanned for secrets with gitleaks' default rules
+      # (.gitleaks.toml). It takes seconds and needs no npm ci.
+      - name: Secret scan
+        env:
+          GITLEAKS_VERSION: 8.18.4
+          GITLEAKS_SHA256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" detect --source . --no-git --redact --config .gitleaks.toml --exit-code 1
       - if: steps.plan.outputs.full == 'true'
         uses: actions/setup-node@v4
         with:
@@ -104,6 +122,10 @@ jobs:
           cache: npm
       - if: steps.plan.outputs.full == 'true'
         run: npm ci
+      # G-06: what the running app ships, checked against known advisories (src/lib/deps/audit-gate.ts).
+      # A skipping run tested a lockfile that already passed; security.yml catches advisories published since.
+      - if: steps.plan.outputs.full == 'true'
+        run: npm run audit:gate
       # tsc's incremental record and ESLint's per-file results, keyed by content, so a run re-checks
       # only what changed. Neither changes what is checked: tsc and ESLint (no type-aware rules here)
       # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
@@ -140,7 +162,9 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          # The build type-checks the app too.
+          # The typecheck step above already ran tsc over this tree with the same tsconfig, after the same
+          # `next typegen`, so the build skips its second pass (next.config.ts). Railway's build still runs it.
+          CI_TYPECHECKED: "1"
           NODE_OPTIONS: --max-old-space-size=4096
       # G-31: the app's token pairs keep their WCAG contrast (docs/ui/check-contrast.py; a LOW line fails).
       - if: steps.plan.outputs.full == 'true'
@@ -179,27 +203,3 @@ jobs:
           path: check-passed.txt
           retention-days: 3
           if-no-files-found: error
-
-  # G-06. What the running app ships, checked against known advisories (src/lib/deps/audit-gate.ts),
-  # and the tree scanned for secrets with gitleaks' default rules (.gitleaks.toml).
-  security:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run audit:gate
-      - name: Secret scan
-        env:
-          GITLEAKS_VERSION: 8.18.4
-          GITLEAKS_SHA256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
-        run: |
-          curl -sSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
-          tar xzf gitleaks.tgz gitleaks
-          ./gitleaks detect --source . --no-git --redact --config .gitleaks.toml --exit-code 1

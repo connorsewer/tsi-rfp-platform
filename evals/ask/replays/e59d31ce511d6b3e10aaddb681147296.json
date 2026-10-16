@@ -1,0 +1,73 @@
+{
+ "key": "e59d31ce511d6b3e10aaddb681147296",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4e7c397d615e18006ad20c2bee0487d2b64d07a7f993903b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4e7c397d615e18006ad20c2bee0487d2b64d07a7f993903b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4e7c397d615e18006ad20c2bee0487d2b64d07a7f993903b",
+   "delta": "I don’t see a library entry overdue for recheck. Library reports **0 due within 30 days**, and the entry you’re viewing has no recheck due date and is not marked overdue. [[/content]][[⟨id:1⟩]]\n\nLibrary does mark **one entry as stale**, but that entry also has no recheck due date and is not marked overdue. [[/content]][[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4e7c397d615e18006ad20c2bee0487d2b64d07a7f993903b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4e7c397d615e18006ad20c2bee0487d2b64d07a7f993903b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 32229,
+     "noCache": 3,
+     "cacheRead": 26042,
+     "cacheWrite": 6184
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 32229,
+     "input_tokens_details": {
+      "cache_write_tokens": 6184,
+      "cached_tokens": 26042
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 32357
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4e7c397d615e18006ad20c2b228887d28a1d2109ef99ada4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

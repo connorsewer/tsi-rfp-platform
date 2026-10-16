@@ -1,0 +1,73 @@
+{
+ "key": "7ebd15c3b196bf06160204fc313bbf16",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f90ddb84bbfc2b1006ad213cbc64887d295dfb8605840c0af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f90ddb84bbfc2b1006ad213cbc64887d295dfb8605840c0af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f90ddb84bbfc2b1006ad213cbc64887d295dfb8605840c0af",
+   "delta": "The approval card is ready for answer #21, version 1. Press it to approve the answer under your name; it is **not approved yet**. [[⟨id:2⟩]]\n\nI won’t receive a notice when you press it, so ask me afterward and I can confirm its status."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f90ddb84bbfc2b1006ad213cbc64887d295dfb8605840c0af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f90ddb84bbfc2b1006ad213cbc64887d295dfb8605840c0af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14026,
+     "noCache": 3,
+     "cacheRead": 13792,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14026,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 13792
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14111
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f90ddb84bbfc2b1006ad213cae8e887d2bbbe1a8d3d5cc7d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

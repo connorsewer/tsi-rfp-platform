@@ -38,7 +38,7 @@ const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateStrin
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; onDone: (id: string) => void }) {
+function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: Decide; onDone: (id: string) => void; batched: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -90,6 +90,14 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           ) : c.label ? (
             ` · ${c.label}`
           ) : null}
+          {batched && (
+            <>
+              {" · Also in "}
+              <Link href="#others-approvals" className="hover:underline focus-visible:focus-ring">
+                Approved by others
+              </Link>
+            </>
+          )}
         </p>
       </div>
 
@@ -267,7 +275,8 @@ export function DismissWhy({
  * newest RFP first, and within each the updates to existing entries before the new answers.
  * D-206: each RFP is a card; `lead` (what deciding does, and the fact checker's offer) opens the first.
  */
-export function InboxReview({ candidates, decide, lead }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode }) {
+/** `batched`: the candidate ids also in an "Approved by others" batch above (D-226 step 5), noted on their rows. */
+export function InboxReview({ candidates, decide, lead, batched }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode; batched?: ReadonlySet<string> }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const onDone = (id: string) => {
     // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
@@ -320,7 +329,7 @@ export function InboxReview({ candidates, decide, lead }: { candidates: InboxCan
                 )}
                 <ul className="divide-y divide-divider">
                   {p.items.map((c) => (
-                    <Candidate key={c.id} c={c} decide={decide} onDone={onDone} />
+                    <Candidate key={c.id} c={c} decide={decide} onDone={onDone} batched={!!batched?.has(c.id)} />
                   ))}
                 </ul>
               </div>

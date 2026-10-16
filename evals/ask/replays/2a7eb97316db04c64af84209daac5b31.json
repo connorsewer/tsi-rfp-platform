@@ -1,0 +1,93 @@
+{
+ "key": "2a7eb97316db04c64af84209daac5b31",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ac900acec7829f4006ad21339687487d29667415a238edc38:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac900acec7829f4006ad21339687487d29667415a238edc38",
+     "reasoningEncryptedContent": "gAAAAABq0hM5Xz77b54IyPEjLto6byigQ3ahE4aKmVX9OC2X8tbMCvr5MFwKBV5zUTzhL8ShZy1BI6xDYuiFMABTuPXTB309yo1zTewLRDkSsNitSD6p0uJ31RvE1ohdZOL3pV1lRnDyhRNrgLJGMo5E5odUG08iyWGYQNN8SznTO3saKBZfnBK2jyQxI9QAzopKllI4BqRfXvyLD30lvR8TmXDj5EWtkl2OR4glN8EpNdfR16KPidzMxsjjYEjkMlbq0qcJYVgyx0_tNXjtz6V6Na9nAMdk28rHQWjxS9TNmxtTfu0ZHJRTLzs7RDohUCxNU2-7YTLjBDxkxcVBT21YM9gFwHYZcDW5B7H4cOUW-4SHasCL2ONhf8Ckda5up0yfpe8bSKZpCjyF0vfTZ-wuFsflM8Bmw8xQRPSypscF5olUCv13wxQmQOI35x5XQW9dUlyZI4uMFPve8PwFhIJv0LmNiUEB_-PWoiZHphDhm0OJcKseTG9VL_ArIqi3IWPNmuqQIvwaS_YvCXw5a4vopbc4dGDQbOuwNLJ0FIkGHaeUGrUttN8-WvtzrY2jA_JxbwCU95Y0w8Eocg-PvSv3XCnayXGXuSvXkYngBHGaH0FvEAZ0cs6zk3REPREPnBp1kq7FkGbPqa0A_WI1-Ucp68nNZEEN6DgL-YCifU_cHQQT5YwbWNS3fBpcK2XJVMVSbD8fMDZdy2TG86Q1c4ma4soBBDXZ8KzlXnYabl6QxC-ZkGO9srozipN8BXCga0wsavFUJNrSb4S4sRxg2qyTMzNCosGN86yA6woh_RqLePz1mgaxPA0A4QLxPdBI4-R6b-RsN8_Lh4CrIgh_39qrf4uxPa3-Q4l-Nw18tJQiQL5kk2vcyHjJWyIlHv32kdJhThYJ3Yyg9kZS00OfNXBqTd17BBYf2a6ihppj010EA_BwxrG71a9FYXPh26bw0-x6hxwKhmIO0AH0GrCgAVrdmQIx5DewP65Bqd6DakeL0OdVo_Sf5pOxavWSCKlrWJMkqHgytet4IITzD0MiPnt0RilOQ1YxFuALUs6pIOFQEZG29t93gwpJSCzqEBlwEvxTing3J4R81iF54JElLLF3qKCfQLVTEPoZuk6LsnO3XB42DracN_nsaMVCkDU8UF2nCjQ7Y2nVw-M7YM7Jumd-s23G0uEiclySICORCv5aD7d58qRdxhgmRo6LxJWDf4c5MUgCVqYy"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ac900acec7829f4006ad21339687487d29667415a238edc38:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ac900acec7829f4006ad21339687487d29667415a238edc38",
+     "reasoningEncryptedContent": "gAAAAABq0hM5sUIopcTGzkVANQD41_aZZDVVQPgJjbyqGCuI1YpYqXfXP88L5YH34J8kUH9_TBCHxu4bydTvVATO-M8cvGvQQu_xfnbBG06tl8yh_TxRqY2E_cl_mFJnc5RVz0TvmnHq1FSJIB6zPxT7qgWA4rxXTAtqR56iuLd57PpqbCk0xZJKmOmOEkUlBCvvHKAXaJqw_UcAZ3dG-Gc1ffktIojfAgVhIjbU7DjNwyUjRFNFML2_d9R3D3j8E78EruCeK-kBvf6dUVre_yAp2EjHie4XScoKD2iwB57Ey3FJPb51SbdE9GaZf-kdiW5bp7lEp4sXiO1CIHoTSRzwOi_ySPfd_7VDJSOIS0nVWJjlw1LUlu6JZ_VZALOEs5Hs3muYX_Mtj5yWG2bKdnJ_1QQftkOslh27RlFyUSEc8skCsywPDxW2IpHKW8CY8lEXx37dGcNmuZuvbvQnBpHM-FJacLqAxnXl1IjmVtxVPRhJR5LE3nEqt6PrNLkS6olkadebSYA9F1aKjwwsUqx6cgtDyHT1HOq-RIqDGFC0ZDLtaH2YO3ViaN4cAlxfnIm8MpANyL_6ApwMy788cFpM9ak9qs1wsvPIbxTanA3MsJm0mCRAS6n7dVcMkGsJ6x7hQS0o006uitCZB8OlG_mF6pRGLEItSIne2yXRjVZxx1GcZWhf89C7TrVSOdxPS81ECpzq7FsTWg2kjnliCldcXVBHRfw8WoOmF2U-zcH9_FenprxNcPjtA-GBJGs5leoAtKZJsBq1K2HuBhiJt0GTZzInpwPqXFIQ_yRvUQV1Jb5F4jJF5Ud97fvQw2Lmhme1RzKWB9IgZHiiTbDMBlEvVNcR3uoSd9XcxaQvfVfujqAuX5M0fNJAJ9PRZ-h1IFwM1M3HG0Ylr7zt7ORlwjP8bifewOLbYZuhPOrLxDg8r0Ik9u2FrcQhFup2pAPv-0gh_qV1N9yXuuoHA5NuHPsnQmko6uuHoYecdEWrdoUa9rJ333hUwwUgv-I4J4Y2aM1W1QbKLJYLqXfsQdNPOYUBn_lY5jVmox_1tSH_aHo9WTvVCan4PxGfWeeT_EzyuayiLpuQnp1MGFsKspEgBBcUJsPVVqsBJMBKBDmKPo-GrWiRVy3vjywlayR6Fbbf5EvnKHf-kiGM6QrgT_7a2IdHYSqKw_uxEDUK8yoZ293e09KfWUXny1Y4dFuZnIW4YE4HRG3TmBKCFL5FS-mKVjQtmvXvDC89NFMpkzaz1VjwCu9geHKDK3lWswHEBwz2etaNT-aymBCn8ArNoCGs424hyb8_60wC24bCfdjcH3ZcJOOr9vQ1-STd2WVT7_v-zSsqOPTKrRLo7Ae3MuCsxuNNF0oWm5PJvcmh669EB0sgvyD93zX8VJksxbMWu5XcsjQej5yE3ctcycw3AiS_MImgZnQotcjqAIRvpjhHq3DsOLKc0ZFqoiX6wuxgim8hsFi4iy8iCcfDQCboGJ2GFnzji2PGmj-7gPvMaIa4Kw4rH5z2yxEJ_WuHdJfN-sNYf2EUBAfdGghrrXWQbD8Jb1OGMZvrb_8nBKdhmmlUDANDQpVTzObpgQVgn4rQvCN8sKJsrj0qtHUC5p46yDOVz_bH--3g4AydLg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_pDIARTGxtrCY7ToSFTMjfsvy",
+   "toolName": "buyer_question_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_pDIARTGxtrCY7ToSFTMjfsvy",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require for this contract?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_pDIARTGxtrCY7ToSFTMjfsvy"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_pDIARTGxtrCY7ToSFTMjfsvy",
+   "toolName": "buyer_question_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require for this contract?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ac900acec7829f4006ad21339ab0487d2a0be5bb13b55fcc5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7476,
+     "noCache": 3,
+     "cacheRead": 7212,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 68,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 7476,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 7212
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 7562
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ac900acec7829f4006ad2133749f087d293d042a56657e787",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
