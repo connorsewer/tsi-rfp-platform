@@ -16,16 +16,18 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
   const known = terms.filter((t) => t.last);
   const fresh = terms.filter((t) => !t.last);
   return (
-    <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
-      <p className="flex flex-wrap items-baseline gap-x-2 text-table">
+    <details className="group/terms mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-2 rounded-xs text-table outline-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">Contract terms</span>
         <span className="text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
+        <span className="prose-link text-meta group-open/terms:hidden">Show</span>
+        <span className="prose-link hidden text-meta group-open/terms:inline">Hide</span>
         <a href={`/rfps/${rfpId}/decision/exceptions`} className={cn(LINK_INLINE, "ml-auto text-meta")}>
           Download exceptions table
         </a>
-      </p>
+      </summary>
       {known.length > 0 && (
-        <ul className="flex flex-col gap-1 text-table">
+        <ul className="mt-1.5 flex flex-col gap-1 text-table">
           {known.map((t) => (
             <li key={t.requirement_id} className="flex gap-3">
               <TextLink href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono">
@@ -49,6 +51,6 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
           No approved answer on file yet for {fresh.map((t) => `${t.clause.label.charAt(0).toLowerCase()}${t.clause.label.slice(1)}${t.label ? ` (${t.label})` : ""}`).join(", ")}.
         </p>
       )}
-    </div>
+    </details>
   );
 }

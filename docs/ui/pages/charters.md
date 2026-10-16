@@ -287,10 +287,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** The lead, once per RFP and when people change.
 - **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
 - **Regions, in order:**
-  - Who's on it: owner, lead and writer as one line when unset, a people table once set.
-  - Project plan: milestones and tasks, "Draft the plan again", with a link in the card's More menu to Decision's tier act.
+  - Who's on it: owner, lead and writer as one line with "Assign an owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
+  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), the clarifying-question deadline and submission method. Change the tier stays a link in the card until it moves to a More menu.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
+  - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
 - **Not here:** Deadline, client and tier are the header's. Exhibits are on Exhibits. Buyer Q&A is on Review (an open question in the [app-map](app-map.md#open-questions-for-connor)).
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.
