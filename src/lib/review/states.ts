@@ -8,6 +8,8 @@ import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
+import { carryQuietly, carryWhen } from "@/lib/library/carry";
+import { log } from "@/lib/log/logger";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -311,6 +313,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     note: input.note ?? null,
   });
   db.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+  // D-226: when the library takes approvals as they happen, this one reaches it now.
+  if (carryWhen() === "approved") carryQuietly(db, { response_item_ids: [row.response_item_id] }, (err) => log.error("library", "carrying an approval failed", { err }));
   return { ok: true, response_item: row };
 }
 

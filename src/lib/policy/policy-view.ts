@@ -83,6 +83,7 @@ const SETTING: Record<string, string> = {
   "drafting.reworded_accept": "Same-question link line",
   "drafting.addendum_change_accept": "Addendum change line",
   "drafting.promise_red_below": "Unsupported promise line",
+  "library.carry_rfp_approvals": "Library gets RFP approvals",
   "library.fold_accept": "Duplicate fold line",
   "library.conflict_accept": "Conflict line",
   "library.family_accept": "Answer family line",
@@ -149,6 +150,7 @@ const USED_ON: Record<string, string[]> = {
   "drafting.reworded_accept": ["Answers"],
   "drafting.addendum_change_accept": ["Answers"],
   "drafting.promise_red_below": ["Answers"],
+  "library.carry_rfp_approvals": ["Library", "Answers"],
   "library.fold_accept": ["Library", "Inbox"],
   "library.conflict_accept": ["Library"],
   "library.family_accept": ["Library"],
@@ -174,6 +176,9 @@ const USED_ON: Record<string, string[]> = {
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
+/** Choice values read as what they do. */
+const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it's approved" };
+
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
@@ -205,7 +210,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
     if (value >= 0 && value <= 1 && !Number.isInteger(value)) return { value: value.toFixed(2), items: null };
     return { value: value.toLocaleString("en-US"), items: null };
   }
-  if (typeof value === "string") return { value: words(value), items: null };
+  if (typeof value === "string") return { value: CHOICE_WORDS[value] ?? words(value), items: null };
   if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
   return { value: String(value), items: null };
 }

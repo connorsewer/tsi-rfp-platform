@@ -36,7 +36,12 @@ const label = (k: string) => {
   const w = k.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
-const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject" };
+const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject", package_out: "When the package goes out", approved: "As soon as it's approved" };
+/** What a choice does, under the picker, where its words alone don't say. */
+const CHOICE_EFFECT: Record<string, string> = {
+  package_out: "The library counts an approved answer once its package goes out, so only words the client received.",
+  approved: "The library counts an answer as soon as it's approved, so other RFPs open now can use it the same day.",
+};
 
 export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
   const zone = useZone();
@@ -115,6 +120,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           <label className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="w-28 shrink-0 text-muted-foreground">Value</span>
             <ChoiceSelect value={draft.value} onValueChange={(v) => setDraft({ value: String(v) })} options={editor.options.map((o) => ({ value: o, label: CHOICE_LABEL[o] ?? label(o) }))} />
+            {CHOICE_EFFECT[draft.value] && <span className="basis-full text-pretty text-muted-foreground sm:basis-auto">{CHOICE_EFFECT[draft.value]}</span>}
           </label>
         ) : editor.kind === "text" ? (
           <label className="flex flex-wrap items-start gap-x-2 gap-y-1">

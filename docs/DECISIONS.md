@@ -228,6 +228,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-223 | 2026-10-15 | Ask offers a person's own note on a card in any conversation; notes for everyone stay Settings-only after outside text | here | Amends D-215 |
 | D-224 | 2026-10-15 | Start from last time also starts from a bid the client cancelled before it went out, through its approved answers | here | Amends D-025 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
+| D-226 | 2026-10-15 | Approved once, approved: an owner's approval on an RFP counts for the library (step 1: reuse counts as a recheck) | here |  |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 | D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 | D-230 | 2026-10-16 | Safari's bars take the colour of the page's edge on a phone | here |  |
@@ -1123,6 +1124,16 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What it doesn't do.** Exporting approves, saves, moves or confirms nothing. A writer's rules are unchanged.
 - **Record.** Each download is a `proposal.downloaded` event as before, once per distinct file, with `draft: true` on one taken before the proposal opened.
 - `src/lib/export/proposal/{build,fill}.ts`, `src/app/rfps/[rfp_id]/drafting/proposal/{page.tsx,file/route.ts}`, `src/components/rfp/rfp-header.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`, `src/lib/ask/{word-copy,tools}.ts`.
+
+## D-226 · 2026-10-15 · Approved once, approved: an owner's approval on an RFP counts for the library (step 1: reuse counts as a recheck)
+- **Why.** Nikki's team approved answers twice: once on the RFP, then again in the Library, because new words on an approved entry send it back to review (`editContentItem`) and rechecks come round on a timer even for entries the team just sent. Connor asked on 2026-10-15 that an answer approved on an RFP be the library's latest approved version with no second approval, and approved the plan the same day (report: https://claude.ai/artifact/8L9Fj7FCYzpweTo63jU4T5).
+- **The rule.** A person's approval of an RFP answer counts as a library approval when that person is someone the library trusts for the entry: its owner, a primary, backup or approver owner of one of its subject areas, or a super admin (`trustedFor` in `library/carry.ts`). The ledger row names that person and the RFP answer, so content promotion stays a person's act (rule 12). Anyone else's approval still reaches a person in the Library.
+- **When** (`policy.library.carry_rfp_approvals`, a super admin's choice on /policy): when the package goes out, from the versions the submission receipt names (Connor's pick), or as soon as the answer is approved, for a team answering the same questions on several RFPs at once. Approvals and receipts from before 2026-10-16 are left as they are.
+- **Step 1, reuse counts as a recheck.** An answer sent with an approved entry's words unchanged (word overlap at the refine pass's fold line, 0.85) restamps the entry's review under the approver's name, with "Sent unchanged as 3.1 in FAU collections" in the ledger. Its conditions stay on the record. An entry with an expert's "can't support" waits for a person, an entry someone saved a version of after the approval waits for a person (the approver vouched for the words as they stood), and an entry reviewed since the approval is left alone, so running again changes nothing. The recheck names the RFP approver as the entry's approver, as any recheck does: an entry Jane approved and Connor's RFP approval rechecked shows Connor.
+- **Where it runs.** After an approval (when the setting says so), after a receipt is recorded, and in the weekly sweep for anything those missed. A failure there never stops the approval or the receipt from saving.
+- **Next steps** (each its own PR): approved words become the entry's next version and keep its approval; client wording stays on the RFP; new answers become entries approved with the condition "first used for <RFP>"; other people's approvals land as a one-tap batch; a health card and a contradiction read on changed entries.
+- No migration, no event type, no model call. One policy value.
+- `src/lib/library/carry.ts`, `src/lib/review/states.ts`, `src/lib/export/submission.ts`, `src/lib/retrieve/sweep.ts`, `src/config/policy.ts`, `src/lib/policy/{values,policy-view}.ts`
 
 ## D-227 · 2026-10-15 · The app is called Signet, with the Quarter mark
 
