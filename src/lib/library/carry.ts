@@ -21,6 +21,7 @@ import { approvedCandidate, decidedIds } from "./inbox";
 import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
+import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -471,6 +472,8 @@ export interface TakenVersion {
   added: boolean;
   /** An added entry's condition, so the row says what "Approved with conditions" means. */
   condition: string | null;
+  /** An added entry still with no owner, and whom to suggest (null when nobody fits): the row offers Make owner. */
+  unowned: { suggestion: OwnerSuggestion | null } | null;
 }
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
@@ -534,6 +537,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       added: e.event_type === "content.created",
       condition: e.event_type === "content.created" ? firstUsedFor(answer.rfp_name) : null,
       client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
+      unowned: e.event_type === "content.created" && !entry.owner_id && !isRetired(entry.trust_status) ? { suggestion: suggestOwner(db, entry, now) } : null,
     });
   }
   return out;

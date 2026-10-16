@@ -26,6 +26,7 @@ const subjectWords = (s: string) => (/^[a-z_]+$/.test(s) ? topicLabel(s) : s);
 
 /** What an entry matched on, in words a person can check. */
 function matchedOn(e: SuggestedEntry): string {
+  if (e.basis === "rfp" && e.rfp) return `${e.rfp.how === "answered" ? "Answered" : "Approved"} it in ${e.rfp.name} · ${subjectWords(e.subject)}`;
   return e.basis === "subject" ? `Subject area read by the tagging pass: ${e.subject}` : `Topic: ${topicLabel(e.domain)}${e.subject !== e.domain ? ` (${e.subject})` : ""}`;
 }
 

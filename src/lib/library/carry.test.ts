@@ -16,6 +16,9 @@ import { sourceChanges } from "./source-changes";
 import { setOneClient } from "./one-client";
 import { loopHealth, readContradictions } from "./loop-health";
 import { promoteContentItem } from "@/lib/domain/trust";
+import { assignContentOwner } from "./owner";
+import { suggestionReason } from "./owner-reason";
+import { suggestedEntries } from "./owner-suggest";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -488,6 +491,60 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     expect(takenFromRfps(db)[0].current).toBe(false);
     expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 1, archived: true });
     expect(carryApprovals(db).added).toHaveLength(0);
+  });
+});
+
+describe("an owner for an entry the library added (D-226)", () => {
+  it("suggests who answered it on the RFP, then who approved it, when the expert map has them for its topic; else the map", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    const dana = person(db, "Dana Expert", "dana.expert");
+    const pat = person(db, "Pat Answerer", "pat.answerer");
+    ensureFts(db);
+    reindexAll(db);
+    const a = s.answer(DR, { owner_approved_by: "connor.admin", created_at: "2026-10-19T09:00:00.000Z" });
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
+    s.ship([a.response_item_id]);
+    const [added] = carryApprovals(db).added;
+    const entry = entryOf(db, added.content_item_id);
+    const topic = entry.domain_tags![0];
+    const row = () => takenFromRfps(db).find((t) => t.content_item_id === added.content_item_id)!;
+    // Nobody on the map for its topic: the row says it has no owner, with nobody to suggest.
+    expect(row().unowned).toEqual({ suggestion: null });
+    // The map's owner for the topic.
+    db.insert(domain_owners).values({ person_id: dana.person_id, domain: topic, role_type: "primary" }).run();
+    expect(row().unowned?.suggestion).toMatchObject({ name: "Dana Expert", basis: "topic" });
+    // A writer who owned the question isn't on the map: still the map's owner (D-042).
+    db.update(requirements).set({ proposed_domain_owner_id: s.neil.person_id }).where(eq(requirements.requirement_id, a.requirement_id)).run();
+    expect(row().unowned?.suggestion?.name).toBe("Dana Expert");
+    // Whoever owned the question and is on the map for its topic comes first.
+    db.insert(domain_owners).values({ person_id: pat.person_id, domain: topic, role_type: "backup" }).run();
+    db.update(requirements).set({ proposed_domain_owner_id: pat.person_id }).where(eq(requirements.requirement_id, a.requirement_id)).run();
+    const lead = row().unowned!.suggestion!;
+    expect(lead).toMatchObject({ name: "Pat Answerer", basis: "rfp", rfp: { name: "FAU collections", how: "answered" } });
+    expect(suggestedEntries(db, pat.person_id).map((e) => e.id)).toEqual([added.content_item_id]);
+    // Make owner: the usual assignment, with the reason saying where the suggestion came from.
+    expect(assignContentOwner(db, { content_item_id: added.content_item_id, owner_id: lead.person_id, actor_id: "connor.admin", reason: suggestionReason(lead) }).ok).toBe(true);
+    expect(entryOf(db, added.content_item_id).owner_id).toBe(pat.person_id);
+    expect(row().unowned).toBeNull();
+    const [ev] = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
+    expect(JSON.stringify(ev)).toContain("Suggested from FAU collections: they answered it there");
+  });
+
+  it("suggests the approver when they're on the map and the question's owner isn't", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const dana = person(db, "Dana Expert", "dana.expert");
+    ensureFts(db);
+    reindexAll(db);
+    const a = s.answer(DR, { owner_approved_by: "dana.expert", created_at: "2026-10-19T09:00:00.000Z" });
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
+    const domain = libraryInbox(db).open.find((c) => c.id === `response_item:${a.response_item_id}`)!.domains[0];
+    db.insert(domain_owners).values({ person_id: dana.person_id, domain, role_type: "approver" }).run();
+    s.ship([a.response_item_id]);
+    const [added] = carryApprovals(db).added;
+    expect(takenFromRfps(db).find((t) => t.content_item_id === added.content_item_id)!.unowned?.suggestion).toMatchObject({ name: "Dana Expert", basis: "rfp", rfp: { how: "approved" } });
   });
 });
 
