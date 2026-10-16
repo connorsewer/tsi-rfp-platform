@@ -95,7 +95,7 @@ describe("the AI's read of a picture", () => {
     expect(await readPicture(db, failed.gateway, { sha256: sha(a), bytes: a, mime: "image/png", name: "a.png", rfp_id: null, displayDir: display })).toMatchObject({ status: "failed" });
     expect(readOf(db, sha(a))).toMatchObject({ status: "failed", message: "Blank picture." });
     const b = await png(100, 100, 70);
-    const refused = reader(() => new SpendCeilingError("openai", 1, 1, 1, "person"));
+    const refused = reader(() => new SpendCeilingError("openai", 1, 1, "person"));
     expect(await readPicture(db, refused.gateway, { sha256: sha(b), bytes: b, mime: "image/png", name: "b.png", rfp_id: null, displayDir: display })).toMatchObject({ status: "failed", read: null });
     expect(readOf(db, sha(b))).toBeNull();
   });
