@@ -288,7 +288,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
 - **Regions, in order:**
   - Who's on it: owner, lead and writer as one line when unset, a people table once set.
-  - Project plan: milestones and tasks, "Draft the plan again" with the tier change in the card's More menu.
+  - Project plan: milestones and tasks, "Draft the plan again", with a link in the card's More menu to Decision's tier act.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
