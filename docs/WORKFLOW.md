@@ -15,9 +15,10 @@ The build runs as a Claude project: one coordinator session and one thread sessi
 
 Several threads build at once. These rules keep their work from colliding. Who holds which files today is in project memory, not here.
 
-- **Merge approval.** A thread merges its own PR when CI is green and it has tested the change itself. Before merging it sends the coordinator the PR number and the files it touched; the coordinator routes the PR to a reviewing thread for a read of the branch, passes back the verdict, and sequences merges that share a hotspot. The thread fixes what the verdict marks before merge, then merges `main` and merges.
+- **Merge approval.** A thread merges its own PR when CI is green and it has tested the change itself. While the PR is still a draft it sends the coordinator the PR number and the files it touched; the coordinator routes the PR to a reviewing thread for a read of the branch, passes back the verdict, and sequences merges. The thread fixes what the verdict marks, still on the draft, then asks for the merge slot.
+- **The merge slot (D-237).** One PR at a time holds it, handed out by the coordinator. The holder merges `main`, runs the full suite locally, pushes once and marks the PR ready, which starts its one CI run, and merges as soon as it is green. Because nothing else merges in between, the run on `main` after the merge finds the same files already passed and takes a minute instead of twenty. On red the holder fixes and pushes once more, or gives the slot back if the fix is not quick. A Markdown-only PR needs no slot.
 - **Saying what people will notice.** A PR whose change a person will see or feel says so in one line, in the PR and to the coordinator, who tells Connor.
-- **Hotspots.** Many threads touch these files. When a second open PR touches one, it merges `main` into its branch and goes green again before it merges. A repo-wide rename needs an exclusive window from the coordinator.
+- **Hotspots.** Many threads touch these files. When a second open PR touches one, it merges `main` into its branch before it merges (the merge slot does this for every PR). A repo-wide rename needs an exclusive window from the coordinator.
   - `src/lib/domain/enums.ts`, `src/lib/domain/schema.ts`, `src/lib/domain/events.ts`, `src/lib/activity/events.ts`, `src/config/policy.ts`
   - `docs/DECISIONS.md`, `AGENTS.md`, `docs/DESIGN.md`
   - `src/instrumentation.ts`, `src/lib/time/zone.ts`, `src/lib/rfp/stages.ts`, `src/lib/today/acts.ts`, `src/lib/export/proposal/fill.ts`
@@ -35,8 +36,8 @@ Connor, 10 Oct: every thread shares one weekly Claude limit. Whatever a session 
 - Long commands run in the background.
 - Hand check runs and searches to the Haiku subagents in `.claude/agents/`: `test-runner` runs checks and returns only failures, and `scout` answers "where is X" read-only.
 - At most four threads work at once; the coordinator queues the rest.
-- Actions minutes are paid for too (the monthly budget stops every job when it runs out). Batch fixes into one push. Re-run a failed job at most once, and only when it died before any test ran (checkout, install, no runner).
-- A review reads the diff (`git diff origin/main...HEAD`) and the author's CI result, then runs typecheck and the tests for the changed files. It runs the full suite only when CI has not run on that head or the PR changes test setup.
+- Actions minutes are paid for too (the monthly budget stops every job when it runs out; D-237). A full CI run is 15 to 23 billed minutes; the week to 16 Oct spent about 9,500, mostly on second and third runs of the same PR (review fixes, `main` moving) and on full runs on `main` after a PR merged out of date. So: one CI run per PR, in the merge slot (above); reviews and fixes happen on the draft; no push to a ready PR while its run is going unless it fixes that run; one PR per piece of work, with nits and follow-ups riding in the thread's next PR rather than their own. Re-run a failed job at most once, and only when it died before any test ran (checkout, install, no runner).
+- A review reads the draft's diff (`git diff origin/main...HEAD`) and the author's local full-run result, then runs typecheck and the tests for the changed files. It runs the full suite only when the PR changes test setup. CI runs later, once, in the merge slot.
 
 ## Models by task
 
@@ -57,7 +58,7 @@ Fable for coordination, review and design (Sonnet may review a UI-only or copy-o
 ## Commits and CI
 
 - Conventional commits (coordinator only).
-- CI (`.github/workflows/ci.yml`) runs typecheck, lint, test, evals, build and the browser checks on every PR that is ready for review and on every push to `main`. A draft PR runs nothing (the draft rule is in `AGENTS.md`). Marking the PR ready for review starts the one CI run. Each push after that runs CI again, so push fixes together. Merge only on green.
+- CI (`.github/workflows/ci.yml`) runs typecheck, lint, test, evals, build, the browser checks, the audit gate and the secret scan, in one job (`check`), on every PR that is ready for review and on every push to `main`. A draft PR runs nothing (the draft rule is in `AGENTS.md`). Marking the PR ready, in the merge slot, starts the one CI run. Each push after that runs CI again and cancels the run in progress, which is still billed. Merge only on green. `security.yml` re-runs the audit gate and secret scan on `main` each Monday.
 
 ## Spend checks
 

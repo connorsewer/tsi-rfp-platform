@@ -150,7 +150,7 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
                  └─Promote to live─▶ production ──Railway──▶ live site
 ```
 
-- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: both the tests (`check`) and the audit gate and secret scan (`security`, G-06). The live site restarts for about a minute, so run it when no one is mid-task.
+- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green: `check`, which runs the tests, the audit gate and the secret scan (G-06; before D-237 the last two were a second job, `security`, which must be green on the commits that had it). The live site restarts for about a minute, so run it when no one is mid-task.
 - **Releases** (G-02b). Each promote tags the commit `live-YYYY.MM.DD` (`.2` for a second that day) and makes a GitHub release listing the merges since the last one: the repository's Releases page is the changelog. The tag is the version, in place of a `package.json` version and a CHANGELOG.md, so a promote needs no commit on `main`. Settings › System names the commit the site runs, so you can match it to its release. A rollback makes no release; the site then runs an older release's commit.
 - **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
 - **Roll back live** (`.github/workflows/rollback.yml`, G-02) moves `production` back to a commit it already ran, when a release goes wrong. It refuses a commit production never had or whose CI isn't green (the same check and security jobs promote waits on; security only where that commit had it), and, unless you tick "Go back past database migrations", one that would step over a migration: the database keeps a migration's changes, so the older code must tolerate them (additive ones usually are). Promote to live moves forward again once `main` is fixed. Before staging is set up, use Railway's **Redeploy** on an earlier deployment instead.
@@ -164,11 +164,11 @@ PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixtur
 4. In staging, check the service has its **own new volume** at `/app/data`, not `rfx-data`.
 5. Staging variables: its own `SITE_PASSWORD`, `OPENAI_SPEND_CEILING_USD` = `3`, `SEED_FIXTURE_ON_EMPTY` = `1` (or upload a pack instead). Keep `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AI_DEFAULT_PROVIDER`.
 6. Staging › Settings › Networking › **Generate Domain**. Optional: turn on **Serverless** so staging sleeps when idle.
-7. GitHub › Settings › Branches › add a rule for `main`: require the `check` and `security` status checks before merging (G-06).
+7. GitHub › Settings › Branches › add a rule for `main`: require the `check` status check before merging (G-06; it includes the audit gate and secret scan since D-237).
 
 ### Secret scan (G-06)
 
-CI's `security` job scans the files on each push with gitleaks (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
+CI's `check` job scans the files on each run with gitleaks (and `security.yml` each Monday) (pinned, checksum checked; the `gitleaks/gitleaks-action` is the fallback if the download ever moves). It reads the files, not the history, so run one scan of the history once from a Mac with gitleaks installed: `gitleaks detect --source . --redact --config .gitleaks.toml`. Anything it finds is rotated with the provider, not just deleted.
 
 ### Adding a dependency (G-06)
 
