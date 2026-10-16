@@ -66,7 +66,7 @@ export function FlagForm({
         What was wrong? <span className="text-tertiary">Optional.</span>
       </label>
       <Textarea ref={field} id={id} rows={2} maxLength={NOTE_MAX} value={text} disabled={busy} onChange={(e) => setText(e.currentTarget.value)} className="min-h-0" />
-      <p className="text-meta text-pretty text-tertiary">Flagging shows this question and answer to the people who check Ask. Ask never reads it.</p>
+      <p className="text-meta text-pretty text-tertiary">Flagging shows this question and answer to the people who check Signet&rsquo;s answers. Signet never reads it.</p>
       {problem && (
         <p role="alert" className="text-meta text-pretty text-destructive">
           {problem}

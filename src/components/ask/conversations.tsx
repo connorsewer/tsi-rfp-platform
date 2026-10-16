@@ -26,7 +26,7 @@ type Item = ConversationItem;
 
 /** The sentence a held delete shows in the row's menu, in place of Delete. */
 export const HELD_LINE: Record<NonNullable<Item["held"]>, string> = {
-  running: "Ask is still working in it: delete it once that finishes.",
+  running: "Signet is still working in it: delete it once that finishes.",
   card: "Its card on Needs you is still waiting: decide it first.",
 };
 /** What Share says once the link is on the clipboard. */
