@@ -9,7 +9,7 @@ import { appHref } from "@/lib/ask/markdown";
 import { usdFine } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { keepAsk } from "./answer";
-import { Shimmer } from "./shimmer";
+import { AgentMark } from "./agent-mark";
 import type { Part, ShownTurn } from "./use-ask";
 
 /**
@@ -251,10 +251,10 @@ export function WorkLine({ turn }: { turn: ShownTurn }) {
     return (
       // A word space between the verb and "· 1s", as in the folded line; the dot keeps its 8 px.
       <p className="flex items-center gap-1 text-meta text-tertiary">
-        {/* The sweep is the line's one pulse; under reduced motion or forced colours it stops and the still dot says Ask is at work. */}
-        <span aria-hidden className="mr-1 size-1.5 shrink-0 rounded-full bg-activity motion-safe:not-forced-colors:hidden" />
+        {/* D-228: Signet's mark breathes as the line's one pulse; under reduced motion or forced colours it holds still and still says Signet is at work. */}
+        <AgentMark className="mr-1 size-3.5" working />
         <span key={now} className="min-w-0 motion-safe:animate-morph">
-          <Shimmer className="block truncate">{now}</Shimmer>
+          <span className="block truncate">{now}</span>
         </span>
         {clock !== null && <span className="shrink-0 tabular-nums">· {seconds(clock)}</span>}
         {turn.spent_usd > 0 && <span className="ml-auto shrink-0 tabular-nums">{usdFine(turn.spent_usd)}</span>}

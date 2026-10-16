@@ -300,7 +300,7 @@ export function Composer({
             e.preventDefault();
             onSubmit();
           }}
-          placeholder={shown ? "" : viewer ? "Ask about any RFP" : "Ask, or say what to do"}
+          placeholder={shown ? "" : viewer ? "Ask Signet about any RFP" : "Ask Signet, or say what to do"}
           aria-describedby={shown ? ghostId : undefined}
           rows={2}
           maxLength={8_000}
