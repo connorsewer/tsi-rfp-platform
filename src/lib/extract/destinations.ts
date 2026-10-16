@@ -329,7 +329,8 @@ export interface PlacesReadResult {
  * replaces the last. Never throws: a failed read is recorded and the earlier suggestions stand.
  */
 export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string, by: { type: "system" | "user"; id: string } | Principal = { type: "system", id: READ_ACTOR }): Promise<PlacesReadResult> {
-  const rows = inDocumentOrder(db, rfp_id).filter((r) => r.status !== "not_applicable");
+  // inDocumentOrder leaves out removed rows (REMOVED_STATUS), as the preview does.
+  const rows = inDocumentOrder(db, rfp_id);
   const outline = rows.filter(carries);
   const said = rows.filter((r) => r.kind === "instruction");
   if (!outline.length || !said.length) {
