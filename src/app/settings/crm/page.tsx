@@ -98,7 +98,8 @@ export default async function CrmSettingsPage() {
                   : "Signet's own fields aren't written yet: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. The preview lists them as waiting."}
               </p>
               {admin && !sw.env_off && <CrmOwnedWritesSwitch on={owned} />}
-              <CrmWriteForm started={writing} canWrite={admin} off={off} whoCan={whoWrites} />
+              {/* A new preview after the switch moves: the old one listed the fields by the other setting. */}
+              <CrmWriteForm key={String(owned)} started={writing} canWrite={admin} off={off} whoCan={whoWrites} />
             </div>
           </SettingsGroup>
         )}
