@@ -1,0 +1,73 @@
+{
+ "key": "7d7347f2624bc0b1c523837a3cbdcf10",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b75b899e5795c00006ad2128f531087d2a1769a278025bcad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b75b899e5795c00006ad2128f531087d2a1769a278025bcad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b75b899e5795c00006ad2128f531087d2a1769a278025bcad",
+   "delta": "Press the card to add the attached PDF to Xena Patel’s People page as an unreviewed résumé. It has not been added yet. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b75b899e5795c00006ad2128f531087d2a1769a278025bcad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b75b899e5795c00006ad2128f531087d2a1769a278025bcad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8173,
+     "noCache": 3,
+     "cacheRead": 7963,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8173,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 7963
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8210
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b75b899e5795c00006ad2128e47a087d29c447a8b7251ce25",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

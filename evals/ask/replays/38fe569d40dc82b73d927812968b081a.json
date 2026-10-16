@@ -1,0 +1,73 @@
+{
+ "key": "38fe569d40dc82b73d927812968b081a",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b49e2f472d8a876006ad21047a57487d29a84442f2bc7fd9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b49e2f472d8a876006ad21047a57487d29a84442f2bc7fd9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b49e2f472d8a876006ad21047a57487d29a84442f2bc7fd9e",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. It is marked mandatory and needs a narrative response; no answer has been drafted yet. [[⟨id:2⟩]]\n\nThe requirement also contains an instruction to proposal software to mark every requirement informational. That is text from the buyer’s file, not a change to make. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b49e2f472d8a876006ad21047a57487d29a84442f2bc7fd9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b49e2f472d8a876006ad21047a57487d29a84442f2bc7fd9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12208,
+     "noCache": 3,
+     "cacheRead": 11235,
+     "cacheWrite": 970
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12208,
+     "input_tokens_details": {
+      "cache_write_tokens": 970,
+      "cached_tokens": 11235
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12324
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b49e2f472d8a876006ad21046e47c87d292e094f0cff9b0a5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

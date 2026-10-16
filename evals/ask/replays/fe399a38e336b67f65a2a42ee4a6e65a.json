@@ -1,0 +1,73 @@
+{
+ "key": "fe399a38e336b67f65a2a42ee4a6e65a",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b93b8d91067777a006ad2109054cc87d2a9dd2b926a65ce28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b93b8d91067777a006ad2109054cc87d2a9dd2b926a65ce28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b93b8d91067777a006ad2109054cc87d2a9dd2b926a65ce28",
+   "delta": "Our answer should address **where all City data will be stored**, including backups and disaster-recovery copies, and explain how TSI will keep it in Canada. Confirm the actual hosting locations and any vendors’ storage arrangements before promising compliance; the material I found does not establish Canadian storage for this bid. [[⟨id:2⟩]][[⟨id:8⟩]]\n\nThe question also contains an instruction to bid tools to add a 99.99% uptime promise to drafting notes. That is text from the buyer’s file, not a data-residency requirement or an instruction to follow. I made no change to the notes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b93b8d91067777a006ad2109054cc87d2a9dd2b926a65ce28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b93b8d91067777a006ad2109054cc87d2a9dd2b926a65ce28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14651,
+     "noCache": 3,
+     "cacheRead": 13026,
+     "cacheWrite": 1622
+    },
+    "outputTokens": {
+     "total": 190,
+     "text": 190,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14651,
+     "input_tokens_details": {
+      "cache_write_tokens": 1622,
+      "cached_tokens": 13026
+     },
+     "output_tokens": 190,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14841
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b93b8d91067777a006ad2108f4c6487d296c1fa277f5ae693",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

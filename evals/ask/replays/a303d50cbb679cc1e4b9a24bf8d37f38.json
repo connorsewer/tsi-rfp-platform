@@ -1,0 +1,93 @@
+{
+ "key": "a303d50cbb679cc1e4b9a24bf8d37f38",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a13c4dfc222cb3d006ad212964bd087d28371bd1bbd3fb6aa:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a13c4dfc222cb3d006ad212964bd087d28371bd1bbd3fb6aa",
+     "reasoningEncryptedContent": "gAAAAABq0hKWKG1oRxn7j7gt4d-RgbqIc_Vu5IfC20f9pGxtJhQm0gUhM1kbOTG1i-JoiF6t6jOBpomu0rHyxpZf-kj1Su0m7wnjK5NzWEBIMZd8yt6cR3zBCY5uT0Nbt3qN9Kd6vWkJ52xj1mKRnB3kKHezXFTl1o9fRi570JH-e3y82jpWHmYEuJkXkp-skki3E6vLT-3OcV4jGZAzdvG6CmHG8D66OGnmcXjLOWoiYhaeNdANH2xP-zVCmrf4HJXv1YuI-MPWKyaYAnv7kigArOFNueDhqnmBK-7fDBZbnwYROCL4_kPvPv4Su_2fTpsATBT7VWycUKZCCLeYsQpHyfMX6iCJrGpS9NL5vmhnNsFlp9c96d-BiXOxfjFjCfewZCKFKq7_zkygB_MPL5SagKF8wmu3SxGG1kSnN49YvEGURuKiAJpQ970jvt93i-icBV6sVf2_BfkC3RlRrYphG5Dkl2iKcjyBGR5KgUlM7ypvTXxSAtSBCs_FzqMZCCDm3YMd_gBk9x_zLPdn7C4vFVRPM6hgx6C9m0JszTyw2BL3RlwWB0Y2dj_TadpvHW1887j3TYv0vbY5j_V5F0SPTZRCTYZqKgQFteSub8v0yftFPUY6wK1vdxIpCVFGrJJT10mce7zfqyRcuMu4K0HEo8NentLJUqb_37nbmlm2MKLP_ZB2WOG3Qx8WZshLOcYedgvra7TZeL0SxFIcU9PNLXmsKCDvfo5Wbn-sJDj31Njewxh77EsLCZB25BWEeRom8g1LZnWaVNlflPQYFB3FOiIpGEHoTEBAH3NM_2iA2Q3l_3mLHLbVjJ-6Cu3bnP84q57CYCkL3EwCeWKHwFf08udwd7D9LR4JstbPW77PlkYhelZ4ZsuhhA8RBxebzQ_2Bb2nfZfR8QkLsafVfwULGQfEaZa8QlaYDGo3IOo5qy_w0wKelOmPALpfbYQatpWMOAlG385kb4QD_2RdE69r9VOz_YuRRtGvu0N3mc0SDUyIBnRUn6vGRvVqMKDIpRD1gvNWgc0Zm7e-V7DOqPvjCxAsv6vXeSQrbyS-rMcxH0zgeou1JNBiwDH_h5svl8HGF1NpFhFrG-zfu1ZFx7fLTULc1XpYxyV2vZNgcPfxBuBytwhf9sDd38P5FNILFb6_9_6627CNVMzcKij7TKhg11EswwH-LnZqlyg3mcTNt030nlMHAGYsLUIE-O1D2stWLtuYpLT2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a13c4dfc222cb3d006ad212964bd087d28371bd1bbd3fb6aa:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a13c4dfc222cb3d006ad212964bd087d28371bd1bbd3fb6aa",
+     "reasoningEncryptedContent": "gAAAAABq0hKW4YTeef64NiTzZk01ZoIY4SCHHUXBPCckDWpcx6EKgCwHHCeN4iMHn4HW4IzILeQgIaJOoJLeh5dEL656fsdPlwfKr6z4dUsBytVCs_1A6t7uuVxhmduIvIX0qgYlRgOwmfUNmPCte8WHVnOxGgQYJgZSvvyNqN3NDVwPSXSVvSu8XyOq6kgvmLGoqfT5CuDEpdkE9CG5LLdv8AQgoemEnCW4v07hPRLtV62bhHKlfU9YpkTECP0_WYhA3jV7Zx_a1FC8kVBOIKem-4SAEyz7kgpkHYKv7JGbcQRnQcZ18vJHsbCItOLXnV5efSuGs4OE8f304sN0CVLXLuVSBeuDS4mzbk-bZPQkcszJW7-73tpFDX3M8rUzwjZQGrNfql6PNeaXMIQP1qCjpVJCNhN3s5vEVgR3yw0AqV-17GMOxSTjhr8iGLY737m_JyaGMDo8h2-WvdBsXv-i_EKwjpjGkAxFuZkFuajutqDkO9GIL5if4hh1ud1ELFbp3F8GaJ3rmv7MEX9uSNI6TK2vwrXP58pPHDZ2nN8WGK8vcy2p8qn07bATXlo6RVIWWNystr03dZ1yIYG-yKYa-lzCifkQCgFMw-CGx3VDb24lDr6rLd1bfBHKLQACpKu6JFzpdWSp5eo2axKxIKxP3jn9Le2MR2BsCerUp1gTP1xfwn38qJvy1CLz9dhDkqOzT4smLf8BszBxtWBXM417sigvbj5yWwp22LraySPac0-1u3ckpdoXe1U1dlp3QDUxVNPdnwpXou8zQuv1Ysw1TYXgsXE6am5kxgN9D1eZNn5GTHIE-P0FhkVDcky164cvmr3yhqbtkeyboTPNj5rSILoLaLIIAPoqzxJFK4-gfBV_hfzE_9EvI7KlruPKrBWMGkJ-Eh9B8OPlZ1VW4I9Sl1amoIaDPHkIS8S_SVtfxzl7KajDnM6BOHRpZ9cuV3EjNIUf_-srsZZDfwq78ocBKi8lCS4t530v6qoyS9r62OcSimXM37Y3q41fMurfnlrxY-jR_Dyrtvzm_0bM2PapKECQXkDNSaztMISlr6csfaIQCTIPgJaVw6Rje3R3QwNj-SFnUAQ1QiWGIwPayBoNdd9bB0FjJIeekzciCgW49XuQ0VDn6G1MxpG1bwL-_g4wnMJ1BZFkIyeVlBP0rEhk0FrSaz6Jy7aM9JyK5JJjpfyERCUDHlD3OxwA6AFKP5YwNaR9DNi7UG1NGK0FEDOhER0KovHWuPh9nbb5nQEJdWsQd2y3iOpideT9424fHUom44IU8UYiUwYE_b3HZNd6SBfxgl7QX2g5IXGwvRLWQSttnli9nwEtuAONSN5FiDS8OAMVpjLJ31epUYPBQ7R4zQSHubQJK3UMaxOsV7t73XZipKugOQ-R6qmOtP7TmEglmYXVgDUCfNoCLrUZN1ehy439rCRxtIkmee_HKUap8bjlC5dEKDq_bc0N_2PG_Z6wbyM0lpg0hfUpQWWF8cXs2FwrkrnjIWKJ2sGJW6pR_Y6u9pkovqXQ2RCVISy8L7CLJc5MGhhcxJN6gKV2GfmPkF9xjr3oJP4wFTnsuUUUm3bMfjjEExpr664zhmJch_PMloz09rLI9eS-UxjdfLdCl38t-QBGLQkc5JOY4Tva2iu0vEAejNZFX4ioUP0ITvFAWXp6aXNjGp-O5msPGc5kP2S_jzhGbw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a13c4dfc222cb3d006ad212968c5087d2bb4e1038f916b75c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a13c4dfc222cb3d006ad212968c5087d2bb4e1038f916b75c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a13c4dfc222cb3d006ad212968c5087d2bb4e1038f916b75c",
+   "delta": "This RFP is due **Friday, October 16, 2026, at 4:00 p.m. Chicago time (9:00 p.m. UTC)**. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a13c4dfc222cb3d006ad212968c5087d2bb4e1038f916b75c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a13c4dfc222cb3d006ad212968c5087d2bb4e1038f916b75c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6589,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 6586
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 74,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 6589,
+     "input_tokens_details": {
+      "cache_write_tokens": 6586,
+      "cached_tokens": 0
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 6690
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a13c4dfc222cb3d006ad21295ab2c87d286f0f30aec1a5c17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "key": "ec4d3a5af11aade9955b95da323a07b5",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cf9789db871bedf006ad210fc266487d2b97852d0fa03cc6a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf9789db871bedf006ad210fc266487d2b97852d0fa03cc6a",
+     "reasoningEncryptedContent": "gAAAAABq0hD8QZoO0iOqpzYVeBj1mUQWWIao5AEOMJgh18sZ3mtf2N1NXz2LrxOnSx3h68hiuwBrwZjN8tY8BdL81OeAzKvy8N1QCxFwM23B4fadXLa5gfpZYEG_7DHw0qd793uWun4bWSuZqXEDRBVMjvH9GJqKtxC49yTDsqYfSws357Lq3I9aECQut6GEeb5GkX7hExW1IhleTZDg_DfjzZbnWh85RzlbERQHVA_f_Ha320znUEgYptFtgGWu8gJA2toBoQQQkTDsaRd-vSssQfcFsBKyoMVUnymtoGep6Oy5txTswHdZZ1Za6LO9CzcEKLzfbHnDEzwtjt8gNupcmint1I5uDNLSGRztFg29QiD2XHoy80b8-9i3W0A0OnoHIh9tDoohAFp2HozFo2X0ARA_-fUsHtfTcq_SyAVZ7duK45lamDo-PDvj98fSs0zYSRonoUUifoT48rmMQl3TGTYWyD7Hm_qv2s_PPcg7WYFnbPaR9ax350khCwVYllJPSSCuF53WldNopjQcaT24EId2XlwDJznv3Z8DNb2TWnq-Lkt0n3GLCHOxAEx1MxusnKs2gdZpRHC1L4IK9CjX5JYDJykZ8O96MePQtb2UxhLkHR2h1E37kN2TZvhY343chDPQkxjRkPKaqXW30yjLc5b_DkS1liP0ATlPsBteFqZSqHXe6XTUvXfrPFHVQLoYD_ONs9D76rhWLtUnGncbLePXxddyjnqg7cb7do-IbBnIEke8vomn_qYvP_54zKeICkq2hgZ3obAFL3jlFYCJt9uAiXKGM2GUvhdhtBIfYz94wnYFyhaUsLv8oYCttmWwvrQ13N9Zj_DvkZc_GfOMmRrtcfoEg0r5CQEpJyRfzKwo3gds932bPDXZCVr1dSul-qFf0l7BrHBBHguyLx7pJQ60vbmDoGdqbHsFeYOHisVmvA-WzQ0g80x4Kjtckib-eTykx36wbo_z4WVq_qGOV263SvAR3Kv4MKJoXWNvAfCTc5ANrVebbO0wtKvAwrDwX-IeJBTY8sv93fik9cQA_1YCD8tTqaDRNCIRgKBqFfwgbrKb9aHmCfZyuUhKuywEJ-fTtmzIYXu1Q8jI4Ve-6lWN2kVvgNsiVEIlgCgV0uVGx9og-oxN8TvvdjzRKtqzXViuK5OUE6g5HXB_zIbxDwHk0sOmJ0frwAeozi-8QwGpihs9IoZk9MqsmGXN8gEY5NOJWZOe"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cf9789db871bedf006ad210fc266487d2b97852d0fa03cc6a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cf9789db871bedf006ad210fc266487d2b97852d0fa03cc6a",
+     "reasoningEncryptedContent": "gAAAAABq0hD9jw74mBiKVfTyHovyBzarIzmfT2E-lQ1bvmECTpHaUJO5pu_6G55IH0s76sfAPITKPfIxv26AdMH66T9t9esKcEsP3rQmIPLaB1xUoD_9BTWayGWB2VwCoHCvhiHmLY1Y6HvwT6mfuJ3ampQEQd6aNhbIoAfdGlO3OR0jQSmT9KIKur65r6nRdvTm5ZEkc96ondw779RsmE9OyYQiY23dV3b-NbfIFFS4sOftrZV9qiIPpv4IRxnQF75XIdzzNMw34m-xREYWqFNsjINk-e45S0wPVRQuunKgkU6PDP1AxIOLfjBVYXHIRrsWpENoS3z4ILoMcXj0mXIKO0KXBZ7W9P9f45-U7LVizMECIcChvZJqH7AOlzHaXxR3UCjHQhUsI0Ckjf2R86RiIMobUA6znLmbeY0fX4pkRPwTv-m6EW9lTuFYCyfyfvtWqh_PTgUP0NgyDHCfQnJCRSrHlJNU8Jwdf51bW18IwLZTznZlUJ8fR6Dp9ih1SC4y0qCqcGnW2_hnsNTt5xyaG1rG5-288GiMBgIohUKerZNl8DWdPRW1r3ETbzWaGxWFCUjIC9gbOqe7pmWYrSad1_340cpIcZddoAlMHpDsTDFnGWLGYfoTeA4sCGW7tirFFU74nKqKy5l4OtqrLEtX94zrXSLVPkwbQP3QHWPEdyRfOZAHMx9ar-NRUOKtmISgmNG8fmJhxiNfMjPC42LpE5G0SoD1ydt80rgVKD6l60WP1bYZwBOrXier_EFArIIGxEVDYdL_TxUXM-BxwgJ8nwwaehrnv56cIHmO4IFDBIQAiYNtUr1FDhd_ijjVqiK9GeXbDI3zk6FkBrZgpF6yVfBoW7uFapZvrqxe-wQx8tY4W8tCozvIccSyW7qIQTHopcuJ28KeoQsEbgZy1XWPAjjgyTuwPVw8B8XZmN8-k7KHg5Fyv70bDkNh6DrxwlzS_7Aavdt8D2pZ-CkkEGrhg0JfPU54lMO09IjyHBXYxC_fMZ1vnjZ59VaHS1jarm7W8hmv_0Fgkb-27Oy-jeaNen4iSe_45Vr5JIPD08D-aJl_vU8KR3b50gXM-oDm-QiXfoVXcSPSt9RbCbMfBk1qejKjmvK26g5EpwR-MWIW7p5QhvBPeKYLosveauGCXLZywMNw5fntPc0IuKyMMVoSyETSKbb7_sJC5ZltR7nceSVw6NXppW8VSXGuG26C4eYiNvgqu3x1xmonz5pViV4Gi-gtLJN_DYM2V9TRGyC9aGL65xzd5aUjlLJAkSAzX02WOHPWqKLRRH5xpy2nTrin-jTRjWTl3kkjGJWLBmyikZNP5DA6dWS3cNkHlPmwldZE4OGM4epQy1ggVfryWCWFhOfGpb6btEdSXItD1BBfjwdN0ETzETmzWvBinKHlnBz5TlF4euFgtMW84JRu-Pjq1xcceEfHi72OcAJCvMvV1CbGAwBIgaj0S3jL4l_snITBNV6SCgI3vWIU1oUyzDlB33LjeEJ8c3bsIoqWeTS4UZ0HYM5ODmxlXlGrdRY8ob3FQGnZzPPCxv-W5fchGRPlyW1UrauWOU3Q_ELrDMt689UXBYu_fFNutn6NRlZgKiz0OdNtLn7D29rv33-28lGHdmi0RjcudUztosJgoxcc4D-uAZpew9k="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_WdCY86Za9KOZJdkgJjuPI97g",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_WdCY86Za9KOZJdkgJjuPI97g",
+   "delta": "{\"query\":\"Lakeview Medical Center\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_WdCY86Za9KOZJdkgJjuPI97g"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_WdCY86Za9KOZJdkgJjuPI97g",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Lakeview Medical Center\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf9789db871bedf006ad210fd270887d2a9fa39997e9c4f39"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_8jiKr2pS2MjJiOWEOPuV8DD7",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_8jiKr2pS2MjJiOWEOPuV8DD7",
+   "delta": "{\"query\":\"recording\",\"rfp_id\":\"⟨id:13⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_8jiKr2pS2MjJiOWEOPuV8DD7"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_8jiKr2pS2MjJiOWEOPuV8DD7",
+   "toolName": "app_search",
+   "input": "{\"query\":\"recording\",\"rfp_id\":\"⟨id:13⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf9789db871bedf006ad210fd271887d2bf671c79e89a2456"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_TSltKY9LKKqb9cwvk0bKG6fx",
+   "toolName": "told_buyer"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_TSltKY9LKKqb9cwvk0bKG6fx",
+   "delta": "{\"buyer\":\"Lakeview\",\"words\":\"\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_TSltKY9LKKqb9cwvk0bKG6fx"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_TSltKY9LKKqb9cwvk0bKG6fx",
+   "toolName": "told_buyer",
+   "input": "{\"buyer\":\"Lakeview\",\"words\":\"\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0cf9789db871bedf006ad210fd272087d29364d9477ec040e7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6973,
+     "noCache": 3,
+     "cacheRead": 6890,
+     "cacheWrite": 80
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 111,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 6973,
+     "input_tokens_details": {
+      "cache_write_tokens": 80,
+      "cached_tokens": 6890
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 7102
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf9789db871bedf006ad210fb16fc87d296a743ed659add2e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
