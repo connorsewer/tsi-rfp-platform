@@ -37,7 +37,7 @@ import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
-import { ConfirmPlaces, PlaceCell, PlaceLine } from "./answer-place";
+import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
@@ -303,14 +303,12 @@ export function RequirementsView({
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const gateCount = data.rows.filter(isGate).length;
   const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
-  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
+  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)), goes: common(data.rows.flatMap((r) => (r.goes ? [r.goes.value] : []))) }), [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
-    // D-243: one place for every row says it once, in the detail.
-    goes: new Set(data.rows.flatMap((r) => (r.goes ? [r.goes.value] : []))).size > 1,
   };
 
   return (
@@ -330,21 +328,6 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
-          {/* D-243: places nobody has confirmed; any writer confirms them all at once, or one at a time on a row. */}
-          {f.places_to_confirm > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <Tooltip>
-                <TooltipTrigger className="rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring">
-                  {f.places_to_confirm} {f.places_to_confirm === 1 ? "place" : "places"} to confirm
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="max-w-sm text-meta">
-                  Where each answer goes: our Word response, the buyer&rsquo;s spreadsheet, the buyer&rsquo;s form or the buyer&rsquo;s portal. Signet suggests one from each question&rsquo;s file, answer cell and answer type. A heading&rsquo;s place covers the questions under it.
-                </TooltipContent>
-              </Tooltip>
-              {edit?.confirmPlaces && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} confirm={edit.confirmPlaces} />}
-            </>
-          )}
           {/* On a narrow page the coverage sentence takes its own line, so no line ends on a lone dot. */}
           {f.questions > 0 && (
             <>
@@ -407,6 +390,8 @@ export function RequirementsView({
                   className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
                 />
               </label>
+              {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once. */}
+              {edit?.confirmPlaces && edit.place && f.places_to_confirm > 0 && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} confirm={edit.confirmPlaces} place={edit.place} />}
               {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
               {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
             </div>
@@ -494,11 +479,6 @@ export function RequirementsView({
                   Response
                 </TableHead>
               )}
-              {varies.goes && (
-                <TableHead hide="3xl" className="w-[120px]">
-                  Goes in
-                </TableHead>
-              )}
               <TableHead hide="2xl" className={cn("w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
             </TableRow>
           </TableHeader>
@@ -564,6 +544,8 @@ export function RequirementsView({
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
+                      {/* D-243: where the answer goes, only on a row that differs from where most answers on the page go. */}
+                      <PlaceMark goes={r.goes} usual={usual.goes} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
@@ -583,11 +565,6 @@ export function RequirementsView({
                   {varies.response && (
                     <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", r.response === usual.response && "text-tertiary")}>
                       {r.kind === "heading" ? null : label(r.response)}
-                    </TableCell>
-                  )}
-                  {varies.goes && (
-                    <TableCell hide="3xl" className="max-w-0 truncate whitespace-nowrap">
-                      <PlaceCell goes={r.goes} />
                     </TableCell>
                   )}
                   <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>

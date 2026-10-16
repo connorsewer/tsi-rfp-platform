@@ -4,12 +4,12 @@ import type { Principal } from "@/lib/actions/principal";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { ANSWER_DESTINATION, type AnswerDestination, type WorkflowEventType } from "@/lib/domain/enums";
-import { DESTINATION_WORDS, isDestination, type Shown } from "./destination-words";
+import { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { fileOfRows } from "./list-confirm";
-import { headingPaths, inDocumentOrder, isHeading, levelOf } from "./outline";
+import { headingPaths, inDocumentOrder, isHeading } from "./outline";
 
 /**
  * D-243. Where each answer goes: our Word response, the buyer's spreadsheet (filled in place, or worked
@@ -22,7 +22,7 @@ import { headingPaths, inDocumentOrder, isHeading, levelOf } from "./outline";
  * A File upload question takes a file (D-222), whatever its section says, so it is never set here.
  */
 
-export { DESTINATION_SHORT, DESTINATION_WORDS, isDestination, type Shown } from "./destination-words";
+export { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
 
 export interface Destination {
   value: Shown;
@@ -52,30 +52,29 @@ const FORM_FILES = ["submission_form", "pricing_form"];
 function suggestOne(r: Row, file: { name: string | null; type: string } | undefined): { value: Shown; reason: string } {
   if (takesFile(r)) return { value: "upload", reason: "Its answer type is File upload." };
   if (r.response_type === "portal_text") return { value: "portal", reason: "Its answer type is Portal text." };
-  if (r.answer_slot) return { value: "spreadsheet", reason: `Its answer goes in ${r.answer_slot.sheet} ${r.answer_slot.cell}.` };
+  if (r.answer_slot) return { value: "spreadsheet", reason: "It has an answer cell in the buyer's spreadsheet." };
   if (file && FORM_FILES.includes(file.type)) return { value: "buyer_form", reason: `It was read from ${file.name ?? "one of the buyer's forms"}, one of the buyer's forms.` };
   if (r.response_type === "form" || r.response_type === "pricing") return { value: "buyer_form", reason: `Its answer type is ${r.response_type === "form" ? "Form" : "Pricing"}.` };
   return { value: "word", reason: "It's answered in our response." };
 }
 
-/** The rows of a heading's section: everything after it until a heading at its level or above. */
-function sectionOf(rows: Row[], at: number): Row[] {
-  const h = rows[at];
-  const out: Row[] = [];
-  for (let i = at + 1; i < rows.length; i++) {
-    if (isHeading(rows[i]) && levelOf(rows[i]) <= levelOf(h)) break;
-    out.push(rows[i]);
-  }
-  return out;
+/**
+ * The rows of a heading's section: every row whose heading path runs through it. The path is the
+ * outline's own (headingPaths), so a section ends wherever the response and resolve() say it does.
+ */
+function sectionOf(rows: Row[], paths: Map<string, Row[]>, h: Row): Row[] {
+  return rows.filter((r) => r !== h && (paths.get(r.requirement_id) ?? []).includes(h));
 }
 
 interface Worked {
   rows: Row[];
+  paths: Map<string, Row[]>;
   suggestion: Map<string, { value: Shown; reason: string }>;
 }
 
 function work(db: Db, rfp_id: string): Worked {
   const rows = inDocumentOrder(db, rfp_id);
+  const paths = headingPaths(rows);
   const fileOf = fileOfRows(db, rfp_id, rows);
   const ids = [...new Set([...fileOf.values()].filter((f): f is string => !!f))];
   const files = new Map(
@@ -96,9 +95,9 @@ function work(db: Db, rfp_id: string): Worked {
     }
   });
   // A heading suggests what most of its questions do, a File upload question aside. A tie, or none, is Word.
-  rows.forEach((r, i) => {
+  rows.forEach((r) => {
     if (!isHeading(r)) return;
-    const asked = sectionOf(rows, i).filter((q) => q.kind === "question" && !takesFile(q));
+    const asked = sectionOf(rows, paths, r).filter((q) => q.kind === "question" && !takesFile(q));
     const tally = new Map<Shown, number>();
     for (const q of asked) {
       const v = suggestion.get(q.requirement_id)!.value;
@@ -109,11 +108,11 @@ function work(db: Db, rfp_id: string): Worked {
     const [value, n] = top.length > 1 && top[0][1] === top[1][1] ? (["word", tally.get("word") ?? 0] as const) : top[0];
     suggestion.set(r.requirement_id, { value, reason: n === asked.length ? `Every question under it goes there.` : `${n} of ${count(asked.length, "question")} under it go there.` });
   });
-  return { rows, suggestion };
+  return { rows, paths, suggestion };
 }
 
 function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destination> {
-  const paths = headingPaths(w.rows);
+  const paths = w.paths;
   const out = new Map<string, Destination>();
   for (const r of w.rows) {
     if (!carries(r)) continue;
@@ -152,6 +151,8 @@ export interface DestinationResult {
   message: string;
   /** How many rows a confirm stored. */
   set?: number;
+  /** The rows a confirm stored, which the page's Undo hands back to their suggestion. */
+  placed?: string[];
 }
 
 function write(db: Db, principal: Principal, r: Row, after: AnswerDestination | null, how: "confirmed" | "changed" | "cleared") {
@@ -184,10 +185,10 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   if (takesFile(r)) return { ok: false, message: "It takes a file we upload. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
   if (after !== null && !isDestination(after)) return { ok: false, message: `Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
-  if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${DESTINATION_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes." };
+  if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   const under = isHeading(r) ? " for the questions under it that have no place of their own" : "";
-  return { ok: true, message: after ? `It goes in ${DESTINATION_WORDS[after].toLowerCase()}${under}.` : "It goes back to its heading's place, or the suggestion." };
+  return { ok: true, message: after ? `It goes in ${placeInSentence(after)}${under}.` : "It goes back to its heading's place, or the suggestion." };
 }
 
 /**
@@ -206,37 +207,45 @@ export function confirmDestinations(db: Db, principal: Principal, input: { rfp_i
       const i = index.get(id);
       if (i === undefined) return { ok: false, message: "A requirement picked is no longer on the list. Reload and try again." };
       targets.add(id);
-      if (isHeading(w.rows[i])) sectionOf(w.rows, i).forEach((r) => targets.add(r.requirement_id));
+      if (isHeading(w.rows[i])) sectionOf(w.rows, w.paths, w.rows[i]).forEach((r) => targets.add(r.requirement_id));
     }
   } else targets = new Set(w.rows.map((r) => r.requirement_id));
   const waiting = new Set([...targets].filter((id) => before.get(id)?.from === "suggested"));
   if (!waiting.size) return { ok: false, message: "Nothing to confirm: every place here was already set by a person." };
 
-  // Walk the outline once, keeping the value each open heading now gives, and store a row only where
-  // what it would take from above differs from its suggestion.
-  const open: Array<{ level: number; value: AnswerDestination | null }> = [];
-  let set = 0;
+  // Walk the outline once, keeping the value each heading now gives, and store a row only where what
+  // it would take from the nearest heading above with a value differs from its suggestion.
+  const now = new Map<string, AnswerDestination | null>();
+  const placed: string[] = [];
   for (const r of w.rows) {
-    if (isHeading(r)) while (open.length && open[open.length - 1].level >= levelOf(r)) open.pop();
-    const given = [...open].reverse().find((o) => o.value)?.value ?? null;
+    const above = (w.paths.get(r.requirement_id) ?? []).filter((h) => h !== r);
+    const given = [...above].reverse().map((h) => now.get(h.requirement_id)).find((v) => v) ?? null;
     let value: AnswerDestination | null = r.destination;
     if (waiting.has(r.requirement_id)) {
       const s = w.suggestion.get(r.requirement_id)!.value as AnswerDestination;
       if (given !== s) {
         write(db, principal, r, s, "confirmed");
         value = s;
-        set++;
+        placed.push(r.requirement_id);
       }
     }
-    if (isHeading(r)) open.push({ level: levelOf(r), value });
+    if (isHeading(r)) now.set(r.requirement_id, value);
   }
   const n = waiting.size;
-  return { ok: true, message: `Confirmed where ${count(n, "answer goes", "answers go")}.`, set };
+  return { ok: true, message: `Confirmed where ${count(n, "answer goes", "answers go")}.`, set: placed.length, placed };
 }
 
 /** How many headings and questions still go where the app suggests, nobody having confirmed it. */
 export function waitingCount(map: Map<string, Destination>): number {
   return [...map.values()].filter((d) => d.from === "suggested").length;
+}
+
+/**
+ * The count the page asks a person about: suggestions that send an answer somewhere other than our
+ * Word response. A Word suggestion is where an answer goes anyway, so it isn't held up as a question.
+ */
+export function toConfirm(map: Map<string, Destination>): number {
+  return [...map.values()].filter((d) => d.from === "suggested" && d.value !== "word").length;
 }
 
 /** A place Ask set goes back to what it was, while the row still has the one it was given. */

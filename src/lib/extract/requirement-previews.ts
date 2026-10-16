@@ -19,7 +19,7 @@ import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
-import { DESTINATION_WORDS, destinations, isDestination, waitingCount } from "./destinations";
+import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
@@ -421,9 +421,9 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
   if (after !== null && !isDestination(after)) return nope(`Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
-  if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${DESTINATION_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
+  if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
   return {
-    says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${DESTINATION_WORDS[after].toLowerCase()}` : `Give ${named(r)} back its heading's place`,
+    says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${placeInSentence(after)}` : `Give ${named(r)} back its heading's place`,
     shows: { requirement: named(r), before: r.destination ? DESTINATION_WORDS[r.destination] : null, after: after ? DESTINATION_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.destination, r.kind, r.response_type, r.status) },
     from: "buyer_file",

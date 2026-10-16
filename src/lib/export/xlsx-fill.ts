@@ -9,7 +9,7 @@ import { plainText } from "@/lib/text/rich";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
-import { DESTINATION_WORDS, destinations, fillsSheet } from "@/lib/extract/destinations";
+import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 
 /**
@@ -107,7 +107,7 @@ export async function fillQuestionnaire(
     // D-243: a question a person sent elsewhere stays out of the buyer's cells, its slot or not.
     const placed = goes.get(requirement.requirement_id);
     if (slot && placed && placed.from !== "suggested" && !fillsSheet(placed)) {
-      unslotted.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, requirement_text: requirement.requirement_text, reason: `It goes in ${DESTINATION_WORDS[placed.value].toLowerCase()}, not the spreadsheet.` });
+      unslotted.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, requirement_text: requirement.requirement_text, reason: `It goes in ${placeInSentence(placed.value)}, not the spreadsheet.` });
       continue;
     }
     const sheet = slot ? workbook.getWorksheet(slot.sheet) : undefined;

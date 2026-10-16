@@ -13,14 +13,15 @@ import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations"
 /**
  * D-243: where the answer goes, in the app's words, and who placed it: a person on the row or its
  * heading, or nobody yet, in which case it is the app's suggestion and why (destinations_confirm,
- * destination_set). The value is what destination_set takes.
+ * destination_set). The value is what destination_set takes. A suggestion is confirmed only when the
+ * person's message says to confirm it, never as a side step of answering about places.
  */
 const goes = (d: Destination | null) =>
   d
     ? {
         to: d.value,
         words: DESTINATION_WORDS[d.value],
-        placed: d.from === "own" ? "by a person on this row" : d.from === "section" ? "by a person on its heading" : d.from === "file" ? "a file, by its answer type" : "not yet: suggested",
+        placed: d.from === "own" ? "by a person on this row" : d.from === "section" ? "by a person on its heading" : d.from === "file" ? "a file, by its answer type" : "not yet: suggested, and confirmed only when the person says to confirm",
         ...(d.from === "suggested" && { why: d.reason }),
         ...(d.by && { by: d.by }),
       }

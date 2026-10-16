@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { useUndo } from "@/components/shell/undo";
 import { useZone } from "@/components/shell/zone";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
-import { DESTINATION_SHORT, DESTINATION_WORDS } from "@/lib/extract/destination-words";
+import { DESTINATION_WORDS } from "@/lib/extract/destination-words";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
@@ -18,37 +19,52 @@ import { cn } from "@/lib/utils";
 
 /**
  * D-243. Where a heading's questions, or one question's answer, go: set or confirmed by any writer on
- * the row's sheet, and every suggestion confirmed at once from the top of the list.
+ * the row's sheet, and every suggestion confirmed at once from the list's toolbar.
  */
 
-type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult & { placed?: string[] }>;
 type Goes = NonNullable<RequirementView["goes"]>;
 
-function useRun(rfpId: string) {
+const form = (fields: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+  return fd;
+};
+
+/**
+ * A set or a confirm, with the shared toast. A confirm offers Undo, which hands the rows it stored
+ * back to their suggestion through the same act a person's "Back to the suggestion" uses.
+ */
+function useRun(rfpId: string, place?: Act) {
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
+  const back = async (ids: string[]) => {
+    for (const id of ids) {
+      const r = await place!(rfpId, form({ requirement_id: id, destination: "" }));
+      if (!r.ok) return r;
+    }
+    router.refresh();
+    return { ok: true, message: "Back to the suggestions." };
+  };
   const run = (act: Act, fields: Record<string, string>) => {
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+    if (pending) return;
     start(async () => {
-      const r = await act(rfpId, fd);
+      const r = await act(rfpId, form(fields));
       if (!r.ok) return void toast.error(r.message);
-      toast(r.message);
+      if (place && r.placed?.length) offer({ message: r.message, undo: () => back(r.placed!) });
+      else toast(r.message);
       router.refresh();
     });
   };
   return { pending, run };
 }
 
-/** The table's cell: the short place, quieter while it is only a suggestion. */
-export function PlaceCell({ goes }: { goes: RequirementView["goes"] }) {
-  if (!goes) return null;
-  const suggested = goes.from === "suggested";
-  return (
-    <span className={cn("block truncate", suggested && "text-tertiary")} title={`${DESTINATION_WORDS[goes.value]}${suggested ? " (suggested, not confirmed)" : ""}`}>
-      {DESTINATION_SHORT[goes.value]}
-    </span>
-  );
+/** The row's marker on the list, only where its place differs from where most answers on the page go. */
+export function PlaceMark({ goes, usual }: { goes: RequirementView["goes"]; usual?: string }) {
+  // A File upload question says so in its answer type; a quiet suggestion stays quiet.
+  if (!goes || goes.from === "file" || goes.value === usual) return null;
+  return <span className={cn("shrink-0 text-meta @max-2xl:order-last @max-2xl:basis-full", goes.from === "suggested" ? "text-tertiary" : "text-muted-foreground")}>{DESTINATION_WORDS[goes.value]}</span>;
 }
 
 /** Who placed it, or why the app suggests it, in one sentence under the place. */
@@ -63,7 +79,7 @@ function placedLine(row: RequirementView, goes: Goes, zone: string): string {
 /** The sheet's line: the place, a menu to change it, and Confirm while it is a suggestion. */
 export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: RequirementView; place?: Act; confirm?: Act }) {
   const zone = useZone();
-  const { pending, run } = useRun(rfpId);
+  const { pending, run } = useRun(rfpId, place);
   const goes = row.goes;
   if (!goes) return null;
   const heading = row.kind === "heading";
@@ -97,7 +113,7 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
           <span>{DESTINATION_WORDS[goes.value]}</span>
         )}
         {confirm && goes.from === "suggested" && (
-          <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(confirm, { requirement_ids: row.id })}>
+          <Button type="button" size="sm" variant="outline" aria-busy={pending || undefined} onClick={() => run(confirm, { requirement_ids: row.id })}>
             Confirm
           </Button>
         )}
@@ -107,12 +123,25 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
   );
 }
 
-/** Every suggestion on the RFP confirmed at once, under the person's name. */
-export function ConfirmPlaces({ rfpId, waiting, confirm }: { rfpId: string; waiting: number; confirm: Act }) {
-  const { pending, run } = useRun(rfpId);
+/**
+ * The toolbar's one control for places nobody has confirmed: the count, what a place is, and Confirm
+ * all, which stores every suggestion on the RFP under the person's name and offers Undo.
+ */
+export function ConfirmPlaces({ rfpId, waiting, confirm, place }: { rfpId: string; waiting: number; confirm: Act; place: Act }) {
+  const { pending, run } = useRun(rfpId, place);
   return (
-    <Button type="button" size="sm" variant="outline" disabled={pending} aria-label={`Confirm all ${count(waiting, "place", "places")}`} onClick={() => run(confirm, { requirement_ids: "" })}>
-      Confirm all
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0 tabular-nums")}>
+        Goes in: {waiting} to confirm
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-72">
+        <DropdownMenuLabel className="text-meta font-normal text-pretty text-muted-foreground">
+          {count(waiting, "answer", "answers")} would go somewhere other than our Word response. Signet suggested each from its file, answer cell and answer type. A heading&rsquo;s place covers the questions under it.
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

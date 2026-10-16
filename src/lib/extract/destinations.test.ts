@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
-import { confirmDestinations, DESTINATION_REVERSERS, destinations, setDestination, waitingCount } from "./destinations";
+import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, setDestination, toConfirm, waitingCount } from "./destinations";
 import { destinationPreview, destinationsConfirmPreview } from "./requirement-previews";
 import { requirementsView } from "./requirements-view";
 import { touchedRequirementIds } from "./reread";
@@ -42,15 +42,17 @@ describe("suggestions (D-243)", () => {
     const { db, rfp_id, h1, a, c, h2, d, f, g } = setup();
     const all = destinations(db, rfp_id);
     expect(all.get(a.requirement_id)).toMatchObject({ value: "word", from: "suggested" });
-    expect(all.get(c.requirement_id)).toMatchObject({ value: "spreadsheet", from: "suggested", reason: "Its answer goes in Q C4." });
+    expect(all.get(c.requirement_id)).toMatchObject({ value: "spreadsheet", from: "suggested", reason: "It has an answer cell in the buyer's spreadsheet." });
     expect(all.get(h1.requirement_id)).toMatchObject({ value: "word", reason: "2 of 3 questions under it go there." });
     // A File upload question is left out of its heading's count, and takes a file whatever is set.
     expect(all.get(h2.requirement_id)).toMatchObject({ value: "spreadsheet" });
     expect(all.get(d.requirement_id)?.value).toBe("spreadsheet");
     expect(all.get(f.requirement_id)).toMatchObject({ value: "upload", from: "file" });
     expect(all.get(g.requirement_id)).toMatchObject({ value: "portal" });
-    // Headings and questions only; the file question never waits on anyone.
+    // Headings and questions only; the file question never waits on anyone. The page asks only about
+    // suggestions other than Word: h2, c, d, e and g.
     expect(waitingCount(all)).toBe(8);
+    expect(toConfirm(all)).toBe(5);
   });
 
   it("suggests the buyer's form for a question read from a submission form", () => {
@@ -79,6 +81,12 @@ describe("setDestination (D-243)", () => {
     expect(ev.find((x) => x.related_object_id === h2.requirement_id)).toMatchObject({ actor_id: "neil.walsh", new_state: "spreadsheet_via_word" });
   });
 
+  it("says a place inside a sentence the way a person would", () => {
+    expect(placeInSentence("word")).toBe("our Word response");
+    expect(placeInSentence("spreadsheet")).toBe("the buyer's spreadsheet");
+    expect(placeInSentence("spreadsheet_via_word")).toBe("Word, then the buyer's spreadsheet");
+  });
+
   it("refuses a file upload question, a place off the list, and no change", () => {
     const { db, rfp_id, a, f } = setup();
     expect(setDestination(db, NEIL, { rfp_id, requirement_id: f.requirement_id, destination: "word" }).message).toMatch(/takes a file/);
@@ -94,7 +102,7 @@ describe("confirmDestinations (D-243)", () => {
     const { db, rfp_id, h1, a, b, c, h2, d, g } = setup();
     const before = destinations(db, rfp_id);
     const r = confirmDestinations(db, NEIL, { rfp_id });
-    expect(r).toMatchObject({ ok: true });
+    expect(r).toMatchObject({ ok: true, set: 4, placed: [h1.requirement_id, c.requirement_id, h2.requirement_id, g.requirement_id] });
     const after = destinations(db, rfp_id);
     for (const [id, was] of before) expect(after.get(id)?.value).toBe(was.value);
     expect(waitingCount(after)).toBe(0);
@@ -127,7 +135,7 @@ describe("confirmDestinations (D-243)", () => {
   it("shows on the Requirements page with a count to confirm", () => {
     const { db, rfp_id, c } = setup();
     const v = requirementsView(db, rfp_id);
-    expect(v.facts.places_to_confirm).toBe(8);
+    expect(v.facts.places_to_confirm).toBe(5);
     expect(v.rows.find((r) => r.id === c.requirement_id)?.goes).toMatchObject({ value: "spreadsheet", from: "suggested" });
   });
 });

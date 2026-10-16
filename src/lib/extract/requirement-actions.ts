@@ -168,7 +168,7 @@ export const REQUIREMENT_ACTIONS = {
   destinations_confirm: defineAction({
     name: "destinations_confirm",
     title: "Confirm where answers go",
-    describe: "Confirms the suggested place for each answer nobody has placed yet, under the headings or questions given, or on the whole RFP.",
+    describe: "Confirms the suggested places nobody has set yet, under the headings or questions given or on the whole RFP, only when the person asks to confirm them.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -178,7 +178,7 @@ export const REQUIREMENT_ACTIONS = {
     }),
     preview: (i, { db }) => P.destinationsConfirmPreview(db, i),
     rfp: onRfp,
-    run: (i, { db, principal }): Said => confirmDestinations(db, principal, i),
+    run: (i, { db, principal }) => confirmDestinations(db, principal, i),
   }),
 
   /**

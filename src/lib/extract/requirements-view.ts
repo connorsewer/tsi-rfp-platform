@@ -214,7 +214,7 @@ export interface RequirementsData {
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-import { destinations, waitingCount, type Destination } from "./destinations";
+import { destinations, toConfirm, type Destination } from "./destinations";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -392,7 +392,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slots: reqs.filter((r) => r.answer_slot).length,
       gates: gates.length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
-      places_to_confirm: waitingCount(goes),
+      places_to_confirm: toConfirm(goes),
     },
     coverage:
       read || isJobLive(coverageJob)
