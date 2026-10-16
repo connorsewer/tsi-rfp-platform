@@ -13,6 +13,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Avatar } from "@/components/tsi/avatar";
 import { cn } from "@/lib/utils";
+import { rfpLead, subjectWords, suggestionReason, type SuggestionBasis } from "@/lib/library/owner-reason";
 
 type Result = { ok: boolean; message: string };
 
@@ -33,8 +34,8 @@ export function OwnerPicker({
   ownerId?: string | null;
   people: Array<{ id: string; name: string; department: string | null }>;
   assign: (input: { owner_id: string | null; reason?: string }) => Promise<Result>;
-  /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner. */
-  suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
+  /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner; for an entry taken from an RFP, who answered or approved it there (D-226). */
+  suggestion?: ({ person_id: string; name: string; backup: string | null } & SuggestionBasis) | null;
   /** A key that opens the picker while it is closed ("o" on Triage's Requirements). Save is then outline: the pane holds its own primary. */
   openKey?: string;
 }) {
@@ -92,12 +93,12 @@ export function OwnerPicker({
           <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
             <span>
               Suggested: {suggestion.name}
-              {suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({suggestion.subject})
+              {rfpLead(suggestion) ? `, ${rfpLead(suggestion)}` : suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({subjectWords(suggestion.subject)})
             </span>
             <button
               type="button"
               disabled={pending}
-              onClick={() => submit(suggestion.person_id, `Suggested from the expert map: ${suggestion.subject}`)}
+              onClick={() => submit(suggestion.person_id, suggestionReason(suggestion))}
               className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
               Make owner

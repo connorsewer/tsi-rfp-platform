@@ -1,9 +1,11 @@
 import { policy } from "@/config/policy";
-import { and, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, domain_owners } from "@/lib/domain/schema";
+import { accounts, content_items, domain_owners, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
+import { suggestionReason } from "./owner-reason";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { newBatchId } from "./bulk";
 import { RETIRED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
@@ -25,11 +27,16 @@ export interface OwnerSuggestion {
   /** The map's subject area ("Information security: policies"), else the topic. */
   subject: string;
   domain: string;
-  /** How the match was made, so a person can judge it: the subject area the tagging pass read, or the entry's topic. */
-  basis: "subject" | "topic";
+  /**
+   * How the match was made, so a person can judge it: the subject area the tagging pass read, the
+   * entry's topic, or (an entry the library took from an RFP) the person who answered or approved it there.
+   */
+  basis: "subject" | "topic" | "rfp";
+  /** With basis "rfp": the RFP, and whether they owned the question there or approved the answer. */
+  rfp?: { name: string; how: "answered" | "approved" };
 }
 
-type Item = { id: string; title: string; trust_status: string; domains: string[]; lobs: string[]; subject: string | null };
+type Item = { id: string; title: string; trust_status: string; domains: string[]; lobs: string[]; subject: string | null; from_answer: string | null };
 type Cover = (domain: string, lob: string | null, subject?: string | null) => SubjectCover;
 
 /** D-045: the SME map subject the tagging pass read for an item, when it was sure enough. */
@@ -79,24 +86,72 @@ function subjectDomains(db: Db): Map<string, string> {
   return new Map(rows.map((r) => [r.subject!, r.domain]));
 }
 
+const ON_MAP_ROLES = ["primary", "backup", "approver"] as const;
+
+/**
+ * An entry the library took from an RFP answer (D-226 step 4) has two better leads than the map's
+ * first name for its topic: who owned the question on that RFP, then who approved the answer. Either
+ * is suggested only when the expert map has them for one of the entry's topics, so a writer who
+ * drafted it (D-042: the proposal team isn't the expert) is never suggested on that alone.
+ */
+function fromRfp(db: Db, response_item_id: string, domains: string[]): OwnerSuggestion | null {
+  if (!domains.length) return null;
+  const a = db
+    .select({ owner: requirements.proposed_domain_owner_id, approver: response_items.owner_approved_by, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .where(eq(response_items.response_item_id, response_item_id))
+    .get();
+  if (!a) return null;
+  const approver = a.approver ? db.select({ id: accounts.person_id }).from(accounts).where(eq(accounts.actor_id, a.approver)).get()?.id : undefined;
+  const leads: Array<[string | null | undefined, "answered" | "approved"]> = [
+    [a.owner, "answered"],
+    [approver, "approved"],
+  ];
+  for (const [person_id, how] of leads) {
+    if (!person_id) continue;
+    const row = db
+      .select({ domain: domain_owners.domain, subject: domain_owners.subdomain, name: people.name, department: people.department })
+      .from(domain_owners)
+      .innerJoin(people, eq(people.person_id, domain_owners.person_id))
+      // On the map now, as the map reads it (an end date means they left); a primary row names the subject first.
+      .where(and(eq(domain_owners.person_id, person_id), inArray(domain_owners.domain, domains), inArray(domain_owners.role_type, [...ON_MAP_ROLES]), isNull(domain_owners.effective_to)))
+      .orderBy(sql`case ${domain_owners.role_type} when 'primary' then 0 when 'backup' then 1 else 2 end`, domain_owners.domain)
+      .get();
+    if (row) return { person_id, name: row.name, department: row.department, backup: null, subject: row.subject ?? row.domain, domain: row.domain, basis: "rfp", rfp: { name: rfpShortName(a), how } };
+  }
+  return null;
+}
+
+/** One suggestion per entry: the RFP's lead for an entry taken from an answer, else the map (D-042). */
+function suggester(db: Db, now: Date): (item: Pick<Item, "domains" | "lobs" | "subject" | "from_answer">) => OwnerSuggestion | null {
+  const cover = cachedCover(db, now);
+  const subjects = subjectDomains(db);
+  return (item) => (item.from_answer ? fromRfp(db, item.from_answer, item.domains) : null) ?? suggestFor(item, cover, subjects);
+}
+
+
+const fromAnswer = (origin: string | null | undefined, ref: string | null | undefined) => (origin === "rfp_answer" && ref ? ref : null);
+
 function unowned(db: Db): Item[] {
   return db
-    .select({ id: content_items.content_item_id, title: content_items.title, trust_status: content_items.trust_status, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata })
+    .select({ id: content_items.content_item_id, title: content_items.title, trust_status: content_items.trust_status, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata, origin: content_items.origin, origin_ref: content_items.origin_ref })
     .from(content_items)
     // D-145: a folded copy follows the entry it was folded into; it is not an entry to own.
     .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`json_extract(${content_items.metadata}, '$.refine.duplicate_of') is null`))
     .all()
-    .map(({ metadata, ...r }) => ({ ...r, domains: r.domains ?? [], lobs: r.lobs ?? [], subject: subjectOf(metadata) }));
+    .map(({ metadata, origin, origin_ref, ...r }) => ({ ...r, domains: r.domains ?? [], lobs: r.lobs ?? [], subject: subjectOf(metadata), from_answer: fromAnswer(origin, origin_ref) }));
 }
 
 /** The suggestion for one entry, or null when it has an owner or the map has nobody for its topics. */
 export function suggestOwner(
   db: Db,
-  item: { owner_id: string | null; trust_status: string; domain_tags: string[] | null; line_of_business_tags: string[] | null; metadata?: unknown },
+  item: { owner_id: string | null; trust_status: string; domain_tags: string[] | null; line_of_business_tags: string[] | null; metadata?: unknown; origin?: string | null; origin_ref?: string | null },
   now = new Date(),
 ): OwnerSuggestion | null {
   if (item.owner_id || isRetired(item.trust_status)) return null;
-  return suggestFor({ domains: item.domain_tags ?? [], lobs: item.line_of_business_tags ?? [], subject: subjectOf(item.metadata) }, cachedCover(db, now), subjectDomains(db));
+  return suggester(db, now)({ domains: item.domain_tags ?? [], lobs: item.line_of_business_tags ?? [], subject: subjectOf(item.metadata), from_answer: fromAnswer(item.origin, item.origin_ref) });
 }
 
 export interface SuggestedOwnerGroup {
@@ -120,8 +175,7 @@ export interface OwnerSuggestions {
 }
 
 export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
-  const cover = cachedCover(db, now);
-  const subjects = subjectDomains(db);
+  const suggest = suggester(db, now);
   const byPerson = new Map<string, SuggestedOwnerGroup>();
   const out: OwnerSuggestions = { groups: [], suggested: 0, no_topic: 0, uncovered: {} };
   for (const item of unowned(db)) {
@@ -129,7 +183,7 @@ export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
       out.no_topic++;
       continue;
     }
-    const s = suggestFor(item, cover, subjects);
+    const s = suggest(item);
     if (!s) {
       for (const d of item.domains) out.uncovered[d] = (out.uncovered[d] ?? 0) + 1;
       continue;
@@ -152,16 +206,16 @@ export interface SuggestedEntry {
   subject: string;
   domain: string;
   basis: OwnerSuggestion["basis"];
+  rfp?: OwnerSuggestion["rfp"];
 }
 
 /** The entries behind one person's suggestion, with what each matched on, so a person can check them before assigning. */
 export function suggestedEntries(db: Db, person_id: string, now = new Date()): SuggestedEntry[] {
-  const cover = cachedCover(db, now);
-  const subjects = subjectDomains(db);
+  const suggest = suggester(db, now);
   const out: SuggestedEntry[] = [];
   for (const item of unowned(db)) {
-    const s = suggestFor(item, cover, subjects);
-    if (s?.person_id === person_id) out.push({ id: item.id, title: item.title, subject: s.subject, domain: s.domain, basis: s.basis });
+    const s = suggest(item);
+    if (s?.person_id === person_id) out.push({ id: item.id, title: item.title, subject: s.subject, domain: s.domain, basis: s.basis, rfp: s.rfp });
   }
   return out.sort((a, b) => a.subject.localeCompare(b.subject) || a.title.localeCompare(b.title));
 }
@@ -178,16 +232,15 @@ export function acceptOwnerSuggestions(
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   if (input.content_item_ids && !input.content_item_ids.length) return { ok: false, message: "Pick at least one entry." };
   const only = input.content_item_ids ? new Set(input.content_item_ids) : null;
-  const cover = cachedCover(db, input.now ?? new Date());
-  const subjects = subjectDomains(db);
+  const suggest = suggester(db, input.now ?? new Date());
   const batch_id = newBatchId();
   let assigned = 0;
   db.transaction(() => {
     for (const item of unowned(db)) {
       if (only && !only.has(item.id)) continue;
-      const s = suggestFor(item, cover, subjects);
+      const s = suggest(item);
       if (s?.person_id !== input.person_id) continue;
-      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}`, batch_id });
+      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: suggestionReason(s), batch_id });
       if (r.ok) assigned++;
     }
   });
@@ -196,11 +249,10 @@ export function acceptOwnerSuggestions(
 
 /** Every unowned entry the map has someone for, with that person: what "Assign all" would do. */
 export function everySuggested(db: Db, now = new Date()): Array<{ id: string; title: string; person_id: string; name: string }> {
-  const cover = cachedCover(db, now);
-  const subjects = subjectDomains(db);
+  const suggest = suggester(db, now);
   const out: Array<{ id: string; title: string; person_id: string; name: string }> = [];
   for (const item of unowned(db)) {
-    const s = suggestFor(item, cover, subjects);
+    const s = suggest(item);
     if (s) out.push({ id: item.id, title: item.title, person_id: s.person_id, name: s.name });
   }
   return out;
@@ -212,16 +264,15 @@ export function everySuggested(db: Db, now = new Date()): Array<{ id: string; ti
  */
 export function acceptEveryOwnerSuggestion(db: Db, input: { actor_id: string; now?: Date }): { ok: true; assigned: number; people: number; batch_id: string } | { ok: false; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  const cover = cachedCover(db, input.now ?? new Date());
-  const subjects = subjectDomains(db);
+  const suggest = suggester(db, input.now ?? new Date());
   const batch_id = newBatchId();
   const people = new Set<string>();
   let assigned = 0;
   db.transaction(() => {
     for (const item of unowned(db)) {
-      const s = suggestFor(item, cover, subjects);
+      const s = suggest(item);
       if (!s) continue;
-      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the expert map: ${s.subject}`, batch_id });
+      const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: suggestionReason(s), batch_id });
       if (r.ok) {
         assigned++;
         people.add(s.person_id);
