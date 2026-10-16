@@ -891,8 +891,8 @@ function Empty({
   // D3: where the page has a next act Ask can take for the person, it comes first and the questions keep two places.
   const moves = act ? [act, ...asks.filter((m) => m !== act).slice(0, 2)] : asks;
   return (
-    // Anchored just above the composer, not centred in the panel: DESIGN bans a centred hero.
-    <div className="@container mt-auto flex flex-col gap-3 pt-6">
+    // D-228: centred in the panel's height so it breathes away from the composer; the words stay left-aligned.
+    <div className="@container my-auto flex flex-col gap-3 py-6">
       {/* D-228: Signet's mark, which says hello when a click opens Ask (the shell's greetMark), and the person's greeting. */}
       <AgentMark className="size-8" greet />
       {greeting && <p className="-mb-2 text-table text-muted-foreground">{greeting}</p>}
