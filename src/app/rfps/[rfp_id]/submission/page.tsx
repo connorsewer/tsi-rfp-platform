@@ -71,7 +71,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, counted, met } = page;
+  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, names, counted, met } = page;
   const closed = isClosed(rfp.lifecycle_state);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
@@ -82,7 +82,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
   };
-  const fileNames = files.map((f) => f.split("/").pop()!);
+  const fileNames = names;
 
   const next: { label: string; href: string } | null = !page.next
     ? null

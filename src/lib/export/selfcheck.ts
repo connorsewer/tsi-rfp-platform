@@ -107,7 +107,7 @@ async function main() {
     package_version: "v1",
     conditions: ["Demo run. The remaining questions are out of scope for the self-check, and no package leaves this laptop."],
   });
-  say(authorized.ok, authorized.ok ? `checksum ${authorized.value.package_checksum.slice(0, 16)}… over the latest Word export and questionnaire fill` : authorized.error);
+  say(authorized.ok, authorized.ok ? `checksum ${authorized.value.package_checksum.slice(0, 16)}… over the latest Word export, questionnaire fill and exhibit files` : authorized.error);
 
   rule("Receipt");
   const receipt = recordReceipt(db, {

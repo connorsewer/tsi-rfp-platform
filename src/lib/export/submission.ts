@@ -22,6 +22,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { recordEvent } from "./paths";
+import { packageExhibits } from "@/lib/exhibits/package";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -74,7 +75,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const pricing = byType("pricing_form");
   const signed = byType("submission_form");
 
-  const files = packageFiles(db, rfp_id);
+  const exported = packageFiles(db, rfp_id).length > 0;
+  const files = packageContents(db, rfp_id).map((c) => c.name);
   const auth = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
   // A blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
@@ -227,11 +229,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     {
       key: "package_files",
       label: "The package files are exported",
-      ok: files.length > 0,
+      ok: exported,
       blocking: false,
       detail:
-        files.length > 0
-          ? `An authorization covers ${files.map((f) => path.basename(f)).join(", ")}.`
+        exported
+          ? `An authorization covers ${files.join(", ")}.`
           : "Nothing is exported yet, so an authorization would cover no files.",
     },
     {
@@ -314,12 +316,25 @@ export function packageFiles(db: Db, rfp_id: string): string[] {
   return [...latest.values()].filter((f): f is string => typeof f === "string" && fs.existsSync(f)).sort();
 }
 
+/**
+ * D-238: everything an authorization covers, each with the name a person reads: the package files
+ * above, then the exhibits tied to a requirement that go beside the Word document, as "Exhibit 2 - name.pdf".
+ * A picture goes out inside the Word document, which the export makes again when the picture changes.
+ */
+export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string }> {
+  const files = packageFiles(db, rfp_id).map((f) => ({ path: f, name: path.basename(f) }));
+  const exhibits = packageExhibits(db, rfp_id)
+    .filter((e) => e.kind !== "image")
+    .map((e) => ({ path: e.stored_path, name: e.file_name }));
+  return [...files, ...exhibits];
+}
+
 /** sha256 over the package files' own checksums: the package version this authorization covers. */
-export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[] } {
-  const files = packageFiles(db, rfp_id);
+export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[]; names: string[] } {
+  const contents = packageContents(db, rfp_id);
   const digest = crypto.createHash("sha256");
-  for (const file of files) digest.update(`${file}:${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}\n`);
-  return { checksum: digest.digest("hex"), files };
+  for (const { path: file } of contents) digest.update(`${file}:${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}\n`);
+  return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name) };
 }
 
 /**
