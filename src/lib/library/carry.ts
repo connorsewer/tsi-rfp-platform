@@ -14,6 +14,7 @@ import { withoutFigures } from "@/lib/exhibits/figures";
 import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { createContentItem, editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
@@ -350,7 +351,10 @@ export interface ApprovalBatch {
   approver: string;
   rfp_id: string;
   rfp_name: string;
-  items: Array<{ response_item_id: string; requirement_id: string; label: string; kind: CarryKind }>;
+  /** "SGI RFP 26-26", as the rest of the app names it. */
+  rfp_short: string;
+  /** `text` is the requirement's own words, so the person sees what they're confirming. */
+  items: Array<{ response_item_id: string; requirement_id: string; label: string; text: string; kind: CarryKind }>;
 }
 
 export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
@@ -368,9 +372,31 @@ export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
     const key = `${approver_id}\u0000${a.r.rfp_id}`;
     const person_id = personOf.get(approver_id);
     if (!person_id) continue;
-    const batch = batches.get(key) ?? { approver_id, person_id, approver: actorName(approver_id, roster), rfp_id: a.r.rfp_id, rfp_name: a.rfp_name, items: [] };
-    batch.items.push({ response_item_id: a.r.response_item_id, requirement_id: a.r.requirement_id, label: a.label, kind });
+    const batch = batches.get(key) ?? { approver_id, person_id, approver: actorName(approver_id, roster), rfp_id: a.r.rfp_id, rfp_name: a.rfp_name, rfp_short: a.rfp_name, items: [] };
+    batch.items.push({ response_item_id: a.r.response_item_id, requirement_id: a.r.requirement_id, label: a.label, text: "", kind });
     batches.set(key, batch);
+  }
+  if (!batches.size) return [];
+  const all = [...batches.values()];
+  const rfps = new Map(
+    db
+      .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number })
+      .from(rfp_opportunities)
+      .where(inArray(rfp_opportunities.rfp_id, [...new Set(all.map((b) => b.rfp_id))]))
+      .all()
+      .map((x) => [x.rfp_id, rfpShortName(x)]),
+  );
+  const texts = new Map(
+    db
+      .select({ id: requirements.requirement_id, text: requirements.requirement_text })
+      .from(requirements)
+      .where(inArray(requirements.requirement_id, all.flatMap((b) => b.items.map((i) => i.requirement_id))))
+      .all()
+      .map((x) => [x.id, x.text.replace(/\s+/g, " ").trim()]),
+  );
+  for (const b of all) {
+    b.rfp_short = rfps.get(b.rfp_id) ?? b.rfp_name;
+    for (const i of b.items) i.text = texts.get(i.requirement_id) ?? "";
   }
   return [...batches.values()].sort((x, y) => y.items.length - x.items.length || x.rfp_name.localeCompare(y.rfp_name));
 }
@@ -403,7 +429,7 @@ export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: str
   const by: By = { actor_id: input.actor_id, approver: batch.approver };
   for (const a of answers) carryOne(db, a, decided, report, by);
   const taken = [...report.revised.map(() => ({ kind: "revise" as const })), ...report.added.map(() => ({ kind: "add" as const })), ...[...new Set(report.rechecked.map((x) => x.response_item_id))].map(() => ({ kind: "recheck" as const }))];
-  return { ok: true, report, message: taken.length ? `Confirmed. The library took ${batchSummary(taken)} from ${batch.rfp_name}.` : "Nothing was taken: those answers no longer qualify." };
+  return { ok: true, report, message: taken.length ? `Confirmed. The library took ${batchSummary(taken)} from ${batch.rfp_short}. Each can be taken back under Taken from RFPs.` : "Nothing was taken: those answers no longer qualify." };
 }
 
 /** For the write paths: carrying never stops an approval or a receipt from saving. */

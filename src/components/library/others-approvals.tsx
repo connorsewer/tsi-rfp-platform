@@ -29,7 +29,7 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
         <p className="text-table font-semibold text-pretty">
           {b.approver} approved {answers(b.items.length)} in{" "}
           <Link href={`/rfps/${b.rfp_id}/drafting`} className="hover:underline focus-visible:focus-ring">
-            {b.rfp_name}
+            {b.rfp_short}
           </Link>
         </p>
         <p className="text-meta text-pretty text-muted-foreground">
@@ -37,11 +37,12 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
         </p>
       </div>
       {open && (
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-meta">
+        <ul className="flex flex-col gap-1 text-meta">
           {b.items.map((i) => (
-            <li key={i.response_item_id}>
-              <Link href={`/rfps/${b.rfp_id}/drafting?requirement=${i.requirement_id}`} className="hover:underline focus-visible:focus-ring">
-                {i.label}
+            <li key={i.response_item_id} className="min-w-0">
+              <Link href={`/rfps/${b.rfp_id}/drafting?requirement=${i.requirement_id}`} className="flex min-w-0 gap-2 hover:underline focus-visible:focus-ring">
+                <span className="shrink-0 tabular-nums text-muted-foreground">{i.label}</span>
+                <span className="min-w-0 truncate">{i.text}</span>
               </Link>
             </li>
           ))}
@@ -52,7 +53,7 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
           Confirm all
         </Button>
         <Button size="sm" variant="link" className="h-auto px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? "Hide the answers" : "Show the answers"}
+          {open ? "Hide the questions" : "Show the questions"}
         </Button>
       </div>
     </li>

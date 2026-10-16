@@ -474,11 +474,12 @@ describe("othersApprovals and confirmApprovals: other people's approvals as one 
     expect(carryApprovals(db).revised).toHaveLength(0);
     expect(othersApprovals(db, "neil.writer")).toEqual([]);
     const [b] = othersApprovals(db, "nikki.parker");
-    expect(b).toMatchObject({ approver_id: "neil.writer", person_id: s.neil.person_id, approver: "Neil Writer", rfp_id: s.rfp.rfp_id, rfp_name: "FAU collections" });
-    expect(b.items).toEqual([{ response_item_id: s.a.response_item_id, requirement_id: s.a.requirement_id, label: "3.1", kind: "revise" }]);
+    expect(b).toMatchObject({ approver_id: "neil.writer", person_id: s.neil.person_id, approver: "Neil Writer", rfp_id: s.rfp.rfp_id, rfp_name: "FAU collections", rfp_short: "FAU collections" });
+    expect(b.items).toEqual([{ response_item_id: s.a.response_item_id, requirement_id: s.a.requirement_id, label: "3.1", text: expect.any(String), kind: "revise" }]);
+    expect(b.items[0].text).not.toBe("");
 
     const r = confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: "Confirmed. The library took 1 next version from FAU collections." });
+    expect(r).toMatchObject({ ok: true, message: "Confirmed. The library took 1 next version from FAU collections. Each can be taken back under Taken from RFPs." });
     expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted", approver_id: "nikki.parker" });
     const [ledger] = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all();
     expect(ledger).toMatchObject({ actor_id: "nikki.parker" });
@@ -515,7 +516,7 @@ describe("othersApprovals and confirmApprovals: other people's approvals as one 
     const [b] = othersApprovals(db, "connor.admin");
     expect(b.items.map((i) => i.kind).sort()).toEqual(["add", "recheck"]);
     const r = confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "connor.admin" });
-    expect(r.ok && r.message).toBe("Confirmed. The library took 1 new entry, 1 recheck from FAU collections.");
+    expect(r.ok && r.message).toBe("Confirmed. The library took 1 new entry, 1 recheck from FAU collections. Each can be taken back under Taken from RFPs.");
     expect(r.ok && r.report.added).toHaveLength(1);
     expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
   });

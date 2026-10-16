@@ -400,8 +400,8 @@ function carryConfirmPreview(db: Db, i: { person_id: string; rfp_id: string }, a
   const b = othersApprovals(db, actor_id).find((x) => x.person_id === i.person_id && x.rfp_id === i.rfp_id);
   if (!b) return nope("There's nothing from that person on that RFP for you to confirm.");
   return {
-    says: `Confirm the ${b.items.length === 1 ? "answer" : `${b.items.length} answers`} ${b.approver} approved in ${b.rfp_name}, so the library takes ${batchSummary(b.items)}`,
-    shows: { approved_by: b.approver, rfp: b.rfp_name, answers: b.items.map((x) => x.label), takes: batchSummary(b.items) },
+    says: `Confirm the ${b.items.length === 1 ? "answer" : `${b.items.length} answers`} ${b.approver} approved in ${b.rfp_short}, so the library takes ${batchSummary(b.items)}`,
+    shows: { approved_by: b.approver, rfp: b.rfp_short, answers: b.items.map((x) => x.label), takes: batchSummary(b.items) },
     versions: { [`carry:${b.person_id}:${b.rfp_id}`]: digest(b.items.map((x) => [x.response_item_id, x.kind])) },
   };
 }
