@@ -23,14 +23,14 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   const [pending, start] = useTransition();
   if (line.state === "kept") return <p className="mt-1 text-table text-pretty text-muted-foreground">Kept for this RFP only. The library doesn&apos;t take these words.</p>;
   const entry = (
-    <Link href={`/content/${line.content_item_id}`} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
+    <Link href={`/content/${line.content_item_id}`} className={LINK_INLINE}>
       {line.title.replace(/[.\s]+$/, "")}
     </Link>
   );
   if (line.state === "took")
     return (
       <p className="mt-1 text-table text-pretty text-muted-foreground">
-        These words are version {line.version} of {entry} in the library.
+        The library took these words as version {line.version} of {entry}.
       </p>
     );
   const onKeep = () =>
@@ -41,8 +41,8 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
       router.refresh();
     });
   return (
-    <p className="mt-1 text-table text-pretty text-muted-foreground">
-      {line.when === "package_out" ? "When the package goes out, these words become " : "These words become "}version {line.version} of {entry} in the library, approved as they are here.{" "}
+    <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
+      {line.when === "package_out" ? "When the package goes out, the library takes these words as " : "The library takes these words as "}version {line.version} of {entry}.{" "}
       {canWrite && (
         <Button variant="link" size="xs" className={cn(LINK_INLINE, "h-auto px-0 text-[length:inherit] font-normal")} pending={pending} onClick={onKeep}>
           Keep for this RFP only

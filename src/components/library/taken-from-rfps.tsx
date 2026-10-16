@@ -43,12 +43,12 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
         </p>
       </div>
       {open && <Diff parts={t.parts} />}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button size="sm" variant="link" className="h-auto px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? "Hide the change" : "Show the change"}
         </Button>
         {canWrite && t.current && (
-          <Button size="sm" variant="ghost" disabled={pending} pending={pending} onClick={takeBack}>
+          <Button size="sm" variant="link" className="h-auto px-0" disabled={pending} pending={pending} onClick={takeBack}>
             Take back
           </Button>
         )}

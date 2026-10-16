@@ -80,7 +80,7 @@ export default async function LibraryInboxPage() {
             />
           )}
         </>
-      ) : (
+      ) : taken.length ? null : (
         <EmptyState
           variant="panel"
           title="Nothing waiting"
