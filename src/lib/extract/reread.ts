@@ -10,6 +10,7 @@ import { count } from "@/lib/format/count";
 import { decomposeRequirements, sameKey } from "./requirements";
 import { assessGates } from "./gates";
 import { personGatedRows } from "./gate-mark";
+import { placedRows } from "./destinations";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
@@ -85,6 +86,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   );
   // D-209: a row someone made a gate.
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));
+  // D-243: a row someone placed.
+  add(placedRows(db, rfp_id).map((id) => ({ id })));
   return ids;
 }
 

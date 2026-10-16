@@ -16,6 +16,8 @@ import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
+import { confirmDestinations, DESTINATION_WORDS, setDestination } from "./destinations";
+import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
 
@@ -139,6 +141,44 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => setGateCategory(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-243: where a heading's questions, or one question's answer, go; null hands it back to its heading or the suggestion. */
+  destination_set: defineAction({
+    name: "destination_set",
+    title: "Set where an answer goes",
+    describe: "Sets where one question's answer goes, or where the answers under a heading go, such as the buyer's spreadsheet.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id: z.string().min(1).describe("The heading's or question's id, from the RFP's Requirements page."),
+      destination: z
+        .string()
+        .nullable()
+        .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands the row back to its heading's place or the suggestion.`),
+    }),
+    preview: (i, { db }) => P.destinationPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-243: a person's word that the suggested places stand, for the rows picked (a heading takes its section) or every row. */
+  destinations_confirm: defineAction({
+    name: "destinations_confirm",
+    title: "Confirm where answers go",
+    describe: "Confirms the suggested place for each answer nobody has placed yet, under the headings or questions given, or on the whole RFP.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string()).nullish().describe("Headings or questions to confirm, each heading with the rows under it, or null for every row on the RFP."),
+    }),
+    preview: (i, { db }) => P.destinationsConfirmPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => confirmDestinations(db, principal, i),
   }),
 
   /**

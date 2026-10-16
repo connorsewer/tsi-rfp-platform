@@ -501,6 +501,13 @@ export const requirements = sqliteTable(
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
     answer_slot: json<{ sheet: string; cell: string } | null>(),
+    /**
+     * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
+     * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
+     */
+    destination: text({ enum: E.ANSWER_DESTINATION }),
+    destination_by: text(),
+    destination_at: text(),
     proposed_domain_owner_id: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),

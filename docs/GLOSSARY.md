@@ -18,6 +18,10 @@ _Avoid_: acronym, nickname
 A file added to an RFP that is not part of the buyer's request: an earlier round, a buyer report, a past bid, a contract. It is never read for requirements or fields, never retyped by the inventory and never checked as an addendum. Ask can read and cite it. Files shows it as Background with its kind ("Earlier round · 2023"). A file that is part of the request is a Part of this RFP file.
 _Avoid_: context file, reference file (the stored version is still "reference")
 
+**Place (where an answer goes)**:
+Where a question's answer goes: our Word response, the buyer's spreadsheet, Word then the buyer's spreadsheet, the buyer's form, or the buyer's portal. Set on a heading for the questions under it, or on one question. Until a writer confirms or changes it, it is the app's suggestion (D-243). Requirements says "Goes in".
+_Avoid_: destination, output, doc type (in the UI)
+
 **Intake**:
 Where notices land before anyone decides they are an RFP: the mailbox, the portal watch and uploads.
 _Avoid_: inbox, triage queue

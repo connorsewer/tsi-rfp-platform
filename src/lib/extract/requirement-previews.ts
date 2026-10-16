@@ -19,6 +19,8 @@ import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
+import { DESTINATION_WORDS, destinations, isDestination, waitingCount } from "./destinations";
+import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
@@ -408,5 +410,37 @@ export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string
     shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
     versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
     from: "buyer_file",
+  };
+}
+
+/** D-243: where one heading's or question's answer goes. */
+export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: string; destination: string | null }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  if (!r) return nope(NO_ROW);
+  if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
+  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
+  const after = i.destination || null;
+  if (after !== null && !isDestination(after)) return nope(`Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
+  if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${DESTINATION_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
+  return {
+    says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${DESTINATION_WORDS[after].toLowerCase()}` : `Give ${named(r)} back its heading's place`,
+    shows: { requirement: named(r), before: r.destination ? DESTINATION_WORDS[r.destination] : null, after: after ? DESTINATION_WORDS[after] : null },
+    versions: { [`requirements:${r.requirement_id}`]: digest(r.destination, r.kind, r.response_type, r.status) },
+    from: "buyer_file",
+  };
+}
+
+/** D-243: the suggested places, confirmed for the rows given or all of them. */
+export function destinationsConfirmPreview(db: Db, i: { rfp_id: string; requirement_ids?: string[] | null }): Preview {
+  const all = destinations(db, i.rfp_id);
+  const picked = i.requirement_ids?.length ? i.requirement_ids : null;
+  if (picked?.some((id) => !all.has(id))) return nope("A requirement picked is no longer on the list, or isn't a heading or a question. Read Requirements again for its id.");
+  const waiting = waitingCount(all);
+  if (!waiting) return nope("Nothing to confirm: every place here was already set by a person.");
+  const ids = [...all.entries()].filter(([, d]) => d.from === "suggested").map(([id]) => id).sort();
+  return {
+    says: picked ? `Confirm where the answers go for ${count(picked.length, "row")} picked` : `Confirm where ${count(waiting, "answer goes", "answers go")}, as suggested`,
+    shows: { waiting },
+    versions: { [`requirements:${i.rfp_id}:destinations`]: digest(ids) },
   };
 }
