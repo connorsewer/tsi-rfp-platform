@@ -317,6 +317,8 @@ export interface PlacesReadResult {
   status: "ok" | "skipped" | "failed";
   /** Headings and questions the RFP's instructions gave a place to. */
   placed: number;
+  /** Whether any row's suggestion from the instructions differs from the last read's, so Undo has something to put back. */
+  changed?: boolean;
   message: string;
   ai_run_id: string | null;
 }
@@ -386,7 +388,9 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
     });
     record(db, rfp_id, correlation_id, by, { placed: kept.length, dropped, ai_run_id, before });
     const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions don't say where any answers go.";
-    return { status: "ok", placed: kept.length, message, ai_run_id };
+    const sig = (rows: Array<[string, PlaceRead | null]>) => JSON.stringify(rows.map(([id, p]) => `${id}:${p?.value}:${p?.quote}`).sort());
+    const changed = sig(before.map((r) => [r.id, r.place_read])) !== sig(kept);
+    return { status: "ok", placed: kept.length, changed, message, ai_run_id };
   } catch (err) {
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, by, { placed: 0, dropped: 0, ai_run_id, failed: reason });

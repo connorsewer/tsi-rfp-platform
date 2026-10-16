@@ -198,7 +198,7 @@ export const REQUIREMENT_ACTIONS = {
     run: async (i, { db, principal, gateway }) => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       const r = await readPlaces(db, await gatewayOf(gateway), i.rfp_id, principal.correlation_id, principal);
-      return { ok: r.status !== "failed", message: r.message, ...(r.status === "ok" && r.ai_run_id ? { read: r.ai_run_id } : {}) };
+      return { ok: r.status !== "failed", message: r.message, ...(r.status === "ok" && r.changed && r.ai_run_id ? { read: r.ai_run_id } : {}) };
     },
   }),
 

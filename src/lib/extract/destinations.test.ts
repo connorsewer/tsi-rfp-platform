@@ -156,7 +156,7 @@ describe("readPlaces (D-248)", () => {
     const { db, rfp_id, h1, a, c, h2, i1 } = withInstruction();
     const gateway = reading([PORTAL]);
     const r = await readPlaces(db, gateway, rfp_id, "c-1");
-    expect(r).toMatchObject({ status: "ok", placed: 1 });
+    expect(r).toMatchObject({ status: "ok", placed: 1, changed: true });
     expect(gateway.calls[0].prompt.user).toContain("[I1] Responses to Section 1");
     expect(gateway.calls[0].prompt.user).toContain("[R1] heading, level 1");
     const reason = `The RFP says "shall be entered in the County's online portal".`;
@@ -171,6 +171,8 @@ describe("readPlaces (D-248)", () => {
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirements.places_read")).all();
     expect(ev).toHaveLength(1);
     expect(ev[0].metadata).toMatchObject({ placed: 1, dropped: 0 });
+    // The same read again changes nothing, so there is nothing for Undo to put back.
+    expect(await readPlaces(db, gateway, rfp_id, "c-1b")).toMatchObject({ status: "ok", changed: false });
   });
 
   it("keeps a quote only when it is in the instruction word for word, and only rows on the outline", async () => {
