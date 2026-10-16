@@ -62,8 +62,8 @@ describe("shared contracts", () => {
     const entries = policyEntries();
     expect(entries.length).toBeGreaterThan(5);
     const settled = entries.filter((e) => e.entry.status !== "pending_approval");
-    // D-137: the Jev daily cap is approved. D-178: and $20 of OpenAI a person a week, D-207: $50 for a super admin.
-    expect(settled.map((e) => e.path)).toEqual(["spend.per_user_usd", "spend.super_admin_usd", "spend.jev_daily_calls"]);
+    // D-137: the Jev daily cap is approved. D-178: and $20 of OpenAI a person a week, D-207: $50 for a super admin. D-226: when the library gets RFP approvals.
+    expect(settled.map((e) => e.path)).toEqual(["library.carry_rfp_approvals", "spend.per_user_usd", "spend.super_admin_usd", "spend.jev_daily_calls"]);
     expect(settled.every((e) => e.entry.approved_by && e.entry.approved_at)).toBe(true);
   });
 });

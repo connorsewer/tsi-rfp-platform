@@ -9,6 +9,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
+import { carryQuietly } from "@/lib/library/carry";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
@@ -21,6 +22,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { recordEvent } from "./paths";
+import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
@@ -455,6 +457,8 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     related_object_id: row.submission_receipt_id,
     metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length },
   });
+  // D-226: the approvals that went out reach the library.
+  carryQuietly(db, { rfp_id: input.rfp_id }, (err) => log.error("library", "carrying a package's approvals failed", { err }));
   return { ok: true, value: row };
 }
 
