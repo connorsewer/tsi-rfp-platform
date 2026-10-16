@@ -31,6 +31,6 @@ describe("the steps timeline", () => {
 
   it("opens at once with rows that fade, and adds no pulse", () => {
     expect(line).toMatch(/<li key=\{t\.toolCallId\} className="flex gap-2 animate-in fade-in-0 duration-\(--dur-1\) ease-out-ui">/);
-    expect(line.match(/<Shimmer/g)).toHaveLength(1);
+    expect(line.match(/<AgentMark/g)).toHaveLength(1);
   });
 });

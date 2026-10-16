@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   if (review || isSignInPath(path)) {
     getDb(); // the team's zone is read when the database opens (D-164)
     return (
-      <html lang="en" className={`${geist.variable} ${geistMono.variable} ${literata.variable} antialiased`} suppressHydrationWarning>
+      <html lang="en" data-edge-canvas="" className={`${geist.variable} ${geistMono.variable} ${literata.variable} antialiased`} suppressHydrationWarning>
         {theme}
         <body className="min-h-full bg-background">
           <KeymapProvider>
@@ -99,7 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
       {theme}
-      <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
+      <body className="h-full overflow-hidden bg-surface lg:bg-background" data-role={signInOn() ? who.role : undefined}>
         <SkipLink />
         <KeymapProvider>
           <ZoneProvider zone={await viewerZone()} team={teamZone()}>

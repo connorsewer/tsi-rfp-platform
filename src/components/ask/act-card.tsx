@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LinkBox } from "@/components/write/link-box";
 import type { CardPersonField, CardView } from "@/lib/actions/cards";
 import { cn } from "@/lib/utils";
+import { SignetMark } from "@/components/brand/signet-mark";
 import { keepAsk } from "./answer";
 import { CardForm } from "./card-forms";
 import { CardWording, wordingEdits } from "./card-wording";
@@ -113,7 +114,14 @@ export function ActCard({
 
   // Once a press lands, the buttons go and focus moves to what happened; a refusal is read the same way.
   useEffect(() => {
-    if (sent && !waiting) outcome.current?.focus({ preventScroll: true });
+    if (!sent || waiting) return;
+    outcome.current?.focus({ preventScroll: true });
+    // D-228: the person's seal. The card presses in once as their press lands (the approval landing, DESIGN.md Motion);
+    // it marks the person's press, never anything Signet did, and under reduced motion nothing moves.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    outcome.current
+      ?.closest<HTMLElement>("[data-act-card]")
+      ?.animate?.([{ transform: "scale(1)" }, { transform: "scale(0.97)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 240, easing: "cubic-bezier(0.2, 0, 0, 1)" });
   }, [sent, waiting]);
   useEffect(() => {
     if (stopped) outcome.current?.focus({ preventScroll: true });
@@ -171,7 +179,7 @@ export function ActCard({
       oneRow
       actions={card?.lands_on && <GoToIt to={card.lands_on} />}
       // Named by the change too, so two cards waiting at once read apart.
-      attrs={{ "aria-label": `${waiting ? "A change waiting for you" : "A change you decided"}: ${card?.says ?? says}` }}
+      attrs={{ "aria-label": `${waiting ? "A change waiting for you" : "A change you decided"}: ${card?.says ?? says}`, "data-act-card": "" }}
       className={cn(waiting && "border-dashed border-border-strong")}
       bodyClassName="flex flex-col gap-2 px-4 py-3"
     >
@@ -239,7 +247,8 @@ export function ActCard({
 
       {!waiting && card?.decided && (
         <p ref={outcome} tabIndex={-1} className="flex items-start gap-1.5 text-table text-pretty text-muted-foreground outline-none">
-          {card.decided.ran && <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />}
+          {/* A press made here wears the person's seal, which rings once; a card decided elsewhere keeps the plain check. */}
+          {card.decided.ran && (sent ? <Seal /> : <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />)}
           {card.decided.line}
         </p>
       )}
@@ -542,5 +551,14 @@ function ReadLine({ read }: { read: ReadonlyArray<{ href: string; page: string }
       ))}
       .
     </p>
+  );
+}
+
+/** D-228: the person's seal beside the decided line: the Signet mark in a small disc that rings once as it lands. */
+function Seal() {
+  return (
+    <span aria-hidden data-seal className="mt-px grid size-4.5 shrink-0 place-items-center rounded-full bg-surface-selected motion-safe:animate-seal">
+      <SignetMark className="size-2.5" />
+    </span>
   );
 }

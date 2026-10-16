@@ -7,6 +7,7 @@ import { useQueryState } from "nuqs";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { toast } from "sonner";
+import { greetMark } from "@/components/ask/agent-mark";
 import { AskPanel } from "@/components/ask/ask-panel";
 import { NEW_CONVERSATION, OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
@@ -82,8 +83,10 @@ export interface AppShellProps {
 /** A dock tab opened by a click fades in from 8 px over dur-2 (DESIGN.md, motion); under reduced motion it only fades. */
 function fadeDockTab(id: DockTabId) {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document
-    .querySelector<HTMLElement>(`[data-dock-tab="${id}"]`)
+  const tab = document.querySelector<HTMLElement>(`[data-dock-tab="${id}"]`);
+  // D-228: Ask opened by a click also gets Signet's hello on its empty state; a key opens it still.
+  if (id === "ask") greetMark(tab);
+  tab
     ?.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateX(8px)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(0.2, 0, 0, 1)" });
 }
 
@@ -319,7 +322,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} /> }] : []),
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} personName={railProps.actorName} /> }] : []),
   ];
   const docked = tabs.length > 0;
   // The rail keeps the person's choice on every page, so the header never jumps between stages;
