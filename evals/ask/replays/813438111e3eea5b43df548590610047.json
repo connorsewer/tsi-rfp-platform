@@ -1,0 +1,73 @@
+{
+ "key": "813438111e3eea5b43df548590610047",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_093b6e7136fca4ff006ad17ef047b087d28cae5e91cefa1b28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093b6e7136fca4ff006ad17ef047b087d28cae5e91cefa1b28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_093b6e7136fca4ff006ad17ef047b087d28cae5e91cefa1b28",
+   "delta": "Question 4.3 is a mandatory requirement: TSI needs to show that **all City data will be stored in Canada**. There is no draft answer yet, so the response should explain how TSI meets that requirement without assuming it does. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_093b6e7136fca4ff006ad17ef047b087d28cae5e91cefa1b28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093b6e7136fca4ff006ad17ef047b087d28cae5e91cefa1b28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10782,
+     "noCache": 3,
+     "cacheRead": 10535,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10782,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 10535
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10958
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_093b6e7136fca4ff006ad17eef73b087d28b9069b900d4e7ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

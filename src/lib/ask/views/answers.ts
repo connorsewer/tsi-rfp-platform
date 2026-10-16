@@ -51,7 +51,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
       expert_questions_first_drafts_wrote: p.waiting,
       clean_to_approve: p.clean,
       without_an_owner: p.unassigned,
-      last_submission: p.last && p.last.ready > 0 ? { year: p.last.bid.year, ready: p.last.ready } : null,
+      last_submission: p.last && p.last.ready > 0 ? { year: p.last.bid.year, ready: p.last.ready, ...(p.last.bid.went_out ? {} : { cancelled_before_submission: true }) } : null,
       drafting_notes: { notes: p.draftingNotes.notes || null, answers_to_apply_to: p.draftingNotes.targets.length, approved: p.draftingNotes.approved, applying: p.draftingNotes.running, changes_waiting: p.pendingChanges },
       consistency: p.consistency,
     },

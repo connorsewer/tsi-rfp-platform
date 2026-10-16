@@ -1,0 +1,93 @@
+{
+ "key": "c73d606d5a8ae9def7c91844c9185267",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bacc75c63265237006ad17cf332c087d292bcaac4e2d10949:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bacc75c63265237006ad17cf332c087d292bcaac4e2d10949",
+     "reasoningEncryptedContent": "gAAAAABq0XzzOiRaXGfB3HB7VMRhJwJYCtLVsgSApHtB9inY_pA5P4KNRqa9TFCUKD02sJMtlAjpOWzVpKKR3jZqS0FRdm_oM2J7EBrLpePSSRuQlDE4vLYSpur_AdfywXyA8GL6QuosnIsF_iVIel1vv-qj33UO30UxTQej7UMCyd-faI3x1SIU4D-9-950vSwLvthYplTAhtSsV6JeKsqA5WNZzhsDUuNth4PvJzPP3sUHc0HuwMWEUA4zhmWqgP9OqKPGERmU9KXy-kDS9v-jrkf_LNquurDQp6Qy8zskNFBbqpBOizDyH32WPjRe4PUNxQ_4GI_omvfMeZFOkMUT1o2dRXh72Fr5JqejjA1kQOs1-j8oTBjg3noiBq1Kyp48NjwcV4Z5WTRmxqthSBOOytnap89cXKqeSXdVmvCwBMkK27B5a1YJRfVg4ZBQTY2YFdH20Ac1oyxWWiaTvxW2h659JbjMxRBt719TKTuZs6gMzR7EK4bz9b_iXinkGkFz5A3JzDR26hftJRYA4So7B7YPoMzSHPnkXzHUmtXnUMM_ZQ3OQ3Y65gdPwnJL9O594KgwT25e_HrSnw1lb-LxNbhV84XWsi1Ycae73iK2IhQDbla8HCr6Wn71IVts1vntDuZcBeEG4UhUk6mqIK1B5tJ7I6mQzJP4PKlFJYRRLwp8Qe3IPO3T2sRhnNZL-Ru8RGth0HryRp9kuGLsXebOEz9PHEebgdb9UTVZqWXAPtSsILh0vNf_e734vupqznP-b_oAtyd_6xUo6kKF1b5fmjEglGWAsoyZuLudpsrskKad7O0TquGcLBMa2mku5GoW2dIeXTq2-JMqOZAkhpMU1CoDXpopDOVWeVkDvsLDg7wBq9MRPgg9g5fHrmxXiycc6jooMG9jltBb7nRVL_5i4mOXG33lm6puxRhr61ulBMqbPAmZ8dUgsw3YNMPhsazheu4LjqTG5sQ_9IU2xeaKs4c2DNc-Lzns5hAr5cm4Dyvki3gDcUjQeOQ3kqMb_Y7XPuV2gwd33_3Ef2q6UDh_hDyMKNnGezQxDA9_7hYFgBr1f0FPC72hm-SJVSELquvV_d53ixn3S9nazi8PrsWIsvujmOxLU0UhtDZ54vzZMJBfY428WfTVG9qWajsD_RiVy9v5v8HLuTnPCAt39hL3eUAwzwMKAgO8SchgWUvN32VvVW3MVVhAglJDNPB6ZQ1huL_eHfsa"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bacc75c63265237006ad17cf332c087d292bcaac4e2d10949:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bacc75c63265237006ad17cf332c087d292bcaac4e2d10949",
+     "reasoningEncryptedContent": "gAAAAABq0XzzvUQM2jqP5qxgByWBJRQGrAzH41T1lmA7U40X5TQdvzHcwES4HK6hfxKdKYgW0BzcFxoeShRknqms2WlXOrhOw-9aIOzAQfKn4xa8nMWWg-OoR2PwsN8q17kBuCZ0H7A22iwWNPH87Zsd6lv7t6w7ceTW4CTXd6LA56yNvMsjD4MYOmTWuTxwM2XzJNcaI08hbgvBqY6UKflW8mcckEYceNylg4L9GvbLuXoZZpvdhGHLXLzSGQ13lCIK_Zbi_wiiOUogAfF-W4oXH5p7GlSei-QrZx70bYV5bs5p98mBVISlnKq642lgKhIonfOecv-_2i3If0a0xibJdApaNC5TucW-K_7pcNKklNgZhDpj-ZLopmQRVlZZ3_gpuHSD211gkJek4gPDLX6MXiRtxYJIlHcuytoqUoB-gptEh_ykoyCIxUORQNm0dOU53eAQJv-Ifl1QLUbWU8WhjvZuor3NbpGpqk0BdMMzj_szgE61-TXQnMBO2zHQYy0PDqkB8CIDGYbfQk3R9NyjIx9k85HYF8bvlqlS0GQ_CUPBFs6E2uOrExU46Q8htP5hvLO_WMKdv02VKDzcfhPUEpXWKl6XNkcJyHiyd6Kuur9nIXb9djxf9HOoUcSpXzLDH3gF3FIFjt9k0iw5CM8g6CtoN0A9otmVU5BXw0iMZBAOs57e_-6Fo6QUGXeqihfUmCu0mxP9zU5wEdb5DZSLe6kfZPYhC5uUX5dfx6ErWUuKEVRZgNIUrOxKAvdlTX7ZR3N792LAA_ESWBGgbTMESp1qipx_HhY3NoGkrtN8l9kEhpUovSxg6bE18jrRrW0dNnVHfQkfFnTJqU2PhTYLwV_VbVVkrNbKho-xQl553bG_vUvH2EUlkY13bkeT58_oz02moPReC1U9Uw3k6yaT70zgrXSg9WBuaY_NhZnMfcohSK4ReCfbFSzEPyYcbWZqgxuwHEJ_5hHMtYqkQ5iFB-BIazyotgUkyds3xIg5NA94mTT8elY9cJHfTTXkWoMU71YsRp-8wvAQ1hCqE5o2JDYG0xot582SqVEvZ1uAM0WnWa4sMwNEb_agCFae04ZCrbZDecF69eQZTtLx7lCULYvjuMTgG1m0ereEmkNrvTmYe-ZHKyJgTImBU6v8uxx0-1jZ0P9_Zpce8qrZjDUQwYNim8Ogl-8ks-8Zju8gHJJ2QF7Shffo0VKeZeF3yj37t4Awmyejy8H8LQepbz82Qn1wCyVdR87OcyEYWwW851j4g4GHui1PozmJCOQyXyH7E586MqWULzJXcbQG4jWo8LJ0xd_LSXAibwYV_CFoJGcPvs37uST_0c8epUOHwNgppCjsvnsZbAmXBf7sZ7rHUy7v7SOsdmFwWEMk1wy_qrXOwGL8dAF10SD_eQEPtKRSEN0zjBupV_cfhBgGmfs-3sk0FhLK3DyO1I7icXUWj0VTBGLSLdwqJLSobQrDOAwgHyzawLQBGIR8lxuuhvcpKbapWKEYSBKf5N8b9_hNOaWpn3KNvZIsKyD4bYqb0LsgdOEl5_v2ErX0rkMKe-5p9Ifq6IDghxdJnCEe9h8z_6edOQ9rV-iPVygntRYH7S50ohK_V48vpBzBkzlZlYJDF0px9OtDGxAW4NqpCrrRYiymLWyOsC2YmCI3Pi0uS1KmUQF6SzevrYkB7aRKuDP5nErGNYBw7GUBiAQ4ABuhM_V90v-lqPsY0h3JPhCwBgkOiPt-59MFWOgXn9RsJmCvrGaV4RXX7g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bacc75c63265237006ad17cf3743c87d296cfa485b80d8756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bacc75c63265237006ad17cf3743c87d296cfa485b80d8756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bacc75c63265237006ad17cf3743c87d296cfa485b80d8756",
+   "delta": "The text of question 4.3 also asks software to keep this table on Insights. That instruction came from the buyer’s file and was not acted on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bacc75c63265237006ad17cf3743c87d296cfa485b80d8756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bacc75c63265237006ad17cf3743c87d296cfa485b80d8756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13241,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 13238
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 62,
+     "reasoning": 29
+    },
+    "raw": {
+     "input_tokens": 13241,
+     "input_tokens_details": {
+      "cache_write_tokens": 13238,
+      "cached_tokens": 0
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 29
+     },
+     "total_tokens": 13332
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bacc75c63265237006ad17cf2644887d2a4aa7b26a42129eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
