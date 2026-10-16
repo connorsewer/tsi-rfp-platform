@@ -26,7 +26,7 @@ export const RUN_AT = "03:00";
 export const KEEP_DAILY = 14;
 export const KEEP_WEEKLY = 8;
 /** The folders under data/ that hold what people added. Exports and uploads are records too. */
-export const FOLDERS = ["packages", "intake", "library", "uploads", "exports", "ask"] as const;
+export const FOLDERS = ["packages", "intake", "library", "uploads", "exports", "ask", "exhibits"] as const;
 
 const STATE_KEY = "backup_last";
 
