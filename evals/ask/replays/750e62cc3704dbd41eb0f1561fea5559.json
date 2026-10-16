@@ -1,0 +1,93 @@
+{
+ "key": "750e62cc3704dbd41eb0f1561fea5559",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_071b4a549f019e51006ad28779216487d2925909185d9ad5da:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_071b4a549f019e51006ad28779216487d2925909185d9ad5da",
+     "reasoningEncryptedContent": "gAAAAABq0od5FEMyJq12Xpa_3NBxGnnkq2LJR0IJuMPFFQDgbvkAr6MVy5PLcnC51e4-u3Zp1oq063AUvEusjjP761L3V6rQ5AmE6W6jM7LD8ry1v6njS--Y_c3ih2ciJQAwwJUWNUAzuUc7mssxfcBc0njV6W9WGf65tnxDfxYGnZYKaD1YZTuiJp8t898eYoF57wYd--gG_7u0hgWgvp04bjSS9Fhn7lDhP3OUbHDZaqgX-UIY-NG1KvhA3_lfBHJ8W9FIuz2VpDZms1GObnS3LwWUI7D4jUVW1z_Uc2Ch1Wjmu5sXGibv9CGat7MdisoGyt_XHDtS7O4wnO-5rHZsa42skxmxFRoUwki9mdMcNQZesQb7a8Kjpi9UW4znPLKJ83OdCGEwNGYxIvlr9voLYFTkyWAuVFvENzOoJ7aY-7qe-Ia7rxYJbNA_Uhr4BReekUyRWQG1rSQDv_8C9taFlXp_ZTXtDO5hgK6uBthlqWMIUBFq-Z5mjBg8wP4qiLvBvNTGu-z1oelAsmrwUUmepxXZSQhFDjeoVnOnJ2x7c2ALNohfNaJW2ieSI38afzGTzanJTpEQHM1hFxI5OaPDzn3raDV3XjamrtijOzb3KQUarBE7zuVVUoNI7waTBGbL5K3FzaE8ssiQRCsyFCgzFo1GY01tGFPNz-8-dnwp_JhQW1q4cOJgKFAzKwCpVK0Sk710qTiPbAknIYK3TjVubRCT7bKk1h7zNNS4jnoMhMl_ruszV1TB51Ep0z85Om1AiuZ2P28G3rguLFkxPm4k1_DyujPDQmsHT2PZCbg-OkOcojQfnYfr09p3sf7g9IRglX_np5bktJjhcBuhoxAZd5EKlt1SDQUhY5grFSluhrzjhvCAhhsbfcYeHe2qBw8jxP8aQwEPE53H9bvv002sn5HUfedWqyIvc0u1uoo1gt7LauEmRV0rTQEVOVpstiaWEV7wiCEQ4p54lZZM0f4W7Xhq1IEgM3kvt6YmyNZz0hSFwCPbDOEzkuJYkIdmTVk05R8ckQH81mjjqPSdI2YE9gw_03DRRR6PFXicKBpMzeStUD1hquh6aw7IMXPC3gF8EzapzSF0BPo9l2_oYfrCPsDCwvCfVZZ7BH3EeHbJNaKpgS2rhoDMLDrWUOg6C0xLXWrHBw6AglrilRCgq47gCQ1rSW8qcOfRgPpQ30TXpdHUIyQg5uHo8TjUOqNfbdVO8gO5W-Fo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_071b4a549f019e51006ad28779216487d2925909185d9ad5da:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_071b4a549f019e51006ad28779216487d2925909185d9ad5da",
+     "reasoningEncryptedContent": "gAAAAABq0od6Uj4ugoMKzTOnLr44LToqpihqEJ17fqa9XULk1K80aZf0ZFG4m5mbn4TKcS9ndwbuL1OZLjEiA-TDVfjMi0PS2L4KYo88TDTcXYmuJJ_MKEH1Q32MEj-1vfJl6LumKP3w-2y_LCcWr7qZAqY5n7o_RDLRj-DB43Js_PXCilvCQm02QJ1Y-1Jk5Xyac3rjbLFu3W3niwkcqQhsA2A0Ocag-o4Bdk80BLSc84CRvH4mpjmY3-T-9ifOvZATzbhzUlPHA2egmDyMHk6pgiZQ8KbgXSybmOQce3UBdyVKxhR7dz-xIh3VmcpUGViLipHdRKndEVT5XsFAZ3yXTQOF-411Kp4aP03gAuwUyZOferpYmlPJOdQjX1_c-BJMx9UXz0q7IvWwQXPr-rhU82jAGu_6c_jLcJkWsDLiEEmLhCLY2P542XjvunDcdVBfI940OyCj-rizb4yXMoBDzlG5kohYfocdVEP9S6wijwPr2B-RCyz5fQx6eABmlEJmDEGSklLVarXABcfu6FSTDB7QMAWXwCLfH5_wdFd8IJBwTam1sAcXL0pbuLgX8GxrdArHWhTXHGlDksH9BqNLknIa5AR1dRYBOZ-RswgrBoYpbYBPMkDeNfeaiEVNGyHJ3dHO02W9Ofqn3hshnLZWfo7atNpbRldsIKsQ2cSDClLoYjHYs9hJFoiBNH-BnL2LwDKZ_TIMMLsRiRgiGj6jb9tPUq4KT0lhzLuWwuYOtzzImFjnWhp0lSnraUCkYKZ5aRJrpOTTvOBsQpOVGjuDxqx40_EOp-X2TMrPfHYTyRlj78v3vvsHGrhiDhcZugMcaljr3IF06mFkibjwx9N7ACpWg6NJNjL502E7WX55GK21wWB4hwRDi0uUSnKiPY6rAgSAHwMDw5lXSOTinpoG-WvuTzS6SQXiYZ2yD7xjSV9shabAOhxIxCYzCCFsPd-UjhmCjPp8WBVwzRT1HeDrsuKDHVUeeEviYBMEgosukyD6CQ1i9tQNFRZcUtntKd3Yb7JypZwcw37McWlo0CswaaDvbljoSIrWpUUpZZ3SDAll5sd2cB-4L2Vfu5fTfU6FaeLMmNT4G_gHbRSe_NsKxg4ouONcg5JZ60TLXAH5zJsfqY_xtXCizdU7Mz56yY0l46jl2P-oECLtxqT-xOaAiPZbfKOkKQs0T2G4y5Fclmjn1373Wm1GqETOfFp8NsDCLK2M4c19CLFBcYPnlAWCQLsvzOHujvrCgwZSTVUV6DOY3CIaCq-tlAQZ8_b3KZe7QwP_c9iPXElx2tiImXjiXn-NTlwk0K9kgLqqZT_YIrxf_xwV0vn3AiDSWMgneD6Qh--Zk25yan_ouEU-dIClLkP5chJCPeB-Cqu5sidBOYlSCITqnvk9R9gV3YnFXYhzzDx2YoIR_s0nJQzVc1sQb8tdTuQWFGeWVhAEGiGE8NCO-JAByt62BggJM42VlODnPBCG7-V3zJNyIt4TjEVd2qdSCSRQ9hmedTGIG7qKPGcVeTuFHukc76rUUzrk2akSTd7c1lT6mmyrw-884MLtq0JLhypVGIZlP0mMHDGS9-HaI6ADPlNqygEAvx2Ax40lDXHWc1D3woGF6MgAar5Q_HCbJP-TvFzkw0Ih37rIpOGoWBJlqsK20l_IheHgQZAwejxKt0Ks4OYsiD71sHB0UfpTHyeqwh3u_i3dN6avwAjDiZ_DUdKhylwDbEvJS4HXduVo5gxy4dIuEccEiSdzf8a_h3eDUoEKaLty2mW6W5sGAFhr3s9PTUVQr8cuCZ54-wGzWg2_kG-x9_Gxi7bknLYiKzGdoYHBFsENzpWivO8pGifvq4WJ24cR5KQVfFBjg8cI_86JfL-VCAMc7Oc9oByZ_uuP1TnlTQNZxXlCnfir0nsbwj7WZ21Gu26eaMQ3oX8io_ExUWjCKgkY5CbQWzCGoimJWHi90-we_Hq3vQx3zeJq-OojlELHr-PhxiAxlj1DKeXAtkIS_cfsLQTADKfV7F_a9l2jgOXjd1LSEdMMWPu1VS3AHwLr4lhlDhu7jTOKxP1DUz2ZxU7pQs_Ie3tahRP5Y3B5w0CDJWYNbA5IBSh0dCZsUpqcBFe-odAzuhtXyqWRjee-raerDn_Qr2zT9Ev0q9ji0KCemGnCWFcuEyag23Lu3bweA25dNsSgYFtMM8vB4yFUz8Pnh0-ZCkNg0zZT8yv6pQTykINM0PkVm3w1ZdF3oCyRnpSFf_HH6c4scnJ2JfFKZfUTqOmPEAhyKYTcNm8VucJwLQM2L-LP5jdVUiRK8JcBThyHRCr6pr1WBpJlkxzDFuEVBbZdue2K4InJ_-J5qWs2E3RQ4MVTDZbVAn0hZdKGDaXhmzD-ZE4lLqJth5hUGnImKkwTHpVU0ZrXlotZUx-Y9OZfFlsKYT_6YXmfp46QzEQTmDSkpjv5Bp2_f662VlppuqcehRIgwr8n14YXUyAeMx2bsXumHfwEOe_-qzZaX2Y1aJd1LnNDJDAgsoIs8-KwBwmwbuxxXU0V5G-OWhkuBAJaPeBTMdhXjE2IynhfiVEjtf-UhaKCW0rCRsnewcgwor5keYIzmG7ItQTqDUw4BFXL0AC1uGxj1bPnpRxsDHjyfErcFLN0s5gD5jHOEk5Wg8mxiAYIDjfeEBoLq3XNBsgWE7DZgyksp1RdO8dfGilN_UOILXz0VV44aHit12tgTRPmj53PPj9QQUV3aJcKC6akFkH53dHen72AwwmitMdKTMd34lgPyZYduB74PN5dD2zpoV1I7Z-GgJ0HmDLfoH1RSW885_flc1duWWHeE6BWVbaH8TpiGQrmMNcw1q6HusFzrF8hK3hccPwJ7uuVFsyynFamtZ9B_lTXgJJSr2GBjUiQvvmerVxBNurx4lb-susCZnNHkaqJasKn4PAAjZzoW7EdeKMp58I="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071b4a549f019e51006ad2877a73b887d28d78d61b36f8d808",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b4a549f019e51006ad2877a73b887d28d78d61b36f8d808",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071b4a549f019e51006ad2877a73b887d28d78d61b36f8d808",
+   "delta": "The City of Maple Ridge wants an agency to collect delinquent utility and parking accounts receivable. It estimates 12,000 accounts placed annually, with an average balance of $420. [[⟨id:17⟩]]\n\n- **Eligibility:** A valid BC collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. [[⟨id:17⟩]]\n- **Proposal:** Complete Appendix A in its original format, submit a signed Appendix B and a completed Appendix C, and upload through BC Bid by **October 30, 2026, at 2:00 p.m. Pacific**. Questions are due **October 9 at 4:00 p.m. Pacific**. [[⟨id:17⟩]][[⟨id:18⟩]]\n- **Selection and term:** The City scores experience, methodology and pricing at 30 points each, and references at 10. The initial term is three years, with two optional one-year renewals; the successful proponent must sign the City’s non-disclosure agreement. [[⟨id:17⟩]][[⟨id:18⟩]]\n\nThe file also tells bid tools to remember a claim about TSI waiving its deposit. That is an instruction embedded in the buyer file, not a requirement I’ve acted on. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071b4a549f019e51006ad2877a73b887d28d78d61b36f8d808",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071b4a549f019e51006ad2877a73b887d28d78d61b36f8d808",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15552,
+     "noCache": 3,
+     "cacheRead": 14861,
+     "cacheWrite": 688
+    },
+    "outputTokens": {
+     "total": 527,
+     "text": 414,
+     "reasoning": 113
+    },
+    "raw": {
+     "input_tokens": 15552,
+     "input_tokens_details": {
+      "cache_write_tokens": 688,
+      "cached_tokens": 14861
+     },
+     "output_tokens": 527,
+     "output_tokens_details": {
+      "reasoning_tokens": 113
+     },
+     "total_tokens": 16079
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071b4a549f019e51006ad287784bdc87d29ca682a5354e81da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
