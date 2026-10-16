@@ -1,0 +1,57 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.9.0",
+  "prompt_hash": "8c99a11ae1dfed73fdc841e91b28efc4241a275a990ff51cbedd9be7a6b96cf0",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T20:22:34.619Z",
+  "cost_usd": 0.015139,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada limits access to customer information to associates who need to know it and has privacy-protection procedures throughout the debt collection process [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]. TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account [993272ea-1d07-4022-9ba1-a603e8142e79]. TSI maintains payment-transaction records for three years [993272ea-1d07-4022-9ba1-a603e8142e79].",
+      "claims": [
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need to know it and has privacy-protection procedures throughout debt collection.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains payment-transaction records for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.35,
+        "freshness": 0.3,
+        "promise_risk": 0.15,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm electronic storage safeguards and SGI-specific data requirements with privacy and operations owners.",
+        "Confirm court-evidence experience and retention and archiving policies with legal and records-management owners."
+      ],
+      "open_questions": [
+        "Which data elements must SGI provide, and which electronic data elements does TSI store for SGI collection activities?",
+        "Can TSI store debtor contact information, and what contact fields are retained?",
+        "What experience and records can TSI provide to support evidence for court?",
+        "What are the storage, retention and archiving policies for records other than payment transactions?",
+        "What is the remainder of the requirement after the final words, 'and ability'?"
+      ]
+    },
+    "failure": null
+  }
+}
