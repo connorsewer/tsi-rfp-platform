@@ -116,7 +116,7 @@ jobs:
           tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" detect --source . --no-git --redact --config .gitleaks.toml --exit-code 1
       - if: steps.plan.outputs.full == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
