@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, CircleHelp, Compass, Eye, LogOut, Map as MapIcon, RotateCcw, Undo2 } from "lucide-react";
+import { BookOpenText, CircleHelp, Compass, Eye, Inbox, LogOut, Map as MapIcon, RotateCcw, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resetOnboardingAction } from "@/app/onboarding-actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -75,6 +75,11 @@ export function PersonMenu({
           <DropdownMenuItem onClick={() => router.push(withGuide(window.location.pathname, window.location.search, true), { scroll: false })}>
             <BookOpenText aria-hidden className="text-muted-foreground" />
             How the app works
+          </DropdownMenuItem>
+          {/* D-239: the person's own feedback notes and the team's answers. */}
+          <DropdownMenuItem onClick={() => router.push("/feedback")}>
+            <Inbox aria-hidden className="text-muted-foreground" />
+            My feedback
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push(TOUR_START)}>
             <MapIcon aria-hidden className="text-muted-foreground" />

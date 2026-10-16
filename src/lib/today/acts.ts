@@ -66,6 +66,7 @@ import { ROUTE_ANSWER_LABEL, ROUTE_ANSWER_SAYS, routeStatus } from "@/lib/intake
 import { firstName } from "@/lib/text/first-name";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
 import { threadsForYou } from "@/lib/comments/comments";
+import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -78,7 +79,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -290,7 +291,7 @@ export interface Viewer {
 }
 
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
-const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer"]);
+const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
@@ -1261,6 +1262,27 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       stage: REQUEST_STAGE[r.kind],
       formKind: "agent_request",
       priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
+    });
+  }
+
+  // feedback_answered (D-239): the team answered a note the person sent, or said where it stands, since they last looked.
+  for (const f of unseenAnswers(db, viewer.ids)) {
+    const words = f.body.replace(/\s+/g, " ");
+    drafts.push({
+      id: `feedback_answered:${f.note_id}`,
+      kind: "feedback_answered",
+      title: f.status === "question" ? "The team has a question about your feedback" : "The team answered your feedback",
+      objectLabel: `Your feedback · ${STATUS_WORDS[f.status]}`,
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      evidenceSummary: `You wrote: "${words.length > 160 ? `${words.slice(0, 159).trimEnd()}…` : words}" Open My feedback to read the answer.`,
+      href: "/feedback",
+      stage: "My feedback",
+      formKind: "link",
+      priority: "informational",
+      mine: true,
     });
   }
 

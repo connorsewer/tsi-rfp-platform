@@ -3,13 +3,14 @@
 import { Suspense } from "react";
 import { Tag } from "@/components/tsi/state-pill";
 import { AskButton } from "@/components/ask/ask-button";
+import { SendFeedback } from "@/components/feedback/send-feedback";
 import { Breadcrumb } from "./breadcrumb";
 import { PaletteTrigger } from "./palette-trigger";
 import { useShellState } from "./shell-state";
 import { Spinner } from "@/components/ui/spinner";
 import { Tip } from "@/components/tsi/tip";
 
-/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Ask (while it is on), job tray and the staging marker. Live across client navigation. */
+/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, Send feedback, Ask (while it is on), job tray and the staging marker. Live across client navigation. */
 export function TopBar({ staging = false }: { staging?: boolean }) {
   const { jobs } = useShellState();
   return (
@@ -31,6 +32,8 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         </span>
         {/* Before the search, so ⌘K sits in the same place on every page. */}
         <PaletteTrigger />
+        {/* D-239: a note to the team from any page, with a picture of it. */}
+        <SendFeedback />
         <AskButton />
         {/* The staging copy is marked on every page: work done there never reaches the live site (D-104). Demo data is a workspace
             fact, said once in Settings › System, not marked here. */}

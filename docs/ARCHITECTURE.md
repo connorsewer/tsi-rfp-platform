@@ -25,6 +25,7 @@ src/lib/
   crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136), write-back (D-139), create (D-180), the write switch
   rfp/           RFP details, close and reopen, stages, lifecycle, labels, short names, deadline words
   today/         the Today queue: one act per thing waiting on a person
+  feedback/      notes people send the team about the app, with where they were and a picture; answers on My feedback, read and answered by a super admin's agent key (D-239)
   people/        SME directory: owners, backups, away, leavers
   insights/      Leadership, Library and Team rollups (read-only)
   radar/         opportunity radar: the fit read at triage (past bids like this, library share), deterministic
