@@ -102,6 +102,10 @@ const NO_OWNER = "none";
 /** D-209: the kinds a person can make a gate. Make a gate marks boilerplate as an instruction first. */
 const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
 
+/** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
+const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
+const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
+
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
 const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
 
@@ -217,8 +221,8 @@ export function RequirementsView({
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
-  // D-209: of the rows picked, the ones that can become a gate, in list order.
-  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && !r.gate).map((r) => ({ id: r.id, name: r.label, category: r.category, kind: r.kind }));
+  // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
+  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235: of the rows picked, the open gates with an owner they aren't already out to.
   const pickedAskable: AskableGate[] = data.rows.flatMap((r) =>
     picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
@@ -677,7 +681,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category, kind: row.kind }]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
+              {canGate(row) && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
