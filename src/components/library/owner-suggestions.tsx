@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { SuggestedEntry, SuggestedOwnerGroup } from "@/lib/library/owner-suggest";
 import { fmt, topicLabel } from "./labels";
+import { subjectWords } from "@/lib/library/owner-reason";
 import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useUndo } from "@/components/shell/undo";
@@ -21,8 +22,6 @@ type Load = (person_id: string) => Promise<SuggestedEntry[]>;
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
-/** A map row with no subject area names the bare topic key; show it as the topic's name. */
-const subjectWords = (s: string) => (/^[a-z_]+$/.test(s) ? topicLabel(s) : s);
 
 /** What an entry matched on, in words a person can check. */
 function matchedOn(e: SuggestedEntry): string {

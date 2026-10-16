@@ -5,6 +5,7 @@ import { accounts, content_items, domain_owners, people, requirements, response_
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
 import { suggestionReason } from "./owner-reason";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { newBatchId } from "./bulk";
 import { RETIRED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
@@ -96,7 +97,7 @@ const ON_MAP_ROLES = ["primary", "backup", "approver"] as const;
 function fromRfp(db: Db, response_item_id: string, domains: string[], now: string): OwnerSuggestion | null {
   if (!domains.length) return null;
   const a = db
-    .select({ owner: requirements.proposed_domain_owner_id, approver: response_items.owner_approved_by, rfp_name: rfp_opportunities.rfp_name, short: rfp_opportunities.client_short_name })
+    .select({ owner: requirements.proposed_domain_owner_id, approver: response_items.owner_approved_by, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
@@ -116,7 +117,7 @@ function fromRfp(db: Db, response_item_id: string, domains: string[], now: strin
       .innerJoin(people, eq(people.person_id, domain_owners.person_id))
       .where(and(eq(domain_owners.person_id, person_id), inArray(domain_owners.domain, domains), inArray(domain_owners.role_type, [...ON_MAP_ROLES]), or(isNull(domain_owners.effective_to), gt(domain_owners.effective_to, now))))
       .get();
-    if (row) return { person_id, name: row.name, department: row.department, backup: null, subject: row.subject ?? row.domain, domain: row.domain, basis: "rfp", rfp: { name: a.short?.trim() || a.rfp_name, how } };
+    if (row) return { person_id, name: row.name, department: row.department, backup: null, subject: row.subject ?? row.domain, domain: row.domain, basis: "rfp", rfp: { name: rfpShortName(a), how } };
   }
   return null;
 }

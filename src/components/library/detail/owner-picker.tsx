@@ -13,7 +13,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Avatar } from "@/components/tsi/avatar";
 import { cn } from "@/lib/utils";
-import { rfpLead, suggestionReason, type SuggestionBasis } from "@/lib/library/owner-reason";
+import { rfpLead, subjectWords, suggestionReason, type SuggestionBasis } from "@/lib/library/owner-reason";
 
 type Result = { ok: boolean; message: string };
 
@@ -93,7 +93,7 @@ export function OwnerPicker({
           <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
             <span>
               Suggested: {suggestion.name}
-              {rfpLead(suggestion) ? `, ${rfpLead(suggestion)}` : suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({suggestion.subject})
+              {rfpLead(suggestion) ? `, ${rfpLead(suggestion)}` : suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({subjectWords(suggestion.subject)})
             </span>
             <button
               type="button"
