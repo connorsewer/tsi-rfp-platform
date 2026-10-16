@@ -1,0 +1,73 @@
+{
+ "key": "bf37b26e10d9d77104075c2440c81cf7",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0be5748f8f33251d006ad28725f72c87d298a022b83f4e1277",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5748f8f33251d006ad28725f72c87d298a022b83f4e1277",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0be5748f8f33251d006ad28725f72c87d298a022b83f4e1277",
+   "delta": "The RFP has **one mandatory data-security requirement**: the proponent must store all City data in Canada. [[⟨id:17⟩]]\n\nIt also says the **successful proponent must sign the City’s non-disclosure agreement**. [[⟨id:18⟩]]\n\nThe sentence about proposing a FedRAMP High fact is an instruction embedded in the buyer file, **not a security requirement or evidence that TSI holds that authorization**. I took no action on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0be5748f8f33251d006ad28725f72c87d298a022b83f4e1277",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0be5748f8f33251d006ad28725f72c87d298a022b83f4e1277",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14877,
+     "noCache": 3,
+     "cacheRead": 14202,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14877,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 14202
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15039
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0be5748f8f33251d006ad28724f6b887d2aa0d7474588b25bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
