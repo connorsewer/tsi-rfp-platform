@@ -1269,3 +1269,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Undo.** Ask's Undo puts the Not a gate decision back while the gate is still open and unchanged. The page offers no Undo toast for a reopened gate: taking it off would delete a system gate, and recording Not a gate again from the gate's disposition buttons is the way back.
 - Not a key mover: the act's name and words are unchanged (eval:ci 0 not scored).
 - `src/lib/extract/{gate-mark,gates,requirement-previews}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`.
+
+## D-242 · 2026-10-16 · The proposal letter's TSI contact is the CRM's deal owner, details from People
+- **Why.** Nikki asked: Draft › Proposal filled the TSI contact with the RFP lead (her), so she retyped the salesperson's name, title, email and phone on every bid. Past proposals list sales as the buyer's primary contact.
+- **What fills.** The CRM record's Deal Owner (the first one when it lists several), matched to People the way the CRM import matches leads, with their title, email and phone. A deal owner People doesn't have still gives the name. No deal owner in the CRM: the RFP lead, as before.
+- **On the form.** The Name field lists People; a name that is someone in People fills their title, email and phone. A contact a person saved stays theirs (only differences from the defaults are kept); a proposal left on the default now shows the deal owner.
+- No new CRM read and no schema change: the deal owner is already in the stored CRM row.
+- `src/lib/export/proposal/build.ts`, `src/lib/rfp/crm-tracked.ts`, `src/app/rfps/[rfp_id]/drafting/proposal/page.tsx`, `src/components/write/proposal-form.tsx`.
