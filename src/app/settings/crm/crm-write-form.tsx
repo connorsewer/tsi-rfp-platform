@@ -48,6 +48,9 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
   ]);
   // D-249. Signet's own fields while their switch is off, or a person with no CRM user.
   const waiting = plan?.rows.flatMap((r) => r.waiting.map((c) => ({ key: `${r.record_id}-${c.api}-waiting`, name: r.name, label: c.label, from: c.from, to: c.to, why: c.note ?? "Waits until Signet's own fields are turned on" })));
+  // A row with a note can't be written whatever the switch says; the rest wait for it.
+  const cannot = plan?.rows.reduce((n, r) => n + r.waiting.filter((c) => c.note).length, 0) ?? 0;
+  const waits = (plan?.counts.waiting ?? 0) - cannot;
 
   return (
     <div className="flex flex-col gap-4">
@@ -71,7 +74,8 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
               ? `${countLocale(plan.counts.fields, "field")} to write on ${countLocale(plan.counts.records, "record")}`
               : "Nothing to write; the CRM already matches the app"}
             {plan.counts.held > 0 && `, ${plan.counts.held} held for a person`}
-            {plan.counts.waiting > 0 && `, ${plan.counts.waiting} of Signet's own waiting`}. Nothing is written until you write.
+            {waits > 0 && `, ${waits} of Signet's own waiting`}
+            {cannot > 0 && `, ${cannot} can't be written`}. Nothing is written until you write.
           </p>
           {((lines && lines.length > 0) || (waiting && waiting.length > 0)) && (
             <div className="overflow-x-auto">
@@ -94,7 +98,8 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
                       <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
                       <TableCell className="text-pretty">
                         {l.to}
-                        {l.held && <FormError quiet className="text-meta">Held: {l.held}</FormError>}
+                        {/* Held is the safe rule working, not an error: muted, like a waiting row. */}
+                        {l.held && <span className="block max-w-72 text-meta text-muted-foreground">Held: {l.held.charAt(0).toLowerCase()}{l.held.slice(1)}</span>}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -107,7 +112,7 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
                       <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
                       <TableCell className="text-pretty">
                         {l.to}
-                        <span className="block text-meta text-muted-foreground">{l.why}</span>
+                        <span className="block max-w-72 text-meta text-muted-foreground">{l.why}</span>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -168,7 +173,7 @@ export function CrmOwnedWritesSwitch({ on }: { on: boolean }) {
     <span>
       <Button
         type="button"
-        variant={on ? "outline" : "default"}
+        variant="outline"
         pending={pending}
         onClick={() =>
           start(async () => {
