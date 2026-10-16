@@ -1,0 +1,73 @@
+{
+ "key": "dbd58072c9f5cd85f4aa668578ef81b6",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05b93bde9293a87a006ad1bebc3a7487d2825df14dbadc21d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b93bde9293a87a006ad1bebc3a7487d2825df14dbadc21d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05b93bde9293a87a006ad1bebc3a7487d2825df14dbadc21d4",
+   "delta": "I drafted a question to Xena Patel asking how quickly Cedar Plains must be notified of a data breach for question 34. It’s waiting on Expert questions for a person to approve sending it. [[⟨id:13⟩]][[⟨id:26⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05b93bde9293a87a006ad1bebc3a7487d2825df14dbadc21d4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05b93bde9293a87a006ad1bebc3a7487d2825df14dbadc21d4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13622,
+     "noCache": 3,
+     "cacheRead": 13259,
+     "cacheWrite": 360
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13622,
+     "input_tokens_details": {
+      "cache_write_tokens": 360,
+      "cached_tokens": 13259
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13724
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05b93bde9293a87a006ad1bebab1d887d2b4ffa0a0f46ccfeb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
