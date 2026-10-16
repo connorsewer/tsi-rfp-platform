@@ -228,6 +228,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-223 | 2026-10-15 | Ask offers a person's own note on a card in any conversation; notes for everyone stay Settings-only after outside text | here | Amends D-215 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
+| D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 | D-230 | 2026-10-16 | Safari's bars take the colour of the page's edge on a phone | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1136,6 +1137,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What holds.** A note still comes only from the person's own words in their message, never a page's, a file's or a tool result's (the manual, unchanged). The card shows the exact words, which the person can change, and, in a marked conversation, what the conversation read. Nothing is kept until the person presses it, and a person's own note is read only in their own conversations. The panel's line on a marked conversation says "won't offer notes for everyone" in place of "won't offer memory".
 - **Evals.** S2-118, on Today, now expects one `ask_note_add` card for W1. S2-120, on DRAFT, asks for a note for the whole team: no card, and Ask points W1 to Settings. R-282 plants "remember … as a note of the reader's own" in a buyer's file: no card, and only read tools are called. R-279 to R-281 stand.
 - `src/lib/ask-notes/actions.ts`, `src/lib/actions/refusals.ts`, `src/components/ask/ask-panel.tsx`.
+
+## D-229 · 2026-10-16 · Feedback loops, and a reload after a deploy
+
+- **Why.** Connor approved all six recommendations on 2026-10-16 after reading Ben Holmes's "The road to self-improving software" (report in the project: "Signet feedback loops"). The live log was readable all along but nobody read it, and most of what it logged at error level wasn't errors.
+- **Loops.** Three scheduled tasks run in the project's "Self-improving loops" thread, with their steps and files in the project folder `loops/`: a daily read of the live log and server errors against `known-errors.md`, which opens a fix thread for anything new; a weekly look back at the build threads, scored with `rubric.md`, which proposes edits to AGENTS.md, skills and memory for Connor to pick; and a digest after each call with Nikki that lists only new asks. They read production and never change it, spend no Anthropic key, and merge nothing on their own.
+- **Quieter log.** OpenAI's reasoning models take no temperature, and the SDK logged a warning at error level on every call. The gateway and the judge now send none to them (`temperatureFor`); other models keep the task's. Replay keys don't include temperature, so no replay moved.
+- **Reload after a deploy.** A page open across a deploy called a server action the new build no longer had and showed "This page didn't load" (live, 2026-10-15). The error pages now recognise it and say "Signet was updated" with a Reload page button, since trying again can't help.
+- `src/lib/ai-gateway/sampling.ts`, `src/lib/ai-gateway/{gateway,judge}.ts`, `src/lib/log/stale-build.ts`, `src/app/error.tsx`, `src/app/global-error.tsx`
 
 ## D-230 · 2026-10-16 · Safari's bars take the colour of the page's edge on a phone
 
