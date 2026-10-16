@@ -55,7 +55,7 @@ function TiedRow({ rfpId, e, here, slot }: { rfpId: string; e: ExhibitView; here
     <li className="flex items-center gap-3 px-4 py-3 text-table">
       <KindIcon kind={e.kind} />
       <span className="min-w-0 flex-1">
-        <button type="button" onClick={open} title={e.name} className="block max-w-full truncate rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring">
+        <button type="button" onClick={open} title={e.name} className="line-clamp-2 block max-w-full break-words rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring">
           {e.name}
         </button>
         <span className="block text-meta text-muted-foreground">{exhibitLine(e, here)}</span>
