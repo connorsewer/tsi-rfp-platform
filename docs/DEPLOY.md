@@ -193,6 +193,10 @@ None of these reads the new code. Whoever reviews the bump reads the changelog a
 | `@tesseract.js-data/eng` | MIT (the data inside is Tesseract's `tessdata_best`, Apache-2.0) | English words for the engine | Pinned to 1.0.0; about 3 MB, read from `node_modules` (the `4.0.0_best_int` folder); no code |
 | `@napi-rs/canvas` | MIT | Drawing a scanned page to a picture for the engine (and the test scans) | Pinned to 1.0.9. Already in `node_modules` as pdf.js's optional dependency; now named so a bump is reviewed. No install scripts (its prebuilt binary arrives as an optional package per platform) |
 
+## CI runner (D-237)
+
+CI's `check` job runs on GitHub's machine unless the repository variable `CI_RUNNER` names another (Settings › Secrets and variables › Actions › Variables). Signet's own runner is a Hetzner CX43 (8 cores, 16 GB, Ubuntu 24.04) named `signet-ci-1` with the label `signet`; set `CI_RUNNER` to `["self-hosted","signet"]` to use it, and delete the variable to go back to GitHub's machine (for instance while the server is down: jobs otherwise wait for it). `scripts/ci-runner/setup.sh <token>` sets a fresh server up once as root: patches and automatic security updates, a firewall that lets only SSH in, key-only login, the browser's system libraries, a `runner` user without sudo, GitHub's runner program as a service, and a weekly tidy. The token comes from Settings › Actions › Runners › New self-hosted runner and lasts an hour. The server holds no key to the live site or its data. A Playwright upgrade that needs new system libraries means running `npx -y playwright@<version> install-deps chromium` on the server once as root.
+
 ## Later: Vercel
 
 Turso with the async Drizzle libSQL driver, Vercel Blob for files, Vercel Pro, `maxDuration` on the routes that run model calls. `SITE_PASSWORD` and the spend ceiling carry over unchanged.
