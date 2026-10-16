@@ -32,7 +32,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader title="Draft an answer from the library" />
       <AskForm initial={q} />
       {q ? (

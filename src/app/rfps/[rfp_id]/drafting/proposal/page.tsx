@@ -33,7 +33,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
     // D-225: a super admin can still take the file, marked as a draft on every page.
     const early = await seesSuperAdminEdits();
     return (
-      <PageFrame width="wide">
+      <PageFrame width="full">
         {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
         <EmptyState
           variant="panel"
@@ -59,7 +59,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const built = await buildProposal(db, rfp_id);
   const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <ProposalForm
         rfpId={rfp_id}
         settings={settings as never}

@@ -114,7 +114,7 @@ export function FieldsView({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @2xl:px-6">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className="text-table text-muted-foreground tabular-nums">
           {fields.length
             ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
@@ -124,7 +124,7 @@ export function FieldsView({
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
+          <EmptyState variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
@@ -225,7 +225,7 @@ export function FieldsView({
 
       {open && (
         <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} onClose={() => openRow(null)}>
-          <div className="grid gap-5 px-6 py-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusChip f={open} />

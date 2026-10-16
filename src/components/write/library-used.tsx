@@ -17,18 +17,17 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, RecordsAs } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used-rows";
 import { cn } from "@/lib/utils";
-import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
@@ -256,7 +255,7 @@ function SendSheet({
                 What should they check?
                 <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
               </label>
-              <p className={HELP}>Records as <Recorder fallback="Nikki Parker" />. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
+              <RecordsAs actorName="Nikki Parker" className={HELP} note={<>. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</>} />
               {error && (
                 <FormError>
                   {error}
@@ -321,6 +320,8 @@ export function LibraryUsedView({
   const retired = rows.filter((r) => OUT_OF_CIRCULATION.includes(r.trust_status as never)).length;
   const allApproved = rows.length > 0 && retired === 0 && rows.every((r) => !needsReview(r) && !r.review);
   const trusts = [...new Set(rows.map((r) => r.trust_status))];
+  // Rule 7: the trust most entries share reads as a quiet word; only the ones that differ keep their chip.
+  const usualTrust = trusts.length > 1 ? usualOf(rows.map((r) => r.trust_status)) : undefined;
   const topics = [...new Set(rows.flatMap((r) => r.domain_tags))].sort();
 
   const toggle = (id: string) =>
@@ -370,7 +371,7 @@ export function LibraryUsedView({
 
   if (rows.length === 0) {
     return (
-      <p className="px-6 py-8 text-body text-muted-foreground">
+      <p className="px-4 py-8 @xl:px-7 text-body text-muted-foreground">
         No answer cites a library item yet. Draft answers in{" "}
         <TextLink inline href={`/rfps/${rfpId}/drafting`}>
           Answers
@@ -388,7 +389,7 @@ export function LibraryUsedView({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
+      <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className="text-table text-muted-foreground">
           {rows.length} {rows.length === 1 ? "entry" : "entries"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
           {changed > 0 && ` · ${changed} changed since cited`}
@@ -475,7 +476,7 @@ export function LibraryUsedView({
                     type="button"
                     onClick={() => openItem(r.id)}
                     aria-pressed={on}
-                    className="block max-w-full truncate rounded-xs text-left font-semibold outline-none hover:underline focus-visible:focus-ring"
+                    className="block max-w-full truncate rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring"
                     title={`${r.title}\n${r.id}`}
                   >
                     {r.title}
@@ -486,7 +487,9 @@ export function LibraryUsedView({
                   </span>
                 </TableCell>
                 <TableCell top className="max-w-0">
-                  <GovernanceChip {...encode("trust", r.trust_status)} />
+                  <TableNorm usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
+                    <GovernanceChip {...encode("trust", r.trust_status)} />
+                  </TableNorm>
                   {r.changed_since_cited && (
                     <span className="mt-0.5 flex items-center gap-1 text-meta text-gov-unverified">
                       <RotateCcw aria-hidden className="size-3" />

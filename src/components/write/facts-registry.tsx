@@ -141,7 +141,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
   );
 
   if (rows.length === 0) {
-    return <p className="px-6 py-8 text-table text-muted-foreground">The registry is empty. Rebuild it from the registry file with the import script in the README.</p>;
+    return <p className="px-4 py-8 @xl:px-7 text-table text-muted-foreground">The registry is empty. Rebuild it from the registry file with the import script in the README.</p>;
   }
 
   const facts = [
@@ -156,7 +156,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
+      <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}

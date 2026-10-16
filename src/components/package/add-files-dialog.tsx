@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordsAs } from "@/components/tsi/human-act";
 import {FilePlus2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,7 +13,6 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } 
 import { FilePicker } from "@/components/tsi/file-picker";
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
-import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -241,7 +241,7 @@ export function AddFilesDialog({
               </FormError>
             )}
             <DialogFooter className="items-center">
-              <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
+              <RecordsAs actorName={actorName(actorId)} className="mr-auto text-meta" />
               {/* Live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
               <SubmitButton missing={tooBig ? "The files are over the limit." : needsYear && !yearOk ? "Add the year of the earlier round." : null} hint={false} keys={null} primary={false} pending={pending}>
                 Add to package

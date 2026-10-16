@@ -143,7 +143,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     const passed = decisions[0] ?? null;
     const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
     return (
-      <PageFrame width="split" className="gap-card-gap">
+      <PageFrame width="reading" className="gap-card-gap">
         {passed ? (
           <Card id="verdict-h" title={label(passed.decision)} bodyClassName="flex flex-col gap-1.5 p-4">
             <p className="text-meta text-muted-foreground">
@@ -360,7 +360,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const nothing = [!hasMissing && "no missing information or assumptions", !hasSimilar && "no similar past bids yet", !hasAudit && "no runs recorded for this decision yet"].filter(Boolean) as string[];
 
   return (
-    <PageFrame width="wide" className="gap-card-gap">
+    <PageFrame width="full" className="gap-card-gap">
       <DecideKeys hasForm={canDecide && canWrite} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-table font-normal text-muted-foreground tabular-nums">

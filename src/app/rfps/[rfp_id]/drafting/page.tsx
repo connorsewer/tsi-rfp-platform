@@ -1,4 +1,5 @@
 
+import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/answer-exhibits";
 import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
@@ -123,10 +124,12 @@ export default async function WriteAnswersPage({
   if (page.empty) {
     // The link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = page.hasReadFiles;
+    // Review › To approve before anything is drafted: one gated line, and the way back to Draft.
+    if (approveView) return <EmptyState icon={ClipboardCheck} className="px-4 @xl:px-6" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />;
     return (
       // Rule 14: one sentence and one act, left-aligned.
       <EmptyState
-        variant="panel"
+        icon={PenLine}
         className="px-4 @xl:px-6"
         title="No questions yet. Extraction fills this list with every requirement it reads as a question."
         action={<TextLink href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}>{attested ? "Open Requirements" : "Add the package files to extract questions"}</TextLink>}

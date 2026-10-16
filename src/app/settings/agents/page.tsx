@@ -1,6 +1,9 @@
 import { count } from "@/lib/format/count";
 import { monthDay, monthDayTime } from "@/lib/format/date";
 import { headers } from "next/headers";
+import { KeyRound } from "lucide-react";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Advanced } from "@/components/tsi/advanced";
@@ -127,7 +130,7 @@ export default async function AgentsPage() {
   const notes = canEdit ? keyNotes(db, keys) : new Map<string, { granted_by?: string; no_account?: true }>();
 
   return (
-    <PageFrame width="pane">
+    <PageFrame width="reading">
       <PageHeader
         title="Agents"
         meta={
@@ -230,9 +233,9 @@ export default async function AgentsPage() {
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length === 0 ? "None yet" : keys.length}>
+        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
-            <p className="text-meta text-muted-foreground">Make one above for each agent you connect.</p>
+            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." action={canMake ? <TextLink href="#new-key">Make one for each agent you connect</TextLink> : undefined} />
           ) : (
             <div className="overflow-x-auto">
               <Table>

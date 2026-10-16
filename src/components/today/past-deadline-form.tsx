@@ -69,7 +69,7 @@ export function PastDeadlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        <SubmitButton hintBefore missing={choice ? null : "Pick what happened."}>
+        <SubmitButton missing={choice ? null : "Pick what happened."}>
           Record
         </SubmitButton>
       </ActBar>

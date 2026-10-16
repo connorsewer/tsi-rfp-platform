@@ -15,7 +15,6 @@ import { FieldValueInput, fieldKind } from "@/components/extract/field-value-inp
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
-import { Recorder } from "@/components/shell/signed-in";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
@@ -173,15 +172,10 @@ export function ConfirmFieldsForm({
       </DetailScroll>
       <ActBar
         actor={actorName}
-        note={
-          <>
-            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
-            {/* Rule 9: nothing at rest says what's missing; an early press says it. */}
-            {filled.length > 0 && `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
-          </>
-        }
+        // Rule 9: nothing at rest says what's missing; an early press says it.
+        after={filled.length > 0 && `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
       >
-        <SubmitButton missing={filled.length === 0 ? "Type a value first." : null} pending={pending} hintBefore>
+        <SubmitButton missing={filled.length === 0 ? "Type a value first." : null} pending={pending}>
           Confirm fields
         </SubmitButton>
       </ActBar>

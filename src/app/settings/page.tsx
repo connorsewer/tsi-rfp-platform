@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 const NOTE_ACTS = { add: addAskNote, edit: editAskNote, remove: removeAskNote };
-const noteCount = (n: number) => (n ? count(n, "note") : "None yet");
+const noteCount = (n: number) => (n ? count(n, "note") : undefined);
 
 /** "Last signed in today", "… yesterday", "… Oct 5", in the viewer's zone. */
 function seen(at: string | null, now: Date = new Date()): string {
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
     : [];
 
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <SectionKeys acts={[]} />
       <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 

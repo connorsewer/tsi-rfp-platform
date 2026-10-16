@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
+import { NotebookPen } from "lucide-react";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
 import type { WriterBrief } from "@/lib/write/brief";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -43,22 +45,23 @@ export function WriterBriefCard({
   const body = (
     <>
       {!brief.notes && !brief.themes.length ? (
-        // Change 11: with neither set, one line says so and links to both.
-        <p className="text-pretty text-tertiary">
-          No notes for every answer and no win themes yet.{" "}
-          <TextLink inline href={brief.notes_href}>
-            Add notes
-          </TextLink>
-          {" · "}
-          <TextLink inline href={brief.themes_href}>
-            Set themes in the plan
-          </TextLink>
-        </p>
+        // Change 11: with neither set, one empty state says so and links to both.
+        <EmptyState
+          icon={NotebookPen}
+          className="py-0"
+          title="No notes for every answer and no win themes yet."
+          action={
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
+              <TextLink href={brief.notes_href}>Add notes</TextLink>
+              <TextLink href={brief.themes_href}>Set themes in the plan</TextLink>
+            </span>
+          }
+        />
       ) : (
       <>
       <div className="flex flex-col gap-1">
         <h3 className={HEAD}>Notes for every answer</h3>
-        {brief.notes ? <p className="line-clamp-6 text-pretty whitespace-pre-line text-secondary-text">{brief.notes}</p> : <p className="text-tertiary">None yet.</p>}
+        {brief.notes ? <p className="line-clamp-6 text-pretty whitespace-pre-line text-secondary-text">{brief.notes}</p> : <EmptyState variant="inline" className="py-0 text-meta" title="None yet." />}
         <TextLink href={brief.notes_href} className="w-fit">
           {brief.notes ? "Edit" : "Add notes"}
         </TextLink>
@@ -77,7 +80,7 @@ export function WriterBriefCard({
             ))}
           </ul>
         ) : (
-          <p className="text-tertiary">None yet.</p>
+          <EmptyState variant="inline" className="py-0 text-meta" title="None yet." />
         )}
         <TextLink href={brief.themes_href} className="w-fit">
           {brief.themes_from === "kickoff" ? "Edit in the plan" : "Set them in the plan"}

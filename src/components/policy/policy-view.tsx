@@ -95,7 +95,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @2xl:px-6">
+      <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @xl:px-7">
         <PageHeader
           title="Policy"
           meta={

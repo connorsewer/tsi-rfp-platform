@@ -53,7 +53,7 @@ export default async function LibraryInboxPage() {
     proposals.length ? countGrouped(proposals.length, "repeated edit") : null,
   ].filter(Boolean);
   return (
-    <PageFrame width="pane">
+    <PageFrame width="reading">
       <PageHeader
         title="From RFPs"
         meta={

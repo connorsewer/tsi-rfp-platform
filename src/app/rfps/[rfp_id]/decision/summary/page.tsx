@@ -48,8 +48,8 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
 
   if (!latest) {
     return (
-      <PageFrame width="wide">
-        <Card id="gng-h" title="Go/no-go summary" className="max-w-[68ch]" bodyClassName="flex flex-col gap-3 p-4">
+      <PageFrame width="reading">
+        <Card id="gng-h" title="Go/no-go summary" bodyClassName="flex flex-col gap-3 p-4">
           <Quiet>
             One page for sales and leadership: the recommendation or decision first, then fit, value, risks, effort and what&rsquo;s still open, each line with the page it came from. It&rsquo;s made from the decision package and the RFP&rsquo;s records, with no AI run of its own.
           </Quiet>
@@ -79,7 +79,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
   const note = writes ? previewGoNoGoNote(db, { rfp_id, sequence: latest.sequence }) : null;
   const links = goNoGoLinks(db, rfp_id).map((l) => ({ ...l, made: name(l.made_by), newer: l.sequence !== null && l.sequence < latest.sequence }));
   return (
-    <PageFrame width="wide">
+    <PageFrame width="reading">
       <SummaryPrintStyle />
       <div className="flex flex-col gap-card-gap">
         <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -94,13 +94,13 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
           {!takesWord(signed.role) && <Quiet>A Word copy is for writers and super admins; Print or save as PDF gives the same page.</Quiet>}
         </div>
         <SummaryDocument words={words} cites="link" />
-        <Card id="gng-share" title="Share" className="max-w-[68ch] print:hidden" bodyClassName="flex flex-col gap-3 p-4">
+        <Card id="gng-share" title="Share" className="print:hidden" bodyClassName="flex flex-col gap-3 p-4">
           <Quiet>A read-only link to this version for someone on the People list, to open on any device with no account. It shows the summary and nothing else.</Quiet>
           {writes ? <ShareSummary people={directory} sequence={latest.sequence} share={shareGoNoGoAct.bind(null, rfp_id)} /> : <Quiet>A writer or super admin makes or withdraws a link.</Quiet>}
           <SharedLinks links={links} withdraw={writes ? unshareGoNoGoAct.bind(null, rfp_id) : null} />
         </Card>
         {note && (
-          <Card id="gng-crm" title="Add to the CRM" className="max-w-[68ch] print:hidden" bodyClassName="flex flex-col gap-3 p-4">
+          <Card id="gng-crm" title="Add to the CRM" className="print:hidden" bodyClassName="flex flex-col gap-3 p-4">
             <Quiet>A note on the RFP&rsquo;s CRM record with this summary and a link back here. It sits beside earlier notes and changes no CRM field.</Quiet>
             {note.ok ? (
               <CrmNote

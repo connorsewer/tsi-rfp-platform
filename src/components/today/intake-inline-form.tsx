@@ -272,15 +272,15 @@ export function IntakeInlineForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
+        <SubmitButton missing={d.missing && `${d.missing}.`} pending={pending}>
+          <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
+          {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
+        </SubmitButton>
         {items.length > 1 && (
           <Button type="button" variant="ghost" onClick={() => pick(items[(index + 1) % items.length])}>
             Skip for now
           </Button>
         )}
-        <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
-          <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
-          {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
-        </SubmitButton>
       </ActBar>
     </form>
   );

@@ -152,7 +152,7 @@ export function TaskRow({
           </form>
         </TableCell>
       ) : (
-        <TableCell className="font-semibold">
+        <TableCell className="font-medium">
           <div className="break-words @max-xl:line-clamp-2 @xl:truncate" title={task.title}>
             {task.title}
           </div>

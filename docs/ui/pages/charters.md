@@ -30,7 +30,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Stage bar
 - **Job:** The RFP's map: where it is, where the person is, what comes next.
 - **Regions:** the numbered stages with their labels, Overview, Exhibits and Activity, and the one "Waiting on you" line.
-- **Budget at 1280:** With the rail open every stage keeps its label. Stages fold to markers only when the pane really overflows, and then the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
+- **Budget at 1280:** With the rail open every stage keeps its label; only Overview, Exhibits and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
@@ -243,10 +243,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Open a requirement to review it; its detail opens in the dock (D-105). Add question is the secondary.
 - **Regions, in order:**
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
-  - Toolbar on one row: views (All, Gates), Kind, How required, search, Read the RFP again, Add question.
-  - Full-bleed table: Label, Requirement, Kind, Gate.
-- **Not here:** Reading the RFP again belongs to Files and checks. Forms and exhibits are on Exhibits and are not a segment while the count is 0.
-- **Budget at 1280:** Toolbar on one row. Four columns. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
+  - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Kind, How required, Find, then Read the RFP again and Add question at the end.
+  - Full-bleed table: Label, Requirement, then Kind, How required and Response, each only when the rows differ, then Gate.
+- **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
+- **Budget at 1280:** Toolbar on one row with the rail open. Label, Requirement and Gate always; Kind, How required and Response only when they vary (the SGI fixture shows Kind and Response). The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
 
 ### Fields · `/rfps/[rfp_id]/extraction`
 - **Job:** Check the fields the system extracted and confirm them.
@@ -464,7 +464,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Filter and read. Export CSV is the secondary.
 - **Regions, in order:**
   - Count line ("212 events · 1 AI run failed").
-  - Toolbar on one row: Actor, Event (with AI run detail as a menu item), search, Export CSV.
+  - Toolbar on one row (`ListToolbar`): Actor, Event, View (AI run detail is its menu item), Find, Export CSV.
   - Full-bleed table of events, grouped by day.
 - **Not here:** Overview shows five lines of this. "What the AI did" is the count line's exception, not a disclosure line.
 - **Budget at 1280:** One count line and one toolbar row before the first event. Five columns at most; Time never clips.

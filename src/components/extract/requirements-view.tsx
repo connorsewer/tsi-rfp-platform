@@ -1,7 +1,6 @@
 "use client";
 
 import { ProposeFact } from "@/components/extract/propose-fact";
-import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -26,7 +25,8 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
@@ -141,16 +141,6 @@ const GOV_TEXT: Record<GovFamily, string> = {
   blocked: "text-gov-blocked",
   neutral: "text-foreground",
 };
-
-/** The value most rows share, so only the rows that differ stand out. */
-function common<T>(values: T[]): T | undefined {
-  const n = new Map<T, number>();
-  for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
-  let best: T | undefined;
-  let most = 0;
-  for (const [v, c] of n) if (c > most) [best, most] = [v, c];
-  return best;
-}
 
 /**
  * package.md Requirements. The table fills the page; a row opens its detail docked under it,
@@ -299,7 +289,7 @@ export function RequirementsView({
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const gateCount = data.rows.filter(isGate).length;
   const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
-  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
+  const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
@@ -309,7 +299,7 @@ export function RequirementsView({
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
+      <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-7">
         <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-table text-muted-foreground tabular-nums">
           <span>
             {/* Counts a reader acts on, in plain words. */}
@@ -349,53 +339,46 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
-        {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
-            and the acts. A track that won't fit its row becomes a select. */}
-        <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:flex-wrap @3xl/page:items-center">
-          <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
-            <Segmented
-              label="Show"
-              className="shrink-0"
-              value={p.filter}
-              onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
-              options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
-            />
-            {p.filter !== "artifacts" && (
-              <>
-                {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
-                <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
-                <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                {owners.length > 0 && <FacetMenu name="Owner" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
-                {data.coverage?.at && (
-                  <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
-                )}
-              </>
-            )}
-          </div>
-          {p.filter !== "artifacts" && (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
-              <label data-shrink className="flex h-(--control-h) min-w-36 flex-1 basis-full items-center gap-2 rounded-sm @3xl/page:basis-auto @3xl/page:ml-auto @3xl/page:w-[280px] @3xl/page:flex-none @3xl/page:shrink border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
-                <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
-                <span className="sr-only">Find a requirement</span>
-                <input
-                  ref={findRef}
-                  value={p.q}
-                  onChange={(e) => void setP({ q: e.target.value || null })}
-                  onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-                  placeholder="Find by label or text"
-                  className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
+        {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
+        <ListToolbar
+          className="mt-2"
+          filters={
+            <>
+                <Segmented
+                  label="Show"
+                  className="shrink-0"
+                  value={p.filter}
+                  onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
+                  options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
                 />
-              </label>
-              {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
-              {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
-            </div>
-          )}
-        </div>
+                {p.filter !== "artifacts" && (
+                  <>
+                    {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
+                    <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
+                    <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                    {owners.length > 0 && <FacetMenu name="Owner" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
+                    {data.coverage?.at && (
+                      <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
+                    )}
+                  </>
+                )}
+            </>
+          }
+          find={p.filter !== "artifacts" && <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a requirement" />}
+          acts={
+            p.filter !== "artifacts" && edit && (
+              <>
+                <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />
+                <RequirementDialog rfpId={rfpId} save={edit.add} />
+              </>
+            )
+          }
+        />
       </div>
 
       {/* Narrowed to one file: said where the list is, since the counts above are the whole RFP's. One press back to everything. */}
       {narrowed && p.filter !== "artifacts" && (
-        <p aria-live="polite" className="flex shrink-0 flex-wrap items-center gap-x-1 border-t border-border bg-muted/40 px-4 py-1.5 text-table @xl:px-6">
+        <p aria-live="polite" className="flex shrink-0 flex-wrap items-center gap-x-1 border-t border-border bg-muted/40 px-4 py-1.5 text-table @xl:px-7">
           <span className="min-w-0 truncate">
             Showing <b className="font-semibold">{narrowed.name}</b> only
           </span>
@@ -409,11 +392,11 @@ export function RequirementsView({
       )}
 
       {p.filter === "gates" && passes.length > 1 && recordPasses && (
-        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
+        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-7" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
       {edit && picked.size > 0 && p.filter !== "artifacts" && (
-        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-6">
+        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-7">
           <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size} picked
           </span>
@@ -436,7 +419,7 @@ export function RequirementsView({
       ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           <EmptyState
-            className="px-4 @2xl:px-6"
+            className="px-4 @xl:px-7"
             title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
             body={data.rows.length === 0 ? (edit ? "The requirements are read with the RFP’s files, from Files. You can also add a question by hand." : "The requirements are read with the RFP’s files, from Files.") : undefined}
           />
@@ -546,7 +529,9 @@ export function RequirementsView({
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
                   {varies.kind && (
                     <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                      <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+                      <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
+                        <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+                      </TableNorm>
                     </TableCell>
                   )}
                   {varies.mandatory && (
@@ -629,7 +614,7 @@ function Detail({
         </>
       }
     >
-      <div className="grid gap-5 px-4 py-4 @xl:px-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty" /> : <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
@@ -854,7 +839,7 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
     return (
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
         {add}
-        <EmptyState className="px-4 @xl:px-6" title="No forms or exhibits named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
+        <EmptyState className="px-4 @xl:px-7" title="No forms or exhibits named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
       </div>
     );
   }

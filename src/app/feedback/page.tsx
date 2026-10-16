@@ -103,7 +103,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
   if (!everyone) markFeedbackSeen(db, person.actorId);
   const open = notes.filter((n) => (OPEN_STATUSES as readonly string[]).includes(n.status)).length;
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader
         title={everyone ? "Everyone's feedback" : "My feedback"}
         meta={notes.length ? (open ? `${open} open of ${notes.length}` : "None open") : undefined}

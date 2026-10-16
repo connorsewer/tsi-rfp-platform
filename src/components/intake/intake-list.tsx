@@ -1,6 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Inbox, Search } from "lucide-react";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PLACE_HUE } from "@/lib/design/identity";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -160,7 +162,11 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               </li>
             );
           })}
-          {shown.length === 0 && <li className="px-4 py-6 text-table text-muted-foreground">{noMatch ?? "Nothing is waiting on a person."}</li>}
+          {shown.length === 0 && (
+            <li>
+              <EmptyState icon={needle ? Search : Inbox} hue={PLACE_HUE.intake} className="px-4 py-6" title={noMatch ?? "Nothing is waiting on a person."} />
+            </li>
+          )}
         </ul>
   );
 
@@ -178,7 +184,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
 
   return (
     <div className="@container flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 @2xl:px-6">
+      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 @xl:px-7">
         {tabs}
         {find}
       </div>

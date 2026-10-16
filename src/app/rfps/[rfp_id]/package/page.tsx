@@ -324,7 +324,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-0 font-semibold @2xl:max-w-[320px]">
+                      <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>

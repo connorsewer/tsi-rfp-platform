@@ -15,7 +15,7 @@ describe("GateForm (WO-UI-12, WO-UI-23)", () => {
     expect(html).toMatch(/Recorded now: <span[^>]*>pass<\/span>/);
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
     expect(html).not.toContain("Choose a disposition.");
-    expect(html).toContain("Records as <b");
+    expect(html).toContain("Records as <span");
   });
 
   it("leaves the suggestion to the rationale above it, with one submit (design plan)", () => {

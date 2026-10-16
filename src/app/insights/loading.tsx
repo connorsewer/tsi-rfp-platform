@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function InsightsLoading() {
   return (
-    <div className="flex w-full max-w-wide flex-col gap-8" aria-busy="true" aria-label="Loading insights">
+    <div className="flex w-full max-w-content-max flex-col gap-8" aria-busy="true" aria-label="Loading insights">
       <Skeleton className="h-6 w-32" />
       <div className="grid grid-cols-2 gap-6 border-y border-border py-5 @4xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (

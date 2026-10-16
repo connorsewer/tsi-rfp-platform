@@ -187,25 +187,17 @@ export function AnswersInlineForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {answers.length > 1 && (
-          <Button type="button" variant="ghost" onClick={() => pick(answers[(index + 1) % answers.length].id)}>
-            Skip for now
-          </Button>
-        )}
         {returning ? (
           <>
+            <SubmitButton missing={reason.trim() ? null : "Say what's missing."}>
+              Send back
+            </SubmitButton>
             <Button type="button" variant="ghost" onClick={() => setReturning(false)}>
               Cancel
             </Button>
-            <SubmitButton hintBefore missing={reason.trim() ? null : "Say what's missing."}>
-              Send back
-            </SubmitButton>
           </>
         ) : (
           <>
-            <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
-              Send back
-            </Button>
             {unchecked ? (
               <Button type="submit" data-primary-act pending={pending || item.checking}>
                 Run checks
@@ -222,7 +214,15 @@ export function AnswersInlineForm({
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
             )}
+            <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
+              Send back
+            </Button>
           </>
+        )}
+        {answers.length > 1 && (
+          <Button type="button" variant="ghost" onClick={() => pick(answers[(index + 1) % answers.length].id)}>
+            Skip for now
+          </Button>
         )}
       </ActBar>
     </form>
