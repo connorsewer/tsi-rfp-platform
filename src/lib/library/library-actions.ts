@@ -25,7 +25,7 @@ import { createContentItem, editContentItem } from "./edit";
 import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep } from "./edit-proposals";
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
-import { takenFromRfps, undoCarry } from "./carry";
+import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner } from "./owner";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
@@ -393,6 +393,16 @@ function carryUndoPreview(db: Db, i: { content_item_id: string; version: number 
     says: `Put back the words ${quoted(t.title)} had before version ${t.version}, saved as version ${t.version + 1}`,
     shows: { entry: t.title, took_from: `${t.label} in ${t.rfp_name}`, approved_by: t.by },
     versions: { [`content_items:${t.content_item_id}`]: t.version },
+  };
+}
+
+function carryConfirmPreview(db: Db, i: { person_id: string; rfp_id: string }, actor_id: string): Preview {
+  const b = othersApprovals(db, actor_id).find((x) => x.person_id === i.person_id && x.rfp_id === i.rfp_id);
+  if (!b) return nope("There's nothing from that person on that RFP for you to confirm.");
+  return {
+    says: `Confirm the ${b.items.length === 1 ? "answer" : `${b.items.length} answers`} ${b.approver} approved in ${b.rfp_short}, so the library takes ${batchSummary(b.items)}`,
+    shows: { approved_by: b.approver, rfp: b.rfp_short, answers: b.items.map((x) => x.label), takes: batchSummary(b.items) },
+    versions: { [`carry:${b.person_id}:${b.rfp_id}`]: digest(b.items.map((x) => [x.response_item_id, x.kind])) },
   };
 }
 
@@ -910,6 +920,28 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = undoCarry(db, { content_item_id: i.content_item_id, version: i.version, actor_id: principal.actor_id });
       return r.ok ? { ok: true as const, message: r.message, id: i.content_item_id } : nope(r.message);
+    },
+  }),
+
+  /** D-226 step 5. Someone else's approvals on one RFP, confirmed by a person the library trusts for them. */
+  library_carry_confirm: defineAction({
+    name: "library_carry_confirm",
+    title: "Confirm answers someone else approved on an RFP",
+    describe: "Takes the answers one person approved on an RFP into the library under the confirming person's name, as if they had approved them.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      person_id: z.string().min(1).describe("The person who approved the answers, from the People list."),
+      rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),
+      response_item_ids: z.array(z.string().min(1)).max(1000).nullish().describe("The answers the person was shown, so none approved since is taken; null for the batch as it stands."),
+    }),
+    refresh: () => ["/content", "/content/inbox"],
+    preview: (i, { db, principal }) => carryConfirmPreview(db, i, principal.actor_id),
+    lasting: "The library keeps the versions and entries it took; each can be taken back from the From RFPs page.",
+    run: (i, { db, principal }) => {
+      const r = confirmApprovals(db, { person_id: i.person_id, rfp_id: i.rfp_id, actor_id: principal.actor_id, only: i.response_item_ids ?? undefined });
+      return r.ok ? { ok: true as const, message: r.message, id: i.rfp_id } : nope(r.message);
     },
   }),
 
