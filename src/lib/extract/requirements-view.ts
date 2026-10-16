@@ -1,9 +1,9 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { madeByPerson } from "./gate-mark";
 import { readableLocator } from "@/lib/decide/decision-view";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, source_references } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -54,6 +54,17 @@ export interface GateView {
   removable: boolean;
   /** Undecided and no fact proposal waiting, so a person can change its category (D-209). */
   recategorizable: boolean;
+  /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
+  experts: GateExpert[];
+}
+
+export interface GateExpert {
+  person_id: string;
+  name: string;
+  status: "out" | "answered";
+  due_at: string | null;
+  answered_at: string | null;
+  answer: string | null;
 }
 
 export interface RequirementView {
@@ -232,6 +243,24 @@ export function citer(db: Db, ids: string[]): (ids: string[]) => CitationRef[] {
       }));
 }
 
+/** D-235: the expert questions on each row that went out, oldest first. A draft, one waiting to be approved and a withdrawn one aren't the expert's yet. */
+function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorName>[1]): Map<string, GateExpert[]> {
+  const out = new Map<string, GateExpert[]>();
+  const rows = db
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.rfp_id, rfp_id), inArray(sme_questions.status, ["approved_for_dispatch", "awaiting_response", "answered"])))
+    .all()
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  for (const q of rows) {
+    if (!q.requirement_id || !q.sme_person_id) continue;
+    const list = out.get(q.requirement_id) ?? [];
+    list.push({ person_id: q.sme_person_id, name: actorName(q.sme_person_id, roster), status: q.status === "answered" ? "answered" : "out", due_at: q.due_at, answered_at: q.answered_at, answer: q.status === "answered" ? q.answer_text : null });
+    out.set(q.requirement_id, list);
+  }
+  return out;
+}
+
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
   const reqs = inDocumentOrder(db, rfp_id);
@@ -267,6 +296,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const proposals = openProposalsByGate(db, rfp_id);
   const made = madeByPerson(db, rfp_id);
+  const experts = expertsByRow(db, rfp_id, roster);
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
 
@@ -321,6 +351,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             })(),
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
+            experts: experts.get(r.requirement_id) ?? [],
           }
         : null,
     };

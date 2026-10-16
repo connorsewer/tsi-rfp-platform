@@ -15,6 +15,7 @@ export const ACT_PAGE: Record<string, string> = {
   sme_question_draft: "/rfps/[rfp_id]/review",
   gate_record: "/rfps/[rfp_id]/requirements",
   gate_record_passes: "/rfps/[rfp_id]/requirements",
+  gate_ask_experts: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
   requirement_words_confirm: "/rfps/[rfp_id]/requirements",
