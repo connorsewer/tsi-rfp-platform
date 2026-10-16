@@ -22,6 +22,7 @@ import {
   type Proto,
   type Run,
 } from "./ooxml";
+import { asClause } from "./clause";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
@@ -35,8 +36,9 @@ import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates
  * - Letter: the template's own signer, or another for the same brand (name and title lines).
  * - Table of contents: the field is kept and marked to rebuild when Word opens the file.
  * - Executive summary: the summary and lead sentence, when written.
- * - Proposal response: the RFP's headings one level under "Proposal response" (Heading 2 to 5),
- *   each question in TSI Question, each answer in TSI Body Text and the TSI bullet styles, inside
+ * - Proposal response: the RFP's headings at their own levels (its Heading 1 is Word's Heading 1),
+ *   each with the RFP's number; each question in TSI Question (TSI Question Bullet where the RFP
+ *   bulleted it), each answer in TSI Body Text and the TSI bullet styles, inside
  *   a tagged control so an edited copy can come back (word-tags.ts).
  * - Appendices: one per exhibit, or the section left out when there are none.
  * - The grey instruction lines go once their part is filled; proof points and the closing page stay.
@@ -74,9 +76,11 @@ export interface ProposalFields {
 }
 
 export type BodyItem =
-  | { kind: "heading"; level: 1 | 2 | 3 | 4; text: string }
+  /** Word's Heading 1 for the RFP's level 1, and so on down (Nikki, 2026-10-16). The text has the RFP's number. */
+  | { kind: "heading"; level: number; text: string }
   | { kind: "lead_in"; label: string | null; text: string }
-  | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
+  /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. */
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer: { tag: string; alias: string; text: string } };
 
 export interface ProposalInput {
   template: TemplateId;
@@ -91,6 +95,14 @@ export interface ProposalInput {
   figures?: ReadonlyMap<string, FigureFile>;
   /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
   draft?: string;
+  /**
+   * The client after its first mention, as people there say it ("FAU College of Medicine"): the cover
+   * and the letter name the client in full, the running headers, the summary and the answers'
+   * [ClientName] use this. Blank keeps the full name everywhere.
+   */
+  client_short?: string;
+  /** D-241. The RFP's type (RFP Type, enums.ts): the cover and headers say "RFQ No." for an RFQ. */
+  rfx_type?: string | null;
 }
 
 export interface ProposalResult {
@@ -101,6 +113,7 @@ export interface ProposalResult {
 
 const STYLE = {
   question: "TSIQuestionwithoutNumber",
+  questionBullet: "TSIQuestionBullet",
   body: "TSIBodyText",
   bullet: ["TSIBulletList1", "TSIBulletList2"],
   finalBullet: ["TSIBulletList1-FinalBullet", "TSIBulletList2-FinalBullet"],
@@ -144,21 +157,28 @@ function fills(f: ProposalFields): Array<[string | RegExp, string]> {
     ["[Address]", f.buyer_address],
     ["[City, State ZIP]", f.buyer_city],
     ["[Mr./Ms. Last name]", f.salutation],
-    [/\[state the core outcome[^\]]*\]/, f.outcome],
-    [/\[reference the client[^\]]*\]/, f.goal],
+    [/\[state the core outcome[^\]]*\]/, asClause(f.outcome)],
+    [/\[reference the client[^\]]*\]/, asClause(f.goal)],
     [/\[One or two sentences[^\]]*\]/, f.lead],
     [/\[One closing line[^\]]*\]/, f.closing_line],
     ["[Closing headline]", f.closing_headline],
   ];
 }
 
-function fillParagraph(xml: string, f: ProposalFields): string {
+/** D-241. What the template's "RFP No." says for the RFP's type: "RFQ No.", "ITB No."; "Solicitation No." for a type with no short form. */
+export function solicitationWord(rfx: string | null | undefined): string {
+  if (!rfx || rfx === "rfp") return "RFP";
+  return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
+}
+
+function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   // No RFP number: "RFP No. [00000] | " goes from the running header rather than reading "RFP No. [00000]".
   if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*\|\s*/, () => "");
   for (const [find, value] of fills(f)) {
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
   }
+  if (word !== "RFP") xml = replaceInParagraph(xml, /RFP No\./, () => xmlChars(`${word} No.`));
   return xml;
 }
 
@@ -188,8 +208,9 @@ function listLines(list: ListBlock, depth: number, out: Line[] = []): Line[] {
 
 /** The looks a filled response needs, each taken from the template's own sample paragraph. */
 export interface Protos {
-  heading: Proto;
   question: Proto;
+  /** A question the RFP bulleted: TSI Question Bullet when the template has it, else the question's look. */
+  questionBullet: Proto;
   body: Proto;
   bullet: [Proto, Proto];
   finalBullet: [Proto, Proto];
@@ -198,8 +219,8 @@ export interface Protos {
 }
 
 const DEFAULT_PROTOS: Protos = {
-  heading: styleProto("Heading2"),
   question: styleProto(STYLE.question),
+  questionBullet: styleProto(STYLE.questionBullet),
   body: styleProto(STYLE.body),
   bullet: [styleProto(STYLE.bullet[0]), styleProto(STYLE.bullet[1])],
   finalBullet: [styleProto(STYLE.finalBullet[0]), styleProto(STYLE.finalBullet[1])],
@@ -211,7 +232,7 @@ const DEFAULT_PROTOS: Protos = {
 const LEVEL_TWO: Record<string, string> = { TSIBulletList1: "TSIBulletList2", "TSIBulletList1-FinalBullet": "TSIBulletList2-FinalBullet", ListBullet: "ListBullet2" };
 
 /**
- * Reads the template's samples: "1. [Section name]", "[Paste the RFP question here…]", "[Answer in
+ * Reads the template's samples: "[Paste the RFP question here…]", "[Answer in
  * plain…]", the "[Supporting point…]" bullets (the last one's style is the list's final line when it
  * differs) and "Appendix A: [Name]". A sample a template lacks falls back to the TSI style.
  */
@@ -231,15 +252,33 @@ function protosOf(blocks: Block[], styles: string): Protos {
     const two = LEVEL_TWO[styleIn(p)];
     return two && has(two) ? restyled(p, two) : p;
   };
+  const question = proto((t) => t.includes("Paste the RFP question here"), DEFAULT_PROTOS.question);
   return {
-    heading: proto((t) => t.includes("[Section name]"), DEFAULT_PROTOS.heading),
-    question: proto((t) => t.includes("Paste the RFP question here"), DEFAULT_PROTOS.question),
+    question,
+    questionBullet: has(STYLE.questionBullet) ? styleProto(STYLE.questionBullet) : question,
     body: proto((t) => t.startsWith("[Answer in plain"), DEFAULT_PROTOS.body),
     bullet: [bullet, second(bullet)],
     finalBullet: [lastBullet, second(lastBullet)],
     appendixHeading: proto((t) => /^Appendix A:/.test(t), DEFAULT_PROTOS.appendixHeading),
     appendixBody: proto((t) => t.startsWith("[Appendix content"), DEFAULT_PROTOS.appendixBody),
   };
+}
+
+/**
+ * D-244, Nikki (2026-10-16): Heading 4 is Poppins 11 pt bold, in the headings' navy. The
+ * templates had left Heading 4 as a small Times New Roman and Heading 5 as Word's theme default;
+ * Heading 5 follows a step down, Poppins 10 pt bold. Only those two styles' run looks change.
+ */
+const HEADING_LOOKS: Record<string, string> = {
+  Heading4: '<w:rPr><w:rFonts w:ascii="Poppins" w:eastAsiaTheme="majorEastAsia" w:hAnsi="Poppins" w:cstheme="majorBidi"/><w:b/><w:color w:val="001E41"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>',
+  Heading5: '<w:rPr><w:rFonts w:ascii="Poppins" w:eastAsiaTheme="majorEastAsia" w:hAnsi="Poppins" w:cstheme="majorBidi"/><w:b/><w:color w:val="001E41"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>',
+};
+
+export function withHeadingLooks(styles: string): string {
+  return styles.replace(/<w:style\b[^>]*w:styleId="(Heading[45])"[^>]*>[\s\S]*?<\/w:style>/g, (style, id: string) => {
+    const look = HEADING_LOOKS[id];
+    return /<w:rPr>[\s\S]*?<\/w:rPr>/.test(style) ? style.replace(/<w:rPr>[\s\S]*?<\/w:rPr>/, look) : style.replace("</w:style>", `${look}</w:style>`);
+  });
 }
 
 /** Pixels to the EMUs Word sizes a picture in, at 96 pixels an inch. */
@@ -346,13 +385,15 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
   return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>`;
 }
 
-/** The response: the RFP's headings under "Proposal response" (so one level down), questions and answers. */
+/** The response: the RFP's headings at their own Word levels, questions and answers. */
 function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts): Block[] {
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
-      // The RFP's top level takes the template's section heading; deeper ones Heading 3 to 5.
-      const look = item.level === 1 ? protos.heading : styleProto(`Heading${item.level + 1}`);
+      // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
+      const style = `Heading${Math.min(Math.max(item.level, 1), 9)}`;
+      // TSI's Heading 1 starts a page; right under "Proposal response" that page would hold nothing else.
+      const look = blocks.length ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
@@ -360,7 +401,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
-      blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: words }]) });
+      blocks.push({ kind: "p", xml: protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: words }]) });
       blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, figures) });
     }
   }
@@ -434,7 +475,10 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (!docFile) throw new Error("That template has no document part.");
   const f = input.fields;
   const tpl = TEMPLATES[input.template];
+  const short = input.client_short?.trim() || f.client.trim();
+  const word = solicitationWord(input.rfx_type);
   const styles = (await zip.file("word/styles.xml")?.async("string")) ?? "";
+  if (styles) zip.file("word/styles.xml", withHeadingLooks(styles));
   const parts = splitBody(await docFile.async("string"));
   let blocks = parts.blocks;
   const protos = protosOf(blocks, styles);
@@ -466,7 +510,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Executive summary, response and appendices, found by their Heading 1s.
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
-  const summary = f.summary.trim();
+  const summary = (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
   if (summary) {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
@@ -480,7 +524,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
-  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, f.client, protos, figureParts));
+  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, short, protos, figureParts));
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));
@@ -503,9 +547,12 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const swapSigner = !!f.signer_name.trim() && (f.signer_name.trim() !== tpl.written.name || f.signer_title.trim() !== tpl.written.title);
   const out: Block[] = [];
   let signerAt = -1;
+  // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
+  const intro = tpl.introduces;
+  let introduced = !intro;
   for (const b of blocks) {
     if (b.kind !== "p") {
-      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f)) } : b);
+      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word)) } : b);
       continue;
     }
     const words = textOf(b.xml).trim();
@@ -532,7 +579,13 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
       out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.written.title, () => xmlChars(f.signer_title.trim() || "[Title]")) });
       continue;
     }
-    out.push({ ...b, xml: fillParagraph(b.xml, f) });
+    let xml = b.xml;
+    if (intro && !introduced && words.includes(intro.name)) {
+      introduced = true;
+      const once = new RegExp(`${intro.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?! \\(${intro.short}\\))`);
+      xml = replaceInParagraph(xml, once, (m) => xmlChars(`${m} (${intro.short})`));
+    }
+    out.push({ ...b, xml: fillParagraph(xml, f, word) });
   }
 
   const documentXml = joinBody({ ...parts, blocks: out });
@@ -540,9 +593,9 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = leftovers(documentXml);
-  const running = input.draft ? { ...f, client: `DRAFT · ${f.client.trim()}`.trim() } : f;
+  const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
-    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f));
+    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
     zip.file(name, xml);
     unfilled.push(...leftovers(xml));
   }

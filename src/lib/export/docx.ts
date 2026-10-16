@@ -8,7 +8,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
-import { headingPaths, headingsToWrite, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
@@ -35,6 +35,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   // D-174: in the RFP's own order, so each answer can sit under the RFP's heading for it.
   const ordered = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(ordered);
+  const levels = headingLevels(ordered);
   const rows = ordered
     .filter((requirement) => approved.has(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
@@ -66,7 +67,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const exhibits = packageExhibits(db, rfp_id);
   const seeOf = exhibitNumbersByRequirement(exhibits);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
-  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.requirement_text}`);
+  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}`);
   const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
@@ -83,10 +84,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   for (const { requirement, answer } of rows) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
     const path = paths.get(requirement.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(h.requirement_text, levelOf(h)));
+    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, fix), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
-    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
+    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path, levels)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.

@@ -5,9 +5,9 @@ import { and, eq, inArray } from "drizzle-orm";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
+import { document_passages, people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { summaryKind } from "@/lib/draft/summary";
-import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { personMatcher } from "@/lib/rfp/zoho-import";
@@ -139,6 +139,13 @@ function summaryAnswer(db: Db, rfp_id: string): string {
     if (answer?.trim()) return textForMode(answer, "s");
   }
   return "";
+}
+
+/** D-241. The RFP's own executive summary question, when it asks for one: where the proposal's summary comes from, and its page limit. */
+export function summaryQuestion(db: Db, rfp_id: string): { requirement_id: string; label: string | null; page_limit: number | null } | null {
+  const fix = labelFixer(db, rfp_id);
+  const q = inDocumentOrder(db, rfp_id).find((r) => r.kind === "question" && summaryKind(r) === "executive_summary");
+  return q ? { requirement_id: q.requirement_id, label: fix(q.source_label), page_limit: q.page_limit } : null;
 }
 
 type Contact = { name: string; title: string; email: string; phone: string };
@@ -286,13 +293,15 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
   const paths = headingPaths(rows);
+  const levels = headingLevels(rows);
+  const bullets = bulletRows(db, rows);
   const written = new Set<string>();
   const leads = leadIns(rows, fix);
   const leadsWritten = new Set<string>();
   const body: BodyItem[] = [];
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levelOf(h), text: h.requirement_text });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
     const found = latest.get(q.requirement_id);
@@ -302,6 +311,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       kind: "question",
       label,
       text: q.requirement_text,
+      ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
         alias: `Answer ${label ?? `#${q.ordinal + 1}`}`,
@@ -310,6 +320,19 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
     });
   }
   return body;
+}
+
+/** The questions the RFP set as a bulleted item (a typed "•" or a Word bullet list), by their first passage. */
+function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; passage_ids: string[] }>): Set<string> {
+  const first = new Map(rows.filter((r) => r.kind === "question" && r.passage_ids.length).map((r) => [r.passage_ids[0], r.requirement_id] as const));
+  const out = new Set<string>();
+  const ids = [...first.keys()];
+  for (let i = 0; i < ids.length; i += 500) {
+    for (const p of db.select({ passage_id: document_passages.passage_id, style: document_passages.style }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(i, i + 500))).all()) {
+      if (p.style.bullet || (p.style.list && !p.style.list.ordered)) out.add(first.get(p.passage_id)!);
+    }
+  }
+  return out;
 }
 
 /** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found. */
@@ -358,7 +381,8 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   const base = proposalInput(db, rfp_id, settings);
   // D-233: the pictures its answers show go into the file at their spots.
   const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
-  const input = { ...base, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
+  // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
+  const input = { ...base, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;

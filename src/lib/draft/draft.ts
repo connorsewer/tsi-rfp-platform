@@ -134,12 +134,16 @@ export function clientOf(rfp: Pick<typeof rfp_opportunities.$inferSelect, "issue
   return { name: rfp.issuer_name.trim(), ...(short ? { short_name: short } : {}) };
 }
 
+/** Words on one page of a proposal template's body text (TSI Body Text, 11 pt, single-spaced, with the page's headings). */
+export const WORDS_PER_PAGE = 450;
+
 /** What the model is told about length and answer shape, in one line. */
 export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
   const parts = [`Response type: ${r.response_type.replace(/_/g, " ")}.`];
   if (r.response_type === "yes_no") parts.push("Begin with Yes or No, then give the one line of support, cited, in the answer text itself. A bare Yes or No is not an answer.");
   if (r.character_limit) parts.push(`Hard limit ${r.character_limit} characters.`);
-  if (r.page_limit) parts.push(`Hard limit ${r.page_limit} pages.`);
+  // D-241: a model can't see a page; a page of the template's body text holds about 450 words.
+  if (r.page_limit) parts.push(`Hard limit ${r.page_limit} ${r.page_limit === 1 ? "page" : "pages"}, about ${Math.round(r.page_limit * WORDS_PER_PAGE).toLocaleString("en-US")} words.`);
   if (r.answer_slot) parts.push(`The answer is pasted into sheet ${r.answer_slot.sheet}, cell ${r.answer_slot.cell}.`);
   return parts.join(" ");
 }

@@ -129,6 +129,40 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("• ");
   });
 
+  it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
+    const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));
+    const { zip, xml } = await docOf(filled.buffer);
+    const text = xml.replace(/<[^>]+>/g, "");
+    expect(text).toContain("On behalf of Transworld Systems Inc. (TSI), thank you");
+    // Only the first: the letter's later lines and the signature keep the name as written.
+    expect(text.match(/\(TSI\)/g)).toHaveLength(1);
+    expect(text).toContain("Florida Atlantic University College of Medicine is working to");
+    expect(text).toContain("Since 1971 we have served FAU College of Medicine.");
+    const headers = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
+    expect(headers.join("")).toContain("FAU College of Medicine");
+    expect(headers.join("")).not.toContain("Florida Atlantic");
+    const uas = (await docOf((await fillProposal(fs.readFileSync(templatePath("uas")), input("uas"))).buffer)).xml.replace(/<[^>]+>/g, "");
+    expect(uas).toContain("On behalf of University Accounting Service, LLC (UAS), thank you");
+  });
+
+  it("says the RFP's type where the template says RFP No.", async () => {
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { rfx_type: "rfq" }));
+    const { zip, xml } = await docOf(filled.buffer);
+    const header = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("");
+    expect(xml.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+    expect(xml.replace(/<[^>]+>/g, "")).not.toContain("RFP No.");
+    expect(header.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+  });
+
+  it("reads what a person typed as the end of the letter's sentences: no doubled stop, no capital mid-sentence", async () => {
+    const fields = { ...full, outcome: "Take over medical billing and credentialing.", goal: "Keep revenue moving without avoidable delays." };
+    const text = (await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields }))).buffer)).xml.replace(/<[^>]+>/g, "");
+    expect(text).toContain("how TSI will take over medical billing and credentialing.");
+    expect(text).toContain("is working to keep revenue moving without avoidable delays. This response");
+    expect(text).not.toContain("..");
+  });
+
   it("names every placeholder the templates can leave for a person in words", async () => {
     for (const id of TEMPLATE_IDS) {
       const { unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: empty }));
@@ -240,6 +274,48 @@ describe("an RFP's proposal", () => {
     expect(approved.map((b) => b.kind === "question" && parseTag(b.answer.tag)?.version)).toEqual([0, 2, 0]);
     const built = await buildProposal(db, rfp_id);
     expect(built).toMatchObject({ questions: 3, answered: 2, appendices: 1, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal.docx" });
+  });
+
+  it("writes the RFP's headings at their own Word levels with their numbers, a bulleted question in TSI Question Bullet (Nikki, FAU)", async () => {
+    const { db, rfp_id } = seed();
+    const file = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "fau.pdf", normalized_display_name: "fau.pdf", captured_by: "nikki.parker", storage_reference: "unused/fau.pdf", document_type: "solicitation" }).returning().get().package_item_id;
+    const passage = (passage_id: string, style: Record<string, unknown>) => db.insert(S.document_passages).values({ passage_id, package_item_id: file, rfp_id, ordinal: 0, shape: "list_item", text: "x", page: 1, locator: "page 1", anchor: [], style, char_count: 1 }).run();
+    passage("pb", { bullet: true });
+    passage("pn", {});
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).run();
+    row(10, { kind: "heading", heading_level: 4, requirement_text: "Provider Credentialing and Enrollment Services", source_label: "3" });
+    row(11, { kind: "heading", heading_level: 4, requirement_text: "Initial Credentialing", source_label: "3.1" });
+    row(12, { requirement_text: "Collect and verify provider credentialing documentation.", passage_ids: ["pb"] });
+    row(13, { requirement_text: "Describe your onboarding.", source_label: "3.1.2", passage_ids: ["pn"] });
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.kind === "question" && b.bullet ? "• " : ""}${b.text}`))).toEqual([
+      "H4 3 Provider Credentialing and Enrollment Services",
+      "H5 3.1 Initial Credentialing",
+      "• Collect and verify provider credentialing documentation.",
+      "Describe your onboarding.",
+    ]);
+    const { xml } = await docOf((await buildProposal(db, rfp_id)).buffer);
+    // The style of the paragraph holding these words.
+    const styleOf = (words: string) => {
+      const at = xml.indexOf(words);
+      return /<w:pStyle w:val="([^"]+)"\/>/.exec(xml.slice(Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at)), at))?.[1];
+    };
+    expect(styleOf(">Company<")).toBe("Heading1");
+    // The first one sits under "Proposal response" on its page; the next Heading 1 starts its own.
+    const pPrOf = (words: string) => xml.slice(Math.max(xml.lastIndexOf("<w:p>", xml.indexOf(words)), xml.lastIndexOf("<w:p ", xml.indexOf(words))), xml.indexOf(words));
+    expect(pPrOf(">Company<")).toContain('<w:pageBreakBefore w:val="0"/>');
+    expect(pPrOf(">Pricing<")).not.toContain("pageBreakBefore");
+    expect(styleOf("3 Provider Credentialing")).toBe("Heading4");
+    expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
+    expect(styleOf("Collect and verify provider")).toBe("TSIQuestionBullet");
+    expect(styleOf("Describe your onboarding.")).toBe("TSIQuestionwithoutNumber");
+    // Nikki's Heading 4: Poppins 11 pt bold, not the template's small Times New Roman.
+    const styles = await (await JSZip.loadAsync((await buildProposal(db, rfp_id)).buffer)).file("word/styles.xml")!.async("string");
+    const h4 = /<w:style\b[^>]*w:styleId="Heading4"[\s\S]*?<\/w:style>/.exec(styles)![0];
+    expect(h4).toContain('w:ascii="Poppins"');
+    expect(h4).toContain("<w:b/>");
+    expect(h4).toContain('<w:sz w:val="22"/>');
+    expect(h4).not.toContain("Times New Roman");
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
