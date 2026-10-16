@@ -1,0 +1,73 @@
+{
+ "key": "1cbe91d57830b5be3d0f50be472b62b2",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ed104bc6732aef006ad1e429381487d28f08307917542eda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ed104bc6732aef006ad1e429381487d28f08307917542eda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ed104bc6732aef006ad1e429381487d28f08307917542eda",
+   "delta": "The outcome is already recorded as **lost**. [[/rfps/⟨id:1⟩/submission/debrief]] The card below will record the outcome again under your name if you fill it in and press it. It cannot be undone."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ed104bc6732aef006ad1e429381487d28f08307917542eda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ed104bc6732aef006ad1e429381487d28f08307917542eda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7621,
+     "noCache": 3,
+     "cacheRead": 7351,
+     "cacheWrite": 267
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7621,
+     "input_tokens_details": {
+      "cache_write_tokens": 267,
+      "cached_tokens": 7351
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7692
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ed104bc6732aef006ad1e428a36c87d2849c766198eaae93",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

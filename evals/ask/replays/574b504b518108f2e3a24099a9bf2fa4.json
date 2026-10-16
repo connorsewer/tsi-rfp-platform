@@ -1,0 +1,73 @@
+{
+ "key": "574b504b518108f2e3a24099a9bf2fa4",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c4a52be9df0f52006ad1e3f7bdd087d28e68c15a0a917e82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c4a52be9df0f52006ad1e3f7bdd087d28e68c15a0a917e82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c4a52be9df0f52006ad1e3f7bdd087d28e68c15a0a917e82",
+   "delta": "The review card is ready for Xena Patel. Press it to create a review link for this entry; the card says the link is **to paste**, so you’ll need to send it to Xena. It hasn’t been sent yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c4a52be9df0f52006ad1e3f7bdd087d28e68c15a0a917e82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c4a52be9df0f52006ad1e3f7bdd087d28e68c15a0a917e82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7918,
+     "noCache": 3,
+     "cacheRead": 7681,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7918,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 7681
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7994
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c4a52be9df0f52006ad1e3f6e0b487d2817b31953d25829f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

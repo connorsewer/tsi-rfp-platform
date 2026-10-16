@@ -61,12 +61,12 @@ export function proposedFor(p: ToolPart): string | null {
   return p.output?.ok && typeof proposed?.label === "string" ? proposed.label : null;
 }
 
-/** "Ask is paused until tomorrow" for a day allowance (a super admin's, D-207); for a week's, until the day it comes back: Monday, or tomorrow when that is Sunday night. */
+/** "Signet is paused until tomorrow" for a day allowance (a super admin's, D-207); for a week's, until the day it comes back: Monday, or tomorrow when that is Sunday night. */
 export function pausedWords(spend: Pick<MySpend, "resets_at" | "period">, zone: string, now: Date = new Date()): string {
-  if (spend.period === "day") return "Ask is paused until tomorrow.";
+  if (spend.period === "day") return "Signet is paused until tomorrow.";
   const reset = new Date(spend.resets_at);
   const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
-  return `Ask is paused until ${day(reset) === day(new Date(now.getTime() + 86_400_000)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
+  return `Signet is paused until ${day(reset) === day(new Date(now.getTime() + 86_400_000)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
 }
 
 /** What a "Needs you" ending asks for, and where to go: the last page the turn linked or read, else the page the question was asked on. */

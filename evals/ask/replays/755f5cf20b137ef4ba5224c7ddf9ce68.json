@@ -1,0 +1,73 @@
+{
+ "key": "755f5cf20b137ef4ba5224c7ddf9ce68",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0979bb74b5afbd46006ad1e3b4673087d2aa57962c534be121",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0979bb74b5afbd46006ad1e3b4673087d2aa57962c534be121",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0979bb74b5afbd46006ad1e3b4673087d2aa57962c534be121",
+   "delta": "Next, approve the remaining 16 answers on **To approve**; then you can record your own final QA sign-off. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0979bb74b5afbd46006ad1e3b4673087d2aa57962c534be121",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0979bb74b5afbd46006ad1e3b4673087d2aa57962c534be121",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7354,
+     "noCache": 3,
+     "cacheRead": 6992,
+     "cacheWrite": 359
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7354,
+     "input_tokens_details": {
+      "cache_write_tokens": 359,
+      "cached_tokens": 6992
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7421
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0979bb74b5afbd46006ad1e3b3602487d29649bd6a4160b816",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

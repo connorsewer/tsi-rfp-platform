@@ -165,8 +165,8 @@ describe("Ask's door", () => {
       expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({
         ok: false,
         code: "not_allowed",
-        error: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.",
-        message: "That change wasn't made: Ask doesn't make changes here. Make it on the page, with its own button.",
+        error: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
+        message: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
       });
     }
     acting("on", "on", "enforce");

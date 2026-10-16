@@ -1,0 +1,73 @@
+{
+ "key": "29a84ef2e2b2c431fe6d184a0ed7bc86",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0749a1285bd41364006ad1e2c454b487d2b98c11719b9e6b20",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0749a1285bd41364006ad1e2c454b487d2b98c11719b9e6b20",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0749a1285bd41364006ad1e2c454b487d2b98c11719b9e6b20",
+   "delta": "I drafted a question to Xena Patel about how quickly Cedar Plains must be notified of a data breach for question 34. It waits on Review for a person to approve sending it. [[⟨id:13⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0749a1285bd41364006ad1e2c454b487d2b98c11719b9e6b20",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0749a1285bd41364006ad1e2c454b487d2b98c11719b9e6b20",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14139,
+     "noCache": 3,
+     "cacheRead": 13785,
+     "cacheWrite": 351
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14139,
+     "input_tokens_details": {
+      "cache_write_tokens": 351,
+      "cached_tokens": 13785
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0749a1285bd41364006ad1e2c34bf487d28021df6d1dd7038b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

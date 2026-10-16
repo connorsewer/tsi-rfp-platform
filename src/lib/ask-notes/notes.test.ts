@@ -11,7 +11,7 @@ import * as S from "@/lib/domain/schema";
 import { NOTE_ACTIONS } from "./actions";
 import { NOTE_ACTS, NOTE_MAX, NOTES_MAX, notesFor, notesText } from "./notes";
 
-// D-215: notes for Ask, kept in Settings and read after the manual. A person's own are theirs alone;
+// D-215: notes for Signet, kept in Settings and read after the manual. A person's own are theirs alone;
 // the team's are every writer's to change. Ask only proposes one on a card, and never one for
 // everyone from a conversation that read text from outside TSI (D-223).
 
@@ -34,7 +34,7 @@ async function add(db: Db, p: Principal, scope: "mine" | "team", text: string) {
   return list[list.length - 1];
 }
 
-describe("notes for Ask", () => {
+describe("notes for Signet", () => {
   it("keeps a person's own notes for them alone, and the team's for everyone, in the order kept", async () => {
     const db = fresh();
     await add(db, JOANNA, "mine", "Say dates as Oct 14, not 10/14.");
@@ -59,12 +59,12 @@ describe("notes for Ask", () => {
     const long = "x".repeat(NOTE_MAX + 1);
     expect(said(await runAction(ADD, JOANNA, { scope: "mine", text: long }, { db }))).toBe(sentence(REFUSALS.ask_note_words({ did: "That note wasn't kept", why: `a note is one line of up to ${NOTE_MAX} characters` })));
     await add(db, JOANNA, "mine", "Lead with the deadline.");
-    expect(said(await runAction(ADD, JOANNA, { scope: "mine", text: "lead with the  deadline." }, { db }))).toBe(sentence(REFUSALS.ask_note_same({ did: "That note wasn't kept", for: "for you", group: "Your notes for Ask" })));
+    expect(said(await runAction(ADD, JOANNA, { scope: "mine", text: "lead with the  deadline." }, { db }))).toBe(sentence(REFUSALS.ask_note_same({ did: "That note wasn't kept", for: "for you", group: "Your notes for Signet" })));
     // The same words in the other list are another note.
     await add(db, JOANNA, "team", "Lead with the deadline.");
     for (let i = 1; i < NOTES_MAX; i++) await add(db, NEIL, "team", `Team note ${i}.`);
-    expect(said(await runAction(ADD, JOANNA, { scope: "team", text: "One more." }, { db }))).toBe(sentence(REFUSALS.ask_notes_full({ max: NOTES_MAX, for: "for everyone", group: "Everyone's notes for Ask" })));
-    expect(said(await preview(ADD, JOANNA, { scope: "team", text: "One more." }, db))).toBe(sentence(REFUSALS.ask_notes_full({ max: NOTES_MAX, for: "for everyone", group: "Everyone's notes for Ask" })));
+    expect(said(await runAction(ADD, JOANNA, { scope: "team", text: "One more." }, { db }))).toBe(sentence(REFUSALS.ask_notes_full({ max: NOTES_MAX, for: "for everyone", group: "Everyone's notes for Signet" })));
+    expect(said(await preview(ADD, JOANNA, { scope: "team", text: "One more." }, db))).toBe(sentence(REFUSALS.ask_notes_full({ max: NOTES_MAX, for: "for everyone", group: "Everyone's notes for Signet" })));
   });
 
   it("changes and removes a person's own note or the team's, and reads anyone else's own as missing", async () => {
@@ -131,7 +131,7 @@ describe("Ask and notes", () => {
     const db = fresh();
     const marked = { ...JOANNA, via: "ask" as const, marked: true as const };
     const card = await preview(ADD, marked, { scope: "mine", text: "Lead with the deadline." }, db);
-    expect(isActionRefusal(card) ? card.message : card.says).toBe("Add a note for Ask, for you: “Lead with the deadline.”");
+    expect(isActionRefusal(card) ? card.message : card.says).toBe("Add a note for Signet, for you: “Lead with the deadline.”");
     expect(await runAction(ADD, marked, { scope: "mine", text: "Lead with the deadline." }, { db })).toMatchObject({ ok: true });
     const mine = notesFor(db, JOANNA.actor_id).mine[0];
     expect(isActionRefusal(await preview(EDIT, marked, { note_id: mine.note_id, text: "Lead with the due date." }, db))).toBe(false);
@@ -147,7 +147,7 @@ describe("Ask and notes", () => {
   it("says on the card what pressing does, in the person's words", async () => {
     const db = fresh();
     const r = await preview(ADD, { ...JOANNA, via: "ask" }, { scope: "mine", text: "Lead with the  deadline." }, db);
-    expect(isActionRefusal(r) ? r.message : r.says).toBe("Add a note for Ask, for you: “Lead with the deadline.”");
+    expect(isActionRefusal(r) ? r.message : r.says).toBe("Add a note for Signet, for you: “Lead with the deadline.”");
   });
 
   it("gives an outside agent none of them: a note comes only from a person's own words", () => {

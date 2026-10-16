@@ -41,7 +41,7 @@ function setup() {
     });
     if (!("turn_id" in t)) throw new Error("no turn");
     saveStep(db, t.turn_id, 1, say(answer));
-    endTurn(db, t.turn_id, status, status === "failed" ? "Ask stopped" : null);
+    endTurn(db, t.turn_id, status, status === "failed" ? "Signet stopped" : null);
     return t.turn_id;
   };
   return { db, conversation_id, finished };

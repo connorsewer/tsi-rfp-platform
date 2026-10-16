@@ -1,0 +1,189 @@
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { domain_owners, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/domain/events";
+import { expertQuestionText } from "@/lib/governance/expert-text";
+import { rfpLob } from "@/lib/people/directory";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { makeExpertRequest, type DeskRow } from "./expert-desk";
+import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
+
+/**
+ * D-235. Open gates to the experts who own them, from Triage (Nikki, 10-15 call). Each gate becomes an
+ * expert question on its owner's one link for the RFP (D-212): "can TSI meet this as written?". The
+ * question's words are the app's, never a model's, so a gate goes out exactly as the RFP put it. The
+ * person who presses approves sending, as on Review. The expert's answer comes back on the question
+ * and shows on the gate; deciding the gate stays a person's act on its own form.
+ *
+ * A gate already decided, one with no owner, and one already out to the same person and still open
+ * are left out, with the reason, so pressing twice sends nothing twice.
+ */
+
+export interface GateAskSent {
+  person_id: string;
+  name: string;
+  /** Gate labels put on this person's link. */
+  labels: string[];
+  /** The link, once, when this press made it; null when the gates went on a link they already have. */
+  path: string | null;
+  desk: DeskRow;
+  replaced: boolean;
+  review_ids: string[];
+  /** The first question's words, for an email. */
+  topic: string;
+  body: string;
+  due_at: string | null;
+}
+
+export interface GateAskSkipped {
+  label: string;
+  why: "decided" | "no_owner" | "already_asked" | "not_a_gate";
+}
+
+export type GateAskResult = { ok: true; sent: GateAskSent[]; skipped: GateAskSkipped[] } | { ok: false; message: string };
+
+/** The subject area a person answers for on this RFP's line of business, or the gate's own category when they answer for none. */
+function domainFor(db: Db, person_id: string, lob: string | null, fallback: string): string {
+  const rows = db
+    .select({ domain: domain_owners.domain, lob: domain_owners.line_of_business })
+    .from(domain_owners)
+    .where(and(eq(domain_owners.person_id, person_id), isNull(domain_owners.effective_to)))
+    .all();
+  return rows.filter((r) => r.lob === null || r.lob === lob).map((r) => r.domain).sort()[0] ?? fallback;
+}
+
+/** The question an expert reads for one gate. */
+export function gateQuestion(label: string, text: string): { subject: string; body: string } {
+  const words = expertQuestionText(text);
+  return {
+    subject: `Gate ${label}: can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
+    body: `The RFP says:\n\n${words}\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.`.slice(0, QUESTION_BODY_MAX),
+  };
+}
+
+const OPEN = ["pending_dispatch_approval", "approved_for_dispatch", "awaiting_response"] as const;
+
+type Planned = { requirement: typeof requirements.$inferSelect; gate: typeof requirement_gates.$inferSelect; person: typeof people.$inferSelect; label: string };
+
+/** What a press would send and leave out, read without writing: the card says it before anything goes. */
+export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null }): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (!ids.length) return { ok: false, message: "Pick at least one gate." };
+  const to = input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
+  if (input.sme_person_id && !to) return { ok: false, message: "That person isn't on People." };
+  const rows = db
+    .select()
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, input.rfp_id), inArray(requirements.requirement_id, ids)))
+    .all()
+    .sort((a, b) => a.ordinal - b.ordinal);
+  if (!rows.length) return { ok: false, message: "Those requirements aren't on this RFP. Reload and try again." };
+  const gates = new Map(
+    db
+      .select()
+      .from(requirement_gates)
+      .where(inArray(requirement_gates.requirement_id, rows.map((r) => r.requirement_id)))
+      .all()
+      .map((g) => [g.requirement_id, g]),
+  );
+  const fix = labelFixer(db, input.rfp_id);
+  const items: Planned[] = [];
+  const skipped: GateAskSkipped[] = [];
+  for (const r of rows) {
+    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const g = gates.get(r.requirement_id);
+    if (!g || g.final_disposition === "not_a_gate") {
+      skipped.push({ label, why: "not_a_gate" });
+      continue;
+    }
+    if (g.final_disposition !== "unresolved" || g.decided_by) {
+      skipped.push({ label, why: "decided" });
+      continue;
+    }
+    const person_id = to?.person_id ?? r.proposed_domain_owner_id;
+    const person = person_id ? (to ?? db.select().from(people).where(eq(people.person_id, person_id)).get()) : null;
+    if (!person) {
+      skipped.push({ label, why: "no_owner" });
+      continue;
+    }
+    const out = db
+      .select({ id: sme_questions.sme_question_id })
+      .from(sme_questions)
+      .where(and(eq(sme_questions.requirement_id, r.requirement_id), eq(sme_questions.sme_person_id, person.person_id), inArray(sme_questions.status, [...OPEN])))
+      .get();
+    if (out) {
+      skipped.push({ label, why: "already_asked" });
+      continue;
+    }
+    items.push({ requirement: r, gate: g, person, label });
+  }
+  return { ok: true, items, skipped };
+}
+
+export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; now?: Date }): GateAskResult {
+  if (!input.actor_id) return { ok: false, message: "Sending gates to experts needs a named person." };
+  const plan = planGateAsk(db, input);
+  if (!plan.ok) return plan;
+  const lob = rfpLob(db, input.rfp_id);
+  const byPerson = new Map<string, GateAskSent>();
+  try {
+    db.transaction(() => {
+      for (const { requirement: r, gate: g, person, label } of plan.items) {
+        const words = gateQuestion(label, r.requirement_text);
+        const domain = domainFor(db, person.person_id, lob, g.gate_category);
+        const drafted = db
+          .insert(sme_questions)
+          .values({ rfp_id: input.rfp_id, requirement_id: r.requirement_id, response_item_id: null, domain, sme_person_id: person.person_id, subject: words.subject, body: words.body, status: "pending_dispatch_approval" })
+          .returning()
+          .get();
+        recordEvent(db, {
+          correlation_id: `sme-${drafted.sme_question_id}`,
+          rfp_id: input.rfp_id,
+          event_type: "sme_question.drafted",
+          actor_type: "user",
+          actor_id: input.actor_id,
+          previous_state: "draft",
+          new_state: "pending_dispatch_approval",
+          related_object_type: "sme_question",
+          related_object_id: drafted.sme_question_id,
+          metadata: { domain, routing: input.sme_person_id ? "picked" : "row_owner", recipient_name: person.name, requirement_id: r.requirement_id, gate_id: g.gate_id, from: "gate" },
+        });
+        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id });
+        if (!approved.ok) throw new Error(approved.error);
+        const link = makeExpertRequest(db, {
+          target_type: "sme_question",
+          target_id: drafted.sme_question_id,
+          reviewer_person_id: person.person_id,
+          requested_by: input.actor_id,
+          requested_action: words.subject,
+          due_at: approved.question.due_at,
+          now: input.now,
+        });
+        if (!link.ok) throw new Error(link.message);
+        const sent = byPerson.get(person.person_id);
+        if (sent) {
+          sent.labels.push(label);
+          sent.review_ids.push(link.request.review_id);
+          // A link made for this person earlier in this press is the one they get.
+          sent.path ??= link.path;
+          sent.desk = link.desk;
+        } else
+          byPerson.set(person.person_id, {
+            person_id: person.person_id,
+            name: person.name,
+            labels: [label],
+            path: link.path,
+            desk: link.desk,
+            replaced: link.replaced,
+            review_ids: [link.request.review_id],
+            topic: words.subject,
+            body: words.body,
+            due_at: approved.question.due_at,
+          });
+      }
+    });
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "The gates weren't sent. Try again." };
+  }
+  return { ok: true, sent: [...byPerson.values()], skipped: plan.skipped };
+}

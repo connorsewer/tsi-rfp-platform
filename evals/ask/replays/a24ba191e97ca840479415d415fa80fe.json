@@ -1,0 +1,93 @@
+{
+ "key": "a24ba191e97ca840479415d415fa80fe",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bb6f93a661bd9e8006ad1dd83e5e887d287ae5f1ff5c6d2cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bb6f93a661bd9e8006ad1dd83e5e887d287ae5f1ff5c6d2cd",
+     "reasoningEncryptedContent": "gAAAAABq0d2DNQvc0ydBpWTFa1MLPG1gfGB43gSfZNOrKEq9C2u6CiuYdS_UBdOngPOzCLiqA16pggfPYu63WDWRPGLQHiCksbBOaGj6f7PbrSHKI7nTqMO_lqT0_iur9U1HKynPK6l3y7vYKVzx0FIXt6pC__69suzk8kLDQ1WpEjKoUDkBAcfw5kbO0Srag9LiZZZ8657n3KPdgRK8saPlQ3oXjzlzXVY0-XcQwkc9aDUJqBp_6HD7Sno1khl6CGXhb__id5N70AV6CWXDR57ROHSLNQxhd8vdY7eKtIXwZ0Eo4aZs4Qx9XYGbZBovLDkQ4t2RE_a8WyE30LU7Fzst2tt35J9Ne0o8jiJdjF4EU2dqYgHmpjON-huOfnSq2dasr-wl0gvzRAIlOU3tLHYHukyL6oPjUANQCRZlTJ7v53JyWASDbM7rM9ooHnaJMxbxSCQq64kpABzyBMheQQTIGlZCMsZh0ZP5T5xsWRX03NfzRxBEa4Uo8-9C2azysVS0pjF5D82NBVga8uRBMgMvm0rTgNpLlIvHPhvx740savu1uW8rsnBWiIzt1VH9yiBOczau6LQ6b6JkGNIx0HZP5foWZUlx9NO_ghwbxaGTfuQaL6_k7xBnLW0ndiTkhaMFQuS6GxTygOtYnNSCkpZz1GwhyAc0S27pDvqB9aLz4NbpDYPavy4fau2VKiHvfR-7V86M8VRa1rCasv7JFvg9Eo0MLNMl6Fxi9R-P75X_DgRu8u_fb6bv95bnWtpJxowrFyaEswTq0QI3rFbciDdDH5vdutj6gannZVtMOTggVgn8cbjFjgwPdPokZuUULx0y2l46vl8AUB-2zOmhh5SFPt0SV2jCMNe2442kO4942vvx_MCoVKmgNLIDhcMVub2IMQgM9L6ZqEtP0MZf48zwcBSyred3PRKVPpV87wCT80pTQ8C3M2Fkq4DSOXOGZjbj-hQbnCLrMO3o0_-dca3yOLKlBD0O6pmYJdffw_fcskOh4fnlv7UZu8vq8pIPrJV2rvi-dSC5Cd-qmDi-vT-276pNv9A7qU9a5pv3OvJFUYYYOxrse0we3mpVeTmsRwQcMkPzHZaE6rd4U78w6bVu2mteeIFpdA2MCu38KE5Prwy7k5NAnMCcbzvAC71iSGpABV9nLS77F3AjJNuWkmzLUvhWC2lgc5bdvGufPdUS0uFbA0G8gJnhCQr-UB3btFNEFzaMLDaf"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bb6f93a661bd9e8006ad1dd83e5e887d287ae5f1ff5c6d2cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bb6f93a661bd9e8006ad1dd83e5e887d287ae5f1ff5c6d2cd",
+     "reasoningEncryptedContent": "gAAAAABq0d2E7nOP2V-cOXs_KJQ6yZZsrezl5NUiayfo8BG8yUlQPbT67iQh3vdAoNnEpuT7xEC0lymcfAbrZAHGL9ijtsJaowkORQMiSkzQzTASiL6E5AJN_wkoL0Tnagz8SdiORHaD72qETuGXwcrI4jgNufJBYHrEqOVNH3gD0ixpIAy1vkqKoieGfbIJps6hsmfAfFmp3k8wjcy14OG5-ae3aRSX0FmpmH4KXXeVloaDpBRNXnyrnGUAY9MS5M-suiCWuWOIV0WElIIxUSLHcVgPYEcJ3P0w-V9QqvUHhtPJXSK_x8shePcSZSoY20zASmT_G63B0SvADmtXMNG_9lnBez02BghXTpk4COrKbt0hCSYyYuAilQRekNdL1IkhgTt5RRqURsGC2pao8P03kmsPDq3dQN7MtlyHJV9G3Z_lBMcECP8LqFxcNMiSrMyAAwC8AvmdLCVA7tcvUFmB4Cex9uifkmuDZ80I3NMe28UwQ6pw_Pb8T9YIxBKodADqQcowfAaijt1iC3AsZ7j_jOZeT-Y1zgepmx9JBYahzn2UXQOh_wxkRmhXLZfpd1l2vLFT-LztnvPKNrA1_hnOOkWTmEOlkAMOebAwu5saTbiUbeRGtHPPAwKD87aEkobhRs9lTcBgfWNC7aIKhaaNRt-p4fwg-314DW9rfjC29R92vFf2nTwmDFtvd59fBpnqP7VuLR-IWAkVHWC_lb4UKnSi3P8d4L8dDvQ6VLWcnaKubDdPw37pu1qFGhL07tU9hJJjK_W8e1HG6dg8EeuSSn7LpPsk46sJJTEVPrer9E-aZG3K4oNOMRfHfYQgMj-d0_doDtC-NV7dJwU_CkfGioErGQ-bk1xDJvtqKSu-bzJ2MZFP8eq0vMBcO3bgypNhj5Rqe6FuC7aeEOd0A_-zDSqNW2XsMhCQO4qeQFyyDwL5UhQKIr6r56RSM6qFcmi55Dn_WQI6wjNYfUjctCeyUWc4QbPTfagF3301j3K0GjdahQg2IkWPm-uIQJaBA2WhZwgi1oNJktDn7vd4qqlIBa-myvt79taw0riN_3au1NC_E5rTPrlfKrhhmkSLrsqlO4v6XhypiebUJCixU_S06Y91m1XfI6jQN3kYUa6YkdpAUYFMxJc2maule5QaaJI7Umnv-1Z_N-pw9i4_Yl_AsFhcMa96g87fQx39EOxBh5Mc2bKZXBYhp7M20gQ-lAIYu0yGxweglHsxWhm5lFXLjDzlTbVgrr_AR7CUq51rVDDkSMNluQ-5qvCH92W5xxFE9disUydNM1xW9dqbwqhaoESMVs-AmJUbCOJftzmrtJrKxEXzSQpa7h-Ji8n85iAXzY1czWpdbZQMw2Kw_T4WXFSV0T0p0sOawRb5dmbQUp-oIQlhMneMJwEJuy7ZaXS1jF77QMw3P-LLpUClaA_Khpj_1gkSAXkBpKBNHmTv1zKmjkcUS3J1ACWTbukVeZoprN1z1J_7KHPEnduQQpCrt9s42sqPgwtQETsjdzWhQFEWRqPzOqR6Rb3bToS1T1hEpJkXZCgrgkyxooBPkVmkYx7OHNz2oXezE0xgOqz_FBheSOYVcUSUCWtDufVvpa8MYPt23_qbG9WTPSSHuWokBVIX2x-H08dzhkt0o2c8LwZ2WiJjPc1MNhNUl3eNjMYTCImpVHMCueJ-8IhImkKm-iWbw4apcIWoOZzjPE67RSneBV4RU34QBPVf9AU4d8JJK1Axz1p5"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb6f93a661bd9e8006ad1dd84534887d2b15c97582eeea139",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb6f93a661bd9e8006ad1dd84534887d2b15c97582eeea139",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb6f93a661bd9e8006ad1dd84534887d2b15c97582eeea139",
+   "delta": "The CRM note says TSI lost its 2023 SGI bid on price: its contingency rate was four percentage points above the winner’s. That is the pricing lesson relevant to this RFP. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb6f93a661bd9e8006ad1dd84534887d2b15c97582eeea139",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb6f93a661bd9e8006ad1dd84534887d2b15c97582eeea139",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7857,
+     "noCache": 3,
+     "cacheRead": 6172,
+     "cacheWrite": 1682
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 74,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 7857,
+     "input_tokens_details": {
+      "cache_write_tokens": 1682,
+      "cached_tokens": 6172
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 7955
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb6f93a661bd9e8006ad1dd8337c487d29e36c5f1fef76d05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

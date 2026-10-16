@@ -102,7 +102,7 @@ export function movedOn(read: Record<string, number | string> | null, now: Recor
 }
 
 export const REFUSALS = {
-  ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Ask doesn't make changes here", next: "Make it on the page, with its own button." }),
+  ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Signet doesn't make changes here", next: "Make it on the page, with its own button." }),
   role_writer: () => ({ code: "not_allowed", did: "That change wasn't made", why: "your role reads this but doesn't change it", next: "A writer or a super admin can make it." }),
   role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
@@ -122,7 +122,7 @@ export const REFUSALS = {
   outside_no_card: () => ({
     code: "not_allowed",
     did: "That change wasn't made",
-    why: "this conversation read text from outside TSI, so Ask puts its changes on cards, and this act has none",
+    why: "this conversation read text from outside TSI, so Signet puts its changes on cards, and this act has none",
     next: "Make it on the page, with its own button.",
   }),
   act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
@@ -246,19 +246,19 @@ export const REFUSALS = {
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this can't sign in any more", next: "Someone who can should start it again." }),
   job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
 
-  signed_out: () => ({ code: "not_allowed", did: "Ask can't answer", why: "you're signed out", next: "Sign in again to use Ask." }),
+  signed_out: () => ({ code: "not_allowed", did: "Signet can't answer", why: "you're signed out", next: "Sign in again to use Ask." }),
   conversation_missing: () => ({ code: "not_allowed", did: "That conversation can't be opened", why: "it isn't one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
-  conversation_running: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "Ask is still working in it", next: "Delete it once that finishes." }),
+  conversation_running: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "Signet is still working in it", next: "Delete it once that finishes." }),
   conversation_card_waiting: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "its card on Needs you is still waiting", next: "Decide it first." }),
   conversation_title: () => ({ code: "invalid_input", did: "The name wasn't changed", why: "a conversation's name is 1 to 80 characters", next: "Type a shorter name, or press Esc to keep it." }),
   conversation_share_practice: () => ({ code: "invalid_input", did: "That conversation wasn't shared", why: "it read your practice RFP", next: "It stays yours." }),
   turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn isn't one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
-  flag_unfinished: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "only a finished answer can be", next: "Flag it once Ask has finished." }),
+  flag_unfinished: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "only a finished answer can be", next: "Flag it once Signet has finished." }),
   flag_note_long: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "what was wrong is 500 characters at most", next: "Say it shorter, or leave the line empty." }),
   message_empty: () => ({ code: "invalid_input", did: "Nothing was sent", why: "the message is empty", next: "Type a question first." }),
   edit_unfinished: () => ({ code: "invalid_input", did: "That question wasn't edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
   retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
-  retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Ask has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
+  retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Signet has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
   retry_moved_on: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "the conversation has moved on since", next: "Ask it again." }),
   // Keep going on a paused turn carries the same turn on.
   continue_not_paused: () => ({ code: "invalid_input", did: "Nothing was continued", why: "that answer isn't paused", next: "Ask again from the box." }),
@@ -284,18 +284,18 @@ export const REFUSALS = {
   insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table wasn't added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
   // D-215: notes for Ask. D-223: in a conversation that read outside text, only everyone's refuse.
   ask_note_words: (a: { did: string; why: string }) => ({ code: "invalid_input", did: a.did, why: a.why, next: "Write it as one short line, then try again." }),
-  ask_note_same: (a: { did: string; for: string; group: string }) => ({ code: "invalid_input", did: a.did, why: `Ask already has that note ${a.for}`, next: `Open Settings, ${a.group}, to see it.` }),
-  ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note wasn't kept", why: `Ask keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
-  ask_note_missing: () => ({ code: "not_allowed", did: "That note wasn't changed", why: "it isn't one of your notes or the team's, or it's already gone", next: "Open Settings to see the notes Ask reads." }),
+  ask_note_same: (a: { did: string; for: string; group: string }) => ({ code: "invalid_input", did: a.did, why: `Signet already has that note ${a.for}`, next: `Open Settings, ${a.group}, to see it.` }),
+  ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note wasn't kept", why: `Signet keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
+  ask_note_missing: () => ({ code: "not_allowed", did: "That note wasn't changed", why: "it isn't one of your notes or the team's, or it's already gone", next: "Open Settings to see the notes Signet reads." }),
   ask_note_outside: (a: { did: string }) => ({
     code: "not_allowed",
     did: a.did,
-    why: "this conversation read text from outside TSI, so Ask doesn't change notes for everyone here",
-    next: "Add or change it yourself in Settings, Everyone's notes for Ask.",
+    why: "this conversation read text from outside TSI, so Signet doesn't change notes for everyone here",
+    next: "Add or change it yourself in Settings, Everyone's notes for Signet.",
   }),
 
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
-  ask_acts_route_off: () => ({ code: "not_allowed", machine: "Ask can't act here." }),
+  ask_acts_route_off: () => ({ code: "not_allowed", machine: "Signet can't act here." }),
   as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),
   request_shape: (a: { says: string }) => ({ code: "invalid_input", machine: a.says }),
   turn_needs_path: () => ({ code: "invalid_input", machine: "A turn says which page the person is on." }),
@@ -304,12 +304,12 @@ export const REFUSALS = {
   conversation_rfp_missing: () => ({ code: "invalid_input", machine: "That RFP can't be found." }),
   conversation_one_rfp: () => ({ code: "invalid_input", machine: "Only a conversation about one RFP is filed under it." }),
   page_path: () => ({ code: "invalid_input", machine: "Name a page in the app by its path, such as /rfps/…/plan." }),
-  page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Ask can't read ${a.path} yet.` }),
+  page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Signet can't read ${a.path} yet.` }),
   page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
   // A pinned record that's forged, missing or not the person's to see reads the same.
   item_unread: () => ({ code: "invalid_input", machine: "Not found or not yours to see." }),
   // D-191: only a table Ask drew, from the person's own turn, is added; the client names the call, never the question.
-  insight_not_table: () => ({ code: "invalid_input", machine: "Only a table Ask drew can be added to Insights." }),
+  insight_not_table: () => ({ code: "invalid_input", machine: "Only a table Signet drew can be added to Insights." }),
 } satisfies Record<string, (...args: never[]) => Entry>;
 
 export type RefusalKey = keyof typeof REFUSALS;
@@ -329,23 +329,23 @@ export function sentence(entry: Entry): string {
  * error's own message.
  */
 export const NOTES = {
-  busy_answering: { did: "Nothing was sent", why: "Ask is still answering in this conversation", next: "Wait for it, or stop it." },
+  busy_answering: { did: "Nothing was sent", why: "Signet is still answering in this conversation", next: "Wait for it, or stop it." },
   /** Retry or Keep going pressed on a turn that is already running: which press started it can't be told from its row. */
-  busy_working: { did: "Nothing was done", why: "Ask is still working on this answer", next: "Wait for it, or stop it." },
-  busy_retrying: { did: "Nothing was tried again", why: "Ask is already trying this again", next: "Wait for its answer." },
-  busy_continuing: { did: "Nothing was continued", why: "Ask is already carrying this on", next: "Wait for its answer." },
-  over_allowance: { did: "Ask is paused", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
+  busy_working: { did: "Nothing was done", why: "Signet is still working on this answer", next: "Wait for it, or stop it." },
+  busy_retrying: { did: "Nothing was tried again", why: "Signet is already trying this again", next: "Wait for its answer." },
+  busy_continuing: { did: "Nothing was continued", why: "Signet is already carrying this on", next: "Wait for its answer." },
+  over_allowance: { did: "Signet is paused", why: "your AI allowance for this week is used up", next: "It starts again on Monday." },
   /** A super admin's allowance is for a day (D-207). */
-  over_allowance_day: { did: "Ask is paused", why: "your AI allowance for today is used up", next: "It starts again tomorrow." },
-  spend_pool: { did: "Ask stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
-  spend_people: { did: "Ask stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
-  provider_key: { did: "Ask stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },
-  provider_busy: { did: "Ask stopped", why: "the AI provider is busy", next: "Try again in a minute." },
-  provider_down: { did: "Ask stopped", why: "the AI provider didn't answer", next: "Try again in a minute." },
-  provider_refused: { did: "Ask stopped", why: "the AI provider refused this request", next: "Try again, or ask it in other words." },
-  tool_misused: { did: "Ask stopped", why: "it called a tool the wrong way", next: "Try again, or ask it in other words." },
-  no_answer: { did: "Ask stopped", why: "it gave no answer", next: "Try again, or ask it in other words." },
-  app_error: { did: "Ask stopped", why: "something went wrong in the app", next: "Try again, and tell a super admin if it keeps happening." },
+  over_allowance_day: { did: "Signet is paused", why: "your AI allowance for today is used up", next: "It starts again tomorrow." },
+  spend_pool: { did: "Signet stopped", why: "the team's AI allowance for this week is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
+  spend_people: { did: "Signet stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
+  provider_key: { did: "Signet stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },
+  provider_busy: { did: "Signet stopped", why: "the AI provider is busy", next: "Try again in a minute." },
+  provider_down: { did: "Signet stopped", why: "the AI provider didn't answer", next: "Try again in a minute." },
+  provider_refused: { did: "Signet stopped", why: "the AI provider refused this request", next: "Try again, or ask it in other words." },
+  tool_misused: { did: "Signet stopped", why: "it called a tool the wrong way", next: "Try again, or ask it in other words." },
+  no_answer: { did: "Signet stopped", why: "it gave no answer", next: "Try again, or ask it in other words." },
+  app_error: { did: "Signet stopped", why: "something went wrong in the app", next: "Try again, and tell a super admin if it keeps happening." },
 } satisfies Record<string, Omit<Shaped, "code">>;
 
 /** One of the panel's notes as the sentence a person reads. */
