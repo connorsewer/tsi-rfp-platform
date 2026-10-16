@@ -383,6 +383,12 @@ function carryUndoPreview(db: Db, i: { content_item_id: string; version: number 
   const t = takenFromRfps(db).find((x) => x.content_item_id === i.content_item_id && x.version === i.version);
   if (!t) return nope("That version didn't come from an RFP approval in the last month.");
   if (!t.current) return nope(`${quoted(t.title)} has changed since, so version ${t.version} stays.`);
+  if (t.added)
+    return {
+      says: `Archive ${quoted(t.title)}, the entry the library added from ${t.label} in ${t.rfp_name}, so drafting no longer uses it`,
+      shows: { entry: t.title, took_from: `${t.label} in ${t.rfp_name}`, approved_by: t.by },
+      versions: { [`content_items:${t.content_item_id}`]: t.version },
+    };
   return {
     says: `Put back the words ${quoted(t.title)} had before version ${t.version}, saved as version ${t.version + 1}`,
     shows: { entry: t.title, took_from: `${t.label} in ${t.rfp_name}`, approved_by: t.by },
@@ -890,7 +896,7 @@ export const LIBRARY_ACTIONS = {
   library_carry_undo: defineAction({
     name: "library_carry_undo",
     title: "Take back a version the library took from an RFP",
-    describe: "Puts back a library entry's words from before it took an answer approved on an RFP, as the entry's next version, approved by the person taking it back.",
+    describe: "Takes back what the library took from an answer approved on an RFP: the entry's earlier words come back as its next version, or an added entry is archived.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -900,7 +906,7 @@ export const LIBRARY_ACTIONS = {
     }),
     refresh: (i) => ["/content", "/content/inbox", `/content/${i.content_item_id}`],
     preview: (i, { db }) => carryUndoPreview(db, i),
-    lasting: "The words from before stay the entry's current version; the taken words stay in its history.",
+    lasting: "The words from before stay the entry's current version, or the added entry stays archived; the taken words stay in its history.",
     run: (i, { db, principal }) => {
       const r = undoCarry(db, { content_item_id: i.content_item_id, version: i.version, actor_id: principal.actor_id });
       return r.ok ? { ok: true as const, message: r.message, id: i.content_item_id } : nope(r.message);

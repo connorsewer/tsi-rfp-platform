@@ -7,13 +7,13 @@ import type { DiffPart } from "@/lib/export/changes-view";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { DAY_MS } from "@/lib/time/day";
-import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { APPROVED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
-import { editContentItem } from "./edit";
+import { createContentItem, editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
 import { clientNamedIn, splitClientLines } from "./client-lines";
@@ -88,6 +88,8 @@ export interface CarryReport {
   rechecked: Array<{ content_item_id: string; response_item_id: string; actor_id: string }>;
   /** Entries that took the approved words as their next version. */
   revised: Array<{ content_item_id: string; response_item_id: string; actor_id: string; version: number }>;
+  /** New entries made from approved answers with nothing close in the library (step 4). */
+  added: Array<{ content_item_id: string; response_item_id: string; actor_id: string }>;
 }
 
 type Answer = { r: typeof response_items.$inferSelect; rfp_name: string; label: string };
@@ -206,11 +208,11 @@ function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Se
   return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
 }
 
-function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
+function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): boolean {
   const { r, rfp_name, label } = a;
   const actor_id = r.owner_approved_by!;
   const target = reviseTarget(db, r, decided);
-  if (!target) return;
+  if (!target) return false;
   const { c, e, text, client } = target;
   const edited = editContentItem(db, {
     content_item_id: e.content_item_id,
@@ -223,10 +225,62 @@ function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): v
     base_version: e.version,
     keep_trust: true,
   });
-  if (!edited.ok) return;
+  if (!edited.ok) return false;
   const note = withConditions(db, e, `Version ${edited.version} approved as ${label} in ${rfp_name} by this person.`);
   promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
   report.revised.push({ content_item_id: e.content_item_id, response_item_id: r.response_item_id, actor_id, version: edited.version });
+  return true;
+}
+
+/** The condition a new entry from an RFP answer is approved with (step 4). */
+export const firstUsedFor = (rfp_name: string) => `First used for ${rfp_name}. Check it fits before reusing it.`;
+
+/**
+ * Step 4. New: the answer has nothing close in the library (no entry in the judge band, or Jev
+ * read the closest as a different answer), no flagged claim, and a question that doesn't name the
+ * client. It becomes a new entry, approved with the condition "First used for <RFP>", when the
+ * approver owns its subject area or is a super admin. The client's lines stay on the RFP (step 3);
+ * an answer written for the client throughout stays in the Inbox.
+ */
+type NewTarget = { c: NonNullable<ReturnType<typeof approvedCandidate>>; text: string; client: string | null };
+
+function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): NewTarget | null {
+  const c = approvedCandidate(db, r.response_item_id);
+  if (!c || decided.has(c.id) || c.kind !== "create" || c.flags.length || !r.owner_approved_by) return null;
+  // A close entry Jev hasn't read may be the same answer: a person decides, or the read does.
+  if (c.match && typeof c.match.same !== "number") return null;
+  if (!trustedFor(db, r.owner_approved_by, { owner_id: null, domain_tags: c.domains })) return null;
+  const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
+  const names = [rfp?.issuer ?? "", rfp?.short ?? ""];
+  // The question becomes the entry's title, so one naming the client waits for a person to retitle it.
+  if (clientNamedIn(names, c.question)) return null;
+  const split = splitClientLines("", c.text, names);
+  if (split.kind === "held") return null;
+  return split.kind === "split" ? { c, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, text: c.text, client: null };
+}
+
+function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
+  const { r, rfp_name, label } = a;
+  const actor_id = r.owner_approved_by!;
+  const target = addTarget(db, r, decided);
+  if (!target) return;
+  const { c, text, client } = target;
+  const created = createContentItem(db, {
+    title: c.question,
+    body: text,
+    domain_tags: c.domains,
+    line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
+    actor_id,
+    note: `From the approved answer to ${label} in ${rfp_name}.${client ? ` The lines naming ${client} stayed on the RFP.` : ""}`,
+    origin: "rfp_answer",
+    origin_ref: r.response_item_id,
+    candidate: c.id,
+  });
+  if (!created.ok) return;
+  decided.add(c.id);
+  const note = `Approved as ${label} in ${rfp_name} by this person.\n${CONDITIONS_PREFIX}${firstUsedFor(rfp_name)}`;
+  promoteContentItem(db, { content_item_id: created.item.content_item_id, to: "approved_with_conditions", actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
+  report.added.push({ content_item_id: created.item.content_item_id, response_item_id: r.response_item_id, actor_id });
 }
 
 /**
@@ -235,10 +289,10 @@ function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): v
  */
 export function carryApprovals(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string } = {}): CarryReport {
   const answers = dueAnswers(db, opts);
-  const report: CarryReport = { answers: answers.length, rechecked: [], revised: [] };
+  const report: CarryReport = { answers: answers.length, rechecked: [], revised: [], added: [] };
   if (!answers.length) return report;
   const decided = decidedIds(db);
-  for (const a of answers) if (!recheck(db, a, report)) revise(db, a, decided, report);
+  for (const a of answers) if (!recheck(db, a, report) && !revise(db, a, decided, report)) add(db, a, decided, report);
   return report;
 }
 
@@ -271,6 +325,8 @@ export interface TakenVersion {
   current: boolean;
   /** The client whose lines stayed on the RFP (step 3), if any did. */
   client: string | null;
+  /** A new entry made from the answer (step 4), not the next version of one. */
+  added: boolean;
 }
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
@@ -279,7 +335,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
   const edits = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, "content.edited"), gte(workflow_events.event_at, since), like(sql`json_extract(${workflow_events.metadata}, '$.candidate')`, "response_item:%")))
+    .where(and(inArray(workflow_events.event_type, ["content.edited", "content.created"]), gte(workflow_events.event_at, since), like(sql`json_extract(${workflow_events.metadata}, '$.candidate')`, "response_item:%")))
     .orderBy(desc(workflow_events.sequence))
     .all();
   if (!edits.length) return [];
@@ -328,7 +384,9 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       label: answer.source_label ?? `#${answer.ordinal + 1}`,
       by: actorName(e.actor_id, roster),
       at: e.event_at,
-      current: entry.version === meta.version,
+      // A new entry someone has since retired is no longer the library's to take back.
+      current: entry.version === meta.version && !isRetired(entry.trust_status),
+      added: e.event_type === "content.created",
       client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
     });
   }
@@ -346,6 +404,11 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
   if (!taken.current) return { ok: false, message: `“${taken.title}” has changed since, so version ${input.version} stays. Edit the entry to change its words.` };
   const entry = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get()!;
   if (!trustedFor(db, input.actor_id, entry)) return { ok: false, message: "Only the entry's owner, an owner of its subject area or a super admin can take back an approved version. You can edit the entry, which sends it to review." };
+  // A new entry has no words from before: taking it back archives it, and its words stay in its history.
+  if (taken.added) {
+    promoteContentItem(db, { content_item_id: entry.content_item_id, to: "archived", actor_id: input.actor_id, note: `Took back the entry the library added from ${taken.label} in ${taken.rfp_name}.` });
+    return { ok: true, message: "Took it back. The entry is archived, so drafting no longer uses it." };
+  }
   const before = db
     .select()
     .from(content_item_versions)
@@ -372,6 +435,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
 
 export type CarryLine =
   | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; client?: string | null }
+  | { state: "will_add"; title: string; candidate_id: string; when: CarryWhen; client: string | null; condition: string }
   | { state: "kept"; candidate_id: string };
 
 /**
@@ -397,6 +461,10 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
     return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version } : null;
   }
   const target = reviseTarget(db, r, new Set());
-  return target ? { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client } : null;
+  if (target) return { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client };
+  const fresh = addTarget(db, r, new Set());
+  if (!fresh) return null;
+  const rfp_name = db.select({ n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get()?.n ?? "";
+  return { state: "will_add", title: fresh.c.question, candidate_id, when: carryWhen(), client: fresh.client, condition: firstUsedFor(rfp_name) };
 }
 
