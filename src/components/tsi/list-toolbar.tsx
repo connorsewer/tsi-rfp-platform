@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * holds, in this order, the views (a Segmented track), the facets, Find, then the secondary acts at
  * the end. From a tablet's width up it is one row that never wraps: Find gives up width first, then
  * a track that won't fit becomes a select (sub-nav.tsx measures the row). Narrower, two rows: the
- * views and facets, then Find and the acts.
+ * views and facets, then Find and the acts, Find on a line of its own where they won't share one.
  */
 export function ListToolbar({ filters, find, acts, className }: { filters?: React.ReactNode; find?: React.ReactNode; acts?: React.ReactNode; className?: string }) {
   return (
@@ -17,7 +17,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
       <div className="flex flex-col gap-2 @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
         {filters && <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">{filters}</div>}
         {(find || acts) && (
-          <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">
             {find}
             {acts && <div className="flex shrink-0 items-center gap-2 @3xl/bar:contents">{acts}</div>}
           </div>
@@ -39,7 +39,7 @@ export const FindField = forwardRef<HTMLInputElement, { value: string; onChange:
     <label
       data-shrink
       className={cn(
-        "flex h-(--control-h) min-w-36 flex-1 items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus @3xl/bar:ml-auto @3xl/bar:max-w-[280px]",
+        "flex h-(--control-h) min-w-36 flex-1 basis-full items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus @3xl/bar:ml-auto @3xl/bar:max-w-[280px] @3xl/bar:basis-auto",
         className,
       )}
     >

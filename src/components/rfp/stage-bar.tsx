@@ -89,6 +89,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   // its pane, and opens out a step once the step before it would fit again.
   const widths = useRef<{ path: string; at: number[] }>({ path: pathname, at: [] });
   const [fade, setFade] = useState({ start: false, end: false });
+  const [ownLine, setOwnLine] = useState(false);
   useLayoutEffect(() => {
     const nav = navRef.current;
     const row = nav?.parentElement;
@@ -106,6 +107,9 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       const start = nav.scrollLeft > 1;
       const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
       setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+      // "Waiting on you" keeps its slot beside the stages while both fit (its 256 px minimum and the row's gap);
+      // where they don't, it takes its own line under them, left-aligned as on a phone, never squeezed in at the edge.
+      setOwnLine(nav.scrollWidth + parseFloat(rs.columnGap || "0") + 256 > room + 1);
     };
     check();
     const ro = new ResizeObserver(check);
@@ -208,7 +212,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
           )}
         </nav>
         {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
-        {status && <div className="ml-auto flex min-w-64 flex-1 justify-end @max-xl:ml-0 @max-xl:min-w-0 @max-xl:basis-full @max-xl:justify-start @max-xl:py-1.5">{status}</div>}
+        {status && <div className={cn("flex", ownLine ? "min-w-0 basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}>{status}</div>}
       </div>
       {/* A stage's views always sit in one place, on their own row under the stages. */}
       {views && (
