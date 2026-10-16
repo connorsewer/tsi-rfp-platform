@@ -114,7 +114,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         ) : (
           <>
             <p className="text-title-sm font-semibold tabular-nums">
-              {approvedCount.toLocaleString()} of {questions.toLocaleString()} approved
+              {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
               {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
             </p>
             {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
@@ -123,7 +123,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity.</p>
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. The app never sends these files; a person does.</p>
     </>
   );
 

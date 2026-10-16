@@ -187,7 +187,13 @@ export function AuthorizationForm({
         placeholder="Who agreed to each unmet item, and how"
       />
       <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="What makes this package ready" />
-      <ActFooter act="Authorize submission" primary={primary} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
+      {/* Rule 10: while items block it, the act stays pressable (a condition is the way past them) but is not the page's ink act. */}
+      {unmet.length > 0 && unmetListedAt && (
+        <p className="text-table text-pretty text-muted-foreground">
+          Readiness still has blocking items. To authorize anyway, write a condition for each in Conditions.
+        </p>
+      )}
+      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
     </form>
   );
 }

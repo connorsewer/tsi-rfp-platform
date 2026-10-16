@@ -255,10 +255,13 @@ export function ActFooter({
   note,
   verb,
   primary = true,
+  variant,
   cancel,
   className,
 }: {
   act: React.ReactNode;
+  /** The button's look when it is not the page's ink act (a blocked act stays pressable but outlined). */
+  variant?: React.ComponentProps<typeof SubmitButton>["variant"];
   /** On the footer's stack: a sheet's pinned band ("border-t px-5 py-3.5"). */
   className?: string;
   /** A Cancel (or Close) that sits on the button's row, so it isn't a line of its own. */
@@ -281,7 +284,7 @@ export function ActFooter({
         </FormError>
       )}
       <ActStack records={<RecordsAs actorName={actorName} note={note} verb={verb} />} className={className}>
-        <SubmitButton missing={missing} pending={pending} primary={primary}>
+        <SubmitButton missing={missing} pending={pending} primary={primary} variant={variant}>
           {act}
         </SubmitButton>
         {cancel}

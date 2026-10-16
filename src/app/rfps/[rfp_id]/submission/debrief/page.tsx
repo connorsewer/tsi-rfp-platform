@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonVariants } from "@/components/ui/button";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -162,9 +160,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 className="py-0"
                 title="No outcome yet. It's recorded here once the receipt is in."
                 action={
-                  <Link href={`/rfps/${rfp_id}/submission#s-receipt`} className={buttonVariants({ variant: "default" })}>
-                    Record the receipt on Submit
-                  </Link>
+                  <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
                 }
               />
             )
