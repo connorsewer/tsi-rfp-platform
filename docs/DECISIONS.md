@@ -1262,3 +1262,12 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **D-141 on the add card.** Add from the library marks a restricted document with its restriction, as the library's own page does, and says to check it before it goes to the buyer.
 - Not an Ask change: Ask's views and manual are as they were.
 - `src/lib/exhibits/package.ts`, `src/lib/export/{docx,word,submission,submission-page,package-zip}.ts`, `src/app/rfps/[rfp_id]/export/{page.tsx,package/route.ts}`, `src/app/rfps/[rfp_id]/exhibits/page.tsx`, `src/components/exhibits/exhibits-view.tsx`.
+
+## D-244 · 2026-10-16 · The Word draft keeps the RFP's heading levels and numbers, and its bulleted questions
+- **Why.** Nikki's FAU review (16 Oct): the proposal wrote the RFP's Heading 1 as Word Heading 2 (one level under "Proposal response", D-177), headings went out without the RFP's numbers ("Purpose" for "1. Purpose"), bulleted questions lost their bullet, and "3 Provider Credentialing" was missing because it and "3.1 Initial Credentialing" both read as Heading 4, so 3.1 closed 3 before anything sat under it.
+- **Levels.** The proposal writes the RFP's heading N as Word Heading N (every template has Heading 1 to 9). TSI's templates give Heading 1 a page break before it and set Heading 4 in Times New Roman; that is the template's look, left as it is.
+- **Numbers.** Every Word export (proposal, working copy, approved answers) writes a heading as its number, a space, then its words ("3.1 Scope of Work"), unless the words already start with it. The working copy's upload treats those lines as the app's own words.
+- **Nesting.** A heading whose number starts the next one's ("3" over "3.1"), or an unnumbered heading with nothing under it right before one at the same level, stays open over it, and the child goes one level deeper (headings at most Heading 5, questions Heading 6). Levels decide everything else, so "1. Purpose" under "3.1" stays under it. The stored levels don't change; marking "3" Heading 3 on Requirements still gives the cleanest result.
+- **Bullets.** A question whose first passage was a bullet (a typed "•" or a Word bullet list) takes TSI Question Bullet when the template has it, else the question's usual look.
+- Not a key mover: no prompt, Ask or data change.
+- `src/lib/extract/outline.ts`, `src/lib/export/{word,docx,word-extras}.ts`, `src/lib/export/proposal/{build,fill}.ts`.
