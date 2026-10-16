@@ -778,7 +778,7 @@ export function AskExpertSheet({
               <p className="text-table leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
             </div>
             {made && who ? (
-              <LinkBox path={made.path} expiresAt={made.expires_at} who={who} emailedTo={made.emailed_to} />
+              <LinkBox path={made.path} expiresAt={made.expires_at} who={who} emailedTo={made.emailed_to} desk />
             ) : drafted.to ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button

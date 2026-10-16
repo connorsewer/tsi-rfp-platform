@@ -117,6 +117,11 @@ export interface RefineOptions {
   correlation_id?: string;
   now?: Date;
   onProgress?: (message: string) => void;
+  /**
+   * D-226 step 6: Jev reads only whether these entries contradict another (conflict pairs that
+   * touch one of them). Every other pair keeps its cached verdict or waits for a full run.
+   */
+  judgeOnly?: ReadonlySet<string>;
 }
 
 export interface RefineReport {
@@ -302,16 +307,18 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   }
 
   queue.sort((x, y) => y.a.usage + y.b.usage - (x.a.usage + x.b.usage));
-  if (deps && queue.length) {
-    say(`${queue.length} pairs for Jev (cap ${maxJudge})`);
+  const only = opts.judgeOnly;
+  const toJudge = only ? queue.filter((j) => j.kind === "conflict" && (only.has(j.a.id) || only.has(j.b.id))) : queue;
+  if (deps && toJudge.length) {
+    say(`${toJudge.length} pairs for Jev (cap ${maxJudge})`);
     let next = 0;
     const worker = async () => {
-      while (next < queue.length) {
+      while (next < toJudge.length) {
         if (report.judge_calls >= maxJudge) {
           report.stopped = "judge_cap";
           return;
         }
-        const job = queue[next++];
+        const job = toJudge[next++];
         report.judge_calls++;
         const question = job.kind === "same" ? interchangeableQuestion() : contradictsQuestion();
         try {

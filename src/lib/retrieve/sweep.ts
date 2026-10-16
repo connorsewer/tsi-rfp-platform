@@ -5,6 +5,8 @@ import { factProposals, forgetProposals } from "@/lib/facts/proposals";
 import { stewardCounts } from "@/lib/facts/stewardship";
 import { runEditProposalSweep } from "@/lib/library/edit-proposals";
 import { carryApprovals } from "@/lib/library/carry";
+import { readContradictions, type ContradictionRead } from "@/lib/library/loop-health";
+import type { RefineDeps } from "./refine";
 import { refreshFactLinks } from "@/lib/library/fact-links";
 import { invalidateIndex } from "./embeddings";
 import { reindexAll, rawClient } from "./fts";
@@ -13,7 +15,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 
 /**
- * D-101. The weekly library sweep. Model-free: it puts back in step what drifts
+ * D-101. The weekly library sweep. Model-free but for one read (D-226 step 6, below): it puts back in step what drifts
  * without a person (the word index, leftover vectors, fact links for gone entries or facts) and
  * counts what needs one: facts due for a check or with no owner, facts the library proposes, and
  * facts checks on changed text (those need Jev, so the Library's cleanup runs them). It also
@@ -31,6 +33,8 @@ export interface SweepReport {
   facts: { total: number; due: number; unowned: number; proposed: number };
   /** D-096: edits people made again across RFPs, offered back to their entries. Null when the step failed. */
   edits: { compared: number; proposals: number } | null;
+  /** D-226 step 6: Jev's read of the entries the library took from RFPs since the last sweep. Null without a judge, or when it failed. */
+  contradictions?: ContradictionRead | null;
 }
 
 export interface LastSweep {
@@ -38,7 +42,12 @@ export interface LastSweep {
   report: SweepReport;
 }
 
-export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_id?: string; now?: Date } = {}): Promise<SweepReport> {
+/**
+ * `refine` is Jev, for step 6's contradiction read; the boot schedule passes it (`liveRefine`).
+ * Without it the sweep stays model-free.
+ */
+export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_id?: string; now?: Date; refine?: RefineDeps } = {}): Promise<SweepReport> {
+  const last = lastSweep(db);
   const before = libraryHealth(db);
   const client = rawClient(db);
   const fixed = { word_index: 0, vectors: 0, fact_links: 0 };
@@ -83,6 +92,17 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
     log.error("sweep", "carrying approvals failed", { err });
   }
 
+  // Step 6: whether what the library took since the last sweep contradicts another entry. Flags only.
+  let contradictions: ContradictionRead | null = null;
+  if (opts.refine) {
+    try {
+      const since = last?.at ?? new Date((opts.now ?? new Date()).getTime() - SWEEP_EVERY_DAYS * DAY_MS).toISOString();
+      contradictions = await readContradictions(db, opts.refine, { since, correlation_id: opts.correlation_id });
+    } catch (err) {
+      log.error("sweep", "contradiction read failed", { err });
+    }
+  }
+
   forgetProposals(db);
   const steward = stewardCounts(db);
   const report: SweepReport = {
@@ -90,6 +110,7 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
     after: libraryHealth(db),
     fixed,
     edits,
+    contradictions,
     facts: { total: steward.facts, due: steward.due, unowned: steward.unowned, proposed: factProposals(db).length },
   };
   recordEvent(db, {
@@ -108,8 +129,14 @@ export function lastSweep(db: Db): LastSweep | null {
 }
 
 /** Runs the sweep when the last one is a week old (or there never was one). Cheap to call often. */
-export async function maybeSweep(db: Db, now = Date.now()): Promise<SweepReport | null> {
+export async function maybeSweep(db: Db, now = Date.now(), refine?: RefineDeps): Promise<SweepReport | null> {
   const last = lastSweep(db);
   if (last && now - Date.parse(last.at) < SWEEP_EVERY_DAYS * DAY_MS) return null;
-  return runLibrarySweep(db, { now: new Date(now) });
+  return runLibrarySweep(db, { now: new Date(now), refine });
+}
+
+/** Jev, as the Library's cleanup reads with it, for the scheduled sweep. Loaded only when the sweep runs. */
+export async function liveRefine(): Promise<RefineDeps> {
+  const { judge } = await import("@/lib/ai-gateway/judge");
+  return { judge: (state, questions, o, d) => judge(state, questions, o, d) };
 }
