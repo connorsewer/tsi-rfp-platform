@@ -139,6 +139,7 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, confirm, place }: { r
         {/* A plain paragraph: the menu's group label needs a group around it. */}
         <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">
           {count(waiting, "answer", "answers")} would go somewhere other than our Word response. Signet suggested each from its file, answer cell and answer type. A heading&rsquo;s place covers the questions under it.
+          {suggested > waiting && ` Confirm all includes the ${suggested - waiting} going in Word.`}
         </p>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>
