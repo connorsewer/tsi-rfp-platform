@@ -35,7 +35,7 @@ export function exhibitFileProblem(file_name: string, size_bytes: number): strin
   const ext = extensionOf(cleanName(file_name));
   if (!(EXHIBIT_TYPES as readonly string[]).includes(ext)) return `${ext || "A file without an extension"} can't be an exhibit. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
   if (!size_bytes) return "That file is empty.";
-  if (PICTURE_TYPES.includes(ext) && size_bytes > PICTURE_LIMIT_MB * 1024 * 1024) return `That picture is ${formatBytes(size_bytes)}. A picture can be up to ${PICTURE_LIMIT_MB} MB; save a smaller copy and add that.`;
+  if (PICTURE_TYPES.includes(ext) && size_bytes > PICTURE_LIMIT_MB * 1024 * 1024) return `That picture is ${formatBytes(size_bytes)}. A picture can be up to ${PICTURE_LIMIT_MB} MB. Save a smaller copy and add that.`;
   if (size_bytes > UPLOAD_LIMIT_BYTES) return `That file is ${formatBytes(size_bytes)}. Exhibits take files up to ${UPLOAD_LIMIT_MB} MB.`;
   return null;
 }

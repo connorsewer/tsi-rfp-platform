@@ -70,7 +70,7 @@ describe("a picture's display copy", () => {
 
 describe("an exhibit picture's size", () => {
   it("is refused over 25 MB, while other exhibits keep the 50 MB limit", () => {
-    expect(exhibitFileProblem("Photo.jpg", 26 * 1024 * 1024)).toMatch(/A picture can be up to 25 MB/);
+    expect(exhibitFileProblem("Photo.jpg", 26 * 1024 * 1024)).toMatch(/A picture can be up to 25 MB\. Save a smaller copy and add that\./);
     expect(exhibitFileProblem("Report.pdf", 26 * 1024 * 1024)).toBeNull();
   });
 });
@@ -103,7 +103,7 @@ describe("the AI's read of a picture", () => {
   it("isn't queued unless PICTURE_READ=on", async () => {
     const db = openDb(":memory:");
     vi.stubEnv("PICTURE_READ", undefined);
-    expect(queuePictureRead(db, { version_id: "v", mime: "image/png", sha256: "a".repeat(64) }, "rfp")).toBeNull();
+    expect(queuePictureRead(db, { version_id: "v", mime: "image/png", sha256: "a".repeat(64), name: "Org chart.png" }, "rfp")).toBeNull();
     vi.unstubAllEnvs();
   });
 });
@@ -175,7 +175,10 @@ describe("a graphic in an answer, as Ask reads it", () => {
     db.insert(S.exhibit_versions).values({ version_id: "v1", exhibit_id: "e1", n: 1, name: "Org chart.png", ext: ".png", mime: "image/png", size_bytes: 1, sha256: pic, stored_path: "x", how: "upload", added_by: "joanna.neal" }).run();
     db.insert(S.rfp_exhibits).values({ exhibit_id: "e1", rfp_id, version_id: "v1", added_by: "joanna.neal" } as typeof S.rfp_exhibits.$inferInsert).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png");
-    db.insert(S.picture_reads).values({ sha256: pic, status: "read", description: "An org chart [draft]\nof the team.", words: "Pat Lee" }).run();
+    // A failed read reads as the name alone, never an empty description.
+    db.insert(S.picture_reads).values({ sha256: pic, status: "failed", message: "The AI service didn't answer." }).run();
+    expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png");
+    db.update(S.picture_reads).set({ status: "read", description: "An org chart [draft]\nof the team.", words: "Pat Lee" }).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png, An org chart draft of the team.");
   });
 });

@@ -15,9 +15,9 @@ import { pictureReadOn, readOf } from "./reads";
 export const PICTURE_READ_KIND = "picture_read";
 
 /** Queues the read of an exhibit version's picture: nothing when reading is off, it isn't a PNG or JPEG, or its bytes were read before. */
-export function queuePictureRead(db: Db, v: { version_id: string; mime: string; sha256: string }, rfp_id: string) {
+export function queuePictureRead(db: Db, v: { version_id: string; mime: string; sha256: string; name: string }, rfp_id: string) {
   if (!pictureReadOn() || !hasDisplayCopy(v.mime) || readOf(db, v.sha256)) return null;
-  return enqueue(db, { kind: PICTURE_READ_KIND, rfp_id, correlation_id: v.version_id, progress_message: "Reading a picture", payload: { version_id: v.version_id } });
+  return enqueue(db, { kind: PICTURE_READ_KIND, rfp_id, correlation_id: v.version_id, progress_message: `Reading ${v.name}`, payload: { version_id: v.version_id } });
 }
 
 defineJobKind(PICTURE_READ_KIND, {
@@ -29,7 +29,8 @@ defineJobKind(PICTURE_READ_KIND, {
     const bytes = versionBytes(v);
     if (!bytes) throw new Error("The picture's file is missing.");
     const r = await readPicture(db, gateway, { sha256: v.sha256, bytes, mime: v.mime, name: v.name, rfp_id: job.rfp_id, spend_owner: v.added_by });
-    const message = r.status === "read" || r.status === "already" ? "Read the picture." : (r.message ?? "The picture wasn't read.");
-    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, status: r.status }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+    // The tray line names the file; a failed read says the picture itself is fine (Design, #673).
+    const message = r.status === "read" || r.status === "already" ? `Read ${v.name}.` : `Couldn't read ${v.name}. The picture is saved and still works.`;
+    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, status: r.status, ...(r.message ? { reason: r.message } : {}) }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
   },
 });
