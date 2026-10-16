@@ -9,7 +9,7 @@ import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
-import { carryApprovals, carryLine, takenFromRfps, trustedFor, undoCarry } from "./carry";
+import { carryApprovals, carryLine, confirmApprovals, entryTitle, othersApprovals, takenFromRfps, trustedFor, undoCarry } from "./carry";
 import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { editContentItem } from "./edit";
 import { sourceChanges } from "./source-changes";
@@ -463,5 +463,70 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     expect(takenFromRfps(db)[0].current).toBe(false);
     expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 1, archived: true });
     expect(carryApprovals(db).added).toHaveLength(0);
+  });
+});
+
+describe("othersApprovals and confirmApprovals: other people's approvals as one batch (D-226 step 5)", () => {
+  it("offers a writer's approvals to the entry's owner as one batch, and confirming takes them under the owner's name", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { by: "neil.writer" });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(0);
+    expect(othersApprovals(db, "neil.writer")).toEqual([]);
+    const [b] = othersApprovals(db, "nikki.parker");
+    expect(b).toMatchObject({ approver_id: "neil.writer", person_id: s.neil.person_id, approver: "Neil Writer", rfp_id: s.rfp.rfp_id, rfp_name: "FAU collections" });
+    expect(b.items).toEqual([{ response_item_id: s.a.response_item_id, requirement_id: s.a.requirement_id, label: "3.1", kind: "revise" }]);
+
+    const r = confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "Confirmed. The library took 1 next version from FAU collections." });
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted", approver_id: "nikki.parker" });
+    const [ledger] = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all();
+    expect(ledger).toMatchObject({ actor_id: "nikki.parker" });
+    expect(ledger.note).toContain("Version 2 approved as 3.1 in FAU collections by Neil Writer and confirmed by this person.");
+    expect(othersApprovals(db, "nikki.parker")).toEqual([]);
+    expect(takenFromRfps(db)[0]).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2 });
+    expect(confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("shows nobody a batch they couldn't confirm, and skips answers kept for their RFP", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { by: "neil.writer" });
+    person(db, "Dana Writer", "dana.writer");
+    s.ship([s.a.response_item_id]);
+    expect(othersApprovals(db, "dana.writer")).toEqual([]);
+    expect(confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "dana.writer" }).ok).toBe(false);
+    expect(entryOf(db, s.entry.content_item_id).version).toBe(s.entry.version);
+
+    decideCandidate(db, { candidate_id: `response_item:${s.a.response_item_id}`, decision: { as: "dismiss", note: "Kept for this RFP only." }, actor_id: "nikki.parker" });
+    expect(othersApprovals(db, "nikki.parker")).toEqual([]);
+  });
+
+  it("counts new entries and rechecks in the batch too", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    ensureFts(db);
+    reindexAll(db);
+    const reused = s.answer(MFA, { owner_approved_by: "neil.writer" });
+    const fresh = s.answer(DR, { owner_approved_by: "neil.writer", created_at: "2026-10-19T09:00:00.000Z" });
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
+    s.ship([reused.response_item_id, fresh.response_item_id]);
+    expect(carryApprovals(db)).toMatchObject({ rechecked: [], revised: [], added: [] });
+    const [b] = othersApprovals(db, "connor.admin");
+    expect(b.items.map((i) => i.kind).sort()).toEqual(["add", "recheck"]);
+    const r = confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "connor.admin" });
+    expect(r.ok && r.message).toBe("Confirmed. The library took 1 new entry, 1 recheck from FAU collections.");
+    expect(r.ok && r.report.added).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
+  });
+});
+
+describe("entryTitle", () => {
+  it("drops the RFP's numbering from a question, and nothing else", () => {
+    expect(entryTitle("3.2.1 Describe your MFA.")).toBe("Describe your MFA.");
+    expect(entryTitle("4. Describe your MFA.")).toBe("Describe your MFA.");
+    expect(entryTitle("(b) Describe your MFA.")).toBe("Describe your MFA.");
+    expect(entryTitle("2026 plans for MFA")).toBe("2026 plans for MFA");
+    expect(entryTitle("24/7 support?")).toBe("24/7 support?");
   });
 });

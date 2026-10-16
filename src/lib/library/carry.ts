@@ -159,27 +159,48 @@ function changedSince(db: Db, content_item_id: string, at: string): boolean {
     .get();
 }
 
-/** Reuse: the entry's own words went out, so the approval counts as its recheck. */
-function recheck(db: Db, a: Answer, report: CarryReport): boolean {
-  const { r, rfp_name, label } = a;
-  const actor_id = r.owner_approved_by!;
+/**
+ * Whose approval the library takes the words under: the person who approved them on the RFP, or
+ * (step 5) an owner confirming someone else's approval, whose name the note gives as well.
+ */
+type By = { actor_id: string; approver: string | null };
+
+const byApprover = (r: typeof response_items.$inferSelect): By => ({ actor_id: r.owner_approved_by!, approver: null });
+const approvedBy = (by: By) => (by.approver ? `by ${by.approver} and confirmed by this person` : "by this person");
+
+/**
+ * Reuse: the entries the answer sent word for word. `matched` says the words were an entry's own
+ * (so the answer is no next version of anything); `entries` are the ones this person's approval rechecks.
+ */
+function recheckTargets(db: Db, r: typeof response_items.$inferSelect, actor_id: string): { matched: boolean; entries: Entry[] } {
   const cited = [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])];
-  if (!cited.length) return false;
+  if (!cited.length) return { matched: false, entries: [] };
   // D-233: a graphic in the answer is the RFP's exhibit, not words the entry could share.
   const words = shingles(withoutFigures(stripMarkers(r.response_text)));
-  let any = false;
+  let matched = false;
+  const entries: Entry[] = [];
   for (const e of db.select().from(content_items).where(inArray(content_items.content_item_id, cited)).all()) {
     if (!carriesTo(e) || jaccard(words, shingles(e.content_text_or_reference)) < SAME_WORDS) continue;
-    any = true;
+    matched = true;
     if (e.last_reviewed_at && e.last_reviewed_at >= r.owner_approved_at!) continue;
     // The approver vouched for the words as they stood; an entry edited since waits for a person.
     if (changedSince(db, e.content_item_id, r.owner_approved_at!)) continue;
-    if (!trustedFor(db, actor_id, e)) continue;
-    const note = withConditions(db, e, `Sent unchanged as ${label} in ${rfp_name}, approved there by this person. That counts as this entry's recheck.`);
+    if (trustedFor(db, actor_id, e)) entries.push(e);
+  }
+  return { matched, entries };
+}
+
+/** Reuse: the entry's own words went out, so the approval counts as its recheck. */
+function recheck(db: Db, a: Answer, report: CarryReport, by: By): boolean {
+  const { r, rfp_name, label } = a;
+  const { actor_id } = by;
+  const { matched, entries } = recheckTargets(db, r, actor_id);
+  for (const e of entries) {
+    const note = withConditions(db, e, `Sent unchanged as ${label} in ${rfp_name}, approved there ${approvedBy(by)}. That counts as this entry's recheck.`);
     promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
     report.rechecked.push({ content_item_id: e.content_item_id, response_item_id: r.response_item_id, actor_id });
   }
-  return any;
+  return matched;
 }
 
 /**
@@ -192,13 +213,13 @@ function recheck(db: Db, a: Answer, report: CarryReport): boolean {
  */
 type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };
 
-function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): Target | null {
+function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): Target | null {
   const c = approvedCandidate(db, r.response_item_id);
   if (!c || decided.has(c.id) || c.kind !== "revise" || !c.match || !c.cited.includes(c.match.content_item_id)) return null;
   if (typeof c.match.same !== "number" || c.match.same < policy.library.fold_accept.value) return null;
-  if (c.flags.length || !r.owner_approved_by) return null;
+  if (c.flags.length || !actor_id) return null;
   const e = db.select().from(content_items).where(eq(content_items.content_item_id, c.match.content_item_id)).get();
-  if (!e || !carriesTo(e) || !trustedFor(db, r.owner_approved_by, e)) return null;
+  if (!e || !carriesTo(e) || !trustedFor(db, actor_id, e)) return null;
   // Another RFP's words reached the entry after this answer was drafted: a person picks between them.
   const since = draftedAt(db, r.requirement_id);
   if (!since || changedSince(db, e.content_item_id, since)) return null;
@@ -210,10 +231,10 @@ function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Se
   return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
 }
 
-function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): boolean {
+function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): boolean {
   const { r, rfp_name, label } = a;
-  const actor_id = r.owner_approved_by!;
-  const target = reviseTarget(db, r, decided);
+  const { actor_id } = by;
+  const target = reviseTarget(db, r, decided, actor_id);
   if (!target) return false;
   const { c, e, text, client } = target;
   const edited = editContentItem(db, {
@@ -228,7 +249,7 @@ function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): b
     keep_trust: true,
   });
   if (!edited.ok) return false;
-  const note = withConditions(db, e, `Version ${edited.version} approved as ${label} in ${rfp_name} by this person.`);
+  const note = withConditions(db, e, `Version ${edited.version} approved as ${label} in ${rfp_name} ${approvedBy(by)}.`);
   promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
   report.revised.push({ content_item_id: e.content_item_id, response_item_id: r.response_item_id, actor_id, version: edited.version });
   return true;
@@ -246,12 +267,12 @@ export const firstUsedFor = (rfp_name: string) => `First used for ${rfp_name}. C
  */
 type NewTarget = { c: NonNullable<ReturnType<typeof approvedCandidate>>; text: string; client: string | null };
 
-function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): NewTarget | null {
+function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): NewTarget | null {
   const c = approvedCandidate(db, r.response_item_id);
-  if (!c || decided.has(c.id) || c.kind !== "create" || c.flags.length || !r.owner_approved_by) return null;
+  if (!c || decided.has(c.id) || c.kind !== "create" || c.flags.length || !actor_id) return null;
   // A close entry Jev hasn't read may be the same answer: a person decides, or the read does.
   if (c.match && typeof c.match.same !== "number") return null;
-  if (!trustedFor(db, r.owner_approved_by, { owner_id: null, domain_tags: c.domains })) return null;
+  if (!trustedFor(db, actor_id, { owner_id: null, domain_tags: c.domains })) return null;
   const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
   const names = [rfp?.issuer ?? "", rfp?.short ?? ""];
   // The question becomes the entry's title, so one naming the client waits for a person to retitle it.
@@ -261,14 +282,17 @@ function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<s
   return split.kind === "split" ? { c, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, text: c.text, client: null };
 }
 
-function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
+/** The question as an entry's title, without the RFP's own numbering ("3.2.1 Describe…" reads "Describe…"). */
+export const entryTitle = (question: string) => question.replace(/^\s*(?:\d+(?:\.\d+)+\.?|\(?\d+[.)]|\(?[A-Za-z][.)])\s+(?=\S)/, "").trim() || question.trim();
+
+function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
   const { r, rfp_name, label } = a;
-  const actor_id = r.owner_approved_by!;
-  const target = addTarget(db, r, decided);
+  const { actor_id } = by;
+  const target = addTarget(db, r, decided, actor_id);
   if (!target) return;
   const { c, text, client } = target;
   const created = createContentItem(db, {
-    title: c.question,
+    title: entryTitle(c.question),
     body: text,
     domain_tags: c.domains,
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
@@ -280,7 +304,7 @@ function add(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void
   });
   if (!created.ok) return;
   decided.add(c.id);
-  const note = `Approved as ${label} in ${rfp_name} by this person.\n${CONDITIONS_PREFIX}${firstUsedFor(rfp_name)}`;
+  const note = `Approved as ${label} in ${rfp_name} ${approvedBy(by)}.\n${CONDITIONS_PREFIX}${firstUsedFor(rfp_name)}`;
   promoteContentItem(db, { content_item_id: created.item.content_item_id, to: "approved_with_conditions", actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
   report.added.push({ content_item_id: created.item.content_item_id, response_item_id: r.response_item_id, actor_id });
 }
@@ -294,8 +318,92 @@ export function carryApprovals(db: Db, opts: { response_item_ids?: string[]; rfp
   const report: CarryReport = { answers: answers.length, rechecked: [], revised: [], added: [] };
   if (!answers.length) return report;
   const decided = decidedIds(db);
-  for (const a of answers) if (!recheck(db, a, report) && !revise(db, a, decided, report)) add(db, a, decided, report);
+  for (const a of answers) carryOne(db, a, decided, report, byApprover(a.r));
   return report;
+}
+
+function carryOne(db: Db, a: Answer, decided: Set<string>, report: CarryReport, by: By): void {
+  if (!recheck(db, a, report, by) && !revise(db, a, decided, report, by)) add(db, a, decided, report, by);
+}
+
+/** What a person's approval would do with an answer, read without writing anything. */
+type CarryKind = "recheck" | "revise" | "add";
+
+function carryKind(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id: string): CarryKind | null {
+  const { matched, entries } = recheckTargets(db, r, actor_id);
+  if (matched) return entries.length ? "recheck" : null;
+  if (reviseTarget(db, r, decided, actor_id)) return "revise";
+  return addTarget(db, r, decided, actor_id) ? "add" : null;
+}
+
+/**
+ * Step 5. Approvals by people the library doesn't trust for the entry (a writer who doesn't own
+ * its subject area) wait for someone who is, as one batch per person and RFP: "Neil Writer
+ * approved 12 answers in FAU collections that would update the library." Each item is one the
+ * library would take had the viewer approved it; the viewer confirms them all at once, or opens
+ * any in the Inbox below. Every check of steps 1 to 4 still holds.
+ */
+export interface ApprovalBatch {
+  approver_id: string;
+  /** The approver's person, the id Ask and the page name them by. */
+  person_id: string;
+  approver: string;
+  rfp_id: string;
+  rfp_name: string;
+  items: Array<{ response_item_id: string; requirement_id: string; label: string; kind: CarryKind }>;
+}
+
+export function othersApprovals(db: Db, viewer_id: string): ApprovalBatch[] {
+  const answers = dueAnswers(db, {});
+  if (!answers.length) return [];
+  const decided = decidedIds(db);
+  const roster = peopleNames(db);
+  const personOf = new Map(db.select({ a: accounts.actor_id, p: accounts.person_id }).from(accounts).all().map((x) => [x.a, x.p]));
+  const batches = new Map<string, ApprovalBatch>();
+  for (const a of answers) {
+    const approver_id = a.r.owner_approved_by!;
+    if (approver_id === viewer_id || carryKind(db, a.r, decided, approver_id)) continue;
+    const kind = carryKind(db, a.r, decided, viewer_id);
+    if (!kind) continue;
+    const key = `${approver_id}\u0000${a.r.rfp_id}`;
+    const person_id = personOf.get(approver_id);
+    if (!person_id) continue;
+    const batch = batches.get(key) ?? { approver_id, person_id, approver: actorName(approver_id, roster), rfp_id: a.r.rfp_id, rfp_name: a.rfp_name, items: [] };
+    batch.items.push({ response_item_id: a.r.response_item_id, requirement_id: a.r.requirement_id, label: a.label, kind });
+    batches.set(key, batch);
+  }
+  return [...batches.values()].sort((x, y) => y.items.length - x.items.length || x.rfp_name.localeCompare(y.rfp_name));
+}
+
+/** "8 next versions, 3 new entries, 1 recheck". */
+export function batchSummary(items: ReadonlyArray<{ kind: CarryKind }>): string {
+  const n = (k: CarryKind) => items.filter((i) => i.kind === k).length;
+  const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  return [
+    n("revise") ? plural(n("revise"), "next version", "next versions") : null,
+    n("add") ? plural(n("add"), "new entry", "new entries") : null,
+    n("recheck") ? plural(n("recheck"), "recheck", "rechecks") : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * Confirms one batch: the library takes each answer as if the confirming person had approved it,
+ * under their name, with the RFP approver's named in the note. Only the items that still qualify
+ * for this person are taken, so a batch read a while ago can't carry more than it showed.
+ */
+export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: string; actor_id: string }): { ok: true; message: string; report: CarryReport } | { ok: false; message: string } {
+  const batch = othersApprovals(db, input.actor_id).find((b) => b.person_id === input.person_id && b.rfp_id === input.rfp_id);
+  if (!batch) return { ok: false, message: "There's nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
+  const ids = new Set(batch.items.map((i) => i.response_item_id));
+  const answers = dueAnswers(db, { response_item_ids: [...ids] });
+  const report: CarryReport = { answers: answers.length, rechecked: [], revised: [], added: [] };
+  const decided = decidedIds(db);
+  const by: By = { actor_id: input.actor_id, approver: batch.approver };
+  for (const a of answers) carryOne(db, a, decided, report, by);
+  const taken = [...report.revised.map(() => ({ kind: "revise" as const })), ...report.added.map(() => ({ kind: "add" as const })), ...[...new Set(report.rechecked.map((x) => x.response_item_id))].map(() => ({ kind: "recheck" as const }))];
+  return { ok: true, report, message: taken.length ? `Confirmed. The library took ${batchSummary(taken)} from ${batch.rfp_name}.` : "Nothing was taken: those answers no longer qualify." };
 }
 
 /** For the write paths: carrying never stops an approval or a receipt from saving. */
@@ -470,6 +578,6 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   const fresh = addTarget(db, r, new Set());
   if (!fresh) return null;
   const rfp_name = db.select({ n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get()?.n ?? "";
-  return { state: "will_add", title: fresh.c.question, candidate_id, when: carryWhen(), client: fresh.client, condition: firstUsedFor(rfp_name) };
+  return { state: "will_add", title: entryTitle(fresh.c.question), candidate_id, when: carryWhen(), client: fresh.client, condition: firstUsedFor(rfp_name) };
 }
 
