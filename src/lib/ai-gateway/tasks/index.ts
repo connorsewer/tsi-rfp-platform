@@ -20,8 +20,10 @@ import { requiredFormsReaderTask } from "./required-forms-reader";
 import { draftingConsistencyEditorTask } from "./drafting-consistency-editor";
 import { requirementClassifierTask } from "./requirement-classifier";
 import { questionCheckerTask } from "./question-checker";
+import { pictureReaderTask } from "./picture-reader";
 
 export {
+  pictureReaderTask,
   requirementClassifierTask,
   questionCheckerTask,
   intakeClassifierTask,

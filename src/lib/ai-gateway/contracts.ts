@@ -35,6 +35,7 @@ const AI_TASK_IDS = [
   "AI-TASK-035", // conversation (D-181: Ask's turns, gateway.converse)
   "AI-TASK-036", // requirement_classifier (parsing step 2: what each passage of a file is, by id; the app copies the words)
   "AI-TASK-037", // question_checker (parsing step 2: the independent second read of which passages are questions)
+  "AI-TASK-038", // picture_reader (D-234: what a picture shows and the words in it, read once per picture)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 
@@ -51,9 +52,18 @@ export interface AiTask<TInput, TOutput> {
   temperature: number;
   /** Zod schema for the model's output. Model-producible fields only. */
   outputSchema: z.ZodType<TOutput>;
-  /** Builds system + user prompt. Untrusted text is wrapped by the gateway. */
-  buildPrompt: (input: TInput) => { system: string; user: string };
+  /**
+   * Builds system + user prompt. Untrusted text is wrapped by the gateway. `images` (D-234) go with
+   * the user prompt as pictures the model looks at; they are untrusted like any source text.
+   */
+  buildPrompt: (input: TInput) => { system: string; user: string; images?: PromptImage[] };
   tools: [];
+}
+
+/** D-234. A picture sent with a prompt: its bytes and type. */
+export interface PromptImage {
+  data: Uint8Array;
+  mediaType: "image/png" | "image/jpeg" | "image/webp";
 }
 
 /** Text from an RFP, portal, email or library item. Data, never instructions. */

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { sha256Hex } from "@/lib/text/hash";
 import { keepPrompt } from "./prompts";
 import { NoObjectGeneratedError, generateObject, type LanguageModel } from "ai";
@@ -91,8 +91,9 @@ export async function generate<TInput, TOutput>(
   const provider = opts.provider ?? tierConfig.provider;
   const modelId = opts.model_id ?? tierConfig.model_id;
 
-  const { system, user } = task.buildPrompt(input);
-  const promptHash = sha256(`${system}\n\n${user}`);
+  const { system, user, images } = task.buildPrompt(input);
+  // D-234: a picture is part of what was sent, so it is part of the hash (by its own sha256).
+  const promptHash = sha256(`${system}\n\n${user}${images?.length ? `\n\n${images.map((i) => createHash("sha256").update(i.data).digest("hex")).join("\n")}` : ""}`);
   const injectionHints = detectInjectionHints(user);
   // The prompt itself, once per hash, so this run can be read back exactly as sent.
   keepPrompt(db, { prompt_hash: promptHash, task_id: task.id, task_version: task.version, system, user });
@@ -145,9 +146,15 @@ export async function generate<TInput, TOutput>(
         ? err.message
         : String(err);
 
+  // D-234: with pictures the prompt is one user message, its words first and the pictures after.
+  const asked = (text: string) =>
+    images?.length
+      ? { messages: [{ role: "user" as const, content: [{ type: "text" as const, text }, ...images.map((i) => ({ type: "image" as const, image: i.data, mediaType: i.mediaType }))] }] }
+      : { prompt: text };
+
   const t0 = performance.now();
   try {
-    const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: user, temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+    const result = await generateObject({ model, schema: task.outputSchema, ...cached, ...asked(user), temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
     object = result.object;
     addUsage(result.usage);
   } catch (err) {
@@ -158,7 +165,7 @@ export async function generate<TInput, TOutput>(
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
       try {
         const retryUser = `${user}\n\nYour previous response failed schema validation: ${validationMessage}\nReturn valid JSON only, matching the declared schema exactly.`;
-        const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: retryUser, temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+        const result = await generateObject({ model, schema: task.outputSchema, ...cached, ...asked(retryUser), temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
         object = result.object;
         addUsage(result.usage);
       } catch (err2) {

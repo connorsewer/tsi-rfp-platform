@@ -8,6 +8,7 @@ import { formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/u
 import { checkZip, DOCX_LIMITS, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { extensionOf } from "@/lib/retrieve/import/document-classify";
 import { mimeForFile } from "@/lib/retrieve/import/documents";
+import { queuePictureRead } from "@/lib/media/picture-job";
 
 /**
  * D-222. An exhibit's files. Each version is stored once, under its own id, at
@@ -25,11 +26,16 @@ export const EXHIBIT_ACCEPT = EXHIBIT_TYPES.join(",");
 
 export type ExhibitVersionRow = typeof exhibit_versions.$inferSelect;
 
+/** D-234: one picture takes at most this much; a bigger one is almost always a photo straight off a camera. */
+export const PICTURE_LIMIT_MB = 25;
+const PICTURE_TYPES = [".png", ".jpg", ".jpeg"];
+
 /** Why an exhibit can't take a file of this name and size, in the page's words, or null when it can. */
 export function exhibitFileProblem(file_name: string, size_bytes: number): string | null {
   const ext = extensionOf(cleanName(file_name));
   if (!(EXHIBIT_TYPES as readonly string[]).includes(ext)) return `${ext || "A file without an extension"} can't be an exhibit. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
   if (!size_bytes) return "That file is empty.";
+  if (PICTURE_TYPES.includes(ext) && size_bytes > PICTURE_LIMIT_MB * 1024 * 1024) return `That picture is ${formatBytes(size_bytes)}. A picture can be up to ${PICTURE_LIMIT_MB} MB; save a smaller copy and add that.`;
   if (size_bytes > UPLOAD_LIMIT_BYTES) return `That file is ${formatBytes(size_bytes)}. Exhibits take files up to ${UPLOAD_LIMIT_MB} MB.`;
   return null;
 }
@@ -76,6 +82,8 @@ export function storeVersion(
     added_at: (opts.now ?? new Date()).toISOString(),
   };
   db.insert(exhibit_versions).values(version).run();
+  // D-234: a new picture is read in the background, once per picture (PICTURE_READ=on).
+  queuePictureRead(db, version, input.rfp_id);
   return { ok: true, version };
 }
 

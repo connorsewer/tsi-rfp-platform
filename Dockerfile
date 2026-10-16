@@ -17,6 +17,8 @@ RUN npm ci
 # both pairs stay (about 13 MB of 44) so a release that fixes that still finds its file. The rest stays out of the image.
 # The build fails here if any of the four doesn't load, the way tesseract.js requires them.
 RUN cd node_modules/tesseract.js-core && rm -f *.wasm.js tesseract-core.js tesseract-core.wasm tesseract-core-lstm.* && cd /app && node -e "for (const n of ['simd','relaxedsimd','simd-lstm','relaxedsimd-lstm']) require('tesseract.js-core/tesseract-core-' + n)"
+# Pictures' display copies (D-234) use sharp's prebuilt libvips; the build fails here if it doesn't load.
+RUN node -e "require('sharp')"
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build && rm -rf .next/cache

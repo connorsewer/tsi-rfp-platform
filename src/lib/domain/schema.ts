@@ -2020,6 +2020,23 @@ export const word_pictures = sqliteTable(
 );
 
 /**
+ * D-234. What the AI read in a picture, once per picture by its sha256 (AI-TASK-038), so the same
+ * bytes in another answer or RFP cost nothing. The description and words stand in for the picture
+ * where Ask, drafting and library search read text. A failed read keeps its sentence; reading again is
+ * a person's step (the backfill script), never automatic.
+ */
+export const picture_reads = sqliteTable("picture_reads", {
+  sha256: text().primaryKey(),
+  status: text({ enum: ["read", "failed"] }).notNull(),
+  description: text(),
+  words: text(),
+  /** The run that read it; the model and cost are on it. */
+  ai_run_id: text(),
+  message: text(),
+  read_at: now().notNull(),
+});
+
+/**
  * The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.
