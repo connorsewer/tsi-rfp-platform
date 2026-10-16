@@ -2,7 +2,7 @@
 
 import { Copy } from "lucide-react";
 import { useId, useState } from "react";
-import { formatDateTime } from "@/components/rfp/dates";
+import { formatDeadlineTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 
@@ -10,8 +10,10 @@ import { useZone } from "@/components/shell/zone";
  * A review link, shown once: the field to select, Copy, and what happens next.
  * With email on (D-142) it has already gone to them by email; otherwise the person pastes it.
  * An Ask card's link may not name who it's for: then it reads "The link".
+ * An expert's link (`desk`, D-212) stays open after an answer: everything else sent to them on the RFP goes on it.
+ * The expiry says its timezone ("Oct 30, 3:34 AM CDT").
  */
-export function LinkBox({ path, expiresAt, who, emailedTo }: { path: string; expiresAt?: string | null; who?: string; emailedTo?: string | null }) {
+export function LinkBox({ path, expiresAt, who, emailedTo, desk = false }: { path: string; expiresAt?: string | null; who?: string; emailedTo?: string | null; desk?: boolean }) {
   const zone = useZone();
   const [copied, setCopied] = useState(false);
   const id = useId();
@@ -41,7 +43,7 @@ export function LinkBox({ path, expiresAt, who, emailedTo }: { path: string; exp
       </div>
       <p role="status" className="text-meta text-pretty text-muted-foreground">
         {emailedTo ? `Emailed to ${emailedTo}. Copy it too if you want to send it another way.` : `You send it: paste it into an email or text to ${who ?? "them"}.`} They answer on any device, under their own name, and the answer comes back here.
-        {expiresAt ? ` It stops working on ${formatDateTime(expiresAt, zone)} or once they answer.` : ""} This is the only time it&rsquo;s shown.
+        {expiresAt ? (desk ? ` It works until ${formatDeadlineTime(expiresAt, null, null, zone)}, and anything else you send ${who ?? "them"} on this RFP goes on the same link.` : ` It stops working on ${formatDeadlineTime(expiresAt, null, null, zone)}.`) : ""} This is the only time it&rsquo;s shown.
       </p>
     </div>
   );
