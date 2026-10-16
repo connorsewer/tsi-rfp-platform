@@ -31,6 +31,8 @@ export interface LoopHealth {
   overdue: number;
   /** Entries the library took words into (versions and new entries) that may contradict another entry. */
   conflicts: number;
+  /** The first of those, so one flagged entry links straight to itself. */
+  conflict_id: string | null;
 }
 
 type Refine = { conflicts_with?: unknown[] };
@@ -87,19 +89,20 @@ export function loopHealth(db: Db, now: Date = new Date()): LoopHealth {
   }
   const flagged = entries.size
     ? db
-        .select({ meta: content_items.metadata })
+        .select({ id: content_items.content_item_id, meta: content_items.metadata })
         .from(content_items)
         .where(inArray(content_items.content_item_id, [...entries]))
         .all()
-        .filter((r) => ((r.meta as { refine?: Refine } | null)?.refine?.conflicts_with?.length ?? 0) > 0).length
-    : 0;
+        .filter((r) => ((r.meta as { refine?: Refine } | null)?.refine?.conflicts_with?.length ?? 0) > 0)
+    : [];
   return {
     days: LOOP_DAYS,
     taken,
     taken_back,
     by_hand,
     overdue: rechecksDue(db, now).filter((r) => r.overdue).length,
-    conflicts: flagged,
+    conflicts: flagged.length,
+    conflict_id: flagged[0]?.id ?? null,
   };
 }
 

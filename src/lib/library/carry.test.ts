@@ -564,7 +564,7 @@ describe("watching the loop (D-226 step 6)", () => {
     s.ship([s.a.response_item_id]);
     expect(loopHealth(db)).toMatchObject({ taken: { revise: 0, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0 });
     carryApprovals(db);
-    expect(loopHealth(db)).toMatchObject({ taken: { revise: 1, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0, conflicts: 0 });
+    expect(loopHealth(db)).toMatchObject({ taken: { revise: 1, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0, conflicts: 0, conflict_id: null });
 
     expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" }).ok).toBe(true);
     const other = db.insert(content_items).values({ title: "Do you test disaster recovery?", content_type: "atomic_answer", content_text_or_reference: DR, content_hash: contentHash("dr", DR), origin: "app", trust_status: "review_needed" }).returning().get();
@@ -590,7 +590,7 @@ describe("watching the loop (D-226 step 6)", () => {
     const flagged = (id: string) => ((entryOf(db, id).metadata as { refine?: { conflicts_with?: Array<{ id: string }> } }).refine?.conflicts_with ?? []).map((c) => c.id);
     expect(flagged(s.entry.content_item_id)).toEqual([rival.content_item_id]);
     expect(entryOf(db, s.entry.content_item_id).trust_status).toBe("approved_trusted");
-    expect(loopHealth(db).conflicts).toBe(1);
+    expect(loopHealth(db)).toMatchObject({ conflicts: 1, conflict_id: s.entry.content_item_id });
     // Read again, it costs nothing: the verdict is cached for these words.
     expect((await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-01T00:00:00.000Z" })).judge_calls).toBe(0);
     // Nothing taken since: nothing read.

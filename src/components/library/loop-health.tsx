@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Card } from "@/components/tsi/card";
 import { batchSummary, type CarryKind } from "@/lib/library/carry";
 import type { ContradictionRead, LoopHealth } from "@/lib/library/loop-health";
+import { LINK_INLINE as LINK } from "@/components/tsi/text-link";
 import { shortDate } from "./labels";
 
-const LINK = "hover:underline focus-visible:focus-ring";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,29 +24,26 @@ export function LoopHealthCard({ health: h, lastRead }: { health: LoopHealth; la
   const kinds: CarryKind[] = [...Array<CarryKind>(h.taken.revise).fill("revise"), ...Array<CarryKind>(h.taken.add).fill("add"), ...Array<CarryKind>(h.taken.recheck).fill("recheck")];
   const changed = h.taken.revise + h.taken.add;
   if (!kinds.length && !h.by_hand) return null;
-  const pct = (n: number, of: number) => `${Math.round((n / of) * 100)}%`;
+  const changes = `${changed} ${changed === 1 ? "change" : "changes"}`;
   return (
     <Card id="loop-health" title="How the library is learning" meta={`Last ${h.days} days`}>
       <dl className="@container divide-y divide-divider">
         <Row label="Taken from RFP approvals">{kinds.length ? batchSummary(kinds.map((kind) => ({ kind }))) : "Nothing yet"}</Row>
-        <Row label="Taken back">{!changed ? "Nothing to take back" : h.taken_back ? `${h.taken_back} of ${changed} (${pct(h.taken_back, changed)})` : `None of the ${changed}`}</Row>
-        <Row label="Approved by hand in the Library">{h.by_hand}</Row>
+        <Row label="Taken back">{!changed ? "Nothing to take back" : h.taken_back ? `${h.taken_back} of the ${changes}` : `None of the ${changes}`}</Row>
+        <Row label="Approved in the library by hand">{h.by_hand ? `${h.by_hand} ${h.by_hand === 1 ? "entry" : "entries"}` : "None"}</Row>
         <Row label="May contradict another entry">
           <span className="flex flex-col gap-0.5">
             {h.conflicts ? (
-              <Link href="/content?cleanup=conflict" className={LINK}>
-                {h.conflicts} of the {changed} entries it changed
-              </Link>
+              <span>
+                {h.conflicts} of the {changes} ·{" "}
+                <Link href={h.conflicts === 1 && h.conflict_id ? `/content/${h.conflict_id}` : "/content?cleanup=conflict"} className={LINK}>
+                  {h.conflicts === 1 ? "Go to it" : "Go to them"}
+                </Link>
+              </span>
             ) : (
-              <span>{changed ? `None of the ${changed} entries it changed` : "None"}</span>
+              <span>{changed ? `None of the ${changes}` : "None"}</span>
             )}
-            <span className="text-meta text-muted-foreground">
-              {!lastRead
-                ? "The weekly sweep reads each changed entry against the rest."
-                : lastRead.read.entries
-                  ? `The weekly sweep read ${lastRead.read.entries} ${lastRead.read.entries === 1 ? "entry" : "entries"} on ${shortDate(lastRead.at)}.`
-                  : `Nothing new to read at the weekly sweep on ${shortDate(lastRead.at)}.`}
-            </span>
+            <span className="text-meta text-muted-foreground">{lastRead ? `Last checked ${shortDate(lastRead.at)}.` : "Checked once a week."}</span>
           </span>
         </Row>
         <Row label="Overdue for a recheck">
