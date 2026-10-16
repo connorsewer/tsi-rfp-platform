@@ -248,6 +248,23 @@ function protosOf(blocks: Block[], styles: string): Protos {
   };
 }
 
+/**
+ * D-244, Nikki (2026-10-16): Heading 4 is Poppins 11 pt bold, in the headings' navy. The
+ * templates had left Heading 4 as a small Times New Roman and Heading 5 as Word's theme default;
+ * Heading 5 follows a step down, Poppins 10 pt bold. Only those two styles' run looks change.
+ */
+const HEADING_LOOKS: Record<string, string> = {
+  Heading4: '<w:rPr><w:rFonts w:ascii="Poppins" w:eastAsiaTheme="majorEastAsia" w:hAnsi="Poppins" w:cstheme="majorBidi"/><w:b/><w:color w:val="001E41"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>',
+  Heading5: '<w:rPr><w:rFonts w:ascii="Poppins" w:eastAsiaTheme="majorEastAsia" w:hAnsi="Poppins" w:cstheme="majorBidi"/><w:b/><w:color w:val="001E41"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>',
+};
+
+export function withHeadingLooks(styles: string): string {
+  return styles.replace(/<w:style\b[^>]*w:styleId="(Heading[45])"[^>]*>[\s\S]*?<\/w:style>/g, (style, id: string) => {
+    const look = HEADING_LOOKS[id];
+    return /<w:rPr>[\s\S]*?<\/w:rPr>/.test(style) ? style.replace(/<w:rPr>[\s\S]*?<\/w:rPr>/, look) : style.replace("</w:style>", `${look}</w:style>`);
+  });
+}
+
 /** Pixels to the EMUs Word sizes a picture in, at 96 pixels an inch. */
 const EMU = 9525;
 let figureDocPr = 9100;
@@ -443,6 +460,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const f = input.fields;
   const tpl = TEMPLATES[input.template];
   const styles = (await zip.file("word/styles.xml")?.async("string")) ?? "";
+  if (styles) zip.file("word/styles.xml", withHeadingLooks(styles));
   const parts = splitBody(await docFile.async("string"));
   let blocks = parts.blocks;
   const protos = protosOf(blocks, styles);

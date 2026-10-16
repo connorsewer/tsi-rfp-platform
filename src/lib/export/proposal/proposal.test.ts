@@ -260,6 +260,13 @@ describe("an RFP's proposal", () => {
     expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
     expect(styleOf("Collect and verify provider")).toBe("TSIQuestionBullet");
     expect(styleOf("Describe your onboarding.")).toBe("TSIQuestionwithoutNumber");
+    // Nikki's Heading 4: Poppins 11 pt bold, not the template's small Times New Roman.
+    const styles = await (await JSZip.loadAsync((await buildProposal(db, rfp_id)).buffer)).file("word/styles.xml")!.async("string");
+    const h4 = /<w:style\b[^>]*w:styleId="Heading4"[\s\S]*?<\/w:style>/.exec(styles)![0];
+    expect(h4).toContain('w:ascii="Poppins"');
+    expect(h4).toContain("<w:b/>");
+    expect(h4).toContain('<w:sz w:val="22"/>');
+    expect(h4).not.toContain("Times New Roman");
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
