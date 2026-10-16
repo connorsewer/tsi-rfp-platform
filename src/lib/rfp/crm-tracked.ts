@@ -70,3 +70,12 @@ export function crmFacts(db: Db, rfp_id: string): CrmFact[] {
   }
   return facts;
 }
+
+/**
+ * The CRM record's deal owner: the salesperson on the bid. The CRM allows several; the first one
+ * named is the contact.
+ */
+export function crmDealOwner(db: Db, rfp_id: string): string | null {
+  const row = db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row;
+  return row?.["Deal Owner"]?.split(",")[0]?.trim() || null;
+}

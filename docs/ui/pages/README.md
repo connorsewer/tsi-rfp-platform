@@ -1,5 +1,7 @@
 # Page specs
 
+**Current:** [`charters.md`](charters.md) (what each page is for, its primary act, regions and budget) and [`app-map.md`](app-map.md) (which page owns each fact and act). UI PRs are checked against them (docs/WORKFLOW.md, Page fit). The per-page specs below are the September Wave 1 and 2 build specs, kept for history; where they disagree with a charter, the charter wins.
+
 One file per page. Rules and tokens live in [`../../DESIGN.md`](../../DESIGN.md); routes in [`../IA.md`](../IA.md); components in [`../components.md`](../components.md). A spec names components by their `components.md` names and never restates tokens.
 
 | Spec | Route | Wave |

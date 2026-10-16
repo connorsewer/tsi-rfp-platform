@@ -357,13 +357,18 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (r.kind !== "question" && r.kind !== "instruction") return nope("Only a question or an instruction can be a gate. Mark its kind first.");
-  if (db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get()) return nope(`${named(r)} is already a gate. Record its disposition on the gate.`);
-  const category = i.gate_category?.trim() || r.category;
-  if (category !== r.category && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
+  const had = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get();
+  if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its disposition on the gate.`);
+  // D-240: a gate recorded Not a gate opens again, in its own category unless another is picked.
+  const own = had?.gate_category ?? r.category;
+  const category = i.gate_category?.trim() || own;
+  if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
-    says: `Make ${named(r)} a gate in ${label(category).toLowerCase()}, open until someone records its disposition`,
+    says: had
+      ? `Make ${named(r)} a gate again in ${label(category).toLowerCase()}: it was recorded Not a gate, and opens until someone records its disposition`
+      : `Make ${named(r)} a gate in ${label(category).toLowerCase()}, open until someone records its disposition`,
     shows: { requirement: named(r), gate: label(category) },
-    versions: rowVersion(r),
+    versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",
   };
 }

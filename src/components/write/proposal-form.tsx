@@ -47,11 +47,13 @@ export interface ProposalFormProps {
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
+  /** People, so picking a contact's name fills their title, email and phone. */
+  people?: Array<{ name: string; title: string | null; email: string | null; phone: string | null }>;
 }
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
 
-function Text({ k, label, hint, preview, fields, set, missing, area, rows }: { k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number }) {
+function Text({ k, label, hint, preview, fields, set, missing, area, rows, list }: { k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
   const hintId = useId();
   const common = {
     id: FIELD_ID(k),
@@ -66,7 +68,7 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows }: { k
       <label htmlFor={common.id} className="text-table">
         {label}
       </label>
-      {area ? <Textarea {...common} rows={rows} onChange={(e) => set(k, e.target.value)} /> : <Input {...common} onChange={(e) => set(k, e.target.value)} />}
+      {area ? <Textarea {...common} rows={rows} onChange={(e) => set(k, e.target.value)} /> : <Input {...common} list={list} autoComplete={list ? "off" : undefined} onChange={(e) => set(k, e.target.value)} />}
       {hint && (
         <p id={hintId} className="text-meta text-pretty text-muted-foreground">
           {hint}
@@ -82,7 +84,7 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows }: { k
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, rfxWord = "RFP" }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -100,6 +102,29 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const reads = (k: string, before: string) => (s.fields[k]?.trim() ? `“${before} ${asClause(s.fields[k])}.”` : undefined);
   const short = clientShort?.trim();
   const details = <TextLink href={`/rfps/${rfpId}`}>the RFP&apos;s details</TextLink>;
+  const peopleList = useId();
+  // A name that is someone in People brings their title, email and phone with it, into each field
+  // that is empty or still shows the person named before; what someone typed there stays.
+  const person = (name: string | undefined) => people.find((x) => x.name.trim().toLowerCase() === (name ?? "").trim().toLowerCase());
+  const setContact = (k: string, v: string) => {
+    const p = person(v);
+    if (!p) return set(k, v);
+    const before = person(s.fields.contact_name);
+    const fill = (key: "contact_title" | "contact_email" | "contact_phone", was: string | null | undefined, to: string | null) => {
+      const now = (s.fields[key] ?? "").trim();
+      return !now || now === (was ?? "").trim() ? (to ?? "") : s.fields[key];
+    };
+    change({
+      ...s,
+      fields: {
+        ...s.fields,
+        contact_name: v,
+        contact_title: fill("contact_title", before?.title, p.title),
+        contact_email: fill("contact_email", before?.email, p.email),
+        contact_phone: fill("contact_phone", before?.phone, p.phone),
+      },
+    });
+  };
 
   const persist = async () => {
     const r = await save(s);
@@ -292,9 +317,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The RFP lead, unless you change it.</p>
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="contact_name" label="Name" {...field} />
+              <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
+              {people.length > 0 && (
+                <datalist id={peopleList}>
+                  {people.map((p, i) => (
+                    <option key={i} value={p.name} />
+                  ))}
+                </datalist>
+              )}
               <Text k="contact_title" label="Title" {...field} />
               <Text k="contact_email" label="Email" {...field} />
               <Text k="contact_phone" label="Phone" {...field} />

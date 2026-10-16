@@ -20,7 +20,7 @@ import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
 import { FormError } from "@/components/tsi/form-error";
 import { useUndo } from "@/components/shell/undo";
 
-type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string }>;
+type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
 
 /** Several requirements' kind set back in one press: one act per kind they had before, since each act sets one kind. */
 async function kindsBack(rfpId: string, rows: ReadonlyArray<{ id: string; kind: string; heading_level: number | null }>, change: Act): Promise<{ ok: boolean; message: string }> {
@@ -453,9 +453,10 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
 /**
  * D-209: "Make this a gate", on a question or an instruction: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
- * decided on its own form like any other.
+ * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
+ * with the decision kept on the record; Undo is offered only for the gates the press made new.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string }>; mark: Act; unmark?: Act; relabel: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; relabel: Act; onDone?: () => void }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -469,6 +470,8 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
   const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
   // A gate is something TSI must comply with, so boilerplate becomes an instruction first, the same as Mark as Instruction.
   const plain = rows.filter((r) => r.kind === "boilerplate");
+  // D-240: rows someone recorded as Not a gate; their gate opens again and the record keeps that decision.
+  const again = rows.filter((r) => r.again);
   /** Undo: the gates this press made come off, and the rows that were Boilerplate go back to it once their gate is off. */
   const takeBack = async (unmark: Act, made: Array<{ id: string; gate_id: string }>) => {
     const off: string[] = [];
@@ -504,6 +507,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
       }
       const failed: string[] = [];
       const made: Array<{ id: string; gate_id: string }> = [];
+      let done = 0;
       let last = "";
       for (const r of rows) {
         const fd = new FormData();
@@ -511,14 +515,15 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
         fd.set("gate_category", picked);
         const res = await mark(rfpId, fd);
         if (res.ok) {
-          if (res.gate_id) made.push({ id: r.id, gate_id: res.gate_id });
+          if (res.gate_id && !res.reopened) made.push({ id: r.id, gate_id: res.gate_id });
+          done++;
           last = res.message;
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
       router.refresh();
       if (failed.length) return setError(failed.join(" "));
-      const message = made.length === 1 ? last : `${made.length} gates made.`;
-      if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
+      const message = done === 1 ? last : `${done} gates made.`;
+      if (unmark && made.length && made.length === done) offer({ message, undo: () => takeBack(unmark, made) });
       else toast(message);
       setOpen(false);
       onDone?.();
@@ -556,6 +561,11 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
               {plain.length > 0 && (
                 <p className="text-table text-pretty">
                   {plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "is" : "are"} Boilerplate.` : `${plain.length} of them are Boilerplate.`} {plain.length === 1 ? "It becomes an instruction first, then a gate." : "They become instructions first, then gates."}
+                </p>
+              )}
+              {again.length > 0 && (
+                <p className="text-table text-pretty">
+                  {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the RFP&rsquo;s Activity keeps that decision.
                 </p>
               )}
             </DialogHeader>

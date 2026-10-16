@@ -711,6 +711,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   library_inbox_read: () => "/content/inbox",
   // D-215: a note for Ask is kept in Settings.
   ask_note_add: () => "/settings",
+  feedback_send: () => "/feedback",
   ask_note_edit: () => "/settings",
   ask_note_remove: () => "/settings",
   // D-222: a file attached in Ask lands on the RFP's Exhibits view.
