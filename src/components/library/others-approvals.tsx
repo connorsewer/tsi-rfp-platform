@@ -37,10 +37,10 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
         </p>
       </div>
       {open && (
-        <ul className="flex flex-col gap-1 text-meta">
+        <ul className="flex flex-col text-meta sm:gap-1">
           {b.items.map((i) => (
             <li key={i.response_item_id} className="min-w-0">
-              <Link href={`/rfps/${b.rfp_id}/drafting?requirement=${i.requirement_id}`} className="flex min-w-0 gap-2 hover:underline focus-visible:focus-ring">
+              <Link href={`/rfps/${b.rfp_id}/drafting?requirement=${i.requirement_id}`} className="flex min-h-11 min-w-0 items-center gap-2 hover:underline focus-visible:focus-ring sm:min-h-0">
                 <span className="shrink-0 tabular-nums text-muted-foreground">{i.label}</span>
                 <span className="min-w-0 truncate">{i.text}</span>
               </Link>

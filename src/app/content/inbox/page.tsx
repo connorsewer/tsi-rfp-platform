@@ -70,6 +70,7 @@ export default async function LibraryInboxPage() {
             <InboxReview
               candidates={open}
               decide={decideInboxCandidate}
+              batched={new Set(batches.flatMap((b) => b.items.map((i) => `response_item:${i.response_item_id}`)))}
               lead={
                 <>
                   <p className="text-meta text-pretty text-muted-foreground">
