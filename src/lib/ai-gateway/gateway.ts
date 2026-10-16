@@ -11,6 +11,7 @@ import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { checkedModel } from "./checked-model";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { detectInjectionHints } from "./trust-boundary";
+import { temperatureFor } from "./sampling";
 import { actualCostUsd, chargeOf } from "./spend";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -136,6 +137,7 @@ export async function generate<TInput, TOutput>(
     };
   };
   const cached = cachedCall(provider, task.id, system);
+  const temperature = temperatureFor(provider, modelId, task.temperature);
   const describe = (err: unknown) =>
     err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
       ? `no answer within ${TIER_TIMEOUT_MS[task.tier] / 1000} seconds`
@@ -145,7 +147,7 @@ export async function generate<TInput, TOutput>(
 
   const t0 = performance.now();
   try {
-    const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: user, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+    const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: user, temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
     object = result.object;
     addUsage(result.usage);
   } catch (err) {
@@ -156,7 +158,7 @@ export async function generate<TInput, TOutput>(
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
       try {
         const retryUser = `${user}\n\nYour previous response failed schema validation: ${validationMessage}\nReturn valid JSON only, matching the declared schema exactly.`;
-        const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: retryUser, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+        const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: retryUser, temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
         object = result.object;
         addUsage(result.usage);
       } catch (err2) {

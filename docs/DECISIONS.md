@@ -229,6 +229,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-224 | 2026-10-15 | Start from last time also starts from a bid the client cancelled before it went out, through its approved answers | here | Amends D-025 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
+| D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1143,3 +1144,11 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Unchanged.** The decision page's last bid to the client, the kickoff note and the track record still name only bids that went out (`lastBid`).
 - **Words.** "Start 4 questions from the cancelled 2026 bid" (or "from the cancelled 2026 bid and the 2023 submission"), the answer's header "From the cancelled 2026 bid", and the Ask card "from the approved answers in FAU (2026, cancelled before it went out)". Ask's Answers view marks `last_submission.cancelled_before_submission`, and the act's description says it.
 - `src/lib/write/last-time.ts`, `src/lib/draft/{drafting-previews,drafting-actions}.ts`, `src/lib/ask/views/answers.ts`, `src/components/write/list-acts.tsx`, `src/app/rfps/[rfp_id]/drafting/page.tsx`.
+
+## D-229 · 2026-10-16 · Feedback loops, and a reload after a deploy
+
+- **Why.** Connor approved all six recommendations on 2026-10-16 after reading Ben Holmes's "The road to self-improving software" (report in the project: "Signet feedback loops"). The live log was readable all along but nobody read it, and most of what it logged at error level wasn't errors.
+- **Loops.** Three scheduled tasks run in the project's "Self-improving loops" thread, with their steps and files in the project folder `loops/`: a daily read of the live log and server errors against `known-errors.md`, which opens a fix thread for anything new; a weekly look back at the build threads, scored with `rubric.md`, which proposes edits to AGENTS.md, skills and memory for Connor to pick; and a digest after each call with Nikki that lists only new asks. They read production and never change it, spend no Anthropic key, and merge nothing on their own.
+- **Quieter log.** OpenAI's reasoning models take no temperature, and the SDK logged a warning at error level on every call. The gateway and the judge now send none to them (`temperatureFor`); other models keep the task's. Replay keys don't include temperature, so no replay moved.
+- **Reload after a deploy.** A page open across a deploy called a server action the new build no longer had and showed "This page didn't load" (live, 2026-10-15). The error pages now recognise it and say "Signet was updated" with a Reload page button, since trying again can't help.
+- `src/lib/ai-gateway/sampling.ts`, `src/lib/ai-gateway/{gateway,judge}.ts`, `src/lib/log/stale-build.ts`, `src/app/error.tsx`, `src/app/global-error.tsx`
