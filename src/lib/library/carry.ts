@@ -327,6 +327,8 @@ export interface TakenVersion {
   client: string | null;
   /** A new entry made from the answer (step 4), not the next version of one. */
   added: boolean;
+  /** An added entry's condition, so the row says what "Approved with conditions" means. */
+  condition: string | null;
 }
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
@@ -387,6 +389,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       // A new entry someone has since retired is no longer the library's to take back.
       current: entry.version === meta.version && !isRetired(entry.trust_status),
       added: e.event_type === "content.created",
+      condition: e.event_type === "content.created" ? firstUsedFor(answer.rfp_name) : null,
       client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
     });
   }

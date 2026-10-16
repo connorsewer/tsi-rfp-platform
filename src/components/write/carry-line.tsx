@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 type Keep = (input: { candidate_id: string; as: "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string }>;
 
 const KEPT_NOTE = "Kept for this RFP only.";
+const TITLE_MAX = 70;
 
 /**
  * D-226. One line under an approved answer saying what the library does with it: these words
@@ -40,20 +41,22 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "will_add")
     return (
       <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry" : "The library adds these words as a new entry"}, approved on the condition: {line.condition}
+        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It&apos;s approved on the condition: {line.condition}
         {clientLine}{" "}
         {keepButton}
       </p>
     );
+  const title = line.title.replace(/[.\s]+$/, "");
+  // A question can run to several lines; the link names it in one, with the whole of it on hover.
   const entry = (
-    <Link href={`/content/${line.content_item_id}`} className={LINK_INLINE}>
-      {line.title.replace(/[.\s]+$/, "")}
+    <Link href={`/content/${line.content_item_id}`} title={title} className={LINK_INLINE}>
+      {title.length > TITLE_MAX ? `${title.slice(0, TITLE_MAX).replace(/\s+\S*$/, "")}…` : title}
     </Link>
   );
   if (line.state === "took")
     return (
       <p className="mt-1 text-table text-pretty text-muted-foreground">
-        Version {line.version} of {entry} came from this answer.{line.changed && " The entry has changed since."}
+        {line.version === 1 ? <>These words became {entry}, a new library entry.</> : <>Version {line.version} of {entry} came from this answer.</>}{line.changed && " The entry has changed since."}
       </p>
     );
   return (

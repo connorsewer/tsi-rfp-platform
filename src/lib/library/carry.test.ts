@@ -435,7 +435,7 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     s.ship([s.a.response_item_id]);
     const [a] = carryApprovals(db).added;
     const [t] = takenFromRfps(db);
-    expect(t).toMatchObject({ content_item_id: a.content_item_id, version: 1, added: true, current: true, by: "Connor Admin" });
+    expect(t).toMatchObject({ content_item_id: a.content_item_id, version: 1, added: true, current: true, by: "Connor Admin", condition: "First used for FAU collections. Check it fits before reusing it." });
     expect(t.parts.every((p) => p.kind === "add")).toBe(true);
     expect(undoCarry(db, { content_item_id: a.content_item_id, version: 1, actor_id: "neil.writer" }).ok).toBe(false);
     expect(undoCarry(db, { content_item_id: a.content_item_id, version: 1, actor_id: "connor.admin" })).toEqual({ ok: true, message: "Took it back. The entry is archived, so drafting no longer uses it." });

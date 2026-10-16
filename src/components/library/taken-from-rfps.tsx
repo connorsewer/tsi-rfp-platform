@@ -29,7 +29,7 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
     <li className="flex flex-col gap-2 px-4 py-4">
       <div className="flex flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href={`/content/${t.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
+          <Link href={`/content/${t.content_item_id}`} title={t.title} className="line-clamp-2 text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
             {t.title}
           </Link>
           <TrustChip status={t.trust_status} />
@@ -39,7 +39,7 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
           <Link href={`/rfps/${t.rfp_id}/drafting?requirement=${t.requirement_id}`} className="hover:underline focus-visible:focus-ring">
             {t.label} in {t.rfp_name}
           </Link>{" "}
-          on {shortDate(t.at)}.{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && (t.added ? " The entry has changed or been archived since." : " The entry has changed since.")}
+          on {shortDate(t.at)}.{t.condition && ` Approved on the condition: ${t.condition}`}{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && (t.added && t.trust_status === "archived" ? " The entry is archived." : " The entry has changed since.")}
         </p>
       </div>
       {open && <Diff parts={t.parts} />}
