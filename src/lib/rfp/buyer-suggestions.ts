@@ -102,7 +102,7 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
   const reqs = db
     .select()
     .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), notInArray(requirements.kind, ["boilerplate", "heading"])))
+    .where(and(eq(requirements.rfp_id, rfp_id), notInArray(requirements.kind, ["lead_in", "boilerplate", "heading"])))
     .orderBy(asc(requirements.ordinal))
     .limit(MAX_REQUIREMENTS)
     .all()

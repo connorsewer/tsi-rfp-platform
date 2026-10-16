@@ -75,6 +75,15 @@ describe("structure a writer fixes in the app", () => {
     expect(inDocumentOrder(db, rfp_id).at(-1)!.requirement_id).toBe(q3.requirement_id);
   });
 
+  it("marks a row as a lead-in, with nothing to answer (D-221)", () => {
+    const { db, rfp_id } = setup();
+    const [lead] = rows(db, rfp_id, [["The Contractor shall:", "boilerplate"], ["Describe your staffing."]]);
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [lead.requirement_id], kind: "lead_in", heading_level: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const view = requirementsView(db, rfp_id);
+    expect(view.rows.map((r) => [r.text, r.kind])).toEqual([["The Contractor shall:", "lead_in"], ["Describe your staffing.", "question"]]);
+    expect(view.facts.questions).toBe(1);
+  });
+
   it("joins one question read as two, and won't join a heading or a row with a draft", () => {
     const { db, rfp_id } = setup();
     const [h, a, b, c] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);

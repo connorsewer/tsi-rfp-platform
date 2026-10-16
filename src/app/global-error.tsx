@@ -10,9 +10,9 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
   return (
     <html lang="en">
       <body className="min-h-full bg-background px-6 py-16 font-sans text-foreground antialiased">
-        <title>Something went wrong · TSI RFX</title>
+        <title>Something went wrong · Signet</title>
         <main className="mx-auto flex max-w-pane flex-col items-start gap-2">
-          <h1 className="text-title font-semibold">TSI RFX didn&rsquo;t load</h1>
+          <h1 className="text-title font-semibold">Signet didn&rsquo;t load</h1>
           <p role="alert" className="max-w-md text-body text-pretty text-muted-foreground">
             Something went wrong on our side. Try again in a moment; if the site was just updated it may still be restarting.
           </p>

@@ -46,7 +46,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { obligationPhrase } from "@/lib/extract/obligation";
+import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -73,7 +73,7 @@ export interface EditActs {
   unmarkGate?: Act;
   gateCategory?: Act;
 }
-const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
+const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
@@ -90,6 +90,12 @@ const PARAMS = {
   file: parseAsString,
   req: parseAsString,
 };
+
+/** D-209: the kinds a person can make a gate. Make a gate marks boilerplate as an instruction first. */
+const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
+
+/** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
+const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; narrow?: boolean }) {
@@ -134,7 +140,7 @@ function common<T>(values: T[]): T | undefined {
  */
 /** What the other read called a row that stays a question, as words in "the other as …". */
 /** A kind in words, as a read gave it. */
-const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
 export function RequirementsView({
   rfpId,
@@ -178,7 +184,7 @@ export function RequirementsView({
     const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
     return data.rows.filter(
       (r) =>
-        (p.filter !== "gates" || r.gate) &&
+        (p.filter !== "gates" || isGate(r)) &&
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
@@ -190,6 +196,8 @@ export function RequirementsView({
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
+  // D-209: of the rows picked, the ones that can become a gate, in list order.
+  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && !r.gate).map((r) => ({ id: r.id, name: r.label, category: r.category, kind: r.kind }));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
     setPicked((prev) => {
@@ -260,7 +268,8 @@ export function RequirementsView({
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
-  const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
+  const gateCount = data.rows.filter(isGate).length;
+  const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
@@ -279,7 +288,7 @@ export function RequirementsView({
             {/* What a gate is sits on the count itself rather than a paragraph under it. */}
             <Tooltip>
               <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
-                {f.unresolved === 0 ? `${f.gates} gates` : f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}
+                {f.unresolved === 0 ? `${gateCount} gates` : f.unresolved === gateCount ? `${gateCount} open gates` : `${f.unresolved} of ${gateCount} gates open`}
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-sm text-meta">
                 A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
@@ -374,15 +383,16 @@ export function RequirementsView({
       )}
 
       {edit && picked.size > 0 && p.filter !== "artifacts" && (
-        <div role="toolbar" aria-label="Change the picked requirements" className="flex h-11 shrink-0 items-center gap-2 border-t border-border bg-selection/40 px-4 text-table @xl:px-6">
-          <span aria-live="polite" className="truncate font-semibold">
+        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-6">
+          <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size} picked
           </span>
           <button type="button" onClick={() => setPicked(new Set())} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
             Clear
           </button>
-          <span className="ml-auto flex items-center gap-2">
+          <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
             <MarkPickedAs rfpId={rfpId} ids={[...picked]} change={edit.kinds} onDone={() => setPicked(new Set())} />
           </span>
         </div>
@@ -493,7 +503,7 @@ export function RequirementsView({
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
@@ -529,7 +539,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} />
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picking={picked.size > 0} />
       )}
       </div>
       {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
@@ -551,6 +561,7 @@ function Detail({
   rows,
   confirmWords,
   people,
+  picking,
 }: {
   row: RequirementView;
   /** The row under this one in the list, for Join. */
@@ -566,11 +577,15 @@ function Detail({
   rows: RequirementView[];
   confirmWords?: Act;
   people: OwnerPerson[];
+  /** Rows are picked, so Make a gate lives on the bar and aims at them, never at this open row. */
+  picking: boolean;
 }) {
   const zone = useZone();
   const g = row.gate;
   const heading = row.kind === "heading";
-  const meta = [heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
+  const lead = row.kind === "lead_in";
+  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : label(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -635,7 +650,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {!g && edit.markGate && (row.kind === "question" || row.kind === "instruction") && <MakeGate rfpId={rfpId} requirementId={row.id} name={row.label} category={row.category} mark={edit.markGate} />}
+              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category, kind: row.kind }]} mark={edit.markGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
@@ -740,14 +755,15 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
 }
 
 /** The kind a read gave, as the choice reads: "Is it a question to answer or an instruction?" */
-const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
+const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", lead_in: "A lead-in", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
 const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
 
 /** A row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
 function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
   const [pending, start] = useTransition();
   const router = useRouter();
-  const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!])];
+  // D-221: boilerplate that ends on a colon may be a lead-in the response carries, so that is a choice too.
+  const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!, ...(row.kind === "boilerplate" && readsAsLeadIn(row.text) ? ["lead_in"] : [])])];
   const pick = (kind: string) => {
     const fd = new FormData();
     fd.set("requirement_ids", row.id);

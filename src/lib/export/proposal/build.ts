@@ -7,6 +7,7 @@ import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/sche
 import { summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, textForMode } from "../word-tags";
@@ -79,6 +80,27 @@ type Rfp = typeof rfp_opportunities.$inferSelect;
 export function proposalOpen(state: string): boolean {
   return !["triage", "plan"].includes(stageOfState(state));
 }
+
+/**
+ * D-220. Why the proposal isn't open yet, naming the step that opens it. An RFP planning with its plan
+ * approved (one the CRM brought in) waits only on its tier.
+ */
+export function proposalClosed(state: string): string {
+  return state === "planning"
+    ? "The proposal opens once the support tier is set on Plan & assign."
+    : "The proposal opens once the tier and plan are confirmed on Plan & assign.";
+}
+
+/**
+ * D-225. A super admin may take the proposal before it opens, so a held-up RFP can still go out for a
+ * read. The file says so on the response's first line and in every running header; nothing is saved,
+ * approved or moved by taking it.
+ */
+export const EARLY_DRAFT_NOTE =
+  "DRAFT. Not ready to submit: taken before the tier and plan were confirmed on Plan & assign. A question with no answer yet is left empty.";
+
+/** Whether this person may take the proposal now: anyone the routes serve once it opens, a super admin at any stage. */
+export const proposalTakeable = (state: string, role: string): boolean => proposalOpen(state) || role === "super_admin";
 
 /** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
 export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
@@ -198,7 +220,7 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
 /** Keeps a person's choices: only those that differ from the defaults. */
 export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: string; choices: SavedChoices }): { ok: boolean; message: string } {
   const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: "The proposal opens once Plan & assign is done." };
+  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
   const choices = cleanChoices(input.choices);
   const template = choices.template ?? defaultTemplate(rfp);
   const base: ProposalSettings = {
@@ -234,17 +256,21 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
   return { ok: true, message: "Saved." };
 }
 
-/** The response in the RFP's order: its headings, each once, above the questions under them. */
+/** The response in the RFP's order: its headings and marked lead-ins (D-221), each once, above the questions under them. */
 export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): BodyItem[] {
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
   const paths = headingPaths(rows);
   const written = new Set<string>();
+  const leads = leadIns(rows, fix);
+  const leadsWritten = new Set<string>();
   const body: BodyItem[] = [];
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levelOf(h), text: h.requirement_text });
+    const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
+    if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
@@ -296,23 +322,27 @@ export interface BuiltProposal {
   questions: number;
   answered: number;
   appendices: number;
+  /** Taken before the proposal opened (D-225). */
+  draft: boolean;
 }
 
-/** The filled template for one RFP, as it stands. */
+/** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
 export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltProposal> {
   const rfp = rfpOf(db, rfp_id);
   const { settings } = proposalSettings(db, rfp_id);
-  const input = proposalInput(db, rfp_id, settings);
+  const draft = !proposalOpen(rfp.lifecycle_state);
+  const input = { ...proposalInput(db, rfp_id, settings), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {
     buffer,
-    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal.docx`,
+    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal${draft ? " DRAFT" : ""}.docx`,
     unfilled,
     questions: questions.length,
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
+    draft,
   };
 }
 
@@ -327,7 +357,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key, ...(built.draft ? { draft: true } : {}) },
   });
 }
 

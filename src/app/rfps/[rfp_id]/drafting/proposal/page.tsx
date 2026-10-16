@@ -3,16 +3,17 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, placeholderField, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
+import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { buttonVariants } from "@/components/ui/button";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { saveProposalAct } from "./actions";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 
-export const metadata = { title: "Proposal · TSI RFX" };
+export const metadata = { title: "Proposal · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -28,13 +29,28 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   if (!proposalOpen(rfp.lifecycle_state)) {
+    const plan = <TextLink href={`/rfps/${rfp_id}/plan${rfp.lifecycle_state === "planning" ? "#tier-h" : "#confirm-h"}`}>Open Plan & assign</TextLink>;
+    // D-225: a super admin can still take the file, marked as a draft on every page.
+    const early = await seesSuperAdminEdits();
     return (
       <PageFrame width="wide">
         {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
         <EmptyState
           variant="panel"
-          title="The branded proposal opens once Plan & assign is done."
-          action={<TextLink href={`/rfps/${rfp_id}/plan`}>Open Plan & assign</TextLink>}
+          title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
+          body={early ? "As a super admin you can download it now as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}
+          action={
+            early ? (
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Download as a draft
+                </a>
+                {plan}
+              </span>
+            ) : (
+              plan
+            )
+          }
         />
       </PageFrame>
     );

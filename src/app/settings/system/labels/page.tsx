@@ -8,7 +8,7 @@ import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
 import { labelPairAction, undoLabelAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Label claim checks · Settings · TSI RFX" };
+export const metadata = { title: "Label claim checks · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

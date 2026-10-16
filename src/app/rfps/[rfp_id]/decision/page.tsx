@@ -47,7 +47,7 @@ import { teamNoteWords } from "@/lib/go-no-go/words";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 
-export const metadata = { title: "Decision · TSI RFX" };
+export const metadata = { title: "Decision · Signet" };
 export const dynamic = "force-dynamic";
 
 const lower = (v: string | null | undefined) => label(v).toLowerCase();

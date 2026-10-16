@@ -102,7 +102,7 @@ export function entryMarkdown(r: Row, owner: string | null, exportedAt: string):
 
 const README = (count: number, exportedAt: string, leftOut: number, withRestricted: boolean) => `# TSI Library export
 
-${count} answers from the TSI RFX Platform Library, exported ${exportedAt}. One Markdown file per answer, in a folder per topic.
+${count} answers from the Signet Library, exported ${exportedAt}. One Markdown file per answer, in a folder per topic.
 
 Each file opens with a front-matter block:
 

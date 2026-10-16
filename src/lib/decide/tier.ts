@@ -78,8 +78,12 @@ export interface RecommendTierResult {
   cost_usd: number;
 }
 
-/** Runs once a pursue decision exists; a re-run from later states changes no state. */
-const RECOMMENDABLE_STATES = ["pursue_approved", "tier_assigned"] as const;
+/**
+ * D-220. Where a person may record or change the tier: from the pursue decision until the package
+ * goes out. A suggestion runs from the same states, and a re-run from later states changes no state.
+ */
+export const TIER_STATES = ["pursue_approved", "tier_assigned", "planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready"] as const;
+const RECOMMENDABLE_STATES = TIER_STATES;
 
 export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<RecommendTierResult> {
   const inputs = decisionInputs(db, rfp_id);
@@ -142,7 +146,7 @@ export interface AssignTierInput {
   assigned_by: string;
   /** Required when the assigned tier differs from the recommendation. */
   override_reason?: string | null;
-  /** Defaults to the latest AI-TASK-007 recommendation, then the package's tier. */
+  /** Defaults to the latest AI-TASK-007 recommendation, then the package's tier, then the tier assigned (D-220). */
   recommended_tier?: SupportTier;
   recommendation_rationale?: string | null;
   capacity_impact?: string;
@@ -156,20 +160,20 @@ export interface AssignTierResult {
   new_state: E.RfpLifecycleState;
 }
 
-const ASSIGNABLE_STATES = ["pursue_approved", "tier_assigned"] as const;
-
 export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
   if (!E.SUPPORT_TIER.includes(input.assigned_tier)) throw new Error("Pick a support tier.");
   const assigned_by = input.assigned_by?.trim();
   if (!assigned_by) throw new Error("A tier assignment needs the person making it.");
 
   const rfp = loadRfp(db, input.rfp_id);
-  requireState(rfp, ASSIGNABLE_STATES, "A tier assignment");
+  requireState(rfp, TIER_STATES, "A tier assignment");
 
   const fromModel = latestTierRecommendation(db, input.rfp_id);
   const pkg = latestPackage(db, input.rfp_id);
-  const recommended_tier = input.recommended_tier ?? fromModel?.recommendation.recommended_tier ?? pkg?.recommended_support_tier;
-  if (!recommended_tier) throw new Error("Run the tier recommendation before assigning a tier.");
+  // D-220. An RFP that came in from the CRM mid-plan may have no suggestion at all: the person's tier is then
+  // the only one on record, so it overrides nothing.
+  const suggested = input.recommended_tier ?? fromModel?.recommendation.recommended_tier ?? pkg?.recommended_support_tier;
+  const recommended_tier = suggested ?? input.assigned_tier;
 
   const override_flag = input.assigned_tier !== recommended_tier;
   const override_reason = input.override_reason?.trim() ?? "";
@@ -183,7 +187,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
     .values({
       rfp_id: input.rfp_id,
       recommended_tier,
-      recommendation_rationale: input.recommendation_rationale ?? fromModel?.recommendation.rationale ?? null,
+      recommendation_rationale: input.recommendation_rationale ?? fromModel?.recommendation.rationale ?? (suggested ? null : "No suggestion was on file; the tier is the person's."),
       assigned_tier: input.assigned_tier,
       assigned_by,
       override_flag,
@@ -202,7 +206,11 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
     event_type: override_flag ? "support_tier.overridden" : "support_tier.assigned",
     actor_id: assigned_by,
     actor_type: "user",
-    reason: override_flag ? override_reason : `Assigned the recommended ${input.assigned_tier.replace(/_/g, " ")} tier.`,
+    reason: override_flag
+      ? override_reason
+      : suggested
+        ? `Assigned the recommended ${input.assigned_tier.replace(/_/g, " ")} tier.`
+        : `Assigned the ${input.assigned_tier.replace(/_/g, " ")} tier; no suggestion was on file.`,
     related_object_type: "support_tier_assignment",
     related_object_id: row.support_tier_assignment_id,
     metadata: {
@@ -227,7 +235,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
       patch: { support_tier: input.assigned_tier, next_action: "Confirm the plan" },
     });
   } else {
-    // Re-assignment from `tier_assigned`: a new row, the same state, the tier updated.
+    // Re-assignment from `tier_assigned` or later: a new row, the same state, the tier updated.
     db.update(rfp_opportunities)
       .set({ support_tier: input.assigned_tier, updated_at: new Date().toISOString() })
       .where(eq(rfp_opportunities.rfp_id, input.rfp_id))

@@ -17,7 +17,7 @@ import { NewEntry } from "@/components/library/new-entry";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Draft an answer · Library · TSI RFX" };
+export const metadata = { title: "Draft an answer · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

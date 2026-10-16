@@ -9,7 +9,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
-export const metadata: Metadata = { title: "Welcome · TSI RFX", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Welcome · Signet", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 /** D-089. The one-time link a super admin sends: it names the person and lets them set a password. */
 export default async function WelcomePage({ params }: PageProps<"/welcome/[token]">) {

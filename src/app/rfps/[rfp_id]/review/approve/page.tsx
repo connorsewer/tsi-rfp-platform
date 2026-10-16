@@ -1,7 +1,7 @@
 import WriteAnswersPage from "../../drafting/page";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "To approve · TSI RFX" };
+export const metadata = { title: "To approve · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

@@ -1,0 +1,73 @@
+{
+ "key": "98d61bd0b9ef4479cb90a494c711154d",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03171366d839d3cc006ad13b5a57ec87d28c73a61f8c34e464",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03171366d839d3cc006ad13b5a57ec87d28c73a61f8c34e464",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03171366d839d3cc006ad13b5a57ec87d28c73a61f8c34e464",
+   "delta": "The table shows 25 of 83 mandatory questions. The [filtered Requirements page](/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question) has the rest. [[/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03171366d839d3cc006ad13b5a57ec87d28c73a61f8c34e464",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03171366d839d3cc006ad13b5a57ec87d28c73a61f8c34e464",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15443,
+     "noCache": 3,
+     "cacheRead": 15203,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15443,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 15203
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15539
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03171366d839d3cc006ad13b59b72c87d29bd3762f11b877f0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

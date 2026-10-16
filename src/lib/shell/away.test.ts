@@ -120,10 +120,10 @@ describe("the line", () => {
 
 describe("the tab title's dot", () => {
   it("starts the title while a turn runs, once, and comes off after", () => {
-    expect(dotted("Today · TSI RFX", true)).toBe(`${TITLE_DOT}Today · TSI RFX`);
-    expect(dotted(`${TITLE_DOT}Today · TSI RFX`, true)).toBe(`${TITLE_DOT}Today · TSI RFX`);
-    expect(dotted(`${TITLE_DOT}Today · TSI RFX`, false)).toBe("Today · TSI RFX");
-    expect(dotted("Today · TSI RFX", false)).toBe("Today · TSI RFX");
+    expect(dotted("Today · Signet", true)).toBe(`${TITLE_DOT}Today · Signet`);
+    expect(dotted(`${TITLE_DOT}Today · Signet`, true)).toBe(`${TITLE_DOT}Today · Signet`);
+    expect(dotted(`${TITLE_DOT}Today · Signet`, false)).toBe("Today · Signet");
+    expect(dotted("Today · Signet", false)).toBe("Today · Signet");
   });
 
   it("never reaches a turn's context: the panel's page title takes it off", () => {

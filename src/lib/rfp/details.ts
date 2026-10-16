@@ -4,6 +4,7 @@ import { ACCOUNT_TYPE, COMPLEXITY, ENTITY, LINE_OF_BUSINESS, RFX_TYPE, STRATEGIC
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
+import { cleanLine } from "@/lib/shell/clean-text";
 
 /**
  * The RFP's own details, edited by a person from the header: name, issuer, solicitation
@@ -20,6 +21,8 @@ export interface RfpDetailsInput {
   rfp_id: string;
   rfp_name: string;
   issuer_name: string;
+  /** D-219. The buyer's short name ("FAU"). Blank clears it; left out, it stays as it is. */
+  client_short_name?: string;
   solicitation_number: string;
   line_of_business: string;
   entity: string;
@@ -47,6 +50,9 @@ export interface RfpDetailsInput {
 export type RfpDetailsResult = { ok: true; message: string; changed: string[] } | { ok: false; message: string };
 
 const clean = (v: string) => v.trim().replace(/\s+/g, " ");
+
+/** D-219. A short name is a few letters or words ("FAU", "Maple Ridge"), never a sentence. */
+export const CLIENT_SHORT_NAME_MAX = 40;
 
 /** Where a value typed here came from, for the tier's evidence (tier.ts reads `value_source`). */
 export const VALUE_SET_IN_APP = "Entered in the app";
@@ -90,6 +96,8 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
   const qs = input.questions_deadline.trim();
   const qsIso = qs ? instantOrNull(qs, zone) : null;
   if (qs && !qsIso) return { ok: false, message: "Enter the questions deadline as a date and time." };
+  const short = input.client_short_name === undefined ? undefined : cleanLine(input.client_short_name);
+  if (short && short.length > CLIENT_SHORT_NAME_MAX) return { ok: false, message: `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.` };
   const rfx = input.rfx_type?.trim();
   if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Pick an RFP type from the list." };
   if (input.account_type !== undefined && !(ACCOUNT_TYPE as readonly string[]).includes(input.account_type)) return { ok: false, message: "Pick an account type from the list." };
@@ -112,6 +120,7 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
   const next = {
     rfp_name,
     issuer_name,
+    ...(short === undefined ? {} : { client_short_name: short || null }),
     solicitation_number: clean(input.solicitation_number) || null,
     line_of_business: input.line_of_business as LineOfBusiness,
     entity: input.entity as Entity,

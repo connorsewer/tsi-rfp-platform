@@ -10,7 +10,7 @@ import { confirmExtractedField } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { FormError } from "@/components/tsi/form-error";
 
-export const metadata = { title: "Fields · TSI RFX" };
+export const metadata = { title: "Fields · Signet" };
 export const dynamic = "force-dynamic";
 
 export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/extraction">) {

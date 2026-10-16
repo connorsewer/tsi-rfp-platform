@@ -74,6 +74,7 @@ export interface ProposalFields {
 
 export type BodyItem =
   | { kind: "heading"; level: 1 | 2 | 3 | 4; text: string }
+  | { kind: "lead_in"; label: string | null; text: string }
   | { kind: "question"; label: string | null; text: string; answer: { tag: string; alias: string; text: string } };
 
 export interface ProposalInput {
@@ -85,6 +86,8 @@ export interface ProposalInput {
   body: BodyItem[];
   /** Exhibit names, in order: Appendix A, B, … */
   appendices: string[];
+  /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
+  draft?: string;
 }
 
 export interface ProposalResult {
@@ -285,6 +288,9 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos): Block
       // The RFP's top level takes the template's section heading; deeper ones Heading 3 to 5.
       const look = item.level === 1 ? protos.heading : styleProto(`Heading${item.level + 1}`);
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
+    } else if (item.kind === "lead_in") {
+      // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
+      blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
@@ -406,7 +412,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
-  blocks.splice(response + 1, appendices - response - 1, ...responseBlocks(input.body, f.client, protos));
+  const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
+  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, f.client, protos));
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));
@@ -466,8 +473,9 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = leftovers(documentXml);
+  const running = input.draft ? { ...f, client: `DRAFT · ${f.client.trim()}`.trim() } : f;
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
-    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f));
+    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f));
     zip.file(name, xml);
     unfilled.push(...leftovers(xml));
   }

@@ -11,7 +11,7 @@ import { label } from "@/lib/rfp/labels";
 import { TIER_SUMMARY } from "./form-words";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "./kickoff";
 import { kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
-import { confirmTierAndPlan } from "./plan";
+import { confirmTierAndPlan, setTier } from "./plan";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "./plan-edits";
 import * as P from "./plan-previews";
 
@@ -162,6 +162,35 @@ export const PLAN_ACTIONS = {
         const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
         return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${next}${drafts}` };
+      } catch (err) {
+        return { ok: false, message: plainError(err) };
+      }
+    },
+  }),
+
+  /**
+   * D-220. The tier on its own, once the plan is past confirming: it stays editable until the package goes out.
+   * Picking a tier is the person's, and one other than the suggestion is an override (rule 12), so this is a confirm act.
+   */
+  plan_set_tier: defineAction({
+    name: "plan_set_tier",
+    title: "Set the support tier",
+    describe: "Records or changes the RFP's support tier once its plan is approved, until the package goes out; one still planning moves to drafting.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, tier: z.enum(SUPPORT_TIER, { error: "Choose a tier." }), override_reason: z.string() }),
+    person: [
+      { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, when: { field: "tier", differs: true } },
+    ],
+    preview: (i, { db }) => P.setTierPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => {
+      try {
+        const r = setTier(db, { rfp_id: i.rfp_id, tier: i.tier, set_by: principal.actor_id, override_reason: i.override_reason, correlation_id: `decide-${i.rfp_id}-${Date.now()}` });
+        const over = r.tier.override_flag ? ` over the suggested ${label(r.tier.assignment.recommended_tier).toLowerCase()}` : "";
+        return { ok: true, message: `${label(i.tier)} tier recorded${over}.${r.to_drafting ? " The RFP moves to drafting, and the branded proposal is open." : ""}` };
       } catch (err) {
         return { ok: false, message: plainError(err) };
       }

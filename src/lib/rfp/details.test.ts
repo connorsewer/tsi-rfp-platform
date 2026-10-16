@@ -94,4 +94,14 @@ describe("updateRfpDetails", () => {
     expect(updateRfpDetails(db, { ...base, submission_timezone: "Mars/Olympus" }).ok).toBe(false);
     expect(updateRfpDetails(db, { ...base, submission_deadline: "", submission_timezone: "" })).toMatchObject({ ok: true, changed: ["submission_timezone", "submission_deadline"] });
   });
+
+  it("sets, keeps and clears the client's short name (D-219)", () => {
+    const { db, base } = seed();
+    expect(updateRfpDetails(db, { ...base, client_short_name: "  FAU " })).toMatchObject({ ok: true, changed: ["client_short_name"] });
+    expect(db.select().from(S.rfp_opportunities).get()?.client_short_name).toBe("FAU");
+    expect(updateRfpDetails(db, base)).toMatchObject({ ok: true, changed: [] });
+    expect(updateRfpDetails(db, { ...base, client_short_name: "x".repeat(41) }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, client_short_name: "" })).toMatchObject({ ok: true, changed: ["client_short_name"] });
+    expect(db.select().from(S.rfp_opportunities).get()?.client_short_name).toBeNull();
+  });
 });

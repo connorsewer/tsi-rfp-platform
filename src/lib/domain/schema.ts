@@ -165,6 +165,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   rfp_name: text().notNull(),
   solicitation_number: text(),
   issuer_name: text().notNull(),
+  /** D-219. The buyer's short name ("FAU"), set at intake or from the header. Null: drafts say the issuer's name. */
+  client_short_name: text(),
   account_id: text(),
   account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
@@ -488,7 +490,7 @@ export const requirements = sqliteTable(
     requirement_text: text().notNull(),
     normalized_requirement: text().notNull(),
     category: text().notNull(),
-    kind: text({ enum: ["question", "instruction", "boilerplate", "heading"] }).notNull().default("question"),
+    kind: text({ enum: ["question", "instruction", "lead_in", "boilerplate", "heading"] }).notNull().default("question"),
     /** D-174: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
     heading_level: integer(),
     mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),

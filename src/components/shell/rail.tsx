@@ -1,13 +1,14 @@
 "use client";
 
 import { PanelLeft, Rows3, Rows4 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAddress } from "@/components/shell/address";
 import type { FocusEvent, PointerEvent, ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { SignetMark } from "@/components/brand/signet-mark";
+import { TsiSymbol } from "@/components/brand/tsi-logo";
 import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { IconTile } from "@/components/tsi/icon-tile";
@@ -67,15 +68,38 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           className={cn("mb-1 flex h-7 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
         >
           {narrow ? (
-            <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
+            <SignetMark label="Signet, Today" className="size-[18px]" />
           ) : (
             <>
-              <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-11 object-contain dark:hidden" />
-              <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] w-11 object-contain dark:block" />
-              <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
+              <SignetMark className="size-[18px]" />
+              <span className="text-body font-semibold tracking-[-0.03em] text-foreground">Signet</span>
             </>
           )}
         </Link>
+        {/* Whose workspace this is (D-227): TSI's own symbol under the Signet logo, opening Settings › Organization. */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                href="/settings#organization"
+                onClick={onNavigate}
+                aria-label={narrow ? "TSI, organization settings" : undefined}
+                className={cn("mb-2 flex h-10 shrink-0 items-center gap-2 rounded-sm border-b border-border px-2 pb-1 hover:bg-surface-hover focus-visible:focus-ring", narrow && "mb-3 h-11 justify-center px-0 pb-2")}
+              />
+            }
+          >
+            <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-surface ring-1 ring-border">
+              <TsiSymbol className="w-3" />
+            </span>
+            {!narrow && (
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate text-table font-medium text-foreground">TSI</span>
+                <span className="truncate text-label-xs text-tertiary">RFP responses</span>
+              </span>
+            )}
+          </TooltipTrigger>
+          <TooltipContent side="right">TSI organization settings</TooltipContent>
+        </Tooltip>
 
         {/* The places and groups scroll; the logo and footer stay. The scroller spans the rail's padding, so a focus ring (2 px out, 2 px offset) is never clipped (DESIGN.md Colors). */}
         <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1">

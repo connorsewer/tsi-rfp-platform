@@ -102,23 +102,26 @@ type Result = { ok: boolean; message: string; path?: string; expires_at?: string
 /**
  * D-018. A review link for one answer version and one named reviewer. The link is shown
  * once; with email on (D-142) it also goes to the reviewer by email. The reviewer is chosen by a
- * person, never preselected.
+ * person, never preselected, unless the person pressed "Have <owner> confirm" (`preset`).
  */
 export function ReviewLinkForm({
   people,
   version,
   create,
   noun = "answer",
+  preset,
 }: {
   people: Array<{ id: string; name: string; department: string | null }>;
   version: number;
   /** What the link opens, in the copy: an RFP answer or a library entry. */
   noun?: "answer" | "entry";
   create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result>;
+  /** The reviewer and the ask the person picked by pressing "Have <owner> confirm". */
+  preset?: { reviewer: string; ask: string };
 }) {
   const zone = useZone();
-  const [reviewer, setReviewer] = useState("");
-  const [ask, setAsk] = useState("");
+  const [reviewer, setReviewer] = useState(preset?.reviewer ?? "");
+  const [ask, setAsk] = useState(preset?.ask ?? "");
   const [due, setDue] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
@@ -153,7 +156,7 @@ export function ReviewLinkForm({
         <p role="status" className="text-meta text-muted-foreground">
           {result.emailed_to ? `Emailed to ${result.emailed_to}.` : "You send it: paste it into your own email."} It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null, zone)} or once they record a review. This is the only time the link is shown.
         </p>
-        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
+        <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(preset?.reviewer ?? ""), setAsk(preset?.ask ?? ""), setDue(""), setCopied(false))}>
           Make another
         </Button>
       </div>

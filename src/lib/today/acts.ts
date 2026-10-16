@@ -1354,7 +1354,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
         dueLabel: "Weekly",
         group: "anytime",
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
-        href: "/content/review",
+        href: "/content/review?v=used",
         stage: "Library › To review",
         formKind: "library_review",
         priority: "content",

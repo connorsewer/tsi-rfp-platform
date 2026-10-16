@@ -36,6 +36,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setValidThroughAction: ["writer"],
   },
   "app/content/actions.ts": {
+    acceptEverySuggestedOwner: ["writer"],
     acceptSuggestedOwners: ["writer"],
     addDocument: ["writer"],
     compareEdits: ["writer"],
@@ -217,6 +218,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     submitTaskOwner: ["writer"],
     submitTaskRemoval: ["writer"],
     submitTaskStatus: ["writer"],
+    submitTier: ["writer"],
     submitTierAndPlan: ["writer"],
   },
   "app/rfps/[rfp_id]/qa/actions.ts": {

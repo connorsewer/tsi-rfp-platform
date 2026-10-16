@@ -38,7 +38,7 @@ const FILTER_LABEL: Record<ListFilter, string> = { all: "All", mine: "Needs me",
 const FILTER_SHORT: Partial<Record<ListFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Approve" };
 const VIRTUAL_AFTER = 200;
 
-type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };
+type Entry = { kind: "section"; title: string } | { kind: "subsection"; title: string } | { kind: "row"; row: AnswerRow };
 
 export const matches = matchesFilter;
 
@@ -113,12 +113,18 @@ export function AnswerList({
   const entries = useMemo(() => {
     const out: Entry[] = [];
     let section = "";
+    let subsection: string | null = null;
     for (const row of rows) {
       if (!listMatches(row, filter, q, comments, forYou)) continue;
       if (row.section !== section) {
         section = row.section;
+        subsection = null;
         out.push({ kind: "section", title: section });
       }
+      // The heading under the section, so a writer coming back finds where they left off.
+      const sub = row.subsection ?? null;
+      if (sub && sub !== subsection) out.push({ kind: "subsection", title: sub });
+      subsection = sub;
       out.push({ kind: "row", row });
     }
     return out;
@@ -182,7 +188,7 @@ export function AnswerList({
   const virtualizer = useVirtualizer({
     count: virtual ? entries.length : 0,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : 36),
+    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : entries[i]?.kind === "subsection" ? 28 : 36),
     overscan: 12,
   });
 
@@ -208,6 +214,12 @@ export function AnswerList({
     entry.kind === "section" ? (
       <div className="flex h-8 items-end bg-surface px-4 pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
         {entry.title}
+      </div>
+    ) : entry.kind === "subsection" ? (
+      <div className="flex h-7 items-end px-4 pb-1 text-meta text-tertiary" role="presentation">
+        <span className="truncate" title={entry.title}>
+          {entry.title}
+        </span>
       </div>
     ) : (
       <ListRow row={entry.row} href={href(entry.row.requirement_id)} selected={entry.row.requirement_id === selectedId} tabStop={entry.row.requirement_id === stopId} onGo={go} />
