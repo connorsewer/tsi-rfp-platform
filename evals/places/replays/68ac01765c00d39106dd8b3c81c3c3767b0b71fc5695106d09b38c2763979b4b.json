@@ -1,0 +1,32 @@
+{
+  "task_id": "AI-TASK-039",
+  "task_version": "1.0.0",
+  "prompt_hash": "68ac01765c00d39106dd8b3c81c3c3767b0b71fc5695106d09b38c2763979b4b",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T21:39:32.047Z",
+  "cost_usd": 0.00029992500000000004,
+  "output": {
+    "status": "ok",
+    "result": {
+      "places": [
+        {
+          "instruction": "I1",
+          "quote": "on Attachment C, Vendor Information Form",
+          "rows": [
+            "R1"
+          ],
+          "goes": "buyer_form"
+        },
+        {
+          "instruction": "I2",
+          "quote": "written in the Respondent's proposal narrative",
+          "rows": [
+            "R4"
+          ],
+          "goes": "word"
+        }
+      ]
+    },
+    "failure": null
+  }
+}

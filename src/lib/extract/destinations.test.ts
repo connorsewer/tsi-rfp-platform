@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
-import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, setDestination, toConfirm, waitingCount } from "./destinations";
-import { destinationPreview, destinationsConfirmPreview } from "./requirement-previews";
+import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, readPlaces, saidCount, setDestination, toConfirm, waitingCount } from "./destinations";
+import { destinationPreview, destinationsConfirmPreview, destinationsReadPreview } from "./requirement-previews";
+import { createExtractStubGateway } from "./stub-gateway";
 import { requirementsView } from "./requirements-view";
 import { touchedRequirementIds } from "./reread";
 
@@ -137,5 +138,94 @@ describe("confirmDestinations (D-243)", () => {
     const v = requirementsView(db, rfp_id);
     expect(v.facts.places_to_confirm).toBe(5);
     expect(v.rows.find((r) => r.id === c.requirement_id)?.goes).toMatchObject({ value: "spreadsheet", from: "suggested" });
+  });
+});
+
+describe("readPlaces (D-248)", () => {
+  const SAID = "Responses to Section 1 shall be entered in the County's online portal. Proposals are due by email on March 3.";
+  // R1 is h1, R2 a, R3 b, R4 c, R5 h2, R6 d, R7 e, R8 f (file upload), R9 g; I1 is the instruction.
+  function withInstruction() {
+    const s = setup();
+    const i1 = s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: 99, category: "operations", kind: "instruction", mandatory_level: "mandatory", requirement_text: SAID, normalized_requirement: SAID }).returning().get();
+    return { ...s, i1 };
+  }
+  const reading = (places: Array<{ instruction: string; quote: string; rows: string[]; goes: string }>) => createExtractStubGateway({ outputs: { "AI-TASK-039": { status: "ok", failure: null, result: { places } } } });
+  const PORTAL = { instruction: "I1", quote: "shall be entered in the County's online portal", rows: ["R1"], goes: "portal" };
+
+  it("suggests what an instruction says for the heading it names and the questions under it, quoting it", async () => {
+    const { db, rfp_id, h1, a, c, h2, i1 } = withInstruction();
+    const gateway = reading([PORTAL]);
+    const r = await readPlaces(db, gateway, rfp_id, "c-1");
+    expect(r).toMatchObject({ status: "ok", placed: 1 });
+    expect(gateway.calls[0].prompt.user).toContain("[I1] Responses to Section 1");
+    expect(gateway.calls[0].prompt.user).toContain("[R1] heading, level 1");
+    const reason = `The RFP says: "shall be entered in the County's online portal"`;
+    expect(of(db, rfp_id, h1.requirement_id)).toMatchObject({ value: "portal", from: "suggested", said: true, reason });
+    // The answer cell loses to the RFP's own words; the next section keeps the app's own suggestion.
+    expect(of(db, rfp_id, a.requirement_id)).toMatchObject({ value: "portal", said: true, reason });
+    expect(of(db, rfp_id, c.requirement_id)).toMatchObject({ value: "portal", said: true });
+    expect(of(db, rfp_id, h2.requirement_id)).toMatchObject({ value: "spreadsheet", said: false });
+    expect(saidCount(destinations(db, rfp_id))).toBe(4);
+    const row = db.select().from(requirements).where(eq(requirements.requirement_id, h1.requirement_id)).get()!;
+    expect(row.place_read).toMatchObject({ value: "portal", from_requirement_id: i1.requirement_id, ai_run_id: r.ai_run_id });
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirements.places_read")).all();
+    expect(ev).toHaveLength(1);
+    expect(ev[0].metadata).toMatchObject({ placed: 1, dropped: 0 });
+  });
+
+  it("keeps a quote only when it is in the instruction word for word, and only rows on the outline", async () => {
+    const { db, rfp_id, h1, a } = withInstruction();
+    const r = await readPlaces(
+      db,
+      reading([
+        { ...PORTAL, quote: "must be typed into the County's portal" },
+        { ...PORTAL, instruction: "I7" },
+        { ...PORTAL, rows: ["R40"] },
+        // Line breaks and curly quotes in the copy don't count against it.
+        { instruction: "I1", quote: "shall be entered in the\nCounty\u2019s online portal", rows: ["R2"], goes: "portal" },
+      ]),
+      rfp_id,
+      "c-1",
+    );
+    expect(r).toMatchObject({ status: "ok", placed: 1 });
+    expect(of(db, rfp_id, h1.requirement_id).said).toBe(false);
+    expect(of(db, rfp_id, a.requirement_id)).toMatchObject({ value: "portal", said: true });
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirements.places_read")).get()?.metadata).toMatchObject({ dropped: 2 });
+  });
+
+  it("never moves a place a person set, or a file upload question", async () => {
+    const { db, rfp_id, a, f, h2 } = withInstruction();
+    setDestination(db, NEIL, { rfp_id, requirement_id: a.requirement_id, destination: "word" });
+    await readPlaces(db, reading([PORTAL, { instruction: "I1", quote: "shall be entered in the County's online portal", rows: ["R5"], goes: "portal" }]), rfp_id, "c-1");
+    expect(of(db, rfp_id, a.requirement_id)).toMatchObject({ value: "word", from: "own", suggested: "portal" });
+    expect(of(db, rfp_id, f.requirement_id)).toMatchObject({ value: "upload", from: "file" });
+    expect(of(db, rfp_id, h2.requirement_id)).toMatchObject({ value: "portal", said: true });
+  });
+
+  it("leaves a row two instructions send to different places to the app's own suggestion", async () => {
+    const { db, rfp_id, c } = withInstruction();
+    await readPlaces(db, reading([{ ...PORTAL, rows: ["R4"] }, { ...PORTAL, rows: ["R4"], goes: "word" }]), rfp_id, "c-1");
+    expect(of(db, rfp_id, c.requirement_id)).toMatchObject({ value: "spreadsheet", said: false });
+  });
+
+  it("replaces the last read, keeps it when a read fails, and never throws", async () => {
+    const { db, rfp_id, h1 } = withInstruction();
+    await readPlaces(db, reading([PORTAL]), rfp_id, "c-1");
+    const failed = await readPlaces(db, createExtractStubGateway({ outputs: { "AI-TASK-039": { status: "cannot_complete_safely", result: null, failure: { reason_code: "missing_source", summary: "Empty input." } } } }), rfp_id, "c-2");
+    expect(failed.status).toBe("failed");
+    expect(failed.message).toMatch(/^The instructions weren't read/);
+    expect(of(db, rfp_id, h1.requirement_id).said).toBe(true);
+    await readPlaces(db, reading([]), rfp_id, "c-3");
+    expect(of(db, rfp_id, h1.requirement_id).said).toBe(false);
+  });
+
+  it("skips the read with no instruction on the list, and the preview refuses it", async () => {
+    const { db, rfp_id } = setup();
+    const gateway = reading([PORTAL]);
+    expect((await readPlaces(db, gateway, rfp_id, "c-1")).status).toBe("skipped");
+    expect(gateway.calls).toHaveLength(0);
+    expect(destinationsReadPreview(db, { rfp_id })).toMatchObject({ ok: false });
+    const { db: db2, rfp_id: r2 } = withInstruction();
+    expect(destinationsReadPreview(db2, { rfp_id: r2 })).toMatchObject({ says: "Read the RFP's 1 instruction for where its answers go" });
   });
 });

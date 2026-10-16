@@ -444,3 +444,23 @@ export function destinationsConfirmPreview(db: Db, i: { rfp_id: string; requirem
     versions: { [`requirements:${i.rfp_id}:destinations`]: digest(ids) },
   };
 }
+
+/** D-248: read where the RFP's instructions say answers go. Refused while the files are being read, or with no instruction to read. */
+export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview {
+  const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
+  if (jobs.some(isJobLive)) return nope("The files are being read now. Read the instructions once that finishes.");
+  const rows = db
+    .select({ id: requirements.requirement_id, kind: requirements.kind, text: requirements.requirement_text, status: requirements.status })
+    .from(requirements)
+    .where(eq(requirements.rfp_id, i.rfp_id))
+    .all()
+    .filter((r) => r.status !== REMOVED_STATUS);
+  const said = rows.filter((r) => r.kind === "instruction");
+  if (!said.length) return nope("The RFP has no instructions on its list to read. Mark the rows that are instructions first.");
+  if (!rows.some((r) => r.kind === "heading" || r.kind === "question")) return nope("There are no headings or questions to place yet.");
+  return {
+    says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
+    shows: { instructions: said.length },
+    versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}

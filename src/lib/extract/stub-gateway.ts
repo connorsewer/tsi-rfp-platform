@@ -8,7 +8,7 @@ import type { GateAssessorInput } from "@/lib/ai-gateway/tasks/gate-assessor";
 import type { RequiredFormsReaderInput } from "@/lib/ai-gateway/tasks/required-forms-reader";
 
 /**
- * Deterministic stand-in for AI-TASK-003/004/005/033/036/037. Tests script exact outputs;
+ * Deterministic stand-in for AI-TASK-003/004/005/033/036/037/039. Tests script exact outputs;
  * the self-check falls back to the derived defaults below when no provider has
  * credit. Every output still goes through the task's Zod schema in the real
  * gateway, so shapes here match the contract exactly.
@@ -54,6 +54,8 @@ function defaultOutput(task_id: AiTaskId, input: unknown, firstRead: ReadonlyMap
   if (task_id === "AI-TASK-033") return stubFormsSort(input as RequiredFormsReaderInput);
   if (task_id === "AI-TASK-036") return stubClasses(input as RequirementClassifierInput);
   if (task_id === "AI-TASK-037") return stubCheck(input as QuestionCheckerInput, firstRead);
+  // D-248: no instruction says where answers go, so the app's own suggestions stand. Tests script the rest.
+  if (task_id === "AI-TASK-039") return { status: "ok" as const, failure: null, result: { places: [] } };
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 

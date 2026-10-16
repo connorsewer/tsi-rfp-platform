@@ -16,7 +16,7 @@ import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, DESTINATION_WORDS, setDestination } from "./destinations";
+import { confirmDestinations, DESTINATION_WORDS, readPlaces, setDestination } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
@@ -179,6 +179,28 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationsConfirmPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }) => confirmDestinations(db, principal, i),
+  }),
+
+  /**
+   * D-248: one fast read of the RFP's instructions for where they say answers go. What it finds is a
+   * suggestion with the instruction's words beside it; nothing is confirmed, and a person's place stays.
+   */
+  destinations_read: defineAction({
+    name: "destinations_read",
+    title: "Check the instructions for places",
+    describe: "Reads the RFP's instructions for where they say answers go and suggests those places, quoting the instruction, without changing a place a person set.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => P.destinationsReadPreview(db, i),
+    lasting: "Reading runs a model, charged to you, and replaces what the last read of the instructions suggested.",
+    rfp: onRfp,
+    run: async (i, { db, principal, gateway }): Promise<Said> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
+      const r = await readPlaces(db, await gatewayOf(gateway), i.rfp_id, `places-${i.rfp_id}-${Date.now()}`, { type: "user", id: principal.actor_id });
+      return { ok: r.status !== "failed", message: r.message };
+    },
   }),
 
   /**
