@@ -126,6 +126,7 @@ const PAGE_NAME: Record<string, string> = {
   "/content": "Library",
   "/content/review": "To review",
   "/content/[id]": "Library entry",
+  "/rfps/[rfp_id]/export/changes/[import_id]": "Changes from Word",
 };
 
 /** A route's id by the input field that fills it, where the two names differ: a library entry's page is `/content/[id]`. */
