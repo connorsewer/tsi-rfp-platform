@@ -338,7 +338,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
             pending={acts.pending}
             onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Pick a document first."))}
           >
-            {picked.length > 1 ? `Add ${picked.length} exhibits` : "Add 1 exhibit"}
+            {picked.length > 1 ? `Add ${picked.length} exhibits` : picked.length ? "Add 1 exhibit" : "Add exhibits"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -79,7 +79,7 @@ describe("the exhibits that go out (D-238)", () => {
       [2, "Exhibit 2 - Org chart.png", "image", ["3.3"]],
     ]);
     expect(packageWords(packageExhibits(s.db, s.rfp_id))).toBe(
-      "2 exhibits tied to questions; each answer says “See Exhibit N.” Pictures are in the Word document under Exhibits, and the other files go in the package beside it, named like “Exhibit 1 - Security policy.pdf”.",
+      "2 exhibits tied to questions. Each answer says \u201cSee Exhibit N.\u201d Pictures go in the Word document; other files go in the .zip, named like \u201cExhibit 1 - name.pdf\u201d.",
     );
   });
 
@@ -89,9 +89,9 @@ describe("the exhibits that go out (D-238)", () => {
     expect(xml.match(/See Exhibit 1\./g)).toHaveLength(2);
     expect(xml).toContain("See Exhibit 2.");
     expect(xml).toContain("Exhibit 1: Security policy.pdf");
-    expect(xml).toContain("In the package beside this document as “Exhibit 1 - Security policy.pdf”.");
+    expect(xml).toContain("In the .zip beside this document as “Exhibit 1 - Security policy.pdf”.");
     expect(xml).toContain("Exhibit 2: Org chart.png");
-    expect(xml).toContain("For 3.1, 3.2.");
+    expect(xml).toContain("Tied to 3.1, 3.2.");
     expect(xml).not.toContain("Brochure");
     expect(xml.indexOf("Exhibit 2: Org chart.png")).toBeLessThan(xml.indexOf("Not yet approved"));
     // The answers' own words are as they were.

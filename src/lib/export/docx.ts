@@ -123,8 +123,8 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       children.push(heading(`Exhibit ${e.number}: ${e.name}`, 2));
       const picture = exhibitPictures.get(e.exhibit_id);
       if (picture) children.push(figureParagraph(picture));
-      else children.push(para(`In the package beside this document as “${e.file_name}”.`, { size: 19, color: GREY, after: 60 }));
-      children.push(para(`For ${e.for.join(", ")}.`, { size: 17, color: GREY, italics: true, after: 120 }));
+      else children.push(para(`In the .zip beside this document as “${e.file_name}”.`, { size: 19, color: GREY, after: 60 }));
+      children.push(para(`Tied to ${e.for.join(", ")}.`, { size: 17, color: GREY, italics: true, after: 120 }));
     }
   }
 

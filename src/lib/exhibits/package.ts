@@ -101,9 +101,9 @@ export function exhibitNumbersByRequirement(exhibits: readonly PackageExhibit[])
 export function packageWords(exhibits: readonly PackageExhibit[]): string {
   const file = exhibits.find((e) => e.kind !== "image");
   const pictures = exhibits.some((e) => e.kind === "image");
-  const head = `${count(exhibits.length, "exhibit")} tied to questions; each answer says \u201cSee Exhibit N.\u201d`;
-  const named = file ? `named like \u201c${file.file_name}\u201d` : "";
-  if (!file) return `${head} The pictures are in the Word document under Exhibits.`;
-  if (!pictures) return `${head} The files go in the package beside the Word document, ${named}.`;
-  return `${head} Pictures are in the Word document under Exhibits, and the other files go in the package beside it, ${named}.`;
+  const head = `${count(exhibits.length, "exhibit")} tied to questions. Each answer says \u201cSee Exhibit N.\u201d`;
+  if (!file) return `${head} The pictures go in the Word document.`;
+  const named = `named like \u201c${packageName(file.number, "name", file.file_name.split(".").pop() ?? "pdf")}\u201d`;
+  if (!pictures) return `${head} The files go in the .zip, ${named}.`;
+  return `${head} Pictures go in the Word document; other files go in the .zip, ${named}.`;
 }

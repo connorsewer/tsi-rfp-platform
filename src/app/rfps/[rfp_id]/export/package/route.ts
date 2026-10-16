@@ -8,7 +8,7 @@ import { writer } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
-/** D-238 (SD-PR3). Download the package (.zip). A writer or a super admin takes it, as the Word copies (`takes-word.ts`). */
+/** D-238 (SD-PR3). Download .zip on Export. A writer or a super admin takes it, as the Word copies (`takes-word.ts`). */
 export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/package">) {
   const gate = await writer();
   if (!gate.ok) return wordRefused(gate);

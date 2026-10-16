@@ -29,7 +29,7 @@ export default async function ExhibitsPage({ params }: PageProps<"/rfps/[rfp_id]
     .sort((a, b) => a.title.localeCompare(b.title))
     .map((d) => {
       const r = restricted.get(d.content_item_id);
-      return { content_item_id: d.content_item_id, title: d.title, meta: [d.doc_type_label, d.entity, d.version].filter(Boolean).join(" · "), ...(r ? { restricted: `Restricted: ${restrictedWords(r)}` } : {}) };
+      return { content_item_id: d.content_item_id, title: d.title, meta: [d.doc_type_label, d.entity, d.version].filter(Boolean).join(" · "), ...(r ? { restricted: `Restricted: ${restrictedWords(r)}. Check it before it goes to the buyer.` } : {}) };
     });
   return <ExhibitsView rfpId={rfp_id} rows={rows} questions={questionsOf(db, rfp_id)} library={library} names={names} />;
 }

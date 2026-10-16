@@ -17,6 +17,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
 import { packageExhibits, packageWords } from "@/lib/exhibits/package";
+import { exhibitsOf } from "@/lib/exhibits/read";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
@@ -88,6 +89,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const word = takesWord((await me()).role);
   // D-238: the exhibits tied to a requirement go out with the response; the files that aren't pictures go beside the Word document.
   const exhibits = packageExhibits(db, rfp_id);
+  const anyExhibits = exhibits.length > 0 || exhibitsOf(db, rfp_id).length > 0;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
@@ -152,14 +154,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   </a>
                 )}
               </FileRow>
-              {exhibits.length > 0 && (
-                <FileRow
-                  name="Exhibits"
-                  what={packageWords(exhibits)}
-                >
-                  {word && (
+              {(exhibits.length > 0 || anyExhibits) && (
+                <FileRow name="Exhibits" what={exhibits.length ? packageWords(exhibits) : "No exhibits tied to questions yet. Tie one on the Exhibits page and it goes out with the response."}>
+                  {word && exhibits.length > 0 && (
                     <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download the package (.zip)
+                      Download .zip
                     </a>
                   )}
                 </FileRow>
