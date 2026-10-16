@@ -278,7 +278,11 @@ export async function decomposeRequirements(
       // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
       // with a cell to answer in stays a question.
       const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
-      const kind = taught ? (taught.kind as (typeof requirements.$inferSelect)["kind"]) : answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
+      const read = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
+      const kind = taught ? (taught.kind as (typeof requirements.$inferSelect)["kind"]) : read;
+      // Carried boilerplate takes a row the reader would have sent to Draft out of the work, so it waits
+      // for a person here too, with the reader's kind one press away.
+      const held = taught && kind === "boilerplate" && (read === "question" || read === "instruction") ? read : null;
       // D-208: background that tells the bidder what to do waits for a person to say what it is.
       const obligation = !taught && kind === "boilerplate" && !split && obligationPhrase(text) !== null;
       db.insert(requirements)
@@ -302,7 +306,7 @@ export async function decomposeRequirements(
           source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
           ai_run_id: runOf.get(start) ?? null,
           passage_ids: ps.map((p) => p.passage_id),
-          second_read_kind: taught ? null : split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null,
+          second_read_kind: held ?? (taught ? null : split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null),
         })
         .run();
       requirements_written++;

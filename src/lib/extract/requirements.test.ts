@@ -11,6 +11,7 @@ import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSent
 import { checkClasses, disagree, parts, rowStarts, shortId, type PassageRow } from "./passage-read";
 import { readNote } from "./run";
 import { changeRequirementKinds } from "./edit";
+import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
@@ -123,6 +124,20 @@ describe("decomposeRequirements", () => {
       ["question", "Describe your approach.", null],
       ["instruction", "Name your tooling.", null],
     ]);
+  });
+
+  it("holds carried boilerplate on a row the read would answer, with the read's kind one press away", async () => {
+    const { db, rfp_id } = setup();
+    const other = db.insert(rfp_opportunities).values({ rfp_name: "FAU Custodial", issuer_name: "FAU" }).returning().get().rfp_id;
+    const row = db.insert(requirements).values({ rfp_id: other, ordinal: 0, requirement_text: "Describe your approach.", normalized_requirement: "Describe your approach.", category: "general", mandatory_level: "mandatory", kind: "question" }).returning().get();
+    changeRequirementKinds(db, { rfp_id: other, requirement_ids: [row.requirement_id], kind: "boilerplate", actor_id: "nikki.parker" });
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    await decomposeRequirements(db, createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } }), rfp_id, "c1");
+    const held = rowsOf(db, rfp_id).find((x) => x.requirement_text === "Describe your approach.")!;
+    expect([held.kind, held.second_read_kind]).toEqual(["boilerplate", "question"]);
+    const view = requirementsView(db, rfp_id).rows.find((x) => x.id === held.requirement_id)!;
+    expect(view).toMatchObject({ reads_differ: "question", taught: [] });
+    expect(view.kind_from).toMatch(/^Nikki Parker marked the same words that way on FAU Custodial, /);
   });
 
   it("adds nothing on a second run over the same file", async () => {

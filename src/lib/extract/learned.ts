@@ -147,6 +147,12 @@ export function lessonsFor(db: Db, rfp_id: string): Lessons {
 
 const A_KIND: Record<string, string> = { question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading" };
 
+/** Who gave the row its kind on another RFP, as "Nikki Parker marked the same words that way on …", when the row has that kind. */
+export function carriedKind(lessons: Lessons, row: { text: string; kind: string }, name: (id: string) => string, day: (iso: string) => string): string | null {
+  const k = lessons.kinds.get(sameKey(row.text));
+  return k && k.kind === row.kind ? `${name(k.by)} marked the same words that way on ${k.rfp_name}, ${day(k.at)}` : null;
+}
+
 /**
  * The sentences a row shows for the calls it carries from other RFPs: its kind when it is the kind a
  * person gave the same words, and its gate when a person's call put it on the gates or kept it off.
@@ -159,9 +165,9 @@ export function taughtLines(
 ): string[] {
   const key = sameKey(row.text);
   const out: string[] = [];
-  const k = lessons.kinds.get(key);
   const on = (l: Learned) => `on ${l.rfp_name}, ${day(l.at)}`;
-  if (k && k.kind === row.kind && !row.reads_differ && A_KIND[k.kind]) out.push(`Marked ${A_KIND[k.kind]} because ${name(k.by)} marked the same words that way ${on(k)}.`);
+  const k = carriedKind(lessons, row, name, day);
+  if (k && !row.reads_differ && A_KIND[row.kind]) out.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
   const g = lessons.gates.get(key);
   if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "took the same words off the gates" : "recorded the same words as not a gate"} ${on(g)}.`);
   if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a disposition on the same words"} ${on(g)}.`);
