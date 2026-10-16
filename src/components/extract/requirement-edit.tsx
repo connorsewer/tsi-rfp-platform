@@ -565,7 +565,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
               )}
               {again.length > 0 && (
                 <p className="text-table text-pretty">
-                  {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the record keeps that decision.
+                  {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the RFP&rsquo;s Activity keeps that decision.
                 </p>
               )}
             </DialogHeader>
