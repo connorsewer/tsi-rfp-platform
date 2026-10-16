@@ -60,7 +60,7 @@ describe("/api/ask/conversations", () => {
     if (!("turn_id" in t)) throw new Error("no turn");
     const held = await send(DELETE, "DELETE", { id: mine });
     expect(held.status).toBe(400);
-    expect(await held.json()).toMatchObject({ ok: false, message: expect.stringContaining("Ask is still working in it") });
+    expect(await held.json()).toMatchObject({ ok: false, message: expect.stringContaining("Signet is still working in it") });
   });
 
   it("answers anyone else's conversation as missing, and takes only JSON of its shape", async () => {

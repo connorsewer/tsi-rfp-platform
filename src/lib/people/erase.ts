@@ -236,7 +236,7 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
   }
 
   if (actor && db.select({ t: ask_turns.turn_id }).from(ask_turns).where(and(eq(ask_turns.actor_id, actor), eq(ask_turns.status, "running"))).get())
-    out.push({ text: "Ask is still answering them. Try again once it finishes.", href: null });
+    out.push({ text: "Signet is still answering them. Try again once it finishes.", href: null });
 
   const areas = db.select({ n: sql<number>`count(*)` }).from(domain_owners).where(and(eq(domain_owners.person_id, person_id), isNull(domain_owners.effective_to))).get()?.n ?? 0;
   if (areas) out.push({ text: `${plural(areas, "subject area")} they cover. Mark them as left first.`, href: "/people" });

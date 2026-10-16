@@ -61,7 +61,7 @@ describe("the live region's words", () => {
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Paused after 12 steps. Continue?" })).toEqual({ says: "Signet has taken 12 steps on this. Keep going?" });
     expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Signet paused here. Keep going?" });
-    expect(words({ status: "over_allowance" })).toEqual({ says: "Ask is paused until Monday." });
+    expect(words({ status: "over_allowance" })).toEqual({ says: "Signet is paused until Monday." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
     expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
@@ -70,10 +70,10 @@ describe("the live region's words", () => {
   it("says when a paused Ask comes back: tomorrow for a day's allowance, else the weekday", () => {
     const zone = "America/Chicago";
     const wed = new Date("2026-10-07T17:00:00Z");
-    expect(pausedWords(spend, zone, wed)).toBe("Ask is paused until Monday.");
+    expect(pausedWords(spend, zone, wed)).toBe("Signet is paused until Monday.");
     // Sunday evening: Monday is tomorrow.
-    expect(pausedWords(spend, zone, new Date("2026-10-11T23:00:00Z"))).toBe("Ask is paused until tomorrow.");
-    expect(pausedWords({ resets_at: "2026-10-08T05:00:00.000Z", period: "day" }, zone, wed)).toBe("Ask is paused until tomorrow.");
+    expect(pausedWords(spend, zone, new Date("2026-10-11T23:00:00Z"))).toBe("Signet is paused until tomorrow.");
+    expect(pausedWords({ resets_at: "2026-10-08T05:00:00.000Z", period: "day" }, zone, wed)).toBe("Signet is paused until tomorrow.");
   });
 
   // A failed turn says only what is true of what it left, as the server read it.

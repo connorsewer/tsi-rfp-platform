@@ -1,0 +1,73 @@
+{
+ "key": "84f176422d2e2ef81a53cb91b4bd118b",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3VO13GwUcqUBVThFXWt5mTGf",
+   "toolName": "artifact_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3VO13GwUcqUBVThFXWt5mTGf",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3VO13GwUcqUBVThFXWt5mTGf"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3VO13GwUcqUBVThFXWt5mTGf",
+   "toolName": "artifact_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0593e057b23acf58006ad1e326985c87d2bc48e5c842340a64"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9498,
+     "noCache": 3,
+     "cacheRead": 8754,
+     "cacheWrite": 741
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9498,
+     "input_tokens_details": {
+      "cache_write_tokens": 741,
+      "cached_tokens": 8754
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9550
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0593e057b23acf58006ad1e325cbb087d293c6784f71f81d9b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
