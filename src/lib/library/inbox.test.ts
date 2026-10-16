@@ -96,6 +96,16 @@ describe("libraryInbox", () => {
     expect(railCounts(db, "nikki.parker").inbox).toBe(3);
   });
 
+  it("D-233: offers an answer's words without the graphics placed in it", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const figure = "[[figure:5ae3e2da-44e2-4e88-a4b7-a3f6bddde86f]]";
+    db.update(response_items).set({ response_text: `${DR}\n\n${figure}\n\nMaricopa County data is included in every test.` }).where(eq(response_items.response_item_id, s.dr.response_item_id)).run();
+    const dr = libraryInbox(db).open.find((c) => c.id === `response_item:${s.dr.response_item_id}`)!;
+    expect(dr.text).not.toContain("[[figure:");
+    expect(dr.text).toBe(`${DR}\n\nMaricopa County data is included in every test.`);
+  });
+
   it("D-132: never offers a practice RFP's approved or expert answers", () => {
     const db = openDb(":memory:");
     seed(db);

@@ -1,0 +1,404 @@
+import { diffWords } from "diff";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
+import { policy } from "@/config/policy";
+import type { Db } from "@/lib/domain/db";
+import { accounts, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import type { DiffPart } from "@/lib/export/changes-view";
+import { peopleNames } from "@/lib/people/roster";
+import { actorName } from "@/lib/shell/people";
+import { DAY_MS } from "@/lib/time/day";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { promoteContentItem } from "@/lib/domain/trust";
+import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
+import { withoutFigures } from "@/lib/exhibits/figures";
+import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
+import { notPractice } from "@/lib/tour/practice-scope";
+import { notDuplicate } from "@/lib/rfp/duplicates";
+import { editContentItem } from "./edit";
+import { approvalConditions } from "./entry-acts";
+import { approvedCandidate, decidedIds } from "./inbox";
+import { clientNamedIn, splitClientLines } from "./client-lines";
+import { isOneClient } from "./one-client-read";
+import { CONDITIONS_PREFIX } from "./trust-decision";
+
+/**
+ * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
+ * library when that person is someone the library trusts for the entry: its owner, an owner of
+ * one of its subject areas, or a super admin. The approval stays theirs (AGENTS.md rule 12): the
+ * ledger row names them and the RFP answer they approved.
+ *
+ * This step: an answer sent with an approved entry's words unchanged counts as that entry's
+ * recheck. The review date is restamped under the approver's name, so the entry leaves the
+ * recheck queue (D-023) until its next turn.
+ *
+ * Step 2: an answer the Inbox offers as a revision of an approved entry it cites becomes that
+ * entry's next version and keeps its approval, when Jev has read the two as interchangeable, the
+ * answer carries no open flags, and nobody changed the entry since the answer
+ * was first drafted. The Inbox lists what was taken for a month, and `undoCarry` takes one back.
+ *
+ * Step 3: an answer that names the client carries its general changes; the client's lines stay on
+ * the RFP. One written for the client throughout stays in the Inbox.
+ *
+ * When it happens is policy (`library.carry_rfp_approvals`): when the package goes out (the
+ * versions the submission receipt names), or as soon as the answer is approved. Approvals and
+ * receipts from before `CARRY_STARTS` are left as they are.
+ */
+
+export const CARRY_STARTS = "2026-10-16";
+
+export type CarryWhen = "package_out" | "approved";
+
+/** At or above this word overlap an answer is the entry's own words (the refine pass's fold line, D-027). */
+const SAME_WORDS = 0.85;
+
+/** Every write a carried approval makes shares this, so the Inbox can tell them from a person's own update. */
+const carryCorrelation = (response_item_id: string) => `library-carry-${response_item_id}`;
+
+const OWNER_ROLES = ["primary", "backup", "approver"] as const;
+
+export const carryWhen = (): CarryWhen => (policy.library.carry_rfp_approvals.value === "approved" ? "approved" : "package_out");
+
+type Entry = typeof content_items.$inferSelect;
+
+/** Whether this person's approval on an RFP counts as a library approval of the entry. */
+export function trustedFor(db: Db, actor_id: string, entry: Pick<Entry, "owner_id" | "domain_tags">, now: string = new Date().toISOString()): boolean {
+  const account = db.select().from(accounts).where(eq(accounts.actor_id, actor_id)).get();
+  if (!account || account.turned_off_at) return false;
+  if (account.role === "super_admin") return true;
+  if (entry.owner_id && entry.owner_id === account.person_id) return true;
+  if (!entry.domain_tags.length) return false;
+  const owns = db
+    .select({ id: domain_owners.domain_owner_id })
+    .from(domain_owners)
+    .where(
+      and(
+        eq(domain_owners.person_id, account.person_id),
+        inArray(domain_owners.domain, entry.domain_tags),
+        inArray(domain_owners.role_type, [...OWNER_ROLES]),
+        or(isNull(domain_owners.effective_to), gt(domain_owners.effective_to, now)),
+      ),
+    )
+    .get();
+  return !!owns;
+}
+
+export interface CarryReport {
+  /** Answers looked at. */
+  answers: number;
+  /** Entries whose review was restamped. */
+  rechecked: Array<{ content_item_id: string; response_item_id: string; actor_id: string }>;
+  /** Entries that took the approved words as their next version. */
+  revised: Array<{ content_item_id: string; response_item_id: string; actor_id: string; version: number }>;
+}
+
+type Answer = { r: typeof response_items.$inferSelect; rfp_name: string; label: string };
+
+/** The answers whose approval is due to reach the library under the current setting. */
+function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string }): Answer[] {
+  let ids: string[];
+  const byReceipt = carryWhen() === "package_out" || !!opts.rfp_id;
+  if (byReceipt) {
+    const receipts = db
+      .select({ ids: submission_receipts.shipped_response_item_ids })
+      .from(submission_receipts)
+      .where(and(gte(submission_receipts.submitted_at, CARRY_STARTS), opts.rfp_id ? eq(submission_receipts.rfp_id, opts.rfp_id) : undefined))
+      .all();
+    ids = receipts.flatMap((x) => x.ids);
+    if (opts.response_item_ids) {
+      const wanted = new Set(opts.response_item_ids);
+      ids = ids.filter((id) => wanted.has(id));
+    }
+  } else {
+    ids =
+      opts.response_item_ids ??
+      db
+        .select({ id: response_items.response_item_id })
+        .from(response_items)
+        .where(and(eq(response_items.status, "approved"), gte(response_items.owner_approved_at, CARRY_STARTS)))
+        .all()
+        .map((x) => x.id);
+  }
+  if (!ids.length) return [];
+  return db
+    .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    // D-132, D-145: a practice RFP's or a duplicate's approvals never reach the library.
+    .where(and(inArray(response_items.response_item_id, [...new Set(ids)]), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    .all()
+    // The receipt's date is the cut-off when the package going out is what counts; else the approval's.
+    .filter(({ r }) => (r.status === "approved" || r.status === "final") && !!r.owner_approved_by && !!r.owner_approved_at && (byReceipt || r.owner_approved_at >= CARRY_STARTS))
+    .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
+}
+
+/** An approved entry a person hasn't put on hold: the only kind an approval on an RFP can carry to. */
+function carriesTo(e: Entry): boolean {
+  if (!(APPROVED_TRUST as readonly string[]).includes(e.trust_status) || e.content_type === "attachment") return false;
+  // An expert's "can't support" waits for a person's own decision on the entry.
+  return !(e.metadata as Record<string, unknown> | null)?.expert_hold;
+}
+
+const withConditions = (db: Db, e: Entry, line: string) => {
+  const conditions = e.trust_status === "approved_with_conditions" ? approvalConditions(db, e.content_item_id) : null;
+  return [line, conditions ? `${CONDITIONS_PREFIX}${conditions}` : null].filter(Boolean).join("\n");
+};
+
+/** When the answer's first draft was written: an entry the library changed after that is not the one it was drafted from. */
+function draftedAt(db: Db, requirement_id: string): string | null {
+  return db.select({ at: response_items.created_at }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(asc(response_items.version)).get()?.at ?? null;
+}
+
+function changedSince(db: Db, content_item_id: string, at: string): boolean {
+  return !!db
+    .select({ v: content_item_versions.version })
+    .from(content_item_versions)
+    .where(and(eq(content_item_versions.content_item_id, content_item_id), gt(content_item_versions.created_at, at)))
+    .get();
+}
+
+/** Reuse: the entry's own words went out, so the approval counts as its recheck. */
+function recheck(db: Db, a: Answer, report: CarryReport): boolean {
+  const { r, rfp_name, label } = a;
+  const actor_id = r.owner_approved_by!;
+  const cited = [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])];
+  if (!cited.length) return false;
+  // D-233: a graphic in the answer is the RFP's exhibit, not words the entry could share.
+  const words = shingles(withoutFigures(stripMarkers(r.response_text)));
+  let any = false;
+  for (const e of db.select().from(content_items).where(inArray(content_items.content_item_id, cited)).all()) {
+    if (!carriesTo(e) || jaccard(words, shingles(e.content_text_or_reference)) < SAME_WORDS) continue;
+    any = true;
+    if (e.last_reviewed_at && e.last_reviewed_at >= r.owner_approved_at!) continue;
+    // The approver vouched for the words as they stood; an entry edited since waits for a person.
+    if (changedSince(db, e.content_item_id, r.owner_approved_at!)) continue;
+    if (!trustedFor(db, actor_id, e)) continue;
+    const note = withConditions(db, e, `Sent unchanged as ${label} in ${rfp_name}, approved there by this person. That counts as this entry's recheck.`);
+    promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
+    report.rechecked.push({ content_item_id: e.content_item_id, response_item_id: r.response_item_id, actor_id });
+  }
+  return any;
+}
+
+/**
+ * Improved: the answer is the next version of the entry it was drafted from, by the Inbox's own
+ * reading (close enough, and Jev read them as the same answer), with no flagged claim in it. The
+ * entry keeps its approval, now the approver's. Anything less sure stays in the Inbox.
+ *
+ * Step 3: lines naming the client (its name or short name) stay on the RFP and the general
+ * changes carry (`splitClientLines`). An entry written for one client takes nothing on its own.
+ */
+type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };
+
+function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): Target | null {
+  const c = approvedCandidate(db, r.response_item_id);
+  if (!c || decided.has(c.id) || c.kind !== "revise" || !c.match || !c.cited.includes(c.match.content_item_id)) return null;
+  if (typeof c.match.same !== "number" || c.match.same < policy.library.fold_accept.value) return null;
+  if (c.flags.length || !r.owner_approved_by) return null;
+  const e = db.select().from(content_items).where(eq(content_items.content_item_id, c.match.content_item_id)).get();
+  if (!e || !carriesTo(e) || !trustedFor(db, r.owner_approved_by, e)) return null;
+  // Another RFP's words reached the entry after this answer was drafted: a person picks between them.
+  const since = draftedAt(db, r.requirement_id);
+  if (!since || changedSince(db, e.content_item_id, since)) return null;
+  const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
+  const split = splitClientLines(e.content_text_or_reference, c.text, [rfp?.issuer ?? "", rfp?.short ?? "", c.names_client ?? ""]);
+  if (split.kind === "held") return null;
+  if (split.kind === "split" && isOneClient(e.metadata, e.content_hash)) return null;
+  // Lines say the client by its short name when it has one (D-219): "The lines naming SGI".
+  return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
+}
+
+function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
+  const { r, rfp_name, label } = a;
+  const actor_id = r.owner_approved_by!;
+  const target = reviseTarget(db, r, decided);
+  if (!target) return;
+  const { c, e, text, client } = target;
+  const edited = editContentItem(db, {
+    content_item_id: e.content_item_id,
+    body: text,
+    actor_id,
+    via: "app",
+    note: `From the approved answer to ${label} in ${rfp_name}.${client ? ` The lines naming ${client} stayed on the RFP.` : ""}`,
+    related_object_id: r.response_item_id,
+    candidate: c.id,
+    base_version: e.version,
+    keep_trust: true,
+  });
+  if (!edited.ok) return;
+  const note = withConditions(db, e, `Version ${edited.version} approved as ${label} in ${rfp_name} by this person.`);
+  promoteContentItem(db, { content_item_id: e.content_item_id, to: e.trust_status, actor_id, note, correlation_id: carryCorrelation(r.response_item_id) });
+  report.revised.push({ content_item_id: e.content_item_id, response_item_id: r.response_item_id, actor_id, version: edited.version });
+}
+
+/**
+ * Carries the due approvals to the library. Safe to run again: an entry reviewed since the
+ * approval is not restamped, and an answer the library took (or a person decided) is not taken twice.
+ */
+export function carryApprovals(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string } = {}): CarryReport {
+  const answers = dueAnswers(db, opts);
+  const report: CarryReport = { answers: answers.length, rechecked: [], revised: [] };
+  if (!answers.length) return report;
+  const decided = decidedIds(db);
+  for (const a of answers) if (!recheck(db, a, report)) revise(db, a, decided, report);
+  return report;
+}
+
+/** For the write paths: carrying never stops an approval or a receipt from saving. */
+export function carryQuietly(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string }, onError: (err: unknown) => void): void {
+  try {
+    carryApprovals(db, opts);
+  } catch (err) {
+    onError(err);
+  }
+}
+
+/** How long the Inbox lists what the library took from RFPs. */
+const TAKEN_DAYS = 30;
+
+export interface TakenVersion {
+  content_item_id: string;
+  title: string;
+  trust_status: string;
+  version: number;
+  /** The entry's words before against the words it took. */
+  parts: DiffPart[];
+  rfp_id: string;
+  rfp_name: string;
+  requirement_id: string;
+  label: string;
+  by: string;
+  at: string;
+  /** Still the entry's current version, so Undo can put the words before back. */
+  current: boolean;
+  /** The client whose lines stayed on the RFP (step 3), if any did. */
+  client: string | null;
+}
+
+/** The versions the library took from RFP approvals in the last month, newest first. */
+export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
+  const since = new Date(now.getTime() - TAKEN_DAYS * DAY_MS).toISOString();
+  const edits = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "content.edited"), gte(workflow_events.event_at, since), like(sql`json_extract(${workflow_events.metadata}, '$.candidate')`, "response_item:%")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  if (!edits.length) return [];
+  const carried = new Set(
+    db
+      .select({ c: workflow_events.correlation_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, "content.trust_status_changed"), like(workflow_events.correlation_id, "library-carry-%")))
+      .all()
+      .map((e) => e.c),
+  );
+  const roster = peopleNames(db);
+  const out: TakenVersion[] = [];
+  for (const e of edits) {
+    const meta = (e.metadata ?? {}) as { candidate?: string; version?: number };
+    const rid = meta.candidate!.slice("response_item:".length);
+    if (!carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
+    const entry = db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get();
+    const answer = db
+      .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
+      .from(response_items)
+      .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+      .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+      .where(eq(response_items.response_item_id, rid))
+      .get();
+    if (!entry || !answer) continue;
+    const words = db
+      .select()
+      .from(content_item_versions)
+      .where(and(eq(content_item_versions.content_item_id, entry.content_item_id), inArray(content_item_versions.version, [meta.version - 1, meta.version])))
+      .all();
+    const before = words.find((w) => w.version === meta.version! - 1)?.body ?? "";
+    const after = words.find((w) => w.version === meta.version)?.body ?? "";
+    // The answer named the client and the version doesn't: its client lines stayed on the RFP.
+    const names = [answer.issuer, answer.short ?? ""];
+    const named = clientNamedIn(names, stripMarkers(answer.r.response_text));
+    out.push({
+      content_item_id: entry.content_item_id,
+      title: entry.title,
+      trust_status: entry.trust_status,
+      version: meta.version,
+      parts: diffWords(before, after).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value })),
+      rfp_id: answer.r.rfp_id,
+      rfp_name: answer.rfp_name,
+      requirement_id: answer.r.requirement_id,
+      label: answer.source_label ?? `#${answer.ordinal + 1}`,
+      by: actorName(e.actor_id, roster),
+      at: e.event_at,
+      current: entry.version === meta.version,
+      client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Takes back a version the library took from an RFP: the words before come back as the next
+ * version (nothing is deleted), approved by the person who takes it back. Only someone the
+ * library trusts for the entry can, and only while the taken version is still the current one.
+ */
+export function undoCarry(db: Db, input: { content_item_id: string; version: number; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {
+  const taken = takenFromRfps(db).find((t) => t.content_item_id === input.content_item_id && t.version === input.version);
+  if (!taken) return { ok: false, message: "That version didn't come from an RFP approval in the last month." };
+  if (!taken.current) return { ok: false, message: `“${taken.title}” has changed since, so version ${input.version} stays. Edit the entry to change its words.` };
+  const entry = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get()!;
+  if (!trustedFor(db, input.actor_id, entry)) return { ok: false, message: "Only the entry's owner, an owner of its subject area or a super admin can take back an approved version. You can edit the entry, which sends it to review." };
+  const before = db
+    .select()
+    .from(content_item_versions)
+    .where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, input.version - 1)))
+    .get();
+  if (!before) return { ok: false, message: "The words before that version aren't on record, so there is nothing to put back." };
+  const edited = editContentItem(db, {
+    content_item_id: entry.content_item_id,
+    title: before.title,
+    body: before.body,
+    actor_id: input.actor_id,
+    via: "app",
+    note: `Took back version ${input.version}, from ${taken.label} in ${taken.rfp_name}.`,
+    base_version: input.version,
+    keep_trust: true,
+  });
+  if (!edited.ok) return edited;
+  if ((APPROVED_TRUST as readonly string[]).includes(entry.trust_status)) {
+    const note = withConditions(db, entry, `Version ${edited.version} puts back the words of version ${input.version - 1}.`);
+    promoteContentItem(db, { content_item_id: entry.content_item_id, to: entry.trust_status, actor_id: input.actor_id, note });
+  }
+  return { ok: true, message: `Took it back. Version ${edited.version} has the words from before.` };
+}
+
+export type CarryLine =
+  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; client?: string | null }
+  | { state: "kept"; candidate_id: string };
+
+/**
+ * What the library does with one approved answer, for the line under it on the RFP: it will take
+ * these words as an entry's next version, it took them, or a person kept them for this RFP only.
+ * Null when the library won't take it on its own (it stays an Inbox answer, if anything).
+ */
+export function carryLine(db: Db, response_item_id: string): CarryLine | null {
+  const r = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
+  if (!r || (r.status !== "approved" && r.status !== "final")) return null;
+  const candidate_id = `response_item:${response_item_id}`;
+  const decision = db
+    .select()
+    .from(workflow_events)
+    .where(and(inArray(workflow_events.event_type, ["content.created", "content.edited", "content.candidate_dismissed"]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate_id}`))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  if (decision?.event_type === "content.candidate_dismissed") return { state: "kept", candidate_id };
+  if (decision) {
+    const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;
+    // An Update writes the entry's next version; Add as a new entry writes its first.
+    const version = decision.event_type === "content.created" ? 1 : (decision.metadata as { version?: number } | null)?.version;
+    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version } : null;
+  }
+  const target = reviseTarget(db, r, new Set());
+  return target ? { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client } : null;
+}
+

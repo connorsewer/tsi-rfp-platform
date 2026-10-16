@@ -77,3 +77,16 @@ describe("snippetText", () => {
     expect(snippetText("5 * 3 = 15, rate*s, * required")).toBe("5 * 3 = 15, rate*s, * required");
   });
 });
+
+describe("a graphic in an answer (D-233)", () => {
+  const F = "[[figure:aaaaaaaa-0000-4000-8000-000000000001]]";
+  it("is its own block, which the editor keeps whole and the plain words leave out", () => {
+    const md = `First.\n\n${F}\n\n• a\n• b\n\n${F.replace("01]]", "02]]")}`;
+    expect(parseBlocks(md).map((b) => b.type)).toEqual(["p", "figure", "list", "figure"]);
+    expect(docToMd(mdToDoc(md, undefined, true))).toBe(md);
+    expect(mdToDoc(md, undefined, true).content?.[1]).toEqual({ type: "figure", attrs: { id: "aaaaaaaa-0000-4000-8000-000000000001" } });
+    // Library text has no figures: the line stays words.
+    expect(mdToDoc(md).content?.[1].type).toBe("paragraph");
+    expect(plainText(md)).toBe("First.\n\n• a\n• b");
+  });
+});

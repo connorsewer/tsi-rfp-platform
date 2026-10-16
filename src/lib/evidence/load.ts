@@ -2,6 +2,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
 import { asc, eq, inArray } from "drizzle-orm";
+import { exhibitsOf, questionsOf, versionsOf, type ExhibitView } from "@/lib/exhibits/read";
 import type { Db } from "@/lib/domain/db";
 import { objectHome } from "@/lib/activity/events";
 import { shownLabel } from "@/lib/activity/undid";
@@ -23,6 +24,7 @@ import {
   requirements,
   response_items,
   retrieval_snapshots,
+  rfp_exhibits,
   source_references,
   workflow_events,
 } from "@/lib/domain/schema";
@@ -37,10 +39,11 @@ import {
  *   run:<ai_run_id>                                 AI run provenance
  *   event:<sequence or event_id>                    workflow event
  *   page:<package_item_id>:<page>                   one page of an RFP's PDF, with its passages marked (D-196)
+ *   exhibit:<exhibit_id>                            one of the RFP's exhibits, its file and what it is tied to (D-222)
  */
 
-export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event" | "page";
-const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event", "page"];
+export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event" | "page" | "exhibit";
+const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event", "page", "exhibit"];
 
 export interface EvidenceRef {
   kind: EvidenceKind;
@@ -196,12 +199,26 @@ export interface PageEvidence {
   page: number;
 }
 
+/** D-222: an exhibit as its preview shows it, with the RFP's questions its finder ties it to. */
+export interface ExhibitEvidence {
+  kind: "exhibit";
+  rfp_id: string;
+  exhibit: ExhibitView;
+  /** Who added it, by name. */
+  added_by: string;
+  /** The requirements it is tied to, with their words (the buyer's). */
+  tied: Array<{ requirement_id: string; label: string; text: string }>;
+  versions: Array<{ version_id: string; n: number; by: string; at: string; how: string }>;
+  /** Every question on the RFP, for the finder: id, label and words. */
+  questions: Array<{ requirement_id: string; label: string; text: string }>;
+}
+
 export interface MissingEvidence {
   kind: "missing";
   message: string;
 }
 
-export type Evidence = ItemEvidence | ChunkEvidence | FactEvidence | RunEvidence | EventEvidence | PageEvidence | MissingEvidence;
+export type Evidence = ItemEvidence | ChunkEvidence | FactEvidence | RunEvidence | EventEvidence | PageEvidence | ExhibitEvidence | MissingEvidence;
 
 const BODY_LIMIT = 6_000;
 const missing = (message: string): MissingEvidence => ({ kind: "missing", message });
@@ -228,7 +245,28 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
       return loadEvent(db, ref.id);
     case "page":
       return loadPage(db, ref.id, ref.context);
+    case "exhibit":
+      return loadExhibit(db, ref.id);
   }
+}
+
+const HOW: Record<string, string> = { upload: "uploaded", library: "from the library", ask_file: "attached in Ask", word_import: "from a Word copy" };
+
+function loadExhibit(db: Db, exhibit_id: string): ExhibitEvidence | MissingEvidence {
+  const row = db.select({ rfp_id: rfp_exhibits.rfp_id }).from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, exhibit_id)).get();
+  const exhibit = row ? exhibitsOf(db, row.rfp_id).find((e) => e.exhibit_id === exhibit_id) : undefined;
+  if (!row || !exhibit) return missing("This exhibit isn't on the RFP any more.");
+  const questions = questionsOf(db, row.rfp_id);
+  const words = new Map(questions.map((q) => [q.requirement_id, q.text]));
+  return {
+    kind: "exhibit",
+    rfp_id: row.rfp_id,
+    exhibit,
+    added_by: actorName(exhibit.added_by),
+    tied: exhibit.ties.map((t) => ({ requirement_id: t.requirement_id, label: t.label, text: words.get(t.requirement_id) ?? "" })),
+    versions: versionsOf(db, exhibit_id).map((v) => ({ version_id: v.version_id, n: v.n, by: actorName(v.added_by), at: v.added_at, how: HOW[v.how] ?? v.how })),
+    questions,
+  };
 }
 
 function loadPage(db: Db, package_item_id: string, page: string | undefined): PageEvidence | MissingEvidence {

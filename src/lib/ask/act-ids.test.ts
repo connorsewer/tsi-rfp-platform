@@ -47,6 +47,9 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/requirements.ts`, returns: /attached: a\.personnel\.attached\.map\(\(f\) => \(\{ entry: f\.content_item_id,/ },
     { file: `${VIEW}/requirements.ts`, returns: /on_file: a\.personnel\.proposals\.map\(\(p\) => \(\{ entry: p\.content_item_id,/ },
   ],
+  // D-222: an RFP's exhibit and its versions, as Exhibits lists them.
+  exhibit_id: [{ file: `${VIEW}/exhibits.ts`, returns: /exhibit_id: e\.exhibit_id,/ }],
+  version_id: [{ file: `${VIEW}/exhibits.ts`, returns: /versions: versionsOf\(db, e\.exhibit_id\)\.map\(\(v\) => \(\{ id: v\.version_id,/ }],
   fact_id: [{ file: `${VIEW}/library-facts.ts`, returns: /id: r\.fact_id,/ }],
   // The Fields view lists each field by the id fieldsView gives it, the extracted field's own.
   extracted_field_id: [

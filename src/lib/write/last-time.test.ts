@@ -103,6 +103,15 @@ describe("start from last time", () => {
     expect(lastTime(db, now.rfp_id)!.ready).toBe(0);
   });
 
+  it("D-233: brings the words along without the last bid's graphics, which were that RFP's exhibits", () => {
+    const { db, old, now, exp } = seed();
+    const sent = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, old.rfp_id)).all().find((r) => r.response_text.startsWith("TSI has collected"))!;
+    db.update(S.response_items).set({ response_text: "TSI has collected for 40 cities since 1990.\n\n[[figure:5ae3e2da-44e2-4e88-a4b7-a3f6bddde86f]]" }).where(eq(S.response_items.response_item_id, sent.response_item_id)).run();
+    expect(startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW).ok).toBe(true);
+    const item = db.select().from(S.response_items).where(eq(S.response_items.requirement_id, exp.requirement_id)).get()!;
+    expect(item.response_text).toBe("TSI has collected for 40 cities since 1990.");
+  });
+
   it("reuses the version that went out, not a later approved one", () => {
     const { db, old, now, exp } = seed();
     const oldExp = lastTime(db, now.rfp_id)!.matches.find((m) => m.requirement_id === exp.requirement_id)!;

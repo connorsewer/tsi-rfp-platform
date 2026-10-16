@@ -31,7 +31,7 @@ export type PolicyEditor =
   | { kind: "text"; max: number }
   | null;
 
-const CHOICES: Record<string, string[]> = { "governance.number_check_mode": ["flag", "reject"] };
+const CHOICES: Record<string, string[]> = { "governance.number_check_mode": ["flag", "reject"], "library.carry_rfp_approvals": ["package_out", "approved"] };
 /** Values that are words a document prints, changed here like a number. */
 const TEXTS: Record<string, number> = { "export.ai_unedited_line": 300 };
 

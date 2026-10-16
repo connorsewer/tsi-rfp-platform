@@ -1,0 +1,376 @@
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { policy } from "@/config/policy";
+import { openDb, type Db } from "@/lib/domain/db";
+import { accounts, content_item_versions, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
+import { contentHash } from "@/lib/retrieve/import";
+import { approveResponse } from "@/lib/review/states";
+import { ai_runs, workflow_events } from "@/lib/domain/schema";
+import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
+import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import { carryApprovals, carryLine, takenFromRfps, trustedFor, undoCarry } from "./carry";
+import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
+import { editContentItem } from "./edit";
+import { sourceChanges } from "./source-changes";
+import { setOneClient } from "./one-client";
+
+const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
+const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
+const REVIEWED = "2026-03-01T00:00:00.000Z";
+const APPROVED_AT = "2026-10-20T15:00:00.000Z";
+
+const initial = policy.library.carry_rfp_approvals.value;
+beforeEach(() => {
+  // After the start date and the approvals below, so restamped reviews read as newer.
+  vi.useFakeTimers({ now: new Date("2026-10-22T09:00:00.000Z"), toFake: ["Date"] });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  policy.library.carry_rfp_approvals.value = initial;
+});
+
+function person(db: Db, name: string, actor_id: string, role: "super_admin" | "writer" = "writer") {
+  const p = db.insert(people).values({ name }).returning().get();
+  db.insert(accounts).values({ person_id: p.person_id, actor_id, role }).run();
+  return p;
+}
+
+function seed(db: Db, entryExtra: Partial<typeof content_items.$inferInsert> = {}) {
+  const nikki = person(db, "Nikki Parker", "nikki.parker");
+  const neil = person(db, "Neil Writer", "neil.writer");
+  const entry = db
+    .insert(content_items)
+    .values({
+      title: "Do you require multi-factor authentication?",
+      content_type: "atomic_answer",
+      content_text_or_reference: MFA,
+      content_hash: contentHash("mfa", MFA),
+      origin: "responsive_export",
+      trust_status: "approved_trusted",
+      domain_tags: ["information_security"],
+      owner_id: nikki.person_id,
+      last_reviewed_at: REVIEWED,
+      ...entryExtra,
+    })
+    .returning()
+    .get();
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "FAU collections", issuer_name: "Florida Atlantic University", line_of_business: "ARM" }).returning().get();
+  let n = 0;
+  const answer = (text: string, extra: Partial<typeof response_items.$inferInsert> = {}) => {
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: n, requirement_text: `Question ${n}`, normalized_requirement: `question ${n}`, category: "security", source_label: `3.${++n}` }).returning().get();
+    return db
+      .insert(response_items)
+      .values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: text, status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: APPROVED_AT, source_content_item_ids: [entry.content_item_id], ...extra })
+      .returning()
+      .get();
+  };
+  const ship = (ids: string[], submitted_at = "2026-10-21T12:00:00.000Z") =>
+    db.insert(submission_receipts).values({ rfp_id: rfp.rfp_id, submitted_at, submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", evidence_references: [], shipped_response_item_ids: ids, delivery_status: "submitted" }).run();
+  return { nikki, neil, entry, rfp, answer, ship };
+}
+
+const entryOf = (db: Db, id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!;
+
+describe("trustedFor", () => {
+  it("counts the entry's owner, an owner of its subject area and a super admin, and no one else", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const expert = person(db, "Dana Expert", "dana.expert");
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    db.insert(domain_owners).values({ person_id: expert.person_id, domain: "information_security", role_type: "backup" }).run();
+    expect(trustedFor(db, "nikki.parker", s.entry)).toBe(true);
+    expect(trustedFor(db, "dana.expert", s.entry)).toBe(true);
+    expect(trustedFor(db, "connor.admin", s.entry)).toBe(true);
+    expect(trustedFor(db, "neil.writer", s.entry)).toBe(false);
+    expect(trustedFor(db, "someone.unknown", s.entry)).toBe(false);
+  });
+
+  it("drops an owner whose time on the subject area ended, and a contributor", () => {
+    const db = openDb(":memory:");
+    const s = seed(db, { owner_id: null });
+    const left = person(db, "Former Owner", "former.owner");
+    const helper = person(db, "Helper", "helper.person");
+    db.insert(domain_owners).values({ person_id: left.person_id, domain: "information_security", role_type: "primary", effective_to: "2026-01-01T00:00:00.000Z" }).run();
+    db.insert(domain_owners).values({ person_id: helper.person_id, domain: "information_security", role_type: "contributor" }).run();
+    expect(trustedFor(db, "former.owner", s.entry, "2026-10-20T00:00:00.000Z")).toBe(false);
+    expect(trustedFor(db, "helper.person", s.entry)).toBe(false);
+  });
+});
+
+describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
+  it("restamps the entry when its words went out unchanged, under the approver's name", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    s.ship([a.response_item_id]);
+    const r = carryApprovals(db, { rfp_id: s.rfp.rfp_id });
+    expect(r.rechecked).toEqual([{ content_item_id: s.entry.content_item_id, response_item_id: a.response_item_id, actor_id: "nikki.parker" }]);
+    const after = entryOf(db, s.entry.content_item_id);
+    expect(after.trust_status).toBe("approved_trusted");
+    expect(after.last_reviewed_at! > REVIEWED).toBe(true);
+    expect(after.next_review_due_at).not.toBeNull();
+    const ledger = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all();
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({ actor_id: "nikki.parker", from_trust_status: "approved_trusted", to_trust_status: "approved_trusted" });
+    expect(ledger[0].note).toContain("3.1 in FAU collections");
+  });
+
+  it("counts words sent unchanged beside a graphic as unchanged (D-233)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(`[[figure:0b9f2c7e-1d3a-4b5c-9e8f-7a6b5c4d3e2f]]\n\n${MFA}`);
+    s.ship([a.response_item_id]);
+    expect(carryApprovals(db, { rfp_id: s.rfp.rfp_id }).rechecked).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id).content_text_or_reference).toBe(MFA);
+  });
+
+  it("is safe to run again: an entry reviewed since the approval is left alone", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    s.ship([a.response_item_id]);
+    carryApprovals(db, { rfp_id: s.rfp.rfp_id });
+    expect(carryApprovals(db).rechecked).toHaveLength(0);
+    expect(db.select().from(verification_ledger).all()).toHaveLength(1);
+  });
+
+  it("leaves an entry someone saved a version of after the approval for a person", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    db.insert(content_item_versions).values({ content_item_id: s.entry.content_item_id, version: 2, title: s.entry.title, body: MFA, content_hash: s.entry.content_hash, actor_id: "neil.writer", via: "app", created_at: "2026-10-20T18:00:00.000Z" }).run();
+    s.ship([a.response_item_id]);
+    expect(carryApprovals(db, { rfp_id: s.rfp.rfp_id }).rechecked).toHaveLength(0);
+  });
+
+  it("leaves reworded answers, other people's approvals, unshipped answers and practice RFPs alone", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const reworded = s.answer(`${DR} ${MFA.slice(0, 60)}`);
+    const byNeil = s.answer(MFA, { owner_approved_by: "neil.writer" });
+    s.answer(MFA); // approved, never shipped
+    s.ship([reworded.response_item_id, byNeil.response_item_id]);
+    expect(carryApprovals(db).rechecked).toHaveLength(0);
+
+    db.insert(practice_rfps).values({ rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" }).run();
+    const shipped = s.answer(MFA);
+    s.ship([shipped.response_item_id]);
+    expect(carryApprovals(db).rechecked).toHaveLength(0);
+  });
+
+  it("keeps an entry's conditions on the record, and skips one an expert said they can't support", () => {
+    const db = openDb(":memory:");
+    const s = seed(db, { trust_status: "approved_with_conditions" });
+    db.insert(verification_ledger).values({ content_item_id: s.entry.content_item_id, from_trust_status: "review_needed", to_trust_status: "approved_with_conditions", actor_id: "nikki.parker", note: "Checked.\nConditions: Only for US clients.", at: REVIEWED }).run();
+    const a = s.answer(MFA);
+    s.ship([a.response_item_id]);
+    carryApprovals(db);
+    const notes = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all().map((l) => l.note);
+    expect(notes.at(-1)).toContain("Conditions: Only for US clients.");
+
+    const db2 = openDb(":memory:");
+    const held = seed(db2, { metadata: { expert_hold: { by: "dana.expert" } } });
+    held.ship([held.answer(MFA).response_item_id]);
+    expect(carryApprovals(db2).rechecked).toHaveLength(0);
+  });
+
+  it("waits for the package by default, and takes approvals as they happen when the setting says so", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    expect(carryApprovals(db, { response_item_ids: [a.response_item_id] }).rechecked).toHaveLength(0);
+    policy.library.carry_rfp_approvals.value = "approved";
+    expect(carryApprovals(db, { response_item_ids: [a.response_item_id] }).rechecked).toHaveLength(1);
+  });
+
+  it("leaves receipts and approvals from before the start date as they are", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA);
+    s.ship([a.response_item_id], "2026-10-01T12:00:00.000Z");
+    expect(carryApprovals(db).rechecked).toHaveLength(0);
+    policy.library.carry_rfp_approvals.value = "approved";
+    const early = s.answer(MFA, { owner_approved_at: "2026-10-01T12:00:00.000Z" });
+    expect(carryApprovals(db, { response_item_ids: [early.response_item_id] }).rechecked).toHaveLength(0);
+  });
+
+  it("an approval reaches the library the moment it is made when the setting says so", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(MFA, { status: "owner_review", owner_approved_by: null, owner_approved_at: null });
+    approveResponse(db, { response_item_id: a.response_item_id, actor_id: "nikki.parker" });
+    expect(entryOf(db, s.entry.content_item_id).last_reviewed_at).toBe(REVIEWED);
+    const b = s.answer(MFA, { status: "owner_review", owner_approved_by: null, owner_approved_at: null });
+    policy.library.carry_rfp_approvals.value = "approved";
+    approveResponse(db, { response_item_id: b.response_item_id, actor_id: "nikki.parker" });
+    expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
+  });
+});
+
+const MFA_NEWER =
+  "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using phishing-resistant FIDO2 hardware keys since January 2026.";
+
+/** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
+const storingJudge =
+  (db: Db, p: number): InboxJudge =>
+  async (state, questions): Promise<JudgeResult> => {
+    const answers = questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: p }));
+    db.insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } })
+      .run();
+    return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
+  };
+
+/** An improved answer drafted from the entry, approved and shipped, with Jev's read of the pair stored. */
+async function improved(db: Db, opts: { p?: number; text?: string; by?: string; read?: boolean } = {}) {
+  const s = seed(db);
+  ensureFts(db);
+  reindexAll(db);
+  const a = s.answer(opts.text ?? MFA_NEWER, { owner_approved_by: opts.by ?? "nikki.parker", created_at: "2026-10-19T09:00:00.000Z" });
+  if (opts.read !== false) await readInboxMatches(db, storingJudge(db, opts.p ?? 0.95), "t");
+  return { ...s, a };
+}
+
+describe("carryApprovals: approved words become the next version (D-226)", () => {
+  it("writes the entry's next version and keeps its approval, now the approver's", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    const r = carryApprovals(db);
+    expect(r.revised).toEqual([{ content_item_id: s.entry.content_item_id, response_item_id: s.a.response_item_id, actor_id: "nikki.parker", version: 2 }]);
+    const after = entryOf(db, s.entry.content_item_id);
+    expect(after).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted", approver_id: "nikki.parker" });
+    const ledger = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, s.entry.content_item_id)).all();
+    expect(ledger.map((l) => l.to_trust_status)).toEqual(["approved_trusted"]);
+    expect(ledger[0].note).toContain("Version 2 approved as 3.1 in FAU collections");
+    expect(db.select().from(content_item_versions).all().find((v) => v.version === 2)).toMatchObject({ actor_id: "nikki.parker", related_object_id: s.a.response_item_id });
+    // The Inbox doesn't offer it again, and a second run changes nothing.
+    expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.a.response_item_id}`)).toBeUndefined();
+    expect(carryApprovals(db).revised).toHaveLength(0);
+    // The answer that gave the words isn't told its cited entry changed: the change is its own words.
+    expect(sourceChanges(db).filter((c) => c.response_item_id === s.a.response_item_id)).toEqual([]);
+  });
+
+  it("never carries a graphic: the next version is the answer's words alone (D-233)", async () => {
+    const db = openDb(":memory:");
+    const figure = "[[figure:0b9f2c7e-1d3a-4b5c-9e8f-7a6b5c4d3e2f]]";
+    const s = await improved(db, { text: `${MFA_NEWER}\n\n${figure}` });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(1);
+    const after = entryOf(db, s.entry.content_item_id);
+    expect(after.content_text_or_reference).toBe(MFA_NEWER);
+    expect(after.content_text_or_reference).not.toContain("[[figure:");
+  });
+
+  it("leaves it in the Inbox when Jev hasn't read the pair, read it as different, or someone else approved it", async () => {
+    for (const opts of [{ read: false }, { p: 0.3 }, { by: "neil.writer" }]) {
+      const db = openDb(":memory:");
+      const s = await improved(db, opts);
+      s.ship([s.a.response_item_id]);
+      expect(carryApprovals(db).revised).toHaveLength(0);
+      expect(entryOf(db, s.entry.content_item_id).version).toBe(s.entry.version);
+    }
+  });
+
+  it("carries the general change and leaves the client's lines on the RFP (step 3)", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: `${MFA_NEWER} Florida Atlantic University staff use the same keys.` });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", version: 2, client: "Florida Atlantic University" });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted" });
+    const v2 = db.select().from(content_item_versions).all().find((v) => v.version === 2);
+    expect(v2?.note).toContain("The lines naming Florida Atlantic University stayed on the RFP.");
+    expect(takenFromRfps(db)[0].client).toBe("Florida Atlantic University");
+  });
+
+  it("finds the client by its short name too", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: `${MFA_NEWER} FAU staff use the same keys today.` });
+    db.update(rfp_opportunities).set({ client_short_name: "FAU" }).where(eq(rfp_opportunities.rfp_id, s.rfp.rfp_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", client: "FAU" });
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    expect(entryOf(db, s.entry.content_item_id).content_text_or_reference).toBe(MFA_NEWER);
+    expect(takenFromRfps(db)[0].client).toBe("FAU");
+  });
+
+  it("holds an answer written for the client throughout, and an entry written for one client", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: MFA_NEWER.replace("TSI requires", "For Florida Atlantic University, TSI requires") });
+    s.ship([s.a.response_item_id]);
+    expect(carryLine(db, s.a.response_item_id)).toBeNull();
+    expect(carryApprovals(db).revised).toHaveLength(0);
+
+    const db2 = openDb(":memory:");
+    const t = await improved(db2, { text: `${MFA_NEWER} Florida Atlantic University staff use the same keys.` });
+    setOneClient(db2, { content_item_id: t.entry.content_item_id, one_client: true, actor_id: "nikki.parker" });
+    t.ship([t.a.response_item_id]);
+    expect(carryApprovals(db2).revised).toHaveLength(0);
+  });
+
+  it("leaves it in the Inbox when the entry changed after it was drafted", async () => {
+    const db2 = openDb(":memory:");
+    const t = await improved(db2);
+    editContentItem(db2, { content_item_id: t.entry.content_item_id, body: `${MFA} Reviewed yearly.`, actor_id: "nikki.parker" });
+    t.ship([t.a.response_item_id]);
+    expect(carryApprovals(db2).revised).toHaveLength(0);
+  });
+
+  it("respects Keep for this RFP only: a dismissed answer stays on its RFP", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    decideCandidate(db, { candidate_id: `response_item:${s.a.response_item_id}`, decision: { as: "dismiss" }, actor_id: "nikki.parker" });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(0);
+    expect(db.select().from(workflow_events).all().some((e) => e.event_type === "content.edited")).toBe(false);
+  });
+});
+
+
+describe("takenFromRfps and undoCarry", () => {
+  it("lists what the library took, and the entry's owner can take it back as a new version", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    const [t] = takenFromRfps(db);
+    expect(t).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2, rfp_name: "FAU collections", label: "3.1", by: "Nikki Parker", current: true });
+    expect(t.parts.some((p) => p.kind === "add")).toBe(true);
+
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "neil.writer" }).ok).toBe(false);
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Took it back. Version 3 has the words from before." });
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ version: 3, content_text_or_reference: MFA, trust_status: "approved_trusted" });
+    expect(takenFromRfps(db)[0].current).toBe(false);
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" }).ok).toBe(false);
+    // Taking it back doesn't make the library take it again.
+    expect(carryApprovals(db).revised).toHaveLength(0);
+  });
+});
+
+describe("carryLine", () => {
+  it("says the library will take the words, then that it took them; a kept answer says so", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", content_item_id: s.entry.content_item_id, version: 2, when: "package_out" });
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 2 });
+
+    const db2 = openDb(":memory:");
+    const t = await improved(db2);
+    decideCandidate(db2, { candidate_id: `response_item:${t.a.response_item_id}`, decision: { as: "dismiss", note: "Kept for this RFP only." }, actor_id: "nikki.parker" });
+    expect(carryLine(db2, t.a.response_item_id)).toEqual({ state: "kept", candidate_id: `response_item:${t.a.response_item_id}` });
+    expect(carryLine(db2, t.answer("Unrelated words about onboarding.").response_item_id)).toBeNull();
+  });
+
+  it("an answer added from the Inbox as a new entry says the library took it as that entry's first version", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    decideCandidate(db, { candidate_id: `response_item:${s.a.response_item_id}`, decision: { as: "new" }, actor_id: "nikki.parker" });
+    const line = carryLine(db, s.a.response_item_id);
+    expect(line).toMatchObject({ state: "took", version: 1, changed: false });
+    expect(line && "content_item_id" in line && line.content_item_id).not.toBe(s.entry.content_item_id);
+  });
+});

@@ -407,6 +407,20 @@
       "when": 1792079696673,
       "tag": "0057_client_short_name",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1792117022497,
+      "tag": "0058_exhibits",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1792125598054,
+      "tag": "0059_word_pictures",
+      "breakpoints": true
     }
   ]
 }

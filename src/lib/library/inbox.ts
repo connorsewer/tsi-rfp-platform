@@ -7,6 +7,7 @@ import { content_items, facts_registry, people, requirements, response_items, rf
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
@@ -147,7 +148,7 @@ function certificationsRow(db: Db): string | undefined {
 }
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
-function approvedAnswers(db: Db): Raw[] {
+function approvedAnswers(db: Db, only?: string[]): Raw[] {
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
     .select({
@@ -166,7 +167,7 @@ function approvedAnswers(db: Db): Raw[] {
     .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"])))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"]), only ? inArray(response_items.response_item_id, only) : undefined))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);
@@ -180,7 +181,8 @@ function approvedAnswers(db: Db): Raw[] {
       label: q.source_label ?? `#${q.ordinal + 1}`,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
-      text: stripMarkers(r.response_text),
+      // D-233: a graphic is the RFP's own exhibit, never the library's words.
+      text: withoutFigures(stripMarkers(r.response_text)),
       by: r.owner_approved_by ? actorName(r.owner_approved_by, roster) : null,
       at: r.final_approved_at ?? r.owner_approved_at,
       lob: rfp.line_of_business,
@@ -212,7 +214,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       requirement_id: s.requirement_id,
       label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
       question: q?.requirement_text ?? s.subject,
-      text: s.answer_text ?? "",
+      text: withoutFigures(s.answer_text ?? ""),
       by: name,
       at: s.answered_at,
       lob: rfp.line_of_business,
@@ -255,7 +257,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         requirement_id: null,
         label: s.section || null,
         question: s.question,
-        text: s.answer_text,
+        text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
         lob: s.line_of_business ?? e.line_of_business_tags[0] ?? "OTHER",
@@ -331,6 +333,32 @@ function diffParts(from: string, to: string): DiffPart[] {
 
 const pick = ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob });
 
+/** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
+function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string | undefined): InboxCandidate {
+  // In the middle band Jev's read, when there is one, says whether it is the same answer.
+  const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
+  return {
+    ...pick(raw),
+    kind: revise ? "revise" : "create",
+    match: match && match.similarity >= JUDGE_BAND_MIN ? match : null,
+    parts: revise ? diffParts(match.body, raw.text) : null,
+    names_client: issuerNamedIn(raw.issuer, raw.text),
+    domains: domainTagsFor("", `${raw.question} ${raw.text}`),
+    flags: openClaimFlags(raw.text, raw.stored, certifications),
+  };
+}
+
+/**
+ * D-226. How the Inbox would offer one approved answer, with the entries it was drafted from,
+ * whether or not a person already decided it. Null when it isn't the requirement's latest approved
+ * version, is a practice or duplicate RFP's, or reads as no real answer.
+ */
+export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
+  const raw = approvedAnswers(db, [response_item_id])[0];
+  if (!raw || qualityFlags(raw.text).length) return null;
+  return { ...asCandidate(raw, closestFor(db)(raw), certificationsRow(db)), cited: raw.cited };
+}
+
 export function libraryInbox(db: Db): Inbox {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
@@ -347,18 +375,8 @@ export function libraryInbox(db: Db): Inbox {
       in_library++;
       continue;
     }
-    // In the middle band Jev's read, when there is one, says whether it is the same answer.
-    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
     if (match?.same === null) unread++;
-    open.push({
-      ...pick(raw),
-      kind: revise ? "revise" : "create",
-      match: match && match.similarity >= JUDGE_BAND_MIN ? match : null,
-      parts: revise ? diffParts(match.body, raw.text) : null,
-      names_client: issuerNamedIn(raw.issuer, raw.text),
-      domains: domainTagsFor("", `${raw.question} ${raw.text}`),
-      flags: openClaimFlags(raw.text, raw.stored, certifications),
-    });
+    open.push(asCandidate(raw, match, certifications));
   }
   for (const { raw, match } of shippedRewordings(db, decided)) {
     if (qualityFlags(raw.text).length) continue;

@@ -1,0 +1,73 @@
+{
+ "key": "1f643b83cdecc6a2bd2792f9072d95a5",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dab42bdfa622ca3006ad1c8e211c087d280d2896ff6304b0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dab42bdfa622ca3006ad1c8e211c087d280d2896ff6304b0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dab42bdfa622ca3006ad1c8e211c087d280d2896ff6304b0d",
+   "delta": "**Payment plans for patients in hardship** says that patients who cannot pay in full can arrange a payment plan with an agent, following the client’s financial assistance policy. [[/content/⟨id:1⟩]]\n\nThis is an imported, unreviewed answer. The entry lists no owner or supporting evidence, and no use in a shipped proposal. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dab42bdfa622ca3006ad1c8e211c087d280d2896ff6304b0d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dab42bdfa622ca3006ad1c8e211c087d280d2896ff6304b0d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4031,
+     "noCache": 3,
+     "cacheRead": 3665,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4031,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 3665
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4147
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dab42bdfa622ca3006ad1c8e15dbc87d29d9f3f576d8d2d7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

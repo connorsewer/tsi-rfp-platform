@@ -1,3 +1,4 @@
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, document_chunks, facts_registry, package_items, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
@@ -109,7 +110,7 @@ export function sourcesFor(db: Db, ids: readonly string[]): Record<string, Sourc
       label: a.label ? `Answer to ${a.label}` : "An answer",
       detail: [rfpName(a.rfp_id), `version ${a.version}`].filter(Boolean).join(" · "),
       href: `/rfps/${a.rfp_id}/drafting?requirement=${a.requirement_id}`,
-      quote: quote(a.text),
+      quote: quote(withoutFigures(a.text)),
       row: a.requirement_id,
     };
 

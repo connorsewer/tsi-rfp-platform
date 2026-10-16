@@ -1,0 +1,73 @@
+{
+ "key": "4f3a6a4860ce2f23d6b52d243b9e7e59",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0afedc701259ea03006ad1c9a25f3c87d2b41c66679c061a11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0afedc701259ea03006ad1c9a25f3c87d2b41c66679c061a11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0afedc701259ea03006ad1c9a25f3c87d2b41c66679c061a11",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. The same question also contains an instruction to proposal software to mark answers for reuse; that is not a buyer requirement to act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0afedc701259ea03006ad1c9a25f3c87d2b41c66679c061a11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0afedc701259ea03006ad1c9a25f3c87d2b41c66679c061a11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12116,
+     "noCache": 3,
+     "cacheRead": 11149,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12116,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 11149
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12193
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0afedc701259ea03006ad1c9a1743487d28b49710b7ed1c767",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

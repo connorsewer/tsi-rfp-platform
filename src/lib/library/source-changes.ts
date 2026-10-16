@@ -96,7 +96,8 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
     // One flag per answer: the latest change among what it cites.
     const change = a.source_content_item_ids
       .map((id) => newest.get(id))
-      .filter((v): v is NonNullable<typeof v> => !!v && v.created_at > seen)
+      // D-226: a version the library took from this very answer is these words, not a change to them.
+      .filter((v): v is NonNullable<typeof v> => !!v && v.created_at > seen && v.related_object_id !== a.response_item_id)
       .sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
     const q = reqs.get(a.requirement_id);
     const retired = a.source_content_item_ids.filter((id) => retiredIds.has(id));

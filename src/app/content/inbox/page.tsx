@@ -1,6 +1,8 @@
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
 import { CompareEditsLine, RepeatedEdits } from "@/components/library/repeated-edits";
 import { FactEdits } from "@/components/library/fact-edits";
+import { TakenFromRfps } from "@/components/library/taken-from-rfps";
+import { takenFromRfps } from "@/lib/library/carry";
 import { countGrouped } from "@/lib/format/count";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -9,7 +11,7 @@ import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
 import { inboxReadEstimate, libraryInbox } from "@/lib/library/inbox";
-import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
+import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev, undoCarried } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
@@ -22,6 +24,7 @@ export const dynamic = "force-dynamic";
  * adds each one, updates the close entry with it, or dismisses it. Nothing enters on its own.
  * Above them, the edits people made to an entry's words on more than one RFP.
  * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
+ * D-226: last, the versions the library took on its own from owners' approvals on RFPs, with Take back.
  */
 export default async function LibraryInboxPage() {
   await showViewerTimes();
@@ -32,6 +35,7 @@ export default async function LibraryInboxPage() {
   const { proposals, swept_at } = editProposals(db);
   const facts = factEdits(db);
   const factCount = facts.reduce((n, g) => n + g.edits.length, 0);
+  const taken = takenFromRfps(db);
   const waiting = open.length + proposals.length + factCount;
   const parts = [
     open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
@@ -76,7 +80,7 @@ export default async function LibraryInboxPage() {
             />
           )}
         </>
-      ) : (
+      ) : taken.length ? null : (
         <EmptyState
           variant="panel"
           title="Nothing waiting"
@@ -84,6 +88,7 @@ export default async function LibraryInboxPage() {
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}
+      <TakenFromRfps taken={taken} undo={undoCarried} canWrite={canWrite} />
       {canWrite && <CompareEditsLine at={swept_at} compare={compareEdits} />}
     </PageFrame>
   );

@@ -170,6 +170,13 @@ describe("which acts Ask may take", () => {
  * settles. A new act Ask runs is added here with the page that marks its row, or it lights nothing.
  */
 const LANDS_ON: Record<string, { row: string; file: string; mark: string } | null> = {
+  // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
+  exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_take_off: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_put_back: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
+  exhibit_use_version: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   plan_add_task: { row: "the new task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_assign_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
   plan_edit_task: { row: "the task", file: "src/components/decide/plan-rows.tsx", mark: "data-row={task.task_id}" },
@@ -205,6 +212,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_copy_same: { row: "the question copied into", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_restore: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  // D-233: a graphic put in, taken out or moved is a new version of the answer, on its question's row.
+  answer_figure_insert: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_figure_remove: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
+  answer_figure_move: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

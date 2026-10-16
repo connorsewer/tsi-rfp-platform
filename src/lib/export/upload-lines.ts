@@ -19,9 +19,11 @@ export interface CopyOutcome {
   href?: string;
 }
 
-const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown">) =>
+const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown" | "pictures">) =>
   [
     r.changed ? `${r.changed} ${r.changed === 1 ? "answer changed" : "answers changed"}` : "No answer changed",
+    // D-233: a picture that differs from an answer's graphic waits beside the words.
+    r.pictures ? `${count(r.pictures, "picture")} to decide` : null,
     r.unchanged ? `${r.unchanged} unchanged` : null,
     r.unknown ? `${r.unknown} not from this RFP, skipped` : null,
   ]
@@ -37,7 +39,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const comments = fromWordLine(result.comments);
   return {
     message: [rfpSummary(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".",
-    href: result.changed || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
+    href: result.changed || result.pictures || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
 

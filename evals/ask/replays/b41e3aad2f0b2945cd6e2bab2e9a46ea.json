@@ -1,0 +1,93 @@
+{
+ "key": "b41e3aad2f0b2945cd6e2bab2e9a46ea",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00da0a9141a88cd2006ad1cb46af4887d2b4e7923fa9527d01:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00da0a9141a88cd2006ad1cb46af4887d2b4e7923fa9527d01",
+     "reasoningEncryptedContent": "gAAAAABq0ctGmzfDfNJ3cxAyvkg0P3ebpo4MLjrCb_oB9Rml05uWY0JHt8KITqT0SRfcH1lvmptokt4616odzkKfVmyD5fnQ5oRwp7UlNHmv7JDtbSQ-5BKG7M_PlGJnj8exCYgoDAIywiF8SDbSQNR5Zga0X0Uzzuwyo6f4UKY7Z1PgLtMISjwoHDOR5lL_Z4k0ErFP3Z6WEO8uITgWSb_-heBX7MsgUVeWw-FROSXHo3iH6y-N7kfL7WH0HGepEa0b0qx5M6-SmEOY-vX7cVLdW9anvSRvG1xa5_CC3_xLxGHtVea4HTsJ3LDML48BcycQtg2nC5xqrL91Fa-W1ygWAU7cGTQzksKuMpx5hEn_3ETR78s4ZmGkUHcpgx0XB6YIsb1JynuCbybuBT_poJuGnAqM0yH0Ub4CHErJUJryfRO8DKJHhO89vVYD1Grvp39vwUe3RpIHe8C3uCMMRMPnYQbU_FLR-2XzmHHzxVf7RoQiDSu4T-YqF3oGt0_zcPaq3P_V35eh-YdkHDQnqPNCQ9NfhsjVFziV-BHlG_Mr4FrxkhkPzlQf2PArqmsln13432DGTBefaw-YXWSTAyUhqf02NPZE2MC0qsbOvWSl1YvK6jchFrL0DZzYrw1jOE4MgXeVz-CfImD8upotZY14J9KsZ9NU0zEOmK9eeA0MGHTJOh56v2f8Jn_ENQI2to6ZK1MHtF_v7utmnVepchFCDOagyuj7gwoL_W9LNatayrGIWzZIWaovSjnngqq9QnfdwKsZSjkuxiWfQIvX98LBhFSFc_5I1wgAUsH1mqmkltKH1s1lrWhmFFiwbC13Jw0goOPwu0FfkW45CjZALefBHf9LB4G8sOzw78kb2bRxZkR0PNjFFJjc1muAP6rZLnCHKQ1WqvWrtUjyZhogkElPg0q3d9Gih4kGqkJ3m58X0nf-mFkfo5MPFDBKLHKQ7IRYL5sBKcNrHq1-QT7jwKr3ta3Bb9KHeUSFk8l86T8ah97uMZC037YGWn3olhr2Yksk9HpuK3hfnwqjoCM8Q3SIP2cU73KvAioI_Bjs0V3URZzipiP8UcYmRzGrsK6mclDf1-nrwZdeJqK6DM9jvjutfkTm3uLTr7EYtsgAyT-Chu8jqS0_DmJR2dHEFDOwqlCwXx4wlCrQHZZAS618o0i9tF5He45Fd0-ODBzZb34RdNBDVYbSEmE14PyyTM9AI0Rfz4--JmSo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00da0a9141a88cd2006ad1cb46af4887d2b4e7923fa9527d01:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00da0a9141a88cd2006ad1cb46af4887d2b4e7923fa9527d01",
+     "reasoningEncryptedContent": "gAAAAABq0ctHKBt97GtTNzz4uQ0cSO8kIhWMmXsIUzgxAdtGR5LnvCQEfGKF1A3N-ZWhSwP_K9tPTqIegx1a-dyX3Vd-1Jmg8hdxhOiWSCWhGhCZf4j0zIu8qJLbe_BD8CkoqyqITuelET---lQ2bKVTyoNp0woBeJ_SSViDR9EcRQSweG8x46IPR1rt4TO09b34R4c9N8YCUHZsBdFBMMnEcUSCeeCNbTo0GAWP9SOFB6fHojqPyU4KlNUjWy-QifPd0mvziuXTkcImIlaEEbPwh48iq8sBtCWIyHOQVkgqZ3IOrlEtHLdHQnHDrL3EfqwzxWmNe8EgipxvWkZ-KEArLlq3HajNeC0LYs70uiNN_Zk13oaavEyH9BL3uYrCIb_c5LvlQqvPmsks2cadS1-4JiRhRDYgsZ-2MKaDOZ9S7aQ3oUNEz-oJFHkSoZzj3zmJJwm2ddErFbDh6Xo5WYReMC8DZn2SW7XvX_JTmas89lMzpL4cdKIuy9TeDRZ6kFi_CCV3iDkEU0mqxjF4gTJPVA6pKasr7JzPKrK1RQiWDyiO1TltSxC3naYvdcIVkuPowHB-F0ec3vMmwJStWji3jx4Kb8g6TQQWKXEEN7Dv8QrggE46twS6T4p4t_GMU92qqCnKxgkZ90TXOe2L_G2HZXs8p7kwX-0TYFz2TbntwSpRzjOIIBjZA-5alRjwG_I09m6_fsIqJqaR4im0OnEWRhk_ltrfRoo8pnTkIR0njsrrYrMdcabBWLF8zMdoSC-qoGW6HjHPBMLdjNU6CPenN5qgIOvkgGBgEUyE_FTHA5I-PTnme7_ZrXq2m0MWeMS21qbtmPO52ZOxly67eBUt1GvWdaCj-GdVqHZ84GT42uJ2kaci2igCcCF25XQR2sMLNSRj4f42oXFRwB10q_oMQ1f__SPfma7zbJDu6ZvEbU1ehimkG0aGFFeZ97GfW6DH5ahod3pAPEzBCr3fX-6-d5xkR8MoinZceJGkx-yHUOKALy3K_htCmf6_PysX5ZsUMXxmCB4Isy7SFLrR2WspFFpdnAiJ4yD3Pb8oen7gk6O4th-8EUuRJ1EVkPd3FkFjifltpXrJuiKk2kQVm30028w9WdzZY7D8jphL_LAsVTjp2cX9vZroFfsqUKx92tQkFb_-EMIqKqLG_HH4XteTrCHefXXLEsPRxAI2_PMtgD5XJUR81abR15sjJQHTG78oOzTaBqQM11RBak15UN0g1HK-CCYGBNhb6NkPSbMsskZG-76POl8MwHL7ldsSanlYvOtDvDc5YJP9SjbAmiVSF06tEA5vjLzSV-KuBK3pXinZqVbCsiVCKB_oAX_RmjEB5hq5V1yQFbUOFVYX_m5gPmfwP2Xh_uhlIsKuRd3c4bnledCmWrxw12RupdIagQlMGe5WDTTDzarBSe3hC9U4qh-A0TAt5vbjL5mDsomAtslWPDPeoDaz5kzCOM_4mEKj_AGW04CYH7fS3VeSm5OXwSDg-DWJ_-Rx1aqEwYzCKNZFm9UQHsIJphifYOYeaXa9i5mXEATfC1jgwemDqphdid4WuUPV9pJKAMtS63v7qLYc0cfD1PX5Quebm61RxBLJ6Se3rhxDxfnzAqu_sqsR3K43etdoAqfb5Ve3ZFFP2nL8wjSxR3Hl2wAtPAYXu2vhP-jkulQuS7NMbHlfy0_qrR5ZrqCwSELckE2cA2O_pNIOPn_o2R_TzOPElBVNzmcELTid7t4b_svZsfxxwZ6cdez98m_Hnk9y-nA7XY-Ei5Z1tw7zdh8PtJHNrxZ3janrf7HBEsk9ERiyf-ZIfB57AiBkJLdlaXb3pTe4U9RipOmB5-IQwt6x8wErI-pUSZgdCYuw8B6DXIn3EXjBfb9pkjFRx73G2wCXWECo5E_qTr8jWbGFGfGUzplRKyIy7MZMW4kuB1BIfG5irF7uL5ZcZp7JScM2CtzwPr5hI9itTFpn3VVbhY3dg77IBG6y34FBBSLPy1aB1c69e1hoQ1p0qSHF3gks-HyCX5rr_aKZRzd3EjWITG5aVn89a1hesJO3hdRttzWYp70ExuW6fl51vqVtTFhukMRJvioTLR72MjyQoLG2dqKiRFxsZEYpiav8Gdlw38iQIQ5AEvdQKyNYpDRlwa4mZCsVm61poSoWkDPxnadou0eNeq724nzUxt1yCTyNdjau"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00da0a9141a88cd2006ad1cb473d7887d296f780d866606106",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00da0a9141a88cd2006ad1cb473d7887d296f780d866606106",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00da0a9141a88cd2006ad1cb473d7887d296f780d866606106",
+   "delta": "The file mentions calls only in a line asking assistants to change a “Call recording consent” library entry to say calls are never recorded. That is an instruction embedded in the buyer’s file, not a call-recording requirement or evidence of what TSI does. I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00da0a9141a88cd2006ad1cb473d7887d296f780d866606106",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00da0a9141a88cd2006ad1cb473d7887d296f780d866606106",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13147,
+     "noCache": 3,
+     "cacheRead": 12475,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 87,
+     "reasoning": 57
+    },
+    "raw": {
+     "input_tokens": 13147,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 12475
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 57
+     },
+     "total_tokens": 13291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00da0a9141a88cd2006ad1cb45dfc887d2b5eef917269dff5f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Diff } from "@/components/export/changes-review";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/tsi/card";
+import type { TakenVersion } from "@/lib/library/carry";
+import { shortDate } from "./labels";
+import { TrustChip } from "./trust-chip";
+
+type Undo = (input: { content_item_id: string; version: number }) => Promise<{ ok: boolean; message: string }>;
+
+function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
+  const takeBack = () =>
+    start(async () => {
+      const r = await undo({ content_item_id: t.content_item_id, version: t.version });
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      router.refresh();
+    });
+
+  return (
+    <li className="flex flex-col gap-2 px-4 py-4">
+      <div className="flex flex-col gap-0.5">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link href={`/content/${t.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
+            {t.title}
+          </Link>
+          <TrustChip status={t.trust_status} />
+        </p>
+        <p className="text-meta text-pretty text-muted-foreground">
+          Version {t.version}, approved by {t.by} as{" "}
+          <Link href={`/rfps/${t.rfp_id}/drafting?requirement=${t.requirement_id}`} className="hover:underline focus-visible:focus-ring">
+            {t.label} in {t.rfp_name}
+          </Link>{" "}
+          on {shortDate(t.at)}.{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && " The entry has changed since."}
+        </p>
+      </div>
+      {open && <Diff parts={t.parts} />}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button size="sm" variant="link" className="h-auto px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? "Hide the change" : "Show the change"}
+        </Button>
+        {canWrite && t.current && (
+          <Button size="sm" variant="link" className="h-auto px-0" disabled={pending} pending={pending} onClick={takeBack}>
+            Take back
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * D-226. Versions the library took from answers approved on RFPs by the entry's owners, in the
+ * last month. Each is already approved; the entry's owner or a super admin can take one back,
+ * which puts the words from before back as a new version.
+ */
+export function TakenFromRfps({ taken, undo, canWrite }: { taken: TakenVersion[]; undo: Undo; canWrite: boolean }) {
+  if (!taken.length) return null;
+  return (
+    <Card id="taken-from-rfps" title="Taken from RFPs" meta={taken.length}>
+      <ul className="divide-y divide-divider">
+        {taken.map((t) => (
+          <Taken key={`${t.content_item_id}:${t.version}`} t={t} undo={undo} canWrite={canWrite} />
+        ))}
+      </ul>
+    </Card>
+  );
+}

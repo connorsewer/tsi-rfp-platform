@@ -48,6 +48,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     readInboxWithJev: ["writer"],
     runLibraryCleanup: ["writer"],
     suggestedEntriesFor: ["reader"],
+    undoCarried: ["writer"],
     uploadLibraryCopy: ["acting"],
   },
   "app/content/bulk-actions.ts": {
@@ -190,6 +191,21 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
+  },
+  "app/rfps/[rfp_id]/exhibits/actions.ts": {
+    addExhibitsFromLibrary: ["writer"],
+    putBackExhibitAction: ["writer"],
+    takeOffExhibitAction: ["writer"],
+    tieExhibitAction: ["writer"],
+    untieExhibitAction: ["writer"],
+    uploadExhibitVersion: ["writer"],
+    uploadExhibits: ["writer"],
+    restoreExhibitVersion: ["writer"],
+    // D-233: a graphic in an answer, and a picture from a Word copy.
+    putFigureAction: ["writer"],
+    takeFigureOutAction: ["writer"],
+    moveFigureAction: ["writer"],
+    decidePictureAction: ["writer"],
   },
   "app/rfps/[rfp_id]/package/actions.ts": {
     addFiles: ["acting"],

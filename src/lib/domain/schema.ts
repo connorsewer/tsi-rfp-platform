@@ -649,6 +649,8 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   /** The row this one repeats. A merged row never shows or counts. */
   merged_into: text(),
   sorted_ai_run_id: text(),
+  /** D-222: the RFP's own exhibit attached for it, when it came from Exhibits rather than the library. */
+  exhibit_id: text(),
 });
 
 export const requirement_gates = sqliteTable(
@@ -1919,6 +1921,102 @@ export const ask_notes = sqliteTable(
     removed_at: text(),
   },
   (t) => [index("ask_notes_scope_idx").on(t.scope, t.owner_id)],
+);
+
+/**
+ * D-222. The RFP's own files for its response (exhibits): certificates, financial statements, sample
+ * reports. Each is a file with versions; a person ties it to the requirements it answers. Its number is
+ * never stored: exhibits are numbered by where the response first refers to them (`lib/exhibits/read.ts`).
+ * Taking one off the RFP hides it and keeps it; files are never deleted.
+ */
+export const rfp_exhibits = sqliteTable(
+  "rfp_exhibits",
+  {
+    exhibit_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    /** The version in use. Every use points at the exhibit, so a new version shows everywhere at once. */
+    version_id: text().notNull(),
+    /** The library document it was copied from, when it came from the library. */
+    from_content_item_id: text(),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+    taken_off_by: text(),
+    taken_off_at: text(),
+  },
+  (t) => [index("rfp_exhibits_rfp_idx").on(t.rfp_id)],
+);
+
+/** D-222. One file of an exhibit, stored once at `data/exhibits/<rfp_id>/<exhibit_id>/<version_id><ext>`. Never deleted. */
+export const exhibit_versions = sqliteTable(
+  "exhibit_versions",
+  {
+    version_id: uuid().primaryKey(),
+    exhibit_id: text().notNull(),
+    /** 1, 2, 3 in the order they were added. */
+    n: integer().notNull(),
+    /** The name it came with, cleaned; it never makes a path. */
+    name: text().notNull(),
+    ext: text().notNull(),
+    mime: text().notNull(),
+    size_bytes: integer().notNull(),
+    sha256: text().notNull(),
+    stored_path: text().notNull(),
+    /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
+    how: text({ enum: ["upload", "library", "ask_file", "word_import"] }).notNull(),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+  },
+  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+);
+
+/** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */
+export const exhibit_ties = sqliteTable(
+  "exhibit_ties",
+  {
+    tie_id: uuid().primaryKey(),
+    exhibit_id: text().notNull(),
+    requirement_id: text().notNull(),
+    rfp_id: text().notNull(),
+    tied_by: text().notNull(),
+    tied_at: now().notNull(),
+    untied_by: text(),
+    untied_at: text(),
+  },
+  (t) => [index("exhibit_ties_requirement_idx").on(t.requirement_id), index("exhibit_ties_exhibit_idx").on(t.exhibit_id)],
+);
+
+/**
+ * D-233. A picture in an answer's box of an uploaded Word copy that differs from the answer's
+ * graphics, compared by sha256: a different picture where a graphic sits (a new version), a new
+ * picture, or a graphic taken out. Each waits on the Changes from Word page beside the words until a
+ * person accepts or keeps it. The picture's bytes stay in the uploaded file (`media`, its part).
+ */
+export const word_pictures = sqliteTable(
+  "word_pictures",
+  {
+    picture_id: uuid().primaryKey(),
+    document_import_id: text().notNull(),
+    rfp_id: text().notNull(),
+    requirement_id: text().notNull(),
+    kind: text({ enum: ["new_version", "new_graphic", "taken_out"] }).notNull(),
+    /** The graphic it is about; null for a new picture. */
+    exhibit_id: text(),
+    /** The answer's version the copy was made from. */
+    base_version: integer().notNull(),
+    /** A new picture: how many paragraphs of words stand before it in the box. */
+    after: integer(),
+    /** The picture's part in the uploaded file ("word/media/image3.png"); null when taken out. */
+    media: text(),
+    name: text(),
+    sha256: text(),
+    decision: text({ enum: ["pending", "accepted", "rejected"] }).notNull().default("pending"),
+    decided_by: text(),
+    decided_at: text(),
+    /** What accepting made: the exhibit a new picture became, or the version number. */
+    result: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("word_pictures_import_idx").on(t.document_import_id), index("word_pictures_requirement_idx").on(t.requirement_id)],
 );
 
 /**

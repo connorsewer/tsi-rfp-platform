@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { factProposals, forgetProposals } from "@/lib/facts/proposals";
 import { stewardCounts } from "@/lib/facts/stewardship";
 import { runEditProposalSweep } from "@/lib/library/edit-proposals";
+import { carryApprovals } from "@/lib/library/carry";
 import { refreshFactLinks } from "@/lib/library/fact-links";
 import { invalidateIndex } from "./embeddings";
 import { reindexAll, rawClient } from "./fts";
@@ -73,6 +74,13 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
     edits = { compared: r.compared, proposals: r.proposals };
   } catch (err) {
     log.error("sweep", "edit comparison failed", { err });
+  }
+
+  // D-226: approvals a write path missed (an error, or a setting changed since) reach the library here.
+  try {
+    carryApprovals(db);
+  } catch (err) {
+    log.error("sweep", "carrying approvals failed", { err });
   }
 
   forgetProposals(db);

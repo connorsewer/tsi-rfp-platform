@@ -1,6 +1,7 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
 import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
@@ -316,7 +317,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
   // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
-  const response_text = fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name);
+  const drafted = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
+  // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
+  const standing = currentResponse(db, input.requirement_id);
+  const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const asides = metaTalkIn(response_text).map((m) => `The draft talks about its sources instead of to the buyer: "${m}"`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];

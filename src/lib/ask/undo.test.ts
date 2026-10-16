@@ -473,6 +473,17 @@ const OWN_FILE: Record<string, string> = {
   // A table is kept from a table Signet drew in the person's own turn, on the eval fixture's pages.
   insights_keep_table: "../insights/kept-undo.test.ts",
   insights_remove_table: "../insights/kept-undo.test.ts",
+  // D-222: files are never deleted and a tie keeps its history, so a reversed exhibit act leaves its rows marked, not gone.
+  exhibit_add_from_library: "../exhibits/exhibits.test.ts",
+  exhibit_tie: "../exhibits/exhibits.test.ts",
+  exhibit_untie: "../exhibits/exhibits.test.ts",
+  exhibit_take_off: "../exhibits/exhibits.test.ts",
+  exhibit_put_back: "../exhibits/exhibits.test.ts",
+  exhibit_use_version: "../exhibits/exhibits.test.ts",
+  // D-233: a graphic's act saves a version, which Undo this turn withdraws as it does a restore.
+  answer_figure_insert: "../exhibits/figure-acts.test.ts",
+  answer_figure_remove: "../exhibits/figure-acts.test.ts",
+  answer_figure_move: "../exhibits/figure-acts.test.ts",
 };
 
 describe("verified reverse: every reverse puts back exactly what its act changed", () => {

@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { figureFiles } from "@/lib/exhibits/figure-files";
+import { figureIds } from "@/lib/exhibits/figures";
 import { and, eq, inArray } from "drizzle-orm";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
@@ -331,7 +333,10 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   const rfp = rfpOf(db, rfp_id);
   const { settings } = proposalSettings(db, rfp_id);
   const draft = !proposalOpen(rfp.lifecycle_state);
-  const input = { ...proposalInput(db, rfp_id, settings), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
+  const base = proposalInput(db, rfp_id, settings);
+  // D-233: the pictures its answers show go into the file at their spots.
+  const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
+  const input = { ...base, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;

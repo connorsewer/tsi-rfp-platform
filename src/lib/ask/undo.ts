@@ -27,6 +27,7 @@ import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
 import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
+import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -95,6 +96,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...COMMENT_REVERSERS,
   // D-217: a table kept on, or taken off, the person's Insights.
   ...INSIGHT_REVERSERS,
+  // D-222: the RFP's exhibits.
+  ...EXHIBIT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
@@ -168,6 +171,9 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       if (m.source === "last_time") return `Started ${q} from the ${typeof m.from_year === "string" ? `${m.from_year} ` : ""}submission`;
       return typeof m.version === "number" && m.version > 1 ? `Drafted version ${m.version} of ${q}` : `Drafted ${q}`;
     case "response_item.edited":
+      if (m.figure === "inserted") return `Put ${quoted(m.exhibit)} in ${q}'s answer`;
+      if (m.figure === "removed") return `Took ${quoted(m.exhibit)} out of ${q}'s answer`;
+      if (m.figure === "moved") return `Moved ${quoted(m.exhibit)} in ${q}'s answer`;
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;

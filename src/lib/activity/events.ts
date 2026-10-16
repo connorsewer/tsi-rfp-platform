@@ -20,6 +20,13 @@ const EVENT_LABEL: Record<string, string> = {
   "ask_note.added": "Note for Signet added",
   "ask_note.edited": "Note for Signet changed",
   "ask_note.removed": "Note for Signet removed",
+  "exhibit.added": "Exhibit added",
+  "exhibit.version_added": "New version of an exhibit",
+  "exhibit.version_restored": "Earlier version of an exhibit used",
+  "exhibit.tied": "Exhibit tied to a requirement",
+  "exhibit.untied": "Exhibit untied",
+  "exhibit.taken_off": "Exhibit taken off this RFP",
+  "exhibit.put_back": "Exhibit put back on this RFP",
   "requirement.owner_assigned": "Requirement owner assigned",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Taken off the gates",
@@ -279,6 +286,7 @@ const FAMILY_LABEL: Record<string, string> = {
   account: "Sign-in",
   backup: "Backup",
   activity: "Activity",
+  exhibit: "Exhibits",
 };
 
 const sentence = (s: string) => {
@@ -355,6 +363,7 @@ const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
   submission_authorization: { path: "submission", stage: "Submit" },
   submission_receipt: { path: "submission", stage: "Submit" },
   outcome_record: { path: "submission/debrief", stage: "Debrief" },
+  exhibit: { path: "exhibits", stage: "Exhibits" },
 };
 
 /** Events with no related object still have a home by family. */
@@ -384,6 +393,7 @@ const FAMILY_HOME: Record<string, string> = {
   submission: "submission_authorization",
   required_artifact: "submission_authorization",
   outcome: "outcome_record",
+  exhibit: "exhibit",
 };
 
 export function objectHome(rfp_id: string, related_object_type: string | null, event_type: string): { href: string; stage: string } | null {

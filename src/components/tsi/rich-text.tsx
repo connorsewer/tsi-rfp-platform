@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
@@ -54,14 +55,19 @@ function RichList({ list, leaf }: { list: ListBlock; leaf?: Leaf }) {
 }
 
 /**
- * Paragraphs and lists. `paragraph` replaces the default `<p>` for pages that do more with a
- * paragraph (the Library's tables); it gets the paragraph's text and renders it itself.
+ * Paragraphs, lists and the graphics placed in an answer (D-233). `paragraph` replaces the default
+ * `<p>` for pages that do more with a paragraph (the Library's tables); it gets the paragraph's text
+ * and renders it itself. A graphic reads the RFP's graphics from the page (`FiguresProvider`).
  */
 export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:mb-0" }: { text: string; leaf?: Leaf; paragraph?: (text: string, key: string) => ReactNode; blockClassName?: string }) {
   return (
     <>
       {parseBlocks(text).map((b, i) =>
-        b.type === "p" ? (
+        b.type === "figure" ? (
+          <div key={i} className={blockClassName}>
+            <AnswerFigure id={b.id} />
+          </div>
+        ) : b.type === "p" ? (
           paragraph ? (
             <Fragment key={i}>{paragraph(b.text, String(i))}</Fragment>
           ) : (

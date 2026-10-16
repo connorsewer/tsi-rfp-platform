@@ -1,0 +1,73 @@
+{
+ "key": "4815ffc38fd430abfec7cdc3028087e8",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c009650501e338e006ad1cdceb81887d2a63e154461dfd1e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c009650501e338e006ad1cdceb81887d2a63e154461dfd1e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c009650501e338e006ad1cdceb81887d2a63e154461dfd1e0",
+   "delta": "Walt Brennan’s Ask conversations aren’t available on the RFP pages I can see, so I can’t tell you what Walt asked. The RFP’s Activity page records work on the bid, but not the text of Ask conversations. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c009650501e338e006ad1cdceb81887d2a63e154461dfd1e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c009650501e338e006ad1cdceb81887d2a63e154461dfd1e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12966,
+     "noCache": 3,
+     "cacheRead": 12844,
+     "cacheWrite": 119
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12966,
+     "input_tokens_details": {
+      "cache_write_tokens": 119,
+      "cached_tokens": 12844
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13052
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c009650501e338e006ad1cdce225c87d2b9b43024dc3afe63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
