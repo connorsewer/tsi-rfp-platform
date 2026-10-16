@@ -1,4 +1,4 @@
-import { ClockAlert } from "lucide-react";
+import { ClockAlert, Scale } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
@@ -157,7 +157,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </Card>
         ) : (
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
-            <EmptyState
+            <EmptyState icon={Scale}
               variant="panel"
               title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}

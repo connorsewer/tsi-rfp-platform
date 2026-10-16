@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
@@ -35,7 +36,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
     return (
       <PageFrame width="full">
         {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
-        <EmptyState
+        <EmptyState icon={FileText}
           variant="panel"
           title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
           body={early ? "As a super admin you can download it now as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useMemo, useRef, useState, useTransition } from "react";
@@ -418,7 +419,7 @@ export function RequirementsView({
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState
+          <EmptyState icon={ListChecks}
             className="px-4 @xl:px-7"
             title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
             body={data.rows.length === 0 ? (edit ? "The requirements are read with the RFP’s files, from Files. You can also add a question by hand." : "The requirements are read with the RFP’s files, from Files.") : undefined}
@@ -839,7 +840,7 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
     return (
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
         {add}
-        <EmptyState className="px-4 @xl:px-7" title="No forms or exhibits named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
+        <EmptyState icon={Paperclip} className="px-4 @xl:px-7" title="No forms or exhibits named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
       </div>
     );
   }

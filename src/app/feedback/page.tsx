@@ -1,3 +1,4 @@
+import { MessageSquareText } from "lucide-react";
 import { FeedbackReply } from "@/components/feedback/feedback-reply";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -121,7 +122,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
         }
       />
       {notes.length === 0 ? (
-        <EmptyState
+        <EmptyState icon={MessageSquareText}
           variant="panel"
           title={everyone ? "Nobody has sent feedback yet." : "You haven't sent feedback yet. Press Feedback at the top of any page to tell the team something's broken, or what you'd like."}
         />

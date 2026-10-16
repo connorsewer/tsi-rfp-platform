@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CircleDashed, Info } from "lucide-react";
+import { CircleDashed, FolderOpen, Info } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
@@ -276,7 +276,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
           {items.length === 0 && (
             // DESIGN.md Empty states: one sentence and its act, inside the state rather than up in the heading.
-            <EmptyState
+            <EmptyState icon={FolderOpen}
               variant="panel"
               title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
               action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} /> : undefined}

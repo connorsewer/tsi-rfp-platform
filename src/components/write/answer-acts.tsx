@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/tsi/card";
 import Link from "next/link";
-import { ChevronDown, History, MessageCircleQuestion, Pencil, Undo2 } from "lucide-react";
+import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -1003,7 +1003,7 @@ export function DraftThisAnswer({
   if (held)
     return (
       <div>
-        <EmptyState
+        <EmptyState icon={Hourglass}
           variant="panel"
           className="py-6"
           title={heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked and its list is confirmed" : "Drafting waits until this row\u2019s words are checked against the scan") : "Drafting waits on the requirements list"}
@@ -1062,7 +1062,7 @@ export function DraftThisAnswer({
   return (
     <div>
       {/* Design sweep: the shared empty state, unboxed and left-aligned. */}
-      <EmptyState
+      <EmptyState icon={PenLine}
         variant="panel"
         className="py-6"
         title="No draft for this question yet"

@@ -1,5 +1,6 @@
 "use client";
 
+import { FileSearch } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useState } from "react";
 import { typingIn } from "@/components/library/keys";
@@ -124,7 +125,7 @@ export function FieldsView({
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
+          <EmptyState icon={FileSearch} variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">

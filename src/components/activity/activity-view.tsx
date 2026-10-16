@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, History, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -125,7 +125,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
 
   if (rows.length === 0) {
     return (
-      <EmptyState
+      <EmptyState icon={History}
         variant="panel"
         className="px-4 @xl:px-7"
         title="No activity yet"
