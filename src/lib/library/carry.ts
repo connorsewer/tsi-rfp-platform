@@ -437,7 +437,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
 }
 
 export type CarryLine =
-  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; client?: string | null }
+  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; archived?: boolean; client?: string | null }
   | { state: "will_add"; title: string; candidate_id: string; when: CarryWhen; client: string | null; condition: string }
   | { state: "kept"; candidate_id: string };
 
@@ -461,7 +461,7 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
     const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;
     // An Update writes the entry's next version; Add as a new entry writes its first.
     const version = decision.event_type === "content.created" ? 1 : (decision.metadata as { version?: number } | null)?.version;
-    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version } : null;
+    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version, archived: isRetired(e.trust_status) } : null;
   }
   const target = reviseTarget(db, r, new Set());
   if (target) return { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client };

@@ -441,6 +441,7 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     expect(undoCarry(db, { content_item_id: a.content_item_id, version: 1, actor_id: "connor.admin" })).toEqual({ ok: true, message: "Took it back. The entry is archived, so drafting no longer uses it." });
     expect(entryOf(db, a.content_item_id)).toMatchObject({ trust_status: "archived", content_text_or_reference: DR });
     expect(takenFromRfps(db)[0].current).toBe(false);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 1, archived: true });
     expect(carryApprovals(db).added).toHaveLength(0);
   });
 });

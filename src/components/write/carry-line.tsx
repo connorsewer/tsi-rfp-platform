@@ -56,7 +56,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "took")
     return (
       <p className="mt-1 text-table text-pretty text-muted-foreground">
-        {line.version === 1 ? <>These words became {entry}, a new library entry.</> : <>Version {line.version} of {entry} came from this answer.</>}{line.changed && " The entry has changed since."}
+        {line.version === 1 ? <>These words became {entry}, {line.archived ? "a library entry that is now archived" : "a new library entry"}.</> : <>Version {line.version} of {entry} came from this answer.</>}{line.changed && " The entry has changed since."}
       </p>
     );
   return (
