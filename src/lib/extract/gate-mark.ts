@@ -18,8 +18,10 @@ import { REMOVED_STATUS } from "./outline";
  * categories; a person can make any question or instruction a gate, and an instruction routed to someone in
  * Triage (D-205, the owner who confirms TSI can comply) becomes one by itself. Either way the gate starts
  * open (`unresolved`) with no suggestion, and is decided through the same gate form as any other
- * (`decideGate`): this module never writes a disposition. A gate a person made and nobody has decided can
- * be taken off again; a gate the system suggested is settled by recording it as not a gate, with a reason.
+ * (`decideGate`). A gate a person made and nobody has decided can be taken off again; a gate the system
+ * suggested is settled by recording it as not a gate, with a reason. D-240: Make a gate on a row whose gate
+ * was recorded Not a gate opens that gate again, the one write here that touches a disposition: it clears
+ * the decision back to open, and the event keeps what was decided.
  */
 
 type Gate = typeof requirement_gates.$inferSelect;
@@ -30,6 +32,8 @@ export interface GateMarkResult {
   ok: boolean;
   message: string;
   gate_id?: string;
+  /** D-240: the row's gate had been recorded Not a gate, and this opened it again instead of making a new one. */
+  reopened?: boolean;
 }
 
 /** How a person made it: from the row ("Make this a gate"), or by routing an instruction to an owner. */
@@ -73,8 +77,8 @@ export function madeByPerson(db: Db, rfp_id: string): Map<string, { by: string; 
   );
   const out = new Map<string, { by: string; at: string; via: MadeVia }>();
   for (const e of events) {
-    // The person who made it, not one whose Undo put it back.
-    if (!e.id || !live.has(e.id) || out.has(e.id)) continue;
+    // The person who made it, not one whose Undo put it back, nor one who opened a gate recorded Not a gate again (D-240).
+    if (!e.id || !live.has(e.id) || out.has(e.id) || (e.metadata as { reopened?: unknown } | null)?.reopened) continue;
     const via = (e.metadata as { via_gate?: unknown } | null)?.via_gate === "owner" ? "owner" : "row";
     out.set(e.id, { by: e.by, at: e.at, via });
   }
@@ -145,11 +149,44 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   const r = rowOn(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That requirement is gone. Reload and try again." };
   if (!GATEABLE.includes(r.kind)) return { ok: false, message: "Only a question or an instruction can be a gate. Mark its kind first." };
-  if (gateOf(db, r.requirement_id)) return { ok: false, message: `${named(r)} is already a gate. Record its disposition on the gate.` };
+  const had = gateOf(db, r.requirement_id);
+  if (had) {
+    if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.gate_category, input.actor_id);
+    return { ok: false, message: `${named(r)} is already a gate. Record its disposition on the gate.` };
+  }
   const category = categoryFor(r, input.gate_category);
   if (!category) return { ok: false, message: "Pick a category from the list." };
   const gate = insertGate(db, r, category, { actor_id: input.actor_id, correlation_id: randomUUID(), via: "row" });
   return { ok: true, message: `${named(r)} is a gate now, waiting on a disposition.`, gate_id: gate.gate_id };
+}
+
+/** The category a reopened gate takes: the one picked, else the gate's own. */
+function reopenCategory(g: Gate, picked: string | null | undefined): string | null {
+  const c = picked?.trim() || g.gate_category;
+  return c === g.gate_category || isCategory(c) ? c : null;
+}
+
+/**
+ * D-240: a gate recorded Not a gate, open again. The decision is cleared so the gate waits on a disposition
+ * (and can go to an expert) as a new one would; the event keeps the gate as it was, for the record and for Undo.
+ */
+function reopenGate(db: Db, r: Requirement, g: Gate, picked: string | null | undefined, actor_id: string): GateMarkResult {
+  const category = reopenCategory(g, picked);
+  if (!category) return { ok: false, message: "Pick a category from the list." };
+  db.update(requirement_gates).set({ gate_category: category, final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
+  recordEvent(db, {
+    rfp_id: r.rfp_id,
+    event_type: "requirement_gate.added",
+    actor_type: "user",
+    actor_id,
+    correlation_id: randomUUID(),
+    previous_state: g.final_disposition,
+    new_state: "unresolved",
+    related_object_type: "requirement_gate",
+    related_object_id: g.gate_id,
+    metadata: { requirement_id: r.requirement_id, source_label: r.source_label, gate_category: category, via_gate: "row", reopened: g },
+  });
+  return { ok: true, message: `${named(r)} is a gate again, waiting on a disposition.`, gate_id: g.gate_id, reopened: true };
 }
 
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
@@ -244,11 +281,29 @@ export function personGatedRows(db: Db, rfp_id: string): string[] {
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
 const stays = { ok: false as const, why: "That gate has changed since, so it stays as it is now." };
 
-/** A gate Ask made comes off while it is still open, undecided and as it was made. */
+/** A gate Ask made comes off while it is still open, undecided and as it was made. One Ask opened again goes back to Not a gate. */
 const reverseGateAdded: Reverser = (db, e, by) => {
   const g = e.related_object_id ? db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, e.related_object_id)).get() : undefined;
   if (!g) return { ok: false, why: "That gate is already off, so there is nothing to take back." };
   if (g.final_disposition !== "unresolved" || g.decided_by || g.gate_category !== meta(e).gate_category) return stays;
+  const was = meta(e).reopened as Gate | undefined;
+  if (was) {
+    db.update(requirement_gates)
+      .set({ gate_category: was.gate_category, final_disposition: was.final_disposition, decided_by: was.decided_by, decided_at: was.decided_at, decision_notes: was.decision_notes })
+      .where(eq(requirement_gates.gate_id, g.gate_id))
+      .run();
+    appendEvent(db, by.principal, {
+      rfp_id: e.rfp_id,
+      event_type: "requirement_gate.disposition_recorded",
+      previous_state: g.final_disposition,
+      new_state: was.final_disposition,
+      reason: UNDID,
+      related_object_type: "requirement_gate",
+      related_object_id: g.gate_id,
+      metadata: { requirement_id: g.requirement_id, gate_category: was.gate_category, ...reverses(e, by) },
+    });
+    return { ok: true };
+  }
   db.delete(requirement_gates).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "./gates";
-import { madeByPerson, markGate, PERSON_MADE_RATIONALE, personGatedRows, setGateCategory, unmarkGate } from "./gate-mark";
+import { GATE_REVERSERS, madeByPerson, markGate, PERSON_MADE_RATIONALE, personGatedRows, setGateCategory, unmarkGate } from "./gate-mark";
+import { gateMarkPreview } from "./requirement-previews";
 import { requirementsView } from "./requirements-view";
 import { touchedRequirementIds } from "./reread";
 
@@ -20,6 +21,9 @@ function setup() {
       .get();
   return { db, rfp_id: rfp.rfp_id, question: row(0, "question"), instruction: row(1, "instruction", "compliance"), heading: row(2, "heading") };
 }
+
+/** What a preview card says, or undefined when it refuses. */
+const says = (p: ReturnType<typeof gateMarkPreview>) => ("says" in p ? p.says : undefined);
 
 const gateOf = (db: ReturnType<typeof openDb>, id: string) => db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).get();
 
@@ -101,5 +105,69 @@ describe("setGateCategory (D-209)", () => {
     decideGate(db, { gate_id: gate_id!, final_disposition: "pass", decided_by: NIKKI, notes: "Licensed." });
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).message).toMatch(/decided/);
     expect(gateOf(db, question.requirement_id)?.gate_category).not.toBe("security");
+  });
+});
+
+describe("Make a gate on a row recorded Not a gate (D-240)", () => {
+  const systemGate = (db: ReturnType<typeof openDb>, rfp_id: string, requirement_id: string) =>
+    db
+      .insert(requirement_gates)
+      .values({ rfp_id, requirement_id, gate_category: "submission_condition", system_classification: "unresolved", system_rationale: "Mandatory pricing accuracy.", confidence: 0.7, ai_run_id: "run-1" })
+      .returning()
+      .get();
+
+  it("opens the system's gate again, clears the decision, keeps it on the record, and leaves the system's reasons", () => {
+    const { db, rfp_id, instruction } = setup();
+    const g = systemGate(db, rfp_id, instruction.requirement_id);
+    decideGate(db, { gate_id: g.gate_id, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "Doesn't require SME input" });
+    expect(says(gateMarkPreview(db, { rfp_id, requirement_id: instruction.requirement_id }))).toMatch(/a gate again in submission/);
+
+    const r = markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, gate_id: g.gate_id, reopened: true });
+    expect(r.message).toMatch(/a gate again/);
+    expect(db.select().from(requirement_gates).all()).toHaveLength(1);
+    expect(gateOf(db, instruction.requirement_id)).toMatchObject({ final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null, gate_category: "submission_condition", ai_run_id: "run-1" });
+    const added = db.select().from(workflow_events).all().find((e) => e.event_type === "requirement_gate.added")!;
+    expect(added).toMatchObject({ previous_state: "not_a_gate", new_state: "unresolved", actor_id: NIKKI });
+    expect((added.metadata as { reopened: { decision_notes: string } }).reopened.decision_notes).toBe("Doesn't require SME input");
+    // Still the system's gate: no "made by", it can't be taken off, and its category can change now it is open.
+    const view = requirementsView(db, rfp_id).rows.find((x) => x.id === instruction.requirement_id)!;
+    expect(view.gate).toMatchObject({ made_by: null, removable: false, recategorizable: true, disposition: "unresolved" });
+    // It is a gate now, so a second press refuses.
+    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI }).message).toMatch(/already a gate/);
+  });
+
+  it("takes a picked category, and still refuses a gate decided any other way", () => {
+    const { db, rfp_id, question, instruction } = setup();
+    const g = systemGate(db, rfp_id, instruction.requirement_id);
+    decideGate(db, { gate_id: g.gate_id, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "No." });
+    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, gate_category: "made_up", actor_id: NIKKI }).ok).toBe(false);
+    expect(markGate(db, { rfp_id, requirement_id: instruction.requirement_id, gate_category: "insurance", actor_id: NIKKI }).ok).toBe(true);
+    expect(gateOf(db, instruction.requirement_id)?.gate_category).toBe("insurance");
+
+    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
+    decideGate(db, { gate_id: gate_id!, final_disposition: "pass", decided_by: NIKKI, notes: "Licensed." });
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI }).message).toMatch(/already a gate/);
+    expect(says(gateMarkPreview(db, { rfp_id, requirement_id: question.requirement_id }))).toBeUndefined();
+  });
+
+  it("keeps who made a person-made gate when it opens again", () => {
+    const { db, rfp_id, question } = setup();
+    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
+    decideGate(db, { gate_id: gate_id!, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "No." });
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: "someone.else" }).ok).toBe(true);
+    expect(madeByPerson(db, rfp_id).get(gate_id!)).toMatchObject({ by: NIKKI, via: "row" });
+  });
+
+  it("Undo puts the Not a gate decision back while the gate is still open", () => {
+    const { db, rfp_id, instruction } = setup();
+    const g = systemGate(db, rfp_id, instruction.requirement_id);
+    decideGate(db, { gate_id: g.gate_id, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "Doesn't require SME input" });
+    const before = gateOf(db, instruction.requirement_id)!;
+    markGate(db, { rfp_id, requirement_id: instruction.requirement_id, actor_id: NIKKI });
+    const added = db.select().from(workflow_events).all().find((e) => e.event_type === "requirement_gate.added")!;
+    const by = { principal: { person_id: "p-nikki", actor_id: NIKKI, role: "writer" as const, via: "ask" as const, correlation_id: "undo-1" }, undoes_turn: "turn-1" };
+    expect(GATE_REVERSERS["requirement_gate.added"](db, added, by)).toEqual({ ok: true });
+    expect(gateOf(db, instruction.requirement_id)).toEqual(before);
   });
 });

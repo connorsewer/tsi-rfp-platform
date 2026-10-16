@@ -1261,3 +1261,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **D-141 on the add card.** Add from the library marks a restricted document with its restriction, as the library's own page does, and says to check it before it goes to the buyer.
 - Not an Ask change: Ask's views and manual are as they were.
 - `src/lib/exhibits/package.ts`, `src/lib/export/{docx,word,submission,submission-page,package-zip}.ts`, `src/app/rfps/[rfp_id]/export/{page.tsx,package/route.ts}`, `src/app/rfps/[rfp_id]/exhibits/page.tsx`, `src/components/exhibits/exhibits-view.tsx`.
+
+## D-240 · 2026-10-16 · Make a gate opens a gate recorded Not a gate again
+- **Why.** Nikki recorded a suggested gate (FAU row 4) as Not a gate on Oct 14, then wanted it a gate. Make a gate showed only on rows with no gate record, on the bar and in the open row, so the row offered only the disposition form, and recording Unresolved there left a decided gate that can't go to an expert or change category.
+- **What.** Make a gate shows on a question or instruction whose gate is recorded Not a gate, on the bar and in the open row. Pressing it clears the decision (`final_disposition` back to unresolved, no decider, notes or time) and keeps the gate itself: the system's suggestion and reasons stay, a person-made gate keeps who made it. The `requirement_gate.added` event carries `reopened` with the gate as it was, so the record keeps the Not a gate decision. The category is the gate's own unless another is picked. Any other decided gate still refuses ("already a gate").
+- **Undo.** Ask's Undo puts the Not a gate decision back while the gate is still open and unchanged. The page offers no Undo toast for a reopened gate (taking it off would delete a system gate); recording Not a gate again does the same.
+- Not a key mover: the act's name and words are unchanged (eval:ci 0 not scored).
+- `src/lib/extract/{gate-mark,gates,requirement-previews}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`.
