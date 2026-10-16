@@ -4,14 +4,44 @@ A charter says what a page is for, so "does this belong here?" has an answer. It
 Each charter reads as the page should be, not as the screen is today. Where the 2026-10-16 baseline found a strain the page can fix on its own, the charter holds the fixed form. Ownership across pages is in [`app-map.md`](app-map.md); "Not here" lines link to it.
 The per-PR page fit step reads the charter of every page a PR touches, and the twice-weekly design check-in reads them all against the running app.
 A PR that changes a page's job, regions or budget updates that page's charter in the same PR. A PR that stays inside a charter needs no edit here.
+A view, facet or segment with nothing in it is hidden, not drawn as an empty state; rule 14's empty state is for a region the person expects to fill.
 Every page listed in `src/lib/design/v2-coverage.ts` that draws something has one charter (51). The three redirects (`/`, `/work`, `/rfps/[rfp_id]`) have none.
+
+## Shell (every page)
+
+The frame around every page. A PR that adds anything to it (a top-bar button, a rail item, a header fact, a stage-bar item) edits this section in the same PR and shows Connor whole-page shots first.
+
+### Top bar
+- **Job:** Say where the person is and give the two ways to go anywhere: search and Ask.
+- **Regions, in order:** breadcrumb (place › record › view), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
+- **Not here:** Page acts (they are in the page's title row); counts.
+- **Budget:** Three controls at the end. A new control replaces one or moves into a menu.
+
+### Rail
+- **Job:** The places (Today, RFPs, Intake, Library, People, Insights, Settings) and the person's live RFPs.
+- **Regions, in order:** places with one count each (the same count the place's page shows), Live RFPs, footer (person, display, guidance).
+- **Budget:** Seven places. A new place is a charter change for the app map first.
+
+### RFP header
+- **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.
+- **Not here:** Counts (files, requirements, drafted) and inline acts (rule 2). The header shows tier and deadline as values; the tier act and the SLA are Decision's.
+- **Budget:** Two rows at every width; the name truncates to one line at 1024 and up.
+
+### Stage bar
+- **Job:** The RFP's map: where it is, where the person is, what comes next.
+- **Regions:** the numbered stages with their labels, Overview, Exhibits and Activity, and the one "Waiting on you" line.
+- **Budget at 1280:** With the rail open every stage keeps its label. Stages fold to markers only when the pane really overflows, and then the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
+
+### Ask dock
+- **Job:** The conversation with Signet beside the page.
+- **Budget:** Opening it never hides the page's primary act; the shell folds by rule 5.
 
 ## Today and Intake
 
 ### Today · `/today`
 - **Job:** Show everything waiting on this person, ordered by urgency, and let them clear it one act at a time without leaving the page.
 - **Who, how often:** Nikki and the writers, first screen of the day and between tasks.
-- **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 9). "Open in Intake" and "Skip for now" are links, not primaries.
+- **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 9). "Skip for now" is the one secondary; "Open in Intake" is a quiet link.
 - **Regions, in order:**
   - Title row: icon tile, Today, the date. The count is not repeated here (it is in the tabs).
   - Tabs Needs me, Waiting, Done today, with a kind filter only when more than one kind is queued.
@@ -97,7 +127,7 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 ### Library entry · `/content/[id]`
 - **Job:** Read one entry and record its trust decision, owner and tags.
 - **Who, how often:** Reviewers and writers, per entry.
-- **Primary act:** Record trust decision (opens the To review form for this entry). If a reason is required and missing, the press says so.
+- **Primary act:** Record trust decision (goes to Library › To review with this entry selected). If a reason is required and missing, the press says so.
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
   - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
@@ -149,15 +179,16 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
 - **Budget at 1280:** Four columns. Value gets priority width and Proof a narrow fixed one. One line per row except Source's note. "No owner" is not in the count line while it is true of every fact.
 
-### Library: Owners · `/content/owners`
-- **Job:** Show which topics have no expert, so owners can be added.
-- **Who, how often:** Nikki, when the library grows.
-- **Primary act:** Add an expert for a topic (opens People). If every topic has an expert the page says so and has no act.
+### Library: Suggested owners · `/content/owners`
+- **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.
+- **Who, how often:** Nikki, when the library grows or new experts are added.
+- **Primary act:** Assign, per expert group. "Assign all" sits in the By expert band only when there is more than one group. Viewers see the suggestions and one "Only writers" line.
 - **Regions, in order:**
-  - Title row: tile, Owners (the same word as the tab), "14 topics with no expert · 3 entries with no topic".
-  - One card "Topics with no expert": a row per topic with its entry count in tertiary text and "Add expert".
-- **Not here:** The expert list is People. A person's subject areas are edited on People.
-- **Budget at 1280:** One card at content width. One quiet link per row. No second card.
+  - Title row: Suggested owners (the tab says the same), "N entries matched to M experts by topic and line of business".
+  - Card "By expert": one line on where matches come from, then a group per expert with its entries and Assign. Empty: the band says why and links to the Library or the expert list.
+  - Card "Not on the expert map", only when topics have no expert: each topic as a link with its count, one line on adding experts.
+- **Not here:** The expert list and subject areas are People's. Each entry's owner is shown on the entry.
+- **Budget at 1280:** Two cards at pane width. One primary per group, one batch act in the band.
 
 ### Library: Draft an answer · `/content/search`
 - **Job:** Type a buyer's question and get a drafted answer from library entries.
@@ -209,7 +240,7 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 ### Requirements · `/rfps/[rfp_id]/requirements`
 - **Job:** Scan and triage the extracted requirements, with kind and gate per row.
 - **Who, how often:** The triager and the lead, heavily on day one.
-- **Primary act:** Open a requirement to review it. Add question is the secondary.
+- **Primary act:** Open a requirement to review it; its detail opens in the dock (D-105). Add question is the secondary.
 - **Regions, in order:**
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
   - Toolbar on one row: views (All, Gates), Kind, How required, search, Read the RFP again, Add question.
@@ -224,7 +255,7 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 - **Regions, in order:**
   - Count line ("8 of 19 found · 1 confirmed"); the "11 missing" count stays in the tab badge only.
   - Toolbar: Confirm fields, Fill the missing ones.
-  - Full-bleed table: Field, Value, Confidence, Status.
+  - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105).
 - **Not here:** The submission deadline is the header's. The files the fields came from are on Files and checks.
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
 
@@ -236,7 +267,7 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
   - Side rail first: "Decision: Pursue" with name and date, the system's read below it in its well, then "For leadership".
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier, Missing info.
-- **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Tier and deadline stay in the header.
+- **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
 - **Budget at 1280:** At most seven cards, each with one band shape (title plus rating word). One primary in the rail, one secondary. The rail sticks while scrolling. "Over the suggestion" is the phrase everywhere.
 
 ### Go/no-go summary · `/rfps/[rfp_id]/decision/summary`
@@ -278,7 +309,7 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 ### Document · `/rfps/[rfp_id]/drafting/document`
 - **Job:** Read the whole response as the buyer will see it, and start the answers that are missing.
 - **Who, how often:** The lead and reviewers, on each pass.
-- **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all is a secondary, styled as on Answers.
+- **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
 - **Regions, in order:**
   - Toolbar on one row: Writing or As it prints, Draft all.
   - Count line ("82 not drafted"), with the mandatory-instruction note in the same band.
@@ -321,12 +352,12 @@ Every page listed in `src/lib/design/v2-coverage.ts` that draws something has on
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
 - **Job:** Fill in the cover, letter, contact and executive summary for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
-- **Primary act:** Save and download in one region; the press says that unsaved edits are saved first. If a required field is empty it is named.
+- **Primary act:** Save. Download is the secondary, beside it; a download with unsaved edits saves them first. If a required field is empty the press names it.
 - **Regions, in order:**
   - Five numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary and close. Optional fields say "(optional)".
   - Side card: a count of what is still to fill with a jump link, and the one primary.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
-- **Budget at 1280:** Five cards in the main column, one side card. One primary, one secondary. No "Still to fill" list longer than a count and a link.
+- **Budget at 1280:** Five cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
 ## Inside an RFP: Review
 

@@ -10,7 +10,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 
 | Fact or act | Owner | Everywhere else |
 |---|---|---|
-| RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
+| RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header (values only; the tier act and the SLA are Decision's) | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
 | Stage progress and the one "Waiting on you" line | Stage bar | Overview may show the move as a card (rule 3). No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
@@ -40,15 +40,15 @@ A notice arrives and someone decides whether it is an RFP.
 
 Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activity either side of the stages.
 
-1. **Header (every page)** owns name, tier, line of business, deadline, owner and decision word. No counts.
+1. **Header (every page)** shows name, tier, line of business, deadline, owner and decision word as values. No counts, no acts.
 2. **Stage bar (every page)** owns stage progress and the one "Waiting on you" line. The viewed stage and the current stage are shown differently.
 3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis with a link to Decision. It acts on nothing.
 4. **Triage › Files and checks** owns the buyer's files, "Read the RFP again" (only here) and the triage attestation.
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
 6. **Triage › Fields** owns the extracted fields and their confirmation, including "fill the missing ones".
-7. **Triage › Decision** owns the decision package (summary, deadline and SLA, gates, attractiveness, delivery, risk, contract terms, tier and the tier act, missing info), the pursue decision act, and the go/no-go summary page behind it. Audit trail is a link to Activity.
+7. **Triage › Decision** owns the decision package (summary, deadline and SLA, gates, attractiveness, delivery, risk, contract terms, the tier act and the SLA, missing info), the pursue decision act, and the go/no-go summary page behind it. Audit trail is a link to Activity.
 8. **Plan & assign** owns owner, lead, writers and question assignment (one act name: "Assign an owner and lead"), the project plan, the kick-off answers and the milestones. It does not restate the deadline, client or tier; those stay with the header.
-9. **Draft › Answers** owns each answer's draft, writer and drafting notes, and the "Draft all" batch. "Ask the buyer" on an answer is a link to buyer Q&A.
+9. **Draft › Answers** owns each answer's draft, writer and drafting notes, and the "Draft all" batch. Draft › Document shows the same Draft all component; it is one act. "Ask the buyer" on an answer is a link to buyer Q&A.
 10. **Draft › Document** owns the read-through of the whole response as the buyer will see it. It links to Overview for the brief.
 11. **Draft › Library used** owns per-RFP citation trust (the same trust words as the Library) and sending cited entries for review.
 12. **Draft › Facts registry** owns the registry facts this RFP's answers use and the conflicts among them. The registry of company facts itself is owned by Library › Facts (see open questions).
