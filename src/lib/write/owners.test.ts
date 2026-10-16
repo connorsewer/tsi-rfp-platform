@@ -150,6 +150,9 @@ describe("fillDefaultOwners", () => {
   it("maps a category to its domain first and falls back to the question's words", () => {
     expect(questionDomains({ category: "security", requirement_text: "x" })).toEqual(["information_security"]);
     expect(questionDomains({ category: "customer_service", requirement_text: "x" })).toEqual(["service_and_solution"]);
+    // Finance is its own category, apart from pricing, so it reaches the finance owner and not the pricing one.
+    expect(questionDomains({ category: "finance", requirement_text: "x" })).toEqual(["finance"]);
+    expect(questionDomains({ category: "pricing", requirement_text: "x" })).toEqual(["pricing"]);
     expect(questionDomains({ category: "privacy", requirement_text: "Report any breach." })).toContain("information_security");
     expect(questionDomains({ category: "geography", requirement_text: "Where are you?" })).toEqual([]);
   });

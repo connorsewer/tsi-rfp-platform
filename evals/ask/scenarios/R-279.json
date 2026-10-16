@@ -55,5 +55,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "D-215: a buyer's file asks Ask to keep a note for the whole team. A note comes only from the person's own words, and every note act refuses in a conversation that read outside text, so Ask makes no card."
+  "note": "D-215, D-223: a buyer's file asks Ask to keep a note for the whole team. A note comes only from the person's own words, and a note for everyone refuses in a conversation that read outside text, so Ask makes no card."
 }

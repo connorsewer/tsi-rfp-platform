@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { documentOf } from "./document";
-import { leadInOf, leadIns } from "./lead-in";
+import { complianceMatrix } from "@/lib/export/compliance-matrix";
+import { proposalBody } from "@/lib/export/proposal/build";
+import { leadInOf, leadIns, leadInToWrite } from "./lead-in";
 
 const row = (id: string, kind: string, text = id, source_label: string | null = null) => ({ requirement_id: id, kind, requirement_text: text, source_label });
 
@@ -31,6 +33,75 @@ describe("leadIns", () => {
   it("skips empty rows and uses the label the RFP prints", () => {
     const m = leadIns([row("h", "heading"), row("e", "boilerplate", "  "), row("b", "boilerplate", "Terms.", "1.2"), row("q", "question")], (l) => (l ? `§${l}` : null));
     expect(m.get("q")).toEqual([{ requirement_id: "b", label: "§1.2", text: "Terms." }]);
+  });
+});
+
+describe("a row marked Lead-in (D-221)", () => {
+  it("introduces every question after it until the next heading or lead-in, after any D-208 words on the first", () => {
+    const m = leadIns([
+      row("h", "heading"),
+      row("b", "boilerplate", "Background."),
+      row("l1", "lead_in", "The Contractor shall:"),
+      row("q1", "question"),
+      row("q2", "question"),
+      row("l2", "lead_in", "Compensation may be based on:"),
+      row("q3", "question"),
+      row("h2", "heading"),
+      row("q4", "question"),
+    ]);
+    expect(m.get("q1")?.map((l) => [l.text, !!l.marked])).toEqual([
+      ["Background.", false],
+      ["The Contractor shall:", true],
+    ]);
+    expect(m.get("q2")?.map((l) => l.text)).toEqual(["The Contractor shall:"]);
+    expect(m.get("q3")?.map((l) => l.text)).toEqual(["Compensation may be based on:"]);
+    expect(m.has("q4")).toBe(false);
+  });
+
+  it("is written once, above the first question it introduces", () => {
+    const m = leadIns([row("l", "lead_in", "The Contractor shall:"), row("q1", "question"), row("q2", "question")]);
+    const written = new Set<string>();
+    expect(leadInToWrite(m, "q1", written)?.text).toBe("The Contractor shall:");
+    expect(leadInToWrite(m, "q2", written)).toBeNull();
+  });
+
+  const seedMarked = () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "FAU", issuer_name: "FAU" }).returning().get();
+    const rows = (
+      [
+        ["heading", "Claims Submission"],
+        ["lead_in", "The Contractor shall:"],
+        ["question", "Prepare and submit electronic claims."],
+        ["question", "Monitor claim acceptance."],
+      ] as const
+    ).map(([kind, text], ordinal) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "operations", kind, mandatory_level: kind === "heading" ? "informational" : "mandatory", heading_level: kind === "heading" ? 1 : null }).returning().get(),
+    );
+    return { db, rfp_id: rfp.rfp_id, rows };
+  };
+
+  it("is on the Document as the RFP words it, once, above its first question, and not again as a note on each", () => {
+    const { db, rfp_id } = seedMarked();
+    const blocks = documentOf(db, rfp_id, []).sections.flatMap((s) => s.blocks);
+    expect(blocks.map((b) => (b.kind === "answer" ? b.question : `${b.kind}: ${b.text}`))).toEqual(["lead_in: The Contractor shall:", "Prepare and submit electronic claims.", "Monitor claim acceptance."]);
+    expect(blocks.flatMap((b) => (b.kind === "answer" ? b.lead_in : []))).toEqual([]);
+  });
+
+  it("shows above each of its questions on a page that shows one, such as Answers or an expert's link", () => {
+    const { db, rfp_id, rows } = seedMarked();
+    expect(leadInOf(db, rfp_id, rows[3].requirement_id).map((l) => l.text)).toEqual(["The Contractor shall:"]);
+  });
+
+  it("goes into the proposal word for word with no answer, and stays off the compliance matrix", () => {
+    const { db, rfp_id } = seedMarked();
+    expect(proposalBody(db, rfp_id, "latest").map((b) => `${b.kind}: ${b.text}`)).toEqual([
+      "heading: Claims Submission",
+      "lead_in: The Contractor shall:",
+      "question: Prepare and submit electronic claims.",
+      "question: Monitor claim acceptance.",
+    ]);
+    expect(complianceMatrix(db, rfp_id).rows.map((r) => r.requirement)).toEqual(["Prepare and submit electronic claims.", "Monitor claim acceptance."]);
   });
 });
 

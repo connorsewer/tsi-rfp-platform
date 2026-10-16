@@ -57,6 +57,7 @@ export function RfpHeader({
   canEdit = false,
   canWrite = true,
   canTakeWord = false,
+  superAdmin = false,
 }: {
   frame: RfpFrame;
   actorId: string;
@@ -67,6 +68,8 @@ export function RfpHeader({
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
+  /** D-225: Export shows at every stage. */
+  superAdmin?: boolean;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
@@ -88,6 +91,7 @@ export function RfpHeader({
           rfp_id: rfp.rfp_id,
           rfp_name: rfp.rfp_name,
           issuer_name: rfp.issuer_name ?? "",
+          client_short_name: rfp.client_short_name ?? "",
           solicitation_number: rfp.solicitation_number ?? "",
           line_of_business: rfp.line_of_business ?? "",
           entity: rfp.entity ?? entityForLine(rfp.line_of_business),
@@ -150,8 +154,8 @@ export function RfpHeader({
           assign={canWrite}
           guide={!closed}
         />
-        {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. */}
-        {frame.facts.questions > 0 && (frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft")) && (
+        {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
+        {frame.facts.questions > 0 && (superAdmin || frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft")) && (
           <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} />
         )}
       </div>

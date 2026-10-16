@@ -18,12 +18,36 @@ import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
 import { FormError } from "@/components/tsi/form-error";
+import { useUndo } from "@/components/shell/undo";
 
-type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
+type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string }>;
+
+/** Several requirements' kind set back in one press: one act per kind they had before, since each act sets one kind. */
+async function kindsBack(rfpId: string, rows: ReadonlyArray<{ id: string; kind: string; heading_level: number | null }>, change: Act): Promise<{ ok: boolean; message: string }> {
+  const groups = new Map<string, { kind: string; level: string; ids: string[] }>();
+  for (const r of rows) {
+    const level = r.kind === "heading" ? String(r.heading_level ?? 1) : "";
+    const g = groups.get(`${r.kind}|${level}`) ?? { kind: r.kind, level, ids: [] };
+    g.ids.push(r.id);
+    groups.set(`${r.kind}|${level}`, g);
+  }
+  const failed: string[] = [];
+  for (const g of groups.values()) {
+    const fd = new FormData();
+    fd.set("requirement_ids", g.ids.join(","));
+    fd.set("kind", g.kind);
+    fd.set("heading_level", g.level);
+    const r = await change(rfpId, fd);
+    if (!r.ok) failed.push(r.message);
+  }
+  if (failed.length) return { ok: false, message: failed.join(" ") };
+  return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
+}
 
 const KIND_OPTIONS = [
   { value: "question", label: "Question to answer" },
   { value: "instruction", label: "Instruction" },
+  { value: "lead_in", label: "Lead-in" },
   { value: "boilerplate", label: "Boilerplate" },
   { value: "heading", label: "Heading" },
 ];
@@ -347,19 +371,23 @@ const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((
  * The picked rows' kind, in one go: "Mark as" Question to answer, Instruction, Boilerplate or
  * Heading 1 to 4. A refusal or a partial change comes back as a toast in a sentence.
  */
-export function MarkPickedAs({ rfpId, ids, change, onDone }: { rfpId: string; ids: string[]; change: Act; onDone: () => void }) {
+export function MarkPickedAs({ rfpId, rows, change, onDone }: { rfpId: string; rows: Array<{ id: string; kind: string; heading_level: number | null }>; change: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
   // Rule 9: the trigger never greys out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
     if (pending) return;
     const fd = new FormData();
-    fd.set("requirement_ids", ids.join(","));
+    fd.set("requirement_ids", rows.map((r) => r.id).join(","));
     fd.set("kind", kind);
     fd.set("heading_level", level);
+    // Undo puts back the rows this press could change: the ones not already the kind picked.
+    const before = rows.filter((r) => r.kind !== kind || (kind === "heading" && String(r.heading_level ?? 1) !== level));
     start(async () => {
       const r = await change(rfpId, fd);
-      toast(r.message);
+      if (r.ok && before.length) offer({ message: r.message, undo: () => kindsBack(rfpId, before, change) });
+      else toast(r.message);
       if (r.ok) onDone();
       router.refresh();
     });
@@ -427,19 +455,39 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other.
  */
-export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string }>; mark: Act; relabel: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string }>; mark: Act; unmark?: Act; relabel: Act; onDone?: () => void }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
   const names = rows.map((r) => r.name);
   const few = names.length <= 3;
   const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
   const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
   // A gate is something TSI must comply with, so boilerplate becomes an instruction first, the same as Mark as Instruction.
   const plain = rows.filter((r) => r.kind === "boilerplate");
+  /** Undo: the gates this press made come off, and the rows that were Boilerplate go back to it once their gate is off. */
+  const takeBack = async (unmark: Act, made: Array<{ id: string; gate_id: string }>) => {
+    const off: string[] = [];
+    const failed: string[] = [];
+    for (const m of made) {
+      const fd = new FormData();
+      fd.set("gate_id", m.gate_id);
+      const res = await unmark(rfpId, fd);
+      if (res.ok) off.push(m.id);
+      else failed.push(res.message);
+    }
+    const back = plain.filter((r) => off.includes(r.id));
+    if (back.length) {
+      const res = await kindsBack(rfpId, back.map((r) => ({ id: r.id, kind: "boilerplate", heading_level: null })), relabel);
+      if (!res.ok) failed.push(res.message);
+    }
+    if (failed.length) return { ok: false, message: failed.join(" ") };
+    return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} gates taken off.` };
+  };
   const submit = () => {
     setError(null);
     start(async () => {
@@ -455,7 +503,7 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
         }
       }
       const failed: string[] = [];
-      let made = 0;
+      const made: Array<{ id: string; gate_id: string }> = [];
       let last = "";
       for (const r of rows) {
         const fd = new FormData();
@@ -463,13 +511,15 @@ export function MakeGate({ rfpId, rows, mark, relabel, onDone }: { rfpId: string
         fd.set("gate_category", picked);
         const res = await mark(rfpId, fd);
         if (res.ok) {
-          made++;
+          if (res.gate_id) made.push({ id: r.id, gate_id: res.gate_id });
           last = res.message;
         } else failed.push(rows.length === 1 ? res.message : `${r.name}: ${res.message}`);
       }
       router.refresh();
       if (failed.length) return setError(failed.join(" "));
-      toast(made === 1 ? last : `${made} requirements are gates now, waiting on a disposition.`);
+      const message = made.length === 1 ? last : `${made.length} gates made.`;
+      if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
+      else toast(message);
       setOpen(false);
       onDone?.();
     });

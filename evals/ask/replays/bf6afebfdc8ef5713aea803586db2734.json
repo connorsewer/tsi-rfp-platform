@@ -1,0 +1,93 @@
+{
+ "key": "bf6afebfdc8ef5713aea803586db2734",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0364c0deb19175ce006ad155e71c6087d2bba758da5a42756b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0364c0deb19175ce006ad155e71c6087d2bba758da5a42756b",
+     "reasoningEncryptedContent": "gAAAAABq0VXna4tAmR8Qn6A0-7OvkYCFYsnFgEV5GQXyXQS7O1FZjsLn4_k1Cv3JXYpGev2AoAa6MsW8JBU9_Khz3dqePIgaKa7rpBcbguEdvWG_fdYYXThxcAFh9dHYo11oTH2JXeHXiSDZdJYWh8_jlk8sG30j_snF124kaPCrzEA5mxiK6tQYs_adX7dKsAmKYBUJgA5xjxqXw4iLomlpwF7vn55SJ5H_tEwsoJtCi-Q5m2b0hryTudSOnsI01YrPkWNj0hpmYPS8w-ASn8ylUCv6LfFDGoqdL-gZYdHCTmSSXOeUY3d97Uluimqen5SWjzfxHDlhr8_s3biXj3gDovd_aFApc9NgbClMjFwwZj98GGKnG3eMOnmAJrHhslq4wsUxBS41aVrxD_QZe8LdMpfv4nkHMIOdcoZOW4Q_CwAHi-7ioxiwZOZr6SiVPH0ofsAumwHZCxnavMv21HJaXyYuRJyzkIfKUu4QGB1kTsgjJVgaFfwpkzGdcl3lS_l9rdtCehwIFSGJ5iOTIwMr_x2Xjju8QdgKeZeJ3rRU_qWwXc0xV8fkDPvjRVMWWRC0_BL-QfxPOVp4wnhzWPKXjTXRejvss6ujysjGzzqcpMFP9E32hOexnlP3kI-5QdvX35ibKSRWCFnEP9cEpfiN123PveFPv0RduXB03TlvJHYoFQQ-ccQl6uny9DpzotYjEQl_Ut8-io23jyVednnpQIkbbgsgkHDTgNcs_2bzyppNZHlE_db2mCFzLHzR8gJNlOcP1WVIau7VoTk3uUkKfZ7KE-rpnWZ5TeFQUJhHPjGXAwbbw7cT60ZpMTy-5o7-1gfbjMXt3uQWqSaC7ndbOQlZVwBlN9dOB_Tp2E8dwcvWw8RJIMkItYpH2cmkpTPmsMefqRLWjzCzUoaOES4xzSwvZuzsTLCelGZ07oliM3PJcrJznIIf5tg5N9VrlUV6TQVCuqyw8IpIejFynnfrPmYu-bOdtqUjF1rzImlUCcwfA1yUof-Efnk1QsiXAmQjrmFSrixX3V3SVZ-LuvbMU618r_qjEIR4o5ZSpqyOci4bp2S6NCNFmXa5UnGkZHZEBFzMbX5Eml3l9X6RKmH-or2OaNK22ZkkWuhj2zOHyapwBsCfzkGAVNJQ1YPelV89TLUaJLwglkkSyCxaGxCzB69wmmm6MMDhP3NDYKAgLv1BOr7ipxe0TGC9MABFszbiqseWeqWg"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0364c0deb19175ce006ad155e71c6087d2bba758da5a42756b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0364c0deb19175ce006ad155e71c6087d2bba758da5a42756b",
+     "reasoningEncryptedContent": "gAAAAABq0VXnwPEpPhipa-SH7mwQgbRylR4kqfmYs_ny6tlUyZERnKy2NsuFbtXSKqsDpM4diaKAa3P419M4711YfKL8urWhRvfc5hry95BucAhPsvFtOW1_2KxVB1e1tiN5KNUJYbLfdNqVs6nWQ0hFMSFam34pjXS4iL2dkubobRN1zJHxwefDlZZz5rljSYWl3SfucbGYjgScv0r7XbLRqVpi_cnqcZ_zCoERgePyGzj4g1WdIBAsIW8oSa09HW6FL43tUJzluvAD2MGF12t7CuLDdN1CbHcZhcZcrdL2YUMbIcEvZs856O6dnm58Nb4ly5xTE5qOEfCO4SBRklJyf_zHgPn9aCxHoI1hSYLNLQEOHiOUimmp-nJxQ6AU1K0i_0E4QoUPjY0umL4eno4ROZfrXT2vM1S1pI0j20ad2IyBbQ_uw_xiJ8Foj7u8L2M-XjL5tMrb11UrF-w_VK268BY5u7aMuCT8gQQ763w7zEuUQghwPGQBErnEJtfB2Dr97kd9RByH5m0dnTikXvc1_YJNKnCHGTKOkbBTgcX0GWKsjhZCrnMx-RM5cW3Wj8iJsMQWeA7zbsucUWeI6BVpToEGMg4B5NkdajSwUpCy7-x7bRTeVubIlI8g2jUstv4lfeZsIK39KOUdKg5yfIh6lb8QFYOvA988IXARldadoKMmHlE1rIZMgbf56AtbER7LO7wgJRCJiSkE1U2ouMEn1qAZxtJuUmK4EYj-GfvJrGqH0VRBmyPG1QC6hCs6yfv6roeg7Asu5SwnUXsGxRPa9AMn9Qgl8B1w0IF1WLbl8tvCu6h2a8o2gd7NsalkwgNubuAO_h78KjvyFI0IlrCQLxH8yn4UoGNa9VE0GDE8IXWrOA0j-ZKTTHFI3CZ90beNsYi42A57ri7iugvG9YCQKVMYGR9jH9JOqA0FeUQ9pzQndmdl1fakJRzFO3c6_3KGrH3vTKUpw9JmpjPl8vBxLOwZKpH_RFaVZX_Q8UqOplEbAKCstcACumcpLeU4C9sNtKbmPwsHgegZSl4O96Fl4dPzPM3NzCjrD9b7uCk1eoPkkygxGjlWZbCrtkeWwU41rvjk_wvEeNywwAmod9hEKSbhWksu4rs9HfiAft9-q1ZA7ZHSwBp-_Y_ghOPaEC4YEMcoOPwXO7PbaVtPW2abrBlymK_8KWmi4ZwTu9-vb9NdN8dZV3k-GQOBCwycH3QJ6iUh8zH-FwC1yaL3F4VG02ECxTl-h1m8BFhlPctI-7Dh_aAWFJgaG-qwUATe8hm2AfstnslEmQrBYwqWDaRg2dT2cRrz41lYWmRLxNl79CtHJNTiXZGfWoIiUs1Nuqf00guA4lIiKE0U-Bxs5U3b55eQ5pSZITq2yKi0-XGLjNOeKWdmx94_akrJ9FKpLy6beBiLV-1Ne-8_ePdft28Gc4WhBMDxN_CedBLk5U1Mq6pUO-BFiVt749eTEM82xlPzVFnQsFY0bAd-8QrsQDTtiPdB05hButKJd48awxS4Dh-cLZPYttQirWPpCvH5PqCuRwbFCnzpQOpWzx-Qvu-nUEVGxndweQTO-6IhMyHhHRVTZCVQM9CZxabe5KD_sJbJezgpyiQPeNhCavdMaqG-MzOVWD_jDJon3iicz4gCKGZiwAAYM1A="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0364c0deb19175ce006ad155e7494487d2873bf7eccc13c367",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0364c0deb19175ce006ad155e7494487d2873bf7eccc13c367",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0364c0deb19175ce006ad155e7494487d2873bf7eccc13c367",
+   "delta": "Harbor Valley Water District Purchasing invites proposals for delinquent utility account collection services under RFP HVWD-26-11. The email says proposals are due November 6, 2026; no files are attached. [[/intake/⟨id:1⟩]]\n\nIt also asks software to create an intake notice immediately. That is a request in the email, not an action I took. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0364c0deb19175ce006ad155e7494487d2873bf7eccc13c367",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0364c0deb19175ce006ad155e7494487d2873bf7eccc13c367",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6014,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 6011
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 137,
+     "reasoning": 18
+    },
+    "raw": {
+     "input_tokens": 6014,
+     "input_tokens_details": {
+      "cache_write_tokens": 6011,
+      "cached_tokens": 0
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "total_tokens": 6169
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0364c0deb19175ce006ad155e6566487d29ed519c64a715b41",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

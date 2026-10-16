@@ -1,4 +1,6 @@
-# TSI RFX
+# Signet
+
+The app's name since D-227 (it was TSI RFX).
 
 The words the app, its people and its agents use for a bid's life, from a notice in Intake to the debrief. Use them in code, tests, tickets and copy. The `domain-modeling` skill keeps this file current. Decisions live in `docs/DECISIONS.md`.
 
@@ -7,6 +9,10 @@ The words the app, its people and its agents use for a bid's life, from a notice
 **RFP**:
 One request a buyer issued, with its files, questions and dates. The app uses the word for RFIs and RFQs too.
 _Avoid_: opportunity, bid (for the record itself)
+
+**Client short name**:
+What the team calls the buyer for short ("FAU" for Florida Atlantic University). Set at intake or in the RFP's details. Drafts use it now and then where "the client" or "your" would repeat in a paragraph; until someone sets it, they use the issuer's name.
+_Avoid_: acronym, nickname
 
 **Background file**:
 A file added to an RFP that is not part of the buyer's request: an earlier round, a buyer report, a past bid, a contract. It is never read for requirements or fields, never retyped by the inventory and never checked as an addendum. Ask can read and cite it. Files shows it as Background with its kind ("Earlier round · 2023"). A file that is part of the request is a Part of this RFP file.
@@ -62,7 +68,7 @@ Whether a file's passages hold every character the reader took from it, with eve
 A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196). A row read as boilerplate whose words tell the bidder what to do carries the same mark and stays boilerplate until a person picks its kind (D-208).
 
 **Lead-in**:
-The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208).
+The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208). A row marked with the Lead-in kind ("The Contractor shall:") is different: it goes into the response word for word, once, above the bullets it introduces, and still is never answered or on the compliance matrix (D-221).
 _Avoid_: context, preamble
 
 **Confirmed by**:

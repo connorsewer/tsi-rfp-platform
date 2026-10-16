@@ -23,7 +23,7 @@ import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 
-export const metadata = { title: "Expert questions · TSI RFX" };
+export const metadata = { title: "Expert questions · Signet" };
 export const dynamic = "force-dynamic";
 
 const H3 = "text-meta font-semibold text-muted-foreground";

@@ -14,7 +14,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { currentMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Insights · TSI RFX" };
+export const metadata = { title: "Insights · Signet" };
 export const dynamic = "force-dynamic";
 
 type ViewKey = (typeof VIEWS)[number]["key"];

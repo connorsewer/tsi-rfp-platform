@@ -12,7 +12,7 @@ import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { Tip } from "@/components/tsi/tip";
 
-export const metadata = { title: "Activity · System · Settings · TSI RFX" };
+export const metadata = { title: "Activity · System · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

@@ -85,7 +85,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 
 
-export const metadata = { title: "Answers · TSI RFX" };
+export const metadata = { title: "Answers · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

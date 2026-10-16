@@ -9,7 +9,7 @@ import { JUDGED_LINES, lineKey } from "@/lib/evals/policy-lines";
 import { labelCaseAction, undoCaseAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Label reads · Settings · TSI RFX" };
+export const metadata = { title: "Label reads · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const actWords = (key: string) => {

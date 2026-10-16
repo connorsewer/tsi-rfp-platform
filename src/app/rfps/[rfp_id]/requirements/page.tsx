@@ -8,7 +8,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
 
-export const metadata = { title: "Requirements · TSI RFX" };
+export const metadata = { title: "Requirements · Signet" };
 export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/package.md Requirements (WO-UI-23): the table, the Gates filter and the gate sheet. */

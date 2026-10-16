@@ -69,9 +69,9 @@ function where(): string {
 
 const rfpIn = (path: string) => /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
 // Without the tab title's working dot, so it never reaches a turn's context.
-const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*TSI RFX$/, "").trim() || null;
+const pageTitle = () => dotted(document.title, false).replace(/\s*·\s*Signet$/, "").trim() || null;
 
-/** The page's own name from its title ("Plan & assign · TSI RFX"), kept in step as the person moves; none on the server. */
+/** The page's own name from its title ("Plan & assign · Signet"), kept in step as the person moves; none on the server. */
 function usePageTitle(): string | null {
   return useSyncExternalStore(
     (changed) => {
@@ -609,7 +609,7 @@ export function AskPanel({
             </div>
           </div>
           <Landing turns={ask.turns} running={running} />
-          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer memory</p>}
+          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer notes for everyone</p>}
 
           <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
             <MessageScroller className="flex-1">

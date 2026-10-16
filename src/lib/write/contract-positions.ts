@@ -45,7 +45,7 @@ const CLAUSES = [
 export type ClauseKey = (typeof CLAUSES)[number][0];
 
 /** The categories extraction gives contract terms. Anything else is only read when it names a term plainly. */
-const CONTRACT_CATEGORIES = new Set(["contractual", "legal", "insurance", "privacy", "compliance", "financial"]);
+const CONTRACT_CATEGORIES = new Set(["contractual", "legal", "insurance", "privacy", "compliance", "finance", "financial"]);
 
 export function clauseOf(text: string, category: string | null): { key: ClauseKey; label: string } | null {
   if (category && !CONTRACT_CATEGORIES.has(category)) return null;
