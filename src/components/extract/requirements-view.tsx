@@ -25,7 +25,7 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
+import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -39,6 +39,7 @@ import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
+import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
 import { FileLists } from "./file-lists";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
@@ -72,6 +73,8 @@ export interface EditActs {
   markGate?: Act;
   unmarkGate?: Act;
   gateCategory?: Act;
+  /** D-235: open gates to the experts who own their rows, one link per person. */
+  askExperts?: GateAskAct;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -88,8 +91,13 @@ const PARAMS = {
   check: parseAsStringLiteral(["differ", "words"] as const),
   /** One file's rows only: the file whose "to confirm" was pressed, or the file picked beside the list while it shows. */
   file: parseAsString,
+  /** D-235: one owner's rows, or "none" for the rows with no owner. */
+  owner: parseAsString,
   req: parseAsString,
 };
+
+/** The Owner filter's value for the rows nobody owns yet. */
+const NO_OWNER = "none";
 
 /** D-209: the kinds a person can make a gate. Make a gate marks boilerplate as an instruction first. */
 const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
@@ -190,14 +198,22 @@ export function RequirementsView({
         (!p.library || r.library?.level === p.library) &&
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
         (!p.file || r.file === p.file) &&
+        (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.q]);
+  // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
+  const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
+  const ownerName = (v: string) => (v === NO_OWNER ? "No owner" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
   // D-209: of the rows picked, the ones that can become a gate, in list order.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && !r.gate).map((r) => ({ id: r.id, name: r.label, category: r.category, kind: r.kind }));
+  // D-235: of the rows picked, the open gates with an owner they aren't already out to.
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) =>
+    picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
+  );
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   const togglePick = (id: string) =>
     setPicked((prev) => {
@@ -336,6 +352,7 @@ export function RequirementsView({
                 {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                 <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                 <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                {owners.length > 0 && <FacetMenu name="Owner" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                 {data.coverage?.at && (
                   <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
                 )}
@@ -392,6 +409,7 @@ export function RequirementsView({
           </button>
           <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
             <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
           </span>
@@ -695,6 +713,7 @@ function Detail({
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
             )}
+            {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {g.proposed ? (
               <p className="text-meta text-muted-foreground">
                 Proposed by {g.proposed.by}, {monthDay(g.proposed.at, zone)}: &lsquo;{g.proposed.statement}&rsquo; Waiting on a super admin on{" "}
@@ -713,6 +732,35 @@ function Detail({
         )}
       </div>
     </Dock>
+  );
+}
+
+/** D-235: who was asked about this gate, and what they said. The answer informs the disposition; a person still records it. */
+function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string }) {
+  const zone = useZone();
+  return (
+    <div>
+      <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Asked</h3>
+      <ul className="flex flex-col gap-2 text-table">
+        {experts.map((e, i) => (
+          <li key={i} className="max-w-measure text-pretty">
+            {e.status === "answered" ? (
+              <>
+                {e.name} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}:
+                <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
+              </>
+            ) : (
+              <>
+                {e.name} has it on their link{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <TextLink inline href={`/rfps/${rfpId}/review`} className="mt-1 inline-block text-meta">
+        Expert questions on Review
+      </TextLink>
+    </div>
   );
 }
 
