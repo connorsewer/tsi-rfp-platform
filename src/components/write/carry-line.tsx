@@ -47,9 +47,9 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
       </p>
     );
   const title = line.title.replace(/[.\s]+$/, "");
-  // A question can run to several lines; the link names it in one, with the whole of it on hover.
+  // A question can run to several lines; the link names it in one, and the entry's page has the whole of it.
   const entry = (
-    <Link href={`/content/${line.content_item_id}`} title={title} className={LINK_INLINE}>
+    <Link href={`/content/${line.content_item_id}`} className={LINK_INLINE}>
       {title.length > TITLE_MAX ? `${title.slice(0, TITLE_MAX).replace(/\s+\S*$/, "")}…` : title}
     </Link>
   );
