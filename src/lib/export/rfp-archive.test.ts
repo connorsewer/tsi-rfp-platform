@@ -53,6 +53,24 @@ describe("an RFP's archive", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
+  it("holds the RFP's exhibits, every version's row and file (D-222)", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County" }).returning().get();
+    db.insert(S.rfp_exhibits).values({ exhibit_id: "x1", rfp_id: rfp.rfp_id, version_id: "v1", added_by: "nikki", added_at: "2026-10-09T15:00:00Z" }).run();
+    db.insert(S.exhibit_versions)
+      .values({ version_id: "v1", exhibit_id: "x1", n: 1, name: "COI.pdf", ext: "pdf", mime: "application/pdf", size_bytes: 3, sha256: "a".repeat(64), stored_path: "exhibits/x/v1.pdf", how: "upload", added_by: "nikki", added_at: "2026-10-09T15:00:00Z" })
+      .run();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rfx-archive-"));
+    fs.mkdirSync(path.join(dir, "exhibits", rfp.rfp_id, "x1"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "exhibits", rfp.rfp_id, "x1", "v1.pdf"), "coi");
+    const zip = await read(rfpArchive(db, rfp.rfp_id, new Date("2026-10-09T15:00:00Z"), dir)!.stream);
+    expect(await zip.file("exhibits/x1/v1.pdf")!.async("string")).toBe("coi");
+    const doc = JSON.parse(await zip.file("rfp.json")!.async("string"));
+    expect(doc.tables.rfp_exhibits).toHaveLength(1);
+    expect(doc.tables.exhibit_versions.map((v: { name: string }) => v.name)).toEqual(["COI.pdf"]);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it("is null for an RFP that isn't there", () => {
     expect(rfpArchive(openDb(":memory:"), "nope")).toBeNull();
   });

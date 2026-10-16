@@ -41,6 +41,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]/review/approve": "v2",
   "rfps/[rfp_id]/qa": "v2",
   "rfps/[rfp_id]/export/changes/[import_id]": "v2",
+  "rfps/[rfp_id]/exhibits": "v2",
   "rfps/[rfp_id]/timeline": "v2",
 
   today: "v2",

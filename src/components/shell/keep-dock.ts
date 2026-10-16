@@ -40,6 +40,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/rfps\/[^/]+\/decision\/exceptions$/,
   /^\/rfps\/[^/]+\/decision\/summary\/file$/,
   /^\/rfps\/[^/]+\/drafting\/proposal\/file$/,
+  /^\/rfps\/[^/]+\/exhibits\/file\/[^/]+$/,
   /^\/rfps\/[^/]+\/export\/(word|crm)$/,
   /^\/rfps\/[^/]+\/requirements\/(file|passages)\/[^/]+$/,
   /^\/rfps\/[^/]+\/export\/questionnaire\//,

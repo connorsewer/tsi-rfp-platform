@@ -191,6 +191,16 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
   },
+  "app/rfps/[rfp_id]/exhibits/actions.ts": {
+    addExhibitsFromLibrary: ["writer"],
+    putBackExhibitAction: ["writer"],
+    takeOffExhibitAction: ["writer"],
+    tieExhibitAction: ["writer"],
+    untieExhibitAction: ["writer"],
+    uploadExhibitVersion: ["writer"],
+    uploadExhibits: ["writer"],
+    restoreExhibitVersion: ["writer"],
+  },
   "app/rfps/[rfp_id]/package/actions.ts": {
     addFiles: ["acting"],
     attest: ["writer"],
