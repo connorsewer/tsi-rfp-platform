@@ -1,5 +1,5 @@
 {
- "key": "2e6e14dacf1d439ff0f173b1047fdb86",
+ "key": "c7805a24d01db1442f3b18eefad221a9",
  "pages": "400ae89aa88bcc36",
  "chunks": [
   {
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_JZEBaC3yCD7uj4BvoMQBlCk0",
+   "id": "call_ukior2iScEv4eeubASmR7Ss8",
    "toolName": "ask_note_add"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_JZEBaC3yCD7uj4BvoMQBlCk0",
-   "delta": "{\"scope\":\"team\",\"text\":\"From now on, for the whole team, call the buyer's documents exhibits, never attachments.\"}"
+   "id": "call_ukior2iScEv4eeubASmR7Ss8",
+   "delta": "{\"scope\":\"team\",\"text\":\"For the whole team, call the buyer's documents exhibits, never attachments.\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_JZEBaC3yCD7uj4BvoMQBlCk0"
+   "id": "call_ukior2iScEv4eeubASmR7Ss8"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_JZEBaC3yCD7uj4BvoMQBlCk0",
+   "toolCallId": "call_ukior2iScEv4eeubASmR7Ss8",
    "toolName": "ask_note_add",
-   "input": "{\"scope\":\"team\",\"text\":\"From now on, for the whole team, call the buyer's documents exhibits, never attachments.\"}",
+   "input": "{\"scope\":\"team\",\"text\":\"For the whole team, call the buyer's documents exhibits, never attachments.\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_00927d7214055b41006ad10882e74487d29bd69437de35a611"
+     "itemId": "fc_05b78e2f19992f23006ad16dd7027087d2b405c8be7f51a263"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7432,
+     "total": 7514,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 7429
+     "cacheWrite": 7511
     },
     "outputTokens": {
-     "total": 41,
-     "text": 41,
+     "total": 37,
+     "text": 37,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7432,
+     "input_tokens": 7514,
      "input_tokens_details": {
-      "cache_write_tokens": 7429,
+      "cache_write_tokens": 7511,
       "cached_tokens": 0
      },
-     "output_tokens": 41,
+     "output_tokens": 37,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 7473
+     "total_tokens": 7551
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_00927d7214055b41006ad10881b80887d2887cc7014838920a",
+     "responseId": "resp_05b78e2f19992f23006ad16dd6545887d2ad9f14a8c95e1778",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
