@@ -29,7 +29,7 @@ export function LoopHealthCard({ health: h, lastRead }: { health: LoopHealth; la
     <Card id="loop-health" title="How the library is learning" meta={`Last ${h.days} days`}>
       <dl className="@container divide-y divide-divider">
         <Row label="Taken from RFP approvals">{kinds.length ? batchSummary(kinds.map((kind) => ({ kind }))) : "Nothing yet"}</Row>
-        <Row label="Taken back">{changed ? `${h.taken_back} of ${changed} (${pct(h.taken_back, changed)})` : "Nothing to take back"}</Row>
+        <Row label="Taken back">{!changed ? "Nothing to take back" : h.taken_back ? `${h.taken_back} of ${changed} (${pct(h.taken_back, changed)})` : `None of the ${changed}`}</Row>
         <Row label="Approved by hand in the Library">{h.by_hand}</Row>
         <Row label="May contradict another entry">
           <span className="flex flex-col gap-0.5">
