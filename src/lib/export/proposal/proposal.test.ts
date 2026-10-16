@@ -276,6 +276,48 @@ describe("an RFP's proposal", () => {
     expect(built).toMatchObject({ questions: 3, answered: 2, appendices: 1, file_name: "Saskatchewan Government Insurance - RFP 26-26 - proposal.docx" });
   });
 
+  it("writes the RFP's headings at their own Word levels with their numbers, a bulleted question in TSI Question Bullet (Nikki, FAU)", async () => {
+    const { db, rfp_id } = seed();
+    const file = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "fau.pdf", normalized_display_name: "fau.pdf", captured_by: "nikki.parker", storage_reference: "unused/fau.pdf", document_type: "solicitation" }).returning().get().package_item_id;
+    const passage = (passage_id: string, style: Record<string, unknown>) => db.insert(S.document_passages).values({ passage_id, package_item_id: file, rfp_id, ordinal: 0, shape: "list_item", text: "x", page: 1, locator: "page 1", anchor: [], style, char_count: 1 }).run();
+    passage("pb", { bullet: true });
+    passage("pn", {});
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).run();
+    row(10, { kind: "heading", heading_level: 4, requirement_text: "Provider Credentialing and Enrollment Services", source_label: "3" });
+    row(11, { kind: "heading", heading_level: 4, requirement_text: "Initial Credentialing", source_label: "3.1" });
+    row(12, { requirement_text: "Collect and verify provider credentialing documentation.", passage_ids: ["pb"] });
+    row(13, { requirement_text: "Describe your onboarding.", source_label: "3.1.2", passage_ids: ["pn"] });
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.kind === "question" && b.bullet ? "• " : ""}${b.text}`))).toEqual([
+      "H4 3 Provider Credentialing and Enrollment Services",
+      "H5 3.1 Initial Credentialing",
+      "• Collect and verify provider credentialing documentation.",
+      "Describe your onboarding.",
+    ]);
+    const { xml } = await docOf((await buildProposal(db, rfp_id)).buffer);
+    // The style of the paragraph holding these words.
+    const styleOf = (words: string) => {
+      const at = xml.indexOf(words);
+      return /<w:pStyle w:val="([^"]+)"\/>/.exec(xml.slice(Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at)), at))?.[1];
+    };
+    expect(styleOf(">Company<")).toBe("Heading1");
+    // The first one sits under "Proposal response" on its page; the next Heading 1 starts its own.
+    const pPrOf = (words: string) => xml.slice(Math.max(xml.lastIndexOf("<w:p>", xml.indexOf(words)), xml.lastIndexOf("<w:p ", xml.indexOf(words))), xml.indexOf(words));
+    expect(pPrOf(">Company<")).toContain('<w:pageBreakBefore w:val="0"/>');
+    expect(pPrOf(">Pricing<")).not.toContain("pageBreakBefore");
+    expect(styleOf("3 Provider Credentialing")).toBe("Heading4");
+    expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
+    expect(styleOf("Collect and verify provider")).toBe("TSIQuestionBullet");
+    expect(styleOf("Describe your onboarding.")).toBe("TSIQuestionwithoutNumber");
+    // Nikki's Heading 4: Poppins 11 pt bold, not the template's small Times New Roman.
+    const styles = await (await JSZip.loadAsync((await buildProposal(db, rfp_id)).buffer)).file("word/styles.xml")!.async("string");
+    const h4 = /<w:style\b[^>]*w:styleId="Heading4"[\s\S]*?<\/w:style>/.exec(styles)![0];
+    expect(h4).toContain('w:ascii="Poppins"');
+    expect(h4).toContain("<w:b/>");
+    expect(h4).toContain('<w:sz w:val="22"/>');
+    expect(h4).not.toContain("Times New Roman");
+  });
+
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
     const { db, rfp_id, q2 } = seed();
     const { buffer } = await buildProposal(db, rfp_id);
