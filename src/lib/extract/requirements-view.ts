@@ -207,14 +207,14 @@ export interface RequirementsData {
   /** The latest requirements read of each file, in name order; empty before the first read on passages. */
   reads: FileReadView[];
   artifacts: ArtifactView[];
-  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number };
+  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
   coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
 }
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-import { destinations, toConfirm, type Destination } from "./destinations";
+import { destinations, toConfirm, waitingCount, type Destination } from "./destinations";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -393,6 +393,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       gates: gates.length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
       places_to_confirm: toConfirm(goes),
+      places_suggested: waitingCount(goes),
     },
     coverage:
       read || isJobLive(coverageJob)

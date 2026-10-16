@@ -303,7 +303,7 @@ export function RequirementsView({
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const gateCount = data.rows.filter(isGate).length;
   const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
-  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)), goes: common(data.rows.flatMap((r) => (r.goes ? [r.goes.value] : []))) }), [data.rows]);
+  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
@@ -391,7 +391,7 @@ export function RequirementsView({
                 />
               </label>
               {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once. */}
-              {edit?.confirmPlaces && edit.place && f.places_to_confirm > 0 && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} confirm={edit.confirmPlaces} place={edit.place} />}
+              {edit?.confirmPlaces && edit.place && f.places_to_confirm > 0 && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} confirm={edit.confirmPlaces} place={edit.place} />}
               {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
               {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
             </div>
@@ -544,8 +544,8 @@ export function RequirementsView({
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
-                      {/* D-243: where the answer goes, only on a row that differs from where most answers on the page go. */}
-                      <PlaceMark goes={r.goes} usual={usual.goes} />
+                      {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
+                      <PlaceMark goes={r.goes} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}

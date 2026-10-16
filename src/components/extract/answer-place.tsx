@@ -60,10 +60,10 @@ function useRun(rfpId: string, place?: Act) {
   return { pending, run };
 }
 
-/** The row's marker on the list, only where its place differs from where most answers on the page go. */
-export function PlaceMark({ goes, usual }: { goes: RequirementView["goes"]; usual?: string }) {
-  // A File upload question says so in its answer type; a quiet suggestion stays quiet.
-  if (!goes || goes.from === "file" || goes.value === usual) return null;
+/** The row's marker on the list: Word is where an answer goes by default, so only a row going anywhere else says so. */
+export function PlaceMark({ goes }: { goes: RequirementView["goes"] }) {
+  // A File upload question says so in its answer type.
+  if (!goes || goes.from === "file" || goes.value === "word") return null;
   return <span className={cn("shrink-0 text-meta @max-2xl:order-last @max-2xl:basis-full", goes.from === "suggested" ? "text-tertiary" : "text-muted-foreground")}>{DESTINATION_WORDS[goes.value]}</span>;
 }
 
@@ -127,7 +127,7 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
  * The toolbar's one control for places nobody has confirmed: the count, what a place is, and Confirm
  * all, which stores every suggestion on the RFP under the person's name and offers Undo.
  */
-export function ConfirmPlaces({ rfpId, waiting, confirm, place }: { rfpId: string; waiting: number; confirm: Act; place: Act }) {
+export function ConfirmPlaces({ rfpId, waiting, suggested, confirm, place }: { rfpId: string; waiting: number; suggested: number; confirm: Act; place: Act }) {
   const { pending, run } = useRun(rfpId, place);
   return (
     <DropdownMenu>
@@ -141,7 +141,7 @@ export function ConfirmPlaces({ rfpId, waiting, confirm, place }: { rfpId: strin
           {count(waiting, "answer", "answers")} would go somewhere other than our Word response. Signet suggested each from its file, answer cell and answer type. A heading&rsquo;s place covers the questions under it.
         </p>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
