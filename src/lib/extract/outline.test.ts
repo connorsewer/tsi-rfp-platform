@@ -6,7 +6,7 @@ import { document_chunks, package_items, portal_checklists, requirement_reads, r
 import { answersWorkingCopy } from "@/lib/export/word";
 import { answerRows } from "@/lib/write/answers";
 import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
-import { headingPaths, headingsToWrite, inDocumentOrder, questionLevel, type OutlineRow } from "./outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, questionLevel, type OutlineRow } from "./outline";
 import { decomposeRequirements } from "./requirements";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -43,6 +43,37 @@ describe("headingPaths", () => {
     expect(paths.get("q3")!.map((h) => h.requirement_id)).toEqual(["C"]);
     expect(questionLevel(paths.get("q2")!)).toBe(3);
     expect(questionLevel([])).toBe(2);
+  });
+
+  it("keeps a numbered heading over the next one its number starts, even at the same level (FAU 3 over 3.1)", () => {
+    const at = (id: string, level: number, label: string | null): OutlineRow => ({ ...row(id, "heading", level), source_label: label });
+    const outline = [at("S31", 1, "3.1"), at("FAU", 2, null), at("P1", 3, "1."), row("q1", "question"), at("H3", 1, "3"), at("H31", 1, "3.1"), row("q2", "question"), at("H32", 1, "3.2"), row("q3", "question"), at("H4", 1, "4"), row("q4", "question")];
+    const paths = headingPaths(outline);
+    const ids = (id: string) => paths.get(id)!.map((h) => h.requirement_id);
+    // "1. Purpose" under "3.1": levels decide when the numbers don't line up.
+    expect(ids("q1")).toEqual(["S31", "FAU", "P1"]);
+    expect(ids("q2")).toEqual(["H3", "H31"]);
+    expect(ids("q3")).toEqual(["H3", "H32"]);
+    expect(ids("q4")).toEqual(["H4"]);
+    const levels = headingLevels(outline);
+    expect(["H3", "H31", "H32", "H4"].map((id) => levels.get(id))).toEqual([1, 2, 2, 1]);
+    expect(questionLevel(paths.get("q2")!, levels)).toBe(3);
+    const written = new Set<string>();
+    headingsToWrite(paths.get("q1")!, written);
+    expect(headingsToWrite(paths.get("q2")!, written).map((h) => h.requirement_id)).toEqual(["H3", "H31"]);
+  });
+
+  it("keeps an unnumbered heading with nothing under it over the same-level heading right after it", () => {
+    const paths = headingPaths([row("A", "heading", 2), row("B", "heading", 2), row("q1", "question"), row("C", "heading", 2), row("q2", "question")]);
+    expect(paths.get("q1")!.map((h) => h.requirement_id)).toEqual(["A", "B"]);
+    expect(paths.get("q2")!.map((h) => h.requirement_id)).toEqual(["C"]);
+  });
+
+  it("writes a heading with the RFP's number in front, once", () => {
+    expect(headingWords({ requirement_text: "Scope of Work", source_label: "3.1" })).toBe("3.1 Scope of Work");
+    expect(headingWords({ requirement_text: "Purpose", source_label: "1." })).toBe("1. Purpose");
+    expect(headingWords({ requirement_text: "3.1 Scope of Work", source_label: "3.1" })).toBe("3.1 Scope of Work");
+    expect(headingWords({ requirement_text: "Scope", source_label: null })).toBe("Scope");
   });
 
   it("writes each heading once, the first time a row under it is written", () => {

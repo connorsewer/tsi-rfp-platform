@@ -22,6 +22,8 @@ export interface OutlineRow {
   kind: string;
   heading_level: number | null;
   requirement_text: string;
+  /** The RFP's own number: "3.1" under "3" holds even when both read as the same level. */
+  source_label?: string | null;
 }
 
 export const isHeading = (r: { kind: string }) => r.kind === "heading";
@@ -50,30 +52,75 @@ export function inDocumentOrder(db: Db, rfp_id: string) {
     .filter((r) => r.status !== REMOVED_STATUS);
 }
 
-/**
- * For each row, the headings it sits under, outermost first. A heading's own path ends with
- * itself. A heading closes every open heading at its level or deeper.
- */
-export function headingPaths<T extends OutlineRow>(rows: T[]): Map<string, T[]> {
-  const open: T[] = [];
-  const paths = new Map<string, T[]>();
-  for (const r of rows) {
-    if (isHeading(r)) {
-      while (open.length && levelOf(open[open.length - 1]) >= levelOf(r)) open.pop();
-      open.push(r);
-    }
-    paths.set(r.requirement_id, [...open]);
-  }
-  return paths;
+/** "3", "3.1" or "1." as its numbers; null for "#70", "A." or no label. */
+function outlineNumbers(label: string | null | undefined): string[] | null {
+  const m = /^\s*(\d+(?:\.\d+)*)\.?\s*$/.exec(label ?? "");
+  return m ? m[1].split(".") : null;
 }
 
 /**
- * The Word heading level a question takes: one below the heading it sits under, at most 5.
- * With no heading above it, level 2, as every question was before headings existed.
+ * Whether an open heading still holds the next one although its level says it doesn't (Nikki,
+ * FAU 2026-10-16: "3 Provider Credentialing" and "3.1 Initial Credentialing" both read as level 4,
+ * so 3.1 closed 3 and 3 went missing from the draft). Its number starts the next one's ("3" over
+ * "3.1"), or, when the two don't both carry numbers, it is the row just before with nothing of its
+ * own. Levels still decide everything else: "1. Purpose" under "3.1" stays under it.
  */
-export function questionLevel<T extends OutlineRow>(path: T[]): number {
+function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean): boolean {
+  const a = outlineNumbers(open.source_label);
+  const b = outlineNumbers(next.source_label);
+  if (a && b) return a.length < b.length && a.every((n, i) => n === b[i]);
+  return adjacent && levelOf(open) === levelOf(next);
+}
+
+/** The deepest Word heading a response writes an RFP heading at; its questions go one deeper. */
+const MAX_LEVEL = 5;
+
+function walk<T extends OutlineRow>(rows: T[]) {
+  const open: T[] = [];
+  const paths = new Map<string, T[]>();
+  const levels = new Map<string, number>();
+  let prev: T | undefined;
+  for (const r of rows) {
+    if (isHeading(r)) {
+      while (open.length) {
+        const top = open[open.length - 1];
+        if (levelOf(top) < levelOf(r) || holds(top, r, prev === top)) break;
+        open.pop();
+      }
+      const parent = open.at(-1);
+      levels.set(r.requirement_id, Math.min(Math.max(levelOf(r), parent ? levels.get(parent.requirement_id)! + 1 : 1), MAX_LEVEL));
+      open.push(r);
+    }
+    paths.set(r.requirement_id, [...open]);
+    prev = r;
+  }
+  return { paths, levels };
+}
+
+/**
+ * For each row, the headings it sits under, outermost first. A heading's own path ends with
+ * itself. A heading closes every open heading at its level or deeper, unless that one holds it.
+ */
+export function headingPaths<T extends OutlineRow>(rows: T[]): Map<string, T[]> {
+  return walk(rows).paths;
+}
+
+/**
+ * Each heading's level in the response: its own, or one under the heading that holds it when that
+ * one is at the same level or deeper (so "3" at level 4 over "3.1" at level 4 makes 3.1 level 5).
+ */
+export function headingLevels<T extends OutlineRow>(rows: T[]): Map<string, number> {
+  return walk(rows).levels;
+}
+
+/**
+ * The Word heading level a question takes: one below the heading it sits under. With no heading
+ * above it, level 2, as every question was before headings existed. `levels` is `headingLevels`;
+ * without it the stored levels count.
+ */
+export function questionLevel<T extends OutlineRow>(path: T[], levels?: ReadonlyMap<string, number>): number {
   const under = path.at(-1);
-  return Math.min((under ? levelOf(under) : 1) + 1, 5);
+  return Math.min((under ? (levels?.get(under.requirement_id) ?? levelOf(under)) : 1) + 1, MAX_LEVEL + 1);
 }
 
 /**
@@ -131,4 +178,14 @@ export function positionFor<T extends { source_label: string | null; ordinal: nu
   if (!m) return null;
   const i = rows.findIndex((r) => !isHeading(r) && r.ordinal + 1 >= Number(m[1]));
   return i < 0 ? rows.length : i;
+}
+
+/**
+ * A heading as the response writes it: the RFP's number, then its words ("3.1 Scope of Work"),
+ * as the RFP reads (Nikki, FAU 2026-10-16). `fix` is the RFP's `labelFixer`.
+ */
+export function headingWords(h: { requirement_text: string; source_label?: string | null }, fix: (label: string | null) => string | null = (l) => l): string {
+  const label = fix(h.source_label ?? null)?.trim();
+  const words = h.requirement_text.trim();
+  return label && !words.startsWith(label) ? `${label} ${words}` : words;
 }
