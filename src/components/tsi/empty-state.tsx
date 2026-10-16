@@ -13,32 +13,38 @@ import { IconTile } from "./icon-tile";
  * `inline` is only for a one-liner inside a list or table, where a tile would break the rows. `as="h1"`
  * is a whole page with nothing to show (not found, error): the sentence becomes its heading.
  */
-export function EmptyState({
-  title,
-  body,
-  action,
-  icon,
-  hue = "slate",
-  variant,
-  as,
-  className,
-}: {
+type Common = {
   /** The one sentence of what is missing. */
   title: React.ReactNode;
   /** Optional second half of the sentence. */
   body?: React.ReactNode;
   /** The one act: a link or a button. */
   action?: React.ReactNode;
-  /** The section's icon, drawn in an icon tile. Expected everywhere but `inline`. */
-  icon?: LucideIcon;
-  /** The tile's hue: the place's (PLACE_HUE); inside an RFP, slate. */
-  hue?: TileHue;
-  /** `inline`: one quiet line in a list or table. `panel` is the default shape, kept for callers that spell it. */
-  variant?: "inline" | "panel";
-  /** `h1` when the empty state is the whole page (not found, error): the sentence is its heading, at page-title size. */
-  as?: "h1";
   className?: string;
-}) {
+};
+
+export type EmptyStateProps =
+  | (Common & {
+      /** The section's icon, drawn in an icon tile. */
+      icon: LucideIcon;
+      /** The tile's hue: the place's (PLACE_HUE); inside an RFP and in Settings, slate. */
+      hue?: TileHue;
+      /** `panel` is the default shape, kept for callers that spell it. */
+      variant?: "panel";
+      /** `h1` when the empty state is the whole page (not found, error): the sentence is its heading, at page-title size. */
+      as?: "h1";
+    })
+  | (Common & {
+      /** One quiet line in a list or table: no tile. */
+      variant: "inline";
+      icon?: never;
+      hue?: never;
+      as?: never;
+    });
+
+export function EmptyState(props: EmptyStateProps) {
+  const { title, body, action, className } = props;
+  const { icon, hue = "slate", as } = props;
   if (as === "h1") {
     return (
       <div className={cn("flex flex-col items-start gap-2 py-10", className)}>
@@ -49,7 +55,7 @@ export function EmptyState({
       </div>
     );
   }
-  if (variant === "inline") {
+  if (props.variant === "inline") {
     return (
       <p className={cn("flex flex-wrap items-center gap-x-1.5 py-2 text-table text-muted-foreground", className)}>
         <span>{title}</span>
