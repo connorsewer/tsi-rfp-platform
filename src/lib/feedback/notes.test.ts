@@ -10,6 +10,7 @@ import type { OpKind } from "@/lib/agent/ops";
 import { localAgent, runOp } from "@/lib/agent/registry";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { ERASED_WORDS, erasePerson } from "@/lib/people/erase";
 import { openActs } from "@/lib/today/acts";
 import { FEEDBACK_ACTIONS } from "./actions";
 import { allFeedback, FEEDBACK_PER_DAY, feedbackNote, feedbackPicture, markFeedbackSeen, myFeedback, replyToFeedback, sendFeedback, unseenAnswers } from "./notes";
@@ -128,5 +129,22 @@ describe("feedback (D-239)", () => {
     expect(done).toMatchObject({ answered: true, status: "working" });
     expect(allFeedback(db)[0].replies[0]).toMatchObject({ author: "Signet", body: "Looking at it." });
     await expect(runOp({ db, gateway, agent: agentFor("connor.laughlin", ["read"]) }, "feedback_reply", { note_id: sent.note_id, body: "x" })).rejects.toThrow(/propose/);
+  });
+
+  it("takes an erased person's words and pictures with them, and keeps a picture someone else also sent", async () => {
+    const db = seed();
+    const dir = tmp();
+    const picture = { bytes: await png(), mime: "image/png" };
+    const theirs = await sendFeedback(db, NIKKI, { kind: "bug", body: "My words", page_title: "Today · Signet", picture }, "button", { pictureDir: dir });
+    await sendFeedback(db, { actor_id: "vic.viewer" }, { kind: "bug", body: "Same screen", picture }, "button", { pictureDir: dir });
+    if (!theirs.ok) throw new Error(theirs.message);
+    replyToFeedback(db, { actor_id: "nikki.parker", answers: false }, theirs.note_id, { body: "More of my words" });
+    const nikki = db.select().from(S.people).all().find((p) => p.name === "Nikki Parker")!;
+    expect(erasePerson(db, { person_id: nikki.person_id, actor_id: "connor.laughlin", confirm: "Nikki Parker" }, new Date(), null, dir)).toMatchObject({ ok: true });
+    const note = allFeedback(db).find((n) => n.note_id === theirs.note_id)!;
+    expect(note).toMatchObject({ body: ERASED_WORDS, has_picture: false });
+    expect(note.replies[0].body).toBe(ERASED_WORDS);
+    // Vic's note sent the same picture, so the one stored copy stays for theirs.
+    expect(fs.readdirSync(dir)).toHaveLength(1);
   });
 });

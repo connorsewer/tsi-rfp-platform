@@ -1,4 +1,4 @@
-import { FeedbackReply, NewFeedbackButton } from "@/components/feedback/feedback-reply";
+import { FeedbackReply } from "@/components/feedback/feedback-reply";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -9,18 +9,28 @@ import { getDb } from "@/lib/domain/db";
 import { FEEDBACK_STATUS } from "@/lib/domain/enums";
 import { allFeedback, answersFeedback, KIND_WORDS, markFeedbackSeen, myFeedback, OPEN_STATUSES, STATUS_WORDS, type FeedbackView } from "@/lib/feedback/notes";
 import { monthDayTime } from "@/lib/format/date";
-import { me } from "@/lib/shell/me";
+import { shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "My feedback · Signet" };
+export async function generateMetadata(props: PageProps<"/feedback">) {
+  const person = await shownMe();
+  const everyone = (await props.searchParams).view === "all" && person.role === "super_admin" && answersFeedback(getDb(), person.actorId);
+  return { title: everyone ? "Everyone's feedback · Signet" : "My feedback · Signet" };
+}
 export const dynamic = "force-dynamic";
 
-const STATUSES = FEEDBACK_STATUS.map((s) => ({ value: s, label: STATUS_WORDS[s] }));
+/** The answerer's choices: a question is said from their side, as the sender's to answer. */
+const STATUSES = FEEDBACK_STATUS.map((s) => ({ value: s, label: s === "question" ? "Question for the sender" : STATUS_WORDS[s] }));
 
 function whereOf(n: FeedbackView): string | null {
   const page = n.page_title?.replace(/\s*·\s*Signet$/, "") ?? null;
   return [n.rfp?.rfp_name, page && page !== n.rfp?.rfp_name ? page : null].filter(Boolean).join(" · ") || n.path;
+}
+
+/** Where a note stands, said from where the reader sits: a question waits on its sender, by name, on someone else's card. */
+function statusWords(n: FeedbackView, othersNote: boolean): string {
+  return othersNote && n.status === "question" ? `Waiting on ${n.sender.split(" ")[0]}` : STATUS_WORDS[n.status];
 }
 
 function Note({ n, answers, showSender }: { n: FeedbackView; answers: boolean; showSender: boolean }) {
@@ -32,8 +42,8 @@ function Note({ n, answers, showSender }: { n: FeedbackView; answers: boolean; s
       lead={showSender ? <span className="text-meta font-normal text-muted-foreground">{KIND_WORDS[n.kind]}</span> : undefined}
       meta={
         <span className="flex items-center gap-2">
-          <StatePill mine={n.status === "question"} done={!open}>
-            {STATUS_WORDS[n.status]}
+          <StatePill mine={!showSender && n.status === "question"} done={!open}>
+            {statusWords(n, showSender)}
           </StatePill>
           {monthDayTime(n.sent_at)}
         </span>
@@ -85,7 +95,7 @@ function Note({ n, answers, showSender }: { n: FeedbackView; answers: boolean; s
  */
 export default async function FeedbackPage(props: PageProps<"/feedback">) {
   await showViewerTimes();
-  const person = await me();
+  const person = await shownMe();
   const db = getDb();
   const answers = person.role === "super_admin" && answersFeedback(db, person.actorId);
   const everyone = answers && (await props.searchParams).view === "all";
@@ -96,8 +106,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
     <PageFrame width="split">
       <PageHeader
         title={everyone ? "Everyone's feedback" : "My feedback"}
-        meta={notes.length ? `${open} open · ${notes.length} in all` : undefined}
-        actions={<NewFeedbackButton />}
+        meta={notes.length ? (open ? `${open} open of ${notes.length}` : "None open") : undefined}
         nav={
           answers ? (
             <SubNav

@@ -30,6 +30,7 @@ const PAGES = [
   "/content/owners",
   "/content/inbox",
   "/people",
+  "/feedback",
   "/policy",
   "/settings",
   "/settings/people",

@@ -1,7 +1,9 @@
 "use client";
 
 import { ImagePlus, MessageSquarePlus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
@@ -67,10 +69,10 @@ export function SendFeedback() {
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
   const where = useRef<{ path: string; title: string; viewport: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const ids = { body: useId() };
+  const router = useRouter();
 
   const choosePicture = useCallback((blob: Blob | null) => {
     setPicture(blob);
@@ -88,7 +90,6 @@ export function SendFeedback() {
     setTaking(false);
     choosePicture(blob);
     setError(null);
-    setSent(false);
     setOpen(true);
   }, [taking, choosePicture]);
 
@@ -105,14 +106,6 @@ export function SendFeedback() {
     choosePicture(file);
   };
 
-  const close = (next: boolean) => {
-    setOpen(next);
-    if (!next && sent) {
-      setBody("");
-      setKind("bug");
-      choosePicture(null);
-    }
-  };
 
   const send = async () => {
     if (!body.trim()) return setError("Say what's wrong or what you'd like first.");
@@ -135,8 +128,13 @@ export function SendFeedback() {
       r = { ok: false, message: "That feedback wasn't sent: the connection dropped. Try again." };
     }
     setSending(false);
-    if (r.ok) setSent(true);
-    else setError(r.message);
+    if (!r.ok) return setError(r.message);
+    setOpen(false);
+    setBody("");
+    setKind("bug");
+    choosePicture(null);
+    // Today shows the person when the team answers (the feedback_answered act), so the toast can say only that it went.
+    toast("Sent to the team.", { action: { label: "Open My feedback", onClick: () => router.push("/feedback") } });
   };
 
   return (
@@ -147,7 +145,7 @@ export function SendFeedback() {
           <span className="hidden md:inline">Feedback</span>
         </Button>
       </Tip>
-      <Dialog open={open} onOpenChange={close}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0"
           onPaste={(e) => {
@@ -163,73 +161,63 @@ export function SendFeedback() {
             takeFile([...e.dataTransfer.files][0]);
           }}
         >
-          {sent ? (
-            <>
-              <DialogHeader>
-                <DialogTitle>Sent to the team</DialogTitle>
-                <DialogDescription>You&rsquo;ll see their answer on My feedback, and Today shows you when it comes.</DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <TextLink href="/feedback" onClick={() => close(false)} className="self-center px-3">
-                  Open My feedback
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send();
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Send feedback</DialogTitle>
+              <DialogDescription>
+                Goes straight to the team, with the page you&rsquo;re on. Their answer comes to{" "}
+                <TextLink inline href="/feedback" onClick={() => setOpen(false)}>
+                  My feedback
                 </TextLink>
-                <Button type="button" onClick={() => close(false)}>
-                  Done
-                </Button>
-              </DialogFooter>
-            </>
-          ) : (
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void send();
-              }}
-            >
-              <DialogHeader>
-                <DialogTitle>Send feedback</DialogTitle>
-                <DialogDescription>Goes straight to the team, with the page you&rsquo;re on. You&rsquo;ll get an answer on My feedback.</DialogDescription>
-              </DialogHeader>
-              <Segmented label="What is it?" options={[...KINDS]} value={kind} onValueChange={setKind} className="self-start" />
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={ids.body} className="text-table">
-                  {kind === "bug" ? "What happened, and what did you expect?" : "What would help?"}
-                </label>
-                <Textarea id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} rows={5} autoFocus maxLength={4000} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-table">Picture</span>
-                {preview ? (
-                  <div className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL, never a remote image */}
-                    <img src={preview} alt="The picture that goes with the note" className="max-h-48 w-full rounded-sm border border-border object-contain object-top" />
-                    <Button type="button" variant="secondary" size="sm" className="absolute top-1.5 right-1.5" onClick={() => choosePicture(null)}>
-                      <X aria-hidden />
-                      Take off
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="text-meta text-pretty text-muted-foreground">No picture. Paste a screenshot here, drop one in, or add one.</p>
-                )}
-                <div>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => fileInput.current?.click()}>
-                    <ImagePlus aria-hidden />
-                    {preview ? "Use another screenshot" : "Add a screenshot"}
+                , and Today shows you when it does.
+              </DialogDescription>
+            </DialogHeader>
+            <Segmented label="What is it?" options={[...KINDS]} value={kind} onValueChange={setKind} className="self-start" />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={ids.body} className="text-table">
+                {kind === "bug" ? "What happened, and what did you expect?" : "What would help?"}
+              </label>
+              <Textarea id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} rows={5} autoFocus maxLength={4000} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-table">Picture</span>
+              {preview ? (
+                // The picture keeps its own size, so the box never shows empty space beside it.
+                // eslint-disable-next-line @next/next/no-img-element -- a local object URL, never a remote image
+                <img src={preview} alt="The picture that goes with the note" className="h-auto max-h-48 w-auto max-w-full self-start rounded-sm border border-border" />
+              ) : (
+                <p className="text-meta text-pretty text-muted-foreground">No picture. Paste a screenshot here, drop one in, or add one.</p>
+              )}
+              <div className="flex flex-wrap gap-1">
+                {preview && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => choosePicture(null)}>
+                    <X aria-hidden />
+                    Remove picture
                   </Button>
-                  <input ref={fileInput} type="file" accept={PICTURE_TYPES.join(",")} className="sr-only" tabIndex={-1} onChange={(e) => (takeFile(e.target.files?.[0]), (e.target.value = ""))} />
-                </div>
+                )}
+                <Button type="button" variant="ghost" size="sm" onClick={() => fileInput.current?.click()}>
+                  <ImagePlus aria-hidden />
+                  {preview ? "Use another screenshot" : "Add a screenshot"}
+                </Button>
+                <input ref={fileInput} type="file" accept={PICTURE_TYPES.join(",")} className="sr-only" tabIndex={-1} onChange={(e) => (takeFile(e.target.files?.[0]), (e.target.value = ""))} />
               </div>
-              {error && <FormError className="text-pretty">{error}</FormError>}
-              <DialogFooter>
-                <Button type="button" variant="ghost" onClick={() => close(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" pending={sending}>
-                  Send
-                </Button>
-              </DialogFooter>
-            </form>
-          )}
+            </div>
+            {error && <FormError className="text-pretty">{error}</FormError>}
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" pending={sending}>
+                Send
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>

@@ -57,8 +57,8 @@ test("Library: home, a search and one entry", async ({ page }, testInfo) => {
   await checkA11y(page, "/content/[id]", testInfo);
 });
 
-test("People and Settings", async ({ page }, testInfo) => {
-  for (const url of ["/people", "/settings", "/settings/system"]) {
+test("People, Settings and My feedback", async ({ page }, testInfo) => {
+  for (const url of ["/people", "/settings", "/settings/system", "/feedback"]) {
     await visit(page, url);
     await checkA11y(page, url, testInfo);
   }

@@ -1,16 +1,18 @@
-import { and, eq, gt, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import fs from "node:fs";
 import path from "node:path";
 import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
-import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, fact_stewardship, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, fact_stewardship, feedback_notes, feedback_replies, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
 import { lastSuperAdmin } from "@/lib/auth/accounts";
 import { forgetConversations, replaceWords } from "@/lib/ask/store";
+import { FEEDBACK_PICTURE_DIR } from "@/lib/feedback/notes";
 import { CLOSED_STATES, DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { FORMER_COLLEAGUE, FORMER_PREFIX, isErased } from "@/lib/shell/people";
@@ -28,6 +30,9 @@ import { swapColumn, type Swap } from "./words";
  * stay; they are TSI's content. Refused while they still own open work, so nothing is orphaned.
  */
 
+
+/** What an erased person's feedback notes and answers say instead of their words (D-239). */
+export const ERASED_WORDS = "Erased with the person who wrote it.";
 
 /**
  * Every column that can hold an actor id. Some hold person ids instead (RFP lead and owner, task
@@ -284,6 +289,8 @@ export function erasePerson(
   now: Date = new Date(),
   /** Where library files live. Null leaves files alone (tests, copies of the database). */
   libraryDir: string | null = path.join(process.cwd(), "data", "library"),
+  /** Where feedback pictures live. Null leaves them alone. */
+  feedbackDir: string | null = FEEDBACK_PICTURE_DIR,
 ): EraseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
@@ -323,6 +330,7 @@ export function erasePerson(
     : [];
 
   let files: Array<{ stored: string }> = [];
+  let pictures: string[] = [];
   const placeholder = db.transaction((tx) => {
     // The outer handle: library delete reads its search index through the connection, and on one connection its own transaction nests as a savepoint of this one.
     files = eraseEntries(db, papers);
@@ -349,6 +357,15 @@ export function erasePerson(
       tx.delete(insight_tables).where(eq(insight_tables.actor_id, account.actor_id)).run();
       // Their own notes for Ask are read by nobody else (D-215); notes they kept for the team stay, under their new name.
       tx.delete(ask_notes).where(and(eq(ask_notes.scope, "mine"), eq(ask_notes.owner_id, account.actor_id))).run();
+      // D-239: their feedback is their own words and pictures of their screen, not TSI's content: the words and pictures go, the notes stay as a count.
+      pictures = tx
+        .select({ sha: feedback_notes.picture_sha256 })
+        .from(feedback_notes)
+        .where(and(eq(feedback_notes.actor_id, account.actor_id), isNotNull(feedback_notes.picture_sha256)))
+        .all()
+        .map((r) => r.sha!);
+      tx.update(feedback_notes).set({ body: ERASED_WORDS, page_title: null, picture_sha256: null }).where(eq(feedback_notes.actor_id, account.actor_id)).run();
+      tx.update(feedback_replies).set({ body: ERASED_WORDS }).where(eq(feedback_replies.author_id, account.actor_id)).run();
       tx.update(accounts)
         .set({ turned_off_at: account.turned_off_at ?? now.toISOString(), password_hash: null, password_set_at: null, invite_hash: null, invite_expires_at: null })
         .where(eq(accounts.person_id, p.person_id))
@@ -402,5 +419,9 @@ export function erasePerson(
   });
 
   removeFiles(files, libraryDir);
+  // A picture is stored once by its hash: it goes unless someone else's note sent the same one.
+  if (feedbackDir)
+    for (const sha of new Set(pictures))
+      if (!db.select({ id: feedback_notes.note_id }).from(feedback_notes).where(eq(feedback_notes.picture_sha256, sha)).get()) fs.rmSync(path.join(feedbackDir, `${sha}.webp`), { force: true });
   return { ok: true, message: `Erased. What they did now shows as ${placeholder}.`, placeholder };
 }
