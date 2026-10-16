@@ -39,7 +39,7 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
           <Link href={`/rfps/${t.rfp_id}/drafting?requirement=${t.requirement_id}`} className="hover:underline focus-visible:focus-ring">
             {t.label} in {t.rfp_name}
           </Link>{" "}
-          on {shortDate(t.at)}.{!t.current && " The entry has changed since."}
+          on {shortDate(t.at)}.{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && " The entry has changed since."}
         </p>
       </div>
       {open && <Diff parts={t.parts} />}

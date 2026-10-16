@@ -16,6 +16,8 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 import { editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
+import { clientNamedIn, splitClientLines } from "./client-lines";
+import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 
 /**
@@ -30,8 +32,11 @@ import { CONDITIONS_PREFIX } from "./trust-decision";
  *
  * Step 2: an answer the Inbox offers as a revision of an approved entry it cites becomes that
  * entry's next version and keeps its approval, when Jev has read the two as interchangeable, the
- * answer names no client and carries no open flags, and nobody changed the entry since the answer
+ * answer carries no open flags, and nobody changed the entry since the answer
  * was first drafted. The Inbox lists what was taken for a month, and `undoCarry` takes one back.
+ *
+ * Step 3: an answer that names the client carries its general changes; the client's lines stay on
+ * the RFP. One written for the client throughout stays in the Inbox.
  *
  * When it happens is policy (`library.carry_rfp_approvals`): when the package goes out (the
  * versions the submission receipt names), or as soon as the answer is approved. Approvals and
@@ -175,20 +180,30 @@ function recheck(db: Db, a: Answer, report: CarryReport): boolean {
 
 /**
  * Improved: the answer is the next version of the entry it was drafted from, by the Inbox's own
- * reading (close enough, and Jev read them as the same answer), with no client name and no flagged
- * claim in it. The entry keeps its approval, now the approver's. Anything less sure stays in the Inbox.
+ * reading (close enough, and Jev read them as the same answer), with no flagged claim in it. The
+ * entry keeps its approval, now the approver's. Anything less sure stays in the Inbox.
+ *
+ * Step 3: lines naming the client (its name or short name) stay on the RFP and the general
+ * changes carry (`splitClientLines`). An entry written for one client takes nothing on its own.
  */
-function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry } | null {
+type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };
+
+function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>): Target | null {
   const c = approvedCandidate(db, r.response_item_id);
   if (!c || decided.has(c.id) || c.kind !== "revise" || !c.match || !c.cited.includes(c.match.content_item_id)) return null;
   if (typeof c.match.same !== "number" || c.match.same < policy.library.fold_accept.value) return null;
-  if (c.names_client || c.flags.length || !r.owner_approved_by) return null;
+  if (c.flags.length || !r.owner_approved_by) return null;
   const e = db.select().from(content_items).where(eq(content_items.content_item_id, c.match.content_item_id)).get();
   if (!e || !carriesTo(e) || !trustedFor(db, r.owner_approved_by, e)) return null;
   // Another RFP's words reached the entry after this answer was drafted: a person picks between them.
   const since = draftedAt(db, r.requirement_id);
   if (!since || changedSince(db, e.content_item_id, since)) return null;
-  return { c, e };
+  const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
+  const split = splitClientLines(e.content_text_or_reference, c.text, [rfp?.issuer ?? "", rfp?.short ?? "", c.names_client ?? ""]);
+  if (split.kind === "held") return null;
+  if (split.kind === "split" && isOneClient(e.metadata, e.content_hash)) return null;
+  // Lines say the client by its short name when it has one (D-219): "The lines naming SGI".
+  return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
 }
 
 function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
@@ -196,13 +211,13 @@ function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): v
   const actor_id = r.owner_approved_by!;
   const target = reviseTarget(db, r, decided);
   if (!target) return;
-  const { c, e } = target;
+  const { c, e, text, client } = target;
   const edited = editContentItem(db, {
     content_item_id: e.content_item_id,
-    body: c.text,
+    body: text,
     actor_id,
     via: "app",
-    note: `From the approved answer to ${label} in ${rfp_name}.`,
+    note: `From the approved answer to ${label} in ${rfp_name}.${client ? ` The lines naming ${client} stayed on the RFP.` : ""}`,
     related_object_id: r.response_item_id,
     candidate: c.id,
     base_version: e.version,
@@ -254,6 +269,8 @@ export interface TakenVersion {
   at: string;
   /** Still the entry's current version, so Undo can put the words before back. */
   current: boolean;
+  /** The client whose lines stayed on the RFP (step 3), if any did. */
+  client: string | null;
 }
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
@@ -282,7 +299,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
     if (!carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
     const entry = db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get();
     const answer = db
-      .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
+      .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
       .from(response_items)
       .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
       .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
@@ -296,6 +313,9 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       .all();
     const before = words.find((w) => w.version === meta.version! - 1)?.body ?? "";
     const after = words.find((w) => w.version === meta.version)?.body ?? "";
+    // The answer named the client and the version doesn't: its client lines stayed on the RFP.
+    const names = [answer.issuer, answer.short ?? ""];
+    const named = clientNamedIn(names, stripMarkers(answer.r.response_text));
     out.push({
       content_item_id: entry.content_item_id,
       title: entry.title,
@@ -309,6 +329,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       by: actorName(e.actor_id, roster),
       at: e.event_at,
       current: entry.version === meta.version,
+      client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
     });
   }
   return out;
@@ -350,7 +371,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
 }
 
 export type CarryLine =
-  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean }
+  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean; client?: string | null }
   | { state: "kept"; candidate_id: string };
 
 /**
@@ -376,6 +397,6 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
     return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version } : null;
   }
   const target = reviseTarget(db, r, new Set());
-  return target ? { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen() } : null;
+  return target ? { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen(), client: target.client } : null;
 }
 

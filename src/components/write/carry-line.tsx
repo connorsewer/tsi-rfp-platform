@@ -42,7 +42,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
     });
   return (
     <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-      {line.when === "package_out" ? "When the package goes out, the library takes these words as " : "The library takes these words as "}version {line.version} of {entry}.{" "}
+      {line.when === "package_out" ? "When the package goes out, the library takes these words as " : "The library takes these words as "}version {line.version} of {entry}.{line.client && ` The lines naming ${line.client} stay on the RFP.`}{" "}
       {canWrite && (
         <Button variant="link" size="xs" className={cn(LINK_INLINE, "h-auto px-0 text-[length:inherit] font-normal")} pending={pending} onClick={onKeep}>
           Keep for this RFP only

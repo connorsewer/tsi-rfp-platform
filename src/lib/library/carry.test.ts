@@ -13,6 +13,7 @@ import { carryApprovals, carryLine, takenFromRfps, trustedFor, undoCarry } from 
 import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { editContentItem } from "./edit";
 import { sourceChanges } from "./source-changes";
+import { setOneClient } from "./one-client";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -252,12 +253,44 @@ describe("carryApprovals: approved words become the next version (D-226)", () =>
     }
   });
 
-  it("leaves it in the Inbox when it names the client or the entry changed after it was drafted", async () => {
+  it("carries the general change and leaves the client's lines on the RFP (step 3)", async () => {
     const db = openDb(":memory:");
     const s = await improved(db, { text: `${MFA_NEWER} Florida Atlantic University staff use the same keys.` });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", version: 2, client: "Florida Atlantic University" });
     s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted" });
+    const v2 = db.select().from(content_item_versions).all().find((v) => v.version === 2);
+    expect(v2?.note).toContain("The lines naming Florida Atlantic University stayed on the RFP.");
+    expect(takenFromRfps(db)[0].client).toBe("Florida Atlantic University");
+  });
+
+  it("finds the client by its short name too", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: `${MFA_NEWER} FAU staff use the same keys today.` });
+    db.update(rfp_opportunities).set({ client_short_name: "FAU" }).where(eq(rfp_opportunities.rfp_id, s.rfp.rfp_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", client: "FAU" });
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    expect(entryOf(db, s.entry.content_item_id).content_text_or_reference).toBe(MFA_NEWER);
+    expect(takenFromRfps(db)[0].client).toBe("FAU");
+  });
+
+  it("holds an answer written for the client throughout, and an entry written for one client", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db, { text: MFA_NEWER.replace("TSI requires", "For Florida Atlantic University, TSI requires") });
+    s.ship([s.a.response_item_id]);
+    expect(carryLine(db, s.a.response_item_id)).toBeNull();
     expect(carryApprovals(db).revised).toHaveLength(0);
 
+    const db2 = openDb(":memory:");
+    const t = await improved(db2, { text: `${MFA_NEWER} Florida Atlantic University staff use the same keys.` });
+    setOneClient(db2, { content_item_id: t.entry.content_item_id, one_client: true, actor_id: "nikki.parker" });
+    t.ship([t.a.response_item_id]);
+    expect(carryApprovals(db2).revised).toHaveLength(0);
+  });
+
+  it("leaves it in the Inbox when the entry changed after it was drafted", async () => {
     const db2 = openDb(":memory:");
     const t = await improved(db2);
     editContentItem(db2, { content_item_id: t.entry.content_item_id, body: `${MFA} Reviewed yearly.`, actor_id: "nikki.parker" });
