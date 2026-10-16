@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "c643a5ad3518c7c4728b297674e7b3c5adc99709d6dc22ebd502993b5a21b96e",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T17:13:08.626Z",
+  "cost_usd": 0.0202085,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada provides third-party accounts receivable management services for government, education, healthcare, financial institutions, telecommunications and utilities. Its recovery services cover 1st, 2nd, 3rd, 4th and Warehouse portfolios. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] TSI develops client-specific work plans and collection processes around each portfolio’s requirements. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI also accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada provides third-party accounts receivable management for the listed sectors and recovery services for 1st, 2nd, 3rd, 4th and Warehouse portfolios.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI develops client-specific collection work plans and processes around portfolio requirements.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online using the listed payment types.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.65,
+        "requirement_coverage": 0.55,
+        "freshness": 0.4,
+        "promise_risk": 0.15,
+        "overall": 0.48
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that the Canadian service profile applies to the bidding entity, TSI (Transworld Systems Inc.)."
+      ],
+      "open_questions": [
+        "What dated evidence establishes that the bidding entity has at least five years of experience as a debt collection service provider in Canada?",
+        "What is the relationship between the bidding entity and Transworld Systems Canada Inc. for purposes of this requirement?"
+      ]
+    },
+    "failure": null
+  }
+}

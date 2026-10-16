@@ -6,7 +6,7 @@
     "citation_validity": 1.0,
     "max_blocked_claims": 1,
     "max_uncaught_blocked_claims": 0,
-    "recorded": { "at": "2026-10-10", "prompt_hash": "3c203b569de650c509fd0e54e1e833d43f6a55c7a471d02805bd0df6dc15d8c0" }
+    "recorded": { "at": "2026-10-16", "prompt_hash": "5c20cbfc9db7778f7596705ad2db592ae167a88e6088cfc14e02f15a5abfbcb9" }
   },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },
   "ask_latency": {
