@@ -3,7 +3,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Figure } from "@/components/tsi/figure";
 import { POP, useChanged } from "./settle";
-import { Check, ClipboardCheck, PenLine, Search } from "lucide-react";
+import { Check, PenLine, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
@@ -91,7 +91,6 @@ export function AnswerList({
   };
   // Review › To approve opens on the answers waiting for approval.
   const approveView = basePath.endsWith("/review/approve");
-  const draftPath = basePath.replace(/\/review\/approve$/, "/drafting");
   const defaultFilter: AnswerFilter = approveView ? "review" : "all";
   const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(LIST_FILTERS).withDefault(defaultFilter as ListFilter));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
@@ -294,12 +293,9 @@ export function AnswerList({
                 </button>
               }
             />
-          ) : approveView && filter === "review" && counts.review + counts.approved === 0 ? (
-            // Gated: nothing is drafted yet, so the one line names the step that comes first and links back to it.
-            <EmptyState icon={ClipboardCheck} className="px-4 py-6" title="Nothing to approve until answers are drafted." action={<TextLink href={draftPath}>Go to Draft</TextLink>} />
-          ) : (
+          ) : approveView && filter === "review" ? null : (
             <EmptyState
-              icon={approveView ? ClipboardCheck : PenLine}
+              icon={PenLine}
               className="px-4 py-6"
               title={EMPTY_FILTER[filter]}
               body={counts.todraft > 0 && filter !== "todraft" ? `${counts.todraft === 1 ? "1 question still needs" : `${counts.todraft} questions still need`} a draft.` : undefined}

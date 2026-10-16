@@ -50,7 +50,7 @@ import { maybeLinkReworded } from "@/lib/write/reworded";
 import type { AnswerNote } from "@/lib/write/answer-notes";
 import { answersPage } from "@/lib/write/answers-page";
 import { matchesFrom, sourceWords } from "@/lib/write/last-time";
-import { matchesFilter } from "@/lib/write/answer-filters";
+import { filterOf, matchesFilter } from "@/lib/write/answer-filters";
 import { declineWords } from "@/lib/write/starts";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
@@ -125,12 +125,12 @@ export default async function WriteAnswersPage({
     // The link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
     const attested = page.hasReadFiles;
     // Review › To approve before anything is drafted: one gated line, and the way back to Draft.
-    if (approveView) return <EmptyState icon={ClipboardCheck} className="px-4 @xl:px-6" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />;
+    if (approveView) return <EmptyState icon={ClipboardCheck} className="px-4 @xl:px-7" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />;
     return (
       // Rule 14: one sentence and one act, left-aligned.
       <EmptyState
         icon={PenLine}
-        className="px-4 @xl:px-6"
+        className="px-4 @xl:px-7"
         title="No questions yet. Extraction fills this list with every requirement it reads as a question."
         action={<TextLink href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}>{attested ? "Open Requirements" : "Add the package files to extract questions"}</TextLink>}
       />
@@ -414,8 +414,24 @@ export default async function WriteAnswersPage({
         }
       >
         {emptyFilter ? (
-          // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
-          <div className="min-h-0 min-w-0 flex-1" />
+          approveView && filter === "review" && !query.q ? (
+            // Review › To approve with nothing waiting: the one line sits in the answer pane, where the page's work goes, and the list stays quiet.
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 @xl:px-7">
+              {rows.every((r) => filterOf(r) === "todraft") ? (
+                <EmptyState icon={ClipboardCheck} title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
+              ) : (
+                <EmptyState
+                  icon={ClipboardCheck}
+                  title="Nothing waiting for approval."
+                  body={rows.some((r) => filterOf(r) === "todraft") ? `${count(rows.filter((r) => filterOf(r) === "todraft").length, "question")} still ${rows.filter((r) => filterOf(r) === "todraft").length === 1 ? "needs" : "need"} a draft.` : undefined}
+                  action={rows.some((r) => filterOf(r) === "todraft") ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+                />
+              )}
+            </div>
+          ) : (
+            // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
+            <div className="min-h-0 min-w-0 flex-1" />
+          )
         ) : (
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">

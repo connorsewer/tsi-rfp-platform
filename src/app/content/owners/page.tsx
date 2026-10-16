@@ -30,7 +30,7 @@ export default async function SuggestedOwnersPage() {
   const mapped = anyoneOnMap(db);
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (
-    <PageFrame width="reading">
+    <PageFrame width="full">
       <PageHeader
         title="Suggested owners"
         meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
