@@ -8,6 +8,7 @@ import type { FEEDBACK_KIND, FEEDBACK_STATUS, Via } from "@/lib/domain/enums";
 import { accounts, feedback_notes, feedback_replies, rfp_opportunities } from "@/lib/domain/schema";
 import { scrub } from "@/lib/ask/store";
 import { displayBytes, makeDisplayCopy } from "@/lib/media/display";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { runningVersion } from "@/lib/settings/version";
 import { signInOn } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -183,11 +184,12 @@ function viewsOf(db: Db, rows: (typeof feedback_notes.$inferSelect)[]): Feedback
   const rfps = new Map(
     rfpIds.length
       ? db
-          .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name })
+          .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number })
           .from(rfp_opportunities)
           .where(inArray(rfp_opportunities.rfp_id, rfpIds))
           .all()
-          .map((r) => [r.rfp_id, r] as const)
+          // The short name the rest of the app shows ("SGI RFP 26-26").
+          .map((r) => [r.rfp_id, { rfp_id: r.rfp_id, rfp_name: rfpShortName(r) }] as const)
       : [],
   );
   return rows.map((r) => ({
