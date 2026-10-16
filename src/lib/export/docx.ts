@@ -7,7 +7,7 @@ import { bandFor, weakestCheck } from "@/lib/draft/confidence";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
-import { DARK, GREY, brandedDocx, heading, para, sectionHeading, taggedBody, text } from "./word";
+import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingPaths, headingsToWrite, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
@@ -15,6 +15,7 @@ import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
+import { exhibitNumbersByRequirement, packageExhibits, seeExhibits } from "@/lib/exhibits/package";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -61,8 +62,12 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
 
   // D-233: the pictures the approved answers show; a new version of one is a new file.
   const figures = figureFiles(db, rfp_id, [...new Set(rows.flatMap((r) => figureIds(r.answer.response_text)))]);
+  // D-238: the exhibits that go out with it. Each tied answer says which; a picture goes in under Exhibits.
+  const exhibits = packageExhibits(db, rfp_id);
+  const seeOf = exhibitNumbersByRequirement(exhibits);
+  const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.requirement_text}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`)]);
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -84,6 +89,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
+    // D-238: the export alone says it; the answer's own words don't change.
+    const see = seeExhibits(seeOf.get(requirement.requirement_id) ?? []);
+    if (see) children.push(para(see, { after: 80 }));
+
     const cited = answer.source_content_item_ids
       .map((id) => sources.get(id))
       .filter((c) => c !== undefined)
@@ -103,6 +112,20 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       ),
     );
     if (untouched.has(answer.response_item_id)) children.push(para(aiLine, { size: 17, color: GREY, italics: true, after: 60 }));
+  }
+
+  // D-238: the exhibits, in number order. A picture is shown here; any other file goes in the package beside this document.
+  if (exhibits.length) {
+    children.push(
+      new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { before: 480, after: 120 }, children: [text("Exhibits", { size: 30, bold: true, color: DARK })] }),
+    );
+    for (const e of exhibits) {
+      children.push(heading(`Exhibit ${e.number}: ${e.name}`, 2));
+      const picture = exhibitPictures.get(e.exhibit_id);
+      if (picture) children.push(figureParagraph(picture));
+      else children.push(para(`In the .zip beside this document as “${e.file_name}”.`, { size: 19, color: GREY, after: 60 }));
+      children.push(para(`Tied to ${e.for.join(", ")}.`, { size: 17, color: GREY, italics: true, after: 120 }));
+    }
   }
 
   children.push(
@@ -143,7 +166,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
     // The answer versions this file carries, so "Start from last time" reuses what went out.
-    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, ai_unedited_count: aiUnedited, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
+    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, ai_unedited_count: aiUnedited, exhibit_count: exhibits.length, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
   });
   return file;
 }

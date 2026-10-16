@@ -25,6 +25,8 @@ export interface LibraryOption {
   content_item_id: string;
   title: string;
   meta: string;
+  /** D-141: "Restricted: a client reference with named contacts", when the library marked it. */
+  restricted?: string;
 }
 
 /** The file types an exhibit takes, for the picker (`EXHIBIT_ACCEPT` in lib/exhibits/store). */
@@ -321,6 +323,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
                       <span className="flex min-w-0 flex-col">
                         <span className="font-medium break-words">{d.title}</span>
                         <span className="text-meta text-muted-foreground">{d.meta}</span>
+                        {d.restricted && <span className="text-meta text-ink">{d.restricted}</span>}
                       </span>
                     </button>
                   </li>
@@ -335,7 +338,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
             pending={acts.pending}
             onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Pick a document first."))}
           >
-            {picked.length > 1 ? `Add ${picked.length} exhibits` : "Add 1 exhibit"}
+            {picked.length > 1 ? `Add ${picked.length} exhibits` : picked.length ? "Add 1 exhibit" : "Add exhibits"}
           </Button>
         </DialogFooter>
       </DialogContent>

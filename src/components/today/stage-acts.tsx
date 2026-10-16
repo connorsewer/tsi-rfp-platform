@@ -203,7 +203,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
     case "authorize_submission": {
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
       const unmet = submissionChecklist(db, rfpId).filter((i) => i.blocking && !i.ok);
-      const { checksum, files } = packageChecksum(db, rfpId);
+      const { checksum, names } = packageChecksum(db, rfpId);
       return (
         <Context>
           <AuthorizationForm
@@ -213,7 +213,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             suggestedMethod={rfp?.submission_method[0]}
             unmet={unmet}
             checksum={checksum}
-            files={files.map((f) => f.split("/").pop()!)}
+            files={names}
             submit={submitAuthorization}
           />
         </Context>
