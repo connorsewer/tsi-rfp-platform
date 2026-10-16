@@ -22,6 +22,7 @@ import {
   type Proto,
   type Run,
 } from "./ooxml";
+import { asClause } from "./clause";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
@@ -94,6 +95,14 @@ export interface ProposalInput {
   figures?: ReadonlyMap<string, FigureFile>;
   /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
   draft?: string;
+  /**
+   * The client after its first mention, as people there say it ("FAU College of Medicine"): the cover
+   * and the letter name the client in full, the running headers, the summary and the answers'
+   * [ClientName] use this. Blank keeps the full name everywhere.
+   */
+  client_short?: string;
+  /** D-241. The RFP's type (RFP Type, enums.ts): the cover and headers say "RFQ No." for an RFQ. */
+  rfx_type?: string | null;
 }
 
 export interface ProposalResult {
@@ -148,21 +157,28 @@ function fills(f: ProposalFields): Array<[string | RegExp, string]> {
     ["[Address]", f.buyer_address],
     ["[City, State ZIP]", f.buyer_city],
     ["[Mr./Ms. Last name]", f.salutation],
-    [/\[state the core outcome[^\]]*\]/, f.outcome],
-    [/\[reference the client[^\]]*\]/, f.goal],
+    [/\[state the core outcome[^\]]*\]/, asClause(f.outcome)],
+    [/\[reference the client[^\]]*\]/, asClause(f.goal)],
     [/\[One or two sentences[^\]]*\]/, f.lead],
     [/\[One closing line[^\]]*\]/, f.closing_line],
     ["[Closing headline]", f.closing_headline],
   ];
 }
 
-function fillParagraph(xml: string, f: ProposalFields): string {
+/** D-241. What the template's "RFP No." says for the RFP's type: "RFQ No.", "ITB No."; "Solicitation No." for a type with no short form. */
+export function solicitationWord(rfx: string | null | undefined): string {
+  if (!rfx || rfx === "rfp") return "RFP";
+  return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
+}
+
+function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   // No RFP number: "RFP No. [00000] | " goes from the running header rather than reading "RFP No. [00000]".
   if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*\|\s*/, () => "");
   for (const [find, value] of fills(f)) {
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
   }
+  if (word !== "RFP") xml = replaceInParagraph(xml, /RFP No\./, () => xmlChars(`${word} No.`));
   return xml;
 }
 
@@ -459,6 +475,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (!docFile) throw new Error("That template has no document part.");
   const f = input.fields;
   const tpl = TEMPLATES[input.template];
+  const short = input.client_short?.trim() || f.client.trim();
+  const word = solicitationWord(input.rfx_type);
   const styles = (await zip.file("word/styles.xml")?.async("string")) ?? "";
   if (styles) zip.file("word/styles.xml", withHeadingLooks(styles));
   const parts = splitBody(await docFile.async("string"));
@@ -492,7 +510,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Executive summary, response and appendices, found by their Heading 1s.
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
-  const summary = f.summary.trim();
+  const summary = (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
   if (summary) {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
@@ -506,7 +524,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
-  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, f.client, protos, figureParts));
+  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, short, protos, figureParts));
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));
@@ -529,9 +547,12 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const swapSigner = !!f.signer_name.trim() && (f.signer_name.trim() !== tpl.written.name || f.signer_title.trim() !== tpl.written.title);
   const out: Block[] = [];
   let signerAt = -1;
+  // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
+  const intro = tpl.introduces;
+  let introduced = !intro;
   for (const b of blocks) {
     if (b.kind !== "p") {
-      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f)) } : b);
+      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word)) } : b);
       continue;
     }
     const words = textOf(b.xml).trim();
@@ -558,7 +579,13 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
       out.push({ ...b, xml: replaceInParagraph(b.xml, tpl.written.title, () => xmlChars(f.signer_title.trim() || "[Title]")) });
       continue;
     }
-    out.push({ ...b, xml: fillParagraph(b.xml, f) });
+    let xml = b.xml;
+    if (intro && !introduced && words.includes(intro.name)) {
+      introduced = true;
+      const once = new RegExp(`${intro.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?! \\(${intro.short}\\))`);
+      xml = replaceInParagraph(xml, once, (m) => xmlChars(`${m} (${intro.short})`));
+    }
+    out.push({ ...b, xml: fillParagraph(xml, f, word) });
   }
 
   const documentXml = joinBody({ ...parts, blocks: out });
@@ -566,9 +593,9 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = leftovers(documentXml);
-  const running = input.draft ? { ...f, client: `DRAFT · ${f.client.trim()}`.trim() } : f;
+  const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
-    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f));
+    const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
     zip.file(name, xml);
     unfilled.push(...leftovers(xml));
   }

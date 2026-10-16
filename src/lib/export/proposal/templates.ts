@@ -45,6 +45,8 @@ export interface ProposalTemplate {
   /** Others who may sign instead. Picking one swaps the name and title lines; the address stays. */
   otherSigners: Signer[];
   lockups: boolean;
+  /** The company's full name as the letter first writes it, and the short name every later line uses: "Transworld Systems Inc. (TSI)". */
+  introduces?: { name: string; short: string };
 }
 
 export const TEMPLATES: Record<TemplateId, ProposalTemplate> = {
@@ -61,11 +63,12 @@ export const TEMPLATES: Record<TemplateId, ProposalTemplate> = {
       { name: "Thad Rooney", title: "Executive Vice President, TSI CXBPO", note: "CX BPO" },
     ],
     lockups: true,
+    introduces: { name: "Transworld Systems Inc.", short: "TSI" },
   },
   debtnext: { id: "debtnext", label: "DebtNext", brand: "DebtNext", file: "debtnext.dotx", signer: { name: "Paul Goske", title: "President, DebtNext Software" }, written: { name: "Paul Goske", title: "President, DebtNext Software" }, otherSigners: [], lockups: false },
   tsi_canada: { id: "tsi_canada", label: "TSI Canada", brand: "TSI Canada", file: "tsi-canada.dotx", signer: { name: "Wayne Shapley", title: "President" }, written: { name: "Wayne Shapley", title: "President" }, otherSigners: [], lockups: false },
   vetvantage: { id: "vetvantage", label: "VetVantage", brand: "VetVantage", file: "vetvantage.dotx", signer: { name: "Corey Gabler", title: "Managing Member" }, written: { name: "Corey Gabler", title: "Managing Member" }, otherSigners: [], lockups: false },
-  uas: { id: "uas", label: "UAS · Loan servicing", brand: "UAS", file: "uas.dotx", signer: { name: "Patty Peterson", title: "Executive Vice President, UAS" }, written: { name: "Patty Peterson", title: "President, UAS (a TSI company)" }, otherSigners: [], lockups: false },
+  uas: { id: "uas", label: "UAS · Loan servicing", brand: "UAS", file: "uas.dotx", signer: { name: "Patty Peterson", title: "Executive Vice President, UAS" }, written: { name: "Patty Peterson", title: "President, UAS (a TSI company)" }, otherSigners: [], lockups: false, introduces: { name: "University Accounting Service, LLC", short: "UAS" } },
 };
 
 export const templatePath = (id: TemplateId) => path.join(process.cwd(), "assets", "proposal-templates", TEMPLATES[id].file);
