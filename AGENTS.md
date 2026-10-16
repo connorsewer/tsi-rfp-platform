@@ -15,7 +15,7 @@ Roles, parallel-work rules, hotspots, usage limits and CI are in `docs/WORKFLOW.
 
 - **What waits for Connor.** A change to live data, or a migration that rewrites existing rows, needs Connor's explicit go first. A migration that only adds a column or a table doesn't.
 - **Numbers come from the coordinator.** Decision numbers (`D-NNN`) and migration numbers are handed out by the coordinator; don't take the next free one yourself. If a migration number is taken by the time you merge, delete your generated migration file, merge `main`, and regenerate it with `npm run db:generate` under the same name so it gets the next number.
-- **Keep the PR a draft until your local full run passes.** CI runs only on a ready PR.
+- **Keep the PR a draft through build and review; mark it ready only when it holds the merge slot.** CI runs only on a ready PR, and a PR gets one run (D-237): take the slot from the coordinator, merge `main`, run the full suite locally, push once, mark ready, and merge as soon as it is green. A PR that changes only Markdown (outside `src/`, `evals/`, `scripts/`, `docs/recon/`) needs no slot.
 - A PR that changes what Ask reads re-records its replays; see `docs/evals/README.md`.
 
 ## Shared contracts (change only with coordinator approval)
