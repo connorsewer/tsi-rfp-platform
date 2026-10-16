@@ -477,7 +477,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                     : ([
                         ["LOB", lobText(i.line_of_business_tags)],
                         ["Owner", i.owner_name ?? "No owner yet"],
-                        ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                        ["Used", i.usage_count ? (i.usage_count === 1 ? "Once before this RFP" : `${i.usage_count} times before this RFP`) : "Not used before"],
                       ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                   ...(i.restricted ? ([["Restricted", `Yes, ${i.restricted}`]] as Array<[string, string]>) : []),

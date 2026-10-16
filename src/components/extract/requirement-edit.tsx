@@ -517,7 +517,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
       }
       router.refresh();
       if (failed.length) return setError(failed.join(" "));
-      const message = made.length === 1 ? last : `${made.length} requirements are gates now, waiting on a disposition.`;
+      const message = made.length === 1 ? last : `${made.length} gates made.`;
       if (unmark && made.length) offer({ message, undo: () => takeBack(unmark, made) });
       else toast(message);
       setOpen(false);
