@@ -278,7 +278,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
           <Section n={3} id="proposal-letter" title="Letter">
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="buyer_name" label="To" hint="The buyer's contact." {...field} />
+              <Text k="buyer_name" label="To" hint="The contact the RFP names, else the CRM's RFP contact. A CRM “Generic Contact” is left blank." {...field} />
               <Text k="buyer_title" label="Their title" hint="Left out when blank." {...field} />
             </div>
             <Text k="buyer_org" label="Organization" {...field} />

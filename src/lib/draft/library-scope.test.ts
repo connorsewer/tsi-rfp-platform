@@ -12,6 +12,8 @@ import { biddingEntity } from "@/lib/rfp/entity";
 import { draftResponse } from "./draft";
 import { libraryScope, libraryScopeLine } from "./library-scope";
 
+const ARM_WORDS = "accounts receivable management, third-party and first-party collections";
+
 /** D-202: a DebtNext or VetVantage bid drafts from shared entries only once each is read as company-neutral. */
 
 const ENTRIES = {
@@ -174,16 +176,20 @@ describe("drafting a DebtNext bid", () => {
     expect(sent.branded_bidder).toBe(true);
   });
 
-  it("names the buyer to the drafter, with the short name once a person set one (D-219)", async () => {
+  it("names the buyer to the drafter, with the short name once a person set one (D-219), and the bid it is (D-247)", async () => {
     const { db, rfp } = seed({ entity: "TSI", line_of_business: "ARM" });
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Describe your reporting to the client.", normalized_requirement: "reporting", category: "reporting" }).returning().get();
     const first = gateway();
     await draftResponse(db, first.gw, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "c1" });
-    expect((first.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley" });
+    expect((first.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley", segment: ARM_WORDS });
     db.update(rfp_opportunities).set({ client_short_name: "WRB" }).run();
     const second = gateway();
     await draftResponse(db, second.gw, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "c2" });
-    expect((second.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley", short_name: "WRB" });
+    expect((second.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley", short_name: "WRB", segment: ARM_WORDS });
+    db.update(rfp_opportunities).set({ rfx_type: "itn", account_type: "renewal" }).run();
+    const third = gateway();
+    await draftResponse(db, third.gw, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "c3" });
+    expect((third.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley", short_name: "WRB", solicitation: "Invitation to Negotiate (ITN)", relationship: "existing_client", segment: ARM_WORDS });
   });
 
   it("tells the drafter to answer as the bidder only on a branded bid", () => {
@@ -205,5 +211,19 @@ describe("drafting a DebtNext bid", () => {
     expect(full.system).toContain("name the buyer as client.name");
     expect(library.system).not.toContain("client in the JSON half");
     expect(library.user).not.toContain('"client"');
+  });
+
+  it("tells the drafter the solicitation's name, the relationship and the line of business only when the RFP has them (D-247)", () => {
+    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const known = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU", solicitation: "Invitation to Negotiate (ITN)", relationship: "existing_client", segment: "healthcare revenue cycle management" } });
+    const fresh = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU", relationship: "new_client" } });
+    const bare = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "FAU" } });
+    expect(known.system).toContain("client.solicitation is what the buyer calls its document");
+    expect(known.system).toContain("answer as the current provider continuing the work");
+    expect(known.system).toContain("client.segment is the line of business");
+    expect(known.user).toContain('"solicitation": "Invitation to Negotiate (ITN)"');
+    expect(fresh.system).toContain("Never write as though TSI already works for them");
+    expect(fresh.system).not.toContain("current provider");
+    for (const words of ["client.solicitation", "client.relationship", "client.segment"]) expect(bare.system).not.toContain(words);
   });
 });

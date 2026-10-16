@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
+import { LOB_WORDS } from "@/lib/library/labels";
 import { ai_runs, content_items, domain_owners } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
@@ -98,16 +99,6 @@ export interface EnrichReport {
 }
 
 const TOPICS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
-const LOB_WORDS: Record<string, string> = {
-  ARM: "accounts receivable management, third-party and first-party collections",
-  HCRCM: "healthcare revenue cycle management",
-  CXBPO: "call center, customer experience and business process outsourcing",
-  DEBTNEXT: "DebtNext software platform",
-  LOAN_SERVICING: "loan servicing (UAS)",
-  VETVANTAGE: "VetVantage, veterans and government programs",
-  TSI_CANADA: "TSI Canada",
-  OTHER: "TSI as a company, not one line of business",
-};
 
 /**
  * D-045. A title that is a pasted requirement or heading, not a question, gets the summarizer's
