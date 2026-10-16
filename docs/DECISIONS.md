@@ -227,7 +227,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-221 | 2026-10-15 | A Lead-in kind the response carries word for word, Finance as its own category, and Ask plain that answers hold no graphics | here | Amends D-208 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
-| D-228 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
+| D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1128,7 +1128,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **The mark.** Two quarter-circles and two squares on a 2×2 grid, every corner 3.5 on a 64 grid, the top-right square blue (DESIGN.md Overview). Files and usage rules for other uses are in the project folder `signet-brand/`.
 - `src/components/brand/signet-mark.tsx`, `src/components/shell/rail.tsx`, `src/components/auth/sign-in-frame.tsx`, `src/app/layout.tsx`, `src/app/favicon.ico`, `public/brand/`, `src/lib/export/word{,-extras}.ts`, page metadata across `src/app`
 
-## D-228 · 2026-10-16 · Feedback loops, and a reload after a deploy
+## D-229 · 2026-10-16 · Feedback loops, and a reload after a deploy
 
 - **Why.** Connor approved all six recommendations on 2026-10-16 after reading Ben Holmes's "The road to self-improving software" (report in the project: "Signet feedback loops"). The live log was readable all along but nobody read it, and most of what it logged at error level wasn't errors.
 - **Loops.** Three scheduled tasks run in the project's "Self-improving loops" thread, with their steps and files in the project folder `loops/`: a daily read of the live log and server errors against `known-errors.md`, which opens a fix thread for anything new; a weekly look back at the build threads, scored with `rubric.md`, which proposes edits to AGENTS.md, skills and memory for Connor to pick; and a digest after each call with Nikki that lists only new asks. They read production and never change it, spend no Anthropic key, and merge nothing on their own.
