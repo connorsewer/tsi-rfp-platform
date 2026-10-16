@@ -6,6 +6,7 @@ import { OthersApprovals } from "@/components/library/others-approvals";
 import { loopHealth } from "@/lib/library/loop-health";
 import { lastSweep } from "@/lib/retrieve/sweep";
 import { TakenFromRfps } from "@/components/library/taken-from-rfps";
+import { assignOwner } from "@/app/content/[id]/actions";
 import { batchSummary, othersApprovals, takenFromRfps } from "@/lib/library/carry";
 import { actorId } from "@/lib/shell/me";
 import { countGrouped } from "@/lib/format/count";
@@ -99,7 +100,7 @@ export default async function LibraryInboxPage() {
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}
-      <TakenFromRfps taken={taken} undo={undoCarried} canWrite={canWrite} />
+      <TakenFromRfps taken={taken} undo={undoCarried} setOwner={assignOwner} canWrite={canWrite} />
       <LoopHealthCard health={loopHealth(db)} lastRead={lastRead} />
       {canWrite && <CompareEditsLine at={swept_at} compare={compareEdits} />}
     </PageFrame>

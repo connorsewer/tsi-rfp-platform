@@ -11,7 +11,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/content/[id]": ["library_document_set_details", "library_document_set_valid_through", "library_entry_accept_suggestions", "library_entry_decide_trust", "library_entry_edit", "library_entry_edit_approve", "library_entry_keep_separate", "library_entry_replace", "library_entry_review_link", "library_entry_set_one_client", "library_entry_set_owner", "library_entry_set_recheck", "library_entry_set_restricted", "library_entry_set_tags", "library_entry_set_type"],
   "/content/[id]/compare/[other]": ["library_pair_resolve"],
   "/content/facts": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
-  "/content/inbox": ["library_carry_confirm", "library_carry_undo", "library_compare_edits", "library_fact_edits_decide", "library_inbox_decide", "library_inbox_read", "library_repeated_edit_decide"],
+  "/content/inbox": ["library_carry_confirm", "library_carry_undo", "library_compare_edits", "library_entry_set_owner", "library_fact_edits_decide", "library_inbox_decide", "library_inbox_read", "library_repeated_edit_decide"],
   "/content/owners": ["library_owners_accept_every_suggestion", "library_owners_accept_suggestions"],
   "/content/review": ["library_entry_edit", "library_entry_review_link", "library_review_record"],
   "/content/search": ["library_entry_create"],
