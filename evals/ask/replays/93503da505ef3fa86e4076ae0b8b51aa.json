@@ -1,0 +1,73 @@
+{
+ "key": "93503da505ef3fa86e4076ae0b8b51aa",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fQknK6xe06QnBtL6okwf91yT",
+   "toolName": "buyer_question_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fQknK6xe06QnBtL6okwf91yT",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fQknK6xe06QnBtL6okwf91yT"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fQknK6xe06QnBtL6okwf91yT",
+   "toolName": "buyer_question_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06bb9fd82d28690d006ad1e3779fa487d2aa2e6fd6c3efa8b9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7405,
+     "noCache": 3,
+     "cacheRead": 7141,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7405,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 7141
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7468
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bb9fd82d28690d006ad1e376867087d29b607bda4aeeb475",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

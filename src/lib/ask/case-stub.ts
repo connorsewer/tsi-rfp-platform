@@ -103,7 +103,7 @@ export function caseStub(db: Db, turn_id: string, opts: { id?: string; answer?: 
   const note = [
     "Draft from a turn a person flagged as wrong. Fill in expect: what should have happened. Check class, step, acts and who, reword any real name or number, then move this to evals/ask/scenarios and re-record.",
     turn.flag.note ? `They said: ${scrub(turn.flag.note)}` : null,
-    answer && opts.answer !== false ? `Ask said: ${clipAtWord(scrub(answer), 400)}` : null,
+    answer && opts.answer !== false ? `Signet said: ${clipAtWord(scrub(answer), 400)}` : null,
     tools.length ? `Tools it called: ${tools.join(", ")}.` : null,
     say.length > 1 ? `The conversation had ${say.length - 1} earlier ${say.length === 2 ? "message" : "messages"}; they are the first of say.` : null,
     context.selection ? "The person had text selected on the page; set selection." : null,

@@ -1,0 +1,118 @@
+{
+ "key": "6426d412d2c4c8b9897e9ad52af447df",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05a57ab435bef30a006ad1dc7b049887d2a539f6486cfe38b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05a57ab435bef30a006ad1dc7b049887d2a539f6486cfe38b9",
+     "reasoningEncryptedContent": "gAAAAABq0dx7tNhrQUndgVeaAfknZ79aCtpQu_nWzdL7L0U0oNBXI9kFSV2b1DDPoX-sIdIN6lvagZPox2ZI0x7EsOpiaNDlKWvxXZpGbkoJ8AwnJ8WA4N0LqO3oMdhOQcY2Z1LNaFoDSlTAR68JnVFC8GqJtGiEuT3KJjPetNv4b7Mkq56DTgXWr3JFhWhv9UyWfHCsG_LQEBeQTr483ihwXdjiLKhBvPAcoMfR1KDfCdCUxSDK1XPqHjNfLYsVfHMidjfDMyBAXpEAgkq7hFujA88os54fvWs_aok9wUVqSJij5UPNnnwO4G5ccH4mJpD0RwaOcpGt-PIA1zdNRF45sA0CpRfquPOZGZ7sj2ELi0cxO8ACNvzFRAeI6NvhHFB4kCfVmow9YM8c5j4fTFcynhsSJDH3MmbT6AWWmujUC4AYMgrJAYYdOyC3lUxd9H1BTscqwKHLRi5Tmg1HhHEUe6sDtynMWKiayKm1-aPsPApZLXF9OfP0btZdoh2ModXRmy5V8Jfc1IjBd_bN-hn8teyGgdk6drJBjdn-Tw7iNNhZ-DfeEav7G04J1RzTKej3DF0qRRZdYEJxcZY2uyUIzoMu5aMskti2T_pT__g-yD5eANmN9ceJTI4fYZ2NAlEnMGzrKDRQvysr682vuJaM1o1x9P6Dac0WMKjAA5O5xfJOaqfQmBWiYY23oqOazMZyMxA_CJuElEjGEOqtc_SYVdFppm3Ng7nSPs8vjiEoVg5aKxZUkbkeSXBHD9WHn9o8Y6NksbEqzvVSWczn_fAiCYQkxQ1cgFKlWk2w1sH_Y-Qg7u8SVPhFx5BBmytiqvFbR9vcNRuWNyc3k5o36RS3oEK10HTtsuQ3B6ZDVdttIXd5k2ymjKu7hdRDwL5kt20r4AvLtyNOrNvWHPEVUFGk9Ae1v93ExN0UV1tpJSpjVIAfism8uXRXAhxaiFU3DMFuuVN3KYEiOXpe-9jNOgB0c6zrfww0hhKMQsYExFQSsrFUWegfSVt8g6JRDVUkLSoZxjijH1j9i5Cn0xyw0FuMsWzqZx-8SHW-AwlImoUH7T0O4Ol1FTrg22V3pDyivfkPJkXlTmtEosbR3jsaGYxnDMYcjEvQatUPpxZM8eB_CF17ypDiT3Quaey0YuTQsmKYlAMml61tlHfT4DpL-QhTNEYAQbiMtx7kENqz_pdn6Op8l3aSpzzAgCHoO9b2nnKeIVi18v5p"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05a57ab435bef30a006ad1dc7b049887d2a539f6486cfe38b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05a57ab435bef30a006ad1dc7b049887d2a539f6486cfe38b9",
+     "reasoningEncryptedContent": "gAAAAABq0dx7P_7lY7MGAA0cBvaT63u_2aTxcUnmDgXIPLEmqW7r5VS1ebzHRNyM1nwUWD7bp8WhTUrPLoNyoyl8XrvTP2-hC64fLsOAFVY1LVdQrb94u0yrsDk7QRMs7sLL5TKZ6Q3EGL4C6nstKgVRw3P1VPth60JoMR7sEAOIqIUaVD-jdqbX-p7rmCbevwo19xSe9xQYKmDTKX2XbfB3qp1YaX3-2kr_U_05FXDDcxVffihy1ra889rgPGzAHU63n22Wu6bPFf7hvolMCEsJAjrOQ3kIZlmTX4ULQquJxmBMrROOBtC6ILKToPKz7C0xXEK3xm8qO3R9g4kuQtCem_lUPZWHEqtFTu-EZlEoINqpa5tkXaQvQ7DmJ_i7zhxdZcB3-lPdfuq1sm2lQbJtXiall5rhLMQY1e1OWSpTMtjMG0UIc4vTYlic6taZpBt7QYsoqbYE2EMB5LBOcgT8r9vPbckytrsp90BC3_Zao7JqVHMZq4XIe7TwHcXiLx_BWFfspHXx2Y1UBrBTI_Af-uua3zSYMK3mhqNfcAGNfTpKjv8ZX7YatSPVv2xpFiItLlhlbk2R0P34uqkmKWDQBnsP0ccZfxvXzcUN0TtC-ibS74Q64DaIfyq9_KGrQF_08IuB01itH1cgeOyLgAJk0ICm0mP70WLkX2RGyNk5cU7wO4HCbCdAg1PWJTUorpRakpPLP8ybKkKJgT_UV-ysHISVGvolCpyRa77UOU-4w4uCoDsDY8-BRhUZEHhM7at5w6Y9sABeKMNcKMxo-kL1lAnjOVjVBrRhKmMuCIqa2iuhH3fLYpK3P1JSQWgoEia5e4e5WhFHWrhpPhk25hOtoO2qKa8tZIihZ-vk6oanoFc05dWwbSyF7crNQVowNlvzd1rCcbOXr4H2pMJDumxO-ytUzFrziPLbefYPNiTdeHVPM0YEE7wToZhud1Li273-frEQszCXp5tcW7OD85TYDoMD_cnlN9ammvEgeLX4pWhJHZ5mJmqPEnGfuAlhaBCeAmd8OY-TVQ6xBJLdht1s01DuseGnmPmMnCF3p64fGjN0Uy4XKkTt3LZsLf-_MExr_6rE7_xJsoIkyDljGLMnbwn8EeqOj-ZCfANvSQljSPA9BC3hvP91vDyMxu8ZrcpCXqZrlmsGN8yPbeYo1RGd5VFJOpJa-FGyzGLEaTUagG9lHTdZi3IX6XgXs8nyeevHfuByP-4m50pcbbktrxLElbjMCrscrQDLHmXuj9rUSK8ECLcVT7H-jfTcW3Or2edJlYGmKXXcnoEWWbYBhJGAtKbTosMbAeptqmyGFCAt05gEZJwiiT7qqE_D3-KA5dW-xUF4mR5emMxn5uy2qTqL8CmU8ysmeJF2sDlXuI69SztNkDGqQAveqrdvX0NRglYlQcNBoa-IMxH9FBGArKviq4ThxPUjxTBehEa1joly_6YJ0AOH4uvKrt9IrQsdPsc5uo36f2imcEslNfJpeaan7CET9VtmdbuftxmtayPteQiEavhpLQo-DnkElx5TXbg6_gF0_-hyu1-qBMspzFUM4ZWRJNev3zhxluK0CmQZ_we1c_YuxtoTzInO1_mXyyt1bBb4Jf2QjAfa9BxKFpdM4EEGnnIS_HwFDNTRF2ZKs2R_4APAo-SFcfTXgdNRxI0_hosnGIqSNNcz4kTIqIEWAavWiWtdMw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_NqaEfG85rLXR6kdO8zYsj0JJ",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_NqaEfG85rLXR6kdO8zYsj0JJ",
+   "delta": "{\"path\":\"/people\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_NqaEfG85rLXR6kdO8zYsj0JJ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_NqaEfG85rLXR6kdO8zYsj0JJ",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/people\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05a57ab435bef30a006ad1dc7bae2487d2973a5a0adfa64fe0"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9aQuSeNlnE4xwrEa8mVY2fsc",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9aQuSeNlnE4xwrEa8mVY2fsc",
+   "delta": "{\"query\":\"payment plans financial assistance hardship HCRCM\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9aQuSeNlnE4xwrEa8mVY2fsc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9aQuSeNlnE4xwrEa8mVY2fsc",
+   "toolName": "app_search",
+   "input": "{\"query\":\"payment plans financial assistance hardship HCRCM\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05a57ab435bef30a006ad1dc7bae3887d29ddbc77743e4d91a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7469,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 7466
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 64,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 7469,
+     "input_tokens_details": {
+      "cache_write_tokens": 7466,
+      "cached_tokens": 0
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 7553
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a57ab435bef30a006ad1dc7a4b8887d2a9bef0de96f9b4df",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

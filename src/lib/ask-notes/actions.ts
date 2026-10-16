@@ -37,7 +37,7 @@ const quoted = (text: string) => `“${text}”`;
 export const NOTE_ACTIONS = {
   ask_note_add: defineAction({
     name: "ask_note_add",
-    title: "Add a note for Ask",
+    title: "Add a note for Signet",
     describe: "Keeps a note, one line in the person's own words, read at the start of every later conversation: theirs alone, or everyone's.",
     class: "do",
     who: "writer",
@@ -53,19 +53,19 @@ export const NOTE_ACTIONS = {
       const refused = outside(principal, i.scope, KEPT) ?? wordsRefused(db, principal.actor_id, i.scope, noteText(i.text), KEPT);
       if (refused) return refused;
       if (notesFor(db, principal.actor_id)[i.scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[i.scope], group: GROUP[i.scope] });
-      return { says: `Add a note for Ask, ${FOR[i.scope]}: ${quoted(noteText(i.text))}`, shows: { scope: i.scope, text: noteText(i.text) }, versions: listVersion(db, principal.actor_id, i.scope) };
+      return { says: `Add a note for Signet, ${FOR[i.scope]}: ${quoted(noteText(i.text))}`, shows: { scope: i.scope, text: noteText(i.text) }, versions: listVersion(db, principal.actor_id, i.scope) };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
       const refused = outside(principal, i.scope, KEPT);
       if (refused) return refused;
       const kept = addNote(db, principal, i.scope, i.text);
-      return isActionRefusal(kept) ? kept : { ok: true, message: `Ask will read the note in ${i.scope === "mine" ? "your" : "everyone's"} conversations.` };
+      return isActionRefusal(kept) ? kept : { ok: true, message: `Signet will read the note in ${i.scope === "mine" ? "your" : "everyone's"} conversations.` };
     },
   }),
 
   ask_note_edit: defineAction({
     name: "ask_note_edit",
-    title: "Change a note for Ask",
+    title: "Change a note for Signet",
     describe: "Changes the words of a note read in conversations, the person's own or the team's, by its id on /settings.",
     class: "do",
     who: "writer",
@@ -86,7 +86,7 @@ export const NOTE_ACTIONS = {
       if (row.text === text) return refusal("ask_note_words", { did: "That note wasn't changed", why: "it already says that" });
       const words = wordsRefused(db, principal.actor_id, row.scope, text, "That note wasn't changed", row.note_id);
       if (words) return words;
-      return { says: `Change a note for Ask, ${FOR[row.scope]}, to ${quoted(text)}`, shows: { scope: row.scope, was: row.text, text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
+      return { says: `Change a note for Signet, ${FOR[row.scope]}, to ${quoted(text)}`, shows: { scope: row.scope, was: row.text, text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
       // A note that isn't there is the list's own refusal, as on the card.
@@ -94,13 +94,13 @@ export const NOTE_ACTIONS = {
       const refused = row && outside(principal, row.scope, CHANGED);
       if (refused) return refused;
       const changed = editNote(db, principal, i.note_id, i.text);
-      return isActionRefusal(changed) ? changed : { ok: true, message: "Ask will read the new words from your next conversation on." };
+      return isActionRefusal(changed) ? changed : { ok: true, message: "Signet will read the new words from your next conversation on." };
     },
   }),
 
   ask_note_remove: defineAction({
     name: "ask_note_remove",
-    title: "Remove a note for Ask",
+    title: "Remove a note for Signet",
     describe: "Takes a note read in conversations, the person's own or the team's, off its list, by its id on /settings.",
     class: "do",
     who: "writer",
@@ -113,7 +113,7 @@ export const NOTE_ACTIONS = {
       if (!row) return refusal("ask_note_missing");
       const refused = outside(principal, row.scope, REMOVED);
       if (refused) return refused;
-      return { says: `Remove a note for Ask, ${FOR[row.scope]}: ${quoted(row.text)}`, shows: { scope: row.scope, text: row.text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
+      return { says: `Remove a note for Signet, ${FOR[row.scope]}: ${quoted(row.text)}`, shows: { scope: row.scope, text: row.text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
     },
     run: (i, { db, principal }): Said | ActionRefusal => {
       // A note that isn't there is the list's own refusal, as on the card.
@@ -121,7 +121,7 @@ export const NOTE_ACTIONS = {
       const refused = row && outside(principal, row.scope, REMOVED);
       if (refused) return refused;
       const gone = removeNote(db, principal, i.note_id);
-      return isActionRefusal(gone) ? gone : { ok: true, message: "Ask won't read that note again." };
+      return isActionRefusal(gone) ? gone : { ok: true, message: "Signet won't read that note again." };
     },
   }),
 };

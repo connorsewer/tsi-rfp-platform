@@ -1,0 +1,79 @@
+{
+ "key": "428143abd537351f558092c9b0517ded",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_026e9994cfa3b340006ad1e2f13e9487d2b09006fc94fa83de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026e9994cfa3b340006ad1e2f13e9487d2b09006fc94fa83de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_026e9994cfa3b340006ad1e2f13e9487d2b09006fc94fa83de",
+   "delta": "Riverbend County’s tier is currently **standard**. [[/rfps/⟨id:1⟩/plan]] The card below lets you select **white glove** and record the change under your name when you press it. It has not changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_026e9994cfa3b340006ad1e2f13e9487d2b09006fc94fa83de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_026e9994cfa3b340006ad1e2f13e9487d2b09006fc94fa83de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8766,
+     "noCache": 3,
+     "cacheRead": 8515,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8766,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 8515
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8840
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_026e9994cfa3b340006ad1e2f07d5887d2a79fcaa9ac4bcdbc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

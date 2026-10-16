@@ -16,7 +16,7 @@ import { erasePerson } from "@/lib/people/erase";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { addedIn, addTable, myTables, removeTable, TABLES_MAX, type KeptTable } from "./kept";
 
-// D-191: a table Ask drew, kept on its person's Insights as the question it asked and filled again
+// D-191: a table Signet drew, kept on its person's Insights as the question it asked and filled again
 // for them, through Ask's own fill, every time Insights opens.
 
 let db: Db;
