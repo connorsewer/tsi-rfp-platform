@@ -1,9 +1,10 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { Paperclip, Upload } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -123,12 +124,12 @@ export function UploadSlot({ rfpId, req, tied, others, canWrite }: { rfpId: stri
     );
   if (!canWrite)
     return (
-      <Card title="File for this answer" meta="None yet">
-        <p className="px-4 py-4 text-table text-muted-foreground">The buyer wants a file here, not written words.</p>
+      <Card title="File for this answer">
+        <EmptyState icon={Paperclip} className="px-4" title="The buyer wants a file here, not written words." />
       </Card>
     );
   return (
-    <Card title="File for this answer" meta="None yet">
+    <Card title="File for this answer">
       <div
         onDragOver={(ev) => {
           ev.preventDefault();
@@ -140,10 +141,13 @@ export function UploadSlot({ rfpId, req, tied, others, canWrite }: { rfpId: stri
           setOver(false);
           upload(ev.dataTransfer.files);
         }}
-        className={cn("flex flex-col gap-3 px-4 py-4 text-table", over && "bg-surface-selected")}
+        className={cn("px-4", over && "bg-surface-selected")}
       >
-        <p className="text-muted-foreground">The buyer wants a file here, not written words. Drop one on this card or choose it.</p>
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <EmptyState
+          icon={Paperclip}
+          title="The buyer wants a file here, not written words. Drop one on this card or choose it."
+          action={
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-table">
           <input ref={fileRef} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(ev) => upload(ev.target.files)} />
           <Button variant="outline" size="sm" pending={acts.pending} onClick={() => fileRef.current?.click()}>
             <Upload aria-hidden className="size-3.5" />
@@ -155,6 +159,8 @@ export function UploadSlot({ rfpId, req, tied, others, canWrite }: { rfpId: stri
             </button>
           )}
         </span>
+          }
+        />
       </div>
       {picking && (
         <div className="border-t border-divider">

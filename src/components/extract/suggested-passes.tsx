@@ -1,6 +1,6 @@
 "use client";
 
-import { Recorder } from "@/components/shell/signed-in";
+import { RecordsAs } from "@/components/tsi/human-act";
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -153,9 +153,7 @@ function SuggestedPasses({
         <SubmitButton missing={missing} pending={pending} keys={null} primary={false} variant="outline">
           Record {picked.length || ""} as pass
         </SubmitButton>
-        <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-        </span>
+        <RecordsAs actorName={actorName} className="text-meta" />
       </div>
     </form>
   );

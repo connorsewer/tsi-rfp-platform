@@ -1,6 +1,9 @@
 "use client";
 
-import { Recorder } from "@/components/shell/signed-in";
+import { useRecorder } from "@/components/shell/signed-in";
+import { Avatar } from "@/components/tsi/avatar";
+import { Optional } from "@/components/tsi/form-field";
+import { Textarea } from "@/components/ui/textarea";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useTransition } from "react";
 import { useRestore, useUndo } from "@/components/shell/undo";
@@ -154,16 +157,91 @@ export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
   };
 }
 
+/** The one line under every act's reason field: what happens to the words. */
+export const REASON_HELP = "Kept on the record with your name.";
+
+/**
+ * DESIGN.md always-human act: the reason field every decision form shares. "Why" (or the act's own
+ * required label, "Why it's ready"), the optional marker when the act lets it be blank, the field,
+ * then one help line. The caller keeps its own `name`, so the server action reads the same key.
+ */
+export function ReasonField({
+  id,
+  name,
+  label = "Why",
+  optional = false,
+  value,
+  onChange,
+  placeholder,
+  rows = 2,
+  className,
+  textareaClassName,
+  help = REASON_HELP,
+}: {
+  id: string;
+  /** The form key the server action reads, where the form posts FormData. */
+  name?: string;
+  label?: React.ReactNode;
+  optional?: boolean;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  rows?: number;
+  className?: string;
+  textareaClassName?: string;
+  /** The one helper line, where the act says more than the default (closing an intake item needs a reason). */
+  help?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label} {optional && <Optional />}
+      </label>
+      <Textarea
+        id={id}
+        name={name}
+        rows={rows}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-describedby={`${id}-help`}
+        className={cn("min-h-14", textareaClassName)}
+      />
+      <p id={`${id}-help`} className={HELP}>
+        {help}
+      </p>
+    </div>
+  );
+}
+
 /**
  * DESIGN.md always-human act: who an act records as, said in one place, on the line
- * above its button, in every form that records a person's act.
+ * above its button, in every form that records a person's act: the verb, the person's avatar, their name.
  */
 export function RecordsAs({ actorName, note, className, verb = "Records as" }: { actorName: string; note?: React.ReactNode; className?: string; verb?: string }) {
+  const name = useRecorder(actorName);
   return (
     <p className={cn("text-table text-muted-foreground", className)}>
-      {verb} <span className="text-foreground"><Recorder fallback={actorName} /></span>
+      {verb}{" "}
+      <span className="inline-flex items-center gap-1.5 align-bottom text-foreground">
+        <Avatar name={name} size="xs" decorative />
+        {name}
+      </span>
       {note}
     </p>
+  );
+}
+
+/**
+ * The one order of an act's footer, top to bottom and left-aligned: "Records as", then the
+ * act's button with anything that sits beside it (a counter, Skip, Cancel) after it.
+ */
+export function ActStack({ records, className, children }: { records: React.ReactNode; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={cn("flex flex-col items-start gap-2.5", className)}>
+      {records}
+      {children && <div className="flex flex-wrap items-center gap-x-2 gap-y-1">{children}</div>}
+    </div>
   );
 }
 
@@ -178,8 +256,11 @@ export function ActFooter({
   verb,
   primary = true,
   cancel,
+  className,
 }: {
-  act: string;
+  act: React.ReactNode;
+  /** On the footer's stack: a sheet's pinned band ("border-t px-5 py-3.5"). */
+  className?: string;
   /** A Cancel (or Close) that sits on the button's row, so it isn't a line of its own. */
   cancel?: React.ReactNode;
   /** Rule 11: false when another form on the screen is the one ⌘↵ presses; its button then shows no key. */
@@ -199,21 +280,12 @@ export function ActFooter({
           {error}
         </FormError>
       )}
-      <div className="flex flex-col items-start gap-2.5">
-        <RecordsAs actorName={actorName} note={note} verb={verb} />
-        {cancel ? (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <SubmitButton missing={missing} pending={pending} primary={primary}>
-              {act}
-            </SubmitButton>
-            {cancel}
-          </div>
-        ) : (
-          <SubmitButton missing={missing} pending={pending} primary={primary}>
-            {act}
-          </SubmitButton>
-        )}
-      </div>
+      <ActStack records={<RecordsAs actorName={actorName} note={note} verb={verb} />} className={className}>
+        <SubmitButton missing={missing} pending={pending} primary={primary}>
+          {act}
+        </SubmitButton>
+        {cancel}
+      </ActStack>
     </>
   );
 }

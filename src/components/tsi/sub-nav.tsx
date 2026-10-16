@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { cn } from "@/lib/utils";
 
@@ -54,8 +54,18 @@ export function SubNav({
   rule?: boolean;
 }) {
   const tabs = variant === "tabs";
+  // Where the views scroll sideways (a phone), the one on screen is scrolled into view (rule 4).
+  const ref = useRef<HTMLElement>(null);
+  const activeHref = items.find((it) => it.active)?.href;
+  useEffect(() => {
+    const nav = ref.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    const left = tab.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + tab.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = left - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [activeHref]);
   return (
-    <nav aria-label={label} className={cn(tabs ? cn(TABS, rule && RULE) : TRACK, className)}>
+    <nav ref={ref} aria-label={label} className={cn(tabs ? cn(TABS, rule && RULE) : TRACK, className)}>
       {items.map((it) => (
         <Link
           key={it.href}

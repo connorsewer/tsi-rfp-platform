@@ -1,11 +1,14 @@
+import { BookOpen } from "lucide-react";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PLACE_HUE } from "@/lib/design/identity";
 
 /** `flush`: the body is rows or a table that runs to the card's edges, split by `divider`. */
 export type DetailSection = { id: string; title: string; count?: number; body: React.ReactNode; flush?: boolean };
 
 /**
  * The entry reads as one page. The answer comes first, then only the
- * sections that have something in them; the empty ones share one quiet line at the foot
+ * sections that have something in them; the empty ones share one empty state at the foot
  * instead of each being a tab that opens onto "No … yet". D-206: each section is a card with its
  * header band, and what the entry is (owner, tags, review and use) is the properties card beside them.
  * The answer is the first card, titled by `contentTitle` ("Answer", or "Document" for a file on a shelf).
@@ -36,7 +39,7 @@ export function DetailPage({
               {s.body}
             </Card>
           ))}
-          {empty && <p className="text-table text-muted-foreground">{empty}</p>}
+          {empty && <EmptyState icon={BookOpen} hue={PLACE_HUE.library} className="py-0" title={empty} />}
         </div>
         {side && (
           <Card id="about-h" title="About this entry" className="bg-surface-subtle" bodyClassName="flex flex-col p-4">

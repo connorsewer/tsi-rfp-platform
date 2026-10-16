@@ -33,7 +33,7 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react";
-import { RecordsAs } from "@/components/tsi/human-act";
+import { ActStack, RecordsAs } from "@/components/tsi/human-act";
 import type { ActKind } from "@/lib/today/acts";
 
 /** One Lucide icon per act kind (DESIGN.md Iconography). Waiting items show the person instead. */
@@ -80,18 +80,18 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
 };
 
 /**
- * The footer every Today act shares (DESIGN.md "Always-human act"): who the act
- * records as, on the line above the act's buttons, which sit on the right. `note` replaces the line
- * when the act says it differently ("Each gate records as …"); `after` adds to it.
+ * The footer every Today act shares (DESIGN.md "Always-human act"): the same order as a page's
+ * ActFooter, left-aligned, who the act records as above the act's button, which comes first in its row
+ * with Skip or Cancel after it. `note` replaces the line when the act says it differently
+ * ("Each gate records as …"); `after` adds to it.
  */
 export function ActBar({ actor, note, after, children }: { actor: string; note?: React.ReactNode; after?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    // The bar runs edge to edge, its row keeps the form's measure so Record sits under the form.
+    // A band pinned under the scrolling detail, so the act stays in reach; its row keeps the form's measure.
     <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 @max-xl:px-4 @max-xl:[&_kbd]:hidden">
-      <div className="flex max-w-3xl flex-col items-end gap-1.5">
-        {note ? <p className="text-table text-muted-foreground">{note}</p> : <RecordsAs actorName={actor} note={after} />}
-        {children && <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>}
-      </div>
+      <ActStack className="max-w-3xl gap-1.5" records={note ? <p className="text-table text-muted-foreground">{note}</p> : <RecordsAs actorName={actor} note={after} />}>
+        {children}
+      </ActStack>
     </div>
   );
 }

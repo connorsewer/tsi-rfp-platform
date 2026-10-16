@@ -8,12 +8,12 @@ export const metadata = { title: "Not found · Signet" };
 
 export default function NotFound() {
   return (
-    <PageFrame width="pane">
+    <PageFrame width="reading">
       {/* The top-bar crumb reads "<section> › Not found", as any page names itself. */}
       <CrumbName name="Not found" />
       <EmptyState
         variant="panel"
-        icon={<SearchX aria-hidden />}
+        icon={SearchX}
         as="h1"
         title={<>There&rsquo;s nothing at this address</>}
         body="It may have been removed, or the link was copied short."

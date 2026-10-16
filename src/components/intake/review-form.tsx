@@ -3,10 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Avatar } from "@/components/tsi/avatar";
-import { submitOnModEnter } from "@/components/tsi/human-act";
+import { ActFooter, submitOnModEnter } from "@/components/tsi/human-act";
 import { useKeys } from "@/components/shell/keymap";
-import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
@@ -14,9 +12,7 @@ import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addRoutePerson, addToRfp, classify, convert, review, type RouteShare as RouteShareData } from "@/app/intake/actions";
 import { RouteShare } from "./route-share";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
-import { Recorder } from "@/components/shell/signed-in";
 import { Morph } from "@/components/tsi/morph";
-import { FormError } from "@/components/tsi/form-error";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -153,25 +149,14 @@ export function IntakeDecisionForm({
       }}
     >
       <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} canAddPeople={canAddPeople} />
-      {error && (
-        <FormError>
-          {error}
-        </FormError>
-      )}
-      {/* The same act bar as Today's intake step, who records on the left, the act on the right. */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 @max-xl:[&_kbd]:hidden">
-        <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
-          <Avatar name={actorName} size="sm" />
-          <span className="min-w-0">
-            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
-          </span>
-        </span>
-        <span className="ml-auto flex flex-wrap items-center gap-2">
-          <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
-            <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
-          </SubmitButton>
-        </span>
-      </div>
+      <ActFooter
+        act={<Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>}
+        actorName={actorName}
+        pending={pending}
+        missing={d.missing && `${d.missing}.`}
+        error={error}
+        className="border-t border-border pt-3 @max-xl:[&_kbd]:hidden"
+      />
     </form>
   );
 }

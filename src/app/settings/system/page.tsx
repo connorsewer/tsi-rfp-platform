@@ -131,7 +131,7 @@ export default async function SystemSettingsPage() {
   const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
 
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <SectionKeys acts={[]} />
       <PageHeader
         title="System"

@@ -21,6 +21,7 @@ import { noticeText } from "@/lib/intake/addenda";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { ThumbsUp, Trophy } from "lucide-react";
 import { WhoCan } from "@/components/shell/who-can";
 import { RecordFrame } from "@/components/rfp/record-frame";
 
@@ -153,6 +154,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
             ) : (
               // DESIGN.md Empty states: one sentence and the act that unblocks it.
               <EmptyState
+                icon={Trophy}
+                className="py-0"
                 title="No outcome yet. It's recorded here once the receipt is in."
                 action={<TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt</TextLink>}
               />
@@ -245,7 +248,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           aside={answers.length ? <span className="text-meta text-muted-foreground">{marked} of {answers.length} marked. A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
         >
           {answers.length === 0 ? (
-            <Quiet>No approved answers on this RFP, so there is nothing to mark.</Quiet>
+            <EmptyState icon={ThumbsUp} className="py-0" title="No approved answers on this RFP, so there is nothing to mark." />
           ) : (
             <ul className="flex flex-col divide-y divide-border border-y border-border">
               {answers.map((a) => (

@@ -89,6 +89,10 @@ describe("type scale", () => {
       "components/exhibits/put-graphic.tsx",
       "components/exhibits/word-pictures.tsx",
       "components/write/facts-registry.tsx",
+      // Cohesion batch 1 (X-7): a row's title cell is 500 on every table: package files, plan tasks, library used.
+      "app/rfps/[rfp_id]/package/page.tsx",
+      "components/decide/plan-rows.tsx",
+      "components/write/library-used.tsx",
     ]);
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

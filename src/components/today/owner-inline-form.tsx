@@ -95,7 +95,7 @@ export function OwnerInlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        <SubmitButton hintBefore missing={ready ? null : "Choose an owner, a lead, or both."}>Assign</SubmitButton>
+        <SubmitButton missing={ready ? null : "Choose an owner, a lead, or both."}>Assign</SubmitButton>
       </ActBar>
     </form>
   );
