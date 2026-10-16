@@ -9,6 +9,7 @@ import { applyCrmWriteBack, crmStatusOf, crmWriteStarted, planCrmWriteBack } fro
 import { zohoAdapter } from "./zoho";
 import { crmOwnedWrites, crmWriteSwitch, setCrmOwnedWrites, setCrmWriteOff } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 
 const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Disposition (Won / Lost)", "Due Date"];
 
@@ -210,6 +211,8 @@ describe("CRM write-back (D-139)", () => {
     // Two questions; the second gets its first draft on Oct 7 in Chicago (late on the 7th, the 8th in UTC).
     const q = (text: string) => db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text, category: "general" }).returning().get();
     const [a, b] = [q("Describe your team."), q("Describe your reporting.")];
+    // A removed question never gets a draft and doesn't hold the date back.
+    db.update(requirements).set({ status: REMOVED_STATUS }).where(eq(requirements.requirement_id, q("Describe your fleet.").requirement_id)).run();
     db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: a.requirement_id, response_text: "TSI...", created_at: "2026-10-05T15:00:00.000Z" }).run();
     const read = async () => planCrmWriteBack(db, (await crm.adapter.readRfps()).rows, { users: USERS });
     expect((await read()).rows[0].waiting.map((c) => c.label)).toEqual(["Proposal Lead", "RFP Analyst", "Complexity"]);

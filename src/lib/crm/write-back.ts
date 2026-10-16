@@ -6,6 +6,7 @@ import { IMPORTED_DECISIONS, workedRfpIds, ZOHO_IMPORT_ACTOR, zohoInstant, type 
 import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
 import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -273,7 +274,7 @@ function lastWritten(db: Db): Map<string, Record<string, string>> {
 
 /**
  * D-249. The day each RFP's last question got its first draft, where every question has one. A
- * File upload question with its exhibit in place counts as answered without a draft.
+ * File upload question with its exhibit in place counts as answered without a draft; a removed one doesn't count.
  */
 function firstDraftDays(db: Db, ids: string[], zones: Map<string, string>): Map<string, string> {
   const out = new Map<string, string>();
@@ -284,7 +285,7 @@ function firstDraftDays(db: Db, ids: string[], zones: Map<string, string>): Map<
       max(f.first) as last
     from requirements r
     left join (select requirement_id, min(created_at) as first from response_items group by requirement_id) f on f.requirement_id = r.requirement_id
-    where r.kind = 'question' and r.rfp_id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+    where r.kind = 'question' and r.status != ${REMOVED_STATUS} and r.rfp_id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
     group by r.rfp_id`)) {
     if (r.questions > 0 && r.drafted === r.questions && r.last) out.set(r.rfp_id, dateIn(r.last, zones.get(r.rfp_id) ?? DEFAULT_ZONE));
   }
