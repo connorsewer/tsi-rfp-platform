@@ -31,6 +31,15 @@ function seed() {
   saveStep(db, t.turn_id, 1, say("The secret answer text is March 3."));
   endTurn(db, t.turn_id, "done", null);
   flagTurn(db, joanna, t.turn_id, "It's due March 5.");
+  const t2 = startTurn(db, joanna, { conversation_id: c.conversation.conversation_id, message: say("Who owns pricing?"), tier: "reasoning", context: { path: "/today" } });
+  if (!("turn_id" in t2)) throw new Error("no turn");
+  saveStep(db, t2.turn_id, 1, say("Neil does."));
+  endTurn(db, t2.turn_id, "done", null);
+  flagTurn(db, joanna, t2.turn_id, null);
+  // A practice RFP's events are the tour's, not real use (D-132).
+  db.insert(S.practice_rfps).values({ rfp_id: "rfp-practice", actor_id: "joanna.neal" }).run();
+  recordEvent(db, { correlation_id: "c5", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", rfp_id: "rfp-practice", metadata: {} });
+  recordEvent(db, { correlation_id: "c6", event_type: "rfp.created", actor_type: "user", actor_id: "joanna.neal", rfp_id: "rfp-practice", metadata: {} });
   recordEvent(db, { correlation_id: "c1", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: { via: "ask" } });
   recordEvent(db, { correlation_id: "c2", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: {} });
   recordEvent(db, { correlation_id: "c3", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "connor", metadata: {} });
@@ -53,10 +62,13 @@ describe("usage_summary (D-231)", () => {
     expect(edited.by.ask).toBe(1);
     expect(edited.by.button).toBe(1);
     expect(r.unused_event_types).not.toContain("rfp.details_edited");
-    expect(r.ask.open_flags).toBe(1);
-    expect(r.open_flags[0].turn_id).toBe(turn_id);
-    expect(r.open_flags[0].note).toMatchObject({ untrusted: true, text: "It's due March 5." });
-    expect(r.open_flags[0].stub?.stub).toBeTruthy();
+    expect(r.unused_event_types).toContain("rfp.created");
+    expect(r.ask.open_flags).toBe(2);
+    const first = r.open_flags.find((f: { turn_id: string }) => f.turn_id === turn_id);
+    expect(first.note).toMatchObject({ untrusted: true, text: "It's due March 5." });
+    expect(first.stub?.stub).toBeTruthy();
+    const ids = r.open_flags.map((f: { stub: { id: string } }) => f.stub.id);
+    expect(new Set(ids).size).toBe(2);
     expect(JSON.stringify(r)).not.toContain("secret answer text");
     expect(JSON.stringify(r)).not.toContain("Joanna");
   });
