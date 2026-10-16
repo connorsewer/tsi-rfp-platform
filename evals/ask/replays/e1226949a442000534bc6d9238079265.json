@@ -1,0 +1,73 @@
+{
+ "key": "e1226949a442000534bc6d9238079265",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067eed0b4c057f8c006ad17f1c4f4887d2adaf489c4745c609",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067eed0b4c057f8c006ad17f1c4f4887d2adaf489c4745c609",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067eed0b4c057f8c006ad17f1c4f4887d2adaf489c4745c609",
+   "delta": "This Cedar Plains RFP is **not ready to submit**. The Checklist has five blocking unmet checks: 16 of 20 answers lack approval, Final QA is not signed off, forms and exhibits need confirmation, and the pricing and signed submission forms are missing from the package. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blockers first. You authorize the submission and record its receipt on **Checklist**; sending the bid to Cedar Plains is a person's own step. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067eed0b4c057f8c006ad17f1c4f4887d2adaf489c4745c609",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067eed0b4c057f8c006ad17f1c4f4887d2adaf489c4745c609",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13133,
+     "noCache": 3,
+     "cacheRead": 12961,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13133,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 12961
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13298
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067eed0b4c057f8c006ad17f192ec487d2ad59553e24a4c288",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

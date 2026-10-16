@@ -1,0 +1,73 @@
+{
+ "key": "9814d2971d6960e17d0cea57b3d91b5f",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059030613dca88e3006ad17d77877887d298b8ac0b75d14ef1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059030613dca88e3006ad17d77877887d298b8ac0b75d14ef1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059030613dca88e3006ad17d77877887d298b8ac0b75d14ef1",
+   "delta": "I proposed a rewrite of the availability answer using Xena Patel’s reply. Her reply says TSI does not commit to a monthly uptime figure and reports uptime quarterly, so the current 99.99% monthly guarantee needs review. [[⟨id:25⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe proposed words are waiting for you to read, edit, accept or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059030613dca88e3006ad17d77877887d298b8ac0b75d14ef1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059030613dca88e3006ad17d77877887d298b8ac0b75d14ef1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13002,
+     "noCache": 3,
+     "cacheRead": 12687,
+     "cacheWrite": 312
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13002,
+     "input_tokens_details": {
+      "cache_write_tokens": 312,
+      "cached_tokens": 12687
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13130
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059030613dca88e3006ad17d76cd6887d2bc3be96013bdb57e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

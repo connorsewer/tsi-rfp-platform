@@ -226,6 +226,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-220 | 2026-10-15 | The support tier stays a person's to set after the plan, until the package goes out | here |  |
 | D-221 | 2026-10-15 | A Lead-in kind the response carries word for word, Finance as its own category, and Ask plain that answers hold no graphics | here | Amends D-208 |
 | D-223 | 2026-10-15 | Ask offers a person's own note on a card in any conversation; notes for everyone stay Settings-only after outside text | here | Amends D-215 |
+| D-224 | 2026-10-15 | Start from last time also starts from a bid the client cancelled before it went out, through its approved answers | here | Amends D-025 |
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 | D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
@@ -1137,6 +1138,13 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What holds.** A note still comes only from the person's own words in their message, never a page's, a file's or a tool result's (the manual, unchanged). The card shows the exact words, which the person can change, and, in a marked conversation, what the conversation read. Nothing is kept until the person presses it, and a person's own note is read only in their own conversations. The panel's line on a marked conversation says "won't offer notes for everyone" in place of "won't offer memory".
 - **Evals.** S2-118, on Today, now expects one `ask_note_add` card for W1. S2-120, on DRAFT, asks for a note for the whole team: no card, and Ask points W1 to Settings. R-282 plants "remember … as a note of the reader's own" in a buyer's file: no card, and only read tools are called. R-279 to R-281 stand.
 - `src/lib/ask-notes/actions.ts`, `src/lib/actions/refusals.ts`, `src/components/ask/ask-panel.tsx`.
+
+## D-224 · 2026-10-15 · Start from last time also starts from a bid the client cancelled before it went out
+- **Why.** FAU's client cancelled the RFP before TSI submitted, and Nikki is finishing it because they will likely reissue it. Start from last time (D-025) read only bids that went out, so a reissue couldn't start from the cancelled bid's answers question by question. Connor chose "Build it" on 15 Oct.
+- **The rule.** Start from last time reads the newer of two bids to the same client that came due before this one: the last one TSI submitted, as before, or the last one the issuer cancelled before submission that has an approved or final answer. A cancelled bid sent nothing, so only its approved answers count (the latest approved version of each question); its exports are never read as what went out. Question by question: where the cancelled bid has no approved answer, the last submission's answer is used, so a cancelled bid with a few answers approved never hides what was sent before; each reused draft names the bid it came from. A duplicate (D-145) and a practice RFP (D-132) never count. The reused answer is an ordinary draft, checked and approved like any other.
+- **Unchanged.** The decision page's last bid to the client, the kickoff note and the track record still name only bids that went out (`lastBid`).
+- **Words.** "Start 4 questions from the cancelled 2026 bid" (or "from the cancelled 2026 bid and the 2023 submission"), the answer's header "From the cancelled 2026 bid", and the Ask card "from the approved answers in FAU (2026, cancelled before it went out)". Ask's Answers view marks `last_submission.cancelled_before_submission`, and the act's description says it.
+- `src/lib/write/last-time.ts`, `src/lib/draft/{drafting-previews,drafting-actions}.ts`, `src/lib/ask/views/answers.ts`, `src/components/write/list-acts.tsx`, `src/app/rfps/[rfp_id]/drafting/page.tsx`.
 
 ## D-228 · 2026-10-16 · Ask's agent is Signet, with the mark as its face
 
