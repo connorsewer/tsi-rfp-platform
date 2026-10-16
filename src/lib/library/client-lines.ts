@@ -43,6 +43,8 @@ export function splitClientLines(entry: string, answer: string, names: readonly 
   const entryShingles = entrySentences.map((s) => ({ s, sh: shingles(s) }));
   let total = 0;
   let out = 0;
+  // Each of the entry's sentences comes back once, however many client lines reworded it.
+  const used = new Set<string>();
   const lines = answer.split("\n").map((line) => {
     const kept = sentencesOf(line).flatMap((piece) => {
       const s = piece.trim();
@@ -53,11 +55,13 @@ export function splitClientLines(entry: string, answer: string, names: readonly 
       const sh = shingles(s);
       let best: { s: string; score: number } | null = null;
       for (const e of entryShingles) {
-        if (clientNamedIn(names, e.s)) continue;
+        if (used.has(e.s) || clientNamedIn(names, e.s)) continue;
         const score = jaccard(sh, e.sh);
         if (score >= SAME_SENTENCE && (!best || score > best.score)) best = { s: e.s, score };
       }
-      return best ? [best.s + piece.slice(piece.trimEnd().length)] : [];
+      if (!best) return [];
+      used.add(best.s);
+      return [best.s + piece.slice(piece.trimEnd().length)];
     });
     return { line, text: kept.join("").trimEnd(), emptied: kept.length === 0 && line.trim() !== "" };
   });

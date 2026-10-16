@@ -26,6 +26,13 @@ describe("splitClientLines (D-226 step 3)", () => {
     expect(r.kind === "split" && r.text).toBe(ENTRY.replace("30", "20"));
   });
 
+  it("puts an entry sentence back once, however many client lines reworded it", () => {
+    const answer =
+      "TSI answers every call within 20 seconds. Our agents are trained for twelve weeks before taking SGI calls. Our SGI agents are trained for twelve weeks before taking calls.\nCalls are recorded and kept for seven years. A new line on quality.";
+    const r = splitClientLines(ENTRY, answer, NAMES);
+    expect(r.kind === "split" && r.text.match(/trained for twelve weeks/g)).toHaveLength(1);
+  });
+
   it("holds an answer whose only change names the client, and one written for the client throughout", () => {
     expect(splitClientLines(ENTRY, `${ENTRY} SGI's callers reach a dedicated team.`, NAMES)).toEqual({ kind: "held", client: "SGI" });
     const throughout = "SGI's callers are answered within 20 seconds. SGI agents train for twelve weeks.\nSGI calls are recorded and kept for seven years.";
