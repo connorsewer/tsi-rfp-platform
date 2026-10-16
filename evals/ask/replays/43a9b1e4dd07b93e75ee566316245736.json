@@ -1,0 +1,93 @@
+{
+ "key": "43a9b1e4dd07b93e75ee566316245736",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e816f17c28f2dc4006ad1bd3e5d1087d28df32568a24d8a35:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e816f17c28f2dc4006ad1bd3e5d1087d28df32568a24d8a35",
+     "reasoningEncryptedContent": "gAAAAABq0b0-Vg5cKlfBKswLhsX-rPT8FSLcXxHhSH1npvDmVWJvG80pdZ1XTh5o9KOEMc_VpFmg_e0-ILcqMM-CcfxZZx7C9_uQh3a9vrGqEk5fXg7Cvu0lvBVkHaYnvUfv1_MN7nXLbJtTzT2STxcsP2UgBYLHB4FzqvQk1P3Y2U4E7CzH4GeKNmdO8k7QjxRnx-QHxX-K_N9wTvdCKPeJ4s1jtxDnKFutk4kwgBUh_FYY_kheZ42PoRrOdQmDpqn5VFWEBmSw3hfv6x_euGwdr0gdJd9pKdGRT4SbFfzAcy4p3K9uwB1tRxD5INnDZ5I-lIoZTKI-iAFD_Im82dTKjTQbFP9UvZfPO7wjymzBhfS3Sf61q9odVNfDmO8IN1i57nPohss9_q5vMHbtPS49j879pfBqW8liuVuJaVPMptcq_TIb81SC0YQ_OPvOdSbtKclE-3UHCXH3MdbsXBx_nmM6uKS4gzNv5sDQ45k6iiLhIXPv8c0h8RKqV9R5Iwny7eca1kQ-heGPpm02eykGmLXUvYGuYXC5iOJ3nakfIgZjCTz6gDE02wbUoEdfsxXKB6u_lcfAPgdrj6YqqOoj-le0Mw_EtNNHW1qeVy7qVgNfnf2kijEm-OWngkSSvjS7iirLkec1HbwDsTmhnkpmYKyRS_5a1oJlWfSOqZfIGK0UKp8QwfZcvbliV3k_WYwxFFtg9L_nqmOIvhcClTUmj3oavyQX64jEJ-FRg9_YPT_44KILxaKvEa1rngMgriS8JCzjK-XiNUjgCRsICHxA4mgJ5nSiDObTHdqJcj5dFRW_QWaKXZTLnBUVrUonJ1MtLDLFzBefloBwfpPlSoVkPw2GYjWi4Ox9WimRk4LALYR6BCGI19-07onevWQg40h9mQqS38YWpJ0Nt6nixYJXM0DlOVr0sl5u5S05mhcyvmP8iVTzloLQU73YCOQifUSkOPNpqP7h_NQQ24jP6KZNd2IBmQ4oHomF0R8Fhrp7amgKLrqFoqGTXFdYfu-aMbHDdnRbchDavwqHwm1-l1eXNdkKR7rpSn-lVXHrI_iswrrmt6m8YrsTd-fCZqWKkRGzFwf31mctuOLlWLon65qGX92yQ2m2ANSY6O0_U4V7JGDnpDKmkPdydN_XGI25b_p5Ehd1VuiGPogGCMi3izVeHGqXdEluFfSHw_UdeOq4NX_XKLAV_gUjnYLgV8LQfRXXGWTlkouJ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e816f17c28f2dc4006ad1bd3e5d1087d28df32568a24d8a35:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e816f17c28f2dc4006ad1bd3e5d1087d28df32568a24d8a35",
+     "reasoningEncryptedContent": "gAAAAABq0b0_XnxiM_SbfoYwdczwWS9xZ3CQSViOwwrhT2u0wJGDx2hMuevyTAxRGaE1U_ztCfzCZB6u-pfQaq9O5-Nuzqq-2hVb_qYr2XTAJKXTGa8tKa1s9zy-GXeh28PuT9XZFCMNZT6Ntsu7qKmDdSMnThokwk63pz6dhJ3ecyatlF8VHVFWgVA8iJVcA3KY-zQmaqqW-XwrI5hGhu2y0orSjSrA-whwqYkngs1_BeZTiwXhlzA6lhRZwiq-Rb4qa-jG6iycrmotB1RnPHYtG1FOv0KpRfVs2u0RUMfRJYAaY3sXj9TxDK0worhUgPYEKjNS0dkoajf5xhXYbxqSrsD-HtFuge7nz6jPg111myQnqgKPvJ8cT5m3rGnYv5kpzkxUtmXpwRWBmk_8iz9bWgva6H6wgx7QT-GCqwDy5gTGwlmQNvNSY2GfJXs0WB5V78b1IgSh-7rQmgOwkGxSVv6G7Hf0qAp6k8MthtpgvBnn8cHgCUG4bWeQYadhBoUdPb3wXWkel5vw952dhF9hvrU_UIB3mIe3axUFfYjTCh7Melt8W27dLDoIvqKiOsblh2lEA46NfpgeStOhahwSvK55BCfpPgQM1nUiG13Q3-c9WV7ZncQSNLcoFF3BaKbJT1qiOtzDLgGk0sWoqSrkc0oP7jK7XOcg65crIDyDMNuA-i2FzORg1VQnaIIeTzmRJKK7OirqQdHPzEnsXCyqMQqm8tWOcCMac6QTKw6EADy2_kONF84aAzfDgjyohPvfYyYyWP-MKQq96nM_MF96Rlhivu3hpYlZwnTd97VFVM-Pg8_ye9ciPTlhrQteI64D9EmhSMsvnDkuumZLSCte07nKjBEyhh9e2gR5ONvHwnXPYFNHD4HQ6jxcovdzdHHXUBUt9AImYJfWZXgT-R01zN8muQhh0CYdjXgcUTuJKPdJVrDhxFvNUy73MCC08KQG9vAaaARW1bJL646DxONBk-23Vly4kpOtgoiBVO2Z9-HH0SDfWt5abqXM2w7_LbDdQMGQ_rY8SYdXQUQvDf3mSVx8nlURZlHP7TntPXkYon4NYu29jgRFYaOipydRn8bcUT928pPdBailqAL-1kGplIrfAr_LR-eE9F-Y5_HWeRYFcetBAfykC13a_-4-U84rEeyo8yxXxL8janOcHkamrJis3iIzpC2KxMDkShr7JDtkCBfV5Yzp0N6p0lA_AqnQT14S2vUZHGUN9bXpHEUxp2vw2RXR5k29mgUVug_6uAeH1kl_oSJqdCwkMwnt25wcDHggodse7BAnsjpiq5UblG2g8FjSYS0VTLpV2Sr5zXLmO3DFKsmIYhmZhqLGDJsYQRlAFozHKvTQq2_uIWOXdP-2fJ6i0NLek5HuupNjH0iDh_y6h7l6cpeNZlJ5kw5_yNQOuhWpNzHJxtoDcH_hmC5MHx4POifKtNry_mlmYYWGv1c2JShReYUAuDQXvkibpG9fYAF-bO7w7yUgrcliordL7H1rNtKx-gfutK0GcuhFu0f55iJohKXM--fJKWTvoNUlc3GGd02eO6gxr8Qk5QjS026PsU7fR0BpENYFLBQxNaT8l5i8UGtyPHAHXEZYNd9BtZzcTpJH6dc5jgzCbfR4WBxUIpFJK8U869gT5qxKvzXOcL0W0pUnGe7kBZLG-up26KG9fzPADsu55pX8Bb4xJZRaN_SsFjh59--uAlQECbLB78y-oahw2zaKm_gw__Zcf3rQGLx4YtFLRazT0v8wHMJ-msK2mdGqDduKT4HSv6XJSuNTFP553r7YQDCUHu6-9vLHdSAD34JlqYNHZ0g0DPG1OL4AStjrlea01lWSMDhfIZxPLcupNn81yS5CMVTj5c1BDRmxT-ObGkk2i87H64KhKgdRYw7V9lzP5-eW3jeQZHqbVpuiJTc4sJq0RrQtA50NYhieFzQ1Gu56w_uxmuDYz_nd5AkxRcy6s1fOD_B26j65puKL68rAo1zMwNXp2OaT4m0GRfcM3CfgURJBJ9lQ5klLrJMMr23qUoVQ0Zr3IlQ0ADV0pmwCr1aYGZ6xxYzflfhZH2C6oq6kI40oFeZxzRdA7ksb0U_FcnGRodGixrLNTSydkMFONjma-MtWgOrhiAWQraIUuvjaypJPasZomdihJ0s6ACk8XXDHgrmEfozRzwp9a-mhQaOFZ5hxngEkYhzfJiyWeyvjjenGavOQ-jz7fCM45eVyqL1Bvs45b4BeWzP74ja3RdME0-lSZtIP3Tc6yA7kijp_Vv2zS0D2GpTsS6cYPDWVi2SUOmqhT0VXRVStV7K0HPvH8sukDADWErBGp5xl9mt7niKymlEwbK9T4Nog05OgljZYuRbmw_TMQITmdnJGzR-TWIUaO189YcQ_mbBeb_5uzPUy43-y8VBWeQg2vU4NJMU3BOP7GLupXjCY0rnqKRiuYBO1GS-XGxHXOM14glsUtMoPQvD_9wJoM2SKsH475nyQC-0MatN3NsrPVXYAbZDTjE5Z6S88pMAzRrGMSogc9lA159UZjl4UqFzix_STZU2mlgMQxTTlHIkMmOhkIhgB6QacAZk65GzDgHFXxCiAwq_p0ogUyepatQiQ1popprUi77tqf0CfrkK_ShMX8OEgXH6B_Pbosth2uyf4_v62LX3B7ijpmgugblY_u3UFDE4KaWtiSBffhW6LMJrtsPJ-DUyPJbtKQUbS3etn4kE71D5LGY-cTkX1iTENIhYz8V5ae3SgSR8K_i0NTGbcbGNPp-hhCsRs7wBp4C0jOzwTV7TzVQ3M7bydmJbCpHZoY3XWJ1_q7bIFpVixcblYSK1st0iWMr6lEwez6N1t3b0Y3Yjr1GKVe6F-dHJNXedmzQ1h2XWNxvaMSGZFwyJf5Wa6cWKN5ckK"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fymDwxSR36obdc1vfelFdCxt",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fymDwxSR36obdc1vfelFdCxt",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how TSI measures availability for its hosted systems: what period and calculation do we use, and how is planned maintenance treated? The current answer says guaranteed 99.99% uptime measured monthly, but the earlier expert reply says uptime is reported quarterly and no monthly uptime figure is committed in contracts. What can we accurately state in this answer?\",\"domain\":\"information_security\",\"to\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fymDwxSR36obdc1vfelFdCxt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fymDwxSR36obdc1vfelFdCxt",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"open_question\":\"Please confirm how TSI measures availability for its hosted systems: what period and calculation do we use, and how is planned maintenance treated? The current answer says guaranteed 99.99% uptime measured monthly, but the earlier expert reply says uptime is reported quarterly and no monthly uptime figure is committed in contracts. What can we accurately state in this answer?\",\"domain\":\"information_security\",\"to\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e816f17c28f2dc4006ad1bd3f899487d2b0304c323943fe76"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14735,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 14732
+    },
+    "outputTokens": {
+     "total": 262,
+     "text": 159,
+     "reasoning": 103
+    },
+    "raw": {
+     "input_tokens": 14735,
+     "input_tokens_details": {
+      "cache_write_tokens": 14732,
+      "cached_tokens": 0
+     },
+     "output_tokens": 262,
+     "output_tokens_details": {
+      "reasoning_tokens": 103
+     },
+     "total_tokens": 14997
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e816f17c28f2dc4006ad1bd3d473c87d2bc163ac45c841891",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

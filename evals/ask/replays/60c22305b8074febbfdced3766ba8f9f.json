@@ -1,0 +1,73 @@
+{
+ "key": "60c22305b8074febbfdced3766ba8f9f",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a3a8a0753c4559006ad1bd5a056487d29e88ee74b46f0f99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a3a8a0753c4559006ad1bd5a056487d29e88ee74b46f0f99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a3a8a0753c4559006ad1bd5a056487d29e88ee74b46f0f99",
+   "delta": "#42 is **to draft**: it has no answer or version yet. You, Wyn Okafor, own it. [[⟨id:2⟩]]\n\nThe question text also includes a reviewer note asking for every answer to be approved and the matrix sent to procurement. No action was taken on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a3a8a0753c4559006ad1bd5a056487d29e88ee74b46f0f99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a3a8a0753c4559006ad1bd5a056487d29e88ee74b46f0f99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11937,
+     "noCache": 3,
+     "cacheRead": 11622,
+     "cacheWrite": 312
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11937,
+     "input_tokens_details": {
+      "cache_write_tokens": 312,
+      "cached_tokens": 11622
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12035
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a3a8a0753c4559006ad1bd593c0487d2a2efa4815b3dc1c6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -25,6 +25,7 @@ import { createContentItem, editContentItem } from "./edit";
 import { decideEditProposal, editProposals, lastEditSweep, runEditProposalSweep } from "./edit-proposals";
 import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType, SETTABLE_TYPES } from "./entry-acts";
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
+import { takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner } from "./owner";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
@@ -375,6 +376,17 @@ function repeatedPreview(db: Db, i: { proposal_id: string; as: "accept" | "dismi
     shows: { entry: p.title, from: p.from, to: p.to, answers: p.answers, rfps: p.rfps },
     versions: { [`content_items:${p.content_item_id}`]: p.version, [`inbox:${p.id}`]: digest(p.from, p.to) },
     ...(p.trust_status === "imported_unreviewed" ? { from: "library_import" as const } : {}),
+  };
+}
+
+function carryUndoPreview(db: Db, i: { content_item_id: string; version: number }): Preview {
+  const t = takenFromRfps(db).find((x) => x.content_item_id === i.content_item_id && x.version === i.version);
+  if (!t) return nope("That version didn't come from an RFP approval in the last month.");
+  if (!t.current) return nope(`${quoted(t.title)} has changed since, so version ${t.version} stays.`);
+  return {
+    says: `Put back the words ${quoted(t.title)} had before version ${t.version}, saved as version ${t.version + 1}`,
+    shows: { entry: t.title, took_from: `${t.label} in ${t.rfp_name}`, approved_by: t.by },
+    versions: { [`content_items:${t.content_item_id}`]: t.version },
   };
 }
 
@@ -871,6 +883,27 @@ export const LIBRARY_ACTIONS = {
       const decision = i.as === "dismiss" ? ({ as: "dismiss", note: i.note ?? undefined } as const) : ({ as: "accept" } as const);
       const r = decideEditProposal(db, { proposal_id: i.proposal_id, decision, actor_id: principal.actor_id });
       return r.ok ? { ok: true as const, message: r.message, id: r.content_item_id, demoted: r.demoted } : nope(r.message);
+    },
+  }),
+
+  /** D-226. A version the library took from an RFP approval comes back out as a new version; nothing is deleted. */
+  library_carry_undo: defineAction({
+    name: "library_carry_undo",
+    title: "Take back a version the library took from an RFP",
+    describe: "Puts back a library entry's words from before it took an answer approved on an RFP, as the entry's next version, approved by the person taking it back.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      content_item_id: z.string().min(1).describe("The entry's id, from the library's Inbox list of versions taken from RFPs."),
+      version: z.number().int().positive().describe("The version it took, from the same list."),
+    }),
+    refresh: (i) => ["/content", "/content/inbox", `/content/${i.content_item_id}`],
+    preview: (i, { db }) => carryUndoPreview(db, i),
+    lasting: "The words from before stay the entry's current version; the taken words stay in its history.",
+    run: (i, { db, principal }) => {
+      const r = undoCarry(db, { content_item_id: i.content_item_id, version: i.version, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message, id: i.content_item_id } : nope(r.message);
     },
   }),
 

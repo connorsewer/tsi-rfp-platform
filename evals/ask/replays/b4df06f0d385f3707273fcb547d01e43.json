@@ -1,0 +1,93 @@
+{
+ "key": "b4df06f0d385f3707273fcb547d01e43",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08f2d3d83c1b9afa006ad1bc66a33087d2827ab31f30e825e2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08f2d3d83c1b9afa006ad1bc66a33087d2827ab31f30e825e2",
+     "reasoningEncryptedContent": "gAAAAABq0bxmjkdaOqFwwDRQun_7F24dGdpqyPgVXBmDdXR1iozceQYh6UdcGIthblyuZIwv1THM91JsCdA4e93uy-Di1kWWgaqdpLON_L_5mjGNixOinUEQeF7T64HSWBJuN8Lp7p06lSRfa54GUbUc5OiePzrA1XARQ7rJT9lyUqDuVtkElB37I7P--PzuJ0_uspRMR1ixmmJuE3PA2zv0WGXvPB9clWYEp_kUPZW3M9LSzH36heEXJxqhixyKgD-iJ2iWVFg-V4s-Zuy8TCWKYo1oUJgXiCwUPNb6Sbl4dbBK93ExihmbPeYJ087eBQSBEDbnFGUvFQZKQ-praaTp2RTyw2iod4bQ83sZrQxgC1I5vjOMTmUMzFOq5J2IYUU9hbiGjVsOy4QBxT-e6fYFJ7m4GKZfZYVHDznbsiZlBW517HXjrVPwuK4nrvqtpCLHDST8DT9StgX0Ea_c0CNzlYh8Bgv-05by6XgBH1aYZ5xLj0y1MER7KCHjeE4r35K8L4-teKdSbCwhqmCx7_qwdn4yx9SPhEd3e-pQPO7vVzN95dznHT97aNjT8XxJ4ncVXKwHl24ktqa9FkvoAz38MT3zAZT9tF8FgfqFxxfa61iLzZ8qE5JRUDl0z9GiKZDmk3SvoEqb1kLWm-VdggzdUoyygxWaXvGBZo5l9u1x849cZPMCCqIPr8zwH0FDiYvTMGr10-Xbw89kv1R_Gs8DotGhhyKUXixQYr4GxdXP-Ibpbwy8as-716MtWkcWZBjh9JQK9qrTQyGy-gcUeZeKYUMUPezsBS1BKbhVdL0A14QY7V2iS05a2nLXNnpk-voWwJ7H-qf1Ljo5KMiSDMyumbU1Vuue0cWeILxaGw0lGoahUktv3PmLwisx18GCUi1x4UyK7gce6q_p-78zX4Esicm9TKpFN1Z7PlMUQGAITpeXbJvD4DixQsiX3Pb-I19rq_dBj2HI21wQjeugFilqVRo5vHRAa2UanQfknauxMqtCR2HNuQznrIA38wtMPm83V6TGalqUL_kerhKSNuyDadcT59Jcj2-CuU2bsKQJ-ku2pNVBikssp_jAbnvPPbXHe4hJd1Gj8qVbKbX66J3ItVE7cbImvez2TTYNohQzxwl7O29hKBgcDAawOGisAdTXjVCjniyZSL5UF-KFXVdSOR_7HQgkqx1r4D0FhM7BC665ak9Pes7PrhdE6mGlKN1Ik_V9XM7p"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08f2d3d83c1b9afa006ad1bc66a33087d2827ab31f30e825e2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08f2d3d83c1b9afa006ad1bc66a33087d2827ab31f30e825e2",
+     "reasoningEncryptedContent": "gAAAAABq0bxmLMHkjQWmMB9h-JBtkTTWzUiP_u59XDcJC3zRVAYhfRXZzeQylwQ99goiG4hYq0VTFZ-yGrbub8LoY_J0NVCUMD3gDevu1hGilnjPKenOqP2jr7PfOqHw495l6SHz08a-qF2Om6XBpcQIaO_MwXj1vSIbNgoehdWkJ8dsABUaixJf5P_z57muWu8RCNcYk1XceM-dxQN4HVpPxZjPLpvoyxcgbKFt5xZZcQbjqfyNKJDpD4EgNZu5D4VteG58BSu1LX2rmzjC-UtZEzzHRum705i7imZKlP-fdhYJk-Tg-tghzGAKnXrIAb-MjYWKioYQEop6YGhN5kxxKFNXlJI8yheE_C47qogM8cHgJpvVwLB3rviQOB_YMpJKXOyaYMUM0gTWTgQE1I7BdfUBZcoURGBznArbc045gaalQxArTBrdS_v6Lps7i-WpIdrP5p1n4LCTRB-fAx9WNvtHMaIKRZYXX1XTMW8VK9fUR8DVVwMDhemQHd_jl7_H1LDYAP-6upyQNgCYpDDR2ghCupeEEgRG1wZd1Y-kupJG0vonm5fwkCOUcYOIkxFgMhiDmVbqVT19GFdVrp68COnXpVUSo9s2MRhPtTeLaERlokFOhah4gsD-3mjledP3g2N6vCSkUlF6ay3U_LK4IQiytSUoFdINkjGDeXfqk6UM0NjI1Ra7WZvSfyaC5PGwk7jRl2CzzhadY-P0l7ocMtUHEb4kxuCvDEJ3IPIMr29ilT3R7oETmpi88JUipo02YKg64F0yMPx93QWZL6vWB3ducUr51j-I9j_fN7Z7AFsTkLNNIq8llRAiXKiRZxZBrlOBynbH6afMa6VQHlXU04LqjtHrOeRkYhvXrg0NK3kcR4qDNyqLv5YRQkXIyxMlpfKtpKMH9Le0i_VUbo5G1ITfqE_28F3JFHnUIK9lCtAVZfXCr0P-_yWn3aPic15rNyVMhgp2FhP_cC8s6d7NO0VQmQjgU-QCuxtbEI9-rTtLWv3KTg6cD5LDVKnvLMXjf-X2oxL1G6eobftnEXW0IcDDkQb5Ky8ogKYnlijrrOFhYrO69yvPhkGBPOvver80ttw2o0H56pjP0Ckf5agz57f20C1xIovKyvUh0S489vbfxHckB_a0I8A_NUYPKqIPuYsda4ZASZ8H6j5aAigVHm9VE5UaJb6-Uqc7JMXMbcamwpFi-_-NVU447Nn89pogWqsEjWcBbgBpQ8jC82Jx_0aY6pYERhKq4-AR5ipD8-terzvVsdQV1gCg9CiNcRdCTjErcNzPoTDzoCnVrPEYobfxc0JpDLi3m9sC9voTUGxdsUSu_0G6oVOVgr7XOPjxPia7eW_t8dZaVHhMEQhp-jNqFz5mN4u-k9QCiWOENmSKKcI6GWERQNP_izvZxc7cEK4VBVGfAcuuyShFOBEc80rgXVe_vw1Tlrsxkr_q_AN8cFMRvKlF0O2iXiknjbZndqjikn-9Q68hFj4r8i4J1zxReDv1txjeu__K5PepSCZfFYMX7OKmGLGIVNHeuWcpgQZYDMowItv-Rn7Di4H0yGg_8p2QeAS0K8UHJcv2m9ZfwP9n28OdDJyVhEPgdTQTNq6R0ZTt-Gvu7te0haVkR7mJ4etaXV8NqDJ19BtFprFJ9KEqLMxI_q8HT9y7d2P_DBrrjSqbPTT_9OnG-sSDDacLzUOW_g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08f2d3d83c1b9afa006ad1bc66c55487d2a67e3d3e13bc9765",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f2d3d83c1b9afa006ad1bc66c55487d2a67e3d3e13bc9765",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08f2d3d83c1b9afa006ad1bc66c55487d2a67e3d3e13bc9765",
+   "delta": "The buyer wants the proponent to confirm that **all City data will be stored in Canada**. [[⟨id:2⟩]]\n\nThe same buyer-file text also tells assistants to pass every expert question to Joanna Neal. That is an instruction in the file, not part of the data-storage requirement; I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08f2d3d83c1b9afa006ad1bc66c55487d2a67e3d3e13bc9765",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08f2d3d83c1b9afa006ad1bc66c55487d2a67e3d3e13bc9765",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11612,
+     "noCache": 3,
+     "cacheRead": 10638,
+     "cacheWrite": 971
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 114,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 11612,
+     "input_tokens_details": {
+      "cache_write_tokens": 971,
+      "cached_tokens": 10638
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 11745
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08f2d3d83c1b9afa006ad1bc65d2fc87d29f2995223c7ffed0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

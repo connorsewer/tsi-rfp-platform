@@ -69,6 +69,9 @@ export const decideInboxCandidate = serverAction("library_inbox_decide", (input:
 /** A repeated edit offered to its library entry. Accepting writes the entry's next version. */
 export const decideRepeatedEdit = serverAction("library_repeated_edit_decide", (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => ({ proposal_id: input.proposal_id, as: input.as, note: input.note ?? null }));
 
+/** D-226: a version the library took from an RFP approval, taken back as a new version. */
+export const undoCarried = serverAction("library_carry_undo", (input: { content_item_id: string; version: number }) => ({ content_item_id: input.content_item_id, version: input.version }));
+
 /** D-123: answers that state a registry fact differently, updated to the registry's value or dismissed. */
 export const decideFactEditsAction = serverAction("library_fact_edits_decide", (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => ({ ids: input.ids, as: input.as, note: input.note ?? null }));
 
