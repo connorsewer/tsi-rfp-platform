@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { isStaleBuild } from "./stale-build";
+
+describe("isStaleBuild", () => {
+  it("knows a page left open across a deploy", () => {
+    expect(isStaleBuild({ name: "UnrecognizedActionError", message: 'Server Action "7fc6" was not found on the server.' })).toBe(true);
+    expect(isStaleBuild({ name: "Error", message: 'Server Action "7fc6279063" was not found on the server. \nRead more: https://nextjs.org/docs/messages/failed-to-find-server-action' })).toBe(true);
+    expect(isStaleBuild({ name: "ChunkLoadError", message: "Loading chunk 123 failed." })).toBe(true);
+    expect(isStaleBuild({ name: "Error", message: "Loading CSS chunk app/layout failed" })).toBe(true);
+  });
+  it("leaves every other error alone", () => {
+    expect(isStaleBuild({ name: "TypeError", message: "Cannot read properties of undefined" })).toBe(false);
+    expect(isStaleBuild(null)).toBe(false);
+  });
+});

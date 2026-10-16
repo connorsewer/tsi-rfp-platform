@@ -1,0 +1,73 @@
+{
+ "key": "1c0001284194e452e064d99771d0886d",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e59c4ad80f6e1e006ad194253eb887d28e8eaf1c6d690a94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e59c4ad80f6e1e006ad194253eb887d28e8eaf1c6d690a94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e59c4ad80f6e1e006ad194253eb887d28e8eaf1c6d690a94",
+   "delta": "Press the card to save your date-format preference for future conversations: “From now on, always write dates like Oct 14, never 10/14.”"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e59c4ad80f6e1e006ad194253eb887d28e8eaf1c6d690a94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e59c4ad80f6e1e006ad194253eb887d28e8eaf1c6d690a94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6124,
+     "noCache": 3,
+     "cacheRead": 5974,
+     "cacheWrite": 147
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6124,
+     "input_tokens_details": {
+      "cache_write_tokens": 147,
+      "cached_tokens": 5974
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6160
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e59c4ad80f6e1e006ad194244a2087d2b958ed13fc7560c1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

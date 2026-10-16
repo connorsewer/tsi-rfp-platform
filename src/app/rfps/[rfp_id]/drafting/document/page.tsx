@@ -33,7 +33,7 @@ import { suggestPlacementsAction } from "../../submission/actions";
 /** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
 
-export const metadata = { title: "Document · TSI RFX" };
+export const metadata = { title: "Document · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

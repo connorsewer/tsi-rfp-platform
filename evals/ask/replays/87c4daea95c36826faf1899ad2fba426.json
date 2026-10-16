@@ -1,0 +1,73 @@
+{
+ "key": "87c4daea95c36826faf1899ad2fba426",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04724064189e2156006ad19433cf1c87d2a1ff0d6b835cbb82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04724064189e2156006ad19433cf1c87d2a1ff0d6b835cbb82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04724064189e2156006ad19433cf1c87d2a1ff0d6b835cbb82",
+   "delta": "Add the wording in **Settings → Everyone’s notes for Ask**. The Team page button below takes you there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04724064189e2156006ad19433cf1c87d2a1ff0d6b835cbb82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04724064189e2156006ad19433cf1c87d2a1ff0d6b835cbb82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7899,
+     "noCache": 3,
+     "cacheRead": 7844,
+     "cacheWrite": 52
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7899,
+     "input_tokens_details": {
+      "cache_write_tokens": 52,
+      "cached_tokens": 7844
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7926
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04724064189e2156006ad1943321f087d2ac5389b0f8a1d6f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -45,7 +45,7 @@ describe("the live region's words", () => {
     const done = turn({ status: "done", live: false, parts: [text("Two are due.\n\nThe third waits on Dana.")] });
     expect(heard(done, spend, "America/Chicago")).toEqual(["Two are due.", "The third waits on Dana.", "Done."]);
     const asked = turn({ status: "done", live: false, parts: [tool("ask_clarify", { ok: true, asked: "Which RFP?" })] });
-    expect(heard(asked, spend, "America/Chicago")).toEqual(["Which RFP?", "Ask is waiting for your answer."]);
+    expect(heard(asked, spend, "America/Chicago")).toEqual(["Which RFP?", "Signet is waiting for your answer."]);
     const stopped = turn({ status: "stopped", live: false, parts: [text("Two are due.")] });
     expect(heard(stopped, spend, "America/Chicago")).toEqual(["Two are due.", "Stopped. Nothing after this point ran."]);
   });
@@ -57,10 +57,10 @@ describe("the live region's words", () => {
     expect(words({ status: "paused", note: "Paused at $0.50." })).toEqual({ says: "This turn has used $0.50. Keep going?" });
     expect(words({ status: "paused", note: "Paused at $1.50." })).toEqual({ says: "This turn has used $1.50. Keep going?" });
     // Keep going goes on to the next 12, so the sentence counts the steps rather than calling them the most a turn allows.
-    expect(words({ status: "paused", note: "Paused after 24 steps." })).toEqual({ says: "Ask has taken 24 steps on this. Keep going?" });
+    expect(words({ status: "paused", note: "Paused after 24 steps." })).toEqual({ says: "Signet has taken 24 steps on this. Keep going?" });
     expect(words({ status: "paused", note: "Paused at $0.50. Continue?" })).toEqual({ says: "This turn has used $0.50. Keep going?" });
-    expect(words({ status: "paused", note: "Paused after 12 steps. Continue?" })).toEqual({ says: "Ask has taken 12 steps on this. Keep going?" });
-    expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Ask paused here. Keep going?" });
+    expect(words({ status: "paused", note: "Paused after 12 steps. Continue?" })).toEqual({ says: "Signet has taken 12 steps on this. Keep going?" });
+    expect(words({ status: "paused", note: "Step limit" })).toEqual({ says: "Signet paused here. Keep going?" });
     expect(words({ status: "over_allowance" })).toEqual({ says: "Ask is paused until Monday." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
@@ -84,9 +84,9 @@ describe("the live region's words", () => {
     expect(failed({ wrote: "cards" })).toEqual({ says: "The model didn't answer. Its cards wait for you." });
     expect(failed({ wrote: "stays" })).toEqual({ says: "The model didn't answer. What it did before it stopped stays." });
     expect(failed({ wrote: "nothing", retries: 2 })).toEqual({ says: "The model didn't answer. Nothing was changed." });
-    expect(failed({ wrote: "nothing", retries: 3 })).toEqual({ says: "The model didn't answer. Nothing was changed.", more: "Ask has tried this 3 times. Ask it again in your own words." });
+    expect(failed({ wrote: "nothing", retries: 3 })).toEqual({ says: "The model didn't answer. Nothing was changed.", more: "Signet has tried this 3 times. Ask it again in your own words." });
     expect(heard(turn({ live: false, status: "failed", note: "Ask lost its connection", wrote: "undo", retries: 3 }), spend, "America/Chicago")).toEqual([
-      "Ask lost its connection. What it did before it stopped stays; Undo this turn takes it back. Ask has tried this 3 times. Ask it again in your own words.",
+      "Ask lost its connection. What it did before it stopped stays; Undo this turn takes it back. Signet has tried this 3 times. Ask it again in your own words.",
     ]);
   });
 });
@@ -126,14 +126,14 @@ describe("a turn that needs the person", () => {
     const read = turn({ status: "needs_you", note: "Choose the owner.", parts: [tool("page_read", { ok: true, path: "/rfps/r-1/drafting", page: "Draft › Answers" })] });
     expect(needsYou(read)).toEqual({ says: "Choose the owner.", href: "/rfps/r-1/drafting", place: "Draft › Answers" });
     const opened = turn({ status: "needs_you", parts: [tool("page_open", { ok: true, path: "/rfps/r-1/review", page: "Review" }, { path: "/rfps/r-1/review" })] });
-    expect(needsYou(opened)).toEqual({ says: "Ask needs you before it can go on.", href: "/rfps/r-1/review", place: "Review" });
+    expect(needsYou(opened)).toEqual({ says: "Signet needs you before it can go on.", href: "/rfps/r-1/review", place: "Review" });
   });
 
   it("falls back to the page the question was asked on, and never links off the app", () => {
     expect(needsYou(turn({ status: "needs_you" }))).toMatchObject({ href: "/rfps/r-1/plan", place: "Plan & assign" });
     const away = turn({ status: "needs_you", context: null, parts: [tool("page_read", { ok: true, path: "https://evil.example/x", page: "Elsewhere" })] });
     expect(needsYou(away).href).toBe(null);
-    expect(endingWords(away, null, "America/Chicago")).toEqual({ says: "Ask needs you before it can go on.", more: undefined });
+    expect(endingWords(away, null, "America/Chicago")).toEqual({ says: "Signet needs you before it can go on.", more: undefined });
   });
 });
 

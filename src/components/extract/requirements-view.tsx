@@ -46,7 +46,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { obligationPhrase } from "@/lib/extract/obligation";
+import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -73,7 +73,7 @@ export interface EditActs {
   unmarkGate?: Act;
   gateCategory?: Act;
 }
-const KINDS = ["question", "instruction", "boilerplate", "heading"] as const;
+const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
@@ -140,7 +140,7 @@ function common<T>(values: T[]): T | undefined {
  */
 /** What the other read called a row that stays a question, as words in "the other as …". */
 /** A kind in words, as a read gave it. */
-const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
 export function RequirementsView({
   rfpId,
@@ -392,8 +392,8 @@ export function RequirementsView({
           </button>
           <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
-            <MarkPickedAs rfpId={rfpId} ids={[...picked]} change={edit.kinds} onDone={() => setPicked(new Set())} />
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
+            <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
           </span>
         </div>
       )}
@@ -503,7 +503,7 @@ export function RequirementsView({
                   <TableCell className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", r.kind === "boilerplate" && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
@@ -583,7 +583,9 @@ function Detail({
   const zone = useZone();
   const g = row.gate;
   const heading = row.kind === "heading";
-  const meta = [heading ? null : label(row.mandatory), heading ? null : label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
+  const lead = row.kind === "lead_in";
+  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : label(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -648,7 +650,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category, kind: row.kind }]} mark={edit.markGate} relabel={edit.kinds} />}
+              {!g && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[{ id: row.id, name: row.label, category: row.category, kind: row.kind }]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
@@ -753,14 +755,15 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
 }
 
 /** The kind a read gave, as the choice reads: "Is it a question to answer or an instruction?" */
-const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
+const KIND_CHOICE: Record<string, string> = { question: "A question to answer", instruction: "An instruction", lead_in: "A lead-in", boilerplate: "Boilerplate", heading: "A heading", furniture: "Boilerplate" };
 const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
 
 /** A row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
 function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
   const [pending, start] = useTransition();
   const router = useRouter();
-  const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!])];
+  // D-221: boilerplate that ends on a colon may be a lead-in the response carries, so that is a choice too.
+  const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!, ...(row.kind === "boilerplate" && readsAsLeadIn(row.text) ? ["lead_in"] : [])])];
   const pick = (kind: string) => {
     const fd = new FormData();
     fd.set("requirement_ids", row.id);

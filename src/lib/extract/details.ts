@@ -15,6 +15,7 @@ export const REQUIREMENT_CATEGORIES = [
   "legal",
   "contractual",
   "pricing",
+  "finance",
   "experience",
   "references",
   "implementation",

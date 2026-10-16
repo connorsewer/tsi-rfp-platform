@@ -16,7 +16,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
 
-export const metadata = { title: "From RFPs · Library · TSI RFX" };
+export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

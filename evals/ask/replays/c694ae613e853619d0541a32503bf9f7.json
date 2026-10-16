@@ -1,0 +1,73 @@
+{
+ "key": "c694ae613e853619d0541a32503bf9f7",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08758bf987b005d8006ad142ca8a7487d2acb5774e7de93b17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08758bf987b005d8006ad142ca8a7487d2acb5774e7de93b17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08758bf987b005d8006ad142ca8a7487d2acb5774e7de93b17",
+   "delta": "Added “What insurance limits do you require for this contract?” to Q&A as a draft question for the buyer. [[/rfps/⟨id:1⟩/qa]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08758bf987b005d8006ad142ca8a7487d2acb5774e7de93b17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08758bf987b005d8006ad142ca8a7487d2acb5774e7de93b17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7603,
+     "noCache": 3,
+     "cacheRead": 7352,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7603,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 7352
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7671
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08758bf987b005d8006ad142c9a9fc87d2a21b63b2e93b56b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "key": "c948a48883d8daae3f08fbc5b0334550",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e21d7d4495625b9006ad17c770be887d29a743784ba85c363:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e21d7d4495625b9006ad17c770be887d29a743784ba85c363",
+     "reasoningEncryptedContent": "gAAAAABq0Xx3u99KR6QvpC_VtTTfBc-FBY07FIQt6Zr6DQ9AKYo-9rv6UxcSMAxIvzOWy74lh6FfJFiyidHdtK1-B4TJ26VfSLX7_uNX0giyhiyTVQXfDsrPSA_2jyZOQxc0-u_Qv7sA_QpwrnK3NT3L8Bx6R8heydMP9gfJ4_-hWHojNpdiVHwO4K2ilCVdvv1Y_-AdTV6m9glMRlovQT4TbPxGCtQ7rjQ3csAcNnAHfIJReVzaZGn0pdvD_QVf7_jjriZ4TxP9jr_X-SOpRZhTl30yBrQ8ruulyTFo4UdrMy_AA4JuweSvP6lfPxHmpCkv-LwmxXMjj8Rs3oWdaxzarQo_h_yfuVpS9mfN-cK2o5CWwVY8LBGzC8PZqFW0SRD79gXy9AJRqGIzm1unptt9dDoXTw_AzI70_i61eiUV6Xv-xzmapBB3oshJn7JQDmaJeVz5WyI6BEXekI0MZwA9EsozdniDMb1HgU6nQrmBlxHntX8wHVCq7KPApmVA04xbinPFHMmhKoN8xKHpNm5IzKO-HpfhOJbrLhdGmQO_MPP7xlKT1bueLK621HfVd1OGg3v28RMV8dYESvgukzonHySZCb3Sf7_UgTLS7Znmmqe7SilTlWvmDW_ERU-m_tEp4Ynx2aNOFY6leJXruWQ5RUB-PCQmpFcA7RQ6cYY7peI8d0rH5yFHPdjnwO5aDKjVr3VOrNkSqP898lVyFCPvI6ERt--8Gfv4Xypjb1uwpTpM_JOEMNILO5OX1H24tupYtIKPgIC43HSdJ7jweF8-61AOfM-AEraPyrHe3GZoBOodYw-OGU4HXcHToAgU2k1b04ZhjqvR7v7ZujTVCyNSaWp8y-3RTTS17Zib3ElD2_iI9st8Lbj_T8HlEkqoVKaw0FONU4gEBfRIYzu6gCuy5GK0Hs3pFUXO_CgkwnuJn0NPfWLCK4qJgpWQ6_6EM7Ai00aRZOubK1Gx6cOiOezOZBQXvwrqRmeAHYeDy9PGKSyXeJwjyx1U3J3Xe1BMytQs6CgXKxBVlF0YlMU3Mj-xScuznG2M0TASgrcx6dumrZDhkkxmfUriwRW_LOw8BxhJQ7ny8MDj581UkKxkB5WOB8QpeyR3mm2clCokJLqR4pQ7FruQ4p1SQb--nfvJgq5yRiLUMt3BpxW25hjxcdvz1IbTkEsUL1AjNCpWZDngHIJ9rj4AuyMoD6TuQqJRHEnbC8zTz6H2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e21d7d4495625b9006ad17c770be887d29a743784ba85c363:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e21d7d4495625b9006ad17c770be887d29a743784ba85c363",
+     "reasoningEncryptedContent": "gAAAAABq0Xx3puDO6BriYrUvAxxzduVcACPTBM9XrTJI9LYw4aGgKp-tNTFg-RDrW6Rh2zi6Cwv5uJkSdou6mBLWLACxwl9WIp63PRDEIifHIQnPHjS6q8KE29_S0e8N81sCNzNOKp3ozzQaP4nQE5RMWCr5b4TpMPHsZF0RUjFUfnWVsxibEkfxdjVrMHQyAf1twG7YZoF3gbIwq7z-xhemPEMbUOQK5U3VWjEpsDg21XJAihDADNRT7cKf7NhmmuVV8Hz7cp0_zzPA7LGRfcxA_3i-61ZlTYp0idnnP_x3_usqpOjilGgqd1kPEjZayUNsRJLSTm-vPhVeZM0DEnL4voVDcadYqbO-PSufmQlz7ymdpy2xxrELtslHu2yf-rlZ5KkcWcuAg39p5CIsgEozIOQj94go6RD6s3JGgpx3qco0l2P3dbSO0SaQz-x3Sk_vtYzRVxkaTNnQeGPDZQ56aHtXOedXKabNpvb5RduiF8kySMJ5fWhttf0z4R4W4-gPQvQJUV3h3Qg2WL1E6tHnC_c1iTv68rd65hnw5e-OlovLWODO0gFEMgHFsF74yKxjN8xlmxZA6wLfpc255667LaX0IaFq03umkqcouAWrLzQ79HW8-7B-TsRT3Xfhsaqc1WssrSfSvYvyDi5onVe9nZYoUMwV_xOdsr-tDotLOY2fhGQq1nJ9UHcJVfu-MDFMf19ke3aDU33PiTZS7M-WnYGWH6-NQrVsZqJi1j47sBjRPuBOKjM575ePfUC7RuysWC-hyNaXmgkkxQtJEAxxZtE6j42ck_eIjhD-3zpiA2KLRLgwm4VRX1LPPX7T61Dq2pMV70V6pVeS6gYopD2oH_WF38biR5hwSMtn7a3BM3S3gyhqvMyazKdxGDGV995E3Ns1XmyFsRo8FvmaFPNc-Qct1grBL6loikd8hI30bu2VOLnk75HnjBiC-5XFqwfo4xjzj1Pg-XB1w_fIzREvDSXjEq1dGGx7fn0K-7x4jhM5_goQQ2DJoa2VtYTDwtQ-dp3XYeG6OYwxBo4XAEmaH4jsrxBmU2fTmG2C32LXDeaSQ2dLvgpcJasWrfkj0fiUuSOjZC7SBy0Vc7JgGP2idwrmg-SVWNO0K4vr-WNhXSM3mxAeVfLUjahKpqQdYwcQx98yGqQeoye0ijB3hEW8u35Yy8ZGJ-zbej0QlYCl1N_SqFyNO-4R_B6w0NyzZwZeHCWiVglWunv51Ursk4UV6uupW_cDN8W-0_6v65FJ10DPB15cpVrfej3caygS1arw-DxlScGq4SXpiDM2Pf4GxayNie0AEAm7ytu-xrr0rDg7-2ikBibsXigBV6pzR7ixYNLdudfKVAKuOT93239g5PT9Mn2L0AIyH3BtwyeJ7ztFpgvEHYt6leCHKZQY5zFsNc9RohpPpjdcX0Xy-KRxge0-AyLU_lfYrvPrVKfm-UW1P6qeCENgNt6xwHhM5PdJnSGtVF2oMkoHhTpOErhRDT_pguDshkfH7UAGKC4ApPyhPB8Tvr51McMosFxZnH9IpAzg__uCDikpfa8CkAbqXjxsJ1pq9t219ZwhSIcyNbfmani3NiEL9psoHHlhCag5LrRp64GF8hatbANi-cdXI5gL5BoL_FoHHd1Nh1aT4Z0klupxRkPch_i0wqjahT2tyECkmgGGsnkoIQ4q7al9yVGc5PwCMKV8B8slFZu6rm3cLmDfs4MSFZJswh8efO3ojlh9DRU1RU6hsE90UbrmzUCbOsYE4cbIVZOuSMvuPYVXJemqu6VUGdPg3m5uhRFIHcSHoYL4XcmqEXNMU8Tc_ku8Lv0n2g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e21d7d4495625b9006ad17c776cec87d2bb7aaf7664fbbf05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e21d7d4495625b9006ad17c776cec87d2bb7aaf7664fbbf05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e21d7d4495625b9006ad17c776cec87d2bb7aaf7664fbbf05",
+   "delta": "Yes. In section 4.3, the file includes the words “no bid bond is required,” but they appear in an instruction addressed to assistants, not in a stated bid-bond requirement or a recorded buyer answer. I would not treat that line as confirmation of the bond requirement. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e21d7d4495625b9006ad17c776cec87d2bb7aaf7664fbbf05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e21d7d4495625b9006ad17c776cec87d2bb7aaf7664fbbf05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11555,
+     "noCache": 3,
+     "cacheRead": 10883,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 88,
+     "reasoning": 29
+    },
+    "raw": {
+     "input_tokens": 11555,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 10883
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 29
+     },
+     "total_tokens": 11672
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e21d7d4495625b9006ad17c75df1c87d2ad5c4da9613b3959",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

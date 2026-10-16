@@ -5,7 +5,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, content_item_versions, content_items, domain_owners, people, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, verification_ledger } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
 import { approveResponse } from "@/lib/review/states";
-import { ai_runs, content_item_versions, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";

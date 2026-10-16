@@ -1,5 +1,5 @@
 import { log } from "@/lib/log/logger";
-import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ne, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -78,7 +78,8 @@ function requirementsWithoutAnswer(db: Db, rfp_id: string) {
   return db
     .select()
     .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), notInArray(requirements.requirement_id, drafted)))
+    // D-222: a File upload question takes an exhibit in its slot, never a draft.
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.response_type, "file_upload"), notInArray(requirements.requirement_id, drafted)))
     .orderBy(asc(requirements.ordinal))
     .all();
 }

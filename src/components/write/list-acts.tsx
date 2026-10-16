@@ -55,7 +55,8 @@ export function ListActs({
   running: boolean;
   draftAll: Run;
   stop: Run;
-  lastTime: { year: string; ready: number } | null;
+  /** `from` names the bid: "the 2023 submission", or "the cancelled 2026 bid" (D-224). */
+  lastTime: { from: string; ready: number } | null;
   startFromLastTime: (rfp_id: string, actor_id: string) => Promise<{ ok: boolean; message: string }>;
   /** Answers nothing asks a person about. */
   clean: number;
@@ -149,7 +150,7 @@ export function ListActs({
           <DropdownMenuContent align="start" className="min-w-56">
             {lastTime && (
               <DropdownMenuItem onClick={() => !pending && call(() => startFromLastTime(rfpId, actorId))}>
-                Start {count(lastTime.ready, "question")} from the {lastTime.year} submission
+                Start {count(lastTime.ready, "question")} from {lastTime.from}
               </DropdownMenuItem>
             )}
             {clean > 0 && running && (

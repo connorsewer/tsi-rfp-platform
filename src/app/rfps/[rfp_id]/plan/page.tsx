@@ -64,7 +64,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { Tip } from "@/components/tsi/tip";
 
-export const metadata = { title: "Plan & assign · TSI RFX" };
+export const metadata = { title: "Plan & assign · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

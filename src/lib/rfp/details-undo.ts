@@ -20,6 +20,7 @@ type Column = keyof Rfp & string;
 const COLUMNS = new Set<Column>([
   "rfp_name",
   "issuer_name",
+  "client_short_name",
   "solicitation_number",
   "line_of_business",
   "entity",

@@ -15,7 +15,7 @@ import { appWords, readWordExtras, type WordExtras } from "@/lib/export/word-ext
 import { count } from "@/lib/format/count";
 import { fromWordLine } from "@/lib/comments/word";
 
-export const metadata = { title: "Changes from Word · TSI RFX" };
+export const metadata = { title: "Changes from Word · Signet" };
 export const dynamic = "force-dynamic";
 
 /** The changes an edited working copy proposes for this RFP's answers, each accepted or rejected on its own. */

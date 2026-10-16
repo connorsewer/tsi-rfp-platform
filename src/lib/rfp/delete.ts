@@ -209,6 +209,8 @@ export function deleteRfp(
         );
       // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
       t.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${id})`);
+      // D-222: an exhibit's files hang off the exhibit, which is the row with the rfp_id.
+      t.run(sql`delete from exhibit_versions where exhibit_id in (select exhibit_id from rfp_exhibits where rfp_id = ${id})`);
       for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
       // Writer view W2: a fact's value kept for this RFP is keyed by scope, not rfp_id.
       t.run(sql`delete from fact_values where scope = 'rfp' and scope_id = ${id}`);
@@ -226,7 +228,7 @@ export function deleteRfp(
     tx.update(ask_turns).set({ note: ENDED_BY_DELETE }).where(and(eq(ask_turns.note, ENDED_BY_ERASURE), eq(ask_turns.finished_at, at.toISOString()))).run();
   });
 
-  if (dataDir) for (const dir of ["packages", "exports", "uploads", "ocr"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
+  if (dataDir) for (const dir of ["packages", "exports", "uploads", "ocr", "exhibits"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
   return { ok: true, message: `Deleted "${rfp.rfp_name}".` };
 }
 

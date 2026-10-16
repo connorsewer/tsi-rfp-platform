@@ -3,7 +3,7 @@ import { createTransport } from "nodemailer";
 /**
  * D-142. How the app sends email until Entra (docs/work-orders/WO-entra.md): an SMTP relay named
  * by two Railway variables, SMTP_URL (`smtp://user:pass@host:587` or `smtps://…:465`, the
- * password URL-encoded) and EMAIL_FROM (`TSI RFX <rfx@example.com>`). Any relay works: a
+ * password URL-encoded) and EMAIL_FROM (`Signet <rfx@example.com>`). Any relay works: a
  * Microsoft 365 mailbox with SMTP AUTH, SendGrid, Resend or Postmark. Microsoft Graph's sendMail
  * would replace this file once the app registration exists; nothing else changes. EMAIL=off
  * stops every send whatever the setting says.

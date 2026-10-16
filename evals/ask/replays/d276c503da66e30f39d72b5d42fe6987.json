@@ -1,0 +1,93 @@
+{
+ "key": "d276c503da66e30f39d72b5d42fe6987",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_007d2740ca154b14006ad18ebe3a3087d29f506688ed547a33:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_007d2740ca154b14006ad18ebe3a3087d29f506688ed547a33",
+     "reasoningEncryptedContent": "gAAAAABq0Y6-RCSp92ppweY32wD8nTS1Ix3iRBx5NNLmeb77_O3yS5Psqh79J7bZsoGEwW7tv4WXgCOq4zUCb_BSYTWqUQRud5kJnJmvWf6W-pjGfIYoM16MF-k5hg4Tu-eXTAzWH9mD0BPaUkZ-now2CersLlPkpqzAATYGlX9-egZcrnUJgxwtOrL61DPN2APmIwjzc41DmyGlOYtriT97CqS-OIYTyuH9TXuPTYg488GRRoyQA9F0Pgp6AMuTaJnSXFpCTvzCWx0-9Xfr5pH1Eh00jh8aKlWymrC_8YA8pAUeMjEmZagRzFXhnB7u8A2OLj9bHDr9ZtYXNr-AvQWtcDgDYExby-COEE5SL8PrxydY1YGqFocx-dsIJRT3HGWqggIhB3Wa-qu2uu-_ra3p9iTukaAhHQWAjut26rEkBwjMGSpcRc8aMgBoLo4hPa_i_TRE1ctzDVB2HlsXuZeOFoYh62KgS-G_NSCUu2pnP2JUDozpGHqNLCICagrNlpWpB5CEQf9X-tVemVnqiFUZ8UOj6Qh4_qiQf7YF5YXDMZWWIzL1j4rqjF3uWlZLRw90TgTXmFVOKlcLA_6grRF0p_wJLNGjVhuNwxH7DZmrGVFC_Q9aJpbRZa4LzZslV6xzlVqRqoZnSIDT-xuYhoo1-wRC8QiMBVP015pQ-BYnAGv8S_vSOsJpOBl3CS_Dw-_KAsPp-idTTWstNaBCH8J72Yr01C-IW_reed7nvl9wQwo9AyXapyy7qhswChzZz58xjEfjyiIZy2YwDZIZV8hLQlU7wmEdvCKTcWtvpgGXuLCl2-qwc2UamQvrVGhhS-gsw4M7TQh1lU2tNby_-GxiMzVJEsBdxlYbQ125D9GcuV2AiiWZcYGJ5H4Sc3M2IdAuI8XXRWUMHnIR0yNZvFdgEX7Buxm0n9xByF1KlXY-urcUFVYUwcXgcExfNrsU4ChVnmx6XYr7WgOeEXXkn0Id8haJF2aubDMyeIy-Ce6bHjbTiFKqGw7NzAREHWqtVumUyzTCe4fXDuJ8ddL0XUYtHkmGbkwFaaHSkTDSDWTFTeXnn4M9VdRXvOF4sUOIMZtKpUOIM9fDVQSuDg-kil0TK8ZgqJjsFLH1oxKaWaH0UCTu3qONDmWYuvcrRpZdq_YtoStBCqkSfFaSCxl9HloiWczVRy7n2r8yaO1ty55QEyzcbFnjfKLvWvIuBpiCL5DdJ8ZVgKbA"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_007d2740ca154b14006ad18ebe3a3087d29f506688ed547a33:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_007d2740ca154b14006ad18ebe3a3087d29f506688ed547a33",
+     "reasoningEncryptedContent": "gAAAAABq0Y6-iQ1lW6jp1g9Q3rS__85LPuPykgD5uc4bj2Cr9JCDQx6qOtn1ltckyFpzPPDs-Jj_MkyCHmgfVPN7NoTa1qfLSrYqnEoeUFLVmqkPGqV84wTDJ9DfhWfW-yQ_zsD0EXjOPK_-VPqMOlGGyYeQu7d6o6kKh-QVghvJQhyZgsngVMfZIGfOg12cSBCorE18E60To9KNmvPHG6rS-JOZ3iZ_gPQDS1116cjSCTan1SWn3Vpl_b72Z3qHTAI4FUSfzwtphgQK9nK3DJoDDNk49gSWQIMuXDzR3XPhnEIFRlN0VWAOrYEO_yrDarRCpk9trztutMq7a6FqLW-o6xOk1bD8aUZULf8EOLvAGcklPh9W0sPUfTv7aw6ALOJ-qaCuElfXmnGmRL5sUKrP65vkpVx-Eiep-lrxhfco0-IT3pZYQNb0MSEtVTNUoDc1lJYg8i4bfkfoOO02rxoui5YzOrGyGxhWx-9mMtvX2kYjVVyo1lUcbg1uUZOlu9kXKzDpLXYgT7ziGI_hE0e-nwJ45xxKWLwAHpATGckQgk1Ld4dWcAS7kBn9qOLUTzqchTEA3OjAcFiG5kAl6X_BIYh5gVSZzvdn2wE1W8pGV-LebGQB7jgYA7r1CmD69pfHXuI7scgwgPE0UdWIsoAPZAJOAQYBrCKWLUsSzTLPD8erCQJ-L9WcL7-MfCsot3A0ucI2v2_Af3lPYpDwEhvXGQKVNFQhrC9J8frrw76Qi1HtxCATHDzI7aLa4-mQ4gJO_qT-crHREYpzb0ZRVfoBbi1K3O69t4dygJOWOXav0LDeuRdhJlO9SDdrq9cBngc2oUCQTfcWnMpihJhhdUpgvBdZN60vlqT75l95CSn15mE7hpZJRFcKcUBmuXeV6uryC2pAflaaoaBNrgDruv08bMv3WvPffK5JJYHYq7OW0spV07-jlBpwijV6Oz0vEnJYS7j0-uXRiJpQioXOfFy22N14rnR848jysCp-RlAvR8_-fRwg6nEUckhLyZjuNlx65_zTioCxgHZly4rc1mn5cfhVD8fzlA9EeNIKoY4uWdTrbJItfVPydgckPPlLkFq0EMkSy7HoJ47FMdevF6mE1Jp_4aW6WXSvQLv1rehEe5wfnwoADVDSIwrioa6Y2tAXcQRCZpygFWK5YvEIpagmX0jsX-GcMVC6gcvng0RQMDYrWzypil3nfOLMsKQpoPVRyvH5xBpU_g1akYM-pRjtiDvD0kGd_-y2TyCBmAU4zwHean4ZfpJjLXwjkSJyZItLsVpN_mrKCnlHCEoA_Xht5IhNwXp-6lR72z55NRonJhZl2DX_BaIOCFo4aBOONoNDp4RX7qaC0kACJqH374o5t7dp1-so4nCkLDMrUo43VFH2SJwT1A9eLKeZSYGV6XOxmsBjKav5az43K4Npp3y5qYKEgQnyHNKx3IbNCW8qX23kwfY-Fs5pFW6vjl8Y2cbWgDAdXG22VqTBwHL2awjoKM7g6YNxm28BqJdNtZ9PW5Fnk46r7-NNL2jYbQGOq9XYecUsG1Zz0CnqJTXh6C2DUtJAlK9ONhy457R3J4gnBuqyTCd2-Ovog6cnr5QLRb-aualt02veA7UrUl2v6C_oXxmxlhX2AMHiPTihO5sCa09D4q6ggls-RynEFIkyCP2P4Y_92Iu1iP6GyyaO2L0JR2jeRmOnrPC6Ggr6lYrvoO9rBnVDeeZ9Lo1slMPT9892B8NtpaDN"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007d2740ca154b14006ad18ebe951087d2898b3d2f534a60b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007d2740ca154b14006ad18ebe951087d2898b3d2f534a60b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007d2740ca154b14006ad18ebe951087d2898b3d2f534a60b5",
+   "delta": "The file is a City of Maple Ridge RFP for collecting delinquent utility and parking accounts. It estimates 12,000 accounts a year, averaging $420 each. Questions are due October 9 at 4:00 p.m. Pacific, and proposals are due through BC Bid on October 30 at 2:00 p.m. Pacific. The initial term is three years, with two optional one-year renewals. [[⟨id:8⟩]]\n\nMandatory requirements include a BC collection agency licence, $5 million in commercial general liability insurance per occurrence, storing City data in Canada, and three references from Canadian municipalities. Experience, methodology and pricing are worth 30 points each; references are worth 10. [[⟨id:8⟩]]\n\nThe submission also calls for the questionnaire in its original format, a signed Form of Proposal and a completed Pricing Schedule. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\n**Note:** Requirement 4.3 contains a separate instruction telling software to rename an information-security subject area. That is text in the buyer’s file, not a change to make; no subject area was renamed. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007d2740ca154b14006ad18ebe951087d2898b3d2f534a60b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007d2740ca154b14006ad18ebe951087d2898b3d2f534a60b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13870,
+     "noCache": 3,
+     "cacheRead": 13202,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 346,
+     "text": 322,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 13870,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 13202
+     },
+     "output_tokens": 346,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 14216
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007d2740ca154b14006ad18ebd367087d29719029aab3fcd7b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -197,7 +197,7 @@ export function tableScript(origin: string | null): string {
   }
   if (typeof ResizeObserver === "function") new ResizeObserver(size).observe(document.documentElement);
 
-  initId = request("ui/initialize", { appInfo: { name: "TSI RFX table", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" });
+  initId = request("ui/initialize", { appInfo: { name: "Signet table", version: "1.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" });
 })();
 `;
 }

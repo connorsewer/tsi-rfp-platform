@@ -712,6 +712,9 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   ask_note_add: () => "/settings",
   ask_note_edit: () => "/settings",
   ask_note_remove: () => "/settings",
+  // D-222: a file attached in Ask lands on the RFP's Exhibits view.
+  exhibit_add_from_ask_file: (r) => r && `/rfps/${r}/exhibits`,
+  exhibit_new_version_from_ask_file: (r) => r && `/rfps/${r}/exhibits`,
 };
 
 /**

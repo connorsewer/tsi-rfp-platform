@@ -27,7 +27,7 @@ import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed } from "@/lib/rfp/lifecycle";
 
-export const metadata = { title: "Checklist · TSI RFX" };
+export const metadata = { title: "Checklist · Signet" };
 export const dynamic = "force-dynamic";
 
 const DT = "text-meta text-muted-foreground";

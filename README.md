@@ -1,4 +1,4 @@
-# TSI RFX Platform
+# Signet (TSI RFP platform)
 
 One Next.js app (App Router, TypeScript, SQLite) that takes an RFP from intake to submission and
 outcome, with a library of past answers, an AI assistant (Ask) and an agent endpoint. It runs on

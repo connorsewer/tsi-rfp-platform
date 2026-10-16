@@ -71,6 +71,7 @@ const DetailsInput = z.object({
   rfp_id,
   rfp_name: detail("The RFP's name"),
   issuer_name: detail("The issuer"),
+  client_short_name: detail('The client\'s short name the drafts use, such as "FAU"; empty clears it'),
   solicitation_number: detail("The buyer's solicitation number"),
   line_of_business: detail(`One of ${LINE_OF_BUSINESS.join(", ")}`),
   entity: detail("The TSI entity that bids"),
@@ -97,6 +98,7 @@ function detailsOver(rfp: typeof rfp_opportunities.$inferSelect, i: Details): Om
     rfp_id: rfp.rfp_id,
     rfp_name: i.rfp_name ?? rfp.rfp_name,
     issuer_name: i.issuer_name ?? rfp.issuer_name,
+    client_short_name: keep(i.client_short_name),
     solicitation_number: i.solicitation_number ?? rfp.solicitation_number ?? "",
     line_of_business: i.line_of_business ?? rfp.line_of_business,
     // An RFP the CRM brought in may have no entity yet: the save needs one, so it takes the line's usual one, and the card shows it.
@@ -256,7 +258,7 @@ export const WORK_ACTIONS = {
   rfp_save_details: defineAction({
     name: "rfp_save_details",
     title: "Save an RFP's details",
-    describe: "Changes an RFP's name, issuer, number, line, entity, dates, type or values; every field left out stays as it is.",
+    describe: "Changes an RFP's name, issuer, client short name, number, line, entity, dates, type or values; every field left out stays as it is.",
     class: "do",
     who: "super_admin",
     undo: "reversed",

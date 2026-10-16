@@ -1,0 +1,73 @@
+{
+ "key": "55ba6565a9a489924620bf3285d3d3ad",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0adc17abcb35b02d006ad1930bb04c87d2ad230d20e43ff2cb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adc17abcb35b02d006ad1930bb04c87d2ad230d20e43ff2cb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0adc17abcb35b02d006ad1930bb04c87d2ad230d20e43ff2cb",
+   "delta": "Time is shown in the team’s time zone, **America/Chicago**, on **Team**. I don’t see a personal time-zone setting there. [[/settings]]\n\nIf you meant this bid’s submission time zone, it’s also **America/Chicago** and is part of the RFP details. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0adc17abcb35b02d006ad1930bb04c87d2ad230d20e43ff2cb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adc17abcb35b02d006ad1930bb04c87d2ad230d20e43ff2cb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7063,
+     "noCache": 3,
+     "cacheRead": 6859,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7063,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 6859
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7161
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0adc17abcb35b02d006ad1930ae35087d2b0520cbf2e7973a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

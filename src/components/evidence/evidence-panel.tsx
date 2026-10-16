@@ -5,7 +5,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import { TrustChip } from "@/components/library/trust-chip";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { RichBlocks } from "@/components/tsi/rich-text";
@@ -24,6 +24,7 @@ import { PlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { PageEvidenceView } from "@/components/extract/source-pane";
+import { ExhibitPreview } from "@/components/exhibits/exhibit-preview";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -101,7 +102,7 @@ function NothingCited() {
 
 export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; onClose: () => void; onSelect: (ev: string) => void }) {
   const { data, error, loading, retry } = useEvidence(ev);
-  const title = data?.kind === "item" && !data.answer ? "Preview" : "Evidence";
+  const title = (data?.kind === "item" && !data.answer) || data?.kind === "exhibit" || ev?.startsWith("exhibit:") ? "Preview" : "Evidence";
   return (
     <aside aria-label="Evidence" className="flex h-full min-w-0 flex-col bg-surface">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
@@ -165,6 +166,8 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       return <p className="p-4 text-body text-muted-foreground">{data.message}</p>;
     case "page":
       return <PageEvidenceView data={data} />;
+    case "exhibit":
+      return <ExhibitPreview key={`${data.exhibit.exhibit_id}:${data.exhibit.version.version_id}`} data={data} onChanged={clearEvidenceCache} />;
     case "item":
       return data.answer ? <ItemInAnswer data={data} onSelect={onSelect} /> : <ItemCard data={data} />;
     case "chunk":
@@ -429,6 +432,15 @@ function ItemCard({ data }: { data: ItemEvidence }) {
 
 const TABS = ["Source", "Sources seen", "Registry", "Run"] as const;
 
+/** Whether the source's words show a marked passage, read after they render: a handed-over passage may not be found word for word. */
+function useMarked(ref: RefObject<HTMLDivElement | null>, dep: string): boolean {
+  const [marked, setMarked] = useState(false);
+  useEffect(() => {
+    setMarked(!!ref.current?.querySelector("mark[data-cited-passage]"));
+  }, [ref, dep]);
+  return marked;
+}
+
 function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: string) => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Source");
   const a = data.answer!;
@@ -436,6 +448,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
   const passage = useCitedPassage(i.content_item_id);
   const bodyRef = useScrollToPassage(`${i.content_item_id}:${passage ?? ""}`);
+  const marked = useMarked(bodyRef, `${tab}:${i.content_item_id}:${passage ?? ""}`);
   return (
     <div className="flex min-h-full flex-col">
       <Tabs value={tab} onValueChange={(t) => setTab(t as (typeof TABS)[number])} className="flex-1">
@@ -467,7 +480,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                     : ([
                         ["LOB", lobText(i.line_of_business_tags)],
                         ["Owner", i.owner_name ?? "No owner yet"],
-                        ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                        ["Used", i.usage_count ? (i.usage_count === 1 ? "Once before this RFP" : `${i.usage_count} times before this RFP`) : "Not used before"],
                       ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                   ...(i.restricted ? ([["Restricted", `Yes, ${i.restricted}`]] as Array<[string, string]>) : []),
@@ -475,6 +488,12 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               />
             </div>
             <div className="border-t border-border p-4">
+              {marked && (
+                <p className="mb-3 flex items-center gap-2 text-meta text-muted-foreground">
+                  <span aria-hidden className="h-3 w-4 shrink-0 rounded-[2px] bg-selection" />
+                  Marked: the words the draft used.
+                </p>
+              )}
               <div ref={bodyRef} className="text-body leading-6">
                 <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} leaf={passageLeaf(passage)} blockClassName="mb-3 last:mb-0" />
               </div>

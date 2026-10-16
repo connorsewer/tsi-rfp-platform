@@ -6,7 +6,7 @@ import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { approvePolicyAction, changePolicyAction, resetPolicyAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Policy · TSI RFX" };
+export const metadata = { title: "Policy · Signet" };
 // The table reads its filters from the URL.
 export const dynamic = "force-dynamic";
 

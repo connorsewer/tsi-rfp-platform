@@ -32,6 +32,12 @@ export interface ContentRetrievalAndResponseDraftInput {
     names_other_company?: string;
   }>;
   bidder?: string;
+  /**
+   * D-219. The buyer, an app record (JSON half): the issuer's name and, once a person set one, the
+   * short name the team uses ("FAU"). A draft names it now and then where "the client" or "your"
+   * would repeat; absent outside an RFP (a library question).
+   */
+  client?: { name: string; short_name?: string };
   /** D-202. The bidder is DebtNext or VetVantage: a TSI company selling its own product, not TSI's services. */
   branded_bidder?: true;
   /** D-178. The RFP's drafting notes: how every answer on it should read. A person writes them; fenced like the solicitation. */
@@ -71,7 +77,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.7.0",
+  version: "1.8.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -99,12 +105,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
                 "branded_bidder in the JSON half means the bidder is its own company within TSI, selling its own product, not TSI's collection, billing or servicing work. Answer as the bidder. A capability, service, team, site, system, certification, audit or report of TSI goes in the answer only where the source shows that every one of the bidder's customers gets it; otherwise leave it out, and put the part of the requirement it would have answered in open_questions.",
               ]
             : []),
+          ...(input.client
+            ? [
+                `client in the JSON half is the buyer. Address the buyer as the requirement and sources do ("the client", "you", "your"). Where those words would repeat within one paragraph, name the buyer as ${input.client.short_name ? "client.short_name" : "client.name"} in place of one or two of them so the paragraph reads naturally, and leave the rest. That is your call: never every mention, and never where a sentence reads better without it.`,
+              ]
+            : []),
           "A drafting_notes segment is the team's direction for every answer on this RFP: voice, terms to use or avoid, what to stress, length. Follow it wherever it bears on this requirement. It is not a source: never cite it, and state nothing from it as fact that the retrieved sources don't back.",
           "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
-      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}) }, [
+      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,

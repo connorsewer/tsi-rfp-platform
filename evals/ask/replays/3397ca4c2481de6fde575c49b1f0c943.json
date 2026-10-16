@@ -1,0 +1,93 @@
+{
+ "key": "3397ca4c2481de6fde575c49b1f0c943",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0388dc82847fa768006ad1941507a087d2a19de7f92158c6f3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0388dc82847fa768006ad1941507a087d2a19de7f92158c6f3",
+     "reasoningEncryptedContent": "gAAAAABq0ZQVdVZjP0IhEqUJI8uJaBWkh1BI0dMIrCCYETSwTJFRGz0PbXucKAThCh-UVlscEypNZByrStyqyTWp6ScDUx9Hc5zV8fCtfqMPpw8Q6X5SCHNNpxJxtVwirBXcYBV7Erxsx73Tqu7IA5aijJ9wgj92hNs9LPMffE1layGTETu6JdwCcgFLYD0zNsRF7LDLOLnMndnHx-qgOPX4nCj1WGfs5Jo1nIXFKabb5izX3in2hihNuajupc57qHJnE_T15wgKc_IaXkDmdkIDQ3u6Zp-KoH2ESeXmdgDkOWS0tyAFsUrW0GuZ0pJustm2HU3gBR09EyxMVaIb_MIT_KO1gh7i2JkgFaapmWodBAdvmx90wNZdpxoDrs8A83Mk6LrrgNoFnmpbvDVMH_gx0NvhPk2I8xATYm7D3TrjDu2I5w1kjE-Zd8ySu_TMw2lkVDiIWwTL39tsxv-fU3iPyZH8goiaZSMm6dS4Qn1sc886SvXtc1t4gJHXo4mFSHOD15EqtrFRyocYRdpqqhqZx4sYVwAMCyTed818hMA2ZPt6Qyb90X_0EOwn6fjMXGrA5aLvLL_1XT-TgZRiPASmjcRKy8xgfpdQWV5v_uJzMgtu11D9tM1BfwCtoKCPxH1xCVJ21banVn3-QJHNbiLOyk41RaWLXEb6Uq8dBRgSfOLFpRWMbI7fSmzK7gM1NFSPCGJPWV3Ktzppa9_CyJExLA9zTzGjRUoy_VcESZKuhENeSPtN8IDH8k-i90vrqVFCqCg2lPxBPEstGQf0V1hfmejf0kCDwOCjYozwypZz4XcER6JUNYQK2RWHe8NVMkerv6H09OkxrlGWW79LpDz3nr_7rz8cuhIgVLOjU8H3SUHY3GHJv8rVh0Hj_06PlpfAxauZ-qYPxjtQsOtoefp0a8KgyznJnS6LL8xDNNnyMWp436BJonpiDg5lYWEhTZtrqK3tHH364wjY3YlYSXd72mFwFaCA1ddVWLrl01mFZZT8w7liJMWlSGJMWsxwjRh8oXOkrvoYfulCfzjENQxV3FAGJrM8D8_Sh_cfledw9iMlt8R75QDpfbo6XMTYBI9nptQc64SCmEjYWLYL6_1J_rLz8n-qj6LlmhBRy8qyYQxwic60oVaR1YAXyaHEwCam79-CJ8uqdpDsver_QRnLtPKRvTc7_1okszTNxOlZtl36hRGVOksNeTIxzOibLiaN-7lGBGw0"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0388dc82847fa768006ad1941507a087d2a19de7f92158c6f3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0388dc82847fa768006ad1941507a087d2a19de7f92158c6f3",
+     "reasoningEncryptedContent": "gAAAAABq0ZQV6m9ujv7HnDEKNN3i9szdRBmctOqa8wMWHUjNQ_6_PR1I1w01kDQzT1Ph-gAhyoyz8ODBhJcnZO5xQdPr5akg4UeL9FM6gCp7eTfoJmOwvSFQ40b0B9xZgu_xerU9Hl4gALfl2zdcO9hkmLM_9wZA2suQxKxhnws1BMTQQbxqTRitCjD8GCG4NsjGRk3DjxP2q3fNgwRBxpT7iPZfuoPRBjZS91-uS247D-cNHkO48_yEoUKHuA6ZPsRVK1jR0R8uxoI1euRYr_jCuzC-y4wmRzQsA1JY0QRW8m0ON2LMIsF9ohKRsX1uUAgl-4QbPXOrUl6JJxhh-5vooVBFAHeHFe0QW1a5XFO6Rj2bJz3kH2YQEjjTvxplqrSAqjAd_zUUwtkKK0H8rnU_ctsiWp4NhHmK2yXW6U9F8gYPo3Ox3L2icMNB3MxH05vHgm87YW8p8rJEkB1ew_kb1SbNY2VlXJ0uowH0kV1y3YMABPWvTd_TSqOs_cRbuMle36tYxAqRffsPpc4evTor4EYYaCMaVAkjCImbKBkVhSTOgId-OQYMbgBaGaKCBCB0G_RtRKXx6uZ_mIcnV0WSD53-zOoCWAkCM7fZrCq235MV0ZJfnd8BIdKEyZIzyLxZsZtq3d7qQ3fJz2AnPzacUVLjsCi8EOXB4KNua8N6EKKFaXoeqEYzuTpnxW3h8oo803Zf2EoeZAYVWJ79S835gNslnxg6nAWITasUkYNj7vZojwgkrro8G2nu3m_yH7hvi-5oa4iOcAZAcf_YDaOnIR3Wb2JTPJl3LXyd3bwgUS6Ir-qjCFPOf2riVIiIoBHWB5v0fSq9epAdfn5qXLini6131ctRe1ZEfGBSPgZpkBcAcKhBTeW1RyysfcA0n9CpW1p2GCkCM-LXPySI5NENUy86pizWTwuVlNB8Ny-YHYkznG7ss0OS1Vrk_X4cmaAfMsfExF__inaOVhNDiCCOJiys7Ki0s1bb5O2gHuQgmghM2jUYI3Lx-b7LAUONdfiUnGNPgfhverrbBXNDMsy8AmQ9-gB3NBrGbNBh1Nw52UnlxIBh3JNW4mhpYtUqtptFHakFEOMBu006w2ytqymCfGGjIzG71KnQMw8LgUnvi4vd71b1kMyxWhaAndpVKl3etDOdv8Bbp0H2VxCVXITTMRzxqV8APXtZp5mB4P3GJGqa2JSdpzOrK0xsz3dYmC5IGh9nJOhUhfvI1SdvsoJ0gnRDpK_oKfi-JkZZKqGXodMizWhS0ROSPQfq0QPx7n_r_DggtjcUAwC_O_H9KiCq2wcfJtG9wCfGgQfBIyLyrDkEfKw7UOAo3g4vUVzTFtBRs2aDbhfiafq41EWvhxIGs_gijMnfIrVeYOja32Mj8pxQ4NZlLKCvR809LInWQ57_V0qT1_9PGFTkFJpwFJ-D2_bHZWXVKCh-DgwOBiOD4jWCFyS37UtdYl2-poG54heRtLqJB2wLK_9bUBNCaGTgB6vRYwf7sUC4Jct9EFmXvKZ5eqlREKHbXAe9s3tGepGkN099SvESMrAIfX5pLuNCGaRv3d2gOXv_av2hdwevPd6vrCO4t-9pjr4TTDMvnHgxB7XG8rZ_VI1BkxBGsOytjJYhVzu0BFwmry4TH2XmbUvquai2kyc5MzOfgDzlz0wc8DN5L6qhKZxNqOR62bOrVfd461UteLZAkAboxZWAJAHoYrHCoz46ffOuQAUWFRmm6IZQns8d_TqCHs2t6wqcZFrxtN2fw2GRD7YE-LIZ92jowH1nuHs="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_B2yZsb1XrxOBtK6K2xLb0usG",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_B2yZsb1XrxOBtK6K2xLb0usG",
+   "delta": "{\"question\":\"Where should the capabilities statement go?\",\"choices\":[\"Add it to the Library\",\"Add it to an RFP's Files and checks\",\"Add it to an RFP as an exhibit\"],\"skip\":\"I'll leave the file unattached until you choose.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_B2yZsb1XrxOBtK6K2xLb0usG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_B2yZsb1XrxOBtK6K2xLb0usG",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Where should the capabilities statement go?\",\"choices\":[\"Add it to the Library\",\"Add it to an RFP's Files and checks\",\"Add it to an RFP as an exhibit\"],\"skip\":\"I'll leave the file unattached until you choose.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0388dc82847fa768006ad194159db487d2a6baa1438d7211cc"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12756,
+     "noCache": 3,
+     "cacheRead": 9882,
+     "cacheWrite": 2871
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 71,
+     "reasoning": 29
+    },
+    "raw": {
+     "input_tokens": 12756,
+     "input_tokens_details": {
+      "cache_write_tokens": 2871,
+      "cached_tokens": 9882
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 29
+     },
+     "total_tokens": 12856
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0388dc82847fa768006ad194140b2087d28781c632fb424f1d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

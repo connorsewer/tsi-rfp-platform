@@ -9,7 +9,7 @@ import { changesView } from "@/lib/export/changes-view";
 import { decideLibraryChange } from "../../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Changes from Word · Library · TSI RFX" };
+export const metadata = { title: "Changes from Word · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /** The changes an edited copy of library entries proposes, each accepted or rejected on its own. */

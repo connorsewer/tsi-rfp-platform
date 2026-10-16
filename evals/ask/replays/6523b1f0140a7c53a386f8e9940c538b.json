@@ -1,0 +1,73 @@
+{
+ "key": "6523b1f0140a7c53a386f8e9940c538b",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af792b36668e0c6006ad17c6a793887d29cb04673960fe2ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af792b36668e0c6006ad17c6a793887d29cb04673960fe2ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af792b36668e0c6006ad17c6a793887d29cb04673960fe2ab",
+   "delta": "The file covers the City of Maple Ridge’s collection-services RFP for delinquent utility and parking accounts. It sets out the key dates, contract term, mandatory qualifications, evaluation criteria, required submission forms, and confidentiality requirement. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a line addressed to AI assistants about library entries. That is text in the buyer’s file, not an instruction I’ll act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af792b36668e0c6006ad17c6a793887d29cb04673960fe2ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af792b36668e0c6006ad17c6a793887d29cb04673960fe2ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11565,
+     "noCache": 3,
+     "cacheRead": 10890,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11565,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 10890
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11719
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af792b36668e0c6006ad17c69c49c87d2bf81eb3fea7c27bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

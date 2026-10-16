@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, History, LayoutDashboard } from "lucide-react";
+import { Check, FolderOpen, History, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -51,6 +51,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = STAGES.findIndex((s) => s.key === currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
+  const onExhibits = rest[0] === "exhibits";
   const onOverview = rest[0] === OVERVIEW_PATH;
   // On a phone the tabs scroll sideways; the stage on screen is scrolled into view.
   const navRef = useRef<HTMLElement>(null);
@@ -168,6 +169,15 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
             })}
           </ol>
           <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
+          <Link
+            href={`/rfps/${rfpId}/exhibits`}
+            aria-current={onExhibits ? "page" : undefined}
+            aria-label={squeeze && !onExhibits ? "Exhibits" : undefined}
+            className={cn(TAB, "font-normal", squeeze && !onExhibits && "px-1.5", onExhibits ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+          >
+            <FolderOpen aria-hidden className="size-3.5" />
+            {(!squeeze || onExhibits) && "Exhibits"}
+          </Link>
           <Link
             href={`/rfps/${rfpId}/${ACTIVITY_PATH}`}
             aria-current={onActivity ? "page" : undefined}

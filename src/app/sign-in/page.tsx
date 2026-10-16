@@ -10,7 +10,7 @@ import { firstAdminAction, signInAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sign in · TSI RFX", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Sign in · Signet", robots: { index: false, follow: false } };
 
 /**
  * D-089. Sign in with a work email and password. Until anyone can sign in, the page sets up the

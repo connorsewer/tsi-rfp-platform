@@ -165,6 +165,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   rfp_name: text().notNull(),
   solicitation_number: text(),
   issuer_name: text().notNull(),
+  /** D-219. The buyer's short name ("FAU"), set at intake or from the header. Null: drafts say the issuer's name. */
+  client_short_name: text(),
   account_id: text(),
   account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
@@ -488,7 +490,7 @@ export const requirements = sqliteTable(
     requirement_text: text().notNull(),
     normalized_requirement: text().notNull(),
     category: text().notNull(),
-    kind: text({ enum: ["question", "instruction", "boilerplate", "heading"] }).notNull().default("question"),
+    kind: text({ enum: ["question", "instruction", "lead_in", "boilerplate", "heading"] }).notNull().default("question"),
     /** D-174: for kind "heading", its level in the RFP's outline, 1 to 3. Null on every other kind. */
     heading_level: integer(),
     mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),
@@ -647,6 +649,8 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   /** The row this one repeats. A merged row never shows or counts. */
   merged_into: text(),
   sorted_ai_run_id: text(),
+  /** D-222: the RFP's own exhibit attached for it, when it came from Exhibits rather than the library. */
+  exhibit_id: text(),
 });
 
 export const requirement_gates = sqliteTable(
@@ -1917,6 +1921,68 @@ export const ask_notes = sqliteTable(
     removed_at: text(),
   },
   (t) => [index("ask_notes_scope_idx").on(t.scope, t.owner_id)],
+);
+
+/**
+ * D-222. The RFP's own files for its response (exhibits): certificates, financial statements, sample
+ * reports. Each is a file with versions; a person ties it to the requirements it answers. Its number is
+ * never stored: exhibits are numbered by where the response first refers to them (`lib/exhibits/read.ts`).
+ * Taking one off the RFP hides it and keeps it; files are never deleted.
+ */
+export const rfp_exhibits = sqliteTable(
+  "rfp_exhibits",
+  {
+    exhibit_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    /** The version in use. Every use points at the exhibit, so a new version shows everywhere at once. */
+    version_id: text().notNull(),
+    /** The library document it was copied from, when it came from the library. */
+    from_content_item_id: text(),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+    taken_off_by: text(),
+    taken_off_at: text(),
+  },
+  (t) => [index("rfp_exhibits_rfp_idx").on(t.rfp_id)],
+);
+
+/** D-222. One file of an exhibit, stored once at `data/exhibits/<rfp_id>/<exhibit_id>/<version_id><ext>`. Never deleted. */
+export const exhibit_versions = sqliteTable(
+  "exhibit_versions",
+  {
+    version_id: uuid().primaryKey(),
+    exhibit_id: text().notNull(),
+    /** 1, 2, 3 in the order they were added. */
+    n: integer().notNull(),
+    /** The name it came with, cleaned; it never makes a path. */
+    name: text().notNull(),
+    ext: text().notNull(),
+    mime: text().notNull(),
+    size_bytes: integer().notNull(),
+    sha256: text().notNull(),
+    stored_path: text().notNull(),
+    /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
+    how: text({ enum: ["upload", "library", "ask_file"] }).notNull(),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+  },
+  (t) => [index("exhibit_versions_exhibit_idx").on(t.exhibit_id, t.n)],
+);
+
+/** D-222. An exhibit tied to a requirement it answers. Untying keeps the row, with who untied it and when. */
+export const exhibit_ties = sqliteTable(
+  "exhibit_ties",
+  {
+    tie_id: uuid().primaryKey(),
+    exhibit_id: text().notNull(),
+    requirement_id: text().notNull(),
+    rfp_id: text().notNull(),
+    tied_by: text().notNull(),
+    tied_at: now().notNull(),
+    untied_by: text(),
+    untied_at: text(),
+  },
+  (t) => [index("exhibit_ties_requirement_idx").on(t.requirement_id), index("exhibit_ties_exhibit_idx").on(t.exhibit_id)],
 );
 
 /**

@@ -36,7 +36,7 @@ export default async function proxy(request: NextRequest) {
         if (pathname !== "/") to.searchParams.set("next", pathname + request.nextUrl.search);
         return NextResponse.redirect(to);
       }
-      return new NextResponse("Sign in to use the TSI RFX workspace.", { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      return new NextResponse("Sign in to use Signet.", { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
     return next(request, pathname, address, review, db, person?.actorId ?? null);
   }
@@ -46,9 +46,9 @@ export default async function proxy(request: NextRequest) {
   if (gate === "challenge") {
     // The browser's first request carries no password; only a wrong one counts.
     if (authorization) counters.failedSignIns.hit(address);
-    return new NextResponse("Sign in to use the TSI RFX workspace.", {
+    return new NextResponse("Sign in to use Signet.", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="TSI RFX", charset="UTF-8"' },
+      headers: { "WWW-Authenticate": 'Basic realm="Signet", charset="UTF-8"' },
     });
   }
   if (gate === "allowed") counters.failedSignIns.reset(address);

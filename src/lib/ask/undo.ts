@@ -27,6 +27,7 @@ import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
 import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
+import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -95,6 +96,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...COMMENT_REVERSERS,
   // D-217: a table kept on, or taken off, the person's Insights.
   ...INSIGHT_REVERSERS,
+  // D-222: the RFP's exhibits.
+  ...EXHIBIT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */

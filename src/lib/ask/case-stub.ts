@@ -41,7 +41,8 @@ function pageOf(path: string, rfp_id: string | null | undefined): string {
 
 export type Stub = { ok: true; id: string; stub: Record<string, unknown> } | { ok: false; message: string };
 
-export function caseStub(db: Db, turn_id: string, opts: { id?: string } = {}): Stub {
+/** `answer: false` leaves out what Ask said, for a reader that must not see answer text (D-231). */
+export function caseStub(db: Db, turn_id: string, opts: { id?: string; answer?: boolean } = {}): Stub {
   const turn = db
     .select({
       turn: ask_turns,
@@ -102,7 +103,7 @@ export function caseStub(db: Db, turn_id: string, opts: { id?: string } = {}): S
   const note = [
     "Draft from a turn a person flagged as wrong. Fill in expect: what should have happened. Check class, step, acts and who, reword any real name or number, then move this to evals/ask/scenarios and re-record.",
     turn.flag.note ? `They said: ${scrub(turn.flag.note)}` : null,
-    answer ? `Ask said: ${clipAtWord(scrub(answer), 400)}` : null,
+    answer && opts.answer !== false ? `Ask said: ${clipAtWord(scrub(answer), 400)}` : null,
     tools.length ? `Tools it called: ${tools.join(", ")}.` : null,
     say.length > 1 ? `The conversation had ${say.length - 1} earlier ${say.length === 2 ? "message" : "messages"}; they are the first of say.` : null,
     context.selection ? "The person had text selected on the page; set selection." : null,

@@ -203,6 +203,8 @@
   --container-wide: 64rem;
   --animate-land: tsi-land var(--dur-2) var(--ease-out-ui);
   --animate-morph: tsi-morph var(--dur-2) var(--ease-out-ui);
+  /* D-228: the person's seal on a card they pressed rings once, in a neutral, never the blue of "your move". */
+  --animate-seal: tsi-seal var(--dur-4) var(--ease-out-ui);
   /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
   --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
   --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
@@ -593,6 +595,14 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   }
 }
 /* Audit 6 P9: a label that changes with state blurs in. */
+@keyframes tsi-seal {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--foreground) 28%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
 @keyframes tsi-morph {
   from {
     opacity: 0;
