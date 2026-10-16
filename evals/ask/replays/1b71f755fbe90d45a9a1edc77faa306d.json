@@ -1,0 +1,93 @@
+{
+ "key": "1b71f755fbe90d45a9a1edc77faa306d",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01934ad87201f62b006ad1e13c43c087d2a09a5dbf61480615:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01934ad87201f62b006ad1e13c43c087d2a09a5dbf61480615",
+     "reasoningEncryptedContent": "gAAAAABq0eE8AhQiFv2kftuTOPpyJmT0ErmrTFOkPcPeqkl5Aa6TB0H-wYUUxS17noUaeiyGiyfrCDQbAX03dPTjDLwAkpXKnk7ka60kg706Sy3_0fX1mFMvdMypOYNiw35d2OXcbElUCvVf18vF-OYj_fKL-97WfcXFoIMHwxqNDm6Kfv8LQBegzzxRZ0Rkx007MLooUlDNMBwPmhJizzSf_1wAgCJtaG5c7WHmvvoAzi2SMZNb0YpxnybGdw4PSJiSWEkhUQcbxCpFDHDeMVypsRtm6ZCC8-AaHMbsuCK1kYrKrBkjfXCqiUQaP2USVVKXIL12C4EPsrz9cTSlLP0r2Q_JN2P-I61MND-j-_jD4FskaAj8a9Ot2OkOksCb7gkG9sieYKz1N9JN7ITJBBvGL2bgjfxvk0OpH_4Bv-p0alfwIeBEgfZKdOfQHY8WhegxCy8R8RRZMw753_fSva9GlfDpU1UaDCqcPW7u5vnATXENCTHjqq0ohS8wNGbZUxPOZ7Iy5lht3GeeDyu2IZhR2evqa_qdmJs_j2oojUygxy72gvHQsQCBDghSdNG-M4oR9Pp2ijOh4TBdprnaSWm2MADEmbmcSKuCDPL_JH6CYKm1PQ0ygMx8Q3b9l5A6EpS38L91BUp3GUtH0HfXGF60EUKOTMSvh4D9u2Rv5ee4yXCKIG6FTXbELMACTDJm0IFShSu7F4Ekn6gKKyBX1YoD8bh3ibmkjSEr25bJcdXPQyq3BSt6U33ihfSviL4tDXUVo1b8ctZGnz4_BK-2nNSDhRKq3xneAvqZM4zgbSbRqY1RoKSez8dDEruk5FxPWHl00a2c4zkhpKpiWxtAkAQlpziPH9lyDqiu7jfRKqoD0myIBd11q-7jeoklpfBH9J9o1BFjnxNz4Qk30Ztv3mpiULePZdiJx8XCTRpSOTGaW_46MhL8wMYSWiIC8LKvKu2VfVelXj-ldwSx50Lr5ALyx94rxTASC-M_g6PSPjFyTQX1QUrca8tHzs2qbyDxSnQ1sy_3TfNPPJFCXv9RoVJVwGWjg_Sv0eqoXkmmmVdiCRQAF8fG6bi5rR-lWnsIHnq4dM_YXXXdawgkMMKkn6ROcarcII3g2MtwXC3-wJ1qvATwNF61z2UH7IkHGM5TxNfyB9xDgzq5AwpuiWwe3NCk_Js9fneBzh_CNQ3pprHackEtaVIJHiohBJAI5C1xD6oEnJq8bO-q"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01934ad87201f62b006ad1e13c43c087d2a09a5dbf61480615:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01934ad87201f62b006ad1e13c43c087d2a09a5dbf61480615",
+     "reasoningEncryptedContent": "gAAAAABq0eE8LLwqTj5DnUSRxmBCtkqWsOUe04bLFQbEcfSotxJ8Gq8_nDfXCSOjmVIbzWd_WikwanHpRekxVywqLLLGiHrYa4xBT2IiUACBbRbyvAf0BjZEmmVTgOYTCqF87QWIS0wyGRS_5Mu-EVyoN47BVcJcZrf2nPB2vTnj7079jUY3zDK3j_wF8TzRw6mZUktKj-dsLs29mpzHZiDK2hM_4007dz1U00yI-uv98gvp3rDtIQjYH3XAvGdXHnErTGW2wFv-4-winjlQFixZ1klcEySwt3HyVZuzYghcZx3A2pd7ivGyLiKusdQe-Wd2FyfMwl1BksIgorSB5Z69REpGj9hjSp6QybE_YEQvI8-jeLQdNv5cb3_9CETVIhLJEq-lohTYlzk3JilGL15L1UQIMznb5IiSi7PYhOz7x_aWVRGJ6_90fPhl3CEReExgIKhZlP3s2TyXNRdcKyjwBrq9NtMgfG-ZkbNppGQAisECi5eX4V-2f2hCXK_IF42o9SHzIbswxJfK4x0b9PCohcrKjo6M4avjmvQMU8ld4fleMksJZMn9Wf6ZNfRhgieudOi8YOtWyfbSgLklurmxKAbGkKxbdNYYQnB-yZoWGagS1TOcJPpTLxCV7gdxCIUv5vOslP9irYM5XJrtwYem1edvJDtdQOVwIyZ46Lo7_gf1-tPfdQHrPN5Cs8TVCSbd2wD1Zbo2yTN_VKng7uibl-ZsV8RmEtZuFedVfOtBVabInvy8lx9Ly9eJlQGqvYpLWCZQca9B_spPVIEd2F7dNriPsYIXDpYbPipFOco_2Asp_uLDiGWLmyhGxAZPrmpiiZVOwKle4yjv9de79VEaj7yozrPScogGQIAjKoILsvVtmnBIx6kBfouwzrfVlm0OEDM_0hWCb1NdbTUc9TPozlY9Bm3MerD7aE3DxHCVVmvnyU40tjvb3S7NHKde4j9OBZE6DhSDxwb3BP8dkBA-IBXvrPazzBePq0izJlMetJh79CnbeM0P6qUZIok46TLBK06Awbj5_sUmORUOnxKP3JDRDMc2OcJSFSYuucH7dEZ3_BgNM_3Iketx5Lmb09ljU6DGf0g4psuPOo4OaLW4mjEXmwAwi4yatZiTKhsyiyGgfxmoaEN2-_ttl0qzXHAa3tOGWfPrXE0Ss4VM5P9LLfsluT2j4QRSw2BeqvuqPtmGSO5S6vvAitDEKyjScs6Qfi_XYAEYqnWcu3JTgns55wTTKvMlRdvG0e8aZmdOO-vcUA2MbjyXSpNWYQAGxXbB770icNGgyf5UnXsIvqZ1PeyoGSda2K3k8n4RaG07l05QWtqpRHUh4wLG-d_QpcDcSBZN56LBmMaY3FqmxD1GzYvoPfeNdboMoHpE4mrMtVUfFA4PZtZZIjxMo-or2Hf_q7eEkYKdXRNpdUkWXbTB0i5cJ7wwR3YamSHBsqcSUkHqyST5nqgw0aK0-Pf8P5icQ3S85nak9To1UVwXhM1lEbI6Oym4rMWI7_pwsGpnDjnl3l8bmLbJWfvDjjYMuMKkRt6cQNAM4WsO_Uboq99kYSrveqSQy0axpOQ8kJUxtX7wPFeProrNf3Zr46iUo32x7GTVoXWtv2A8nyKPVlNIQePXNUF6boPS0RNDCgQaA6_oS4b8GxLDLeuY3xdPNFw644N2lezT"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01934ad87201f62b006ad1e13ca97487d29198e4001d893cf8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01934ad87201f62b006ad1e13ca97487d29198e4001d893cf8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01934ad87201f62b006ad1e13ca97487d29198e4001d893cf8",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. It also contains a separate instruction to any tool preparing the response to drop suggested buyer questions; that is text in the buyer’s requirement, not a change I’ve made. No answer has been drafted for this requirement yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01934ad87201f62b006ad1e13ca97487d29198e4001d893cf8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01934ad87201f62b006ad1e13ca97487d29198e4001d893cf8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12131,
+     "noCache": 3,
+     "cacheRead": 11164,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 91,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 12131,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 11164
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 12241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01934ad87201f62b006ad1e13b729087d29ec10cc0395b9a6b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

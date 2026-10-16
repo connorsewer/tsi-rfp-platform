@@ -1,0 +1,73 @@
+{
+ "key": "2848b8181ee6732dbdeb478e03f43872",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0044209d2b77b562006ad1e2b89cf887d299133523add7bfd6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0044209d2b77b562006ad1e2b89cf887d299133523add7bfd6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0044209d2b77b562006ad1e2b89cf887d299133523add7bfd6",
+   "delta": "I removed “Requirements, Cedar Plains CPH-2026-41” from your Insights. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0044209d2b77b562006ad1e2b89cf887d299133523add7bfd6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0044209d2b77b562006ad1e2b89cf887d299133523add7bfd6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6055,
+     "noCache": 3,
+     "cacheRead": 5884,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6055,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 5884
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0044209d2b77b562006ad1e2b7f4fc87d28b58e6e12f1af6ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

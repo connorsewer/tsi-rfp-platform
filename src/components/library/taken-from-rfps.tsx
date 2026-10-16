@@ -29,23 +29,23 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
     <li className="flex flex-col gap-2 px-4 py-4">
       <div className="flex flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href={`/content/${t.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
+          <Link href={`/content/${t.content_item_id}`} title={t.title} className="line-clamp-2 text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
             {t.title}
           </Link>
           <TrustChip status={t.trust_status} />
         </p>
         <p className="text-meta text-pretty text-muted-foreground">
-          Version {t.version}, approved by {t.by} as{" "}
+          {t.added ? "New entry" : `Version ${t.version}`}, approved by {t.by} as{" "}
           <Link href={`/rfps/${t.rfp_id}/drafting?requirement=${t.requirement_id}`} className="hover:underline focus-visible:focus-ring">
             {t.label} in {t.rfp_name}
           </Link>{" "}
-          on {shortDate(t.at)}.{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && " The entry has changed since."}
+          on {shortDate(t.at)}.{t.condition && ` Approved on the condition: ${t.condition}`}{t.client && ` The lines naming ${t.client} stayed on the RFP.`}{!t.current && (t.added && t.trust_status === "archived" ? " The entry is archived." : " The entry has changed since.")}
         </p>
       </div>
       {open && <Diff parts={t.parts} />}
       <div className="flex flex-wrap items-center gap-4">
         <Button size="sm" variant="link" className="h-auto px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? "Hide the change" : "Show the change"}
+          {t.added ? (open ? "Hide the words" : "Show the words") : open ? "Hide the change" : "Show the change"}
         </Button>
         {canWrite && t.current && (
           <Button size="sm" variant="link" className="h-auto px-0" disabled={pending} pending={pending} onClick={takeBack}>
@@ -59,8 +59,9 @@ function Taken({ t, undo, canWrite }: { t: TakenVersion; undo: Undo; canWrite: b
 
 /**
  * D-226. Versions the library took from answers approved on RFPs by the entry's owners, in the
- * last month. Each is already approved; the entry's owner or a super admin can take one back,
- * which puts the words from before back as a new version.
+ * last month, and entries it added new from them (step 4). Each is already approved; the entry's
+ * owner or a super admin can take one back, which puts the words from before back as a new
+ * version, or archives an added entry.
  */
 export function TakenFromRfps({ taken, undo, canWrite }: { taken: TakenVersion[]; undo: Undo; canWrite: boolean }) {
   if (!taken.length) return null;

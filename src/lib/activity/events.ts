@@ -17,9 +17,9 @@ const EVENT_LABEL: Record<string, string> = {
   "ask.conversation_unshared": "Ask conversation no longer shared",
   "insight_table.kept": "Table kept on Insights",
   "insight_table.removed": "Table taken off Insights",
-  "ask_note.added": "Note for Ask added",
-  "ask_note.edited": "Note for Ask changed",
-  "ask_note.removed": "Note for Ask removed",
+  "ask_note.added": "Note for Signet added",
+  "ask_note.edited": "Note for Signet changed",
+  "ask_note.removed": "Note for Signet removed",
   "exhibit.added": "Exhibit added",
   "exhibit.version_added": "New version of an exhibit",
   "exhibit.version_restored": "Earlier version of an exhibit used",
@@ -325,6 +325,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-035": "Ask",
   "AI-TASK-036": "Reading what each passage asks",
   "AI-TASK-037": "Second read of the questions",
+  "AI-TASK-038": "Reading a picture",
   JUDGE: "Checks and ranking",
 };
 

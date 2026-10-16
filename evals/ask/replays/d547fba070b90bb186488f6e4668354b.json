@@ -1,0 +1,93 @@
+{
+ "key": "d547fba070b90bb186488f6e4668354b",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0749c44f32f8106e006ad1dc44839487d2b97b898c60c5aa6e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0749c44f32f8106e006ad1dc44839487d2b97b898c60c5aa6e",
+     "reasoningEncryptedContent": "gAAAAABq0dxETGPw3tv5qSjiMzY33TKbALJWwylW2ynRJ40wswViCL2oxxJmLqlLS6DthGI0OEC1dDXpmSi1yoRlzaGqVkhm9W5462EtMStKsk5H199t6J0Fjlw9WF03JAPpH1sWIU0i9Oz77kNtKNrF2k305aYo5Fb9RGMK4csvCvEOcvbkMDlCKxAJK6jxMPhkJZyoU2afnzJ4rC0XFe459v-HeM3y0rSgJqJpfZm-84OiqmihNi9bwtlpBf3pfl0Y--e3u3gwo9kBX4zop87iVjfcBSGusMJQK3IR6q3G-UvEhsvTLcP2afh4G7sDHsUDJmdLQIRRsR0iwJZa8tdJaRoLICWpLa6tg4OXT9FuvRPQRiyYhY-E25Dnz76zywVaY2vU9XycyXwluRd_eOeIX28pZ78fCB_A9PrqgE0zNXp46H2jnMZVmIyg277-LrTxa_qjnk2BE8syw9lhTpa1LTfKjc99FIrxW4BGHdcWH3eodLCoet3zRYGMmsmsBE0_Dm5bODwtkKc5plaBLEnOIMuS69g7Zzg9KseoNUlaF51_4uDz-9laKhieA5yV6_856opcbr40kR-jr5Hsi-YOWg_sNZoE0FEVamgNcoOG8IHkMbww0jG6X5VV14dh2HemA-uXM1DoNestaZDXL1jyY4TYFTWwXLodP6FJaWL-n9aSexQx5oy0Ju59qs3sWwbFWQjf4YE1Y7bHN4jpE0wBo-Pgel8k6_wc3l8z7noRJrk5pe88MmOX4bitqpx2RhUrk3zTsuTWfW0MzUDHKk1Y8SDnQFUdRJ6zqchLzqAoRAh9PYSEkG-YFWVKi1VquiJ7csKAtZV3f1NwhmYEX1EArKj3iujJbolbo9deug6M1GpOWNBaIoIjN3wVCJ4qfJBw1RKcpYUa5afvlCdyMijDZXb_CM4ZyLrQz1cAQopnViojhjHzWM6w-BRL3AOWYbuKw1pPngC4m-yLMiSBFFtvftT9Vb4qZwbFKKHdixldAMimiO7uHVnoS6AWNR35eTN1ClnJ5zr34T_fjCJb2ELhNrLQTsTuyzIevm7HOxMGvPnZMnJ0WIZIoLQ6MrBr0PxlgpcZERHbSPbf4JD1z3HtMtWrS1GOojD-lpxS6-e9_dYXZNytl2zCcKa12O_tu8QNFo2Mc5p7FTDfycC_OLUa3p4Kgf66QjK-WhioDFZZS6n9bhnf8MEhjT13oE0BKDnNsaTG3L74"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0749c44f32f8106e006ad1dc44839487d2b97b898c60c5aa6e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0749c44f32f8106e006ad1dc44839487d2b97b898c60c5aa6e",
+     "reasoningEncryptedContent": "gAAAAABq0dxETx9nWQJDzDvfaZ1C6V8NiJUDUhJwGwgsEoEHEhgxtIJD4PIKX6Q4c8YZPun0r2QYkNnEoZ-KY66J_Elbc6ZVhs8SnR0dZEp898POVJ3SqKo3qOHuGufiiXN2agSIxJsk0fayPt-me1I0GeVCwjGVnjIjCsssZ4FAN7AkPvaA8VI_KAd3VnXrQVyZKwVmFsxokUv2mWulcCildCM6LHz1x1cCqYFCx9aH24EDPbDtOqGvcEiaxpnKgPUhs1sKRupwAdLcYWv89EuOIqAIRoTxMNMD67y7wGhLjItIR7IuzbPw68vDV8BcGFII47ZYibEI9tOaD2vp0QnrMT_TvlnlTw_90Z6RrPOwNRmHVtJaahSEF53oRj6AGQ5tgXhErZhxClGodsghtdvxYXlXNqIeXz6BltOuG6oZVzl7MZdt9rlp2W4Zl6PGFCnQb-X1DU5_F3Zc2bXDAgsELrG8tFi84Eue3_XXnx8eLX4HZ3HkOySAmQBkdkKPSW7vnlr_ts7M1oTpjkxJvmC_GCjVLVgCNjciYWQdHbFKad0YHmI2_56tTXQA9p32KrY6gK1xQVmnWa148mAM03JFeCVU5QLkbqdi-XbFDJTX2fDJKAE8nAPitBPmbhoNCXVFwYWqRFoMp5IU9T4FXQpfcnet_-Fd4ArEoELMLgUsVxVVYaRSSRrdzFTv8_oKLfshGX0rMiUR59aEu31L8YBHc1N6xPtjxBfSnjsZYJSRasloj-d3lMN7KGJv4xfKZREC2CdVVgZiwZ0qKXjAItOWuiDYSxlx6oKgm1sdvfglpoEYhS1W5WXZg0r2VQITvIwPjj4kWG0PWvPsVK8xGtq2RIABLhFf1r0awkBwlA64gpBdLHYrGyHqg1M6LV0LHsZKTq4ROsB2l8QOn8o_k7AWFx_qmIvvkz8f9b-qwEBzdD9HXEzlO8vJtmx0L9sXHprcyMmIoy8AXVlWBdUgZCpDd_DKBQzvqIBeqJtut94CLooZOx_TzTKe3HVWdWjXQQD9_BY7EnkMW_IuCzwPesBRG8TGGII52aF7LKY7sEZA2l6moAuEoNF2nM4elF9Rgsu_EuTsrV8SkGZN_wu1WfXX4rHZVg1wRH-kTD_0vQFM3komOic259OW96avYqukl8cCISQSs1o0Ol7tz1Zex7uVEXIyAzuypKxlcSA0803mrSI6kf3StDknM-sqQUzW9rl1vRPuI3NtZ9SisLsWnYIeqQDoz5hJhGuTT1pozyuEUBIvym91zvH7Ft7y-JIVQoxvODeqcfvWOviMe4k9W6yLp_1gH3Ly80izy_ernWrRBRdFbYS7hyWBrlFMCLjJ2QTu3bGTJ2PorHL-THKEhBM4oQK64ODuFFgll6KVTdJAeP3Ie_qne0LuqR3mqTuvKfxqNjtXmIy2xS8RTFd_pqE5lJUlzkjHzY20ChPuZDENZsZRCAejoDSGP8gssMrxVo1kIyXxa2yBD675ph2-A8ocDr5uLAVzMCH27WcIWER5wNC6AFGwwRdKpBWNAPk-z_s1X7BVJOLa7PlYe_kZ3LOKGAxYoiJ9-_C2t55f1i-HFU4yFCIEcvQWC9ukQU1GxM4IcmcNudn-6zp-pyA6g6vrbVNzowjTGIccsK2Qg0fxxh9UoQko-OdMY9pcoMAsbXtxr2yI_bTBCEXI5ZxNOoSgBbMzgyAeVw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0749c44f32f8106e006ad1dc44babc87d29ea6c11f9dcc976f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0749c44f32f8106e006ad1dc44babc87d29ea6c11f9dcc976f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0749c44f32f8106e006ad1dc44babc87d29ea6c11f9dcc976f",
+   "delta": "Also waiting on SGI: Dani Smathers’ response to an expert question is overdue, and the buyer has not yet answered two questions. The app records neither response as received. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0749c44f32f8106e006ad1dc44babc87d29ea6c11f9dcc976f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0749c44f32f8106e006ad1dc44babc87d29ea6c11f9dcc976f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8063,
+     "noCache": 3,
+     "cacheRead": 7730,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 50,
+     "reasoning": 22
+    },
+    "raw": {
+     "input_tokens": 8063,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cached_tokens": 7730
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 22
+     },
+     "total_tokens": 8135
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0749c44f32f8106e006ad1dc43a2a487d2acc7641c826065da",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

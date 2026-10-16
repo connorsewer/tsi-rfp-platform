@@ -105,8 +105,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   insight_kept: [{ title: "Requirements, Acme Freight" }],
   ask_file_missing: [],
   ask_note_words: [{ did: "That note wasn't kept", why: "a note is one line of up to 200 characters" }],
-  ask_note_same: [{ did: "That note wasn't kept", for: "for you", group: "Your notes for Ask" }],
-  ask_notes_full: [{ max: 20, for: "for everyone", group: "Everyone's notes for Ask" }],
+  ask_note_same: [{ did: "That note wasn't kept", for: "for you", group: "Your notes for Signet" }],
+  ask_notes_full: [{ max: 20, for: "for everyone", group: "Everyone's notes for Signet" }],
   ask_note_missing: [],
   ask_note_outside: [{ did: "That note wasn't kept" }],
   insight_not_table: [],
@@ -134,7 +134,7 @@ describe("refusals: the copy table", () => {
       const where = `${s.key}: ${s.did}: ${s.why}. ${s.next}`;
       expect(s.did, where).toMatch(/^[A-Z][^.:]*[^.:\s]$/);
       // Why runs on from the colon, lower case unless it starts with the app's own name for something.
-      expect(s.why, where).toMatch(/^([a-z]|Ask |Draft all |Insights )[^]*[^.\s]$/);
+      expect(s.why, where).toMatch(/^([a-z]|Ask |Signet |Draft all |Insights )[^]*[^.\s]$/);
       expect(s.next, where).toMatch(/^[A-Z][^]*\.$/);
       for (const [what, re] of NEVER) expect(re.test(`${s.did} ${s.why} ${s.next}`), `${where} has ${what}`).toBe(false);
     }
@@ -142,8 +142,8 @@ describe("refusals: the copy table", () => {
 
   it("joins the shape into one sentence that ends with a period", () => {
     expect(sentence(REFUSALS.role_writer())).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
-    expect(note("spend_pool")).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
-    expect(note("no_answer")).toBe("Ask stopped: it gave no answer. Try again, or ask it in other words.");
+    expect(note("spend_pool")).toBe("Signet stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(note("no_answer")).toBe("Signet stopped: it gave no answer. Try again, or ask it in other words.");
     for (const { entry } of entries) expect(sentence(entry)).toMatch(/[.]$/);
   });
 

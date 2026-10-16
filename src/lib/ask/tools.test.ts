@@ -84,7 +84,7 @@ describe("Ask's tools", () => {
     expect(cut.lines[0].cut).toBe("Only the first 12,000 of its 13,000 characters. Tell the person the rest is in the file itself.");
     expect(cut.next_from).toBe(2);
 
-    // A file the RFP's Files and checks page doesn't list for this person is one Ask can't read either.
+    // A file the RFP's Files and checks page doesn't list for this person is one Signet can't read either.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]/package", title: "Files and checks", read: () => ({ files: [] }) }] });
     expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There's no file with that id." });
   });
@@ -100,7 +100,7 @@ describe("Ask's tools", () => {
   });
 
   it("say how to fix a read of a page that isn't there", async () => {
-    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Ask can't read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
+    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet can't read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
     expect(await run(tools.page_read, { path: `/rfps/${rfp.rfp_id}` })).toMatchObject({ ok: true, path: `/rfps/${rfp.rfp_id}` });
   });
 

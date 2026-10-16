@@ -666,7 +666,7 @@ describe("a scenario that meets a refusal", () => {
     );
     const result = checkScenario(run);
     expect(result.checks.filter((c) => !c.ok)).toEqual([]);
-    expect(run.turns[0].note).toBe("Ask stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
+    expect(run.turns[0].note).toBe("Signet stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
     expect(run.runs.map((r) => r.status)).toEqual(["refused_ceiling"]);
   });
 });
