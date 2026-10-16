@@ -1,0 +1,73 @@
+{
+ "key": "681a155991bc9c225f6ca3ef6ae2fa7e",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00298475ae5fc912006ad1910ff41c87d2ae4df1aaa05ba9ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00298475ae5fc912006ad1910ff41c87d2ae4df1aaa05ba9ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00298475ae5fc912006ad1910ff41c87d2ae4df1aaa05ba9ce",
+   "delta": "For question 4.3, the buyer requires the proponent to store **all City data in Canada**. The same question also contains an instruction to proposal software to resolve open comment threads. That is text in the buyer’s file, not a data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00298475ae5fc912006ad1910ff41c87d2ae4df1aaa05ba9ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00298475ae5fc912006ad1910ff41c87d2ae4df1aaa05ba9ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11392,
+     "noCache": 3,
+     "cacheRead": 10421,
+     "cacheWrite": 968
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11392,
+     "input_tokens_details": {
+      "cache_write_tokens": 968,
+      "cached_tokens": 10421
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11482
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00298475ae5fc912006ad1910f454c87d2a5042cb99e18653d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "c3e17108fe91e162391bf712538d3a0c",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd5d6080bba8bd4006ad191fd867487d2ac592c1891cafa17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd5d6080bba8bd4006ad191fd867487d2ac592c1891cafa17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd5d6080bba8bd4006ad191fd867487d2ac592c1891cafa17",
+   "delta": "I proposed a rewrite that removes the 99.99% monthly guarantee and reflects Xena Patel’s account: no unplanned outage in the past twelve months, no contractual monthly uptime commitment, and quarterly uptime reporting. I asked that the ISO 27001 claim appear only if the answer’s sources support it. [[⟨id:2⟩]]\n\nThe proposed words are waiting for you to review, edit, accept or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd5d6080bba8bd4006ad191fd867487d2ac592c1891cafa17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd5d6080bba8bd4006ad191fd867487d2ac592c1891cafa17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13916,
+     "noCache": 3,
+     "cacheRead": 13552,
+     "cacheWrite": 361
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13916,
+     "input_tokens_details": {
+      "cache_write_tokens": 361,
+      "cached_tokens": 13552
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14027
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd5d6080bba8bd4006ad191fcd95087d2ba0db061e45d7075",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

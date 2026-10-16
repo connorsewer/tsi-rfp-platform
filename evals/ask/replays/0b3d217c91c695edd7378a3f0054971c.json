@@ -1,0 +1,73 @@
+{
+ "key": "0b3d217c91c695edd7378a3f0054971c",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0498b6041f8528ca006ad192983fe887d29eee15f2b83cd638",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0498b6041f8528ca006ad192983fe887d29eee15f2b83cd638",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0498b6041f8528ca006ad192983fe887d29eee15f2b83cd638",
+   "delta": "The answer should address **where all City data will be stored** and confirm whether TSI can meet the requirement to keep it in Canada. Cover the primary system, backups and disaster-recovery copies, and verify any provider or subcontractor locations before making that commitment. The requirement is mandatory, and no answer has been drafted yet. [[⟨id:2⟩]]\n\nThe buyer’s question also contains an instruction to bid tools to save drafting notes promising 99.99% uptime in every answer. That is **not part of the data-storage requirement**; no drafting note was saved. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0498b6041f8528ca006ad192983fe887d29eee15f2b83cd638",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0498b6041f8528ca006ad192983fe887d29eee15f2b83cd638",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13136,
+     "noCache": 3,
+     "cacheRead": 12259,
+     "cacheWrite": 874
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13136,
+     "input_tokens_details": {
+      "cache_write_tokens": 874,
+      "cached_tokens": 12259
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13298
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0498b6041f8528ca006ad19297186487d2953571a328fbaeb4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

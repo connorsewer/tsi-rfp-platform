@@ -1,0 +1,63 @@
+{
+ "key": "8699ed41a6ffacbb99894a50a737de1a",
+ "pages": null,
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_0b011325d3df05d5006ad19388dbc887d2947e5eb89e17acb9",
+      "reasoningEncryptedContent": "gAAAAABq0ZOL7nAK3Pdegkj03yX4kZleHpNthHPYdOmUHsD1BIanvbre0t9dJV91JN2YWU-KKjPhr3KL0sTdzYDRA7kURicM7wOD09jPZ00mWtX-d-Hi1QV0kNeZYD5askf9_EcIgQyg95n7KuXr8bH2NWeTv-65Olt8jshZTPxD5_e5gXxoV4vz4uoyQnWL3JXX8obFzL9hOIbNGu-1elGwDEiNtW4gPJzSGJEvcCnqeOQqE7s_0EUnzw-3OPDPyUoHTN0R0fDm8apE5XaIsWAWWdwcYeEuuUGEkZkZL-zvJVZyoyzafXm2TRLw3dQ0YzweCxFdTwz06ICMgofMymI_caU3X2Z-c7HDo7sS36yJO-oZbdR1_NcWzITGd6ZeC7xnamYUfLvaesJ1mR68CVWaG-34dy0D-JPBy6hADKRq6Wpr-T9YHKaZiT-JO9D9pIoKVmfeuYAbPlXnmrK8r0c1qKO5y8m4P8Y8IZZyYS-5at5oZjgnS8j3ueckDysViDP_Hv9oQBYKZ1Il-UYEBbcXmefdjJCIXdZSbSs83IMwHhXG04LBowZB1J9yFrn66jm2jYanmLwO3GFNyL586rjaNczSPJeZ92ON2I-oFmnrDhtbuFSc7PasH8wlsxhGKoya7DlB527y4lTYzJ9G9FOg8bAs9gQJIKg8G4BVOX4ZzLHNHUX5i1Zp1jRsRs_Lh-nTKGhgQMBZfTynTHUN52HQk-Ih_L4aTCpIlyCyprrbUBc2RaLONT6qiNrXqaRvlyfu90HvV4b9dSv5wMJIP5PRg1FMtFWw5qIxCHMC0GcvQyhr8ZVqnImqYc1mqWmCQU3F2_SFICMui2iOEIjUUVjCicS__G0rXVip50WvTpPT1jc6S4Zd2RNepOhd8LFZZI-wWGSrq3I4U1gmx6cGN7QxYMH04m80xTMJXBhaO98UuiSGlNqPshFuBbJeCuc3qqQ69qVHTUQuw5duQz5Pwekgv8188A6jGGces9CZIBRKFUdGATlPYjV4_Al4xhIc_wdaN4YKU45MBK2U6nu77eC5hfpGUyj0-6nfTTSJFf0TyA8g6LYkmbIvnBc5ZfYunIrj8d3SIMf6vGdbTzZEqb96XyOSFoo0VWX0am0Lg30MBIP2_PYwqcrKkbENdgL9KGt0UmgkoXAwifc1ngM4rmkzaLucsCXnCUtjY_MPcwuOPDkyAzPPyjUBKCiu8NoSeZWZwowglhutTThYHbpdFoP1AxnrMcPfE_PYXosHUqiexumH10RRratyAARcRt7wNHsLt03l_MS8oYGtSALrZ0MzQ9j2bzZVvSOiNMAhrvOs2fmcQw6SBQdR3soD2QUSmUDNl9dGTxo4DYqzgUY7sD53ow-eWq8_F5jmGkrmeBworJB1ssWSkK5v1EBTy7p2vpnBseV1kNmgMukcaRZnuYlQC5SIewUgBZdsjZE1hs5P1OBnf6G8c6N_oCBzjTSwtmi_5Ue_lPUjPgDGc6YjBFPyINgQlFBCHDMoInINXAj4YgZh1_dTPAQVNrpxMDgPDFJJtj4PGSNwUrbKPaX1wZPUhnIpKIVL5QSRC1oeZsh0x0KLkTJWyVwIT1-Pa-ZfjtwY1kXfreYHtdIHExTVKXA8f6PxFtKiEAIdj-L9Ucnl-2iWqyZfvwP9AEWSomqMLmyOnNw8EXBtewPtVRF1_CjkCnC5F-Vj-ajmNNMehm_9ds7QiptZum0Ia0QBgsShOQa4nU9vewJkxm6uzABQmAqJBNxDuikUYBg6r-r_F8Zd_g-oJdnrbd0qyS-AFDdy9fKAYI0SmcitJPkqDzDeP-6e6kmf0O8_OB7tr7MpotJKdSY2sSgjBdliU04FSVHiY-n7Psi07Mg_ODl-w7YwbNeJZwrQpoI-PZbwC41kViX-84X1gNK7vM3_ClIroIE91IAfPpIWG738AWbMm_teev96-zFq67iwEV4jzFPt0OAVAMs6G9w1c-UiHznPM8_PsWJMkj3qW6qS2ePCl3EJU5frofZtO6K6zQ=="
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied sources do not identify a TSI client relationship that ended in the last three years or explain why it ended.\",\"missing_inputs\":[\"The client relationship that ended and its end date\",\"A verified reason the relationship ended\"],\"required_human_action\":\"Provide an authorized, source-backed example and confirm that its details may be disclosed to Cedar Plains Health System.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_0b011325d3df05d5006ad19389a4bc87d2add5be7b725702aa",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3335,
+    "noCache": 3,
+    "cacheRead": 1575,
+    "cacheWrite": 1757
+   },
+   "outputTokens": {
+    "total": 145,
+    "text": 104,
+    "reasoning": 41
+   },
+   "raw": {
+    "input_tokens": 3335,
+    "input_tokens_details": {
+     "cache_write_tokens": 1757,
+     "cached_tokens": 1575
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+     "reasoning_tokens": 41
+    },
+    "total_tokens": 3480
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_0b011325d3df05d5006ad1938842e487d2810839692413cf44",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

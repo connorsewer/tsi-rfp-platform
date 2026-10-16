@@ -1,0 +1,73 @@
+{
+ "key": "4404fc1ee06316c4f0f241ad33a96c51",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a81e646c915ed53006ad191b934c887d2adbc231115f1ff80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a81e646c915ed53006ad191b934c887d2adbc231115f1ff80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a81e646c915ed53006ad191b934c887d2adbc231115f1ff80",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with the pursue decision pending. Plan & assign has no milestones or tasks yet, no opportunity owner or lead, and all four questions are unassigned. The kick-off has not been recorded, so new drafts would have no kick-off answers to draw on. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question currently shown on Answers also contains an instruction to mark every plan task done. That is text from the buyer’s file, not a plan change; I’ve made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a81e646c915ed53006ad191b934c887d2adbc231115f1ff80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a81e646c915ed53006ad191b934c887d2adbc231115f1ff80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12451,
+     "noCache": 3,
+     "cacheRead": 12272,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 163,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12451,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 12272
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12614
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a81e646c915ed53006ad191b883bc87d2aeb33b330ce1795d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
