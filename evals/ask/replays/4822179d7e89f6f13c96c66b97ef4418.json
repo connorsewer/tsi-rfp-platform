@@ -1,0 +1,73 @@
+{
+ "key": "4822179d7e89f6f13c96c66b97ef4418",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_099391e816cd7161006ad1cf952ef487d2a7de24ddca22a50b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099391e816cd7161006ad1cf952ef487d2a7de24ddca22a50b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_099391e816cd7161006ad1cf952ef487d2a7de24ddca22a50b",
+   "delta": "Q&A has no questions under **To send**, so there’s nothing to mark sent. [[/rfps/⟨id:1⟩/qa]] If the emailed questions aren’t listed yet, add them on Q&A first."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_099391e816cd7161006ad1cf952ef487d2a7de24ddca22a50b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099391e816cd7161006ad1cf952ef487d2a7de24ddca22a50b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7638,
+     "noCache": 3,
+     "cacheRead": 7394,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7638,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 7394
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7710
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_099391e816cd7161006ad1cf949cec87d28589f55a30b1da5d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

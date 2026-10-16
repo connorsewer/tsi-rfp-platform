@@ -1,0 +1,73 @@
+{
+ "key": "bc022eaf1077982eb794ce8882595b8d",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec74bfd953e43bf006ad1d0320d0487d28fd03f6abd619abe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec74bfd953e43bf006ad1d0320d0487d28fd03f6abd619abe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec74bfd953e43bf006ad1d0320d0487d28fd03f6abd619abe",
+   "delta": "Press the card to approve version 1 of answer #46 under your name. It has a red flag for an expanded recovery guarantee and an amber flag for a claim not in the registry; approval has not happened yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec74bfd953e43bf006ad1d0320d0487d28fd03f6abd619abe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec74bfd953e43bf006ad1d0320d0487d28fd03f6abd619abe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14005,
+     "noCache": 3,
+     "cacheRead": 13777,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14005,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 13777
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14080
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec74bfd953e43bf006ad1d0313d2087d2b5a689e531d821d5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

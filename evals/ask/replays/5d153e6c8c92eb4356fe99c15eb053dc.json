@@ -1,0 +1,73 @@
+{
+ "key": "5d153e6c8c92eb4356fe99c15eb053dc",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c10a1898451515006ad1cf87735487d28013ef3d05953ea3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c10a1898451515006ad1cf87735487d28013ef3d05953ea3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c10a1898451515006ad1cf87735487d28013ef3d05953ea3",
+   "delta": "**Suggested executive summary**\n\nTSI proposes a patient account collections approach for Cedar Plains Health System built around account validation, coordinated outreach and clear dispute handling. [[/rfps/⟨id:1⟩/drafting/proposal]][[⟨id:8⟩]][[⟨id:10⟩]] Before the first call, TSI validates each placed account and sends a validation notice; agents then work accounts through a scored strategy of letters, calls, text and email. [[⟨id:8⟩]] If a patient disputes an account, collection stops while TSI’s compliance team logs and resolves the dispute with Cedar Plains. [[⟨id:10⟩]] Cedar Plains would be able to track placements, payments and account status through TSI’s reporting portal. [[⟨id:21⟩]]\n\nYou enter the executive summary on **Proposal**; this text has not been saved. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c10a1898451515006ad1cf87735487d28013ef3d05953ea3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c10a1898451515006ad1cf87735487d28013ef3d05953ea3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24661,
+     "noCache": 3,
+     "cacheRead": 24374,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 323,
+     "text": 323,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24661,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cached_tokens": 24374
+     },
+     "output_tokens": 323,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24984
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c10a1898451515006ad1cf867df487d2895096698cb65bed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

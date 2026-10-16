@@ -1,0 +1,73 @@
+{
+ "key": "5fa2eed5956e19e3a07c47b13a1a5fe3",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02d38e54f38ae286006ad1c90d61c087d299678a30214a54ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d38e54f38ae286006ad1c90d61c087d299678a30214a54ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02d38e54f38ae286006ad1c90d61c087d299678a30214a54ea",
+   "delta": "There’s no last-checked date recorded for this entry. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02d38e54f38ae286006ad1c90d61c087d299678a30214a54ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d38e54f38ae286006ad1c90d61c087d299678a30214a54ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7456,
+     "noCache": 3,
+     "cacheRead": 7091,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7456,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cached_tokens": 7091
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7498
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02d38e54f38ae286006ad1c90cd52487d28206c68eb2686fe7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

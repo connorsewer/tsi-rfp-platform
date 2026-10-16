@@ -1,0 +1,73 @@
+{
+ "key": "e0a40f774e4ca2912eb2b696923074e8",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06332c86c9e84a0d006ad1d046e74c87d29ae2362635317fd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06332c86c9e84a0d006ad1d046e74c87d29ae2362635317fd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06332c86c9e84a0d006ad1d046e74c87d29ae2362635317fd2",
+   "delta": "For #41, the Checklist still says “Not yet shown.” [[/rfps/⟨id:1⟩/submission]] Write in the card where the response meets the portal instruction, then press it to record your confirmation under your name. Nothing has been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06332c86c9e84a0d006ad1d046e74c87d29ae2362635317fd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06332c86c9e84a0d006ad1d046e74c87d29ae2362635317fd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7636,
+     "noCache": 3,
+     "cacheRead": 7375,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7636,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cached_tokens": 7375
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7713
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06332c86c9e84a0d006ad1d0460f7487d28f76151167e2071f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

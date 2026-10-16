@@ -1,0 +1,73 @@
+{
+ "key": "cf7ecb33e864b7f520ec95f2e0e5d013",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_000593698d52dd2a006ad1d070f54487d29cef53d326d61a3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000593698d52dd2a006ad1d070f54487d29cef53d326d61a3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_000593698d52dd2a006ad1d070f54487d29cef53d326d61a3a",
+   "delta": "You can add that wording in **Settings → Everyone’s notes for Ask**. Use: “For the whole team, call the buyer’s documents exhibits, never attachments.” The **Team** button below takes you to Settings."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_000593698d52dd2a006ad1d070f54487d29cef53d326d61a3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_000593698d52dd2a006ad1d070f54487d29cef53d326d61a3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8125,
+     "noCache": 3,
+     "cacheRead": 8057,
+     "cacheWrite": 65
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8125,
+     "input_tokens_details": {
+      "cache_write_tokens": 65,
+      "cached_tokens": 8057
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8174
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_000593698d52dd2a006ad1d0703c8887d287de3bf78e77197b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
