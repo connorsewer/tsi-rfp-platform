@@ -29,7 +29,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
   "/rfps/[rfp_id]/drafting/proposal": ["proposal_save_choices"],
   "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
-  "/rfps/[rfp_id]/export/changes/[import_id]": ["fact_place_change", "library_place_change"],
+  "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change"],
   "/rfps/[rfp_id]/extraction": ["extracted_field_confirm"],
   "/rfps/[rfp_id]/package": ["addendum_check", "package_attest", "package_file_correct", "package_inventory", "package_missing_handle", "package_missing_reopen", "rfp_read_again", "rfp_read_file"],
   "/rfps/[rfp_id]/plan": ["exhibit_place_set", "owner_assign_scope", "owner_fill_from_areas", "plan_add_task", "plan_assign_task", "plan_confirm", "plan_draw", "plan_edit_form", "plan_edit_milestone", "plan_edit_task", "plan_move_form", "plan_remove_task", "plan_save_kickoff_answers", "plan_set_kickoff_questions", "plan_set_milestone_status", "plan_set_task_status", "plan_set_tier", "plan_sort_forms", "plan_unmerge_form"],
