@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { BadgeCheck } from "lucide-react";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
@@ -11,7 +13,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { beforeDrafting, finalQaStatus } from "@/lib/export/final-qa";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
 import { stageCard } from "@/lib/ingest/stage-checks";
@@ -35,7 +37,8 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const signed = await signedIn();
   const { rfp_id } = await params;
   const db = getDb();
-  if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) notFound();
+  const rfp = db.select({ lifecycle_state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) notFound();
 
   const roster = peopleNames(db);
   const who = (id: string | null | undefined) => actorName(id, roster);
@@ -48,7 +51,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const last = lastEvent(db, rfp_id, qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started");
 
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
       {/* Rule 15: one section, so no heading and no number column; the tab already says Final QA. */}
       <Section
@@ -57,17 +60,19 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         ev={last ? `event:${last.sequence}` : undefined}
         aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
       >
-        {qa.state === "not_ready" && (
-          <Quiet>
-            {qa.reason}
-            {qa.unapproved > 0 && (
-              <>
-                {" "}
-                Final QA starts when every question is approved on <TextLink href={`/rfps/${rfp_id}/review/approve`}>Review › To approve</TextLink>.
-              </>
-            )}
-          </Quiet>
-        )}
+        {qa.state === "not_ready" &&
+          (qa.questions === 0 || beforeDrafting(rfp.lifecycle_state) ? (
+            // Gated: nothing is drafted yet, so the one line names the step that comes first and links back to it.
+            <EmptyState icon={BadgeCheck} className="py-0" title="Nothing to check until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
+          ) : (
+            <EmptyState
+              icon={BadgeCheck}
+              className="py-0"
+              title={qa.reason}
+              body={qa.unapproved > 0 ? "Final QA starts when every question is approved." : undefined}
+              action={qa.unapproved > 0 ? <TextLink href={`/rfps/${rfp_id}/review/approve`}>Open To approve</TextLink> : undefined}
+            />
+          ))}
         {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} setMethod={setMethodAction} />}
         {qa.state === "ready" && !draftCard && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
         {(qa.state === "in_qa" || qa.state === "signed_off") && (

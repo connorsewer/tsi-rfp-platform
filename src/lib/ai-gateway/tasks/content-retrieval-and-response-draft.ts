@@ -36,8 +36,10 @@ export interface ContentRetrievalAndResponseDraftInput {
    * D-219. The buyer, an app record (JSON half): the issuer's name and, once a person set one, the
    * short name the team uses ("FAU"). A draft names it now and then where "the client" or "your"
    * would repeat; absent outside an RFP (a library question).
+   * D-247: and, when the RFP records them, the solicitation's own name ("Invitation to Negotiate
+   * (ITN)"; absent for an RFP), whether TSI serves the buyer today, and the line of business.
    */
-  client?: { name: string; short_name?: string };
+  client?: { name: string; short_name?: string; solicitation?: string; relationship?: "existing_client" | "new_client"; segment?: string };
   /** D-202. The bidder is DebtNext or VetVantage: a TSI company selling its own product, not TSI's services. */
   branded_bidder?: true;
   /** D-178. The RFP's drafting notes: how every answer on it should read. A person writes them; fenced like the solicitation. */
@@ -77,7 +79,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.8.0",
+  version: "1.9.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -109,6 +111,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           ...(input.client
             ? [
                 `client in the JSON half is the buyer. Address the buyer as the requirement and sources do ("the client", "you", "your"). Where those words would repeat within one paragraph, name the buyer as ${input.client.short_name ? "client.short_name" : "client.name"} in place of one or two of them so the paragraph reads naturally, and leave the rest. That is your call: never every mention, and never where a sentence reads better without it.`,
+                ...(input.client.solicitation
+                  ? ["client.solicitation is what the buyer calls its document. Where the answer refers to that document, use the buyer's words (its short form in brackets, after the first mention), never \"RFP\"."]
+                  : []),
+                ...(input.client.relationship === "existing_client"
+                  ? ["client.relationship existing_client means TSI serves this buyer today. Where the requirement asks about experience, transition, staffing or the relationship, answer as the current provider continuing the work, never as one starting from scratch. State the relationship's length, scope or results only where a retrieved source backs them."]
+                  : input.client.relationship === "new_client"
+                    ? ["client.relationship new_client means TSI doesn't serve this buyer yet. Never write as though TSI already works for them: transition and implementation answers describe starting the work."]
+                    : []),
+                ...(input.client.segment
+                  ? ["client.segment is the line of business this bid is for. Where retrieved sources offer a choice of examples, figures or terms, prefer those from that line of business."]
+                  : []),
               ]
             : []),
           "A drafting_notes segment is the team's direction for every answer on this RFP: voice, terms to use or avoid, what to stress, length. Follow it wherever it bears on this requirement. It is not a source: never cite it, and state nothing from it as fact that the retrieved sources don't back.",

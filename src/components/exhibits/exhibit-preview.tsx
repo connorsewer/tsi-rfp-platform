@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { usePdf, PdfPage } from "@/components/extract/pdf-page";
 import { useCanWrite } from "@/components/shell/who-can";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { exhibitFileUrl } from "@/lib/exhibits/read";
 import type { ExhibitEvidence } from "@/lib/evidence/load";
@@ -111,7 +112,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           <h3 id="in-answers-h" className="text-table font-semibold">
             In answers
           </h3>
-          {e.in_answers.length === 0 && <p className="text-table text-muted-foreground">None yet.</p>}
+          {e.in_answers.length === 0 && <EmptyState variant="inline" className="py-0" title="None yet." />}
           <ul className="flex flex-col">
             {e.in_answers.map((t) => (
               <li key={t.requirement_id} className="grid grid-cols-[1fr_auto] items-start gap-2 py-1 text-table">

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export function PageSkeleton({ rows = 6, label = "Loading" }: { rows?: number; label?: string }) {
   return (
-    <div className="flex w-full max-w-wide flex-col gap-6" aria-busy="true" aria-label={label}>
+    <div className="flex w-full max-w-content-max flex-col gap-6" aria-busy="true" aria-label={label}>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-4 w-80 max-w-full" />

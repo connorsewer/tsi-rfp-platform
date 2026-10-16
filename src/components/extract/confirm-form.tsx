@@ -1,6 +1,6 @@
 "use client";
 
-import { Recorder } from "@/components/shell/signed-in";
+import { RecordsAs } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -114,9 +114,7 @@ export function ConfirmForm({
         <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>
           Confirm value
         </SubmitButton>
-        <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-        </span>
+        <RecordsAs actorName={actorName} className="text-meta" />
       </div>
     </form>
   );

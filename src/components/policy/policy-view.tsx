@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight, Landmark, Search } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -91,11 +91,11 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
     { group: "Policy" },
   );
 
-  if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found no policy values to show." />;
+  if (rows.length === 0) return <EmptyState icon={Landmark} variant="panel" title="No policy values" body="The app found no policy values to show." />;
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @2xl:px-6">
+      <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @xl:px-7">
         <PageHeader
           title="Policy"
           meta={

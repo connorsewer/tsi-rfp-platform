@@ -1,3 +1,4 @@
+import { Inbox } from "lucide-react";
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
 import { CompareEditsLine, RepeatedEdits } from "@/components/library/repeated-edits";
 import { FactEdits } from "@/components/library/fact-edits";
@@ -53,7 +54,7 @@ export default async function LibraryInboxPage() {
     proposals.length ? countGrouped(proposals.length, "repeated edit") : null,
   ].filter(Boolean);
   return (
-    <PageFrame width="pane">
+    <PageFrame width="full">
       <PageHeader
         title="From RFPs"
         meta={
@@ -93,7 +94,7 @@ export default async function LibraryInboxPage() {
           )}
         </>
       ) : taken.length || batches.length ? null : (
-        <EmptyState
+        <EmptyState icon={Inbox} hue="orchid"
           variant="panel"
           title="Nothing waiting"
           body="Answers land here once they're approved on an RFP or an expert replies, so the next draft can start from them."

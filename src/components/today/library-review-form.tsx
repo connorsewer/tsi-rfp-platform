@@ -142,14 +142,14 @@ export function LibraryReviewForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
+        <SubmitButton missing={missing}>
+          {spec?.act ?? "Record trust decision"}
+        </SubmitButton>
         {items.length > 1 && (
           <Button type="button" variant="ghost" onClick={() => pick(items[(index + 1) % items.length].id)}>
             Skip for now
           </Button>
         )}
-        <SubmitButton hintBefore missing={missing}>
-          {spec?.act ?? "Record trust decision"}
-        </SubmitButton>
       </ActBar>
     </form>
   );

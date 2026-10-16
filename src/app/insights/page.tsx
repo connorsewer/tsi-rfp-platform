@@ -32,7 +32,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   return (
     // Dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
     // The view tabs are in the top bar; the heading names the view.
-    <PageFrame width="full" className="max-w-[96rem] gap-8">
+    <PageFrame width="full" className="gap-8">
       {/* Rule 20: the heading names the tab; "Insights" is the top-bar crumb. */}
       <PageHeader title={view.label} />
       {view.key === "mine" ? <Mine db={db} /> : render(view.key, db)}

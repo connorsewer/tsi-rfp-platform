@@ -1,11 +1,11 @@
 "use client";
 
+import { RecordsAs } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
-import { Recorder } from "@/components/shell/signed-in";
 import type { TriageDefaults } from "@/lib/ingest/stage-checks";
 import { TriageFields } from "./triage-fields";
 import { FormError } from "@/components/tsi/form-error";
@@ -65,9 +65,7 @@ export function AttestForm({
         <Button type="submit" pending={pending}>
           Record Triage checks
         </Button>
-        <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-        </span>
+        <RecordsAs actorName={actorName} className="text-meta" />
         {result && !result.ok && (
           <FormError className="basis-full">
             {result.message}

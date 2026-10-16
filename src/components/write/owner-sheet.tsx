@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, type ActResult, RecordsAs } from "@/components/tsi/human-act";
 import { useUndo } from "@/components/shell/undo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { Recorder } from "@/components/shell/signed-in";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -137,9 +136,7 @@ export function OwnerSheet({
               >
                 Fill {count(unassigned, "question")} from domain owners
               </Button>
-              <span className="text-meta text-muted-foreground">
-                Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-              </span>
+              <RecordsAs actorName={actorName} className="text-meta" />
             </div>
           </section>
 

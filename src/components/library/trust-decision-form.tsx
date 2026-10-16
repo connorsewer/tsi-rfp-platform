@@ -3,10 +3,8 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useId } from "react";
-import { Optional } from "@/components/tsi/form-field";
 import { FormError } from "@/components/tsi/form-error";
-import { RecordsAs } from "@/components/tsi/human-act";
-import { SubmitButton } from "@/components/tsi/submit-button";
+import { ActFooter, ReasonField } from "@/components/tsi/human-act";
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
@@ -98,16 +96,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 
       {extra}
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-note`} className="text-table">
-          Why {!noteNeeded && <Optional />}
-        </label>
-        <Textarea id={`${id}-note`} value={note} onChange={(e) => onNote(e.target.value)} aria-describedby={`${id}-note-help`} className="min-h-20" />
-        {/* Change 17: the label is the field's name; what happens to the words is its help. */}
-        <p id={`${id}-note-help`} className="text-meta text-muted-foreground">
-          Saved with your name
-        </p>
-      </div>
+      <ReasonField id={`${id}-note`} optional={!noteNeeded} value={note} onChange={onNote} textareaClassName="min-h-20" />
 
       {error && <FormError>{error}</FormError>}
     </div>
@@ -187,12 +176,8 @@ export function TrustDecisionForm<C extends string>({
         extra={extra}
         className={bodyClassName}
       />
-      <div className={cn("flex flex-col items-start gap-2.5", footerClassName)}>
-        <RecordsAs actorName={actorName} note={recordsNote} />
-        <SubmitButton missing={missing} pending={pending} primary={primary}>
-          {act}
-        </SubmitButton>
-      </div>
+      {/* The error reads in the fields, above a sheet's pinned footer. */}
+      <ActFooter act={act} actorName={actorName} note={recordsNote} pending={pending} missing={missing} error={null} primary={primary} className={footerClassName} />
     </>
   );
 }

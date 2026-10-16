@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** An entry waits in its own shape, the answer beside its facts, not the Library's table. */
 export default function EntryLoading() {
   return (
-    <div className="flex w-full max-w-wide flex-col gap-6" aria-busy="true" aria-label="Loading this entry">
+    <div className="flex w-full max-w-content-max flex-col gap-6" aria-busy="true" aria-label="Loading this entry">
       <div className="flex flex-col gap-2 border-b border-border pb-6">
         <Skeleton className="h-6 w-2/3 max-w-xl" />
         <Skeleton className="h-3.5 w-40" />

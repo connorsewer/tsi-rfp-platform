@@ -1,5 +1,6 @@
 import { FlagReview } from "@/components/ask/flag-review";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { Flag } from "lucide-react";
 import { toolCount } from "@/components/ask/trace-table";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
@@ -61,15 +62,15 @@ function Flagged({ t }: { t: FlaggedTurn }) {
 export default async function FlaggedAnswersPage() {
   await showViewerTimes();
   const gate = await superAdmin();
-  if (!gate.ok) return <EmptyState variant="panel" title="Only a super admin can see flagged answers." />;
+  if (!gate.ok) return <EmptyState icon={Flag} title="Only a super admin can see flagged answers." />;
   const all = flaggedTurns(getDb());
   const open = all.filter((t) => !t.label);
   const looked = all.filter((t) => t.label);
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader title="Flagged answers" meta={open.length ? `${open.length} to look at` : all.length ? "All looked at" : undefined} />
       {all.length === 0 ? (
-        <EmptyState variant="panel" title="No answers flagged yet. A person flags one with This was wrong under one of Signet's answers." />
+        <EmptyState icon={Flag} title="No answers flagged yet. A person flags one with This was wrong under one of Signet's answers." />
       ) : (
         <>
           {open.map((t) => (

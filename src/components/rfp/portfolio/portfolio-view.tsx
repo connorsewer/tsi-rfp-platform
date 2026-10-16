@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns3, Download, Plus, Search, X } from "lucide-react";
+import { Columns3, Download, Layers, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -222,7 +222,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState
+        <EmptyState icon={Layers}
           variant="panel"
           title="No RFPs yet"
           body="Convert an item from intake, or add one by hand."
@@ -238,7 +238,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           }
         />
       ) : shown.length === 0 ? (
-        <EmptyState
+        <EmptyState icon={Search}
           className="border-t border-border pt-3"
           title={p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : stage ? `No ${activeView.label.toLowerCase()} RFP is at ${stage.label}.` : activeView.empty}
           action={

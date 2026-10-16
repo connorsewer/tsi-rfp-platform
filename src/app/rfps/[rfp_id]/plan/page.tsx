@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -408,7 +409,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       </dl>
 
       {milestones.length === 0 ? (
-        <EmptyState
+        <EmptyState icon={ClipboardList}
           variant="panel"
           className="border-t border-divider pb-0"
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}

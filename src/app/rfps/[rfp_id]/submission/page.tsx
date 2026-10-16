@@ -144,7 +144,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   );
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <SectionKeys
         acts={[
           { key: "a", label: "Authorize the submission", target: "#authorize-form" },

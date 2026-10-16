@@ -56,6 +56,11 @@ function qaEvents(db: Db, rfp_id: string) {
   return { started, signedOff };
 }
 
+/** Before drafting has started: Final QA has nothing to check yet, so its page is the one gated line back to Draft. */
+export function beforeDrafting(state: RfpLifecycleState): boolean {
+  return !STARTABLE.includes(state) && !AFTER_START.includes(state);
+}
+
 export function finalQaStatus(db: Db, rfp_id: string): FinalQaStatus {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const { questions, unapproved } = questionApproval(db, rfp_id);

@@ -1,3 +1,4 @@
+import { MessageSquareText } from "lucide-react";
 import { FeedbackReply } from "@/components/feedback/feedback-reply";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -103,7 +104,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
   if (!everyone) markFeedbackSeen(db, person.actorId);
   const open = notes.filter((n) => (OPEN_STATUSES as readonly string[]).includes(n.status)).length;
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader
         title={everyone ? "Everyone's feedback" : "My feedback"}
         meta={notes.length ? (open ? `${open} open of ${notes.length}` : "None open") : undefined}
@@ -121,7 +122,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
         }
       />
       {notes.length === 0 ? (
-        <EmptyState
+        <EmptyState icon={MessageSquareText}
           variant="panel"
           title={everyone ? "Nobody has sent feedback yet." : "You haven't sent feedback yet. Press Feedback at the top of any page to tell the team something's broken, or what you'd like."}
         />

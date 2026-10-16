@@ -74,7 +74,8 @@ export function AwayControl({
       </Button>
     </span>
   ) : (
-    <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
+    // Rule 7: an act every row repeats is a quiet text button; the rows that differ (away) carry the weight.
+    <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
       Mark away
     </Button>
   );

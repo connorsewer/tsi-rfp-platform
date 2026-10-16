@@ -128,7 +128,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   );
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <SectionKeys
         acts={
           word

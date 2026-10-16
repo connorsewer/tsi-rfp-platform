@@ -1,44 +1,61 @@
+import type { LucideIcon } from "lucide-react";
+import type { TileHue } from "@/lib/design/identity";
 import { cn } from "@/lib/utils";
+import { IconTile } from "./icon-tile";
 
 /**
- * Nothing to show (rule 14). One anatomy: left-aligned at the content's start, one
- * sentence in muted body text, one act. No heading unless the whole page is empty (`as="h1"`,
- * not found and error), never centred, and an icon only there too. `inline` is one quiet line
- * where a list or chart would be; it never keeps the height of the thing it replaces. `panel` is
- * for a page or pane with nothing in it yet.
+ * Nothing to show (rule 14). One shape, bare on a page or inside a card's body: the section's icon
+ * tile, one sentence of what is missing in muted body text, and one act (a link or a button) under it,
+ * left-aligned at the content's start, never centred. A card with nothing in it keeps its band and puts
+ * this in its body; an empty chart is not drawn, its card holds this instead. A view that waits on an
+ * earlier step says so in the sentence and its act is the link back to that step.
+ *
+ * `inline` is only for a one-liner inside a list or table, where a tile would break the rows. `as="h1"`
+ * is a whole page with nothing to show (not found, error): the sentence becomes its heading.
  */
-export function EmptyState({
-  title,
-  body,
-  action,
-  icon,
-  variant = "inline",
-  as,
-  className,
-}: {
+type Common = {
   /** The one sentence of what is missing. */
   title: React.ReactNode;
-  /** Optional second half of the sentence, in tertiary text. */
+  /** Optional second half of the sentence. */
   body?: React.ReactNode;
+  /** The one act: a link or a button. */
   action?: React.ReactNode;
-  /** Drawn only when `as="h1"` (rule 14: an icon only on not-found). */
-  icon?: React.ReactNode;
-  variant?: "inline" | "panel";
-  /** `h1` when the panel is the whole page (not found, error): it then has a heading, set at page-title size. */
-  as?: "h1";
   className?: string;
-}) {
+};
+
+export type EmptyStateProps =
+  | (Common & {
+      /** The section's icon, drawn in an icon tile. */
+      icon: LucideIcon;
+      /** The tile's hue: the place's (PLACE_HUE); inside an RFP and in Settings, slate. */
+      hue?: TileHue;
+      /** `panel` is the default shape, kept for callers that spell it. */
+      variant?: "panel";
+      /** `h1` when the empty state is the whole page (not found, error): the sentence is its heading, at page-title size. */
+      as?: "h1";
+    })
+  | (Common & {
+      /** One quiet line in a list or table: no tile. */
+      variant: "inline";
+      icon?: never;
+      hue?: never;
+      as?: never;
+    });
+
+export function EmptyState(props: EmptyStateProps) {
+  const { title, body, action, className } = props;
+  const { icon, hue = "slate", as } = props;
   if (as === "h1") {
     return (
       <div className={cn("flex flex-col items-start gap-2 py-10", className)}>
-        {icon && <div className="mb-1 text-tertiary [&_svg]:size-5">{icon}</div>}
+        {icon && <IconTile icon={icon} hue={hue} size="md" className="mb-1" />}
         <h1 className="text-title font-semibold text-balance">{title}</h1>
         {body && <p className="max-w-md text-body text-pretty text-muted-foreground">{body}</p>}
         {action && <div className="mt-2">{action}</div>}
       </div>
     );
   }
-  if (variant === "inline") {
+  if (props.variant === "inline") {
     return (
       <p className={cn("flex flex-wrap items-center gap-x-1.5 py-2 text-table text-muted-foreground", className)}>
         <span>{title}</span>
@@ -48,12 +65,16 @@ export function EmptyState({
     );
   }
   return (
-    <div className={cn("flex flex-col items-start gap-3 py-4", className)}>
-      <p className="max-w-md text-body text-pretty text-muted-foreground">
-        {title}
-        {body && <>{typeof title === "string" && !/[.!?:]$/.test(title) ? "." : ""} {body}</>}
-      </p>
-      {action}
+    <div className={cn("flex items-start gap-3 py-4", className)}>
+      {icon && <IconTile icon={icon} hue={hue} />}
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        {/* The tile is 26 px; the sentence's first line sits on its centre. */}
+        <p className={cn("max-w-measure text-body text-pretty text-muted-foreground", icon && "pt-[3px]")}>
+          {title}
+          {body && <>{typeof title === "string" && !/[.!?:]$/.test(title) ? "." : ""} {body}</>}
+        </p>
+        {action}
+      </div>
     </div>
   );
 }

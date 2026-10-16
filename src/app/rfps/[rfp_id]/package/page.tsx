@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CircleDashed, Info } from "lucide-react";
+import { CircleDashed, FolderOpen, Info } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
@@ -276,7 +276,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
           {items.length === 0 && (
             // DESIGN.md Empty states: one sentence and its act, inside the state rather than up in the heading.
-            <EmptyState
+            <EmptyState icon={FolderOpen}
               variant="panel"
               title={canEdit ? "No files yet. Add the RFP's files to start Triage." : "No files yet. A writer adds the RFP's files."}
               action={canEdit ? <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} /> : undefined}
@@ -324,7 +324,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-0 font-semibold @2xl:max-w-[320px]">
+                      <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>

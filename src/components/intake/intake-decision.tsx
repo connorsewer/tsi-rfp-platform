@@ -5,9 +5,8 @@ import { FitLine } from "@/components/radar/fit-line";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, LEGEND, RADIO, ReasonField, choiceClass } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/app/intake/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import type { RfpChoice } from "@/lib/intake/addenda";
@@ -297,20 +296,14 @@ export function IntakeDecisionFields({
         </div>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-reason`} className={FIELD_LABEL}>
-          {d.converting ? "Note" : "Reason"} {!d.closing && <Optional />}
-        </label>
-        <p className={HELP}>{d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item." : "Kept on the record with your name."}</p>
-        <Textarea
-          id={`${id}-reason`}
-          value={d.reason}
-          onChange={(e) => d.setReason(e.target.value)}
-          rows={2}
-          className="min-h-14"
-          placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
-        />
-      </div>
+      <ReasonField
+        id={`${id}-reason`}
+        optional={!d.closing}
+        value={d.reason}
+        onChange={d.setReason}
+        help={d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item. Kept on the record with your name." : undefined}
+        placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
+      />
     </>
   );
 }

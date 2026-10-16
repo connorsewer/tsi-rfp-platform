@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
@@ -132,7 +133,7 @@ export function DocumentView({
   if (total === 0) {
     return (
       // Rule 14: left-aligned, never centred.
-      <EmptyState variant="panel" title="The document fills in as questions come from Requirements." action={<TextLink href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>} />
+      <EmptyState icon={FileText} variant="panel" title="The document fills in as questions come from Requirements." action={<TextLink href={`/rfps/${rfpId}/requirements`}>Open Requirements</TextLink>} />
     );
   }
 

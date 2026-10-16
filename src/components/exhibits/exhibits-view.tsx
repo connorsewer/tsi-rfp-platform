@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileText, Image as ImageIcon, Search, Upload, X } from "lucide-react";
+import { Check, FileText, Image as ImageIcon, Paperclip, Search, Upload, X } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { useCanWrite } from "@/components/shell/who-can";
@@ -75,9 +75,9 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       {rows.length === 0 ? (
-        <div className="px-4 @2xl:px-6">
+        <div className="px-4 @xl:px-7">
           <EmptyState
-            variant="panel"
+            icon={Paperclip}
             title="No exhibits yet. TSI's own files for this response land here, each tied to the requirement it answers."
             action={
               canWrite && (
@@ -96,7 +96,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
         </div>
       ) : (
         <>
-          <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @2xl:px-6">
+          <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
             <p className="text-table text-muted-foreground tabular-nums">
               <span className="text-foreground">{rows.length - answerOnly === 1 ? "1 exhibit" : `${rows.length - answerOnly} exhibits`}</span>
               {answerOnly > 0 && <> · {answerOnly === 1 ? "1 graphic only in an answer" : `${answerOnly} graphics only in answers`}</>}
