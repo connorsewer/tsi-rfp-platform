@@ -1,5 +1,5 @@
 {
- "key": "6ec15ec7a8a1add36c60c15f30cef4ac",
+ "key": "22c7f66ea3186db6260ce4cce6566a99",
  "pages": "f51cee17c4c41118",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0de5296e8c40af1c006ad1e41b02ac87d2b2100fffc0068e5e",
+   "id": "msg_0eb69c84ebdfa7d8006ad1ee6d88f887d2849620cdb5e94471",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0de5296e8c40af1c006ad1e41b02ac87d2b2100fffc0068e5e",
+     "itemId": "msg_0eb69c84ebdfa7d8006ad1ee6d88f887d2849620cdb5e94471",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0de5296e8c40af1c006ad1e41b02ac87d2b2100fffc0068e5e",
-   "delta": "The card is ready for 1.01’s experience gate. Choose the disposition and write your rationale there; pressing it will record both under your name. Nothing has been recorded yet. [[⟨id:4⟩]]"
+   "id": "msg_0eb69c84ebdfa7d8006ad1ee6d88f887d2849620cdb5e94471",
+   "delta": "The card is ready for you to choose a disposition for 1.01’s experience gate and write your rationale. Pressing it will record both under your name; nothing has been recorded yet. [[⟨id:3⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0de5296e8c40af1c006ad1e41b02ac87d2b2100fffc0068e5e",
+   "id": "msg_0eb69c84ebdfa7d8006ad1ee6d88f887d2849620cdb5e94471",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0de5296e8c40af1c006ad1e41b02ac87d2b2100fffc0068e5e",
+     "itemId": "msg_0eb69c84ebdfa7d8006ad1ee6d88f887d2849620cdb5e94471",
      "phase": "final_answer"
     }
    }
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 14126,
+     "total": 14331,
      "noCache": 3,
-     "cacheRead": 13905,
-     "cacheWrite": 218
+     "cacheRead": 14117,
+     "cacheWrite": 211
     },
     "outputTokens": {
      "total": 67,
@@ -49,21 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 14126,
+     "input_tokens": 14331,
      "input_tokens_details": {
-      "cache_write_tokens": 218,
-      "cached_tokens": 13905
+      "cache_write_tokens": 211,
+      "cached_tokens": 14117
      },
      "output_tokens": 67,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 14193
+     "total_tokens": 14398
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0de5296e8c40af1c006ad1e41a080c87d28ddaef8723dde28d",
+     "responseId": "resp_0eb69c84ebdfa7d8006ad1ee6cc60487d282e9799148e93d2d",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
