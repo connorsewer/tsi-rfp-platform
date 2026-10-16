@@ -206,6 +206,29 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     approveResponse(db, { response_item_id: b.response_item_id, actor_id: "nikki.parker" });
     expect(entryOf(db, s.entry.content_item_id).last_reviewed_at! > REVIEWED).toBe(true);
   });
+
+  it("takes only the answers the person was shown, not one approved after the page loaded", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    ensureFts(db);
+    reindexAll(db);
+    const reused = s.answer(MFA, { owner_approved_by: "neil.writer" });
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
+    s.ship([reused.response_item_id]);
+    const [shown] = othersApprovals(db, "connor.admin");
+    expect(shown.items.map((i) => i.response_item_id)).toEqual([reused.response_item_id]);
+    // Neil approves another answer on the same RFP while the page is open.
+    const late = s.answer(DR, { owner_approved_by: "neil.writer", created_at: "2026-10-19T09:00:00.000Z" });
+    s.ship([reused.response_item_id, late.response_item_id]);
+    expect(othersApprovals(db, "connor.admin")[0].items).toHaveLength(2);
+
+    const r = confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "connor.admin", only: shown.items.map((i) => i.response_item_id) });
+    expect(r.ok && r.message).toBe("Confirmed. The library took 1 recheck from FAU collections. Each can be taken back under Taken from RFPs.");
+    expect(r.ok && r.report.added).toHaveLength(0);
+    expect(othersApprovals(db, "connor.admin")[0].items.map((i) => i.response_item_id)).toEqual([late.response_item_id]);
+    expect(confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "connor.admin", only: [reused.response_item_id] }).ok).toBe(false);
+  });
 });
 
 const MFA_NEWER =
@@ -485,7 +508,7 @@ describe("othersApprovals and confirmApprovals: other people's approvals as one 
     expect(ledger).toMatchObject({ actor_id: "nikki.parker" });
     expect(ledger.note).toContain("Version 2 approved as 3.1 in FAU collections by Neil Writer and confirmed by this person.");
     expect(othersApprovals(db, "nikki.parker")).toEqual([]);
-    expect(takenFromRfps(db)[0]).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2 });
+    expect(takenFromRfps(db)[0]).toMatchObject({ content_item_id: s.entry.content_item_id, version: 2, by: "Neil Writer and confirmed by Nikki Parker" });
     expect(confirmApprovals(db, { person_id: s.neil.person_id, rfp_id: s.rfp.rfp_id, actor_id: "nikki.parker" }).ok).toBe(false);
   });
 

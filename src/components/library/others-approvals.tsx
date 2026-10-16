@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/tsi/card";
 import type { ApprovalBatch } from "@/lib/library/carry";
 
-type Confirm = (input: { person_id: string; rfp_id: string }) => Promise<{ ok: boolean; message: string }>;
+type Confirm = (input: { person_id: string; rfp_id: string; response_item_ids: string[] }) => Promise<{ ok: boolean; message: string }>;
 
 const answers = (n: number) => (n === 1 ? "1 answer" : `${n} answers`);
 
@@ -18,7 +18,8 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
   const [open, setOpen] = useState(false);
   const onConfirm = () =>
     start(async () => {
-      const r = await confirm({ person_id: b.person_id, rfp_id: b.rfp_id });
+      // Only the answers shown: one approved after the page loaded waits for the next look.
+      const r = await confirm({ person_id: b.person_id, rfp_id: b.rfp_id, response_item_ids: b.items.map((i) => i.response_item_id) });
       if (r.ok) toast(r.message);
       else toast.error(r.message);
       router.refresh();

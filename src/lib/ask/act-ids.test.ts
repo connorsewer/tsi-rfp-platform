@@ -147,6 +147,8 @@ const ELSEWHERE: Record<string, string> = {
   // D-218: only the person's own message names a file, and anyone else's reads as missing.
   file_id: "A file the person attached to their own message, named there by its file_id (D-218).",
   file_ids: "Files the person attached to their own message, each named there by its file_id (D-218).",
+  // D-226 step 5: the batch card sends the answers it showed; Ask's card holds its batch by the preview's digest.
+  response_item_ids: "Only From RFPs' batch card sends the answers it showed; Ask sends null and its card's preview holds the batch.",
 };
 
 const idFields = () =>

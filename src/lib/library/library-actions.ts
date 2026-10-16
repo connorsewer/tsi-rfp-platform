@@ -934,12 +934,13 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       person_id: z.string().min(1).describe("The person who approved the answers, from the People list."),
       rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),
+      response_item_ids: z.array(z.string().min(1)).max(200).nullish().describe("The answers the person was shown, so none approved since is taken; null for the batch as it stands."),
     }),
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db, principal }) => carryConfirmPreview(db, i, principal.actor_id),
     lasting: "The library keeps the versions and entries it took; each can be taken back from the From RFPs page.",
     run: (i, { db, principal }) => {
-      const r = confirmApprovals(db, { ...i, actor_id: principal.actor_id });
+      const r = confirmApprovals(db, { person_id: i.person_id, rfp_id: i.rfp_id, actor_id: principal.actor_id, only: i.response_item_ids ?? undefined });
       return r.ok ? { ok: true as const, message: r.message, id: i.rfp_id } : nope(r.message);
     },
   }),

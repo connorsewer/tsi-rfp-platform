@@ -417,12 +417,15 @@ export function batchSummary(items: ReadonlyArray<{ kind: CarryKind }>): string 
 /**
  * Confirms one batch: the library takes each answer as if the confirming person had approved it,
  * under their name, with the RFP approver's named in the note. Only the items that still qualify
- * for this person are taken, so a batch read a while ago can't carry more than it showed.
+ * for this person are taken; with `only` (the answers the person was shown), none approved since
+ * is taken either, so a batch read a while ago can't carry more than it showed.
  */
-export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: string; actor_id: string }): { ok: true; message: string; report: CarryReport } | { ok: false; message: string } {
+export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: string; actor_id: string; only?: readonly string[] }): { ok: true; message: string; report: CarryReport } | { ok: false; message: string } {
   const batch = othersApprovals(db, input.actor_id).find((b) => b.person_id === input.person_id && b.rfp_id === input.rfp_id);
   if (!batch) return { ok: false, message: "There's nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
-  const ids = new Set(batch.items.map((i) => i.response_item_id));
+  const shown = input.only ? new Set(input.only) : null;
+  const ids = new Set(batch.items.map((i) => i.response_item_id).filter((id) => !shown || shown.has(id)));
+  if (!ids.size) return { ok: false, message: "None of the answers shown can be confirmed now. They may have been confirmed or decided already." };
   const answers = dueAnswers(db, { response_item_ids: [...ids] });
   const report: CarryReport = { answers: answers.length, rechecked: [], revised: [], added: [] };
   const decided = decidedIds(db);
@@ -520,7 +523,8 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       rfp_name: answer.rfp_name,
       requirement_id: answer.r.requirement_id,
       label: answer.source_label ?? `#${answer.ordinal + 1}`,
-      by: actorName(e.actor_id, roster),
+      // Step 5: someone else's approval, confirmed by the person the library took it under.
+      by: answer.r.owner_approved_by && answer.r.owner_approved_by !== e.actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(e.actor_id, roster)}` : actorName(e.actor_id, roster),
       at: e.event_at,
       // A new entry someone has since retired is no longer the library's to take back.
       current: entry.version === meta.version && !isRetired(entry.trust_status),

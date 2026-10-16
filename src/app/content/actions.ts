@@ -73,7 +73,7 @@ export const decideRepeatedEdit = serverAction("library_repeated_edit_decide", (
 export const undoCarried = serverAction("library_carry_undo", (input: { content_item_id: string; version: number }) => ({ content_item_id: input.content_item_id, version: input.version }));
 
 /** D-226 step 5: one person's approvals on one RFP, confirmed for the library at once. */
-export const confirmCarried = serverAction("library_carry_confirm", (input: { person_id: string; rfp_id: string }) => ({ person_id: input.person_id, rfp_id: input.rfp_id }));
+export const confirmCarried = serverAction("library_carry_confirm", (input: { person_id: string; rfp_id: string; response_item_ids: string[] }) => ({ person_id: input.person_id, rfp_id: input.rfp_id, response_item_ids: input.response_item_ids }));
 
 /** D-123: answers that state a registry fact differently, updated to the registry's value or dismissed. */
 export const decideFactEditsAction = serverAction("library_fact_edits_decide", (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => ({ ids: input.ids, as: input.as, note: input.note ?? null }));
