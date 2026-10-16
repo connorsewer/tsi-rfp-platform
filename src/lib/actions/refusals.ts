@@ -282,7 +282,7 @@ export const REFUSALS = {
   // D-218: a file attached in Ask that isn't the person's, or whose bytes are gone, reads alike.
   ask_file_missing: () => ({ code: "invalid_input", did: "That file wasn't added", why: "it isn't one of the files you attached in Ask", next: "Attach it again, then ask once more." }),
   insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table wasn't added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
-  // D-215: notes for Ask.
+  // D-215: notes for Ask. D-223: in a conversation that read outside text, only everyone's refuse.
   ask_note_words: (a: { did: string; why: string }) => ({ code: "invalid_input", did: a.did, why: a.why, next: "Write it as one short line, then try again." }),
   ask_note_same: (a: { did: string; for: string; group: string }) => ({ code: "invalid_input", did: a.did, why: `Ask already has that note ${a.for}`, next: `Open Settings, ${a.group}, to see it.` }),
   ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note wasn't kept", why: `Ask keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
@@ -290,8 +290,8 @@ export const REFUSALS = {
   ask_note_outside: (a: { did: string }) => ({
     code: "not_allowed",
     did: a.did,
-    why: "this conversation read text from outside TSI, and Ask changes its notes only from your own words",
-    next: "Add or change it yourself in Settings, where Ask's notes are kept.",
+    why: "this conversation read text from outside TSI, so Ask doesn't change notes for everyone here",
+    next: "Add or change it yourself in Settings, Everyone's notes for Ask.",
   }),
 
   ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
