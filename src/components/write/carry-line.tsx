@@ -30,7 +30,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "took")
     return (
       <p className="mt-1 text-table text-pretty text-muted-foreground">
-        The library took these words as version {line.version} of {entry}.
+        Version {line.version} of {entry} came from this answer.{line.changed && " The entry has changed since."}
       </p>
     );
   const onKeep = () =>

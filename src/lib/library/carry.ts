@@ -350,7 +350,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
 }
 
 export type CarryLine =
-  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen }
+  | { state: "will_take" | "took"; content_item_id: string; title: string; version: number; candidate_id: string; when: CarryWhen; changed?: boolean }
   | { state: "kept"; candidate_id: string };
 
 /**
@@ -365,14 +365,15 @@ export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   const decision = db
     .select()
     .from(workflow_events)
-    .where(and(inArray(workflow_events.event_type, ["content.edited", "content.candidate_dismissed"]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate_id}`))
+    .where(and(inArray(workflow_events.event_type, ["content.created", "content.edited", "content.candidate_dismissed"]), sql`json_extract(${workflow_events.metadata}, '$.candidate') = ${candidate_id}`))
     .orderBy(desc(workflow_events.sequence))
     .get();
   if (decision?.event_type === "content.candidate_dismissed") return { state: "kept", candidate_id };
   if (decision) {
     const e = decision.related_object_id ? db.select().from(content_items).where(eq(content_items.content_item_id, decision.related_object_id)).get() : undefined;
-    const version = (decision.metadata as { version?: number } | null)?.version;
-    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen() } : null;
+    // An Update writes the entry's next version; Add as a new entry writes its first.
+    const version = decision.event_type === "content.created" ? 1 : (decision.metadata as { version?: number } | null)?.version;
+    return e && version ? { state: "took", content_item_id: e.content_item_id, title: e.title, version, candidate_id, when: carryWhen(), changed: e.version !== version } : null;
   }
   const target = reviseTarget(db, r, new Set());
   return target ? { state: "will_take", content_item_id: target.e.content_item_id, title: target.e.title, version: target.e.version + 1, candidate_id, when: carryWhen() } : null;

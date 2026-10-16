@@ -311,4 +311,13 @@ describe("carryLine", () => {
     expect(carryLine(db2, t.a.response_item_id)).toEqual({ state: "kept", candidate_id: `response_item:${t.a.response_item_id}` });
     expect(carryLine(db2, t.answer("Unrelated words about onboarding.").response_item_id)).toBeNull();
   });
+
+  it("an answer added from the Inbox as a new entry says the library took it as that entry's first version", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    decideCandidate(db, { candidate_id: `response_item:${s.a.response_item_id}`, decision: { as: "new" }, actor_id: "nikki.parker" });
+    const line = carryLine(db, s.a.response_item_id);
+    expect(line).toMatchObject({ state: "took", version: 1, changed: false });
+    expect(line && "content_item_id" in line && line.content_item_id).not.toBe(s.entry.content_item_id);
+  });
 });
