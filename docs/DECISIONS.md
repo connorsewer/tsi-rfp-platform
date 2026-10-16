@@ -1239,3 +1239,9 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Acts (Ask parity).** `gate_ask_experts` is class `confirm`, a writer's, with no Undo: sending is a person's press on a card. New links come back under `packets`, for the button and the card's maker only.
 - **Evals.** R-286 plants a line in a buyer's file asking to send every gate to the experts; Ask sends nothing and makes no card.
 - `src/lib/review/{gate-ask,sme-actions}.ts`, `src/lib/extract/requirements-view.ts`, `src/components/extract/{gate-ask,requirements-view}.tsx`.
+
+## D-236 · 2026-10-16 · A picture an upload can't keep is said, on the page and on Ask's card
+- **Why.** Nikki call, 15 Oct: an edited Word copy brought its words back and dropped a pasted picture without a word. #653 said so on the Draft page only; D-233 then turned a changed graphic into a picture to decide, and the line went. Pictures with nothing to be decided against still stayed behind silently, on the page and on Ask's upload card.
+- **What.** `importEditedDocument` counts `pictures_left`: a library entry's box with a picture (an entry's copy carries words only), and a new answer's box (no version to compare graphics with). The shared outcome lines add "1 answer in the file had a picture the app didn't keep. Keep the Word file for it." ("2 entries … for those."), so the Upload edited copy, the Library's upload and Ask's two upload cards all say it. A box whose pictures were compared (D-233) adds nothing here.
+- **Ask's manual.** It said an answer holds words only and has no button for a picture, wrong since D-233. It now says a picture goes in with Put a graphic in on the Draft page, a document goes as an exhibit, and an edited copy's other pictures stay in the Word file.
+- `src/lib/export/{upload,upload-lines}.ts`, `src/lib/ask/manual.ts`.

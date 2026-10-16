@@ -1,0 +1,73 @@
+{
+ "key": "0b29cf5eb9a3ee356f40c7710eab9d31",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9fb08000fa659d006ad21356377487d29c0aaa6db967035e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9fb08000fa659d006ad21356377487d29c0aaa6db967035e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9fb08000fa659d006ad21356377487d29c0aaa6db967035e",
+   "delta": "Marked the RC-26-019 RFP file as required for the response. [[/rfps/⟨id:1⟩/package]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9fb08000fa659d006ad21356377487d29c0aaa6db967035e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9fb08000fa659d006ad21356377487d29c0aaa6db967035e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8053,
+     "noCache": 3,
+     "cacheRead": 7786,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8053,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cached_tokens": 7786
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8110
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9fb08000fa659d006ad213558d7887d2ac9a981ca5101732",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

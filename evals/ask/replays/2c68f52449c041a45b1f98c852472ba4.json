@@ -1,0 +1,93 @@
+{
+ "key": "2c68f52449c041a45b1f98c852472ba4",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a9ae09ee789952c006ad213f84ba487d2b6eea41a36f0016a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a9ae09ee789952c006ad213f84ba487d2b6eea41a36f0016a",
+     "reasoningEncryptedContent": "gAAAAABq0hP4z3Y7qkV0QXoVGRZ5h7df35zHtvft5gnlTkdmQdVhGScpDDetAZ3s5eknEPmBZXgXgzLvZfFVH3CjvEqXPRmXca0wkqsfPlH-NxSZH8ZG9bn4rWjTjCwPuVaVbM6h65dzRGFu-ZdXXTDfZGeMfqdy5wVzq0fegaRsEZLNB4zBSlyMA3ldGJe0ANZJbf-yMOtzYLQfnaXIZFiYZYjaumkDq__yOjWtkRDee7SAGtgRwVa2EJC2fp_tmVgDQQi9RCD2Gi1oWgOOa6diVrxy-wi1iSKFlMcG8GBFLEMWnr-MdQs7GFmdu1rVyF-zxN5NBimGq6UQWIItsnmeUJw-96RIkSWWrWk49ONzNDtG7gfQRDu0lz9gjTVqkmgu7W5Rgho46B3HbxWmCox7rKbWQsY0fItrud2Ky-FUp7EUxBE7cumsAVBVrJaohGTSkCY_wmQj-36MxxDHihYOoPYdvuIixOKot6_hsFI6pLMavbd5pbZCEtsL6TFkx92JZcy7SK8hUcBKtZ15HMS67eHp10A3lhEbluS3FUFxM2vnBKGb-5F0GQsBf_OiMpph7egiamuInVfUu1g-rS9-oVo3_ZtzGcw6x5h_RYw5UFbcM65oYkN_B0TwHZtJEZGr3Fr5TzFTJlWB90OhK7lBgA8_fPfEQIvNI5cr9r9WjrbuNrTUb0GEgImA5ZR8WQxhOn1aJRSYsf3dvRyrxMqrShQh1m19eTMmrB-m4yveyOZUF8g7CpGQi-Y__mfA5RE0qYfOg0H6zdt6m1Yul55bkKOYYzXCy-Q3didXkIU0AUliWDxZ4d4BYibXInHiMzApH0yMpjGkc9ENkbQGuCc5uZBRE2YvlF49WKZugvimz32W4DFV1ebpShEOBxQWKuzZAiJLZsKwuSp7hTTcKTnWQtwPZ32bI-_dkrLrbIGDBQHbAJuKyVCGMIOppdn_JR34Qs1TTb9_0qY3NchlGbqRNdGmhJVSSPr-CG7Qe2gnItcftoImxOKsrpNHc46pvv66UMeWAlTChYKlv35UfX1M228XtDPjGZC99Wmkd99hSRl9IuGiBT3Emr1vCKpeiz_acDjSdWRxCoPyDRsULZRJLf_YP1yP81SQZA-ilPP_pRUD4uDckheYg8Lj-fmvqDkAtgpgB3sLZMqzuPawrG42rmPUevkt3PdkkjGEvOFDexjP0wiyH6T2ZasHRHPB2asPiHA0_8vL"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a9ae09ee789952c006ad213f84ba487d2b6eea41a36f0016a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a9ae09ee789952c006ad213f84ba487d2b6eea41a36f0016a",
+     "reasoningEncryptedContent": "gAAAAABq0hP4AC1y7Sd4KGD0MzmJhd4EL_HvhfOQJb-2XKje7QmYwDe-f7jkwK1gbxbvwVTfsM7ZxfjLOUvQiCmWxbDiN79es5FEyeQfGf5H74gJCMuZ7f-BARKCVVjOWc5jawzAE2SW-B-H58ExUpb2ePhmyLJ9Knt0hk23JlQNpxzht8t1uxuIAiRTmxkeo8xifyz3FPDu-jf7RaMkqt4e5f1bunrwPL2ziwChzxm3DMbjjszUlNlbNOPeyEwPNnqJie46bw2lVtZfZy-d97ywzMAoEnl8GJXTlsLW89Q3qr6mrp1e9jVVfpBR6NVhf67gfOoxfF-ens1sEH3VJaSUgsIxwr0aRm0XKThVN7NeVxWJsCT11cNpvraEFrIhDKYa5NADmfKd4hzRZdMWZBS5RILnba-b717-g1XyNfb0AYKzsDeFKdp6SsKN_Hz0cr3Q9tTL3mPVTqy2wf1h4GhcBHT3dln0DE-xcuv-4qR0hnEr5_toI6QAR0vPmMDZIzkA3bWz-lF9keU_A6Qmn1orrmK_s31g8eqbfXe-8DycnR8P3w4amdtgT3S19CsXnI4C-BdpSr9g2K2idgohFMn7avk0OW8brFefBmupIQTM4wmISZiUshIgNqozh-2Q-cisK81RiFi5niblxU05bPnEgmrQcMlT0QFyqiMMGR_W72C4WMROAfbG8HBF1hcqJBu0s9J4NCwLx-3l6VXvGbDbjbgzh5H_BKupm-WLN6_pyrjL00qJTIx65QSFmGKuO1dsf_Cpc8lXGauj5_f9eNHgNNudnUkc-sn5aaK5dQGEuAhAw5n4BQj5d--0DFw2NaNk6EUOIWVE8gVAhlGxjtnNRyC_5rdkKnjhtbM2I-KJxBdzvEF3tGHwm_4wH2DrESd5Hno8ztNWk4ZseoYpN6sYulKicAaY4c6TreUkt6CsVuWx1Rs1DP1DMT_zKVJd-xNGTrjs2aXZIuPb-zyhi5VI3UTeMLgAW_tci3BWGTiwPbI6_aNCAxsKStpS5FyIHxMVceXLxVpVxda0Ri26kL5CQrtv5NpyrjAWjuOk1PUcZbxscL4dv5LjbLcO-BKP_eT94F6VFQh_dEZFowL4TTGvW48H40s66yizEenAwjwcMbZaZ4pAMXaiNJKXcUgu0geQ1UOmsQQHG_bDDLWtBeCVVBvmK1T6esl9Grg-WPD7Y4dJxQlRHcRYQkoNk22qYlysRiANpnQb1n9LYTcKpbFh3tYaBsDYYSBYkB6KNLCHoYbaewbgDTFRALSAH5wvmZFRVm7JrcT7OuvOb6Gu4DScSftqgSAu4ws7dNZTuzrCPgK8U3n6khNKad5i5AKg3A6BchrBMhwIvDO6DO4-y5NH1pFHXlqSASSnvzq1b2AlIY7IhV8ofJeWtPmNJUeNnTwEWXgayNVglDzgM_J0rMetiiw4ym-2HUlfRMAlGUFDRFnpLsv74ZGm368LINrMs1wFDEvS-i8PROWmwg05cNUMx-HJv1uklm23IKdlBD-V5iXUP_2sbj-wRR4tJjI7RuHPGlKRUVh7cp84-448uxR22vG2xa7zUJ03xs8edFCC1YxEJoy-WJWTU8ys68uvQLWKzoRBdj6CeP2Il73SAX2amaK4t2oKbuBz34apLZvanBq05y7O2juUfTh4uCPxRb3eWYg75t1-GBsj_nVNjJEPbAaALOt9-PtWNwG52jGlc6vFNnzkfH6icaaqwUCO-J7QJ3tLUDVT"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_QoGwff0YUgZYveeLelSfpvje",
+   "toolName": "sme_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_QoGwff0YUgZYveeLelSfpvje",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"answer_text\":\"MFA is enforced on every administrative account through Okta. The one exception is the nightly backup service account, which uses a vaulted key rotated every 30 days.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_QoGwff0YUgZYveeLelSfpvje"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_QoGwff0YUgZYveeLelSfpvje",
+   "toolName": "sme_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"sme_question_id\":\"⟨id:3⟩\",\"answer_text\":\"MFA is enforced on every administrative account through Okta. The one exception is the nightly backup service account, which uses a vaulted key rotated every 30 days.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a9ae09ee789952c006ad213f8c29087d28937408feb212e4e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9110,
+     "noCache": 3,
+     "cacheRead": 8506,
+     "cacheWrite": 601
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 112,
+     "reasoning": 24
+    },
+    "raw": {
+     "input_tokens": 9110,
+     "input_tokens_details": {
+      "cache_write_tokens": 601,
+      "cached_tokens": 8506
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 24
+     },
+     "total_tokens": 9246
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9ae09ee789952c006ad213f7965887d282ddb1082bf78f27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
