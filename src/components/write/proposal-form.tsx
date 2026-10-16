@@ -285,8 +285,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
                 <datalist id={peopleList}>
-                  {people.map((p) => (
-                    <option key={p.name} value={p.name} />
+                  {people.map((p, i) => (
+                    <option key={i} value={p.name} />
                   ))}
                 </datalist>
               )}
