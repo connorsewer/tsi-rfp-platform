@@ -16,7 +16,7 @@ import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, DESTINATION_WORDS, readPlaces, setDestination } from "./destinations";
+import { confirmDestinations, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
@@ -187,20 +187,31 @@ export const REQUIREMENT_ACTIONS = {
    */
   destinations_read: defineAction({
     name: "destinations_read",
-    title: "Check the instructions for places",
+    title: "Check the instructions for where answers go",
     describe: "Reads the RFP's instructions for where they say answers go and suggests those places, quoting the instruction, without changing a place a person set.",
     class: "do",
     who: "writer",
-    undo: "none",
+    undo: "reversed",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.destinationsReadPreview(db, i),
-    lasting: "Reading runs a model, charged to you, and replaces what the last read of the instructions suggested.",
     rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }) => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = await readPlaces(db, await gatewayOf(gateway), i.rfp_id, `places-${i.rfp_id}-${Date.now()}`, { type: "user", id: principal.actor_id });
-      return { ok: r.status !== "failed", message: r.message };
+      const r = await readPlaces(db, await gatewayOf(gateway), i.rfp_id, principal.correlation_id, principal);
+      return { ok: r.status !== "failed", message: r.message, ...(r.status === "ok" && r.ai_run_id ? { read: r.ai_run_id } : {}) };
     },
+  }),
+
+  /** The page's Undo on a read's toast; Ask's own Undo this turn reverses the read through its event. */
+  destinations_read_undo: defineAction({
+    name: "destinations_read_undo",
+    title: "Undo a read of the instructions",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, ai_run_id: z.string().min(1) }),
+    rfp: onRfp,
+    run: (i, { db, principal }) => undoPlacesRead(db, principal, i),
   }),
 
   /**

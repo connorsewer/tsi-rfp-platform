@@ -130,3 +130,4 @@ export const setDestinationAction = serverAction("destination_set", (rfp_id: str
 /** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
 export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
 export const readPlacesAction = serverAction("destinations_read", (rfp_id: string) => ({ rfp_id }));
+export const undoReadPlacesAction = serverAction("destinations_read_undo", (rfp_id: string, formData: FormData) => ({ rfp_id, ai_run_id: field(formData, "ai_run_id") }));

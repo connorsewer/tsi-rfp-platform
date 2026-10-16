@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * the row's sheet, and every suggestion confirmed at once from the list's toolbar.
  */
 
-type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult & { placed?: string[] }>;
+type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult & { placed?: string[]; read?: string }>;
 type Goes = NonNullable<RequirementView["goes"]>;
 
 const form = (fields: Record<string, string>) => {
@@ -35,7 +35,7 @@ const form = (fields: Record<string, string>) => {
  * A set or a confirm, with the shared toast. A confirm offers Undo, which hands the rows it stored
  * back to their suggestion through the same act a person's "Back to the suggestion" uses.
  */
-function useRun(rfpId: string, place?: Act) {
+function useRun(rfpId: string, place?: Act, unread?: Act) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
@@ -55,6 +55,8 @@ function useRun(rfpId: string, place?: Act) {
       if (wait !== undefined) toast.dismiss(wait);
       if (!r.ok) return void toast.error(r.message);
       if (place && r.placed?.length) offer({ message: r.message, undo: () => back(r.placed!) });
+      // D-248: a read replaces the last read's suggestions, so its toast offers them back.
+      else if (unread && r.read) offer({ message: r.message, undo: async () => { const u = await unread(rfpId, form({ ai_run_id: r.read! })); router.refresh(); return u; } });
       else toast(r.message);
       router.refresh();
     });
@@ -72,7 +74,7 @@ export function PlaceMark({ goes }: { goes: RequirementView["goes"] }) {
 /** Who placed it, or why the app suggests it, in one sentence under the place. */
 function placedLine(row: RequirementView, goes: Goes, zone: string): string {
   if (goes.from === "file") return "It takes a file. Its answer type decides that.";
-  if (goes.from === "suggested") return `Suggested: ${goes.reason.replace(/^./, (c) => c.toLowerCase())}`;
+  if (goes.from === "suggested") return `${goes.said ? "Suggested because" : "Suggested:"} ${goes.reason.replace(/^./, (c) => c.toLowerCase())}`;
   const when = goes.at ? `, ${monthDay(goes.at, zone)}` : "";
   if (goes.from === "section") return `From its heading, ${clipAtWord(goes.heading?.text ?? "", 60)}. Set by ${goes.by ?? "a person"}${when}.`;
   return `${row.kind === "heading" ? "Set for the questions under it" : "Set on this question"} by ${goes.by ?? "a person"}${when}.`;
@@ -130,8 +132,8 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
  * which stores every suggestion on the RFP under the person's name and offers Undo, and (D-248) a read
  * of the RFP's instructions for where they say answers go, which suggests and confirms nothing.
  */
-export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, confirm, place, read }: { rfpId: string; waiting: number; suggested: number; said: number; instructions: number; confirm: Act; place: Act; read?: Act }) {
-  const { pending, run } = useRun(rfpId, place);
+export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, confirm, place, read, unread }: { rfpId: string; waiting: number; suggested: number; said: number; instructions: number; confirm: Act; place: Act; read?: Act; unread?: Act }) {
+  const { pending, run } = useRun(rfpId, place, unread);
   const canRead = !!read && instructions > 0;
   if (!waiting && !canRead) return null;
   return (
@@ -155,7 +157,7 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
         </p>
         <DropdownMenuSeparator />
         {waiting > 0 && <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>}
-        {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Check the instructions for places</DropdownMenuItem>}
+        {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Check the instructions for where answers go</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   );

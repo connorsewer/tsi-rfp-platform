@@ -81,6 +81,7 @@ export interface EditActs {
   confirmPlaces?: Act;
   /** D-248: read where the RFP's instructions say answers go. */
   readPlaces?: Act;
+  unreadPlaces?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -393,7 +394,7 @@ export function RequirementsView({
                 />
               </label>
               {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
-              {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} />}
+              {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} />}
               {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
               {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
             </div>

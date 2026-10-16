@@ -17,6 +17,7 @@ import { READ_EVENT } from "@/lib/rfp/addendum-answers";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { readySections, sectionStates } from "@/lib/write/sections";
 import { corrections, roundOf } from "@/lib/ingest/corrections";
+import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { diff, snapshot } from "./eval/run";
 import { endTurn, openConversation, startTurn } from "./store";
 import { answerName, failedWrote, reverserOf, stillWriting, undoTurn, undoViews, writingTurns } from "./undo";
@@ -127,8 +128,8 @@ function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
 /** Joanna at the panel's Undo button: the endpoint's principal. */
 const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANNA, role, via: "button", correlation_id: "undo-1" });
 
-const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown) => {
-  const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db });
+const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown, gateway?: ReturnType<typeof createExtractStubGateway>) => {
+  const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db, ...(gateway && { gateway }) });
   expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
 };
 
@@ -196,7 +197,7 @@ const library = (input: Record<string, unknown>, more: { changes?: number } = {}
 
 const CASES: Record<
   string,
-  { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[] }
+  { before?: (s: Setup, asAsk: Principal) => Promise<void>; input: (s: Setup) => Record<string, unknown>; changes?: number; role?: Principal["role"]; pages?: (s: Setup) => string[]; gateway?: () => ReturnType<typeof createExtractStubGateway> }
 > = {
   plan_assign_task: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" }) },
   plan_set_task_status: { input: (s) => ({ rfp_id: s.rfp_id, task_id: s.planned.task_id, status: "complete" }) },
@@ -303,6 +304,24 @@ const CASES: Record<
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-248: a read of the instructions takes its suggestions back with it.
+  destinations_read: {
+    before: async (s) => {
+      const text = "Pricing in Section 4 must be entered in the buyer's portal.";
+      s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 9, requirement_text: text, normalized_requirement: text, category: "other", kind: "instruction" }).run();
+    },
+    gateway: () =>
+      createExtractStubGateway({
+        outputs: {
+          "AI-TASK-039": (input: unknown) => {
+            const ref = /\[(R\d+)\] 4 · heading/.exec((input as { rows: { text: string } }).rows.text)?.[1] ?? "R0";
+            return { status: "ok", failure: null, result: { places: [{ instruction: "I1", quote: "must be entered in the buyer's portal", rows: [ref], goes: "portal" }] } };
+          },
+        },
+      }),
+    input: (s) => ({ rfp_id: s.rfp_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
+  },
   decision_note_add: { input: (s) => ({ rfp_id: s.rfp_id, note: "Barb says they cut the volumes last time." }), pages: (s) => [`/rfps/${s.rfp_id}/decision`, `/rfps/${s.rfp_id}/decision/summary`] },
   buyer_question_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, question: "May references be from 2024?" }), pages: (s) => [`/rfps/${s.rfp_id}/qa`] },
   buyer_question_edit: {
@@ -512,7 +531,7 @@ describe("verified reverse: every reverse puts back exactly what its act changed
       const rowsBefore = rows(s.db);
       const logBefore = events(s.db);
 
-      await run(s.db, name as keyof typeof REGISTRY, asAsk, c.input(s));
+      await run(s.db, name as keyof typeof REGISTRY, asAsk, c.input(s), c.gateway?.());
       expect(diff(rowsBefore, rows(s.db)).length + (events(s.db).length - logBefore.length), "the act changed something").toBeGreaterThan(0);
       const wrote = events(s.db).slice(logBefore.length);
       expect(wrote.length).toBeGreaterThan(0);

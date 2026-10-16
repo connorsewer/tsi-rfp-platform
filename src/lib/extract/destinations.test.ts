@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
-import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, readPlaces, saidCount, setDestination, toConfirm, waitingCount } from "./destinations";
+import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, readPlaces, saidCount, setDestination, toConfirm, undoPlacesRead, waitingCount } from "./destinations";
 import { destinationPreview, destinationsConfirmPreview, destinationsReadPreview } from "./requirement-previews";
 import { createExtractStubGateway } from "./stub-gateway";
 import { requirementsView } from "./requirements-view";
@@ -159,7 +159,7 @@ describe("readPlaces (D-248)", () => {
     expect(r).toMatchObject({ status: "ok", placed: 1 });
     expect(gateway.calls[0].prompt.user).toContain("[I1] Responses to Section 1");
     expect(gateway.calls[0].prompt.user).toContain("[R1] heading, level 1");
-    const reason = `The RFP says: "shall be entered in the County's online portal"`;
+    const reason = `The RFP says "shall be entered in the County's online portal".`;
     expect(of(db, rfp_id, h1.requirement_id)).toMatchObject({ value: "portal", from: "suggested", said: true, reason });
     // The answer cell loses to the RFP's own words; the next section keeps the app's own suggestion.
     expect(of(db, rfp_id, a.requirement_id)).toMatchObject({ value: "portal", said: true, reason });
@@ -217,6 +217,28 @@ describe("readPlaces (D-248)", () => {
     expect(of(db, rfp_id, h1.requirement_id).said).toBe(true);
     await readPlaces(db, reading([]), rfp_id, "c-3");
     expect(of(db, rfp_id, h1.requirement_id).said).toBe(false);
+  });
+
+  it("Undo puts the last read's suggestions back, unless a later read replaced them", async () => {
+    const { db, rfp_id, h1, h2 } = withInstruction();
+    // One gateway for the three reads, so each has its own run id.
+    const reads = [[PORTAL], [{ ...PORTAL, rows: ["R5"] }], []];
+    let n = 0;
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-039": () => ({ status: "ok", failure: null, result: { places: reads[n++] } }) } });
+    await readPlaces(db, gateway, rfp_id, "c-1");
+    const second = await readPlaces(db, gateway, rfp_id, "c-2", NEIL);
+    expect(of(db, rfp_id, h1.requirement_id).said).toBe(false);
+    expect(of(db, rfp_id, h2.requirement_id)).toMatchObject({ value: "portal", said: true });
+    const third = await readPlaces(db, gateway, rfp_id, "c-3", NEIL);
+    // The second read was replaced by the third, so its Undo says so and changes nothing.
+    expect(undoPlacesRead(db, NEIL, { rfp_id, ai_run_id: second.ai_run_id! })).toMatchObject({ ok: false, message: "The instructions were read again since, so those suggestions stay." });
+    expect(undoPlacesRead(db, NEIL, { rfp_id, ai_run_id: third.ai_run_id! })).toMatchObject({ ok: true });
+    expect(of(db, rfp_id, h2.requirement_id)).toMatchObject({ value: "portal", said: true });
+    expect(undoPlacesRead(db, NEIL, { rfp_id, ai_run_id: second.ai_run_id! })).toMatchObject({ ok: true });
+    expect(of(db, rfp_id, h1.requirement_id)).toMatchObject({ value: "portal", said: true });
+    expect(of(db, rfp_id, h2.requirement_id).said).toBe(false);
+    // A read already undone isn't undone twice.
+    expect(undoPlacesRead(db, NEIL, { rfp_id, ai_run_id: "nope" }).ok).toBe(false);
   });
 
   it("skips the read with no instruction on the list, and the preview refuses it", async () => {
