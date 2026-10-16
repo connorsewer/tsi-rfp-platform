@@ -357,8 +357,10 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
-      // Nikki (2026-10-16): the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
-      const look = styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`);
+      // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
+      const style = `Heading${Math.min(Math.max(item.level, 1), 9)}`;
+      // TSI's Heading 1 starts a page; right under "Proposal response" that page would hold nothing else.
+      const look = blocks.length ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.

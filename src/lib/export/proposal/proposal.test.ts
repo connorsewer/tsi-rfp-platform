@@ -252,6 +252,10 @@ describe("an RFP's proposal", () => {
       return /<w:pStyle w:val="([^"]+)"\/>/.exec(xml.slice(Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at)), at))?.[1];
     };
     expect(styleOf(">Company<")).toBe("Heading1");
+    // The first one sits under "Proposal response" on its page; the next Heading 1 starts its own.
+    const pPrOf = (words: string) => xml.slice(Math.max(xml.lastIndexOf("<w:p>", xml.indexOf(words)), xml.lastIndexOf("<w:p ", xml.indexOf(words))), xml.indexOf(words));
+    expect(pPrOf(">Company<")).toContain('<w:pageBreakBefore w:val="0"/>');
+    expect(pPrOf(">Pricing<")).not.toContain("pageBreakBefore");
     expect(styleOf("3 Provider Credentialing")).toBe("Heading4");
     expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
     expect(styleOf("Collect and verify provider")).toBe("TSIQuestionBullet");
