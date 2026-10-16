@@ -85,11 +85,27 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
   const peopleList = useId();
-  // A name that is someone in People brings their title, email and phone with it.
+  // A name that is someone in People brings their title, email and phone with it, into each field
+  // that is empty or still shows the person named before; what someone typed there stays.
+  const person = (name: string | undefined) => people.find((x) => x.name.trim().toLowerCase() === (name ?? "").trim().toLowerCase());
   const setContact = (k: string, v: string) => {
-    const p = k === "contact_name" ? people.find((x) => x.name.trim().toLowerCase() === v.trim().toLowerCase()) : undefined;
+    const p = person(v);
     if (!p) return set(k, v);
-    change({ ...s, fields: { ...s.fields, contact_name: v, contact_title: p.title ?? "", contact_email: p.email ?? "", contact_phone: p.phone ?? "" } });
+    const before = person(s.fields.contact_name);
+    const fill = (key: "contact_title" | "contact_email" | "contact_phone", was: string | null | undefined, to: string | null) => {
+      const now = (s.fields[key] ?? "").trim();
+      return !now || now === (was ?? "").trim() ? (to ?? "") : s.fields[key];
+    };
+    change({
+      ...s,
+      fields: {
+        ...s.fields,
+        contact_name: v,
+        contact_title: fill("contact_title", before?.title, p.title),
+        contact_email: fill("contact_email", before?.email, p.email),
+        contact_phone: fill("contact_phone", before?.phone, p.phone),
+      },
+    });
   };
 
   const persist = async () => {
@@ -264,7 +280,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone fill in.</p>
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
