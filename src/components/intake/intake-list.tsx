@@ -8,9 +8,7 @@ import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
-import { FitCell } from "@/components/radar/fit-line";
 import { label } from "@/components/rfp/labels";
-import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Input } from "@/components/ui/input";
@@ -47,7 +45,7 @@ const SHOW = ["open", "all"] as const;
  * /intake/[id] so J and K walk it. I-03: it opens on the items still waiting on a person, with
  * All one click away; in All the open ones stay above the decided ones. Newest first within each.
  */
-export function IntakeList({ rows, selectedId, compact = false }: { rows: IntakeListRow[]; selectedId?: string; compact?: boolean }) {
+export function IntakeList({ rows, selectedId, compact = false, sharedSource = null }: { rows: IntakeListRow[]; selectedId?: string; compact?: boolean; sharedSource?: string | null }) {
   const zone = useZone();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -60,6 +58,8 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     .filter((r) => show === "all" || r.open || r.id === selectedId)
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
+  // Rule 7: bold and a dot mark the rows that differ. While every shown row waits on a person, none is marked.
+  const marks = shown.some((r) => !r.mine);
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
   // The RFPs pattern. Say what was searched and where, and offer the way out.
   const noMatch = needle ? (
@@ -121,7 +121,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
       label="Show"
       value={show}
       onValueChange={(v) => void setShow(v === "open" ? null : v)}
-      options={SHOW.map((v) => ({ value: v, label: v === "open" ? "To review" : "All", count: v === "open" ? openCount : rows.length }))}
+      options={SHOW.map((v) => ({ value: v, label: v === "open" ? "To review" : "All", count: v === "open" ? openCount : rows.length === openCount ? null : rows.length }))}
       className={cn("shrink-0", compact && "h-7")}
     />
   );
@@ -151,12 +151,17 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   )}
                 >
                   <span className="flex items-center gap-1.5">
-                    {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
+                    {marks && r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                    <span className={cn("min-w-0 flex-1 truncate", marks && r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground" title={r.sender ?? undefined}>
-                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read" : label(r.classification)}
+                    {r.sender ?? label(r.channel)}
+                    {/* Unread is the norm, said in the count line; only a read or decided item adds its word. */}
+                    {(() => {
+                      const word = r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed || r.classification === "unclassified" ? null : label(r.classification);
+                      return word ? ` · ${word}` : "";
+                    })()}
                   </span>
                 </Link>
               </li>
@@ -192,13 +197,15 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" aria-label="Intake queue">
         <TableHeader sticky>
           <TableRow>
-            <TableHead className="w-[90px]">Received</TableHead>
+            <TableHead className="w-[104px]">Received</TableHead>
             <TableHead className="w-auto">Subject</TableHead>
-            <TableHead hide="4xl" className="w-[170px]">
-              Source
-            </TableHead>
-            {/* One "System read" cell instead of three that sat empty until the classifier ran. */}
-            <TableHead className="w-[240px]">System read</TableHead>
+            {!sharedSource && (
+              <TableHead hide="4xl" className="w-[170px]">
+                Source
+              </TableHead>
+            )}
+            {/* One word and "suggested", only for a row the classifier has read; the unread norm is said in the count line. */}
+            <TableHead className="w-[200px]">System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
                 State
@@ -213,10 +220,11 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                 {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
-                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
-                  {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", marks && r.mine && "font-semibold")}>
+                  {marks && r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
+                {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}
                 {(r.demo || r.duplicate_of) && (
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                     {r.demo && <Tag>Demo data</Tag>}
@@ -224,19 +232,14 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   </span>
                 )}
               </TableRowHead>
-              <TableCell top hide="4xl" className="max-w-0">
-                <span className="block truncate">{label(r.channel)}</span>
-                {r.sender && <span className="block truncate text-meta text-muted-foreground" title={r.sender}>{r.sender}</span>}
-              </TableCell>
+              {!sharedSource && (
+                <TableCell top hide="4xl" className="max-w-0">
+                  <span className="block truncate">{label(r.channel)}</span>
+                  {r.sender && <span className="block truncate text-meta text-muted-foreground" title={r.sender}>{r.sender}</span>}
+                </TableCell>
+              )}
               <TableCell top className="max-w-0">
-                <ClassificationChip classification={r.classification} unavailable={r.failed} />
-                {!r.failed && r.classification !== "unclassified" && (
-                  <span className="mt-1 flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
-                    <ConfidenceMeter value={r.confidence} />
-                    {r.recommended_action && <span className="truncate" title={label(r.recommended_action)}>{label(r.recommended_action)}</span>}
-                  </span>
-                )}
-                <FitCell fit={r.fit} className="mt-0.5" />
+                {(r.failed || r.classification !== "unclassified") && <ClassificationChip classification={r.classification} unavailable={r.failed} />}
               </TableCell>
               {show === "all" && (
                 <TableCell top hide="5xl" className="max-w-0">
@@ -246,7 +249,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
             </TableRow>
           ))}
           {shown.length === 0 && (
-            <TableEmpty colSpan={show === "all" ? 5 : 4}>{noMatch ?? "Nothing is waiting on a person. All shows what was decided."}</TableEmpty>
+            <TableEmpty colSpan={(sharedSource ? 3 : 4) + (show === "all" ? 1 : 0)}>{noMatch ?? "Nothing is waiting on a person. All shows what was decided."}</TableEmpty>
           )}
         </TableBody>
       </Table>

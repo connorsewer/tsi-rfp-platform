@@ -1,6 +1,8 @@
 import { CircleAlert, Inbox } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
+import { DecideOldest } from "@/components/intake/decide-oldest";
+import { label } from "@/components/rfp/labels";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
@@ -31,6 +33,11 @@ export default async function IntakePage() {
   const rows = intakeList(db);
   const open = rows.filter((r) => r.open);
   const unread = open.filter((r) => r.classification === "unclassified" && !r.failed).length;
+  // The oldest one still waiting; the queue is newest first, so compare the dates.
+  const oldest = open.reduce<(typeof open)[number] | null>((a, r) => (!a || r.received < a.received ? r : a), null);
+  // One source for every row: said once in the count line, and the Source column drops.
+  const channels = new Set(rows.map((r) => r.channel));
+  const sharedSource = rows.length > 0 && channels.size === 1 ? label([...channels][0]) : null;
   const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
@@ -38,13 +45,17 @@ export default async function IntakePage() {
   const canWrite = (await me()).role !== "viewer";
 
   return (
-    <div data-bleed className="flex h-full min-h-0 flex-col">
+    <div data-bleed className="@container flex h-full min-h-0 flex-col">
       <PageHeader
         className="shrink-0 px-4 pt-5 pb-3 @xl:px-6"
         title="Intake"
         meta={
           <>
-            {open.length === 0 ? "Nothing waiting on a person" : `${open.length} waiting on a person`}
+            {open.length === 0
+              ? "Nothing waiting on a person"
+              : sharedSource
+                ? `${open.length} from the ${sharedSource.replace(/^./, (c) => c.toLowerCase())}`
+                : `${open.length} waiting on a person`}
             {unread > 0 ? ` · ${unread} not read yet` : ""}
           </>
         }
@@ -56,6 +67,7 @@ export default async function IntakePage() {
                 perItemUsd={perItemUsd}
               />
               <NewIntakeDialog />
+              <DecideOldest oldestId={oldest?.id ?? null} />
             </>
           )
         }
@@ -71,7 +83,7 @@ export default async function IntakePage() {
       {rows.length === 0 ? (
         <EmptyState icon={Inbox} hue="teal" variant="panel" className="px-4 @xl:px-6" title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives." />
       ) : (
-        <IntakeList rows={rows} />
+        <IntakeList rows={rows} sharedSource={sharedSource} />
       )}
     </div>
   );

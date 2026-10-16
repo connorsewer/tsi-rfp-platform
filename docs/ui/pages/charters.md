@@ -55,7 +55,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary.
 - **Regions, in order:**
-  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu, New intake.
+  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.

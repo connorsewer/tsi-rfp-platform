@@ -35,23 +35,15 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
             <BarRow
               key={s.key}
               label={s.label}
-              labelWidth="6rem"
               quiet={s.count === 0}
               max={top}
               segments={segments}
               value={
                 // On a narrow card the share drops to a second line instead of crowding the bar.
-                <span className="flex flex-col items-end leading-tight @md:flex-row @md:gap-1">
-                  <span>
-                    <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
-                    {s.valued > 0 && <span className="@max-md:hidden"> · {usdCompact(s.value_usd)}</span>}
-                  </span>
-                  {share && (
-                    <span className="@max-md:text-tertiary">
-                      <span className="@max-md:hidden">· </span>
-                      {share}
-                    </span>
-                  )}
+                <span className="flex items-baseline justify-end gap-1 whitespace-nowrap">
+                  <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
+                  {s.valued > 0 && <span className="@max-md:hidden">· {usdCompact(s.value_usd)}</span>}
+                  {share && <span className="text-tertiary @max-md:hidden">· {share}</span>}
                 </span>
               }
             />

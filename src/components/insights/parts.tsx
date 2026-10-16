@@ -14,7 +14,7 @@ import { PLACE_HUE } from "@/lib/design/identity";
  */
 
 export const Tiles = ({ children }: { children: React.ReactNode }) => (
-  <section aria-label="Headline numbers" className="grid grid-cols-2 gap-x-6 gap-y-5 @3xl:gap-x-0 border-y border-border py-5 @3xl:grid-cols-4 @3xl:divide-x @3xl:divide-border">
+  <section aria-label="Headline numbers" className="grid grid-cols-2 gap-x-6 gap-y-5 @3xl:gap-x-0 border-b border-border pb-6 @3xl:grid-cols-4 @3xl:divide-x @3xl:divide-border">
     {children}
   </section>
 );
@@ -71,7 +71,7 @@ export function Tile({
  * so the card never keeps a blank chart's height or a note about a chart that isn't there. `table`:
  * the body is a table that runs to the card's edges (Table inset="card"), under the note.
  */
-export function ChartCard({ title, note, legend, empty, table = false, children, className }: { title: string; note: string; legend?: React.ReactNode; empty?: string | false; table?: boolean; children?: React.ReactNode; className?: string }) {
+export function ChartCard({ title, note, legend, empty, table = false, children, className }: { title: string; note?: string; legend?: React.ReactNode; empty?: string | false; table?: boolean; children?: React.ReactNode; className?: string }) {
   return (
     <Card
       id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
@@ -84,7 +84,7 @@ export function ChartCard({ title, note, legend, empty, table = false, children,
         <EmptyState icon={ChartColumn} hue={PLACE_HUE.insights} title={/[.!?]$/.test(empty) ? empty : `${empty}.`} />
       ) : (
         <>
-          <p className={cn("text-meta text-muted-foreground", table && "px-4 py-3")}>{note}</p>
+          {note && <p className={cn("text-meta text-muted-foreground", table && "px-4 py-3")}>{note}</p>}
           {children}
         </>
       )}
@@ -116,7 +116,7 @@ export function BarRow({
   title,
   quiet,
   marker,
-  labelWidth = "11rem",
+  labelWidth = "9rem",
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
