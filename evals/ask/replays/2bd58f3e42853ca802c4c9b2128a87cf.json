@@ -1,0 +1,73 @@
+{
+ "key": "2bd58f3e42853ca802c4c9b2128a87cf",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05a3751e7e3de3a0006ad16ddb73a087d2ba37905ac4c49706",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a3751e7e3de3a0006ad16ddb73a087d2ba37905ac4c49706",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05a3751e7e3de3a0006ad16ddb73a087d2ba37905ac4c49706",
+   "delta": "Add “Call the buyer’s documents exhibits, never attachments” in **Everyone’s notes for Ask** on Team. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05a3751e7e3de3a0006ad16ddb73a087d2ba37905ac4c49706",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a3751e7e3de3a0006ad16ddb73a087d2ba37905ac4c49706",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7881,
+     "noCache": 3,
+     "cacheRead": 7820,
+     "cacheWrite": 58
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7881,
+     "input_tokens_details": {
+      "cache_write_tokens": 58,
+      "cached_tokens": 7820
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7912
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a3751e7e3de3a0006ad16dda811487d29d3c29fee43de923",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

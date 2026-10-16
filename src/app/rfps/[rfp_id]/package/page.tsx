@@ -37,7 +37,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
 import { backgroundKind, kindLine } from "@/lib/ingest/file-roles";
 
-export const metadata = { title: "Files and checks · TSI RFX" };
+export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
 
 function fileSize(bytes: number | null): string {

@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "790c9c52c6a1cd60e26667a5aa7c8cf3d8cc524847456f31bd8770d34ee7a48d",
+  "provider": "openai",
+  "recorded_at": "2026-10-15T22:45:21.714Z",
+  "cost_usd": 0.015836,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "In Canada, Transworld Systems Canada Inc. (TSI Canada) provides third-party accounts receivable management services for government, education, healthcare, financial institutions, telecommunications and utilities. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] Its recovery services cover first-, second-, third-, fourth- and warehouse portfolios. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] TSI Canada develops collection processes for individual client portfolios based on their requirements and characteristics. [450ee2d1-5902-411d-857e-193a5c8ec52f]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada provides third-party accounts receivable management services in Canada across the listed sectors.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada provides recovery services for first-, second-, third-, fourth- and warehouse portfolios.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops collection processes based on individual client and portfolio requirements.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.72,
+        "requirement_coverage": 0.5,
+        "freshness": 0.4,
+        "promise_risk": 0.15,
+        "overall": 0.49
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the Canadian service description and its applicability to the bidding entity before submission."
+      ],
+      "open_questions": [
+        "Can TSI document at least five years of experience as a debt collection service provider in Canada, including the applicable dates?",
+        "What is the relationship between the bidder, Transworld Systems Inc., and Transworld Systems Canada Inc., and whose experience qualifies for this requirement?"
+      ]
+    },
+    "failure": null
+  }
+}

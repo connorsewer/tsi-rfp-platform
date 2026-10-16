@@ -12,8 +12,8 @@ import { NOTE_ACTIONS } from "./actions";
 import { NOTE_ACTS, NOTE_MAX, NOTES_MAX, notesFor, notesText } from "./notes";
 
 // D-215: notes for Ask, kept in Settings and read after the manual. A person's own are theirs alone;
-// the team's are every writer's to change. Ask only proposes one on a card, and never from a
-// conversation that read text from outside TSI.
+// the team's are every writer's to change. Ask only proposes one on a card, and never one for
+// everyone from a conversation that read text from outside TSI (D-223).
 
 const as = (actor_id: string, extra: Partial<Principal> = {}): Principal => ({ person_id: `p-${actor_id}`, actor_id, role: "writer", via: "button", correlation_id: `c-${actor_id}`, ...extra });
 const JOANNA = as("joanna.neal");
@@ -110,7 +110,7 @@ describe("Ask and notes", () => {
     expect(EDIT.editable).toEqual(["text"]);
   });
 
-  it("refuses every one of them, at the card and at the press, in a conversation that read text from outside TSI", async () => {
+  it("refuses every change to everyone's notes, at the card and at the press, in a conversation that read text from outside TSI", async () => {
     const db = fresh();
     const team = await add(db, JOANNA, "team", "Say exhibits.");
     const marked = { ...JOANNA, via: "ask" as const, marked: true as const };
@@ -125,6 +125,23 @@ describe("Ask and notes", () => {
       expect(said(await runAction(def, marked, input, { db })), def.name).toBe(outside);
     }
     expect(notesFor(db, JOANNA.actor_id).team.map((n) => n.text)).toEqual(["Say exhibits."]);
+  });
+
+  it("keeps, changes and removes the person's own note in such a conversation, each on its card (D-223)", async () => {
+    const db = fresh();
+    const marked = { ...JOANNA, via: "ask" as const, marked: true as const };
+    const card = await preview(ADD, marked, { scope: "mine", text: "Lead with the deadline." }, db);
+    expect(isActionRefusal(card) ? card.message : card.says).toBe("Add a note for Ask, for you: “Lead with the deadline.”");
+    expect(await runAction(ADD, marked, { scope: "mine", text: "Lead with the deadline." }, { db })).toMatchObject({ ok: true });
+    const mine = notesFor(db, JOANNA.actor_id).mine[0];
+    expect(isActionRefusal(await preview(EDIT, marked, { note_id: mine.note_id, text: "Lead with the due date." }, db))).toBe(false);
+    expect(await runAction(EDIT, marked, { note_id: mine.note_id, text: "Lead with the due date." }, { db })).toMatchObject({ ok: true });
+    expect(notesFor(db, JOANNA.actor_id).mine.map((n) => n.text)).toEqual(["Lead with the due date."]);
+    expect(isActionRefusal(await preview(REMOVE, marked, { note_id: mine.note_id }, db))).toBe(false);
+    expect(await runAction(REMOVE, marked, { note_id: mine.note_id }, { db })).toMatchObject({ ok: true });
+    expect(notesFor(db, JOANNA.actor_id).mine).toEqual([]);
+    // A note that isn't there reads as missing, not as this conversation's.
+    expect(said(await runAction(REMOVE, marked, { note_id: mine.note_id }, { db }))).toBe(sentence(REFUSALS.ask_note_missing()));
   });
 
   it("says on the card what pressing does, in the person's words", async () => {

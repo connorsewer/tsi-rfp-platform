@@ -12,7 +12,7 @@ import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Facts · Library · TSI RFX" };
+export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

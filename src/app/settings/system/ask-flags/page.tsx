@@ -13,7 +13,7 @@ import { superAdmin } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { labelFlagAction } from "./actions";
 
-export const metadata = { title: "Flagged answers · Settings · TSI RFX" };
+export const metadata = { title: "Flagged answers · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const LABEL_WORDS = { miss: "Real miss", fine: "Fine" } as const;

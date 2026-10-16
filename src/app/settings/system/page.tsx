@@ -38,6 +38,7 @@ import { people } from "@/lib/domain/schema";
 import { me, operatorWhoCan, seesOperatorEdits, seesSuperAdminEdits, superAdmin } from "@/lib/shell/me";
 import { operatorEmails } from "@/lib/shell/operator";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { DISK_WARN_PCT } from "@/lib/shell/deep-health";
 import { TraceTable, traceSummary } from "@/components/ask/trace-table";
 import { askMode, askModeLine } from "@/lib/ask/flag";
 import { wordDeskLine, wordDeskOn } from "@/lib/write/word-out";
@@ -50,10 +51,11 @@ import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const gb = (mb: number) => (mb >= 1024 ? `${Math.round((mb / 1024) * 10) / 10} GB` : `${mb.toLocaleString()} MB`);
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
 const ASK_MODE = { off: "Off", reads: "Reads only", acts: "Makes changes" } as const;
 
-export const metadata = { title: "System · Settings · TSI RFX" };
+export const metadata = { title: "System · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -77,7 +79,7 @@ export default async function SystemSettingsPage() {
   const db = getDb();
   // D-083: opening Settings also starts the meaning index's refresh when entries are waiting.
   const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
-  const { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent } = await systemPage(db);
+  const { tiers, view, meaning, problems, swept, facts, labels, measured, measuring, greenLine, cases, caseRows, watched, watching, email, mailState, backup, bucketSet, backingUp, keysPresent, disk } = await systemPage(db);
   const defaults = Object.fromEntries(AI_PROVIDER.map((p) => [p, Object.fromEntries(MODEL_TIER.map((t) => [t, defaultModelFor(p, t) ?? ""]))])) as Record<AiProvider, Record<ModelTier, string>>;
   const working = (process.env.AI_DEFAULT_PROVIDER as AiProvider | undefined) ?? tiers.reasoning.provider;
   const workingRow = view.spend.find((s) => s.provider === working);
@@ -96,6 +98,8 @@ export default async function SystemSettingsPage() {
   const cspTotal = csp.reports.reduce((n, r) => n + r.count, 0);
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Each group folds to one line with its state, and opens in place.
+  // A super admin is warned while there is still room to add space.
+  const volumeFull = isSuperAdmin && !!disk && disk.used_pct >= DISK_WARN_PCT;
   const summary = {
     models: MODEL_TIER.map((t) => `${t === "fast" ? "Fast" : "Reasoning"}: ${tiers[t].model_id}`).join(" · "),
     search: [
@@ -110,7 +114,7 @@ export default async function SystemSettingsPage() {
       : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
-    backups: !bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet",
+    backups: (volumeFull ? `Volume ${Math.round(disk!.used_pct)}% full · ` : "") + (!bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet"),
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
     spend: [
       ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
@@ -121,7 +125,7 @@ export default async function SystemSettingsPage() {
   const needs = {
     accuracy: cases.left > 0,
     email: email.on && (!email.owner || !email.owner.email || mailState === "not_set_up"),
-    backups: bucketSet && backingUp && !!backup.check && !backup.check.ok,
+    backups: (bucketSet && backingUp && !!backup.check && !backup.check.ok) || volumeFull,
     spend: view.spend.some((s) => s.reached) || view.by_owner.some((o) => o.reached) || view.jev.calls >= view.jev.limit,
   };
   const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
@@ -354,6 +358,14 @@ export default async function SystemSettingsPage() {
                 {backup.last ? `${monthDayTime(backup.last.at)}, ${backup.last.kept} kept` : bucketSet ? "None yet" : "No bucket"}
               </span>
             </li>
+            {isSuperAdmin && disk && (
+              <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+                <span>Volume</span>
+                <span className={volumeFull ? "font-semibold text-attention" : "text-muted-foreground"}>
+                  {Math.round(disk.used_pct)}% of {gb(disk.total_mb)} used
+                </span>
+              </li>
+            )}
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Restore test</span>
               <Tip plain text={backup.check?.problem ?? undefined}><span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"}>
@@ -365,6 +377,11 @@ export default async function SystemSettingsPage() {
               </span></Tip>
             </li>
           </ul>
+          {volumeFull && (
+            <p className="text-table text-pretty font-semibold text-attention">
+              Add space to the volume in Railway before it fills: uploads and backups fail on a full volume.
+            </p>
+          )}
           {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
           <Advanced>
             The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials with either preset (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, or the AWS_ names) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.

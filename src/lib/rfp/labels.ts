@@ -2,6 +2,7 @@
 const OVERRIDES: Record<string, string> = {
   final_qa: "Final QA",
   sme_input: "Expert input",
+  lead_in: "Lead-in",
   no_pursue_closed: "Not pursued, closed",
   // Pursuit decisions, in plain words.
   no_pursue: "Don't pursue",

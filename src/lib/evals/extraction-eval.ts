@@ -35,7 +35,7 @@ const ExtractionLabelSchema = z.object({
   form: z.boolean().optional(),
   optional: z.boolean().optional(),
   label: z.string().min(1).nullable().optional(),
-  kind: z.enum(["question", "instruction", "boilerplate", "heading"]).optional(),
+  kind: z.enum(["question", "instruction", "lead_in", "boilerplate", "heading"]).optional(),
 });
 export type ExtractionLabel = z.infer<typeof ExtractionLabelSchema>;
 
@@ -99,7 +99,7 @@ const MATCH_WITH_ID = 0.3;
 const JOINT_PART_AT = 0.3;
 
 /** The rows precision reads and joint runs are made of: requirement rows, not artifacts, headings or boilerplate. */
-const counts = (i: ExtractedItem) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "heading";
+const counts = (i: ExtractedItem) => !i.artifact && i.kind !== "boilerplate" && i.kind !== "lead_in" && i.kind !== "heading";
 
 const sameId = (a: string | null | undefined, b: string) => !!a && a.trim().replace(/[.):]+$/, "").toLowerCase() === b.trim().toLowerCase();
 

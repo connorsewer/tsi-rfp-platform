@@ -1,0 +1,1 @@
+ALTER TABLE `rfp_opportunities` ADD `client_short_name` text;

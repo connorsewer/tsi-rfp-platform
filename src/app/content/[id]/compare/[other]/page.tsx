@@ -8,7 +8,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Compare · Library · TSI RFX" };
+export const metadata = { title: "Compare · Library · Signet" };
 
 /** What the cleanup pass said about the pair, in one line. */
 function relationWords(c: Comparison): string {

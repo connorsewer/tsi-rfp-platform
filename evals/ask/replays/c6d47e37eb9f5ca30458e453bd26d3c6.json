@@ -1,0 +1,73 @@
+{
+ "key": "c6d47e37eb9f5ca30458e453bd26d3c6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021a811180c0de5b006ad141fc786087d28b11220471cb92db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021a811180c0de5b006ad141fc786087d28b11220471cb92db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021a811180c0de5b006ad141fc786087d28b11220471cb92db",
+   "delta": "The Cedar Plains requirements table is off your Insights. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021a811180c0de5b006ad141fc786087d28b11220471cb92db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021a811180c0de5b006ad141fc786087d28b11220471cb92db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6006,
+     "noCache": 3,
+     "cacheRead": 5834,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 21,
+     "text": 21,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6006,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 5834
+     },
+     "output_tokens": 21,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6027
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021a811180c0de5b006ad141fbdce087d28d9f5b4d39359aa5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

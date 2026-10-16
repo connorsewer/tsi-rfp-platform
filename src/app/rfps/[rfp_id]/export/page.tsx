@@ -31,7 +31,7 @@ const CONFLICT_WORDS: Record<string, string> = {
   unmapped: "Not mapped",
 };
 
-export const metadata = { title: "Export · TSI RFX" };
+export const metadata = { title: "Export · Signet" };
 export const dynamic = "force-dynamic";
 
 

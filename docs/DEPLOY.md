@@ -54,7 +54,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
    | `CRM_WRITE` | `off` stops the sync writing app-owned fields back to the CRM (D-139); the Write button still works. Writing needs the token scopes above |
    | `SMTP_URL` | the mail relay the app sends through (D-142), e.g. `smtp://user:password@smtp.office365.com:587` or `smtps://apikey:KEY@smtp.sendgrid.net:465`, the password URL-encoded. Without it nothing is emailed and every link is shown to copy |
-   | `EMAIL_FROM` | the sender people see, e.g. `TSI RFX <rfx@tsico.com>`; the relay must be allowed to send as it |
+   | `EMAIL_FROM` | the sender people see, e.g. `Signet <rfx@tsico.com>`; the relay must be allowed to send as it |
    | `APP_URL` | optional; the site address emailed links open at. Defaults to the Railway domain |
    | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
    | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |

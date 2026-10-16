@@ -10,23 +10,24 @@ const shell = read("src/components/shell/app-shell.tsx");
 const state = read("src/components/shell/shell-state.tsx");
 const panel = read("src/components/ask/ask-panel.tsx");
 
-describe("the working dot", () => {
-  const dot = button.slice(button.indexOf("function WorkingDot"));
+describe("the working mark", () => {
+  const mark = read("src/components/ask/agent-mark.tsx");
 
   it("is quiet, never the blue that means the next act is yours, and hidden from the accessibility tree", () => {
-    expect(dot).toContain("aria-hidden");
-    expect(dot).toContain("bg-tertiary");
-    expect(dot).not.toContain("bg-activity");
+    expect(button).toContain('mono={working || !waiting} working={working}');
+    expect(mark).toContain("aria-hidden");
+    expect(mark).toContain('mono ? "fill-current" : "fill-blue-600"');
   });
 
   it("is the screen's one pulse only while it moves: still under reduced motion, and no data-pulse then", () => {
-    expect(dot).toContain("useStill()");
-    expect(dot).toContain('data-pulse={still ? undefined : ""}');
+    expect(mark).toContain("useStill()");
+    expect(mark).toContain("const moving = working && !still;");
+    expect(mark).toContain('data-pulse={moving ? "" : undefined}');
   });
 
-  it("beats the blue dot: one sign per button, and the label carries no conversation words", () => {
-    expect(button).toContain("{working ? <WorkingDot /> : waiting && <span");
-    expect(button).toContain('aria-label={working ? "Ask, working" : waiting ? "Ask, something is waiting for you" : "Ask"}');
+  it("beats the blue square: one sign per button, and the label carries no conversation words", () => {
+    expect(button).toContain("data-waiting={(!working && waiting) || undefined}");
+    expect(button).toContain('aria-label={working ? "Ask Signet, working" : waiting ? "Ask Signet, something is waiting for you" : "Ask Signet"}');
   });
 
   it("shows only while Ask isn't in front, where the panel's own working line is the pulse", () => {

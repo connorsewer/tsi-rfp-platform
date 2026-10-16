@@ -5,7 +5,7 @@ import { people } from "@/lib/domain/schema";
 import { sendForReview, sendToOwners } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Library used · TSI RFX" };
+export const metadata = { title: "Library used · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

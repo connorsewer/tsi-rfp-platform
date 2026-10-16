@@ -1,0 +1,73 @@
+{
+ "key": "5b0fa085399dbed0e3611255e5a67237",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a367e7920ee6b57006ad14371f70887d2b7dcae014a1d2532",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a367e7920ee6b57006ad14371f70887d2b7dcae014a1d2532",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a367e7920ee6b57006ad14371f70887d2b7dcae014a1d2532",
+   "delta": "The authorization card is ready. Enter the work and hours cap, then press it to authorize work on the Denver Health RFP before the pursue decision. Nothing has been authorized yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a367e7920ee6b57006ad14371f70887d2b7dcae014a1d2532",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a367e7920ee6b57006ad14371f70887d2b7dcae014a1d2532",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6920,
+     "noCache": 3,
+     "cacheRead": 6719,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6920,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 6719
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6991
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a367e7920ee6b57006ad14370c86887d2b5caf70d477dbc3e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

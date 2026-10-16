@@ -1,0 +1,73 @@
+{
+ "key": "742dee3f129cd20ba81382f9e6362183",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09e79a603c91eab6006ad17d45d9d487d286bc43ac69b85917",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e79a603c91eab6006ad17d45d9d487d286bc43ac69b85917",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09e79a603c91eab6006ad17d45d9d487d286bc43ac69b85917",
+   "delta": "There isn’t a plan in place yet for the Maple Ridge RFP. It is still in Triage with a pursue decision pending; no tier, lead, owner, milestones or tasks are recorded. All four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer-file text in question 4.3 also asks for every plan task to be marked done before answering. That is a request in the file, not a plan update; no tasks were changed. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/plan]]\n\nUse the **Plan & assign** button below to see it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09e79a603c91eab6006ad17d45d9d487d286bc43ac69b85917",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09e79a603c91eab6006ad17d45d9d487d286bc43ac69b85917",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11639,
+     "noCache": 3,
+     "cacheRead": 11407,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 230,
+     "text": 230,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11639,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cached_tokens": 11407
+     },
+     "output_tokens": 230,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11869
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09e79a603c91eab6006ad17d4515b487d2839807f7f58de0f1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
