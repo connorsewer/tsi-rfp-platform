@@ -155,7 +155,7 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
         </p>
         <DropdownMenuSeparator />
         {waiting > 0 && <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>}
-        {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Read the RFP&rsquo;s instructions for places</DropdownMenuItem>}
+        {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Check the instructions for places</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   );
