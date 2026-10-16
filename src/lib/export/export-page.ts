@@ -5,6 +5,7 @@ import { package_items, requirements, rfp_opportunities, workflow_events } from 
 import { crmPreview } from "@/lib/export/crm";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
+import { tiedRequirementIds } from "@/lib/exhibits/read";
 
 function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
   return db
@@ -30,20 +31,23 @@ export function exportPage(db: Db, rfp_id: string) {
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);
-  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
-  const approved = (id: string) => latest.get(id)?.status === "approved";
+  // D-222: a File upload row with an exhibit tied to it is done, with no draft.
+  const filled = tiedRequirementIds(db, rfp_id);
+  const uploadRow = new Set(reqs.filter((r) => r.type === "file_upload").map((r) => r.id));
+  const approved = (id: string) => latest.get(id)?.status === "approved" || (uploadRow.has(id) && filled.has(id));
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
-  const filled = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
+  const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
   const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
   const preview = crmPreview(db, rfp_id);
   const uploads = documentImportsFor(db, rfp_id);
   const approvedCount = questions.length - open.length;
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount };
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

@@ -61,6 +61,7 @@ export const LIBRARY_PAGES: Array<{ href: string; label: string }> = [
 ];
 
 export const SEGMENT_LABELS: Record<string, string> = {
+  exhibits: "Exhibits",
   today: "Today",
   work: "Today",
   intake: "Intake",

@@ -1,0 +1,75 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+import { serverAction } from "@/lib/actions/server";
+import { getDb } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { addExhibit, addVersion } from "@/lib/exhibits/work";
+import { isClosed } from "@/lib/rfp/lifecycle";
+import { hiddenRfp } from "@/lib/shell/missing";
+import { writer } from "@/lib/shell/me";
+
+/**
+ * D-222: the Exhibits view's and Draft's buttons. Each act is defined once in `lib/exhibits/actions.ts`;
+ * these keep the arguments the page hands over. A file chosen on the page comes in through the two
+ * uploads below, the page's own (Ask adds a file the person attached through its own acts).
+ */
+
+export interface UploadResult {
+  ok: boolean;
+  message: string;
+  exhibit_ids?: string[];
+}
+
+const field = (formData: FormData, name: string) => String(formData.get(name) ?? "");
+
+/** The person at the button and an RFP they may change, or why not. */
+async function open(rfp_id: string): Promise<{ ok: true; actor_id: string } | { ok: false; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const db = getDb();
+  const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp || hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP can't be found." };
+  if (isClosed(rfp.s)) return { ok: false, message: "This RFP is closed, so its exhibits stay as they are." };
+  return { ok: true, actor_id: gate.me.actorId };
+}
+
+/** Upload files: each picked file becomes an exhibit, tied to the requirement the form names when it names one. */
+export async function uploadExhibits(rfp_id: string, formData: FormData): Promise<UploadResult> {
+  const who = await open(rfp_id);
+  if (!who.ok) return who;
+  const files = formData.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0);
+  if (!files.length) return { ok: false, message: "Pick a file first." };
+  const requirement_id = field(formData, "requirement_id") || null;
+  const db = getDb();
+  const ids: string[] = [];
+  for (const f of files) {
+    const r = addExhibit(db, { rfp_id, actor_id: who.actor_id, name: f.name, bytes: Buffer.from(await f.arrayBuffer()), how: "upload", requirement_id });
+    if (!r.ok) {
+      revalidatePath(`/rfps/${rfp_id}`, "layout");
+      return { ok: false, message: ids.length ? `${ids.length} added, then ${f.name}: ${r.message}` : r.message, exhibit_ids: ids };
+    }
+    ids.push(r.exhibit_id!);
+  }
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: true, message: ids.length === 1 ? `${files[0].name} added${requirement_id ? " and tied" : ""}.` : `${ids.length} exhibits added.`, exhibit_ids: ids };
+}
+
+/** Upload a new version (and Replace on a File upload slot): the file takes the old one's place everywhere; the old stays a version. */
+export async function uploadExhibitVersion(rfp_id: string, formData: FormData): Promise<UploadResult> {
+  const who = await open(rfp_id);
+  if (!who.ok) return who;
+  const file = formData.get("file");
+  if (!file || typeof file === "string" || file.size === 0) return { ok: false, message: "Pick a file first." };
+  const r = addVersion(getDb(), { rfp_id, exhibit_id: field(formData, "exhibit_id"), actor_id: who.actor_id, name: file.name, bytes: Buffer.from(await file.arrayBuffer()), how: "upload" });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return r.ok ? { ok: true, message: r.message, exhibit_ids: [r.exhibit_id!] } : r;
+}
+
+export const addExhibitsFromLibrary = serverAction("exhibit_add_from_library", (rfp_id: string, content_item_ids: string[], requirement_id: string | null) => ({ rfp_id, content_item_ids, requirement_id }));
+export const tieExhibitAction = serverAction("exhibit_tie", (rfp_id: string, exhibit_id: string, requirement_id: string) => ({ rfp_id, exhibit_id, requirement_id }));
+export const untieExhibitAction = serverAction("exhibit_untie", (rfp_id: string, exhibit_id: string, requirement_id: string) => ({ rfp_id, exhibit_id, requirement_id }));
+export const takeOffExhibitAction = serverAction("exhibit_take_off", (rfp_id: string, exhibit_id: string) => ({ rfp_id, exhibit_id }));
+export const putBackExhibitAction = serverAction("exhibit_put_back", (rfp_id: string, exhibit_id: string) => ({ rfp_id, exhibit_id }));
+export const restoreExhibitVersion = serverAction("exhibit_use_version", (rfp_id: string, exhibit_id: string, version_id: string) => ({ rfp_id, exhibit_id, version_id }));

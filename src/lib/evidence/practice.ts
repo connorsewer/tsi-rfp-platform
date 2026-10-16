@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs, package_items, response_items, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, package_items, response_items, rfp_exhibits, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { EXPERT_REPLY_PREFIX, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { loadEvidence, type Evidence, type EvidenceRef } from "./load";
@@ -45,6 +45,8 @@ export function evidenceRfp(db: Db, ref: EvidenceRef): string | null {
     }
     case "fact":
       return null;
+    case "exhibit":
+      return db.select({ rfp: rfp_exhibits.rfp_id }).from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, ref.id)).get()?.rfp ?? null;
   }
 }
 
