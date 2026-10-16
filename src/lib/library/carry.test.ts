@@ -12,6 +12,7 @@ import type { JudgeResult } from "@/lib/ai-gateway/contracts";
 import { carryApprovals, carryLine, takenFromRfps, trustedFor, undoCarry } from "./carry";
 import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from "./inbox";
 import { editContentItem } from "./edit";
+import { sourceChanges } from "./source-changes";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -237,6 +238,8 @@ describe("carryApprovals: approved words become the next version (D-226)", () =>
     // The Inbox doesn't offer it again, and a second run changes nothing.
     expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.a.response_item_id}`)).toBeUndefined();
     expect(carryApprovals(db).revised).toHaveLength(0);
+    // The answer that gave the words isn't told its cited entry changed: the change is its own words.
+    expect(sourceChanges(db).filter((c) => c.response_item_id === s.a.response_item_id)).toEqual([]);
   });
 
   it("leaves it in the Inbox when Jev hasn't read the pair, read it as different, or someone else approved it", async () => {
