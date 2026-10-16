@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { exhibit_versions } from "@/lib/domain/schema";
 import { exhibitRow } from "@/lib/exhibits/read";
 import { EXHIBIT_DIR, versionBytes } from "@/lib/exhibits/store";
+import { hasDisplayCopy, makeDisplayCopy } from "@/lib/media/display";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { reader } from "@/lib/shell/me";
 
@@ -16,7 +17,8 @@ const INLINE = new Set(["application/pdf", "image/png", "image/jpeg"]);
 /**
  * D-222: an exhibit's file, the version in use or one named by `?v=`, for the preview and Download.
  * Anyone who reads the RFP reads its exhibits; a practice RFP's are its owner's alone and read as
- * missing to anyone else. The file must sit under the exhibit's own folder.
+ * missing to anyone else. The file must sit under the exhibit's own folder. A PNG or JPEG shown on the
+ * page is its display copy (D-234), made the first time it is asked for; Download is the original.
  */
 export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/exhibits/file/[exhibit_id]">) {
   const gate = await reader();
@@ -37,6 +39,12 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
   const bytes = inside ? versionBytes(v) : null;
   if (!bytes) return text("That exhibit's file is missing.", 404);
   const inline = INLINE.has(v.mime) && !url.searchParams.has("download");
+  const shown = inline && hasDisplayCopy(v.mime) ? await makeDisplayCopy(bytes, v.sha256, v.mime) : null;
+  if (shown) {
+    return new Response(new Uint8Array(shown), {
+      headers: { "Content-Type": "image/webp", "Content-Length": String(shown.length), "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" },
+    });
+  }
   const ascii = v.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
   return new Response(new Uint8Array(bytes), {
     headers: {

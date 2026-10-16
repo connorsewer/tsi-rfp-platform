@@ -37,7 +37,16 @@ export function checkedModel(provider: AiProvider, modelId: string, ctx: SpendCh
   });
 }
 
+/**
+ * D-234. A picture counts as this many characters of prompt (about 1,500 tokens, what a 2,000-pixel
+ * picture costs at high detail), not as its bytes written out, which would read as a far larger prompt.
+ */
+export const PICTURE_PROMPT_CHARS = 6_000;
+
 /** What the step sends: the messages so far, the tools it offers and the shape it asks for. Rough, like the estimate. */
-function promptText(params: CallOptions): string {
-  return JSON.stringify([params.prompt, params.tools ?? null, params.responseFormat ?? null]);
+export function promptText(params: Pick<CallOptions, "prompt" | "tools" | "responseFormat">): string {
+  const picture = "x".repeat(PICTURE_PROMPT_CHARS);
+  return JSON.stringify([params.prompt, params.tools ?? null, params.responseFormat ?? null], (_key, value) =>
+    value && typeof value === "object" && value.type === "file" && typeof value.mediaType === "string" && value.mediaType.startsWith("image/") ? { type: "file", mediaType: value.mediaType, data: picture } : value,
+  );
 }

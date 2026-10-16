@@ -364,6 +364,15 @@ const LibraryItemSummarySchema = z.object({
 });
 export const LibraryItemSummaryOutput = taskOutput(LibraryItemSummarySchema);
 
+// AI-TASK-038 picture_reader (D-234)
+const PictureReadSchema = z.object({
+  /** What the picture shows, in one plain sentence a writer reads instead of looking. */
+  description: z.string().max(240),
+  /** The words printed in the picture (names, titles, figures), in reading order, one line each; empty when it has none. */
+  words: z.string().max(4000),
+});
+export const PictureReadOutput = taskOutput(PictureReadSchema);
+
 // AI-TASK-013 query_expander (D-080)
 const QueryExpansionSchema = z.object({
   /** Other words and short phrases an answer library might use for what the question asks. */
@@ -538,4 +547,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-034": ConsistencyEditOutput,
   "AI-TASK-036": RequirementClassificationOutput,
   "AI-TASK-037": QuestionCheckOutput,
+  "AI-TASK-038": PictureReadOutput,
 } as const;

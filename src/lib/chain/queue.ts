@@ -62,8 +62,8 @@ export const STALE_MS = 5 * 60_000;
 
 export const RESTARTED = "The site restarted while this ran.";
 
-/** Runs too small to name in the job tray or the RFPs list: the checks on one answer, which the answer shows itself. */
-export const QUIET_KINDS: readonly string[] = ["checks"];
+/** Runs too small to name in the job tray or the RFPs list: the checks on one answer, which the answer shows itself, and a picture's read (D-234). */
+export const QUIET_KINDS: readonly string[] = ["checks", "picture_read"];
 
 const iso = (t: number | Date = Date.now()) => new Date(t).toISOString();
 const get = (db: Db, job_id: string) => db.select().from(jobs).where(eq(jobs.job_id, job_id)).get();

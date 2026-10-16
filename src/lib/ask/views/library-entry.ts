@@ -4,6 +4,7 @@ import { restrictedOf } from "@/lib/library/restricted";
 import { actorName } from "@/lib/shell/people";
 import { outside, type UntrustedSource } from "../untrusted";
 import { defineView } from "../view";
+import { imagesAsWords } from "@/lib/media/reads";
 import { entryWords } from "./library";
 
 /** Where a piece of evidence was quoted from, as an untrusted source. */
@@ -41,7 +42,8 @@ export const libraryEntryView = defineView({
       type: item.content_type,
       trust: { status: item.trust_status, decided_by: p.decided ? name(item.approver_id) : null, conditions },
       version: item.version,
-      text: entryWords(item.trust_status, item.content_text_or_reference),
+      // D-234: a picture the AI has read reads as "[Graphic: what it shows]".
+      text: entryWords(item.trust_status, imagesAsWords(db, item.content_text_or_reference, item.metadata)),
       owner: name(item.owner_id),
       topics: item.domain_tags,
       lines_of_business: item.line_of_business_tags,
