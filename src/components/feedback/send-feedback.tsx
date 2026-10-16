@@ -26,7 +26,7 @@ type Kind = (typeof KINDS)[number]["value"];
 const PICTURE_TYPES = ["image/png", "image/jpeg"];
 const MAX_BYTES = 10 * 1024 * 1024;
 /** A page that takes longer than this to draw opens the box without its picture. */
-const CAPTURE_MS = 5000;
+const CAPTURE_MS = 8000;
 
 /** Opens the box from anywhere in the shell (the person menu, the palette). */
 export function openFeedback() {
@@ -42,6 +42,8 @@ async function pictureOfPage(): Promise<Blob | null> {
       width: window.innerWidth,
       height: window.innerHeight,
       scale: Math.min(window.devicePixelRatio || 1, 2),
+      // A lazy picture below the fold never loads, and the library waits for it: this caps that wait.
+      timeout: 1500,
       // Frames (file previews) can't be drawn, and the toasts aren't the page.
       filter: (node) => !(node instanceof HTMLIFrameElement) && !(node instanceof HTMLElement && node.dataset.sonnerToaster !== undefined),
     });
