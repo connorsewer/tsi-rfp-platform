@@ -105,6 +105,12 @@ const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
 const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
 
+/** D-235: the latest expert on an open gate, quietly in its row: "asked Neil Carter", "Neil Carter answered". */
+function askedLine(gate: NonNullable<RequirementView["gate"]>): string | null {
+  const e = gate.experts.at(-1);
+  return e ? (e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`) : null;
+}
+
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; narrow?: boolean }) {
   if (!gate) return null;
@@ -118,7 +124,7 @@ function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; nar
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
       <span className="truncate text-meta text-tertiary @max-2xl:hidden">
-        {gate.made_by ? `made by ${gate.made_by.name}` : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`}
+        {askedLine(gate) ?? (gate.made_by ? `made by ${gate.made_by.name}` : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`)}
       </span>
     </span>
   );
@@ -163,6 +169,7 @@ export function RequirementsView({
   confirmWords,
   gated = false,
   people = [],
+  emailOn = false,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -181,6 +188,8 @@ export function RequirementsView({
   gated?: boolean;
   /** D-205: who an owner can be, the signed-in person first; empty for a viewer. */
   people?: OwnerPerson[];
+  /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
+  emailOn?: boolean;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -338,7 +347,7 @@ export function RequirementsView({
         />
         {/* Rule 16: one toolbar row from a tablet's width up: views, facets, Find, then the secondary acts. Narrower, two rows: the filters, then Find
             and the acts. A track that won't fit its row becomes a select. */}
-        <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:items-center">
+        <div className="mt-2 flex flex-col gap-2 @3xl/page:flex-row @3xl/page:flex-wrap @3xl/page:items-center">
           <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/page:contents">
             <Segmented
               label="Show"
@@ -409,7 +418,7 @@ export function RequirementsView({
           </button>
           <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
             <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
           </span>
@@ -751,7 +760,7 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
               </>
             ) : (
               <>
-                {e.name} has it on their link{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
+                On {e.name}&rsquo;s link{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
               </>
             )}
           </li>

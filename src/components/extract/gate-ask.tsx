@@ -28,14 +28,17 @@ function labels(xs: string[]): string {
  * stays on its own form. Rendered while rows are picked even when none can be sent, so a link just made stays on screen
  * once its gates are out; the button shows only when some can.
  */
-export function SendGatesToExperts({ rfpId, rows, left, ask, onDone }: { rfpId: string; rows: AskableGate[]; left: number; ask: GateAskAct; onDone: () => void }) {
+export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = false }: { rfpId: string; rows: AskableGate[]; left: number; ask: GateAskAct; onDone: () => void; emailOn?: boolean }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const people = [...rows.reduce((m, r) => m.set(r.owner.id, { ...r.owner, gates: [...(m.get(r.owner.id)?.gates ?? []), r.name] }), new Map<string, { id: string; name: string; gates: string[] }>()).values()];
-  const title = people.length === 1 ? `Send ${rows.length === 1 ? "1 gate" : `${rows.length} gates`} to ${people[0].name}` : `Send ${rows.length} gates to ${people.length} experts`;
+  const verb = emailOn ? "Email" : "Make";
+  const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
+  const title = people.length === 1 ? `${gates === "1 gate" ? "A gate" : gates[0].toUpperCase() + gates.slice(1)} for ${people[0].name}` : `${gates[0].toUpperCase() + gates.slice(1)} for ${people.length} experts`;
+  const press = people.length === 1 ? `${verb} link for ${people[0].name}` : `${verb} ${people.length} links`;
   const submit = () => {
     setError(null);
     const fd = new FormData();
@@ -61,14 +64,14 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone }: { rfpId: 
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           onClick={() => {
             setError(null);
             setSent(null);
             setOpen(true);
           }}
         >
-          {rows.length === 1 ? "Send gate to expert" : `Send ${rows.length} gates to experts`}
+          {verb} {rows.length === 1 ? "link for 1 gate" : `links for ${rows.length} gates`}
         </Button>
       )}
       <Dialog open={open} onOpenChange={close}>
@@ -99,7 +102,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone }: { rfpId: 
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  Each expert gets one link for this RFP with their gates on it. For each gate they read the RFP&rsquo;s words and say whether TSI can meet it, or what it would take. Sent under your name. Deciding the gate stays here.
+                  Each expert gets one link for this RFP with their gates on it. For each gate they read the RFP&rsquo;s words and say whether TSI can meet it, or what it would take. {emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."} Deciding the gate stays here.
                 </DialogDescription>
               </DialogHeader>
               <ul className="grid gap-2 text-table">
@@ -123,7 +126,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone }: { rfpId: 
                   Cancel
                 </Button>
                 <SubmitButton missing={null} pending={pending} keys={null} primary={false}>
-                  {rows.length === 1 ? "Send it" : `Send ${rows.length} gates`}
+                  {press}
                 </SubmitButton>
               </DialogFooter>
             </form>

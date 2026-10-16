@@ -1,6 +1,7 @@
 import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
+import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
 import { addArtifactAction, addRequirementAction, askGateExpertsAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinWithNextAction, markGateAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction } from "./actions";
@@ -34,6 +35,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       people={owners}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction }}
+      emailOn={canWrite && emailOn(getDb())}
     />
   );
 }

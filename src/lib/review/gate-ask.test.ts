@@ -153,7 +153,7 @@ describe("gate_ask_experts", () => {
     expect(pressed.ok).toBe(true);
     expect(pressed.packets).toMatchObject([{ reviewer: "Dana Reyes", gates: 1 }]);
     expect(pressed.packets[0].path).toMatch(/^\/r\//);
-    expect(pressed.message).toMatch(/^Gate 4\.1 to Dana Reyes: link made\./);
+    expect(pressed.message).toBe("Gate 4.1 for Dana Reyes: link made.");
     vi.stubEnv("ASK", "on");
     vi.stubEnv("CSP", "enforce");
     vi.stubEnv("ASK_ACTS", "on");

@@ -474,7 +474,8 @@ export const SME_ACTIONS = {
           body: s.labels.length === 1 ? s.body : `Gates ${s.labels.join(", ")} are on your link. Each says what the RFP asks and what we need to know.`,
         });
         packets.push({ path: s.path, expires_at: s.desk.expires_at, reviewer: s.name, gates: s.labels.length, emailed_to: mailed.sent ? mailed.to : null });
-        lines.push(`${gates} to ${s.name}: ${s.replaced ? "new link, and their earlier one for this RFP stopped working. " : "link made. "}${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`);
+        // The link's own note says to paste it when nothing was emailed, so the message doesn't say it twice.
+        lines.push(`${gates} for ${s.name}: ${s.replaced ? "new link, and their earlier one for this RFP stopped working." : "link made."} ${linkNote(mailed, "")}`.trim());
       }
       return { ok: true, message: [...lines, sent.skipped.length ? leftOut(sent.skipped) : ""].filter(Boolean).join(" "), packets };
     },
