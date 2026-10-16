@@ -130,8 +130,12 @@ export type PictureDecision = { ok: true; message: string } | { ok: false; messa
  * the same acts the page's buttons run; keeping leaves the answer and the graphic as they are.
  */
 export async function decideWordPicture(db: Db, input: { picture_id: string; rfp_id: string; decision: "accepted" | "rejected"; actor_id: string }): Promise<PictureDecision> {
-  const row = db.select().from(word_pictures).where(eq(word_pictures.picture_id, input.picture_id)).get();
-  if (!row || row.rfp_id !== input.rfp_id) return { ok: false, message: "That picture isn't on this RFP's upload any more. Reload and try again." };
+  const first = db.select().from(word_pictures).where(eq(word_pictures.picture_id, input.picture_id)).get();
+  if (!first || first.rfp_id !== input.rfp_id) return { ok: false, message: "That picture isn't on this RFP's upload any more. Reload and try again." };
+  // The picture's bytes are read before the row is checked: from that check to its decision nothing
+  // else waits, so two presses (or Accept all and a row's Accept) can't both pass it (Code, #670).
+  const picture = input.decision === "accepted" && first.kind !== "taken_out" && first.decision === "pending" ? await pictureBytes(db, first) : null;
+  const row = db.select().from(word_pictures).where(eq(word_pictures.picture_id, input.picture_id)).get()!;
   if (row.decision !== "pending") return { ok: false, message: `This picture was already ${row.decision}.` };
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, row.rfp_id)).get();
   if (rfp && isClosed(rfp.s)) return { ok: false, message: closedRefusal(rfp.s).message };
@@ -156,7 +160,7 @@ export async function decideWordPicture(db: Db, input: { picture_id: string; rfp
     decided("taken_out");
     return { ok: true, message: r.message };
   }
-  const file = await pictureBytes(db, row);
+  const file = picture;
   if (!file || kindOf(file.mime) !== "image") return { ok: false, message: "That picture can't be read from the uploaded file any more. Upload the copy again." };
   if (row.kind === "new_version") {
     const e = exhibitRow(db, row.rfp_id, row.exhibit_id ?? "");

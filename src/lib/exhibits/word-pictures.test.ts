@@ -146,7 +146,9 @@ describe("a graphic in the Word copy", () => {
     const r = await importEditedDocument(s.db, { rfp_id: s.rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
     const rows = picturesOf(s.db, (r as { document_import_id: string }).document_import_id);
     expect(rows).toMatchObject([{ kind: "new_graphic", decision: "pending" }]);
-    expect(await decideWordPicture(s.db, { picture_id: rows[0].picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    // Two presses at once (Accept all and the row's Accept): one adds the picture, the other is refused.
+    const both = await Promise.all([1, 2].map(() => decideWordPicture(s.db, { picture_id: rows[0].picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joanna.neal" })));
+    expect(both.map((b) => b.ok).sort()).toEqual([false, true]);
     const ids = figureIds(text(s));
     expect(ids).toHaveLength(2);
     expect(ids[0]).toBe(s.chart);
