@@ -266,6 +266,24 @@ describe("an RFP's proposal", () => {
     expect(proposalSettings(db, rfp_id).settings.fields.contact_name).toBe("Nikki Parker");
   });
 
+  it("addresses the letter to the contact the RFP names, else the CRM's, never a generic one", () => {
+    const { db, rfp_id } = seed();
+    const blank = { buyer_name: "", buyer_title: "", buyer_address: "", buyer_city: "" };
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, row: { "RFP Contact": "Generic Contact" } }).run();
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject(blank);
+    db.update(S.zoho_rfp_records).set({ row: { "RFP Contact": "Nikki Bradshaw" } }).run();
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ ...blank, buyer_name: "Nikki Bradshaw" });
+    const read = (field_name: string, value: string, status: "found" | "missing" = "found") =>
+      db.insert(S.extracted_fields).values({ rfp_id, field_name, extracted_value: value, normalized_value: value, confidence: 0.9, status }).run();
+    read("buyer_contact_name", "Dana Ortiz");
+    read("buyer_contact_title", "Purchasing Agent");
+    read("buyer_address", "777 Glades Road");
+    read("buyer_city", "Boca Raton, FL 33431");
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ buyer_name: "Dana Ortiz", buyer_title: "Purchasing Agent", buyer_address: "777 Glades Road", buyer_city: "Boca Raton, FL 33431" });    // A line a person clears stays out of the letter; the contact doesn't fill it again.
+    saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { fields: { ...proposalSettings(db, rfp_id).settings.fields, buyer_title: "" } } });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ buyer_name: "Dana Ortiz", buyer_title: "", buyer_address: "777 Glades Road" });
+  });
+
   it("lays the response out in the RFP's order with its headings, questions only, exhibits sent with the bid", async () => {
     const { db, rfp_id } = seed();
     const body = proposalBody(db, rfp_id, "latest");

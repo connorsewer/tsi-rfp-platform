@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, extracted_fields, package_items, portal_checklists, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, extracted_fields, package_items, portal_checklists, rfp_opportunities, source_references, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { extractMetadata, isoOrNull } from "./metadata";
+import { recordEvent } from "@/lib/domain/events";
 import { confirmField } from "./confirm";
 import { createExtractStubGateway } from "./stub-gateway";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -143,6 +144,23 @@ describe("extractMetadata", () => {
 
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.issuer_name).toBe("Saskatchewan Government Insurance");
     expect(db.select().from(extracted_fields).all().every((f) => f.status !== "human_confirmed" && f.confirmed_by === null)).toBe(true);
+  });
+
+  it("lets the RFP's own name replace one only copied from the CRM, never a person's (D-247)", async () => {
+    const { db, rfp_id, package_item_id } = setup({ issuer_name: "Florida Atlantic Univ" });
+    db.insert(zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, row: { "Client / Prospect Name": "Florida Atlantic Univ" } }).run();
+    const name = "Florida Atlantic University College of Medicine";
+    const read = () =>
+      scripted(db, [field({ field_name: "issuer_name", normalized_value: name, status: "found", confidence: 0.99, citations: [cite(package_item_id, "page 3", name)] })], () => ({ supports: 0.95, contradicts: 0, says_nothing: 0.05 }));
+    await extractMetadata(db, read(), rfp_id, "c1");
+    const issuer = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.issuer_name;
+    expect(issuer()).toBe(name);
+
+    // A person's own name for the client stays, even when it matches the CRM's.
+    db.update(rfp_opportunities).set({ issuer_name: "Florida Atlantic Univ" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    recordEvent(db, { correlation_id: rfp_id, rfp_id, event_type: "rfp.details_edited", actor_type: "user", actor_id: "nikki.parker", metadata: { before: {}, after: { issuer_name: "Florida Atlantic Univ" } } });
+    await extractMetadata(db, read(), rfp_id, "c2");
+    expect(issuer()).toBe("Florida Atlantic Univ");
   });
 
   it("keeps what the buyer says about the bid only when found, and never as a gap to fill (D-117)", async () => {

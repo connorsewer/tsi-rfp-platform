@@ -10,7 +10,8 @@ import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./su
 import { propose, type ChangeSource } from "@/lib/changes/proposed";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
-import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
+import { RFP_LIFECYCLE_STATE, type RfxType } from "@/lib/domain/enums";
+import { LOB_WORDS } from "@/lib/library/labels";
 import {
   ai_runs,
   pre_decision_work_authorizations,
@@ -128,10 +129,50 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   return `Drafting starts after the pursue decision. This RFP is ${state}. Before the decision it needs a pre-decision authorization that permits response drafting.`;
 }
 
-/** D-219. The buyer as the drafter names it: the issuer, and the short name once a person set one. */
-export function clientOf(rfp: Pick<typeof rfp_opportunities.$inferSelect, "issuer_name" | "client_short_name">): { name: string; short_name?: string } {
+/** D-247. The buyer's document in its own words. An RFP is the drafter's default, and "other" has no name to give. */
+const SOLICITATION: Partial<Record<RfxType, string>> = {
+  rfi: "Request for Information (RFI)",
+  rfq: "Request for Quotation (RFQ)",
+  ifb: "Invitation for Bid (IFB)",
+  itb: "Invitation to Bid (ITB)",
+  itn: "Invitation to Negotiate (ITN)",
+  sources_sought: "Sources Sought notice",
+};
+
+/** D-247. Whether TSI serves this buyer today, from the RFP's account type. Unknown or mixed says nothing. */
+function relationshipOf(account_type: string | null | undefined): "existing_client" | "new_client" | undefined {
+  if (account_type === "existing_client" || account_type === "renewal" || account_type === "expansion") return "existing_client";
+  if (account_type === "new_logo") return "new_client";
+  return undefined;
+}
+
+export interface DraftClient {
+  name: string;
+  short_name?: string;
+  solicitation?: string;
+  relationship?: "existing_client" | "new_client";
+  segment?: string;
+}
+
+/**
+ * D-219. The buyer as the drafter names it: the issuer, and the short name once a person set one.
+ * D-247: and what the drafter should know about the bid: the solicitation's own name, whether TSI
+ * already serves the buyer, and the line of business it is for.
+ */
+export function clientOf(
+  rfp: Pick<typeof rfp_opportunities.$inferSelect, "issuer_name" | "client_short_name"> & Partial<Pick<typeof rfp_opportunities.$inferSelect, "rfx_type" | "account_type" | "line_of_business">>,
+): DraftClient {
   const short = rfp.client_short_name?.trim();
-  return { name: rfp.issuer_name.trim(), ...(short ? { short_name: short } : {}) };
+  const solicitation = rfp.rfx_type ? SOLICITATION[rfp.rfx_type] : undefined;
+  const relationship = relationshipOf(rfp.account_type);
+  const segment = rfp.line_of_business && rfp.line_of_business !== "OTHER" ? LOB_WORDS[rfp.line_of_business] : undefined;
+  return {
+    name: rfp.issuer_name.trim(),
+    ...(short ? { short_name: short } : {}),
+    ...(solicitation ? { solicitation } : {}),
+    ...(relationship ? { relationship } : {}),
+    ...(segment ? { segment } : {}),
+  };
 }
 
 /** Words on one page of a proposal template's body text (TSI Body Text, 11 pt, single-spaced, with the page's headings). */

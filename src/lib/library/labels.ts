@@ -102,3 +102,15 @@ export function shortDate(iso: string | null | undefined, now = new Date()): str
 
 /** 12450 reads "12,450" (en-US). */
 export { groupedNumber as fmt } from "@/lib/format/count";
+
+/** Each line of business in words, for a model reading tags it can't expand (also the drafter's client.segment, D-247). */
+export const LOB_WORDS: Record<string, string> = {
+  ARM: "accounts receivable management, third-party and first-party collections",
+  HCRCM: "healthcare revenue cycle management",
+  CXBPO: "call center, customer experience and business process outsourcing",
+  DEBTNEXT: "DebtNext software platform",
+  LOAN_SERVICING: "loan servicing (UAS)",
+  VETVANTAGE: "VetVantage, veterans and government programs",
+  TSI_CANADA: "TSI Canada",
+  OTHER: "TSI as a company, not one line of business",
+};
