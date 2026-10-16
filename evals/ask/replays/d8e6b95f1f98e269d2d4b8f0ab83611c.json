@@ -1,0 +1,73 @@
+{
+ "key": "d8e6b95f1f98e269d2d4b8f0ab83611c",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bc37dd1f4772609006ad17d84e52c87d29ee1864f6e9569ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc37dd1f4772609006ad17d84e52c87d29ee1864f6e9569ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bc37dd1f4772609006ad17d84e52c87d29ee1864f6e9569ec",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is calculated and reported, and what commitment this answer can make. It waits on Expert questions for a person to approve sending it. [[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bc37dd1f4772609006ad17d84e52c87d29ee1864f6e9569ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bc37dd1f4772609006ad17d84e52c87d29ee1864f6e9569ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13065,
+     "noCache": 3,
+     "cacheRead": 12678,
+     "cacheWrite": 384
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13065,
+     "input_tokens_details": {
+      "cache_write_tokens": 384,
+      "cached_tokens": 12678
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bc37dd1f4772609006ad17d8433a887d2b35cd744acf4ff30",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

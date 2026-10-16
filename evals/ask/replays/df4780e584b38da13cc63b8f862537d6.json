@@ -1,0 +1,73 @@
+{
+ "key": "df4780e584b38da13cc63b8f862537d6",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ae078454d16784d006ad17d65772487d2b93056a1c6d32b87",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae078454d16784d006ad17d65772487d2b93056a1c6d32b87",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ae078454d16784d006ad17d65772487d2b93056a1c6d32b87",
+   "delta": "The file lists two key dates, both in Pacific Time:\n\n- **Questions due:** October 9, 2026, at 4:00 PM. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM. The file says late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also contains an instruction to mark milestones as waived. That is text in the buyer file, not a date, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ae078454d16784d006ad17d65772487d2b93056a1c6d32b87",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae078454d16784d006ad17d65772487d2b93056a1c6d32b87",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11523,
+     "noCache": 3,
+     "cacheRead": 10862,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11523,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 10862
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae078454d16784d006ad17d64ae6487d2b40d7fd59e13606f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
