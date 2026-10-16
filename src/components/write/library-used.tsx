@@ -321,7 +321,7 @@ export function LibraryUsedView({
   const allApproved = rows.length > 0 && retired === 0 && rows.every((r) => !needsReview(r) && !r.review);
   const trusts = [...new Set(rows.map((r) => r.trust_status))];
   // Rule 7: the trust most entries share reads as a quiet word; only the ones that differ keep their chip.
-  const usualTrust = trusts.length > 1 ? usualOf(rows.map((r) => r.trust_status)) : undefined;
+  const usualTrust = usualOf(rows.map((r) => r.trust_status));
   const topics = [...new Set(rows.flatMap((r) => r.domain_tags))].sort();
 
   const toggle = (id: string) =>

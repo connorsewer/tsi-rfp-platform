@@ -339,14 +339,17 @@ function TableCaption({
   )
 }
 
-/** The value most rows share in a column, so only the rows that differ stand out (DESIGN.md rule 7). */
+/**
+ * A column's norm (DESIGN.md rule 7): the value more than half its rows share, so only the rows that
+ * differ stand out. No value holds a majority, no norm: every row keeps its chip.
+ */
 function usualOf<T>(values: readonly T[]): T | undefined {
   const n = new Map<T, number>();
   for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
   let best: T | undefined;
   let most = 0;
   for (const [v, c] of n) if (c > most) [best, most] = [v, c];
-  return best;
+  return most * 2 > values.length ? best : undefined;
 }
 
 /**

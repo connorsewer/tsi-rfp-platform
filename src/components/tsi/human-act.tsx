@@ -176,6 +176,7 @@ export function ReasonField({
   rows = 2,
   className,
   textareaClassName,
+  help = REASON_HELP,
 }: {
   id: string;
   /** The form key the server action reads, where the form posts FormData. */
@@ -188,6 +189,8 @@ export function ReasonField({
   rows?: number;
   className?: string;
   textareaClassName?: string;
+  /** The one helper line, where the act says more than the default (closing an intake item needs a reason). */
+  help?: string;
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
@@ -205,7 +208,7 @@ export function ReasonField({
         className={cn("min-h-14", textareaClassName)}
       />
       <p id={`${id}-help`} className={HELP}>
-        {REASON_HELP}
+        {help}
       </p>
     </div>
   );
