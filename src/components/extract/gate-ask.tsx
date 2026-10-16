@@ -83,7 +83,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = f
                 <DialogDescription className="text-pretty">{sent.message}</DialogDescription>
               </DialogHeader>
               {sent.packets.map((p) => (
-                <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} />
+                <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk />
               ))}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => close(false)}>

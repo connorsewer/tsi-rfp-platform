@@ -1114,6 +1114,7 @@ export function SmeQuestions({
                             open.person ? firstName(open.person.name) : "them"
                           }
                           emailedTo={made.emailed_to}
+                          desk
                         />
                       ) : (
                         canWrite &&
