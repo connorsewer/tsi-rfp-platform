@@ -608,7 +608,7 @@ export default async function SystemSettingsPage() {
             id="ask"
             title="Ask"
             summary={[ASK_MODE[ask.mode], trace.turns ? traceSummary(trace) : null].filter(Boolean).join(" · ")}
-            description={`${askModeLine(ask)} Below, each turn Signet ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Ask said, unless they shared the conversation or flagged an answer as wrong.`}
+            description={`${askModeLine(ask)} Below, each turn Signet ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Signet said, unless they shared the conversation or flagged an answer as wrong.`}
           >
             <TraceTable trace={trace} />
             <div className="mt-3 flex flex-wrap items-center gap-2">
