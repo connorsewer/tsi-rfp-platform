@@ -15,6 +15,7 @@ import { checkClasses, checkKinds, disagree, openHeading, parts, renderPart, row
 import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
+import { lessonsFor } from "./learned";
 import { count } from "@/lib/format/count";
 
 /**
@@ -113,6 +114,7 @@ export async function decomposeRequirements(
     for (const k of [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""]) if (k && !byWords.has(k)) byWords.set(k, r.requirement_id);
 
   const removedArtifacts = removedArtifactNames(db, rfp_id);
+  const lessons = lessonsFor(db, rfp_id);
   const ai_run_ids: string[] = [];
   const by_kind: Record<string, number> = {};
   const accounts: FileAccount[] = [];
@@ -255,7 +257,7 @@ export async function decomposeRequirements(
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
-    const written: Array<{ requirement_id: string; kind: string; text: string } | null> = [];
+    const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean } | null> = [];
     for (const { start, ids, requirement_id, fresh, at } of plan) {
       if (!fresh) {
         written.push(null);
@@ -272,10 +274,13 @@ export async function decomposeRequirements(
       // off Draft costs more than one a writer skips.
       const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
       if (answer_slot) answer_slots_set++;
-      const kind = answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
       const text = bodyOf(ps);
+      // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
+      // with a cell to answer in stays a question.
+      const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
+      const kind = taught ? (taught.kind as (typeof requirements.$inferSelect)["kind"]) : answer_slot || split ? "question" : c.kind === "furniture" ? "boilerplate" : c.kind;
       // D-208: background that tells the bidder what to do waits for a person to say what it is.
-      const obligation = kind === "boilerplate" && !split && obligationPhrase(text) !== null;
+      const obligation = !taught && kind === "boilerplate" && !split && obligationPhrase(text) !== null;
       db.insert(requirements)
         .values({
           requirement_id,
@@ -286,7 +291,7 @@ export async function decomposeRequirements(
           normalized_requirement: text,
           category: c.category,
           kind,
-          heading_level: kind === "heading" ? Math.min(Math.max(c.heading_level ?? 1, 1), 4) : null,
+          heading_level: kind === "heading" ? Math.min(Math.max((taught ? taught.heading_level : c.heading_level) ?? 1, 1), 4) : null,
           mandatory_level: c.mandatory_level,
           response_type: c.response_type,
           character_limit: c.character_limit,
@@ -297,17 +302,17 @@ export async function decomposeRequirements(
           source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
           ai_run_id: runOf.get(start) ?? null,
           passage_ids: ps.map((p) => p.passage_id),
-          second_read_kind: split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null,
+          second_read_kind: taught ? null : split ? ((c.kind === "question" ? other : c.kind) as (typeof requirements.$inferInsert)["second_read_kind"]) : obligation ? "instruction" : null,
         })
         .run();
       requirements_written++;
       by_kind[kind] = (by_kind[kind] ?? 0) + 1;
-      written.push({ requirement_id, kind, text });
+      written.push({ requirement_id, kind, text, taught: !!taught });
     }
     // D-221: boilerplate that ends on a colon right above a question introduces it ("The Contractor shall:"),
     // so it is a lead-in, carried into the response word for word, not a row to confirm.
     written.forEach((r, i) => {
-      if (r?.kind !== "boilerplate" || written[i + 1]?.kind !== "question" || !readsAsLeadIn(r.text)) return;
+      if (r?.kind !== "boilerplate" || r.taught || written[i + 1]?.kind !== "question" || !readsAsLeadIn(r.text)) return;
       db.update(requirements).set({ kind: "lead_in", second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
       by_kind.boilerplate -= 1;
       by_kind.lead_in = (by_kind.lead_in ?? 0) + 1;

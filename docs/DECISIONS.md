@@ -235,6 +235,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-231 | 2026-10-16 | A super admin's agent key can read how the app was used: events by type and how they were done, unused event types, and Ask's open "This was wrong" flags with an eval stub each, never answer text | here |  |
 | D-243 | 2026-10-16 | Where each answer goes, per section: suggested by the app, confirmed or changed by any writer | here |  |
 | D-246 | 2026-10-16 | Portal acknowledgments are no file, contract-terms papers are due on award, and same-named forms merge | here |  |
+| D-252 | 2026-10-16 | What people settle in Triage carries to the same words on the next RFP | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1332,3 +1333,15 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Drafting knows the bid.** AI-TASK-009 (1.9.0) gets three more things in `client`, each only when the RFP records it: `solicitation`, the buyer's name for its document ("Invitation to Negotiate (ITN)"; an RFP and "other" send nothing); `relationship`, `existing_client` for an existing client, renewal or expansion and `new_client` for a new logo (unknown and mixed send nothing); and `segment`, the line of business in words (`LOB_WORDS`, moved to `library/labels.ts`). The drafter uses the buyer's word for the document, answers an existing client as the current provider without inventing the relationship's length or results, never writes to a new client as though TSI already serves them, and prefers the line of business's examples where sources offer a choice.
 - Key mover: the drafting replays and five Ask scenarios that draft (plus R-42) were re-recorded ($0.47). One drafting question cited the requirement's own id on the first take; it was re-run once and cites its sources.
 - `src/lib/ai-gateway/{task-schemas,tasks/metadata-extractor,tasks/content-retrieval-and-response-draft}.ts`, `src/lib/extract/metadata.ts`, `src/lib/export/proposal/build.ts`, `src/lib/rfp/crm-tracked.ts`, `src/lib/draft/draft.ts`, `src/lib/library/labels.ts`, `src/lib/today/fields.ts`, `src/components/write/proposal-form.tsx`.
+
+## D-252 · 2026-10-16 · What people settle in Triage carries to the same words on the next RFP
+- **Why.** Nikki asked (14 Oct) whether her Triage corrections teach the app. They didn't: a re-read kept them on the same RFP, and nothing carried them to the next one, so the same boilerplate clause from a buyer's standard terms came back as a question, or as a gate she had already said wasn't one.
+- **What carries.** `lessonsFor` (`src/lib/extract/learned.ts`) reads people's calls on every other RFP that isn't a practice one (D-132), keyed by the requirement's words without the outline label (`sameKey`). Where people settled the same words differently, the latest call wins. A change Undo took back counts as never made.
+  - **Kind.** A person's Mark as for the same words is the kind a new row takes, settled: no second-read conflict and no lead-in or obligation guess on top. A row with a cell to answer in stays a question.
+  - **Not a gate.** Words a person recorded Not a gate, or took off the gates, aren't sent to the gate model, so they aren't suggested again. A suggested gate already on the row stays.
+  - **A gate.** Words a person made a gate, or recorded any other disposition on, go to the gate model even outside a gate category. What the model writes is a suggestion, open and undecided, like any other.
+  - A gate that came with routing an instruction to someone (D-209) teaches nothing either way: it says who answers the row, not that it is a gate.
+- **The guard.** Nothing becomes a gate or stops being one, and nothing is decided, without a person on this RFP. A carried call only shapes what the reads suggest.
+- **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate: Nikki Parker recorded the same words Not a gate on FAU Custodial, Oct 14."), and Ask's opened row carries the same lines when there are any.
+- No migration, no new event type, no prompt change.
+- `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.

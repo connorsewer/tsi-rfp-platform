@@ -631,6 +631,11 @@ function Detail({
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
             {meta.join(" · ")}
           </p>
+          {row.taught.map((line) => (
+            <p key={line} className="max-w-measure text-table text-pretty text-muted-foreground">
+              {line}
+            </p>
+          ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           {row.reads_differ && (

@@ -1,5 +1,6 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { madeByPerson } from "./gate-mark";
+import { lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -101,6 +102,8 @@ export interface RequirementView {
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
    */
   reads_differ: string | null;
+  /** What people settled for the same words on other RFPs, as the row's sentences (lessonsFor). */
+  taught: string[];
   /** D-069: what the library read found for a question, with its best answer. */
   library: { level: CoverageLevel; best: { id: string; title: string; trust_status: string; score: number } | null } | null;
   /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
@@ -299,6 +302,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const proposals = openProposalsByGate(db, rfp_id);
   const made = madeByPerson(db, rfp_id);
+  const lessons = lessonsFor(db, rfp_id);
   const experts = expertsByRow(db, rfp_id, roster);
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
@@ -325,6 +329,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
+      taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
       owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
