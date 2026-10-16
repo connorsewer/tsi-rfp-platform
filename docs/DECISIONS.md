@@ -1342,6 +1342,6 @@ Append-only. One entry per decision that a later reader would otherwise have to 
   - **A gate.** Words a person made a gate, or recorded any other disposition on, go to the gate model even outside a gate category. What the model writes is a suggestion, open and undecided, like any other.
   - A gate that came with routing an instruction to someone (D-209) teaches nothing either way: it says who answers the row, not that it is a gate.
 - **The guard.** Nothing becomes a gate or stops being one, and nothing is decided, without a person on this RFP. A carried call only shapes what the reads suggest.
-- **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate: Nikki Parker recorded the same words Not a gate on FAU Custodial, Oct 14."), and Ask's opened row carries the same lines when there are any.
+- **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate because Nikki Parker recorded the same words as not a gate on FAU Custodial, Oct 14."; "Marked an instruction because Nikki Parker marked the same words that way on …"). A carried kind is the row's first kind, as the reader's would be, not a change to one a person saw, so it takes no toast; a person changes it with Mark as, and Ask's opened row carries the same lines when there are any.
 - No migration, no new event type, no prompt change.
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.

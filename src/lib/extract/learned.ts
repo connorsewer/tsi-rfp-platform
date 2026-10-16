@@ -161,9 +161,9 @@ export function taughtLines(
   const out: string[] = [];
   const k = lessons.kinds.get(key);
   const on = (l: Learned) => `on ${l.rfp_name}, ${day(l.at)}`;
-  if (k && k.kind === row.kind && !row.reads_differ && A_KIND[k.kind]) out.push(`${name(k.by)} marked the same words as ${A_KIND[k.kind]} ${on(k)}.`);
+  if (k && k.kind === row.kind && !row.reads_differ && A_KIND[k.kind]) out.push(`Marked ${A_KIND[k.kind]} because ${name(k.by)} marked the same words that way ${on(k)}.`);
   const g = lessons.gates.get(key);
-  if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate: ${name(g.by)} ${g.how === "off" ? "took the same words off the gates" : "recorded the same words Not a gate"} ${on(g)}.`);
-  if (g && g.gate && row.gate?.system) out.push(`${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded the same words as a gate"} ${on(g)}.`);
+  if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "took the same words off the gates" : "recorded the same words as not a gate"} ${on(g)}.`);
+  if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a disposition on the same words"} ${on(g)}.`);
   return out;
 }

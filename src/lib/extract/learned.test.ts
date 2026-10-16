@@ -144,8 +144,8 @@ describe("assessGates with what people settled elsewhere", () => {
     expect(db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, next)).all().map((g) => g.requirement_id)).toEqual([v2]);
 
     const rows = requirementsView(db, next).rows;
-    expect(rows.find((r) => r.id === c2)!.taught[0]).toMatch(/^Not suggested as a gate: .* recorded the same words Not a gate on FAU Custodial, /);
-    expect(rows.find((r) => r.id === v2)!.taught[0]).toMatch(/ made the same words a gate on FAU Custodial, /);
+    expect(rows.find((r) => r.id === c2)!.taught[0]).toMatch(/^Not suggested as a gate because .* recorded the same words as not a gate on FAU Custodial, /);
+    expect(rows.find((r) => r.id === v2)!.taught[0]).toMatch(/^Suggested as a gate because .* made the same words a gate on FAU Custodial, /);
   });
 });
 
@@ -184,17 +184,17 @@ describe("taughtLines", () => {
 
   it("says the kind only when the row has it and nothing is left to confirm", () => {
     const l = lessons({ kinds: new Map([[sameKey(VISIT), { ...from, kind: "instruction", heading_level: null }]]) });
-    expect(taughtLines(l, { text: VISIT, kind: "instruction", reads_differ: null, gate: null }, name, day)).toEqual(["Nikki Parker marked the same words as an instruction on FAU Custodial, Oct 14."]);
+    expect(taughtLines(l, { text: VISIT, kind: "instruction", reads_differ: null, gate: null }, name, day)).toEqual(["Marked an instruction because Nikki Parker marked the same words that way on FAU Custodial, Oct 14."]);
     expect(taughtLines(l, { text: VISIT, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual([]);
     expect(taughtLines(l, { text: VISIT, kind: "instruction", reads_differ: "question", gate: null }, name, day)).toEqual([]);
   });
 
   it("says Not suggested only while the row has no gate, and a made gate only on the system's gate", () => {
     const off = lessons({ gates: new Map([[sameKey(COVER), { ...from, gate: false, how: "off" as const }]]) });
-    expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual(["Not suggested as a gate: Nikki Parker took the same words off the gates on FAU Custodial, Oct 14."]);
+    expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual(["Not suggested as a gate because Nikki Parker took the same words off the gates on FAU Custodial, Oct 14."]);
     expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: { system: false } }, name, day)).toEqual([]);
     const made = lessons({ gates: new Map([[sameKey(COVER), { ...from, gate: true, how: "made" as const }]]) });
     expect(taughtLines(made, { text: COVER, kind: "question", reads_differ: null, gate: { system: false } }, name, day)).toEqual([]);
-    expect(taughtLines(made, { text: COVER, kind: "question", reads_differ: null, gate: { system: true } }, name, day)).toEqual(["Nikki Parker made the same words a gate on FAU Custodial, Oct 14."]);
+    expect(taughtLines(made, { text: COVER, kind: "question", reads_differ: null, gate: { system: true } }, name, day)).toEqual(["Suggested as a gate because Nikki Parker made the same words a gate on FAU Custodial, Oct 14."]);
   });
 });
