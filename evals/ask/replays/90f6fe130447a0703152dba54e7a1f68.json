@@ -1,0 +1,73 @@
+{
+ "key": "90f6fe130447a0703152dba54e7a1f68",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c24d649435de62c006ad15772216887d2b8074bc0eb1f44c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c24d649435de62c006ad15772216887d2b8074bc0eb1f44c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c24d649435de62c006ad15772216887d2b8074bc0eb1f44c7",
+   "delta": "The card will close the Riverbend County RFP by hand when you fill it in and press it. It has not been closed yet, and the action cannot be undone. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c24d649435de62c006ad15772216887d2b8074bc0eb1f44c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c24d649435de62c006ad15772216887d2b8074bc0eb1f44c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7220,
+     "noCache": 3,
+     "cacheRead": 7034,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7220,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 7034
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c24d649435de62c006ad157714ca487d28ca65db2b0df764c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

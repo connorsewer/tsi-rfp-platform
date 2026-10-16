@@ -91,6 +91,7 @@ export function RfpHeader({
           rfp_id: rfp.rfp_id,
           rfp_name: rfp.rfp_name,
           issuer_name: rfp.issuer_name ?? "",
+          client_short_name: rfp.client_short_name ?? "",
           solicitation_number: rfp.solicitation_number ?? "",
           line_of_business: rfp.line_of_business ?? "",
           entity: rfp.entity ?? entityForLine(rfp.line_of_business),

@@ -233,6 +233,13 @@ describe("convertToRfp", () => {
     expect(chunks.some((c) => c.text === "Bid by October.")).toBe(true);
   });
 
+  it("keeps the client's short name the person gave at intake (D-219)", async () => {
+    const row = notice("FAU ITN", "Florida Atlantic University", "2026-09-01T10:00:00.000Z");
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "converted_to_rfp_opportunity", reviewed_by: "nikki.parker", reason: "Fits ARM." });
+    const { rfp_id } = await convertToRfp(db, { intake_event_id: row.intake_event_id, converted_by: "nikki.parker", rfp_name: "FAU ITN", issuer_name: "Florida Atlantic University", client_short_name: "FAU", line_of_business: "ARM" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.client_short_name).toBe("FAU");
+  });
+
   it("carries the read's RFP type onto the new RFP", async () => {
     const row = notice("Sources sought: collections", "City", "2026-09-01T10:00:00.000Z");
     recordEvent(db, { correlation_id: "c", intake_event_id: row.intake_event_id, event_type: "intake_event.classified", actor_type: "system", actor_id: "intake.classifyIntake", metadata: { rfx_type: "sources_sought" } });

@@ -1,0 +1,66 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "17ae838bf5549d67e3ed761c6cf55e60d619c65131529485ad74b8a5578f6d77",
+  "provider": "openai",
+  "recorded_at": "2026-10-15T22:46:09.201Z",
+  "cost_usd": 0.015311000000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "For accounts SGI refers to us, TSI develops a collection work plan based on the client’s requirements and the composition of the portfolio. Our collection methodology combines our established practices with those requirements. [450ee2d1-5902-411d-857e-193a5c8ec52f; 8ee19888-2b3e-4b2b-943e-f29acbd95d7f] Consumers may pay by mail, phone or online, using methods that include cheques, money orders, credit or debit cards, wire transfers and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6] We retain debtor correspondence, financial transactions and other documentation pertinent to each account. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI develops client-specific collection work plans based on client requirements and portfolio composition.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI’s collection methodology combines its practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including the listed payment methods.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence, financial transactions and other pertinent account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.78,
+        "requirement_coverage": 0.25,
+        "freshness": 0.4,
+        "promise_risk": 0.35,
+        "overall": 0.38
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Collections operations: confirm locating procedures, treatment of all outstanding SGI accounts and the end-to-end recovery process.",
+        "Performance owner: provide supported performance results and an expected recovery rate for SGI’s debt types.",
+        "Content owner: review the unreviewed sources cited for collection methodology and record retention."
+      ],
+      "open_questions": [
+        "What types and characteristics of debt will SGI assign?",
+        "What locating methods can TSI commit to for SGI-referred accounts?",
+        "How will TSI treat all outstanding accounts equally unless SGI specifies otherwise?",
+        "What are the standard recovery steps from referral through account closure for these debt types?",
+        "What supported level of performance and expected recovery rate, with assumptions, can TSI provide?",
+        "What is the remainder of the requirement after the truncated words “Describe ho”?"
+      ]
+    },
+    "failure": null
+  }
+}

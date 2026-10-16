@@ -79,6 +79,7 @@ export const convert = serverAction("intake_convert", (formData: FormData) => ({
   intake_event_id: field(formData, "intake_event_id"),
   rfp_name: field(formData, "rfp_name"),
   issuer_name: field(formData, "issuer_name"),
+  client_short_name: field(formData, "client_short_name"),
   line_of_business: field(formData, "line_of_business"),
   entity: field(formData, "entity"),
   solicitation_number: field(formData, "solicitation_number"),
