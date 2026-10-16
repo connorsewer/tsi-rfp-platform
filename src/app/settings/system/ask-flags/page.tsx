@@ -42,8 +42,8 @@ function Flagged({ t }: { t: FlaggedTurn }) {
             <p className="border-l-2 border-activity pl-2.5 text-table text-pretty whitespace-pre-wrap">{t.note}</p>
           </section>
         )}
-        <section aria-label="Ask's answer" className="flex flex-col gap-1">
-          <h3 className="text-meta text-muted-foreground">Ask said{t.tools.length ? ` · ${t.tools.map((x) => toolCount(x.tool, x.calls)).join(", ")}` : ""}</h3>
+        <section aria-label="Signet's answer" className="flex flex-col gap-1">
+          <h3 className="text-meta text-muted-foreground">Signet said{t.tools.length ? ` · ${t.tools.map((x) => toolCount(x.tool, x.calls)).join(", ")}` : ""}</h3>
           <p className="text-table text-pretty whitespace-pre-wrap text-muted-foreground">{t.answer || "Nothing but its tools."}</p>
         </section>
         <FlagReview turn_id={t.turn_id} label={t.label} decide={labelFlagAction} />
@@ -69,7 +69,7 @@ export default async function FlaggedAnswersPage() {
     <PageFrame width="split">
       <PageHeader title="Flagged answers" meta={open.length ? `${open.length} to look at` : all.length ? "All looked at" : undefined} />
       {all.length === 0 ? (
-        <EmptyState variant="panel" title="No answers flagged yet. A person flags one with This was wrong under an answer in Ask." />
+        <EmptyState variant="panel" title="No answers flagged yet. A person flags one with This was wrong under one of Signet's answers." />
       ) : (
         <>
           {open.map((t) => (

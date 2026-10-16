@@ -458,6 +458,8 @@ export const WORKFLOW_EVENT_TYPES = [
   "ask.conversation_shared", "ask.conversation_unshared",
   "insight_table.kept", "insight_table.removed",
   "ask_note.added", "ask_note.edited", "ask_note.removed",
+  // D-222: the RFP's own files (exhibits) and what they answer.
+  "exhibit.added", "exhibit.version_added", "exhibit.version_restored", "exhibit.tied", "exhibit.untied", "exhibit.taken_off", "exhibit.put_back",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

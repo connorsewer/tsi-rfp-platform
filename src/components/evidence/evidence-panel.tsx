@@ -24,6 +24,7 @@ import { PlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { PageEvidenceView } from "@/components/extract/source-pane";
+import { ExhibitPreview } from "@/components/exhibits/exhibit-preview";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -101,7 +102,7 @@ function NothingCited() {
 
 export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; onClose: () => void; onSelect: (ev: string) => void }) {
   const { data, error, loading, retry } = useEvidence(ev);
-  const title = data?.kind === "item" && !data.answer ? "Preview" : "Evidence";
+  const title = (data?.kind === "item" && !data.answer) || data?.kind === "exhibit" || ev?.startsWith("exhibit:") ? "Preview" : "Evidence";
   return (
     <aside aria-label="Evidence" className="flex h-full min-w-0 flex-col bg-surface">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
@@ -165,6 +166,8 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       return <p className="p-4 text-body text-muted-foreground">{data.message}</p>;
     case "page":
       return <PageEvidenceView data={data} />;
+    case "exhibit":
+      return <ExhibitPreview key={`${data.exhibit.exhibit_id}:${data.exhibit.version.version_id}`} data={data} onChanged={clearEvidenceCache} />;
     case "item":
       return data.answer ? <ItemInAnswer data={data} onSelect={onSelect} /> : <ItemCard data={data} />;
     case "chunk":

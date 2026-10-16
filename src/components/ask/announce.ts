@@ -81,7 +81,7 @@ export function needsYou(turn: ShownTurn): { says: string; href: string | null; 
     else if (toolName(t) === "page_read" && typeof t.output.path === "string") [href, place] = [t.output.path, typeof t.output.page === "string" ? t.output.page : null];
   }
   if (!href && turn.context?.path) [href, place] = [turn.context.path, turn.context.title ?? null];
-  return { says: `${(turn.note?.trim() || "Ask needs you before it can go on").replace(/\.$/, "")}.`, href: href ? appHref(href) : null, place: place ?? "the page" };
+  return { says: `${(turn.note?.trim() || "Signet needs you before it can go on").replace(/\.$/, "")}.`, href: href ? appHref(href) : null, place: place ?? "the page" };
 }
 
 /** The sentence after a failed turn's note, by what it wrote before it stopped. */
@@ -104,7 +104,7 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
       // Keep going carries the turn on to its next line, so the sentence says where it stands, not that it's done.
       if (turn.note?.startsWith("Paused at")) return { says: `This turn has used ${turn.note.match(/\$\d+(?:\.\d+)?/)?.[0] ?? "its limit"}. Keep going?` };
       const steps = turn.note?.match(/after (\d+) steps/)?.[1];
-      return { says: steps ? `Ask has taken ${steps} steps on this. Keep going?` : "Ask paused here. Keep going?" };
+      return { says: steps ? `Signet has taken ${steps} steps on this. Keep going?` : "Signet paused here. Keep going?" };
     }
     case "over_allowance":
       // DESIGN's spend ring: the sentence at the allowance carries no dollars; the spend line has them.
@@ -113,9 +113,9 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
       return { says: "Interrupted by an update." };
     case "failed": {
       // What the turn left behind, as the server read it (`failedWrote`); said only once it is known.
-      const said = (turn.note ?? "Ask couldn't finish this").replace(/\.?$/, ".");
+      const said = (turn.note ?? "Signet couldn't finish this").replace(/\.?$/, ".");
       const left = turn.wrote ? FAILED_LEFT[turn.wrote] : null;
-      return { says: left ? `${said} ${left}` : said, ...(turn.retries >= MAX_RETRIES ? { more: `Ask has tried this ${MAX_RETRIES} times. Ask it again in your own words.` } : {}) };
+      return { says: left ? `${said} ${left}` : said, ...(turn.retries >= MAX_RETRIES ? { more: `Signet has tried this ${MAX_RETRIES} times. Ask it again in your own words.` } : {}) };
     }
     case "needs_you": {
       const go = needsYou(turn);
@@ -139,7 +139,7 @@ export function heard(turn: ShownTurn, spend: MySpend | null, zone: string): str
   const asked = turn.parts.some((p) => isTool(p) && toolName(p as ToolPart) === "ask_clarify" && (p as ToolPart).output?.ok);
   const carded = turn.parts.some((p) => isTool(p) && cardSays(p as ToolPart));
   const proposed = turn.parts.some((p) => isTool(p) && proposedFor(p as ToolPart));
-  return [...said, asked ? "Ask is waiting for your answer." : carded ? "Nothing changes until you press the card." : proposed ? "Nothing changes until you accept the new words." : "Done."];
+  return [...said, asked ? "Signet is waiting for your answer." : carded ? "Nothing changes until you press the card." : proposed ? "Nothing changes until you accept the new words." : "Done."];
 }
 
 /**

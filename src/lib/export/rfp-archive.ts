@@ -24,7 +24,7 @@ export interface RfpArchive {
   counts: { files: number; rows: number; ai_outputs: number };
 }
 
-const FOLDERS = ["packages", "exports", "uploads"] as const;
+const FOLDERS = ["packages", "exports", "uploads", "exhibits"] as const;
 
 function filesUnder(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -71,6 +71,9 @@ export function rfpArchive(
   // Rows with no rfp_id that the delete also takes: the sources its files and rows cite, its upload's proposed changes, its facts.
   const sources = rows(sql`select * from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id = ${rfp_id})`);
   if (sources.length) tables.source_references = sources;
+  // D-222: an exhibit's versions name the exhibit, not the RFP.
+  const versions = rows(sql`select v.* from exhibit_versions v join rfp_exhibits e on e.exhibit_id = v.exhibit_id where e.rfp_id = ${rfp_id}`);
+  if (versions.length) tables.exhibit_versions = versions;
   const changes = rows(sql`select * from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${rfp_id})`);
   if (changes.length) tables.document_import_changes = changes;
   const facts = rows(sql`select * from fact_values where scope = 'rfp' and scope_id = ${rfp_id}`);
@@ -110,6 +113,7 @@ export function rfpArchive(
       "packages/     The files of its package, as received.",
       "exports/      Every file exported from it (Word, spreadsheets, the submission).",
       "uploads/      Files people uploaded to it.",
+      "exhibits/     TSI's own documents added to it as exhibits, every version.",
       "ai-output/    What each AI run for it wrote, one file per run. rfp.json lists the runs without it.",
       "",
       "Prompts sent to the AI are not included.",

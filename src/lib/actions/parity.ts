@@ -51,6 +51,8 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts replyOnLinkAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
+  "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),
+  "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibitVersion": FILE("exhibit_new_version_from_ask_file"),
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",

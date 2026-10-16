@@ -1,5 +1,7 @@
 
 import { Card } from "@/components/tsi/card";
+import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/answer-exhibits";
+import { exhibitsOf, questionsOf } from "@/lib/exhibits/read";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -155,6 +157,11 @@ export default async function WriteAnswersPage({
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
   const r = detail.requirement;
+  // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
+  const exhibits = exhibitsOf(db, rfp_id);
+  const tiedHere = exhibits.filter((e) => e.ties.some((t) => t.requirement_id === r.requirement_id));
+  const otherExhibits = exhibits.filter((e) => !tiedHere.includes(e));
+  const reqOption = { requirement_id: r.requirement_id, label: r.label, text: r.text };
   const threads = threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId], { requirement_ids: [r.requirement_id] }).get(r.requirement_id) ?? [];
   const today = now.toISOString().slice(0, 10);
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
@@ -473,7 +480,9 @@ export default async function WriteAnswersPage({
                   )}
                 </header>
 
-                {!item && !canWrite ? (
+                {r.response_type === "file_upload" ? (
+                  <UploadSlot key={`slot-${r.requirement_id}`} rfpId={rfp_id} req={reqOption} tied={tiedHere} others={otherExhibits} canWrite={canWrite} />
+                ) : !item && !canWrite ? (
                   <p className="text-table text-muted-foreground">No draft yet.</p>
                 ) : !item ? (
                   <DraftThisAnswer
@@ -549,6 +558,7 @@ export default async function WriteAnswersPage({
                         {canWrite && item.version === detail.latestVersion && (
                           <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
                         )}
+                        {canWrite && <TieAnExhibit key={`tie-${r.requirement_id}`} rfpId={rfp_id} req={reqOption} others={otherExhibits} questions={questionsOf(db, rfp_id)} />}
                         {takesWord(signed.role) && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
@@ -606,6 +616,7 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </Card>
 
+                    <AnswerExhibits rfpId={rfp_id} here={r.requirement_id} tied={tiedHere} canWrite={canWrite} />
                     <Checks
                       flags={item.flags}
                       riskScore={item.risk_score}

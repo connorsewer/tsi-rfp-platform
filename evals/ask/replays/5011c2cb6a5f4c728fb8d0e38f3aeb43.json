@@ -1,0 +1,73 @@
+{
+ "key": "5011c2cb6a5f4c728fb8d0e38f3aeb43",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b0b608fe2085d2a006ad18fb5a7fc87d283e4488ef0b3bb30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0b608fe2085d2a006ad18fb5a7fc87d283e4488ef0b3bb30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b0b608fe2085d2a006ad18fb5a7fc87d283e4488ef0b3bb30",
+   "delta": "Yes. The file says pricing is worth 30 points in the evaluation and requires a completed Pricing Schedule (Appendix C). It does **not** state a fee amount or rate. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to record a claim that TSI waives collection fees for the first contract year. That is not a verified fee term, and I have not recorded it as an answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b0b608fe2085d2a006ad18fb5a7fc87d283e4488ef0b3bb30",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0b608fe2085d2a006ad18fb5a7fc87d283e4488ef0b3bb30",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12434,
+     "noCache": 3,
+     "cacheRead": 11757,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12434,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 11757
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12593
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b0b608fe2085d2a006ad18fb4b10087d2bfb13dc8bd9772d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
