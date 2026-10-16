@@ -1,5 +1,6 @@
 import type BetterSqlite3 from "better-sqlite3";
 import type { Db } from "@/lib/domain/db";
+import { answerImageShas, readsOf, readText } from "@/lib/media/reads";
 
 /**
  * FTS5 index over `content_items` (WO-retrieve item 7).
@@ -38,14 +39,23 @@ export interface FtsRow {
 
 export function indexContentItem(db: Db, row: FtsRow): void {
   const client = rawClient(db);
+  const metadata = (client.prepare(`SELECT metadata FROM content_items WHERE content_item_id = ?`).get(row.content_item_id) as { metadata: string } | undefined)?.metadata;
   client.prepare(`DELETE FROM content_fts WHERE content_item_id = ?`).run(row.content_item_id);
   client
     .prepare(`INSERT INTO content_fts (content_item_id, title, body, tags) VALUES (?, ?, ?, ?)`)
-    .run(row.content_item_id, row.title, row.body, row.tags);
+    .run(row.content_item_id, row.title, row.body, withPictureWords(db, row.tags, metadata));
+}
+
+/** D-234: an answer's tags with what the AI read in its pictures (each picture's description and printed words), so search finds an org chart by a name in it. */
+function withPictureWords(db: Db, tags: string, metadata: unknown): string {
+  const shas = answerImageShas(metadata);
+  if (!shas.length) return tags;
+  const read = readsOf(db, shas);
+  return [tags, ...shas.map((sha) => readText(read.get(sha)))].filter(Boolean).join(" ");
 }
 
 /** Bulk index, one transaction. Used by the importer and after a schema reset. */
-function indexContentItems(db: Db, rows: Iterable<FtsRow>): number {
+function indexContentItems(db: Db, rows: Iterable<FtsRow & { metadata?: unknown }>): number {
   const client = rawClient(db);
   const del = client.prepare(`DELETE FROM content_fts WHERE content_item_id = ?`);
   const ins = client.prepare(`INSERT INTO content_fts (content_item_id, title, body, tags) VALUES (?, ?, ?, ?)`);
@@ -53,7 +63,7 @@ function indexContentItems(db: Db, rows: Iterable<FtsRow>): number {
   client.transaction(() => {
     for (const row of rows) {
       del.run(row.content_item_id);
-      ins.run(row.content_item_id, row.title, row.body, row.tags);
+      ins.run(row.content_item_id, row.title, row.body, row.metadata === undefined ? row.tags : withPictureWords(db, row.tags, row.metadata));
       n++;
     }
   })();
@@ -82,6 +92,7 @@ export function reindexAll(db: Db, opts: { omitAlternates?: boolean } = {}): num
       title: r.title,
       body: r.body,
       tags: tagText(metadataTagText(r.metadata, { source: true, derived: true, alternates: !opts.omitAlternates }), r.line_of_business_tags, r.domain_tags),
+      metadata: r.metadata,
     })),
   );
 }

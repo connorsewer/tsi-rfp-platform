@@ -25,7 +25,7 @@ export const RUN_AT = "03:00";
 /** Every night for two weeks, then one a week (Mondays) for two months. */
 export const KEEP_DAILY = 14;
 export const KEEP_WEEKLY = 8;
-/** The folders under data/ that hold what people added. Exports and uploads are records too. */
+/** The folders under data/ that hold what people added. Exports and uploads are records too. Pictures' display copies (`data/display`, D-234) are remade from the originals, so they stay out. */
 export const FOLDERS = ["packages", "intake", "library", "uploads", "exports", "ask", "exhibits"] as const;
 
 const STATE_KEY = "backup_last";

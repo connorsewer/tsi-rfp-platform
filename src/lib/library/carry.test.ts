@@ -374,3 +374,94 @@ describe("carryLine", () => {
     expect(line && "content_item_id" in line && line.content_item_id).not.toBe(s.entry.content_item_id);
   });
 });
+
+describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
+  /** A new answer, with nothing close in the library, approved by a super admin and shipped. */
+  async function fresh(db: Db, opts: { text?: string; by?: string; question?: string } = {}) {
+    const s = seed(db);
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    ensureFts(db);
+    reindexAll(db);
+    const a = s.answer(opts.text ?? DR, { owner_approved_by: opts.by ?? "connor.admin", created_at: "2026-10-19T09:00:00.000Z" });
+    if (opts.question) db.update(requirements).set({ requirement_text: opts.question, normalized_requirement: opts.question.toLowerCase() }).where(eq(requirements.requirement_id, a.requirement_id)).run();
+    await readInboxMatches(db, storingJudge(db, 0.95), "t");
+    return { ...s, a };
+  }
+
+  it("adds the words as a new entry, approved on the condition that it was first used for this RFP", async () => {
+    const db = openDb(":memory:");
+    const s = await fresh(db, { question: "How often do you test disaster recovery?" });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_add", title: "How often do you test disaster recovery?", when: "package_out", client: null, condition: "First used for FAU collections. Check it fits before reusing it." });
+    s.ship([s.a.response_item_id]);
+    const r = carryApprovals(db);
+    expect(r.added).toHaveLength(1);
+    expect(r.revised).toHaveLength(0);
+    const added = entryOf(db, r.added[0].content_item_id);
+    expect(added).toMatchObject({ title: "How often do you test disaster recovery?", content_text_or_reference: DR, version: 1, trust_status: "approved_with_conditions", origin: "rfp_answer", approver_id: "connor.admin" });
+    const [ledger] = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, added.content_item_id)).all();
+    expect(ledger.note).toContain("Approved as 3.1 in FAU collections by this person.");
+    expect(ledger.note).toContain("Conditions: First used for FAU collections. Check it fits before reusing it.");
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", content_item_id: added.content_item_id, version: 1 });
+    expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.a.response_item_id}`)).toBeUndefined();
+    expect(carryApprovals(db).added).toHaveLength(0);
+  });
+
+  it("adds an answer Jev read as different from the closest entry", async () => {
+    const db = openDb(":memory:");
+    person(db, "Connor Admin", "connor.admin", "super_admin");
+    const s = await improved(db, { p: 0.3, by: "connor.admin" });
+    s.ship([s.a.response_item_id]);
+    const r = carryApprovals(db);
+    expect(r.added).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id).version).toBe(s.entry.version);
+  });
+
+  it("leaves it in the Inbox for a person when Jev hasn't read a close entry, the approver doesn't own the subject, or the question names the client", async () => {
+    const unread = openDb(":memory:");
+    person(unread, "Connor Admin", "connor.admin", "super_admin");
+    const u = await improved(unread, { read: false, by: "connor.admin" });
+    expect(carryLine(unread, u.a.response_item_id)).toBeNull();
+
+    const writer = openDb(":memory:");
+    const w = await fresh(writer, { by: "neil.writer" });
+    w.ship([w.a.response_item_id]);
+    expect(carryLine(writer, w.a.response_item_id)).toBeNull();
+    expect(carryApprovals(writer).added).toHaveLength(0);
+
+    const named = openDb(":memory:");
+    const n = await fresh(named, { question: "How often does Florida Atlantic University's provider test disaster recovery?" });
+    n.ship([n.a.response_item_id]);
+    expect(carryApprovals(named).added).toHaveLength(0);
+  });
+
+  it("leaves the client's lines on the RFP, and holds an answer written for the client throughout", async () => {
+    const db = openDb(":memory:");
+    const s = await fresh(db, { text: `${DR} Florida Atlantic University joins the yearly test.` });
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_add", client: "Florida Atlantic University" });
+    s.ship([s.a.response_item_id]);
+    const [a] = carryApprovals(db).added;
+    expect(entryOf(db, a.content_item_id).content_text_or_reference).toBe(DR);
+
+    const db2 = openDb(":memory:");
+    const t = await fresh(db2, { text: DR.replace("TSI tests", "For Florida Atlantic University, TSI tests") });
+    t.ship([t.a.response_item_id]);
+    expect(carryLine(db2, t.a.response_item_id)).toBeNull();
+    expect(carryApprovals(db2).added).toHaveLength(0);
+  });
+
+  it("lists the added entry with what the library took, and taking it back archives it", async () => {
+    const db = openDb(":memory:");
+    const s = await fresh(db);
+    s.ship([s.a.response_item_id]);
+    const [a] = carryApprovals(db).added;
+    const [t] = takenFromRfps(db);
+    expect(t).toMatchObject({ content_item_id: a.content_item_id, version: 1, added: true, current: true, by: "Connor Admin", condition: "First used for FAU collections. Check it fits before reusing it." });
+    expect(t.parts.every((p) => p.kind === "add")).toBe(true);
+    expect(undoCarry(db, { content_item_id: a.content_item_id, version: 1, actor_id: "neil.writer" }).ok).toBe(false);
+    expect(undoCarry(db, { content_item_id: a.content_item_id, version: 1, actor_id: "connor.admin" })).toEqual({ ok: true, message: "Took it back. The entry is archived, so drafting no longer uses it." });
+    expect(entryOf(db, a.content_item_id)).toMatchObject({ trust_status: "archived", content_text_or_reference: DR });
+    expect(takenFromRfps(db)[0].current).toBe(false);
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "took", version: 1, archived: true });
+    expect(carryApprovals(db).added).toHaveLength(0);
+  });
+});
