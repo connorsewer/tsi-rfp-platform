@@ -48,6 +48,7 @@ export const rfpView = defineView({
         rfp_id,
         name: rfp.rfp_name,
         issuer: rfp.issuer_name,
+        ...(rfp.client_short_name ? { client_short_name: rfp.client_short_name } : {}),
         solicitation_number: rfp.solicitation_number,
         line_of_business: rfp.line_of_business,
         state: rfp.lifecycle_state,

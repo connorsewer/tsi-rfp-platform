@@ -174,6 +174,18 @@ describe("drafting a DebtNext bid", () => {
     expect(sent.branded_bidder).toBe(true);
   });
 
+  it("names the buyer to the drafter, with the short name once a person set one (D-219)", async () => {
+    const { db, rfp } = seed({ entity: "TSI", line_of_business: "ARM" });
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Describe your reporting to the client.", normalized_requirement: "reporting", category: "reporting" }).returning().get();
+    const first = gateway();
+    await draftResponse(db, first.gw, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "c1" });
+    expect((first.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley" });
+    db.update(rfp_opportunities).set({ client_short_name: "WRB" }).run();
+    const second = gateway();
+    await draftResponse(db, second.gw, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, correlation_id: "c2" });
+    expect((second.inputs[0] as { client: unknown }).client).toEqual({ name: "WR Berkley", short_name: "WRB" });
+  });
+
   it("tells the drafter to answer as the bidder only on a branded bid", () => {
     const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
     const branded = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, bidder: "DebtNext", branded_bidder: true });
@@ -181,5 +193,17 @@ describe("drafting a DebtNext bid", () => {
     expect(branded.system).toContain("every one of the bidder's customers gets it");
     expect(tsi.system).not.toContain("branded_bidder");
     expect(tsi.user).not.toContain("branded_bidder");
+  });
+
+  it("asks for the buyer's name only where the client would repeat, and only on an RFP (D-219)", () => {
+    const base = { requirement_id: "r", requirement_text: "q", parent_context: null, retrieved_sources: [], format_constraints: null };
+    const short = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "Florida Atlantic University", short_name: "FAU" } });
+    const full = contentRetrievalAndResponseDraftTask.buildPrompt({ ...base, client: { name: "Florida Atlantic University" } });
+    const library = contentRetrievalAndResponseDraftTask.buildPrompt(base);
+    expect(short.system).toContain("would repeat within one paragraph, name the buyer as client.short_name");
+    expect(short.user).toContain('"short_name": "FAU"');
+    expect(full.system).toContain("name the buyer as client.name");
+    expect(library.system).not.toContain("client in the JSON half");
+    expect(library.user).not.toContain('"client"');
   });
 });

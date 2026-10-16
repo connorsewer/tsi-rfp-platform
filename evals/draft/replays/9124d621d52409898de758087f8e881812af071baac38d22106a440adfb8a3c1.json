@@ -1,0 +1,39 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "9124d621d52409898de758087f8e881812af071baac38d22106a440adfb8a3c1",
+  "provider": "openai",
+  "recorded_at": "2026-10-15T22:45:51.662Z",
+  "cost_usd": 0.0164635,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI reports PCI compliance at Merchant Level 1 and Service Level 1 [a34f2156-24b3-4006-885a-b6cbd0347b64].",
+      "claims": [
+        {
+          "claim_text": "TSI reports PCI compliance at Merchant Level 1 and Service Level 1.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.55,
+        "requirement_coverage": 0.4,
+        "freshness": 0.3,
+        "promise_risk": 0.05,
+        "overall": 0.35
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current PCI compliance status and review the Attestation of Compliance before making a definitive compliance statement."
+      ],
+      "open_questions": [
+        "Can TSI confirm its current compliance with the applicable PCI Security Standards Council standards and provide a current Attestation of Compliance?",
+        "Can TSI confirm that it will assess its PCI compliance through the Attestation of Compliance at the appropriate time before contract execution?"
+      ]
+    },
+    "failure": null
+  }
+}

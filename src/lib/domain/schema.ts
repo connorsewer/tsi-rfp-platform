@@ -165,6 +165,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   rfp_name: text().notNull(),
   solicitation_number: text(),
   issuer_name: text().notNull(),
+  /** D-219. The buyer's short name ("FAU"), set at intake or from the header. Null: drafts say the issuer's name. */
+  client_short_name: text(),
   account_id: text(),
   account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),

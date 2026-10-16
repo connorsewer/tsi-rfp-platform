@@ -1,0 +1,93 @@
+{
+ "key": "db363f8130726851a4843b8230eef9ca",
+ "pages": "400ae89aa88bcc36",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a54b7e80224abaa006ad15727bf8c87d2b536d841e94ee373:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a54b7e80224abaa006ad15727bf8c87d2b536d841e94ee373",
+     "reasoningEncryptedContent": "gAAAAABq0Vcn5AYuZkrgF_wBs1qbZz2QdmHur_GS-f-y5zfFkUPEgXnTnWUZHgCVnsXhMPVYoKHZ9BWHUDr6XE6AOpzYC1BHW69sYGM49nLGfDikneaqDHhmKh9mMFfR2yphwEvHEEps38e9Z4QfhT9icQnv4TtNKWWPHP_Li8c3Q98qh28uBh-nbPJTFBoriV7-osgnidJUk_c8LvGhPXuCqZVUNuAc64_R8TmnAxLo4FI39BzojVtK5UazM5Vr0wW7IXdxeDVOxxST8v3e84BqSwosOuJyFP4D7usq0KoWvKJxbOkERFYkqQzhCoHc1fLC5wcHCPvDfMPf-41vt78BQC9JshkRKpsiTpYAEgEkJXjgHEONYsZwe93xrB87sAOZuTyBD3RFzvXBBUgn0jk0djYCI_HPycHdOIk6oywP7UF28M7pMZ7iYl8ws-PiTftKyxmSbJYTuJ7X8eI-rHNNHKhHCO4SS135Jmo5ZVMXDqpR2LzpaPglSRtr_Vzt9fPcr1K4HPyflXcwnldKnX7l52HCGVyIooU-Gul6SZnH1GFL0TPLch1w5sHnaX7Nuv9MTvJ2T5AvJDURRitLNadUx8CMk9rJp7n3pGy0K019YTzV7PsG2_eTfc5GQT1EcalGQxdWJdBi6nqysuohGVG9kUamoYqBe7wBjD5SaonxtNoz3L-f-41l7W5wg4PFdwRNFk8lE7M7kZxs758hjMlgIgmnNnRvRW4oSEajRlxToFF2isSaGAMJR5fqcNxJyUIHIb7VDgb0fFSlmeIBBWJrqavV3ZLLhQfSTNBVK80uAZfoP-7fXThjaZqNqVGtUVUB4STI1VLS3klq-S0PLSfab5V-FG1kXWFVaWawTta8NTkSANY5KWdgJmgPXojKTzIHE-MYPny6tDMIPXEy8Lo6HhEaPSlwhLHpv52GgVANe0amxgfz7t--PJ4Hf7EIG7RD3c930IIHT7MTsrq010h9DxK031q33mV4LQ848K5p1QL5fysuatysJVHoyTp4JjYmL15UjZ96eNWRnCyHOxvi9BBTuq6NBVC8fOzFI38xsMT0FWKU_jkBntoeEY45ZZaRYZ52lfopgUW34plVh5DHjBJFfd0PKKu56HENDbiuTl3M8FKDGOuz4-0zQxzcoXfVJfL121F5RwiT9j-fhAVAMLzMn6I6M6_unnqwh-tUzvnqECqGpdSBiU-f9F0ahE7OFNCoWzPF"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a54b7e80224abaa006ad15727bf8c87d2b536d841e94ee373:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a54b7e80224abaa006ad15727bf8c87d2b536d841e94ee373",
+     "reasoningEncryptedContent": "gAAAAABq0Vco5o6bRrzE_Augkng3HK8E9DWc71MF6JDLbO-kVkseaHjWgDa1gh4dHy1e6xrbYtrMYvN8DLovG68EGmy5HJW26AeMeqpNtEvab4rNai97RA-Wv_1PNPm4MD4IF7IKhSpfQvmsQUnPb-pI5Jk0PsPh7q5bFQ0tiUYpx6_zUe1SLRYhVs6bgrqoB6PboPU00cuZAcnMipFZizy2C5LCJTnRxFZwoe604-52D0q-SXgLxez4zQHwaNI_bTFVmyopMciiy6RgGX_VChxgm8axGLEMOFN7OsEnAETO-zyPJe5RcS0e_K6WiRtJ9Ociey81p-nGKAlY9s0H5Ik9xAAK-fZPANueB4e33kDQYiQD68nJ4lHZB91qHT-SeIhDm4C_GGvO53CTaMUibK-neMYDlg9C88ZHrEHiJm2YajKeogtyF5Hwf9wNTPj0vh_NPv2KP4SZHkZGfqJ3wuollrY4stFM8oFxreZ2-8YJ4-DmvMPGxhdFfWDAsb44pDxNP6w5C3u7gkxLNNn74-hoUnRcXR4j4OL_SvJhBFlvbOECLOoayO_XrJWx9bxDlEIT5eQfG35UNwT1hFf7_zqpuiHyUioT9OrQcHWxrDU6Pw4OkC_dh9gRNSglr_y9G7WsXZHN3ih_kXoVR8owHbHX6GTrZp_OpltZbwYyEPGVP0ljL1KWPZDsXHf1CmoVTlDBzmrJQahvF47xGggP8lWyI7DnSZ1r8IVsZ-e-cbuqN_H9UpGiZcGFdqZ8fxtvm7Nqoo7DeG_SEcG5VjO2s6vDGnbJyK2IK5aXKhRbWiylOrWVoyeljJZEecG6nyzGqR3HTJhPq37BrIt9RFvOZe6j_CAa0p8yFZ9LMPStOM26wJahXp65_yJB3C4f2jUXLay-KJPR2Xw0IWZ1oPPc0QpwxVlaY6uPX83BCcdGuCnI9847LKqieuWWWyUp8kZ8qIqRKKSe9rA01lLg7B6phIP21AvUAE4gTCFsTjP59k4ZFONC29mp03oXZ_6ZHw4y-4ogq8MBEZTHhHcf7YNy_4AHtGE6Xjiv0Y3WicYjwEORoIchP0rg1rNUAw48opzdIGBKMe4_EygUrEBDqHEwniGtw105bvKM4Pn5xyJxyHQmdVVCtEldF_9HETwzjHBbcdvmr7AwU0odUv50zxGoEnd05Ykk9nR0FFGqvZDF47-QMMqoT1f4lDL6IYkNIMBfOfvz-7--UMN_1GKse7gE4HdgWfu4h7oP0YUXwtjjJz_vc0ticE45ng6yVmQcUdDZzrrkNDR-eA0JlDoalqdTZq2R2VWcb5lx1hNmrf8J6jPyqLi_ONjAW2OXM3nt56z6GZd4bUKULpZE-9uDNsRtUDC5DeuSg8rH6bDIDGzeIYeJ8giYukJOGQRUBb5wQdfVHQWWF88zvteeAOnBwq5BgXfVCMOIuKZVLrT0hJymUIdyGxBaqc3Tqkc1gKg-jMLWLqp5B4zNqhsm-pX89SqAIvyJ-riQMyuuphIj11zCXNSr2pTOSdoWItl-a4MTkzpdgjSvrNxlDATpKEBnGRZaoP-EkKB-kU9Objeg9WlaoKkK4lfJy4WCE_Lqpo1s8CSNJinRtTZmk9RWcUxd26xCP3md0kzBSEUpsI9vxWp1kIf3a5z_LStEbpoWezC9109f0nmDPsLpEHo9ns1Di9BVE3ATQ4X0WpBbF3rBC6eqj9IOGSIftkL3PKPax60tbeJOQfCRWg0NRh-PBryHqfBWwoLPyq71MSAilQ=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_F8efgpXI95zLeIfVucQ21oSX",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_F8efgpXI95zLeIfVucQ21oSX",
+   "delta": "{\"question\":\"Where should I place the attached PDF?\",\"choices\":[\"Add it to the Library\",\"Add it to an RFP's Files and checks\",\"Neither, I was just sharing it\"],\"skip\":\"I'll leave the file unplaced.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_F8efgpXI95zLeIfVucQ21oSX"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_F8efgpXI95zLeIfVucQ21oSX",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Where should I place the attached PDF?\",\"choices\":[\"Add it to the Library\",\"Add it to an RFP's Files and checks\",\"Neither, I was just sharing it\"],\"skip\":\"I'll leave the file unplaced.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a54b7e80224abaa006ad1572821f887d2b4b1d475afdd7763"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12364,
+     "noCache": 3,
+     "cacheRead": 9496,
+     "cacheWrite": 2865
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 67,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 12364,
+     "input_tokens_details": {
+      "cache_write_tokens": 2865,
+      "cached_tokens": 9496
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 12459
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a54b7e80224abaa006ad15727084087d299d415f532e2a104",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
