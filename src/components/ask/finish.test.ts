@@ -54,9 +54,9 @@ describe("Ask's finish pass", () => {
     expect(html).not.toMatch(/<a |<button/);
   });
 
-  it("heads a new conversation as Ask, with no title tooltip", () => {
+  it("heads a new conversation as Signet (D-228), with no title tooltip", () => {
     const html = head(null, null);
-    expect(html).toContain(">Ask</h2>");
+    expect(html).toContain(">Signet</h2>");
     expect(html).not.toContain("title=");
   });
 

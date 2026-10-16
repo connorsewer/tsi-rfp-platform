@@ -230,6 +230,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-225 | 2026-10-15 | A super admin takes an RFP's files at any stage; the branded proposal before it opens is marked DRAFT | here | Amends D-177, D-178 |
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 | D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
+| D-230 | 2026-10-16 | Safari's bars take the colour of the page's edge on a phone | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1145,6 +1146,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Words.** "Start 4 questions from the cancelled 2026 bid" (or "from the cancelled 2026 bid and the 2023 submission"), the answer's header "From the cancelled 2026 bid", and the Ask card "from the approved answers in FAU (2026, cancelled before it went out)". Ask's Answers view marks `last_submission.cancelled_before_submission`, and the act's description says it.
 - `src/lib/write/last-time.ts`, `src/lib/draft/{drafting-previews,drafting-actions}.ts`, `src/lib/ask/views/answers.ts`, `src/components/write/list-acts.tsx`, `src/app/rfps/[rfp_id]/drafting/page.tsx`.
 
+## D-228 · 2026-10-16 · Ask's agent is Signet, with the mark as its face
+
+- **Why.** Connor (15 Oct) asked for Signet branding on Ask and for Ask to feel more playful. The proposal (artifact "Signet's Ask, Branded") offered names; Pip was dropped because PIP means a performance improvement plan in sales, and Connor chose Signet, "similar to how Linear does it", and approved every design choice in it.
+- **What changed (visual only).** The top bar's button reads "Ask Signet" and wears the one-colour Signet mark, which turns full colour (its blue square lit) while something in Ask waits on the person, in place of the blue dot; while a turn runs out of sight its pieces breathe, in place of the grey working dot. A new conversation is headed "Signet"; the composer reads "Ask Signet, or say what to do" ("Ask Signet about any RFP" for a viewer); the first-run note says "Signet reads the app as you…". The empty state shows the mark and "Good evening, <first name>" above its headline, and the mark assembles once when a click opens Ask. The working line's mark breathes as the screen's one pulse, replacing the verb's shimmer. A card the person presses presses in once and its decided line carries a small Signet seal that rings once.
+- **Departures, accepted by Connor.** 10-08 rejected a persona orb; the mark is the brand's own logo at icon size, not a character. The one pulse moves from the shimmer to the mark, still one pulse, still off under reduced motion. The empty state moves from just above the composer to the middle of the panel's height (Connor 10-16: let it breathe, don't crowd the input); its words stay left-aligned.
+- **What stays.** Ask is still the feature, the verb, the dock tab, ⌘J and every refusal's wording. The words the model reads are unchanged ("You are Ask" in the manual, Activity's "via Ask"): `EMBEDDINGS=off eval:ci` reports 0 not scored. Renaming those is a separate, re-recorded change if Connor wants it.
+- `src/components/ask/{agent-mark,ask-button,ask-panel,work-line,act-card,composer}.tsx`, `src/components/shell/app-shell.tsx`, `src/app/globals.css`, `docs/DESIGN.md`.
+
 ## D-229 · 2026-10-16 · Feedback loops, and a reload after a deploy
 
 - **Why.** Connor approved all six recommendations on 2026-10-16 after reading Ben Holmes's "The road to self-improving software" (report in the project: "Signet feedback loops"). The live log was readable all along but nobody read it, and most of what it logged at error level wasn't errors.
@@ -1152,3 +1161,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Quieter log.** OpenAI's reasoning models take no temperature, and the SDK logged a warning at error level on every call. The gateway and the judge now send none to them (`temperatureFor`); other models keep the task's. Replay keys don't include temperature, so no replay moved.
 - **Reload after a deploy.** A page open across a deploy called a server action the new build no longer had and showed "This page didn't load" (live, 2026-10-15). The error pages now recognise it and say "Signet was updated" with a Reload page button, since trying again can't help.
 - `src/lib/ai-gateway/sampling.ts`, `src/lib/ai-gateway/{gateway,judge}.ts`, `src/lib/log/stale-build.ts`, `src/app/error.tsx`, `src/app/global-error.tsx`
+
+## D-230 · 2026-10-16 · Safari's bars take the colour of the page's edge on a phone
+
+- **Why.** Connor asked (2026-10-16, after Josh Puckett's "Seamless Backgrounds on Mobile Safari") whether iPhone users see the app with mismatched bars. They did: below 1,024 px the top bar and the page are the surface (white, or the dark surface), but the page behind Safari's status bar and toolbar was the canvas (grey), so a grey band sat above the white top bar and around Safari's address bar.
+- **What changed.** Below 1,024 px the shell's `<body>` is the surface; from 1,024 px up it stays the canvas the inset panel sits on. The head theme script also writes a `theme-color` tag (surface on a phone, canvas when wide) and keeps it in step with the theme menu, the OS setting and the window width; installed home-screen apps, Chrome on Android and older Safari use it. Sign-in and review-link pages stand on the canvas at every width and say so with `data-edge-canvas`.
+- **Not taken.** The article's fixed edge strips and `viewport-fit=cover`: every edge of the shell is one solid colour, so the body colour is enough, and cover would need safe-area padding across the rail sheet, the Ask sheet and every dialog. Letting the page scroll the document (so Safari's toolbar shrinks on scroll) would change the shell's one-screen layout; not worth it for a desk tool.
+- `src/app/layout.tsx`, `src/components/shell/theme.ts`, `src/components/shell/theme.test.ts`
