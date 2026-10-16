@@ -9,6 +9,8 @@ import { plainText } from "@/lib/text/rich";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
+import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
+import { fileOfRows } from "@/lib/extract/list-confirm";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
@@ -55,18 +57,26 @@ export async function fillQuestionnaire(
   if (item.rfp_id !== rfp_id) throw new Error("fillQuestionnaire: that questionnaire belongs to another RFP.");
 
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
-  const rows = db
-    .select()
-    .from(requirements)
-    .where(eq(requirements.rfp_id, rfp_id))
-    .orderBy(asc(requirements.ordinal))
-    .all()
-    .filter((requirement) => approved.has(requirement.requirement_id))
+  const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
+  // D-243: a question read from another of the buyer's workbooks belongs to that one's fill, not this one's.
+  const fileOf = fileOfRows(db, rfp_id, all);
+  const workbooks = new Set(
+    db
+      .select({ id: package_items.package_item_id, name: package_items.original_filename })
+      .from(package_items)
+      .where(eq(package_items.rfp_id, rfp_id))
+      .all()
+      .filter((f) => f.id !== package_item_id && /\.xls[xm]?$/i.test(f.name ?? ""))
+      .map((f) => f.id),
+  );
+  const goes = destinations(db, rfp_id);
+  const rows = all
+    .filter((requirement) => approved.has(requirement.requirement_id) && !workbooks.has(fileOf.get(requirement.requirement_id) ?? ""))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
   // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
-  const key = exportKey([item.storage_reference, item.checksum ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}` : ""}`)]);
+  const key = exportKey([item.storage_reference, item.checksum ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);
     if (last) {
@@ -94,6 +104,12 @@ export async function fillQuestionnaire(
 
   for (const { requirement, answer } of rows) {
     const slot = requirement.answer_slot;
+    // D-243: a question a person sent elsewhere stays out of the buyer's cells, its slot or not.
+    const placed = goes.get(requirement.requirement_id);
+    if (slot && placed && placed.from !== "suggested" && !fillsSheet(placed)) {
+      unslotted.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, requirement_text: requirement.requirement_text, reason: `It goes in ${placeInSentence(placed.value)}, not the spreadsheet.` });
+      continue;
+    }
     const sheet = slot ? workbook.getWorksheet(slot.sheet) : undefined;
     if (!slot || !sheet) {
       unslotted.push({

@@ -4,7 +4,8 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
+import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings, summaryQuestion } from "@/lib/export/proposal/build";
+import { solicitationWord } from "@/lib/export/proposal/fill";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
@@ -71,6 +72,9 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         fileName={built.file_name}
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={takesWord((await me()).role)}
+        clientShort={rfp.client_short_name}
+        summaryFrom={summaryQuestion(db, rfp_id)}
+        rfxWord={solicitationWord(rfp.rfx_type)}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
       />
     </PageFrame>

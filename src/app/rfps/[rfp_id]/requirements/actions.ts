@@ -123,3 +123,9 @@ export const confirmListAction = serverAction("rfp_requirements_confirm", (rfp_i
 
 /** Parsing step 4: a person's word that rows read from a scanned page match the page. The ids come comma-separated in `requirement_ids`. */
 export const confirmWordsAction = serverAction("requirement_words_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
+
+/** D-243: where a heading's questions, or one question's answer, go; an empty `destination` hands it back. */
+export const setDestinationAction = serverAction("destination_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), destination: field(formData, "destination") || null }));
+
+/** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
+export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));

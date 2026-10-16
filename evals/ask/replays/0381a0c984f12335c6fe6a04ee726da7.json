@@ -1,0 +1,73 @@
+{
+ "key": "0381a0c984f12335c6fe6a04ee726da7",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d84b1afe237ff68006ad25bcbebe487d29b303a35de6cc1dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d84b1afe237ff68006ad25bcbebe487d29b303a35de6cc1dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d84b1afe237ff68006ad25bcbebe487d29b303a35de6cc1dd",
+   "delta": "I proposed a rewrite that removes the 99.99% monthly guarantee and distinguishes Xena Patel’s report of no unplanned outage in the last twelve months from a contractual availability commitment. It also addresses her quarterly reporting clarification and ISO 27001 statement, subject to source support. [[⟨id:25⟩]][[⟨id:26⟩]]\n\n**The proposed words are waiting for you to review, edit, accept or reject.** The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d84b1afe237ff68006ad25bcbebe487d29b303a35de6cc1dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d84b1afe237ff68006ad25bcbebe487d29b303a35de6cc1dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14827,
+     "noCache": 3,
+     "cacheRead": 14366,
+     "cacheWrite": 458
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14827,
+     "input_tokens_details": {
+      "cache_write_tokens": 458,
+      "cached_tokens": 14366
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14957
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d84b1afe237ff68006ad25bca810c87d283c3fb90a4531343",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

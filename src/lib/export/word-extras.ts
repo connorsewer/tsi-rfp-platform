@@ -3,6 +3,8 @@ import { DOMParser } from "@xmldom/xmldom";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
+import { headingWords, isHeading } from "@/lib/extract/outline";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import type { CommentInFile } from "@/lib/comments/word";
 import { parseTag } from "./word-tags";
@@ -199,8 +201,11 @@ const norm = (s: string) => s.replace(/\s+/g, " ").trim();
  * A person's own words are anything else.
  */
 export function appWords(db: Db, rfp: { rfp_id: string; rfp_name: string; issuer_name: string }): (text: string) => boolean {
-  const rows = db.select({ text: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
-  const exact = new Set([...rows.map((r) => norm(r.text)), norm(rfp.rfp_name), norm(rfp.issuer_name)]);
+  const rows = db.select({ requirement_text: requirements.requirement_text, source_label: requirements.source_label, kind: requirements.kind }).from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
+  const fix = labelFixer(db, rfp.rfp_id);
+  // A heading goes out with its number in front ("3.1 Scope of Work").
+  const headings = rows.filter(isHeading).map((h) => norm(headingWords(h, fix)));
+  const exact = new Set([...rows.map((r) => norm(r.requirement_text)), ...headings, norm(rfp.rfp_name), norm(rfp.issuer_name)]);
   return (text) => {
     const t = norm(text);
     if (exact.has(t)) return true;

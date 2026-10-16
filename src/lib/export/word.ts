@@ -9,7 +9,7 @@ import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
 import { initialsOf, threadsForWord } from "@/lib/comments/word";
@@ -56,7 +56,7 @@ export const text = (t: string, o: { size?: number; color?: string; bold?: boole
 export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number; before?: number } = {}) =>
   new Paragraph({ spacing: { before: o.before ?? 0, after: o.after ?? 120 }, children: [text(t, o)] });
 
-const WORD_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4, HeadingLevel.HEADING_5] as const;
+const WORD_LEVELS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4, HeadingLevel.HEADING_5, HeadingLevel.HEADING_6] as const;
 const wordLevel = (level: number) => WORD_LEVELS[Math.min(Math.max(level, 1), WORD_LEVELS.length) - 1];
 
 /**
@@ -73,7 +73,7 @@ export const heading = (t: string, level = 2, comments: readonly number[] = []) 
 
 const commentEnd = (c: number) => [new CommentRangeEnd(c), new TextRun({ children: [new CommentReference(c)] })];
 
-/** D-174: one of the RFP's own headings, carried into the response as Word's Heading 1 to 4. */
+/** D-174: one of the RFP's own headings, with its number, carried into the response as Word's heading at its level. */
 export const sectionHeading = (t: string, level: number) =>
   new Paragraph({
     heading: wordLevel(level),
@@ -257,6 +257,7 @@ export async function answersWorkingCopy(
   // D-174: the RFP's own headings go above the questions under them, each once.
   const ordered = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(ordered);
+  const levels = headingLevels(ordered);
   const written = new Set<string>();
   // D-221: so does a row marked Lead-in, word for word, outside every answer's box.
   const leads = leadIns(ordered, fix);
@@ -272,7 +273,7 @@ export async function answersWorkingCopy(
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(h.requirement_text, levelOf(h)));
+    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(headingWords(h, fix), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
@@ -306,7 +307,7 @@ export async function answersWorkingCopy(
     ranges.forEach((r, i) => {
       if (!box.placed.has(i)) whole.push(r.ids);
     });
-    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path), [...onQuestion, ...whole.flat()]));
+    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
     // The page's own sentence, approved or not; it never says "approved".
