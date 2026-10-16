@@ -144,7 +144,7 @@ function summaryAnswer(db: Db, rfp_id: string): string {
 type Contact = { name: string; title: string; email: string; phone: string };
 
 /**
- * The letter's TSI contact. Nikki's ask: the CRM record's deal owner (the salesperson the buyer
+ * D-242. The letter's TSI contact. Nikki's ask: the CRM record's deal owner (the salesperson the buyer
  * deals with), with their title, email and phone from People. A deal owner People doesn't have
  * still gives the name. No deal owner in the CRM: the RFP lead, as before.
  */
