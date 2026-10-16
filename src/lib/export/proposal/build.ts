@@ -9,7 +9,8 @@ import { document_passages, people, required_artifacts, rfp_opportunities } from
 import { summaryKind } from "@/lib/draft/summary";
 import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
-import { crmDealOwner } from "@/lib/rfp/crm-tracked";
+import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
+import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
@@ -21,10 +22,9 @@ import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplat
 /**
  * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
  * person changed. Everything the app already knows fills itself (client, RFP number and title,
- * the due date, TSI's contact, the brand's usual signer, the answers in the
- * RFP's own order and headings, one appendix per exhibit). What only a person can say (the
- * buyer's contact, the lead sentence) is typed on Draft › Proposal and kept as an event, so
- * there is no new table. Only what differs from the defaults is kept, so a default that
+ * the due date, TSI's and the buyer's contacts, the brand's usual signer, the answers in the
+ * RFP's own order and headings, one appendix per exhibit). What only a person can say (the lead
+ * sentence) is typed on Draft › Proposal and kept as an event, so there is no new table. Only what differs from the defaults is kept, so a default that
  * changes later (a new RFP lead, a new due date) still flows through.
  */
 
@@ -168,9 +168,23 @@ export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Co
   return lead ? of(lead) : { name: "", title: "", email: "", phone: "" };
 }
 
+/**
+ * D-245. The letter's To block: the contact the RFP itself names (read at extraction, or as a
+ * person confirmed it), else the CRM record's RFP Contact. "Generic Contact" in the CRM is a
+ * placeholder, never a name, so the block stays empty for a person to fill.
+ */
+export function buyerContact(db: Db, rfp_id: string): { name: string; title: string; address: string; city: string } {
+  const read = (name: string) => foundField(db, rfp_id, name) ?? "";
+  const named = read("buyer_contact_name");
+  if (named) return { name: named, title: read("buyer_contact_title"), address: read("buyer_address"), city: read("buyer_city") };
+  const crm = crmBuyerContact(db, rfp_id);
+  return { name: crm ?? "", title: "", address: read("buyer_address"), city: read("buyer_city") };
+}
+
 /** The fields as the app would fill them, for one template. */
 function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
   const contact = tsiContact(db, rfp);
+  const buyer = buyerContact(db, rfp.rfp_id);
   const t = TEMPLATES[template];
   return {
     response_title: "",
@@ -178,11 +192,11 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     rfp_number: rfpNumber(rfp.solicitation_number),
     rfp_title: rfp.rfp_name,
     submitted_on: proposalDate(rfp.submission_deadline, rfp.submission_timezone),
-    buyer_name: "",
-    buyer_title: "",
+    buyer_name: buyer.name,
+    buyer_title: buyer.title,
     buyer_org: rfp.issuer_name,
-    buyer_address: "",
-    buyer_city: "",
+    buyer_address: buyer.address,
+    buyer_city: buyer.city,
     salutation: "",
     outcome: "",
     goal: "",

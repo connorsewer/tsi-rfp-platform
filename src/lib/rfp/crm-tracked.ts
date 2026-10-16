@@ -79,3 +79,9 @@ export function crmDealOwner(db: Db, rfp_id: string): string | null {
   const row = db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row;
   return row?.["Deal Owner"]?.split(",")[0]?.trim() || null;
 }
+
+/** D-245. The CRM record's RFP Contact by name, unless it is the CRM's "Generic Contact" placeholder. */
+export function crmBuyerContact(db: Db, rfp_id: string): string | null {
+  const name = db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row?.["RFP Contact"]?.trim();
+  return name && !/^generic\b/i.test(name) ? name : null;
+}

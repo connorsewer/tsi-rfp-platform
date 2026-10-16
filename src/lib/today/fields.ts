@@ -28,6 +28,10 @@ export const FIELD_LABEL: Record<string, string> = {
   background: "Why they're buying",
   service_volumes: "Volumes",
   evaluation_criteria: "Evaluation criteria",
+  buyer_contact_name: "Buyer's contact",
+  buyer_contact_title: "Buyer contact's title",
+  buyer_address: "Buyer's address",
+  buyer_city: "Buyer's city, state and ZIP",
 };
 
 /** Dates the plan is built on. A missing one is a deadline risk, not just a gap. */

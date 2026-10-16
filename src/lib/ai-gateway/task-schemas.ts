@@ -100,7 +100,13 @@ export const PackageInventoryOutput = taskOutput(PackageInventorySchema);
  * simply not kept (no "missing" row, nothing for a person to confirm).
  */
 export const CONTEXT_FIELD_NAMES = ["incumbent", "objectives", "background", "service_volumes", "evaluation_criteria"] as const;
-export const isContextField = (name: string) => (CONTEXT_FIELD_NAMES as readonly string[]).includes(name);
+/**
+ * The buyer's own contact for this solicitation, for the proposal letter's To block. Read from
+ * the RFP, which names its contact better than the CRM record does (often "Generic Contact"). Like
+ * the context fields, one the package doesn't state is simply not kept.
+ */
+export const BUYER_CONTACT_FIELD_NAMES = ["buyer_contact_name", "buyer_contact_title", "buyer_address", "buyer_city"] as const;
+export const isContextField = (name: string) => (CONTEXT_FIELD_NAMES as readonly string[]).includes(name) || (BUYER_CONTACT_FIELD_NAMES as readonly string[]).includes(name);
 
 /** Fields the demo extracts. Others may appear under `other_fields`. */
 export const METADATA_FIELD_NAMES = [
@@ -124,6 +130,7 @@ export const METADATA_FIELD_NAMES = [
   "insurance_minimums",
   "required_certifications",
   ...CONTEXT_FIELD_NAMES,
+  ...BUYER_CONTACT_FIELD_NAMES,
 ] as const;
 
 export const ExtractedFieldSchema = z.object({
