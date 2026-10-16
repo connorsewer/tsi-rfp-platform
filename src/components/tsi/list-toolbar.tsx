@@ -19,7 +19,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
         {(find || acts) && (
           <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">
             {find}
-            {acts && <div className="flex shrink-0 items-center gap-2 @3xl/bar:contents">{acts}</div>}
+            {acts && <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">{acts}</div>}
           </div>
         )}
       </div>
