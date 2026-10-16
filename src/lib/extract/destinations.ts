@@ -232,7 +232,9 @@ export function confirmDestinations(db: Db, principal: Principal, input: { rfp_i
     if (isHeading(r)) now.set(r.requirement_id, value);
   }
   const n = waiting.size;
-  return { ok: true, message: `Confirmed where ${count(n, "answer goes", "answers go")}.`, set: placed.length, placed };
+  // The page's count leaves out Word suggestions, so a confirm of the whole RFP names no number to differ from it.
+  const message = input.requirement_ids?.length ? `Confirmed where ${count(n, "answer goes", "answers go")}.` : "Confirmed every suggested place on the RFP.";
+  return { ok: true, message, set: placed.length, placed };
 }
 
 /** How many headings and questions still go where the app suggests, nobody having confirmed it. */

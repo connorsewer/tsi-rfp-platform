@@ -8,7 +8,7 @@ import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions"
 import { useUndo } from "@/components/shell/undo";
 import { useZone } from "@/components/shell/zone";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { DESTINATION_WORDS } from "@/lib/extract/destination-words";
 import type { RequirementView } from "@/lib/extract/requirements-view";
@@ -136,9 +136,10 @@ export function ConfirmPlaces({ rfpId, waiting, confirm, place }: { rfpId: strin
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel className="text-meta font-normal text-pretty text-muted-foreground">
+        {/* A plain paragraph: the menu's group label needs a group around it. */}
+        <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">
           {count(waiting, "answer", "answers")} would go somewhere other than our Word response. Signet suggested each from its file, answer cell and answer type. A heading&rsquo;s place covers the questions under it.
-        </DropdownMenuLabel>
+        </p>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested</DropdownMenuItem>
       </DropdownMenuContent>
