@@ -1,6 +1,6 @@
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, rfp_opportunities } from "@/lib/domain/schema";
+import { extracted_fields, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor";
 import type { z } from "zod";
@@ -153,7 +153,7 @@ export async function extractMetadata(
     if (field.status === "conflicting") conflicting++;
 
     const copyValue = field.field_name === "submission_method" ? [field.normalized_value, field.extracted_value].filter(Boolean).join(" ") || null : (field.normalized_value ?? field.extracted_value);
-    const patch = jevRead(field.field_name) ? autoCopyPatch(field.field_name, copyValue, field.status, field.confidence, rfpRow, zone) : null;
+    const patch = jevRead(field.field_name) ? autoCopyPatch(field.field_name, copyValue, field.status, field.confidence, rfpRow && { ...rfpRow, issuer_from_crm: issuerFromCrm(db, rfp_id, rfpRow.issuer_name) }, zone) : null;
     if (patch) {
       db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
       copied_to_rfp.push(field.field_name);
@@ -170,6 +170,22 @@ export async function extractMetadata(
   });
 
   return { status: "ok", ai_run_id: run.ai_run_id, fields_written, conflicting, copied_to_rfp, context, cost_usd: run.usage.cost_usd };
+}
+
+/**
+ * D-247. Nikki logs an RFP in the CRM first, so its client name often arrives from there in a
+ * hurry ("Florida Atlantic Univ"). The name is the CRM's when it matches the record's Client /
+ * Prospect Name and no person has edited the RFP's issuer since.
+ */
+function issuerFromCrm(db: Db, rfp_id: string, issuer: string): boolean {
+  const crm = db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row?.["Client / Prospect Name"]?.trim();
+  if (!crm || crm.toLowerCase() !== issuer.trim().toLowerCase()) return false;
+  const edited = db
+    .select({ n: sql<number>`1` })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "rfp.details_edited"), sql`json_extract(${workflow_events.metadata}, '$.after.issuer_name') is not null`))
+    .get();
+  return !edited;
 }
 
 type ExtractedField = z.infer<typeof ExtractedFieldSchema>;
@@ -203,7 +219,7 @@ function autoCopyPatch(
   value: string | null,
   status: string,
   confidence: number,
-  rfpRow: { issuer_name: string; submission_method: string[] } | undefined,
+  rfpRow: { issuer_name: string; submission_method: string[]; issuer_from_crm?: boolean } | undefined,
   zone: string | null,
 ): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string; submission_method: SubmissionMethod[] }> | null {
   if (status !== "found" || confidence < policy.decision.field_copy_accept.value) return null;
@@ -216,10 +232,11 @@ function autoCopyPatch(
   }
   if (field_name === "submission_timezone") return { submission_timezone: value.trim() };
   if (field_name === "solicitation_number") return { solicitation_number: value.trim() };
-  // Issuer is only filled when the row has nothing: intake's typed value wins.
+  // Issuer is only filled when the row has nothing: intake's typed value wins. D-247: so does a
+  // person's edit, but a name only copied from the CRM record gives way to the RFP's own.
   if (field_name === "issuer_name") {
     const current = rfpRow?.issuer_name?.trim() ?? "";
-    return current.length === 0 ? { issuer_name: value.trim() } : null;
+    return current.length === 0 || (rfpRow?.issuer_from_crm && current !== value.trim()) ? { issuer_name: value.trim() } : null;
   }
   // D-151: how it is submitted fills an empty column only, and only when the words say it plainly.
   if (field_name === "submission_method") {

@@ -8,7 +8,7 @@ import { systemPrompt, userPrompt } from "./shared";
  * Purpose: extract normalized RFP metadata and populate source-backed ExtractedField records.
  *
  * D-117 (version 1.1.0): the same call reads what the buyer says about the bid (CONTEXT_FIELD_NAMES),
- * for the kick-off and the plan. D-245 (1.2.0): and the buyer's contact for the proposal letter.
+ * for the kick-off and the plan. D-247 (1.2.0): and the buyer's contact for the proposal letter.
  */
 export interface MetadataExtractorInput {
   documents: UntrustedText[];

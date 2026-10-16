@@ -169,7 +169,7 @@ export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Co
 }
 
 /**
- * D-245. The letter's To block: the contact the RFP itself names (read at extraction, or as a
+ * D-247. The letter's To block: the contact the RFP itself names (read at extraction, or as a
  * person confirmed it), else the CRM record's RFP Contact. "Generic Contact" in the CRM is a
  * placeholder, never a name, so the block stays empty for a person to fill.
  */
