@@ -318,6 +318,8 @@ Contrast is checked by `docs/ui/check-contrast.py src/app/globals.css`: every te
 
 Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app/globals.css`, with dark values for every token a component can reach (primitives, shadows, chart and data colors, diffs, governance, focus, selection). The theme menu in the rail footer offers System, Light and Dark and saves the choice per browser; an inline script in the root layout sets `data-theme` before first paint and follows `prefers-color-scheme` while the choice is System.
 
+**The browser's own bars match the window's edge (D-230).** On a phone the work panel runs edge to edge, so the page behind the status bar and Safari's toolbar is the surface, not the canvas, and the `theme-color` tag says the same; from 1,024 px up it is the canvas, where the panel sits inset. The tag follows the theme menu, not only the OS (`EDGE_COLOR` in `src/components/shell/theme.ts`). A page that stands on the canvas at every width (sign-in, a review link) keeps the canvas.
+
 | Token | Light | Dark |
 |---|---|---|
 | canvas (background) | oklch(0.965 0.005 257) | oklch(0.15 0.01 257) |
