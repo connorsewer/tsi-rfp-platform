@@ -33,7 +33,7 @@ function Batch({ b, summary, confirm }: { b: ApprovalBatch; summary: string; con
           </Link>
         </p>
         <p className="text-meta text-pretty text-muted-foreground">
-          Confirm them and the library takes {summary} under your name.
+          Confirm them and the library takes them under your name: {summary}.
         </p>
       </div>
       {open && (
