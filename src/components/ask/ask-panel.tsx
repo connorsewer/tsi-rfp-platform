@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, MessageSquare, Minimize2, Paperclip, Pin as PinIcon, Plus, Users, X } from "lucide-react";
+import { Maximize2, Minimize2, Paperclip, Pin as PinIcon, Plus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -37,6 +37,7 @@ import { droppedLine, pinInto, pinsToSend } from "./tray";
 import { Marker, MarkerContent } from "./marker";
 import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
+import { AgentMark } from "./agent-mark";
 import { Suggestion, Suggestions } from "./suggestion";
 import { useAsk, type ConversationRow, type ShownTurn } from "./use-ask";
 import { WideBlock, type Wide } from "./wide-block";
@@ -104,6 +105,7 @@ export function AskPanel({
   workspace = "one",
   canvas = null,
   onCanvas,
+  personName,
 }: {
   opening: AskOpening | null;
   /** Changes each time Ask is opened or brought forward by a key or openAsk: focus goes to the composer. */
@@ -119,6 +121,8 @@ export function AskPanel({
   canvas?: HTMLElement | null;
   /** Whether a table lies over the page on the canvas, so the shell holds the page inert under it. */
   onCanvas?: (covered: boolean) => void;
+  /** The signed-in person's name, for the empty state's greeting (D-228). */
+  personName?: string;
 }) {
   const [urlAsk, setAskId] = useQueryState("ask");
   const askId = conversation === undefined ? urlAsk : conversation;
@@ -581,7 +585,7 @@ export function AskPanel({
         {/* Under a table opened wide, the conversation leaves the tab order and the reading order; the live region stays out, so a wide Copy still says "Copied." */}
         <div inert={overConversation || undefined} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="relative flex h-11 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4">
-            <MessageSquare aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <AgentMark className="size-4" />
             <ConversationHead conversation={ask.conversation} pageRfp={shell.rfpId && shell.rfpId === rfpIn(shell.path) ? shell.rfpId : null} />
             {!columnShown && (
               <Conversations
@@ -634,6 +638,8 @@ export function AskPanel({
                       viewer={viewer}
                       acts={ask.acts}
                       firstTime={shell.railConversations.length === 0}
+                      personName={personName}
+                      zone={zone}
                       onPick={(text) => {
                         setPicked(text);
                         setDraft(text);
@@ -825,7 +831,7 @@ function Missing({ message }: { message: string }) {
  * RFP's name as plain words. It carries no control: rename, pin and share live on the row.
  */
 export function ConversationHead({ conversation, pageRfp }: { conversation: ConversationRow | null; pageRfp: string | null }) {
-  const title = conversation?.title ?? "Ask";
+  const title = conversation?.title ?? "Signet";
   const elsewhere = conversation?.rfp_id && conversation.rfp_id !== pageRfp ? conversation.rfp_name : null;
   return (
     <div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5">
@@ -858,6 +864,8 @@ function Empty({
   viewer,
   acts,
   firstTime,
+  personName,
+  zone,
   onPick,
 }: {
   rfpName: string | null;
@@ -869,8 +877,11 @@ function Empty({
   acts: boolean;
   /** No conversation yet: the note on what Ask does shows until the person's first turn (rule 17). */
   firstTime: boolean;
+  personName?: string;
+  zone: string;
   onPick: (text: string) => void;
 }) {
+  const greeting = useGreeting(personName, zone);
   // A page with its own suggestions (D-193: the Overview's) gives them; elsewhere, the RFP's or the app's.
   const asks = pageMoves?.length
     ? pageMoves
@@ -882,6 +893,9 @@ function Empty({
   return (
     // Anchored just above the composer, not centred in the panel: DESIGN bans a centred hero.
     <div className="@container mt-auto flex flex-col gap-3 pt-6">
+      {/* D-228: Signet's mark, which says hello when a click opens Ask (the shell's greetMark), and the person's greeting. */}
+      <AgentMark className="size-8" greet />
+      {greeting && <p className="-mb-2 text-table text-muted-foreground">{greeting}</p>}
       <p className="text-title font-semibold text-balance">
         {rfpName ? (
           <>
@@ -902,10 +916,31 @@ function Empty({
       {firstTime && (
         <p className="text-meta text-tertiary">
           {acts
-            ? "Ask reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
-            : "Ask reads the app as you, answers with its sources, and changes nothing."}
+            ? "Signet reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
+            : "Signet reads the app as you, answers with its sources, and changes nothing."}
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * D-228: "Good evening, Connor", from the person's first name and the hour in the app's time zone.
+ * The server can't know the hour the person reads it at, so it draws no greeting and the client adds it.
+ */
+export function greetingFor(personName: string | undefined, zone: string, now: Date): string | null {
+  const first = personName?.trim().split(/\s+/)[0];
+  if (!first) return null;
+  const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(now));
+  return `${hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}, ${first}`;
+}
+
+const noChange = () => () => {};
+
+function useGreeting(personName: string | undefined, zone: string): string | null {
+  return useSyncExternalStore(
+    noChange,
+    () => greetingFor(personName, zone, new Date()),
+    () => null,
   );
 }
