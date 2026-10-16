@@ -451,11 +451,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
               <>
-                {/* D-167: rows read before forms and exhibits were told apart get read again on request. */}
+                {/* D-167, D-246: rows sorted under older rules get read again on request. */}
                 {forms.stale > 0 && canEdit && (
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                     <p className="text-table text-pretty text-muted-foreground">
-                      {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted before forms and exhibits were told apart. Move one by hand, or sort again.
+                      {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted by an older read. Sort again, or change one by hand.
                     </p>
                     <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They weren't sorted" />
                   </div>

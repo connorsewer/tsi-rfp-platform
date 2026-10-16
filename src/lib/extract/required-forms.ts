@@ -6,6 +6,7 @@ import { emit } from "@/lib/decide/context";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, document_chunks, package_items, required_artifacts, source_references } from "@/lib/domain/schema";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
+import { headingPaths, headingWords, inDocumentOrder } from "./outline";
 
 /**
  * D-150. Each form is sorted once: what it is (form, document, or a
@@ -17,9 +18,10 @@ import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
  *
  * D-167. Nikki: a form is a part of the RFP the bidder completes; anything that asks for a
  * document of the bidder's own is an exhibit. Kind "form" is a form and "document" an
- * exhibit. A row read before that rule (AI-TASK-033 before 1.1.0) has its form-or-exhibit
- * call read again on the next sort, and a person can move one by hand, which a later read
- * never undoes.
+ * exhibit. A person can move one by hand, which a later read never undoes.
+ *
+ * D-246. A row a read sorted under older rules (AI-TASK-033 before 1.2.0) is read again whole on
+ * the next sort, and two rows a read sorted merge when their names have the same words.
  */
 
 type Row = typeof required_artifacts.$inferSelect;
@@ -76,11 +78,23 @@ export function mergeOrder<T extends Mergeable>(earlier: T, later: T): Merge | n
   return { keep: keep.required_artifact_id, drop: drop.required_artifact_id };
 }
 
+/** The same words once filler is dropped: "Acknowledgment Of Contract Terms form" is "Acknowledgment Of Contract Terms". */
+export function sameWords(a: string, b: string): boolean {
+  const x = formWords(a);
+  const y = formWords(b);
+  return x.size > 0 && x.size === y.size && [...x].every((w) => y.has(w));
+}
+
+/** Sorted by a read, not placed by a person (a move, an edit or a separation clears the run). */
+const readSorted = (r: { timing: Row["timing"]; sorted_ai_run_id?: string | null }) => r.timing !== null && !!r.sorted_ai_run_id;
+
 /**
  * The name pass before the model: each live row that repeats an earlier live one by name,
- * where at least one of the two isn't sorted yet (a sorted pair was already read).
+ * where at least one of the two isn't sorted yet (a sorted pair was already read). D-246: two
+ * rows a read sorted merge too when their names have the same words, since the read can miss
+ * a repeat it was shown; a row a person placed never merges here.
  */
-export function preMerges<T extends Mergeable & Pick<Row, "name" | "timing">>(rows: T[]): Merge[] {
+export function preMerges<T extends Mergeable & Pick<Row, "name" | "timing"> & { sorted_ai_run_id?: string | null }>(rows: T[]): Merge[] {
   const live = rows.filter((r) => !r.merged_into);
   const gone = new Set<string>();
   const out: Merge[] = [];
@@ -89,8 +103,9 @@ export function preMerges<T extends Mergeable & Pick<Row, "name" | "timing">>(ro
       const a = live[i];
       const b = live[j];
       if (gone.has(a.required_artifact_id) || gone.has(b.required_artifact_id)) continue;
-      if (a.timing !== null && b.timing !== null) continue;
-      if (!sameFormByName(a.name, b.name)) continue;
+      if (a.timing !== null && b.timing !== null) {
+        if (!readSorted(a) || !readSorted(b) || !sameWords(a.name, b.name)) continue;
+      } else if (!sameFormByName(a.name, b.name)) continue;
       const m = mergeOrder(a, b);
       if (!m) continue;
       out.push(m);
@@ -126,10 +141,11 @@ export interface FormSort {
 }
 
 /**
- * Applies one read to the rows it was given (`refs` maps "F1" to a row id). Only rows not
- * sorted yet take a kind and timing; a row in `rekind` (read before D-167) takes only its
- * form-or-exhibit call, never "requirement" and never a new timing. A same_as pointing
- * forward, at itself or at nothing is ignored. Returns what changed.
+ * Applies one read to the rows it was given (`refs` maps "F1" to a row id). Rows not sorted
+ * yet take a kind and timing, and so does a row in `rekind` (sorted under older rules, D-246),
+ * except that a provided row never becomes a requirement. A same_as pointing forward, at
+ * itself or at nothing is ignored. Returns what changed; `moved` counts the rows read again
+ * that came out different.
  */
 export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort[], ai_run_id: string, rekind: ReadonlySet<string> = new Set()): { sorted: number; moved: number; merged: Merge[] } {
   const order = [...refs.keys()];
@@ -140,15 +156,16 @@ export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort
     if (!id) continue;
     const row = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
     if (!row) continue;
+    const condition = s.timing === "only_if" ? s.condition?.trim().replace(/\.$/, "") || null : null;
     if (row.timing !== null) {
-      if (!rekind.has(id) || (row.kind !== "form" && row.kind !== "document")) continue;
-      const kind = s.kind === "form" || s.kind === "document" ? s.kind : row.kind;
-      if (kind !== row.kind) moved++;
+      if (!rekind.has(id)) continue;
+      // A provided row has a file attached, so it stays a file whatever the read says.
+      const kind = row.provided && s.kind === "requirement" ? row.kind : s.kind;
+      if (kind !== row.kind || s.timing !== row.timing || condition !== row.condition) moved++;
       // Stamped either way, so the row isn't read again.
-      db.update(required_artifacts).set({ kind, sorted_ai_run_id: ai_run_id }).where(eq(required_artifacts.required_artifact_id, id)).run();
+      db.update(required_artifacts).set({ kind, timing: s.timing, condition, sorted_ai_run_id: ai_run_id }).where(eq(required_artifacts.required_artifact_id, id)).run();
       continue;
     }
-    const condition = s.timing === "only_if" ? s.condition?.trim().replace(/\.$/, "") || null : null;
     db.update(required_artifacts).set({ kind: s.kind, timing: s.timing, condition, sorted_ai_run_id: ai_run_id }).where(eq(required_artifacts.required_artifact_id, id)).run();
     sorted++;
   }
@@ -186,6 +203,7 @@ function excerptsFor(db: Db, forms: Array<{ ref: string; row: Row }>): Untrusted
       .from(document_chunks)
       .where(and(eq(document_chunks.package_item_id, item), eq(document_chunks.locator_value, locator)))
       .get()?.text ?? null;
+  const under = sectionsAt(db, forms[0]?.row.rfp_id);
   return forms.flatMap(({ ref, row }) => {
     const lines = row.source_reference_ids
       .map((id) => refs.get(id))
@@ -194,10 +212,47 @@ function excerptsFor(db: Db, forms: Array<{ ref: string; row: Row }>): Untrusted
       .map((r) => {
         const quote = (r.evidence_text ?? "").trim();
         const page = r.source_object_type === "package_item" ? chunk(r.source_object_id, r.locator_value) : null;
-        return `(${[files.get(r.source_object_id), r.locator_value].filter(Boolean).join(", ")}) ${around(page, quote)}`;
+        const section = sectionFor(under.get(`${r.source_object_id}\u0000${r.locator_value}`), quote);
+        return `(${[files.get(r.source_object_id), r.locator_value, section ? `under ${section}` : null].filter(Boolean).join(", ")}) ${around(page, quote)}`;
       });
     return lines.length ? [{ source_object_type: "required_artifact", source_object_id: ref, text: `[${ref}] ${lines.join("\n")}` }] : [];
   });
+}
+
+/**
+ * D-246. The headings over each cited place ("7 Contract Terms › 7.3 Insurance"), from the
+ * requirement rows read from the same file and page, so the read can tell a paper the contract
+ * terms name from one the submission instructions ask for.
+ */
+function sectionsAt(db: Db, rfp_id: string | undefined): Map<string, Array<{ text: string; section: string }>> {
+  if (!rfp_id) return new Map();
+  const rows = inDocumentOrder(db, rfp_id);
+  const paths = headingPaths(rows);
+  const refIds = [...new Set(rows.flatMap((r) => r.source_reference_ids))];
+  const refs = new Map(
+    (refIds.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, refIds)).all() : []).map((r) => [r.source_reference_id, r] as const),
+  );
+  const out = new Map<string, Array<{ text: string; section: string }>>();
+  for (const r of rows) {
+    const path = paths.get(r.requirement_id) ?? [];
+    if (!path.length) continue;
+    const section = path.map((h) => headingWords(h)).join(" › ");
+    for (const id of r.source_reference_ids) {
+      const ref = refs.get(id);
+      if (!ref) continue;
+      const key = `${ref.source_object_id}\u0000${ref.locator_value}`;
+      out.set(key, [...(out.get(key) ?? []), { text: r.requirement_text, section }]);
+    }
+  }
+  return out;
+}
+
+/** The section of the row that holds the quote, else of the first row at that place. */
+function sectionFor(at: Array<{ text: string; section: string }> | undefined, quote: string): string | null {
+  if (!at?.length) return null;
+  const flat = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+  const q = flat(quote).slice(0, 60);
+  return (q && at.find((a) => flat(a.text).includes(q))?.section) || at[0].section;
 }
 
 /** Up to about 900 characters of the page around the quote; the quote alone when the page doesn't hold it. */
@@ -215,7 +270,7 @@ export interface SortResult {
   status: "ok" | "skipped" | "failed";
   /** Rows given a kind and timing by the read. */
   sorted: number;
-  /** Rows read before D-167 that moved between forms and exhibits. */
+  /** Rows sorted under older rules that came out different on a second read (D-246). */
   moved: number;
   /** Rows folded into another, by name or by the read. */
   merged: number;
@@ -233,8 +288,11 @@ export function unsortedForms(db: Db, rfp_id: string): Row[] {
     .filter((a) => !a.merged_into && a.timing === null);
 }
 
-/** The AI-TASK-033 version that reads a form apart from an exhibit (D-167). */
-const KIND_RULE_VERSION = "1.1.0";
+/**
+ * The AI-TASK-033 version whose rules a sorted row must have been read under: 1.1.0 told a form
+ * from an exhibit (D-167), 1.2.0 reads portal acknowledgments and contract-terms papers (D-246).
+ */
+const RULE_VERSION = "1.2.0";
 
 /** "1.0.0" is before "1.1.0". */
 export function versionBefore(a: string, b: string): boolean {
@@ -248,22 +306,22 @@ export function versionBefore(a: string, b: string): boolean {
 }
 
 /**
- * Live forms and exhibits whose call came from a read before D-167. A row a person moved
- * has no sorted_ai_run_id, so it is never here.
+ * Live rows a read sorted under older rules (RULE_VERSION). A row a person moved, edited or
+ * separated has no sorted_ai_run_id, so it is never here.
  */
-export function staleKindForms(db: Db, rfp_id: string): Row[] {
+export function staleForms(db: Db, rfp_id: string): Row[] {
   const rows = db
     .select()
     .from(required_artifacts)
     .where(eq(required_artifacts.rfp_id, rfp_id))
     .all()
-    .filter((a) => !a.merged_into && a.timing !== null && (a.kind === "form" || a.kind === "document") && a.sorted_ai_run_id);
+    .filter((a) => !a.merged_into && a.timing !== null && a.sorted_ai_run_id);
   const runIds = [...new Set(rows.map((a) => a.sorted_ai_run_id!))];
   if (!runIds.length) return [];
   const version = new Map(db.select({ id: ai_runs.ai_run_id, v: ai_runs.task_version }).from(ai_runs).where(inArray(ai_runs.ai_run_id, runIds)).all().map((r) => [r.id, r.v] as const));
   return rows.filter((a) => {
     const v = version.get(a.sorted_ai_run_id!);
-    return v !== undefined && versionBefore(v, KIND_RULE_VERSION);
+    return v !== undefined && versionBefore(v, RULE_VERSION);
   });
 }
 
@@ -310,7 +368,7 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
   for (const m of preMerges(all())) if (mergeRows(db, m)) merged++;
 
   const live = all().filter((a) => !a.merged_into);
-  const rekind = new Set(staleKindForms(db, rfp_id).map((a) => a.required_artifact_id));
+  const rekind = new Set(staleForms(db, rfp_id).map((a) => a.required_artifact_id));
   if (!live.some((a) => a.timing === null) && !rekind.size) {
     if (merged) record(db, rfp_id, correlation_id, actor, { sorted: 0, merged, ai_run_id: null });
     return { status: "skipped", sorted: 0, moved: 0, merged, message: merged ? `${merged} repeated ${merged === 1 ? "form" : "forms"} merged.` : "Every form is already sorted.", ai_run_id: null };
@@ -330,7 +388,7 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
     const left = unsortedForms(db, rfp_id).length;
     const message = [
       r.sorted || !rekind.size ? `${r.sorted} ${r.sorted === 1 ? "form" : "forms"} sorted` : "",
-      rekind.size ? `${r.moved} moved between forms and exhibits` : "",
+      rekind.size ? `${r.moved} changed on a second read` : "",
       merged ? `${merged} ${merged === 1 ? "repeat" : "repeats"} merged` : "",
       left ? `${left} still not sorted` : "",
     ]

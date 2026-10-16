@@ -8,7 +8,7 @@ import type { Db } from "@/lib/domain/db";
 import { people, project_milestones, required_artifacts, rfp_opportunities, tasks } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { formEditOf, unmergeOf, type FormEdit } from "@/lib/extract/form-edit";
-import { staleKindForms, unsortedForms } from "@/lib/extract/required-forms";
+import { staleForms, unsortedForms } from "@/lib/extract/required-forms";
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
@@ -83,7 +83,7 @@ export function sortPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
   if (!rfp) return nope("That RFP isn't on file.");
   const unsorted = unsortedForms(db, i.rfp_id).map((a) => a.required_artifact_id);
-  const stale = staleKindForms(db, i.rfp_id).map((a) => a.required_artifact_id);
+  const stale = staleForms(db, i.rfp_id).map((a) => a.required_artifact_id);
   const n = new Set([...unsorted, ...stale]).size;
   if (!n) return nope("Every required document on this RFP is sorted already.");
   return {
