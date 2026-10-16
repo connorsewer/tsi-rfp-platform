@@ -1,7 +1,10 @@
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
 import { CompareEditsLine, RepeatedEdits } from "@/components/library/repeated-edits";
 import { FactEdits } from "@/components/library/fact-edits";
+import { LoopHealthCard } from "@/components/library/loop-health";
 import { OthersApprovals } from "@/components/library/others-approvals";
+import { loopHealth } from "@/lib/library/loop-health";
+import { lastSweep } from "@/lib/retrieve/sweep";
 import { TakenFromRfps } from "@/components/library/taken-from-rfps";
 import { batchSummary, othersApprovals, takenFromRfps } from "@/lib/library/carry";
 import { actorId } from "@/lib/shell/me";
@@ -40,6 +43,8 @@ export default async function LibraryInboxPage() {
   const factCount = facts.reduce((n, g) => n + g.edits.length, 0);
   const taken = takenFromRfps(db);
   const batches = canWrite ? othersApprovals(db, await actorId()) : [];
+  const sweep = lastSweep(db);
+  const lastRead = sweep?.report.contradictions ? { at: sweep.at, read: sweep.report.contradictions } : null;
   const waiting = open.length + proposals.length + factCount;
   const parts = [
     open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
@@ -95,6 +100,7 @@ export default async function LibraryInboxPage() {
         />
       )}
       <TakenFromRfps taken={taken} undo={undoCarried} canWrite={canWrite} />
+      <LoopHealthCard health={loopHealth(db)} lastRead={lastRead} />
       {canWrite && <CompareEditsLine at={swept_at} compare={compareEdits} />}
     </PageFrame>
   );

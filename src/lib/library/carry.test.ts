@@ -14,6 +14,8 @@ import { decideCandidate, libraryInbox, readInboxMatches, type InboxJudge } from
 import { editContentItem } from "./edit";
 import { sourceChanges } from "./source-changes";
 import { setOneClient } from "./one-client";
+import { loopHealth, readContradictions } from "./loop-health";
+import { promoteContentItem } from "@/lib/domain/trust";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
@@ -552,5 +554,58 @@ describe("entryTitle", () => {
     expect(entryTitle("(b) Describe your MFA.")).toBe("Describe your MFA.");
     expect(entryTitle("2026 plans for MFA")).toBe("2026 plans for MFA");
     expect(entryTitle("24/7 support?")).toBe("24/7 support?");
+  });
+});
+
+describe("watching the loop (D-226 step 6)", () => {
+  it("counts what the library took, what people took back and the approvals still made by hand", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    expect(loopHealth(db)).toMatchObject({ taken: { revise: 0, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0 });
+    carryApprovals(db);
+    expect(loopHealth(db)).toMatchObject({ taken: { revise: 1, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0, conflicts: 0, conflict_id: null });
+
+    expect(undoCarry(db, { content_item_id: s.entry.content_item_id, version: 2, actor_id: "nikki.parker" }).ok).toBe(true);
+    const other = db.insert(content_items).values({ title: "Do you test disaster recovery?", content_type: "atomic_answer", content_text_or_reference: DR, content_hash: contentHash("dr", DR), origin: "app", trust_status: "review_needed" }).returning().get();
+    promoteContentItem(db, { content_item_id: other.content_item_id, to: "approved_trusted", actor_id: "nikki.parker" });
+    // The take-back's own approval isn't one made by hand.
+    expect(loopHealth(db)).toMatchObject({ taken: { revise: 1, add: 0, recheck: 0 }, taken_back: 1, by_hand: 1 });
+    // A month on, none of it counts.
+    expect(loopHealth(db, new Date("2026-12-01T00:00:00.000Z"))).toMatchObject({ taken: { revise: 0, add: 0, recheck: 0 }, taken_back: 0, by_hand: 0 });
+  });
+
+  it("has Jev read only the entries the library changed, and flags one that contradicts another", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    const OPTIONAL = "Multi-factor authentication is optional for remote staff and is not used on client-facing systems at this time.";
+    const rival = db.insert(content_items).values({ title: "Do you require multi-factor authentication?", content_type: "atomic_answer", content_text_or_reference: OPTIONAL, content_hash: contentHash("mfa2", OPTIONAL), origin: "app", trust_status: "approved_trusted" }).returning().get();
+    const calls: string[] = [];
+    const judge = storingJudge(db, 0.9);
+    const read = await readContradictions(db, { judge: async (state, questions, o) => (calls.push(questions[0].id), judge(state, questions, { ...o, cache: true })) }, { since: "2026-10-01T00:00:00.000Z" });
+    expect(read).toMatchObject({ entries: 1, judge_calls: 1, conflicts: 1, capped: false, failed: 0 });
+    expect(calls).toHaveLength(1);
+    const flagged = (id: string) => ((entryOf(db, id).metadata as { refine?: { conflicts_with?: Array<{ id: string }> } }).refine?.conflicts_with ?? []).map((c) => c.id);
+    expect(flagged(s.entry.content_item_id)).toEqual([rival.content_item_id]);
+    expect(entryOf(db, s.entry.content_item_id).trust_status).toBe("approved_trusted");
+    expect(loopHealth(db)).toMatchObject({ conflicts: 1, conflict_id: s.entry.content_item_id });
+    // Read again, it costs nothing: the verdict is cached for these words.
+    expect((await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-01T00:00:00.000Z" })).judge_calls).toBe(0);
+    // Nothing taken since: nothing read.
+    expect(await readContradictions(db, { judge: async () => { throw new Error("no call expected"); } }, { since: "2026-10-23T00:00:00.000Z" })).toEqual({ entries: 0, judge_calls: 0, conflicts: 0, capped: false, failed: 0 });
+  });
+
+  it("says when Jev couldn't read, rather than reading as clean", async () => {
+    const db = openDb(":memory:");
+    const s = await improved(db);
+    s.ship([s.a.response_item_id]);
+    carryApprovals(db);
+    const OPTIONAL = "Multi-factor authentication is optional for remote staff and is not used on client-facing systems at this time.";
+    db.insert(content_items).values({ title: "Do you require multi-factor authentication?", content_type: "atomic_answer", content_text_or_reference: OPTIONAL, content_hash: contentHash("mfa2", OPTIONAL), origin: "app", trust_status: "approved_trusted" }).run();
+    const read = await readContradictions(db, { judge: async () => { throw new Error("Jev is down"); } }, { since: "2026-10-01T00:00:00.000Z" });
+    expect(read).toMatchObject({ entries: 1, conflicts: 0, failed: 1 });
+    expect(read.failed).toBe(read.judge_calls);
   });
 });
