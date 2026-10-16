@@ -54,6 +54,9 @@ const SAME_WORDS = 0.85;
 
 /** Every write a carried approval makes shares this, so the Inbox can tell them from a person's own update. */
 const carryCorrelation = (response_item_id: string) => `library-carry-${response_item_id}`;
+/** Step 6 counts take-backs by this; "takeback" never matches a carry's `library-carry-%`. */
+export const TAKE_BACK_PREFIX = "library-takeback-";
+const takeBackCorrelation = (content_item_id: string, version: number) => `${TAKE_BACK_PREFIX}${content_item_id}-${version}`;
 
 const OWNER_ROLES = ["primary", "backup", "approver"] as const;
 
@@ -328,7 +331,7 @@ function carryOne(db: Db, a: Answer, decided: Set<string>, report: CarryReport, 
 }
 
 /** What a person's approval would do with an answer, read without writing anything. */
-type CarryKind = "recheck" | "revise" | "add";
+export type CarryKind = "recheck" | "revise" | "add";
 
 function carryKind(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id: string): CarryKind | null {
   const { matched, entries } = recheckTargets(db, r, actor_id);
@@ -549,7 +552,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
   if (!trustedFor(db, input.actor_id, entry)) return { ok: false, message: "Only the entry's owner, an owner of its subject area or a super admin can take back an approved version. You can edit the entry, which sends it to review." };
   // A new entry has no words from before: taking it back archives it, and its words stay in its history.
   if (taken.added) {
-    promoteContentItem(db, { content_item_id: entry.content_item_id, to: "archived", actor_id: input.actor_id, note: `Took back the entry the library added from ${taken.label} in ${taken.rfp_name}.` });
+    promoteContentItem(db, { content_item_id: entry.content_item_id, to: "archived", actor_id: input.actor_id, note: `Took back the entry the library added from ${taken.label} in ${taken.rfp_name}.`, correlation_id: takeBackCorrelation(entry.content_item_id, input.version) });
     return { ok: true, message: "Took it back. The entry is archived, so drafting no longer uses it." };
   }
   const before = db
@@ -571,7 +574,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
   if (!edited.ok) return edited;
   if ((APPROVED_TRUST as readonly string[]).includes(entry.trust_status)) {
     const note = withConditions(db, entry, `Version ${edited.version} puts back the words of version ${input.version - 1}.`);
-    promoteContentItem(db, { content_item_id: entry.content_item_id, to: entry.trust_status, actor_id: input.actor_id, note });
+    promoteContentItem(db, { content_item_id: entry.content_item_id, to: entry.trust_status, actor_id: input.actor_id, note, correlation_id: takeBackCorrelation(entry.content_item_id, input.version) });
   }
   return { ok: true, message: `Took it back. Version ${edited.version} has the words from before.` };
 }

@@ -18,8 +18,9 @@ export async function register() {
     log.error("secrets", keyProblem);
     throw new Error(keyProblem);
   }
-  const [{ getDb }, { maybeSweep }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/retrieve/sweep")]);
-  scheduleSweep(() => maybeSweep(getDb()), getDb);
+  const [{ getDb }, { maybeSweep, liveRefine }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/retrieve/sweep")]);
+  // D-226 step 6: the weekly sweep reads what the library took from RFPs for contradictions, with Jev.
+  scheduleSweep(async () => maybeSweep(getDb(), Date.now(), await liveRefine()), getDb);
   if (process.env.RECOVER_JOBS !== "off") {
     const bootAt = new Date();
     const [{ gateway }, { startWorker }] = await Promise.all([import("@/lib/ai-gateway/index"), import("@/lib/chain/kinds")]);
