@@ -231,6 +231,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-227 | 2026-10-15 | The app is called Signet, with the Quarter mark | here |  |
 | D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 | D-230 | 2026-10-16 | Safari's bars take the colour of the page's edge on a phone | here |  |
+| D-231 | 2026-10-16 | A super admin's agent key can read how the app was used: events by type and how they were done, unused event types, and Ask's open "This was wrong" flags with an eval stub each, never answer text | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1168,3 +1169,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **What changed.** Below 1,024 px the shell's `<body>` is the surface; from 1,024 px up it stays the canvas the inset panel sits on. The head theme script also writes a `theme-color` tag (surface on a phone, canvas when wide) and keeps it in step with the theme menu, the OS setting and the window width; installed home-screen apps, Chrome on Android and older Safari use it. Sign-in and review-link pages stand on the canvas at every width and say so with `data-edge-canvas`.
 - **Not taken.** The article's fixed edge strips and `viewport-fit=cover`: every edge of the shell is one solid colour, so the body colour is enough, and cover would need safe-area padding across the rail sheet, the Ask sheet and every dialog. Letting the page scroll the document (so Safari's toolbar shrinks on scroll) would change the shell's one-screen layout; not worth it for a desk tool.
 - `src/app/layout.tsx`, `src/components/shell/theme.ts`, `src/components/shell/theme.test.ts`
+
+## D-231 · 2026-10-16 · Usage summary for the weekly look back
+
+- **Why.** The weekly look back (D-229) should see how Signet was used, not only how it was built: which acts people use and by which route, which nobody uses, and which Ask answers people flagged as wrong. Connor approved it with the other loops on 2026-10-16.
+- **What.** One agent read, `usage_summary` (`days`, 1 to 90, default 7). It counts people's and agents' workflow events by type and by how they were done (`metadata.via`, else the actor type), lists event types with no use, counts Ask turns and flags, and returns up to 25 open flags with the page, the tools Ask called, the person's note and question fenced as record text, and an eval stub (`caseStub`) to file under `evals/ask/stubs/`.
+- **Limits.** A super admin's key only; any other key gets an error. No answer text: the stub leaves out what Ask said (`answer: false`). Counts carry no actor ids; a flag's note and question are what the person typed and may name someone. Practice RFPs (D-132) are left out. It reads, so it is served whether AGENT_ACTS is on or off.
+- `src/lib/agent/usage-op.ts`, `src/lib/agent/registry.ts`, `src/lib/ask/case-stub.ts`
