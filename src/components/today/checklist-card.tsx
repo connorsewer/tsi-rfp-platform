@@ -29,6 +29,7 @@ export function ChecklistCard({
   note,
   steps,
   hide,
+  bare = false,
 }: {
   title: string;
   /** After "N of M done.": how the list behaves. */
@@ -36,19 +37,21 @@ export function ChecklistCard({
   steps: ChecklistStep[];
   /** Offers a close button that runs this; without it the card stays until the steps are done. */
   hide?: () => void;
+  /** The card sits in a section card that already carries the title: the heading is for assistive tech only and the card brings no rule or inset. */
+  bare?: boolean;
 }) {
   const id = useId();
   const [hidden, setHidden] = useState(false);
   const done = steps.filter((s) => s.done).length;
   if (hidden || done === steps.length) return null;
   return (
-    <section aria-labelledby={id} className="border-b border-border px-4 py-4">
+    <section aria-labelledby={id} className={bare ? undefined : "border-b border-border px-4 py-4"}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h2 id={id} className="text-table font-semibold">
+          <h2 id={id} className={cn("text-table font-semibold", bare && "sr-only")}>
             {title}
           </h2>
-          <p className="mt-0.5 text-meta text-muted-foreground tabular-nums">
+          <p className={cn("text-meta text-muted-foreground tabular-nums", !bare && "mt-0.5")}>
             {done} of {steps.length} done. {note}
           </p>
         </div>
