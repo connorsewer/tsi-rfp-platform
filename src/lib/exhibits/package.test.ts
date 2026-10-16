@@ -113,6 +113,14 @@ describe("the exhibits that go out (D-238)", () => {
     expect(item.detail).toContain("Exhibit 1 - Security policy.pdf");
   });
 
+  it("leaves out an exhibit whose file can't be read, so nothing is promised that isn't there", () => {
+    const s = setup();
+    const policy = packageExhibits(s.db, s.rfp_id)[0];
+    fs.writeFileSync(policy.stored_path, "cut short");
+    expect(packageExhibits(s.db, s.rfp_id).map((e) => e.name)).toEqual(["Org chart.png"]);
+    expect(packageChecksum(s.db, s.rfp_id).names).not.toContain(policy.file_name);
+  });
+
   it("doesn't count exhibits alone as the package exported", () => {
     const s = setup();
     const item = submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "package_files")!;

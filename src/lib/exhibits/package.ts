@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { exhibit_versions, rfp_exhibits } from "@/lib/domain/schema";
@@ -39,7 +40,20 @@ export function packageName(number: number, name: string, ext: string): string {
   return `Exhibit ${number} - ${base}${e}`;
 }
 
-/** The RFP's tied exhibits in number order, each with the file its version in use keeps. */
+/** Its file is on the volume at the size it was stored: what goes out is what was added. */
+const readable = (v: { stored_path: string; size_bytes: number }) => {
+  try {
+    return fs.statSync(v.stored_path).size === v.size_bytes;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The RFP's tied exhibits in number order, each with the file its version in use keeps. One whose file
+ * can't be read is left out everywhere (the Word document, the .zip, the checksum), so nothing is promised
+ * that isn't there.
+ */
 export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
   const tied = exhibitsOf(db, rfp_id).filter((e): e is typeof e & { number: number } => e.number !== null && e.ties.length > 0);
   if (!tied.length) return [];
@@ -54,7 +68,7 @@ export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
   );
   return tied.flatMap((e) => {
     const v = versions.get(e.version.version_id);
-    if (!v) return [];
+    if (!v || !readable(v)) return [];
     return [
       {
         exhibit_id: e.exhibit_id,

@@ -324,7 +324,7 @@ export function packageFiles(db: Db, rfp_id: string): string[] {
 export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string }> {
   const files = packageFiles(db, rfp_id).map((f) => ({ path: f, name: path.basename(f) }));
   const exhibits = packageExhibits(db, rfp_id)
-    .filter((e) => e.kind !== "image" && fs.existsSync(e.stored_path))
+    .filter((e) => e.kind !== "image")
     .map((e) => ({ path: e.stored_path, name: e.file_name }));
   return [...files, ...exhibits];
 }
