@@ -269,9 +269,11 @@ describe("carryApprovals: approved words become the next version (D-226)", () =>
     const db = openDb(":memory:");
     const s = await improved(db, { text: `${MFA_NEWER} FAU staff use the same keys today.` });
     db.update(rfp_opportunities).set({ client_short_name: "FAU" }).where(eq(rfp_opportunities.rfp_id, s.rfp.rfp_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toMatchObject({ state: "will_take", client: "FAU" });
     s.ship([s.a.response_item_id]);
     carryApprovals(db);
     expect(entryOf(db, s.entry.content_item_id).content_text_or_reference).toBe(MFA_NEWER);
+    expect(takenFromRfps(db)[0].client).toBe("FAU");
   });
 
   it("holds an answer written for the client throughout, and an entry written for one client", async () => {

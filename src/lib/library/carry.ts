@@ -202,7 +202,8 @@ function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Se
   const split = splitClientLines(e.content_text_or_reference, c.text, [rfp?.issuer ?? "", rfp?.short ?? "", c.names_client ?? ""]);
   if (split.kind === "held") return null;
   if (split.kind === "split" && isOneClient(e.metadata, e.content_hash)) return null;
-  return split.kind === "split" ? { c, e, text: split.text, client: split.client } : { c, e, text: c.text, client: null };
+  // Lines say the client by its short name when it has one (D-219): "The lines naming SGI".
+  return split.kind === "split" ? { c, e, text: split.text, client: rfp?.short?.trim() || rfp?.issuer || split.client } : { c, e, text: c.text, client: null };
 }
 
 function revise(db: Db, a: Answer, decided: Set<string>, report: CarryReport): void {
@@ -328,7 +329,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       by: actorName(e.actor_id, roster),
       at: e.event_at,
       current: entry.version === meta.version,
-      client: named && !clientNamedIn(names, after) ? named : null,
+      client: named && !clientNamedIn(names, after) ? answer.short?.trim() || answer.issuer : null,
     });
   }
   return out;
