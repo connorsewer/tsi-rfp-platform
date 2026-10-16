@@ -64,10 +64,10 @@ export function traceSummary(trace: AskTrace): string {
 }
 
 export function TraceTable({ trace }: { trace: AskTrace }) {
-  if (!trace.latest.length) return <p className="text-table text-muted-foreground">No one has asked Ask anything this week.</p>;
+  if (!trace.latest.length) return <p className="text-table text-muted-foreground">No one has asked Signet anything this week.</p>;
   return (
     <>
-      <Table aria-label="Ask's turns this week, newest first">
+      <Table aria-label="Signet's turns this week, newest first">
         <TableHeader>
           <TableRow>
             <TableHead>Turn</TableHead>
