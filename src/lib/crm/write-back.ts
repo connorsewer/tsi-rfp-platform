@@ -1,9 +1,10 @@
 import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { bid_decisions, outcome_records, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, people, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { IMPORTED_DECISIONS, workedRfpIds, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
-import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate } from "./adapter";
+import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from "./adapter";
+import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
 
 /**
@@ -26,12 +27,19 @@ import { recordEvent } from "@/lib/domain/events";
  * A field someone changed in the CRM since the app last wrote it is held, not overwritten.
  * A person writes first, from the preview in Settings › CRM; after that each five-minute sync
  * writes what changed. CRM_WRITE=off stops the automatic writes; the button still works.
+ *
+ * D-249. The rest of what Signet owns, on RFPs worked here, behind their own switch
+ * (`crmOwnedWrites`, off until a super admin turns it on): Proposal Lead and RFP Analyst (the
+ * person's CRM user, by email), Complexity (from the support tier), First Draft Ready Date (the
+ * day the last question got its first draft) and Reason for Pass (from a pass recorded here).
+ * Off, the preview lists them as waiting. A value the CRM already holds that differs, and that
+ * Signet never wrote, is held for a person rather than overwritten.
  */
 
 export const CRM_WRITE_EVENT = "crm.fields_written" as const;
 const DEFAULT_ZONE = "America/New_York";
 
-type Kind = "status" | "disposition" | "date" | "datetime";
+type Kind = "status" | "disposition" | "date" | "datetime" | "text" | "user";
 interface Field {
   api: string;
   label: string;
@@ -49,6 +57,21 @@ const FIELDS = {
   pre_bid: { api: "Pre_Bid_Conference", label: "Pre-Bid Conference", kind: "datetime" },
   due: { api: "Due_Date", label: "Due Date", kind: "datetime" },
 } as const satisfies Record<string, Field>;
+
+/** D-249. Signet's own fields, written only while their switch is on. */
+const OWNED = {
+  lead: { api: "Proposal_Lead", label: "Proposal Lead", kind: "user" },
+  analyst: { api: "RFP_Analyst", label: "RFP Analyst", kind: "user" },
+  complexity: { api: "Complexity_Level_of_Effort", label: "Complexity", kind: "text" },
+  first_draft: { api: "First_Draft_Ready_Date", label: "First Draft Ready Date", kind: "date" },
+  pass_reason: { api: "Reason_for_Pass", label: "Reason for Pass", kind: "text" },
+} as const satisfies Record<string, Field>;
+
+/** D-249. The CRM's Complexity for a support tier: the more hands-on the tier, the higher. */
+const TIER_COMPLEXITY: Record<string, string> = { white_glove: "High", standard: "Medium", automated: "Low" };
+/** D-249. The CRM's Reason for Pass picklist; a pass recorded here starts its rationale with one. */
+const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"]);
+const PASS_REASON = /^Reason for pass: (.+?)\. /;
 
 /** The CRM's Status picklist, in the order a bid moves through it. Pass ends it like Submitted. */
 const STATUS_RANK: Record<string, number> = {
@@ -105,6 +128,10 @@ export interface CrmWriteChange {
   /** What the app would write, as a person reads it. */
   to: string;
   value: string;
+  /** D-249. The value is a CRM user's id, sent as a lookup. */
+  user?: true;
+  /** D-249. Why a waiting field won't be written even once its switch is on. */
+  note?: string;
 }
 
 export interface CrmWriteRow {
@@ -114,11 +141,15 @@ export interface CrmWriteRow {
   changes: CrmWriteChange[];
   /** Differences the app leaves for a person, with why. */
   held: Array<CrmWriteChange & { reason: string }>;
+  /** D-249. Signet's own fields that would go once their switch is on. */
+  waiting: CrmWriteChange[];
 }
 
 export interface CrmWritePlan {
   rows: CrmWriteRow[];
-  counts: { records: number; fields: number; held: number };
+  counts: { records: number; fields: number; held: number; waiting: number };
+  /** D-249. Whether Signet's own fields are written (their switch). */
+  owned_on: boolean;
 }
 
 interface Linked {
@@ -134,6 +165,9 @@ interface Linked {
   submission_timezone: string | null;
   /** D-161. The record the RFP itself names; the RFP's field is the one that counts. */
   rfp_record_id: string | null;
+  rfp_lead_id: string | null;
+  proposal_writer_ids: string[];
+  support_tier: string | null;
 }
 
 /** The date of an instant where the bid is due, as the CRM's date fields hold it. */
@@ -238,10 +272,50 @@ function lastWritten(db: Db): Map<string, Record<string, string>> {
 }
 
 /**
+ * D-249. The day each RFP's last question got its first draft, where every question has one. A
+ * File upload question with its exhibit in place counts as answered without a draft.
+ */
+function firstDraftDays(db: Db, ids: string[], zones: Map<string, string>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const r of db.all<{ rfp_id: string; questions: number; drafted: number; last: string | null }>(sql`
+    select r.rfp_id as rfp_id,
+      count(*) as questions,
+      sum(case when f.first is not null or ${SLOT_FILLED} then 1 else 0 end) as drafted,
+      max(f.first) as last
+    from requirements r
+    left join (select requirement_id, min(created_at) as first from response_items group by requirement_id) f on f.requirement_id = r.requirement_id
+    where r.kind = 'question' and r.rfp_id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+    group by r.rfp_id`)) {
+    if (r.questions > 0 && r.drafted === r.questions && r.last) out.set(r.rfp_id, dateIn(r.last, zones.get(r.rfp_id) ?? DEFAULT_ZONE));
+  }
+  return out;
+}
+const SLOT_FILLED = sql.raw(`(r.response_type = 'file_upload' and exists (select 1 from exhibit_ties t join rfp_exhibits e on e.exhibit_id = t.exhibit_id where t.requirement_id = r.requirement_id and t.untied_at is null and e.taken_off_at is null))`);
+
+/** D-249. The CRM's Reason for Pass from the latest pass a person recorded here, when it names one. */
+function passReasons(db: Db, ids: string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const d of db
+    .select({ rfp_id: bid_decisions.rfp_id, rationale: bid_decisions.rationale })
+    .from(bid_decisions)
+    .where(and(inArray(bid_decisions.rfp_id, ids), eq(bid_decisions.decision, "no_pursue"), notInArray(bid_decisions.next_action, IMPORTED_DECISIONS)))
+    .orderBy(bid_decisions.decided_at)
+    .all()) {
+    const reason = PASS_REASON.exec(d.rationale)?.[1];
+    if (reason && PASS_REASONS.has(reason)) out.set(d.rfp_id, reason);
+    else out.delete(d.rfp_id);
+  }
+  return out;
+}
+
+/**
  * What writing back would do, from the CRM's records as just read. Read only.
  * Only records linked to an app RFP are considered; a record the app doesn't know stays as it is.
+ * D-249: `users` are the CRM's users, for the Proposal Lead and RFP Analyst; without them those two wait.
  */
-export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan {
+export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users?: readonly CrmUser[]; owned?: boolean } = {}): CrmWritePlan {
+  const ownedOn = opts.owned ?? crmOwnedWrites(db).on;
+  const users = opts.users ?? [];
   const fresh = new Map(rows.map((r) => [r.cells["Record Id"] ?? "", r.cells]));
   const linked = db
     .select({
@@ -256,12 +330,15 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       submission_deadline: rfp_opportunities.submission_deadline,
       submission_timezone: rfp_opportunities.submission_timezone,
       rfp_record_id: rfp_opportunities.zoho_rfp_record_id,
+      rfp_lead_id: rfp_opportunities.rfp_lead_id,
+      proposal_writer_ids: rfp_opportunities.proposal_writer_ids,
+      support_tier: rfp_opportunities.support_tier,
     })
     .from(zoho_rfp_records)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, zoho_rfp_records.rfp_id))
     .all() as Linked[];
   const ids = linked.map((l) => l.rfp_id);
-  if (!ids.length) return { rows: [], counts: { records: 0, fields: 0, held: 0 } };
+  if (!ids.length) return { rows: [], counts: { records: 0, fields: 0, held: 0, waiting: 0 }, owned_on: ownedOn };
 
   // A person's outcome and pass, not the ones the import or sync wrote from the CRM itself.
   const outcomes = new Map<string, string>();
@@ -294,6 +371,11 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
   const written = lastWritten(db);
   const atLink = disagreedAtLink(db);
   const worked = workedRfpIds(db);
+  const firstDrafts = firstDraftDays(db, ids, new Map(linked.map((l) => [l.rfp_id, l.submission_timezone || DEFAULT_ZONE])));
+  const reasons = passReasons(db, ids);
+  const persons = new Map(db.select({ id: people.person_id, name: people.name, email: people.email }).from(people).all().map((p) => [p.id, p]));
+  const userById = new Map(users.map((u) => [u.id, u]));
+  const userByEmail = new Map(users.filter((u) => u.email).map((u) => [u.email!.toLowerCase(), u]));
 
   const out: CrmWriteRow[] = [];
   for (const l of linked) {
@@ -306,7 +388,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
     const zone = l.submission_timezone || DEFAULT_ZONE;
     const wrote = written.get(l.record_id) ?? {};
     const disagreed = atLink.get(l.record_id) ?? {};
-    const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [] };
+    const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [], waiting: [] };
     // D-161. The link is stored twice; when the two copies disagree, nothing goes to this record until a person relinks it.
     if (l.rfp_record_id !== l.record_id) {
       row.held.push({
@@ -342,6 +424,40 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       else row.changes.push(change);
     };
 
+    /**
+     * D-249. One of Signet's own fields. `shownTo` is how the value reads (a user's name); the CRM
+     * row holds a lookup by name. Off, it waits; on, a CRM value Signet didn't write is held.
+     */
+    const wantOwned = (f: Field, value: string, shownTo: string, extra: Partial<CrmWriteChange> = {}) => {
+      const crm = crmOf(f);
+      const reads = (v: string | null) => (f.kind === "user" ? (v ? (userById.get(v)?.name ?? null) : null) : shown(f.kind, v, zone));
+      const crmShown = shown(f.kind, crm, zone);
+      if (crmShown === shownTo) return;
+      const change: CrmWriteChange = { api: f.api, label: f.label, from: crmShown, to: shownTo, value, ...extra };
+      if (!ownedOn || change.note) return void row.waiting.push(change);
+      const last = wrote[f.api];
+      if (last !== undefined && crmShown !== reads(last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      else if (last === undefined && crm) row.held.push({ ...change, reason: "The CRM has its own value; a person decides which is right" });
+      else row.changes.push(change);
+    };
+    const person = (f: Field, person_id: string | null | undefined) => {
+      const p = person_id ? persons.get(person_id) : undefined;
+      if (!p) return;
+      const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
+      if (u) wantOwned(f, u.id, u.name, { user: true });
+      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it isn't written` : "The CRM's users weren't read, so it isn't written" });
+    };
+    if (own) {
+      person(OWNED.lead, l.rfp_lead_id);
+      person(OWNED.analyst, l.proposal_writer_ids[0]);
+      const complexity = l.support_tier ? TIER_COMPLEXITY[l.support_tier] : undefined;
+      if (complexity) wantOwned(OWNED.complexity, complexity, complexity);
+      const drafted = firstDrafts.get(l.rfp_id);
+      if (drafted) wantOwned(OWNED.first_draft, drafted, shown("date", drafted, zone) ?? drafted);
+    }
+    const reason = pass ? reasons.get(l.rfp_id) : undefined;
+    if (reason) wantOwned(OWNED.pass_reason, reason, reason);
+
     // Status: only forward.
     const status = own || pass ? crmStatusOf(l.lifecycle_state) : null;
     const crmStatus = crmOf(FIELDS.status);
@@ -366,13 +482,13 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
     const sub = submittedAt.get(l.rfp_id);
     if (!own || wentOut) {
       if (own && sub && !crmOf(FIELDS.submitted)) want(FIELDS.submitted, dateIn(sub, zone));
-      if (row.changes.length || row.held.length) out.push(row);
+      if (row.changes.length || row.held.length || row.waiting.length) out.push(row);
       continue;
     }
     if (sub) want(FIELDS.submitted, dateIn(sub, zone));
     for (const [f, value] of appDates(l)) want(f, value);
 
-    if (row.changes.length || row.held.length) out.push(row);
+    if (row.changes.length || row.held.length || row.waiting.length) out.push(row);
   }
   out.sort((a, b) => a.name.localeCompare(b.name));
   return {
@@ -381,8 +497,15 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       records: out.filter((r) => r.changes.length).length,
       fields: out.reduce((n, r) => n + r.changes.length, 0),
       held: out.reduce((n, r) => n + r.held.length, 0),
+      waiting: out.reduce((n, r) => n + r.waiting.length, 0),
     },
+    owned_on: ownedOn,
   };
+}
+
+/** D-249. The CRM's users, or none when the CRM can't list them (the people fields then wait). */
+export async function crmUsers(adapter: CrmAdapter): Promise<CrmUser[]> {
+  return adapter.users ? adapter.users().catch(() => []) : [];
 }
 
 export interface CrmWriteResult {
@@ -418,7 +541,8 @@ export async function applyCrmWriteBack(
   const todo = plan.rows.filter((r) => r.changes.length);
   const result: CrmWriteResult = { records: 0, fields: 0, held: plan.counts.held, failed: [] };
   if (!todo.length) return result;
-  const updates: CrmUpdate[] = todo.map((r) => ({ id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.value])) }));
+  // D-249: a user lookup goes as {id}; the event keeps the id, as it does every value sent.
+  const updates: CrmUpdate[] = todo.map((r) => ({ id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.user ? { id: c.value } : c.value])) }));
   const answers = await adapter.updateRfps(updates);
   const byId = new Map(answers.map((a) => [a.id, a]));
   for (const r of todo) {

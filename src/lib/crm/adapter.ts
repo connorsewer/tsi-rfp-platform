@@ -14,7 +14,8 @@ export const CRM_SYNC_ACTOR = "crm.sync";
 /** One CRM record's fields to set, by the CRM's field api names. */
 export interface CrmUpdate {
   id: string;
-  fields: Record<string, string>;
+  /** D-249: a user lookup (Proposal Lead, RFP Analyst) goes as its id. */
+  fields: Record<string, string | { id: string }>;
 }
 
 export interface CrmUpdateAnswer {
