@@ -16,7 +16,7 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 import { editContentItem } from "./edit";
 import { approvalConditions } from "./entry-acts";
 import { approvedCandidate, decidedIds } from "./inbox";
-import { splitClientLines } from "./client-lines";
+import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 
@@ -268,6 +268,8 @@ export interface TakenVersion {
   at: string;
   /** Still the entry's current version, so Undo can put the words before back. */
   current: boolean;
+  /** The client whose lines stayed on the RFP (step 3), if any did. */
+  client: string | null;
 }
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
@@ -296,7 +298,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
     if (!carried.has(carryCorrelation(rid)) || !e.related_object_id || !meta.version) continue;
     const entry = db.select().from(content_items).where(eq(content_items.content_item_id, e.related_object_id)).get();
     const answer = db
-      .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
+      .select({ r: response_items, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name, source_label: requirements.source_label, ordinal: requirements.ordinal })
       .from(response_items)
       .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
       .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
@@ -310,6 +312,9 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       .all();
     const before = words.find((w) => w.version === meta.version! - 1)?.body ?? "";
     const after = words.find((w) => w.version === meta.version)?.body ?? "";
+    // The answer named the client and the version doesn't: its client lines stayed on the RFP.
+    const names = [answer.issuer, answer.short ?? ""];
+    const named = clientNamedIn(names, stripMarkers(answer.r.response_text));
     out.push({
       content_item_id: entry.content_item_id,
       title: entry.title,
@@ -323,6 +328,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       by: actorName(e.actor_id, roster),
       at: e.event_at,
       current: entry.version === meta.version,
+      client: named && !clientNamedIn(names, after) ? named : null,
     });
   }
   return out;

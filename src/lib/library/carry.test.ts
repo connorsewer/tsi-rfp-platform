@@ -262,6 +262,7 @@ describe("carryApprovals: approved words become the next version (D-226)", () =>
     expect(entryOf(db, s.entry.content_item_id)).toMatchObject({ content_text_or_reference: MFA_NEWER, version: 2, trust_status: "approved_trusted" });
     const v2 = db.select().from(content_item_versions).all().find((v) => v.version === 2);
     expect(v2?.note).toContain("The lines naming Florida Atlantic University stayed on the RFP.");
+    expect(takenFromRfps(db)[0].client).toBe("Florida Atlantic University");
   });
 
   it("finds the client by its short name too", async () => {
