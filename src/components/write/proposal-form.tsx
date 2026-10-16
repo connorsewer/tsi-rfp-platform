@@ -45,6 +45,8 @@ export interface ProposalFormProps {
   clientShort?: string | null;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
+  /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
+  rfxWord?: string;
 }
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
@@ -80,7 +82,7 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows }: { k
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, rfxWord = "RFP" }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -235,16 +237,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               label="Client name"
               hint={
                 short ? (
-                  <>In full on the cover and the letter. After that the proposal says “{short}”, the short name in {details}.</>
+                  <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</>
                 ) : (
-                  <>In full everywhere. Set a short name in {details} to use it after the first mention.</>
+                  <>Written in full each time. Set a short name in {details} to use it after the first mention.</>
                 )
               }
               {...field}
             />
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="rfp_number" label="RFP number" hint="Without “RFP No.”: the template writes that." {...field} />
-              <Text k="submitted_on" label="Date" hint="As it should read: October 19, 2026." {...field} />
+              <Text k="rfp_number" label="RFP number" hint={`Without “${rfxWord} No.”: the template writes that.`} {...field} />
+              <Text k="submitted_on" label="Date" hint="As it should read, like January 5, 2027." {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />
           </Section>
@@ -313,10 +315,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                     </>
                   ) : (
                     <>
-                      This RFP has no executive summary question. For Signet to draft one from the other answers, within a page limit, add a question on <TextLink href={`/rfps/${rfpId}/requirements`}>Requirements</TextLink> named “Executive summary” and set its Pages.{" "}
+                      This RFP has no executive summary question. To have Signet draft one from the other answers, add a question named “Executive summary” on <TextLink href={`/rfps/${rfpId}/requirements`}>Requirements</TextLink> and give it a page limit.{" "}
                     </>
                   )}
-                  **Bold**, *italic*, and lines starting “• ” or “1. ” keep their look. Left blank, the template&apos;s guidance stays for you to replace in Word.
+                  Left blank, the template&apos;s guidance stays for you to replace in Word.
+                  <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their look.</span>
                 </>
               }
               area
