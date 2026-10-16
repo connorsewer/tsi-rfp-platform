@@ -4,6 +4,7 @@ import { Node, mergeAttributes } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
+import { NodeSelection } from "@tiptap/pm/state";
 import { Bold, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
@@ -45,7 +46,9 @@ export interface EditorFigures {
 
 /**
  * D-233. A graphic in an answer, in the editor: a block that drags to another spot or deletes as
- * a whole, but can't be typed into. It shows the picture small with its name.
+ * a whole, but can't be typed into. It shows the picture small with its name, so the picture
+ * itself is alt="" beside it. With the graphic selected, Alt+↑ and Alt+↓ move it one block, the
+ * keyboard's way to do what a drag does.
  */
 function figureNode(f: EditorFigures) {
   return Node.create({
@@ -65,7 +68,7 @@ function figureNode(f: EditorFigures) {
         {
           "data-figure": node.attrs.id,
           contenteditable: "false",
-          title: "A graphic. Drag it to move it; it can't be typed into.",
+          title: "A graphic. Drag it, or select it and press Alt+↑ or Alt+↓, to move it; it can't be typed into.",
           class: "my-3 flex w-fit max-w-full cursor-grab items-center gap-3 rounded-sm border border-border bg-surface-raised p-1.5 pr-3 font-sans text-meta text-muted-foreground",
         },
         ...(shown ? [["img", { src: exhibitFileUrl(f.rfpId, info.exhibit_id, info.version_id), alt: "", class: "h-12 w-auto max-w-24 rounded-xs object-contain" }]] : []),
@@ -73,6 +76,23 @@ function figureNode(f: EditorFigures) {
       ];
     },
     renderText: ({ node }) => `[[figure:${node.attrs.id}]]`,
+    addKeyboardShortcuts() {
+      const move = (way: -1 | 1) => () => {
+        const { state, view } = this.editor;
+        const sel = state.selection;
+        if (!(sel instanceof NodeSelection) || sel.node.type.name !== "figure") return false;
+        const $at = state.doc.resolve(sel.from);
+        const next = $at.index() + way;
+        // At the top or the bottom it stays where it is, and the key does nothing else.
+        if ($at.depth !== 0 || next < 0 || next >= $at.parent.childCount) return true;
+        const beside = $at.parent.child(next).nodeSize;
+        const to = way < 0 ? sel.from - beside : sel.from + beside;
+        const tr = state.tr.delete(sel.from, sel.to).insert(to, sel.node);
+        view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, to)).scrollIntoView());
+        return true;
+      };
+      return { "Alt-ArrowUp": move(-1), "Alt-ArrowDown": move(1) };
+    },
   });
 }
 

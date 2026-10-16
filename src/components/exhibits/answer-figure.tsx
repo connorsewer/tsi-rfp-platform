@@ -67,28 +67,31 @@ function Drawn({ rfpId, f, answer }: { rfpId: string; f: FigureInfo; answer: Fig
         {/* eslint-disable-next-line @next/next/no-img-element -- the RFP's own file, served by its route */}
         <img src={exhibitFileUrl(rfpId, f.exhibit_id, f.version_id)} alt={f.name} loading="lazy" className="block max-h-[28rem] w-auto max-w-full object-contain" />
       </button>
-      <figcaption className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-sans text-meta">
+      {/* The caption on its line, the links on their own at every width (Design, #670). */}
+      <figcaption className="flex flex-col gap-1 font-sans text-meta">
         <span className="min-w-0 break-words text-muted-foreground">{caption}</span>
-        <button type="button" onClick={open} className={LINK_ALONE}>
-          Preview
-        </button>
-        {answer?.canWrite && (
-          <>
-            {canMove(answer.text, f.exhibit_id, "up") && (
-              <button type="button" disabled={acts.pending} onClick={() => acts.move(answer.requirementId, f.exhibit_id, "up")} className={LINK_ALONE}>
-                Move up
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <button type="button" onClick={open} className={LINK_ALONE}>
+            Preview
+          </button>
+          {answer?.canWrite && (
+            <>
+              {canMove(answer.text, f.exhibit_id, "up") && (
+                <button type="button" disabled={acts.pending} onClick={() => acts.move(answer.requirementId, f.exhibit_id, "up")} className={LINK_ALONE}>
+                  Move up
+                </button>
+              )}
+              {canMove(answer.text, f.exhibit_id, "down") && (
+                <button type="button" disabled={acts.pending} onClick={() => acts.move(answer.requirementId, f.exhibit_id, "down")} className={LINK_ALONE}>
+                  Move down
+                </button>
+              )}
+              <button type="button" disabled={acts.pending} onClick={() => acts.takeOut(answer.requirementId, f.exhibit_id)} className={LINK_ALONE}>
+                Take it out
               </button>
-            )}
-            {canMove(answer.text, f.exhibit_id, "down") && (
-              <button type="button" disabled={acts.pending} onClick={() => acts.move(answer.requirementId, f.exhibit_id, "down")} className={LINK_ALONE}>
-                Move down
-              </button>
-            )}
-            <button type="button" disabled={acts.pending} onClick={() => acts.takeOut(answer.requirementId, f.exhibit_id)} className={LINK_ALONE}>
-              Take it out
-            </button>
-          </>
-        )}
+            </>
+          )}
+        </span>
       </figcaption>
     </figure>
   );

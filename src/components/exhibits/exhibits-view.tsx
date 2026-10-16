@@ -111,7 +111,8 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
                 value={show}
                 onValueChange={(v) => setShow(v as Show)}
                 options={[
-                  { value: "all", label: `All exhibits · ${rows.length}` },
+                  // D-233: with graphics only in answers, "All" counts them with the exhibits, so the line above adds up to it.
+                  { value: "all", label: answerOnly > 0 ? `All · ${rows.length}` : `All exhibits · ${rows.length}` },
                   { value: "tied", label: `Used · ${rows.length - loose}` },
                   { value: "loose", label: `Not used yet · ${loose}` },
                 ]}
@@ -145,7 +146,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
               {shown.map((e) => (
                 <TableRow key={e.exhibit_id} data-row={e.exhibit_id} selected={ev === `exhibit:${e.exhibit_id}`} onOpen={() => void setEv(`exhibit:${e.exhibit_id}`)}>
                   <TableCell top className="text-muted-foreground tabular-nums">
-                    {e.number}
+                    {e.number ?? <span aria-label="No number: only in an answer">–</span>}
                   </TableCell>
                   <TableCell top className="max-w-0">
                     <span className="flex min-w-0 items-center gap-2">

@@ -6,7 +6,7 @@ import { versionBytes } from "./store";
 
 /**
  * D-233. The pictures an RFP's answers carry into a Word copy: each graphic's version in use, its
- * bytes and its size in pixels. The alt text Word keeps names the exhibit (`figureAlt`), so an
+ * bytes and its size in pixels. The picture's title in Word names the exhibit (`figureAlt`; its alt text is the name), so an
  * edited copy that comes back can be matched to its graphic again.
  */
 

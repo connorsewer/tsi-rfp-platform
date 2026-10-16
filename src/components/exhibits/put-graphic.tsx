@@ -87,7 +87,7 @@ export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: stri
         }}
         className={LINK_ALONE}
       >
-        Put a graphic in the answer
+        Put a graphic in
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0">

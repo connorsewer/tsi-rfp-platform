@@ -106,11 +106,12 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
         )}
       </section>
 
-      {e.in_answers.length > 0 && (
+      {(e.in_answers.length > 0 || e.kind === "image") && (
         <section aria-labelledby="in-answers-h" className="flex flex-col gap-1.5 border-t border-divider pt-3">
           <h3 id="in-answers-h" className="text-table font-semibold">
             In answers
           </h3>
+          {e.in_answers.length === 0 && <p className="text-table text-muted-foreground">None yet.</p>}
           <ul className="flex flex-col">
             {e.in_answers.map((t) => (
               <li key={t.requirement_id} className="grid grid-cols-[1fr_auto] items-start gap-2 py-1 text-table">
@@ -118,8 +119,8 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
                   {t.label}&rsquo;s answer
                 </Link>
                 {canWrite ? (
-                  <button type="button" disabled={figureActs.pending} onClick={() => figureActs.takeOut(t.requirement_id, e.exhibit_id, onChanged)} aria-label={`Take it out of ${t.label}'s answer`} className={X_BUTTON}>
-                    <X aria-hidden className="size-3.5" />
+                  <button type="button" disabled={figureActs.pending} onClick={() => figureActs.takeOut(t.requirement_id, e.exhibit_id, onChanged)} aria-label={`Take it out of ${t.label}'s answer`} className={LINK_ALONE}>
+                    Take it out
                   </button>
                 ) : (
                   <span />

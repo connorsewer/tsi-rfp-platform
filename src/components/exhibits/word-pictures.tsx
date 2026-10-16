@@ -104,10 +104,10 @@ export function WordChanges({
                 {p.decision === "pending" ? (
                   canWrite && (
                     <span className="flex flex-wrap items-center gap-2">
-                      <Button size="sm" pending={pending && busy === `${p.picture_id}:accepted`} disabled={pending} onClick={() => one(p, "accepted")}>
+                      <Button size="sm" variant="outline" pending={pending && busy === `${p.picture_id}:accepted`} disabled={pending} onClick={() => one(p, "accepted")}>
                         Accept
                       </Button>
-                      <Button size="sm" variant="outline" pending={pending && busy === `${p.picture_id}:rejected`} disabled={pending} onClick={() => one(p, "rejected")}>
+                      <Button size="sm" variant="ghost" pending={pending && busy === `${p.picture_id}:rejected`} disabled={pending} onClick={() => one(p, "rejected")}>
                         {KEEP[p.kind](p)}
                       </Button>
                     </span>

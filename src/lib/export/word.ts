@@ -151,7 +151,7 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
 function figureParagraph(f: FigureFile): Paragraph {
   return new Paragraph({
     spacing: { after: 120 },
-    children: [new ImageRun({ type: f.type, data: f.bytes, transformation: shownSize(f), altText: { name: f.name, title: f.name, description: figureAlt(f.exhibit_id) } })],
+    children: [new ImageRun({ type: f.type, data: f.bytes, transformation: shownSize(f), altText: { name: f.name, title: figureAlt(f.exhibit_id), description: f.name } })],
   });
 }
 

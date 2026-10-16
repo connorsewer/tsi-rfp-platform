@@ -273,7 +273,7 @@ export class FigureParts {
     const PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
     return (
       `<w:p>${pPr}<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
-      `<wp:docPr id="${n}" name="${name}" descr="${figureAlt(f.exhibit_id)}" title="${name}"/>` +
+      `<wp:docPr id="${n}" name="${name}" descr="${name}" title="${figureAlt(f.exhibit_id)}"/>` +
       `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="${A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
       `<a:graphic xmlns:a="${A}"><a:graphicData uri="${PIC}"><pic:pic xmlns:pic="${PIC}"><pic:nvPicPr><pic:cNvPr id="0" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
       `<pic:blipFill><a:blip r:embed="${use.rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
