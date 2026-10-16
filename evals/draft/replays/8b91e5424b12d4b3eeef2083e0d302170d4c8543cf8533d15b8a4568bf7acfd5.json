@@ -1,0 +1,41 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "8b91e5424b12d4b3eeef2083e0d302170d4c8543cf8533d15b8a4568bf7acfd5",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T17:14:53.537Z",
+  "cost_usd": 0.012636999999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI offers contingency-based pricing, with fees calculated as a percentage of collected debt. [901409b7-69d5-47ac-b916-d87e778868fd]",
+      "claims": [
+        {
+          "claim_text": "TSI offers contingency-based pricing, with fees calculated as a percentage of collected debt.",
+          "source_ids": [
+            "901409b7-69d5-47ac-b916-d87e778868fd"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.45,
+        "requirement_coverage": 0.1,
+        "freshness": 0.3,
+        "promise_risk": 0.35,
+        "overall": 0.2
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Finance review of the proposed remittance and commission invoice terms."
+      ],
+      "open_questions": [
+        "Can TSI remit all debt collected for Saskatchewan Government Insurance, and what is the remittance process?",
+        "What remittance frequency and timing can TSI propose?",
+        "How will TSI identify, investigate and resolve commission invoice disputes?",
+        "Does the cited historical contingency-fee description apply to this proposal?"
+      ]
+    },
+    "failure": null
+  }
+}

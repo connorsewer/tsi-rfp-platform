@@ -1,0 +1,47 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.8.0",
+  "prompt_hash": "3d72dfdd1418873814cce315d6fc7fcd46f5e36e8a24bdaca371e5056ef10cb6",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T17:15:17.932Z",
+  "cost_usd": 0.0159945,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has previously identified PCI DDS Merchant Level 1 and Service Level 1 compliance and an SSAE 18 Type 2 SOC 2–ISAE 3000 assessment. TSI identified A-Lign as the independent provider of the related report. [a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI previously identified PCI DDS Merchant Level 1 and Service Level 1 compliance and an SSAE 18 Type 2 SOC 2–ISAE 3000 assessment.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI identified A-Lign as the independent provider of the related report.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.35,
+        "requirement_coverage": 0.3,
+        "freshness": 0.1,
+        "promise_risk": 0.55,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review to confirm current status and terminology before submission."
+      ],
+      "open_questions": [
+        "Which information security certifications does TSI currently hold?",
+        "What is the certifying body for each current certification?",
+        "Does the prior reference to CoalFire Systems correspond to a current information security certification, and if so, which one?"
+      ]
+    },
+    "failure": null
+  }
+}
