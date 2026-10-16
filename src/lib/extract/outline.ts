@@ -63,13 +63,15 @@ function outlineNumbers(label: string | null | undefined): string[] | null {
  * FAU 2026-10-16: "3 Provider Credentialing" and "3.1 Initial Credentialing" both read as level 4,
  * so 3.1 closed 3 and 3 went missing from the draft). Its number starts the next one's ("3" over
  * "3.1"), or, when the two don't both carry numbers, it is the row just before with nothing of its
- * own. Levels still decide everything else: "1. Purpose" under "3.1" stays under it.
+ * own. A heading held only that way holds nothing that way itself, so a run of unnumbered headings
+ * at one level nests one deep, not one under the next. Levels still decide everything else:
+ * "1. Purpose" under "3.1" stays under it.
  */
-function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean): boolean {
+function holds<T extends OutlineRow>(open: T, next: T, adjacent: boolean, heldBeside: ReadonlySet<string>): "number" | "beside" | null {
   const a = outlineNumbers(open.source_label);
   const b = outlineNumbers(next.source_label);
-  if (a && b) return a.length < b.length && a.every((n, i) => n === b[i]);
-  return adjacent && levelOf(open) === levelOf(next);
+  if (a && b) return a.length < b.length && a.every((n, i) => n === b[i]) ? "number" : null;
+  return adjacent && levelOf(open) === levelOf(next) && !heldBeside.has(open.requirement_id) ? "beside" : null;
 }
 
 /** The deepest Word heading a response writes an RFP heading at; its questions go one deeper. */
@@ -79,12 +81,16 @@ function walk<T extends OutlineRow>(rows: T[]) {
   const open: T[] = [];
   const paths = new Map<string, T[]>();
   const levels = new Map<string, number>();
+  const heldBeside = new Set<string>();
   let prev: T | undefined;
   for (const r of rows) {
     if (isHeading(r)) {
       while (open.length) {
         const top = open[open.length - 1];
-        if (levelOf(top) < levelOf(r) || holds(top, r, prev === top)) break;
+        if (levelOf(top) < levelOf(r)) break;
+        const why = holds(top, r, prev === top, heldBeside);
+        if (why === "beside") heldBeside.add(r.requirement_id);
+        if (why) break;
         open.pop();
       }
       const parent = open.at(-1);
@@ -187,5 +193,7 @@ export function positionFor<T extends { source_label: string | null; ordinal: nu
 export function headingWords(h: { requirement_text: string; source_label?: string | null }, fix: (label: string | null) => string | null = (l) => l): string {
   const label = fix(h.source_label ?? null)?.trim();
   const words = h.requirement_text.trim();
-  return label && !words.startsWith(label) ? `${label} ${words}` : words;
+  // "1" over "1. Purpose" is already written; "1" over "10-Year Plan" is not.
+  const written = label && words.startsWith(label) && /^(?:\s|\.|$)/.test(words.slice(label.length));
+  return label && !written ? `${label} ${words}` : words;
 }

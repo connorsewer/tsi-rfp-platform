@@ -69,11 +69,25 @@ describe("headingPaths", () => {
     expect(paths.get("q2")!.map((h) => h.requirement_id)).toEqual(["C"]);
   });
 
+  it("nests a run of unnumbered same-level headings one deep, not one under the next", () => {
+    const outline = [row("A", "heading", 2), row("B", "heading", 2), row("C", "heading", 2), row("D", "heading", 2), row("q1", "question")];
+    const paths = headingPaths(outline);
+    // B goes under A; C closes B (held only for sitting beside A) and A (not beside it); D goes under C.
+    expect(paths.get("B")!.map((h) => h.requirement_id)).toEqual(["A", "B"]);
+    expect(paths.get("C")!.map((h) => h.requirement_id)).toEqual(["C"]);
+    expect(paths.get("q1")!.map((h) => h.requirement_id)).toEqual(["C", "D"]);
+    const levels = headingLevels(outline);
+    expect(["A", "B", "C", "D"].map((id) => levels.get(id))).toEqual([2, 3, 2, 3]);
+  });
+
   it("writes a heading with the RFP's number in front, once", () => {
     expect(headingWords({ requirement_text: "Scope of Work", source_label: "3.1" })).toBe("3.1 Scope of Work");
     expect(headingWords({ requirement_text: "Purpose", source_label: "1." })).toBe("1. Purpose");
     expect(headingWords({ requirement_text: "3.1 Scope of Work", source_label: "3.1" })).toBe("3.1 Scope of Work");
     expect(headingWords({ requirement_text: "Scope", source_label: null })).toBe("Scope");
+    expect(headingWords({ requirement_text: "1. Purpose", source_label: "1" })).toBe("1. Purpose");
+    expect(headingWords({ requirement_text: "10-Year Plan", source_label: "1" })).toBe("1 10-Year Plan");
+    expect(headingWords({ requirement_text: "3.10 Security", source_label: "3.1" })).toBe("3.1 3.10 Security");
   });
 
   it("writes each heading once, the first time a row under it is written", () => {
