@@ -37,6 +37,7 @@ import { gateFormProps } from "@/lib/extract/gate-choices";
 import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
+import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
@@ -75,6 +76,9 @@ export interface EditActs {
   gateCategory?: Act;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
+  /** D-243: where a heading's questions or one question go, and the suggestions confirmed. */
+  place?: Act;
+  confirmPlaces?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -386,6 +390,8 @@ export function RequirementsView({
                   className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
                 />
               </label>
+              {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once. */}
+              {edit?.confirmPlaces && edit.place && f.places_to_confirm > 0 && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} confirm={edit.confirmPlaces} place={edit.place} />}
               {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />}
               {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
             </div>
@@ -538,6 +544,8 @@ export function RequirementsView({
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
+                      {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
+                      <PlaceMark goes={r.goes} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
@@ -638,6 +646,7 @@ function Detail({
             {meta.join(" · ")}
           </p>
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
+          <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               {row.kind === "boilerplate" ? (

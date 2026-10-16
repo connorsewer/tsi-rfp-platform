@@ -8,6 +8,24 @@ import { rowScanMark } from "../scan-mark";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
+import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
+
+/**
+ * D-243: where the answer goes, in the app's words, and who placed it: a person on the row or its
+ * heading, or nobody yet, in which case it is the app's suggestion and why (destinations_confirm,
+ * destination_set). The value is what destination_set takes. A suggestion is confirmed only when the
+ * person's message says to confirm it, never as a side step of answering about places.
+ */
+const goes = (d: Destination | null) =>
+  d
+    ? {
+        to: d.value,
+        words: DESTINATION_WORDS[d.value],
+        placed: d.from === "own" ? "by a person on this row" : d.from === "section" ? "by a person on its heading" : d.from === "file" ? "a file, by its answer type" : "not yet: suggested, and confirmed only when the person says to confirm",
+        ...(d.from === "suggested" && { why: d.reason }),
+        ...(d.by && { by: d.by }),
+      }
+    : null;
 
 const FILTERS = ["all", "gates", "artifacts"] as const;
 
@@ -16,7 +34,7 @@ const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excer
 
 /** A row as the table lists it, its words clipped as a row shows them. */
 function row(r: RequirementView, lines: Lines) {
-  if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level };
+  if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level, goes: goes(r.goes) };
   return {
     id: r.id,
     label: r.label,
@@ -35,6 +53,7 @@ function row(r: RequirementView, lines: Lines) {
     library: r.library?.level ?? null,
     // D-205: who writes a question, or who confirms TSI can comply with an instruction (owner_assign_rows).
     owner: r.owner?.name ?? null,
+    ...(r.goes && { goes: goes(r.goes) }),
     ...(r.scan && { scan: rowScanMark(r.scan) }),
   };
 }
@@ -55,6 +74,7 @@ function opened(r: RequirementView, lines: Lines) {
     ...(r.page_limit !== null && { page_limit: r.page_limit }),
     ...(r.evaluation_weight !== null && { evaluation_weight: r.evaluation_weight }),
     answer_slot: r.slot,
+    goes: goes(r.goes),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
     // The words the engine doubted, as it read them: the page has the buyer's.
@@ -166,7 +186,7 @@ export const requirementsPageView = defineView({
     const f = data.facts;
     return {
       filter,
-      counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, forms_and_exhibits: data.artifacts.length },
+      counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
       library_read: data.coverage,
       ...(filter === "artifacts"
         ? { forms_and_exhibits: data.artifacts.map(form) }
