@@ -40,6 +40,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     acceptSuggestedOwners: ["writer"],
     addDocument: ["writer"],
     compareEdits: ["writer"],
+    confirmCarried: ["writer"],
     createEntry: ["writer"],
     decideFactEditsAction: ["writer"],
     decideInboxCandidate: ["writer"],
@@ -250,6 +251,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     withdrawAction: ["writer"],
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
+    askGateExpertsAction: ["writer"],
     assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],

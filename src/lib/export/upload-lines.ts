@@ -30,6 +30,10 @@ const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown" | "pic
     .filter(Boolean)
     .join(", ");
 
+/** D-236: the boxes whose picture stayed behind in the file, said on the page and on Ask's card alike. */
+const leftBehind = (n: number, one: string, many?: string) =>
+  n ? `${count(n, one, many)} in the file had a picture the app didn't keep. Keep the Word file for ${n === 1 ? "it" : "those"}.` : null;
+
 /** An RFP's edited working copy: its changes, the words typed outside the boxes, and the comments that came back (D-204). */
 export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, result: Uploaded): Promise<CopyOutcome> {
   // Writer view W3: words typed outside the boxes are read on the review page.
@@ -38,7 +42,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
   const comments = fromWordLine(result.comments);
   return {
-    message: [rfpSummary(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".",
+    message: [[rfpSummary(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
     href: result.changed || result.pictures || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
@@ -46,5 +50,5 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
 /** The library's edited copy: its entries' changes, each waiting for a person. */
 export function libraryCopyOutcome(r: Uploaded): CopyOutcome {
   const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
-  return { message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+  return { message: [`${line}.`, leftBehind(r.pictures_left, "entry", "entries")].filter(Boolean).join(" "), href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
 }

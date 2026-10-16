@@ -1,0 +1,73 @@
+{
+ "key": "768c762e701f47bf599e9ac9c7bcbb95",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fba928df4fa522e006ad20fee9a4087d2a7a5a62e9815ce41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fba928df4fa522e006ad20fee9a4087d2a7a5a62e9815ce41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fba928df4fa522e006ad20fee9a4087d2a7a5a62e9815ce41",
+   "delta": "I drafted a question asking Xena Patel to confirm how availability is measured for answer #48. It waits on Review for a person to approve sending it. Undo this turn reverses the draft. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fba928df4fa522e006ad20fee9a4087d2a7a5a62e9815ce41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fba928df4fa522e006ad20fee9a4087d2a7a5a62e9815ce41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14716,
+     "noCache": 3,
+     "cacheRead": 14357,
+     "cacheWrite": 356
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14716,
+     "input_tokens_details": {
+      "cache_write_tokens": 356,
+      "cached_tokens": 14357
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fba928df4fa522e006ad20fed8fb087d2a9a25a6e656a057d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
