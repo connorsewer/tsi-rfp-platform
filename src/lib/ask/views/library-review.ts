@@ -1,5 +1,6 @@
 import { REVIEW_WINDOW, reviewPage } from "@/lib/library/review-page";
 import { actorName } from "@/lib/shell/people";
+import { imagesAsWords } from "@/lib/media/reads";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { flagOf } from "./library-inbox";
@@ -48,7 +49,8 @@ export const libraryReviewView = defineView({
               same_as: detail.refine?.duplicate_of ?? null,
               also_review: p.alsoReview,
               cleanup: p.flags,
-              text: words(item.content_text_or_reference),
+              // D-234: a picture the AI has read reads as "[Graphic: what it shows]".
+              text: words(imagesAsWords(db, item.content_text_or_reference, item.metadata)),
               before_approve: checks
                 ? {
                     blocking: checks.blocking,

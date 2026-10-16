@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { exhibit_ties, exhibit_versions, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { latestResponses } from "@/lib/domain/latest-version";
+import { describedAs, readsOf } from "@/lib/media/reads";
 import { figureIds } from "./figures";
 import type { ExhibitVersionRow } from "./store";
 
@@ -161,6 +162,8 @@ export interface FigureInfo {
   name: string;
   /** The version in use: the picture the answer shows. */
   version_id: string;
+  /** Its bytes' sha256, which keys its display copy and the AI's read of it (D-234). */
+  sha256: string;
   n: number;
   /** Its exhibit number when it is also tied to a requirement. */
   number: number | null;
@@ -180,16 +183,23 @@ export function figuresOf(db: Db, rfp_id: string): Record<string, FigureInfo> {
     const v = versions.get(r.version_id);
     if (!v) continue;
     const e = numbered.get(r.exhibit_id);
-    out[r.exhibit_id] = { exhibit_id: r.exhibit_id, name: v.name, version_id: v.version_id, n: v.n, number: e?.ties.length ? e.number : null, image: kindOf(v.mime) === "image", on: !r.taken_off_at };
+    out[r.exhibit_id] = { exhibit_id: r.exhibit_id, name: v.name, version_id: v.version_id, sha256: v.sha256, n: v.n, number: e?.ties.length ? e.number : null, image: kindOf(v.mime) === "image", on: !r.taken_off_at };
   }
   return out;
 }
 
-/** Each graphic's name as Ask reads an answer ("[Graphic: name]"), for the ones still on the RFP. */
+/**
+ * Each graphic as Ask reads an answer, for the ones still on the RFP: its name, and once the AI has
+ * read the picture what it shows ("[Graphic: name, description]", D-234).
+ */
 export function figureNamer(db: Db, rfp_id: string): (exhibit_id: string) => string | undefined {
   const figures = figuresOf(db, rfp_id);
+  const reads = readsOf(db, Object.values(figures).filter((f) => f.on && f.image).map((f) => f.sha256));
   return (id) => {
     const f = figures[id];
-    return f?.on ? f.name.replace(/[\[\]]/g, "").slice(0, 80) : undefined;
+    if (!f?.on) return undefined;
+    const name = f.name.replace(/[\[\]]/g, "").slice(0, 80);
+    const shows = describedAs(reads.get(f.sha256));
+    return shows ? `${name}, ${shows}` : name;
   };
 }

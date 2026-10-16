@@ -9,6 +9,8 @@ import { GenerateError, MODEL_CALL_MAX_RETRIES, generate } from "./gateway";
 import { DEFAULT_PRICES, MODEL_CATALOG, modelMismatch } from "./settings";
 import { actualCostUsd, estimateCostUsd } from "./spend";
 import { metadataExtractorTask } from "./tasks/metadata-extractor";
+import { pictureReaderTask } from "./tasks/picture-reader";
+import { PICTURE_PROMPT_CHARS, promptText } from "./checked-model";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 
 // The provider's model. Its doGenerate is the call that would leave the building.
@@ -164,5 +166,29 @@ describe("modelMismatch", () => {
     expect(modelMismatch("anthropic", "claude-fable-5-1", "reasoning")).toBeNull();
     expect(modelMismatch("openai", "gpt-5-nano", "fast")).toBeNull();
     expect(modelMismatch("azure", "gpt-5-nano", "fast")).toBeNull();
+  });
+});
+
+describe("gateway.generate with a picture (D-234)", () => {
+  const read = (data: Uint8Array) =>
+    generate(pictureReaderTask, { name: "Org chart.png", image: { data, mediaType: "image/webp" } }, { rfp_id: null, correlation_id: "p1" }, db);
+
+  it("sends the picture after the words in one user message, and hashes it into the prompt", async () => {
+    generateObjectMock.mockResolvedValue({ object: { status: "ok", result: { description: "An org chart.", words: "Pat Lee" }, failure: null }, usage: { inputTokens: 10, outputTokens: 5 } });
+    await read(new Uint8Array([1, 2, 3]));
+    const args = generateObjectMock.mock.calls[0][0] as { prompt?: unknown; messages: { role: string; content: { type: string; data?: Uint8Array; mediaType?: string }[] }[] };
+    expect(args.prompt).toBeUndefined();
+    expect(args.messages).toHaveLength(1);
+    expect(args.messages[0].content.map((c) => c.type)).toEqual(["text", "file"]);
+    expect(args.messages[0].content[1]).toMatchObject({ mediaType: "image/webp" });
+    await read(new Uint8Array([4, 5, 6]));
+    const hashes = db.select({ h: ai_runs.prompt_hash }).from(ai_runs).all().map((r) => r.h);
+    expect(new Set(hashes).size).toBe(2);
+  });
+
+  it("counts a picture as a fixed share of the prompt, not as its bytes written out", () => {
+    const big = new Uint8Array(500_000);
+    const text = promptText({ prompt: [{ role: "user", content: [{ type: "file", data: big, mediaType: "image/webp" }] }], tools: undefined, responseFormat: undefined } as never);
+    expect(text.length).toBeLessThan(PICTURE_PROMPT_CHARS + 500);
   });
 });
