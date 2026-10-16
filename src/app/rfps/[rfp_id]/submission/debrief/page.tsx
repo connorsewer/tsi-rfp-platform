@@ -163,7 +163,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 title="No outcome yet. It's recorded here once the receipt is in."
                 action={
                   <Link href={`/rfps/${rfp_id}/submission#s-receipt`} className={buttonVariants({ variant: "default" })}>
-                    Open the Submit checklist
+                    Record the receipt on Submit
                   </Link>
                 }
               />

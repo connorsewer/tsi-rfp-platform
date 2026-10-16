@@ -115,8 +115,13 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
-          {/* The compliance matrix below states its own count once; the row does not repeat it. */}
-          {!(item.key === "compliance_matrix" && !item.ok) && (
+          {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
+          {item.key === "compliance_matrix" && !item.ok ? (
+            <span className="block text-pretty text-muted-foreground">
+              {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
+              {!closed && <TextLink href="#s-matrix">See the matrix</TextLink>}
+            </span>
+          ) : (
             <span className="block text-pretty text-muted-foreground">
               {item.key === "authorization" && authorization
                 ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
@@ -232,10 +237,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
           )}
         </Section>
 

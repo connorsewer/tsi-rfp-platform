@@ -104,7 +104,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const anyExhibits = exhibits.length > 0 || exhibitsOf(db, rfp_id).length > 0;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
-  const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
+  const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
     <>
@@ -119,7 +119,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </p>
             {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
-            {!closed && open > 0 && <TextLink href={openHref}>{open > undrafted ? `Approve the ${open.toLocaleString()} still open` : `Draft the ${undrafted.toLocaleString()} still open`}</TextLink>}
+            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft the ${undrafted.toLocaleString()} still open` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
         )}
       </RailBlock>
@@ -241,8 +241,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <ul className="flex flex-col">
               <FileRow
                 name="CRM fields"
-                what="The fields Signet keeps on the RFP’s CRM record, for updating it by hand."
-                tip={`${preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself.`}
+                what={<>The fields Signet keeps on the RFP’s CRM record, for updating it by hand. {preview.note}</>}
+                tip="Once write-back is started on Settings › CRM, the sync writes them to the record itself."
                 line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : undefined}
               >
                 <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
