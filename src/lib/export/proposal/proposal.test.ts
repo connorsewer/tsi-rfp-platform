@@ -129,6 +129,40 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("• ");
   });
 
+  it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
+    const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));
+    const { zip, xml } = await docOf(filled.buffer);
+    const text = xml.replace(/<[^>]+>/g, "");
+    expect(text).toContain("On behalf of Transworld Systems Inc. (TSI), thank you");
+    // Only the first: the letter's later lines and the signature keep the name as written.
+    expect(text.match(/\(TSI\)/g)).toHaveLength(1);
+    expect(text).toContain("Florida Atlantic University College of Medicine is working to");
+    expect(text).toContain("Since 1971 we have served FAU College of Medicine.");
+    const headers = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
+    expect(headers.join("")).toContain("FAU College of Medicine");
+    expect(headers.join("")).not.toContain("Florida Atlantic");
+    const uas = (await docOf((await fillProposal(fs.readFileSync(templatePath("uas")), input("uas"))).buffer)).xml.replace(/<[^>]+>/g, "");
+    expect(uas).toContain("On behalf of University Accounting Service, LLC (UAS), thank you");
+  });
+
+  it("says the RFP's type where the template says RFP No.", async () => {
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { rfx_type: "rfq" }));
+    const { zip, xml } = await docOf(filled.buffer);
+    const header = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("");
+    expect(xml.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+    expect(xml.replace(/<[^>]+>/g, "")).not.toContain("RFP No.");
+    expect(header.replace(/<[^>]+>/g, "")).toContain("RFQ No. 2026-117");
+  });
+
+  it("reads what a person typed as the end of the letter's sentences: no doubled stop, no capital mid-sentence", async () => {
+    const fields = { ...full, outcome: "Take over medical billing and credentialing.", goal: "Keep revenue moving without avoidable delays." };
+    const text = (await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields }))).buffer)).xml.replace(/<[^>]+>/g, "");
+    expect(text).toContain("how TSI will take over medical billing and credentialing.");
+    expect(text).toContain("is working to keep revenue moving without avoidable delays. This response");
+    expect(text).not.toContain("..");
+  });
+
   it("names every placeholder the templates can leave for a person in words", async () => {
     for (const id of TEMPLATE_IDS) {
       const { unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: empty }));

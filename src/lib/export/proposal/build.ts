@@ -139,6 +139,13 @@ function summaryAnswer(db: Db, rfp_id: string): string {
   return "";
 }
 
+/** D-241. The RFP's own executive summary question, when it asks for one: where the proposal's summary comes from, and its page limit. */
+export function summaryQuestion(db: Db, rfp_id: string): { requirement_id: string; label: string | null; page_limit: number | null } | null {
+  const fix = labelFixer(db, rfp_id);
+  const q = inDocumentOrder(db, rfp_id).find((r) => r.kind === "question" && summaryKind(r) === "executive_summary");
+  return q ? { requirement_id: q.requirement_id, label: fix(q.source_label), page_limit: q.page_limit } : null;
+}
+
 /** The fields as the app would fill them, for one template. */
 function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
   const lead = rfp.rfp_lead_id ? db.select().from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
@@ -336,7 +343,8 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   const base = proposalInput(db, rfp_id, settings);
   // D-233: the pictures its answers show go into the file at their spots.
   const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
-  const input = { ...base, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
+  // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
+  const input = { ...base, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;

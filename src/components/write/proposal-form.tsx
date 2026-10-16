@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink } from "@/components/tsi/text-link";
+import { asClause } from "@/lib/export/proposal/clause";
 
 /**
  * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
@@ -39,11 +41,15 @@ export interface ProposalFormProps {
   save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
   /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
   canDownload?: boolean;
+  /** The client's short name from the RFP's details: what the proposal says after the first mention. */
+  clientShort?: string | null;
+  /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
+  summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
 }
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
 
-function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string; label: string; hint?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number }) {
+function Text({ k, label, hint, preview, fields, set, missing, area, rows }: { k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number }) {
   const hintId = useId();
   const common = {
     id: FIELD_ID(k),
@@ -64,11 +70,17 @@ function Text({ k, label, hint, fields, set, missing, area, rows }: { k: string;
           {hint}
         </p>
       )}
+      {preview && (
+        <p className="text-meta text-pretty" aria-live="polite">
+          <span className="text-muted-foreground">Reads: </span>
+          {preview}
+        </p>
+      )}
     </div>
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -82,6 +94,10 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const change = (next: ProposalFormSettings) => (setS(next), setDirty(true), setMessage(null));
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
+  // The letter's sentence as the file will read it, so a clause that doesn't finish it shows here first.
+  const reads = (k: string, before: string) => (s.fields[k]?.trim() ? `“${before} ${asClause(s.fields[k])}.”` : undefined);
+  const short = clientShort?.trim();
+  const details = <TextLink href={`/rfps/${rfpId}`}>the RFP&apos;s details</TextLink>;
 
   const persist = async () => {
     const r = await save(s);
@@ -214,7 +230,18 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
           <Section n={2} id="proposal-cover" title="Cover">
             <Text k="response_title" label="Cover title" hint="The large line on the cover, in the client's terms: “Revenue recovery for Acme Health”." {...field} />
-            <Text k="client" label="Client name" {...field} />
+            <Text
+              k="client"
+              label="Client name"
+              hint={
+                short ? (
+                  <>In full on the cover and the letter. After that the proposal says “{short}”, the short name in {details}.</>
+                ) : (
+                  <>In full everywhere. Set a short name in {details} to use it after the first mention.</>
+                )
+              }
+              {...field}
+            />
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="rfp_number" label="RFP number" hint="Without “RFP No.”: the template writes that." {...field} />
               <Text k="submitted_on" label="Date" hint="As it should read: October 19, 2026." {...field} />
@@ -233,8 +260,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               <Text k="buyer_city" label="City, state and ZIP" hint="Left out when blank." {...field} />
             </div>
             <Text k="salutation" label="Dear" hint="“Ms. Rivera”." {...field} />
-            <Text k="outcome" label="What the client is buying" hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”, in one plain sentence.`} area rows={2} {...field} />
-            <Text k="goal" label="The client's goal or pressure point" hint="Finishes “[Client] is working to …”." area rows={2} {...field} />
+            <Text
+              k="outcome"
+              label="What the client is buying"
+              hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”: start with what ${tpl.brand} will do, like “take over medical billing and credentialing”.`}
+              preview={reads("outcome", `…how ${tpl.brand} will`)}
+              area
+              rows={2}
+              {...field}
+            />
+            <Text k="goal" label="The client's goal or pressure point" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={ids.signer} className="text-table">
@@ -269,7 +304,21 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text
               k="summary"
               label="Executive summary"
-              hint="From the RFP's own executive summary answer when it has one. **Bold**, *italic*, and lines starting “• ” or “1. ” keep their look. Left blank, the template's guidance stays for you to replace in Word."
+              hint={
+                <>
+                  {summaryFrom ? (
+                    <>
+                      From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
+                      {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
+                    </>
+                  ) : (
+                    <>
+                      This RFP has no executive summary question. For Signet to draft one from the other answers, within a page limit, add a question on <TextLink href={`/rfps/${rfpId}/requirements`}>Requirements</TextLink> named “Executive summary” and set its Pages.{" "}
+                    </>
+                  )}
+                  **Bold**, *italic*, and lines starting “• ” or “1. ” keep their look. Left blank, the template&apos;s guidance stays for you to replace in Word.
+                </>
+              }
               area
               rows={10}
               {...field}

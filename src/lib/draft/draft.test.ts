@@ -236,6 +236,7 @@ describe("yes/no answers carry their support", () => {
   });
   it("tells the drafter", () => {
     expect(formatConstraints({ response_type: "yes_no", character_limit: null, page_limit: null, answer_slot: null } as never)).toContain("A bare Yes or No is not an answer.");
+    expect(formatConstraints({ response_type: "narrative", character_limit: null, page_limit: 2, answer_slot: null } as never)).toContain("Hard limit 2 pages, about 900 words.");
   });
 });
 
