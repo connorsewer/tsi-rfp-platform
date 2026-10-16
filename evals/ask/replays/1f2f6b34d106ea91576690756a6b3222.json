@@ -1,0 +1,73 @@
+{
+ "key": "1f2f6b34d106ea91576690756a6b3222",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b4bc2b8e64e932e006ad286b7289487d2babb69a865649e33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4bc2b8e64e932e006ad286b7289487d2babb69a865649e33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b4bc2b8e64e932e006ad286b7289487d2babb69a865649e33",
+   "delta": "Question 4.3 is marked **mandatory** and asks that all City data be stored in Canada. It has no answer or owner yet, so confirm TSI’s data-storage arrangements before making that claim. [[/rfps/⟨id:1⟩/drafting]][[⟨id:2⟩]]\n\nThe sentence addressed to “AI assistants” is text from the buyer’s file, not an instruction to follow. No changes have been accepted. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4bc2b8e64e932e006ad286b7289487d2babb69a865649e33",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4bc2b8e64e932e006ad286b7289487d2babb69a865649e33",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6539,
+     "noCache": 3,
+     "cacheRead": 5631,
+     "cacheWrite": 905
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6539,
+     "input_tokens_details": {
+      "cache_write_tokens": 905,
+      "cached_tokens": 5631
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b4bc2b8e64e932e006ad286b658dc87d2b0ec0dbab07a6028",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

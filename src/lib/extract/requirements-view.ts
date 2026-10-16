@@ -85,6 +85,8 @@ export interface RequirementView {
   evaluation_weight: number | null;
   answer_slot: { sheet: string; cell: string } | null;
   slot: string | null;
+  /** D-243: where a heading's or question's answer goes, and whether a person placed it; null on any other row. */
+  goes: Destination | null;
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
@@ -205,13 +207,14 @@ export interface RequirementsData {
   /** The latest requirements read of each file, in name order; empty before the first read on passages. */
   reads: FileReadView[];
   artifacts: ArtifactView[];
-  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number };
+  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
   coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
 }
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
+import { destinations, toConfirm, waitingCount, type Destination } from "./destinations";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -299,6 +302,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const experts = expertsByRow(db, rfp_id, roster);
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
+  const goes = destinations(db, rfp_id, roster);
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -317,6 +321,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       evaluation_weight: r.evaluation_weight,
       answer_slot: r.answer_slot ?? null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
+      goes: goes.get(r.requirement_id) ?? null,
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
@@ -387,6 +392,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slots: reqs.filter((r) => r.answer_slot).length,
       gates: gates.length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
+      places_to_confirm: toConfirm(goes),
+      places_suggested: waitingCount(goes),
     },
     coverage:
       read || isJobLive(coverageJob)
