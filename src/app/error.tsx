@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -8,6 +8,7 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/lib/log/client-report";
 import { log } from "@/lib/log/logger";
+import { isStaleBuild } from "@/lib/log/stale-build";
 
 /** Plain words, two ways out, and a reference for whoever reads the server log. Never the framework's message. */
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -15,6 +16,28 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
     log.error("page", "error boundary", { ref: error.digest ?? null, err: error });
     reportClientError(error);
   }, [error]);
+
+  // A page open across a deploy calls code the new build doesn't have; only a reload picks it up.
+  if (isStaleBuild(error)) {
+    return (
+      <PageFrame width="pane">
+        <EmptyState
+          variant="panel"
+          icon={<RefreshCw aria-hidden />}
+          as="h1"
+          title={<>Signet was updated</>}
+          body={
+            <span role="alert">A new version went live while this page was open, so your last change didn&rsquo;t go through. Reload the page and make it again.</span>
+          }
+          action={
+            <Button type="button" onClick={() => window.location.reload()}>
+              Reload page
+            </Button>
+          }
+        />
+      </PageFrame>
+    );
+  }
 
   // D-089, and the DESIGN.md viewer rule: a viewer's pages hide what they can't change, and acts return a
   // sentence when refused. One that still throws (a page opened before a role change) lands here.

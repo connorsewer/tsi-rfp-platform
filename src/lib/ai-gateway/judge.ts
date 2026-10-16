@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sha256Hex } from "@/lib/text/hash";
 import { and, desc, eq } from "drizzle-orm";
 import { generateObject } from "ai";
+import { temperatureFor } from "./sampling";
 import { TypeSafeClient, choice, noul, score } from "@typesafe-ai/sdk";
 import type { EntryType, ScoreCriteria } from "@typesafe-ai/sdk";
 import { z } from "zod";
@@ -387,7 +388,7 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
     db,
   );
   const t0 = performance.now();
-  const result = await generateObject({ model, schema: JudgeAnswersSchema, ...cachedCall(provider, "JUDGE", system), prompt: user, temperature: 0, ...callLimits() });
+  const result = await generateObject({ model, schema: JudgeAnswersSchema, ...cachedCall(provider, "JUDGE", system), prompt: user, temperature: temperatureFor(provider, modelId, 0), ...callLimits() });
   const latencyMs = Math.round(performance.now() - t0);
 
   const answers = result.object.answers;
