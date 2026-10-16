@@ -284,6 +284,10 @@ export const ASK_TURN_STATUS = ["running", "done", "paused", "stopped", "interru
 export const ASK_ROLE = ["user", "assistant"] as const;
 /** What a super admin decides about a turn a person flagged as wrong: a real miss to make a test of, or an answer that was fine. */
 export const ASK_FLAG_LABEL = ["miss", "fine"] as const;
+/** D-239. What a person's feedback note is: something broken, or something they want. */
+export const FEEDBACK_KIND = ["bug", "idea"] as const;
+/** D-239. Where a feedback note stands, set by whoever answers it (a super admin or their agent key). */
+export const FEEDBACK_STATUS = ["received", "working", "question", "fixed", "wont_do"] as const;
 export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
 
 export const CONTENT_TYPE = [

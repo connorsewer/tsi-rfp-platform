@@ -57,6 +57,7 @@ export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MO
   check_freshness: "not on an RFP",
   background_stalled: "not on an RFP",
   sign_in_locked: "not on an RFP",
+  feedback_answered: "not on an RFP: the answer is read on My feedback",
 };
 
 type ActAt = Pick<Act, "kind" | "rfpId">;

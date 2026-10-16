@@ -56,6 +56,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "content/facts": "v2",
   "content/owners": "v2",
   "content/search": "v2",
+  feedback: "v2",
   "content/changes/[import_id]": "v2",
   people: "v2",
   insights: "v2",

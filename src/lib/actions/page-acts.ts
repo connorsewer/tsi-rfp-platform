@@ -66,6 +66,8 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // D-222: an exhibit from a file attached in Ask; the Exhibits view's own picker is the page's upload.
   exhibit_add_from_ask_file: ["/rfps/[rfp_id]/exhibits"],
   exhibit_new_version_from_ask_file: ["/rfps/[rfp_id]/exhibits"],
+  // D-239: the Feedback box posts to /api/feedback, which isn't a page's action; a note sent from Ask lands on My feedback.
+  feedback_send: ["/feedback"],
 };
 
 /**

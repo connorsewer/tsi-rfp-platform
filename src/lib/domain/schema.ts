@@ -2044,6 +2044,56 @@ export const picture_reads = sqliteTable("picture_reads", {
 });
 
 /**
+ * D-239. What a person told the team about the app: a bug or an idea, in their own words, with
+ * where they were when they sent it (the page's path and query, which hold ids only, and the RFP).
+ * A screenshot, when they add one, is a file on the volume at `data/feedback/<sha256>.webp`; the row
+ * holds its hash. A super admin, or their agent key, answers on `feedback_replies` and sets the status.
+ * `seen_at` is when the sender last opened the note's answers, so Today shows a new answer once.
+ */
+export const feedback_notes = sqliteTable(
+  "feedback_notes",
+  {
+    note_id: uuid().primaryKey(),
+    actor_id: text().notNull(),
+    kind: text({ enum: E.FEEDBACK_KIND }).notNull(),
+    body: text().notNull(),
+    path: text(),
+    rfp_id: text().references(() => rfp_opportunities.rfp_id, { onDelete: "set null" }),
+    /** The page's title as the browser showed it. */
+    page_title: text(),
+    /** "1280×800": the window, for a layout bug. */
+    viewport: text(),
+    /** The deploy it was sent from (the commit), to tell a fixed bug from an old one. */
+    build: text(),
+    picture_sha256: text(),
+    /** How it was sent: "button" from the page's box, "ask" from an Ask card. */
+    via: text({ enum: E.VIA }).notNull(),
+    status: text({ enum: E.FEEDBACK_STATUS }).notNull().default("received"),
+    status_by: text(),
+    status_at: text(),
+    seen_at: text(),
+    sent_at: now().notNull(),
+  },
+  (t) => [index("feedback_notes_actor_idx").on(t.actor_id, t.sent_at), index("feedback_notes_status_idx").on(t.status)],
+);
+
+/** D-239. The answers on a feedback note, and the sender's own replies to them, in order. Never changed once written. */
+export const feedback_replies = sqliteTable(
+  "feedback_replies",
+  {
+    reply_id: uuid().primaryKey(),
+    note_id: text()
+      .notNull()
+      .references(() => feedback_notes.note_id, { onDelete: "cascade" }),
+    /** A person's actor id, or an agent's (`agent.<name>`). */
+    author_id: text().notNull(),
+    body: text().notNull(),
+    written_at: now().notNull(),
+  },
+  (t) => [index("feedback_replies_note_idx").on(t.note_id, t.written_at)],
+);
+
+/**
  * The request limits' counts (D-052), kept in the database so a restart doesn't hand a
  * password guesser or a flood a fresh window. One row per counter and key (an address, or an agent
  * key's id), holding the current fixed window. Rows whose window has passed are pruned as hits arrive.

@@ -100,6 +100,10 @@ The capability, named on the server, for the platform's own controls: AI models 
 A person at TSI who answers a question in their area, often through their expert link: one link per person per RFP that lists everything routed to them on it (D-212).
 _Avoid_: SME (on screen)
 
+**Feedback**:
+A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
+_Avoid_: ticket, issue, bug report (on screen)
+
 **Owner**:
 The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
 

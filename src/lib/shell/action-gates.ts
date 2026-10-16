@@ -68,6 +68,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/content/search/actions.ts": {
     composeLibraryAnswer: ["reader"],
   },
+  "app/feedback/actions.ts": {
+    answerFeedbackAction: ["reader"],
+  },
   "app/intake/actions.ts": {
     addRoutePerson: ["operator", "superAdmin"],
     addToRfp: ["writer"],
