@@ -9,6 +9,8 @@ import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/sche
 import { summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { crmDealOwner } from "@/lib/rfp/crm-tracked";
+import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
@@ -19,7 +21,7 @@ import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplat
 /**
  * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
  * person changed. Everything the app already knows fills itself (client, RFP number and title,
- * the due date, the RFP lead as TSI's contact, the brand's usual signer, the answers in the
+ * the due date, TSI's contact, the brand's usual signer, the answers in the
  * RFP's own order and headings, one appendix per exhibit). What only a person can say (the
  * buyer's contact, the lead sentence) is typed on Draft › Proposal and kept as an event, so
  * there is no new table. Only what differs from the defaults is kept, so a default that
@@ -139,9 +141,29 @@ function summaryAnswer(db: Db, rfp_id: string): string {
   return "";
 }
 
+type Contact = { name: string; title: string; email: string; phone: string };
+
+/**
+ * The letter's TSI contact. Nikki's ask: the CRM record's deal owner (the salesperson the buyer
+ * deals with), with their title, email and phone from People. A deal owner People doesn't have
+ * still gives the name. No deal owner in the CRM: the RFP lead, as before.
+ */
+export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Contact {
+  const of = (p: { name: string; title: string | null; email: string | null; phone: string | null }): Contact => ({ name: p.name, title: p.title ?? "", email: p.email ?? "", phone: p.phone ?? "" });
+  const owner = crmDealOwner(db, rfp.rfp_id);
+  if (owner) {
+    const roster = db.select({ person_id: people.person_id, name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).all();
+    const id = personMatcher(roster)(owner);
+    const p = id ? roster.find((r) => r.person_id === id) : undefined;
+    return p ? of(p) : { name: owner, title: "", email: "", phone: "" };
+  }
+  const lead = rfp.rfp_lead_id ? db.select().from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
+  return lead ? of(lead) : { name: "", title: "", email: "", phone: "" };
+}
+
 /** The fields as the app would fill them, for one template. */
 function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
-  const lead = rfp.rfp_lead_id ? db.select().from(people).where(eq(people.person_id, rfp.rfp_lead_id)).get() : undefined;
+  const contact = tsiContact(db, rfp);
   const t = TEMPLATES[template];
   return {
     response_title: "",
@@ -157,10 +179,10 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     salutation: "",
     outcome: "",
     goal: "",
-    contact_name: lead?.name ?? "",
-    contact_title: lead?.title ?? "",
-    contact_email: lead?.email ?? "",
-    contact_phone: lead?.phone ?? "",
+    contact_name: contact.name,
+    contact_title: contact.title,
+    contact_email: contact.email,
+    contact_phone: contact.phone,
     lead: "",
     summary: summaryAnswer(db, rfp.rfp_id),
     closing_line: "",
