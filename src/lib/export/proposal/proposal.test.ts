@@ -279,7 +279,9 @@ describe("an RFP's proposal", () => {
     read("buyer_contact_title", "Purchasing Agent");
     read("buyer_address", "777 Glades Road");
     read("buyer_city", "Boca Raton, FL 33431");
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ buyer_name: "Dana Ortiz", buyer_title: "Purchasing Agent", buyer_address: "777 Glades Road", buyer_city: "Boca Raton, FL 33431" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ buyer_name: "Dana Ortiz", buyer_title: "Purchasing Agent", buyer_address: "777 Glades Road", buyer_city: "Boca Raton, FL 33431" });    // A line a person clears stays out of the letter; the contact doesn't fill it again.
+    saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { fields: { ...proposalSettings(db, rfp_id).settings.fields, buyer_title: "" } } });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ buyer_name: "Dana Ortiz", buyer_title: "", buyer_address: "777 Glades Road" });
   });
 
   it("lays the response out in the RFP's order with its headings, questions only, exhibits sent with the bid", async () => {
