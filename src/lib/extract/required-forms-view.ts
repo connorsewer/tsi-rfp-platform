@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { required_artifacts } from "@/lib/domain/schema";
 import { citer, type CitationRef } from "./requirements-view";
 import { onlyWhen, type RequiredFormTiming } from "./listed-forms";
-import { staleKindForms } from "./required-forms";
+import { staleForms } from "./required-forms";
 
 /**
  * D-150. The Plan page's "Required forms", grouped by when each is due: with the bid, on award,
@@ -93,5 +93,5 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
     return { key, title, groups, count: mine.length };
   }).filter((l) => l.count);
   const unsortedForms = forms.filter((a) => a.timing === null).map(line);
-  return { lists, unsortedForms, requirements, count: forms.length, unsorted: unsortedForms.length, stale: staleKindForms(db, rfp_id).length };
+  return { lists, unsortedForms, requirements, count: forms.length, unsorted: unsortedForms.length, stale: staleForms(db, rfp_id).length };
 }

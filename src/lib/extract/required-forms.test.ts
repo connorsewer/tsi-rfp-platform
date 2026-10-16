@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, document_chunks, package_items, portal_checklists, required_artifacts, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { submissionChecklist } from "@/lib/export/submission";
 import { runExtraction } from "./run";
-import { around, applyFormSort, formWords, mergeOrder, preMerges, sameFormByName, setFormKind, sortRequiredForms, staleKindForms, versionBefore } from "./required-forms";
+import { around, applyFormSort, formWords, mergeOrder, preMerges, sameFormByName, sameWords, setFormKind, sortRequiredForms, staleForms, versionBefore } from "./required-forms";
 import { requiredFormsView } from "./required-forms-view";
 import { whenDue } from "./listed-forms";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -318,15 +318,16 @@ describe("required forms: forms and exhibits (D-167)", () => {
       .returning()
       .get().ai_run_id;
 
-  it("reads again only the forms sorted before the rule, and only their form-or-exhibit call", async () => {
+  it("reads again the rows a read sorted under older rules, whole, and leaves a person's alone", async () => {
     const { db, rfp_id, add, row } = setup();
     const run = oldRun(db, rfp_id);
     const oig = add("Proof of formal corporate compliance program aligned with OIG guidelines", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
     const pricing = add("Completed Exhibit A Pricing Page", { kind: "form", timing: "with_bid", sorted_ai_run_id: run });
     const plan = add("Performance improvement plan", { kind: "requirement", timing: "on_award", sorted_ai_run_id: run });
     const moved = add("Coder credentials (AHIMA/AAPC)", { kind: "form", timing: "with_bid", sorted_ai_run_id: null });
-    expect(staleKindForms(db, rfp_id).map((a) => a.required_artifact_id)).toEqual([oig, pricing]);
-    expect(requiredFormsView(db, rfp_id).stale).toBe(2);
+    const certificate = add("Certificate of insurance", { kind: "document", timing: "with_bid", sorted_ai_run_id: run, provided: true });
+    expect(staleForms(db, rfp_id).map((a) => a.required_artifact_id)).toEqual([oig, pricing, plan, certificate]);
+    expect(requiredFormsView(db, rfp_id).stale).toBe(4);
 
     const gateway = createExtractStubGateway({
       outputs: {
@@ -338,8 +339,8 @@ describe("required forms: forms and exhibits (D-167)", () => {
             result: {
               forms: forms.map((f) => ({
                 id: f.id,
-                kind: /pricing/i.test(f.name) ? ("form" as const) : /improvement/i.test(f.name) ? ("requirement" as const) : ("document" as const),
-                timing: "on_award" as const,
+                kind: /pricing/i.test(f.name) ? ("form" as const) : /improvement|insurance/i.test(f.name) ? ("requirement" as const) : ("document" as const),
+                timing: /pricing/i.test(f.name) ? ("with_bid" as const) : ("on_award" as const),
                 condition: null,
                 same_as: null,
               })),
@@ -349,15 +350,17 @@ describe("required forms: forms and exhibits (D-167)", () => {
       },
     });
     const r = await sortRequiredForms(db, gateway, rfp_id, "c-1");
-    expect(r).toMatchObject({ status: "ok", sorted: 0, moved: 1 });
-    expect(r.message).toBe("1 moved between forms and exhibits.");
-    // The kind moves; the timing stays.
-    expect(row(oig)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: r.ai_run_id });
-    expect(row(pricing)).toMatchObject({ kind: "form", sorted_ai_run_id: r.ai_run_id });
-    // A requirement and a row a person placed are left alone.
-    expect(row(plan).kind).toBe("requirement");
-    expect(row(moved).kind).toBe("form");
-    expect(staleKindForms(db, rfp_id)).toEqual([]);
+    expect(r).toMatchObject({ status: "ok", sorted: 0, moved: 2 });
+    expect(r.message).toBe("2 changed on a second read.");
+    // Kind and timing both come from the new read.
+    expect(row(oig)).toMatchObject({ kind: "document", timing: "on_award", sorted_ai_run_id: r.ai_run_id });
+    expect(row(pricing)).toMatchObject({ kind: "form", timing: "with_bid", sorted_ai_run_id: r.ai_run_id });
+    expect(row(plan)).toMatchObject({ kind: "requirement", timing: "on_award", sorted_ai_run_id: r.ai_run_id });
+    // A provided row stays a file; its timing still moves.
+    expect(row(certificate)).toMatchObject({ kind: "document", timing: "on_award" });
+    // A row a person placed is shown, so a repeat can point at it, but never changed.
+    expect(row(moved)).toMatchObject({ kind: "form", timing: "with_bid", sorted_ai_run_id: null });
+    expect(staleForms(db, rfp_id)).toEqual([]);
 
     // Nothing left to read again.
     expect((await sortRequiredForms(db, gateway, rfp_id, "c-2")).status).toBe("skipped");
@@ -371,7 +374,7 @@ describe("required forms: forms and exhibits (D-167)", () => {
     const req = add("Performance improvement plan", { kind: "requirement", timing: "on_award" });
     expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Formal breach response plan moved to Exhibits." });
     expect(row(id)).toMatchObject({ kind: "document", timing: "with_bid", sorted_ai_run_id: null });
-    expect(staleKindForms(db, rfp_id)).toEqual([]);
+    expect(staleForms(db, rfp_id)).toEqual([]);
     const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "required_artifact.kind_changed")).get();
     expect(e).toMatchObject({ actor_id: "nikki.parker", previous_state: "form", new_state: "document", related_object_id: id });
 
@@ -385,6 +388,40 @@ describe("required forms: forms and exhibits (D-167)", () => {
     expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "document", actor_id: "x" }).message).toContain("already under Exhibits");
     expect(setFormKind(db, { rfp_id: "other", required_artifact_id: id, kind: "form", actor_id: "x" }).ok).toBe(false);
     expect(setFormKind(db, { rfp_id, required_artifact_id: id, kind: "form", actor_id: "" }).ok).toBe(false);
+  });
+
+  it("merges two rows a read sorted when their names have the same words, never a person's (D-246)", () => {
+    const sorted = (id: string, name: string, sorted_ai_run_id: string | null = "run") => ({ required_artifact_id: id, name, provided: false, merged_into: null, timing: "with_bid" as const, sorted_ai_run_id });
+    expect(sameWords("Acknowledgment Of Contract Terms form", "Acknowledgment Of Contract Terms")).toBe(true);
+    expect(sameWords("Exhibit A Pricing Page", "Exhibit A Pricing Page, monthly reporting")).toBe(false);
+    expect(preMerges([sorted("a", "Acknowledgment Of Contract Terms form"), sorted("b", "Acknowledgment Of Contract Terms")])).toEqual([{ keep: "a", drop: "b" }]);
+    // A longer name is a read's call, as before.
+    expect(preMerges([sorted("a", "Exhibit A Pricing Page"), sorted("b", "Exhibit A Pricing Page, monthly reporting")])).toEqual([]);
+    // One a person separated or edited keeps its own row.
+    expect(preMerges([sorted("a", "Acknowledgment Of Contract Terms form"), sorted("b", "Acknowledgment Of Contract Terms", null)])).toEqual([]);
+  });
+
+  it("shows the read the headings over each cited place (D-246)", async () => {
+    const { db, rfp_id, add } = setup();
+    const item = db.select().from(package_items).get()!;
+    const ref = (locator: string) =>
+      db.insert(source_references).values({ source_object_type: "package_item", source_object_id: item.package_item_id, locator_type: "page", locator_value: locator, evidence_text: "x", captured_by: "test" }).returning().get().source_reference_id;
+    db.insert(requirements).values([
+      { rfp_id, ordinal: 0, requirement_text: "Contract Terms", normalized_requirement: "Contract Terms", category: "other", kind: "heading", heading_level: 1, source_label: "7", source_reference_ids: [ref("page 6")] },
+      { rfp_id, ordinal: 1, requirement_text: "The contractor shall furnish conditional bonds and insurance evidence.", normalized_requirement: "x", category: "other", kind: "instruction", source_reference_ids: [ref("page 7")] },
+    ]).run();
+    add("Conditional bonds");
+    let seen = "";
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-033": (input: unknown) => {
+          seen = (input as { excerpts: Array<{ text: string }> }).excerpts.map((e) => e.text).join("\n");
+          return { status: "ok", failure: null, result: { forms: [{ id: "F1", kind: "document" as const, timing: "on_award" as const, condition: null, same_as: null }] } };
+        },
+      },
+    });
+    await sortRequiredForms(db, gateway, rfp_id, "c-1");
+    expect(seen).toContain("(Solicitation.pdf, page 7, under 7 Contract Terms)");
   });
 
   it("compares task versions", () => {

@@ -233,6 +233,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-229 | 2026-10-16 | Feedback loops: a daily read of the live log, a weekly look back at build threads, a digest after each Nikki call; a page left open across a deploy asks for a reload | here |  |
 | D-230 | 2026-10-16 | Safari's bars take the colour of the page's edge on a phone | here |  |
 | D-231 | 2026-10-16 | A super admin's agent key can read how the app was used: events by type and how they were done, unused event types, and Ask's open "This was wrong" flags with an eval stub each, never answer text | here |  |
+| D-246 | 2026-10-16 | Portal acknowledgments are no file, contract-terms papers are due on award, and same-named forms merge | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -509,6 +510,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - No migration, no new event type (person.added and account.invited as before), no policy change.
 
 ## D-167 · 2026-10-06 · Required forms split into Forms and Exhibits
+- **Amended by D-246:** a row sorted by an earlier version is now read again whole on Sort again (kind, timing and case), not only its form-or-exhibit call.
 - **Why.** Nikki: the OIG compliance program, coder credentials and breach response plan on a "Required forms" list aren't forms to complete. They are requirements TSI meets by providing its own information. Connor's call with her on 2026-10-06 settled the definitions and the name.
 - **Rule.** A form is a document the RFP issues that TSI completes in the format provided, almost always signed, and returns as is (isolated from the RFP, filled in, inserted into the response or uploaded on its own). An exhibit is information TSI provides to meet a requirement, as a separate document or as narrative in the response. "Exhibits" is the one word the app uses (not appendices or attachments, which RFPs use for their own documents). Kind `form` is a form and `document` an exhibit; `requirement` (no file at all) stays apart as before.
 - **How.** AI-TASK-033 goes to 1.1.0 with that rule in its prompt. The Plan page's section is now "Forms and exhibits": two lists, each still grouped with the bid, on award, only if; rows not sorted yet sit after both. Writers can move a row between the lists, or move a requirement into Exhibits (`required_artifact.kind_changed`). Rows sorted by an earlier version are read again on **Sort again**, which changes only their form-or-exhibit call (never their timing, never into a requirement); a row a person moved loses its `sorted_ai_run_id`, so no read moves it back. On Requirements, the filter is "Forms and exhibits" and each row says "Form" or "Exhibit".
@@ -1293,3 +1295,12 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Bullets.** A question whose first passage was a bullet (a typed "•" or a Word bullet list) takes TSI Question Bullet when the template has it, else the question's usual look.
 - Not a key mover: no prompt, Ask or data change.
 - `src/lib/extract/outline.ts`, `src/lib/export/{word,docx,word-extras}.ts`, `src/lib/export/proposal/{build,fill}.ts`.
+
+## D-246 · 2026-10-16 · Portal acknowledgments are no file, contract-terms papers are due on award, and same-named forms merge
+- **Why.** Nikki on FAU (16 Oct): 8 of the 13 forms and exhibits went into the Word proposal as appendices. Some were papers only the winning bidder signs (the BAA, the EEO-1 report, the non-segregated facilities certificate), some were Yes/No attestations in the portal ("Vendor Acknowledges Contract Terms"), and Acknowledgment of Contract Terms was listed twice. The reader called every one but Contract Term Variations due with the bid, because it assumed with the bid whenever a passage didn't say.
+- **Reader.** AI-TASK-033 goes to 1.2.0. A Yes/No, checkbox or confirm-a-field acknowledgment in the portal or the response is `requirement` (no file) unless the RFP gives a document to sign for it. A paper the passages name only in the contract terms, the general conditions or what the contractor must do once the contract runs, and not in the submission instructions or a question, is `on_award`. Each cited passage now shows the headings it sits under ("page 7, under 7 Contract Terms"), from the requirement rows read at the same place, so the read can tell the two apart.
+- **Sorted rows.** A row a read sorted under an earlier version (the task version on its `sorted_ai_run_id`) is read again whole on the next sort: kind, timing and case. A provided row stays a file. A row a person moved, edited or separated has no `sorted_ai_run_id`, so no read changes it. The Plan page's line reads "N were sorted under older rules. Sort again, or change one by hand."
+- **Repeats.** The name pass now also merges two rows a read sorted when their names have the same words once filler like "form" and "completed" is dropped ("Acknowledgment Of Contract Terms form" and "Acknowledgment Of Contract Terms"). A longer name is still the read's call, and a row a person placed never merges this way.
+- Not here: exhibits that are portal uploads still become appendices. That waits on per-section destinations (the "Goes in" work).
+- No migration, no new event type. Prompt change only for AI-TASK-033, which no replay or Ask eval records.
+- `src/lib/ai-gateway/tasks/required-forms-reader.ts`, `src/lib/extract/required-forms.ts`, `src/app/rfps/[rfp_id]/plan/page.tsx`.
