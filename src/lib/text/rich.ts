@@ -6,6 +6,8 @@
  * one. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
  */
 
+import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
+
 export interface Span {
   text: string;
   bold?: boolean;
@@ -21,7 +23,12 @@ export interface ListBlock {
   start: number;
   items: ListItem[];
 }
-export type Block = { type: "p"; text: string } | ListBlock;
+/** A graphic placed in an answer (D-233): its own line, `[[figure:<exhibit_id>]]`. */
+export interface FigureBlock {
+  type: "figure";
+  id: string;
+}
+export type Block = { type: "p"; text: string } | ListBlock | FigureBlock;
 
 /** Bold, then italic. Marks never cross a line, need a letter next to them on the inside, and italic can't sit inside a word. */
 const EMPHASIS =
@@ -48,9 +55,9 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
   return out;
 }
 
-/** The words without the bold and italic marks. Bullets and numbers stay: they read fine as text. */
+/** The words without the bold and italic marks, or the graphics placed in an answer (D-233). Bullets and numbers stay: they read fine as text. */
 export function plainText(md: string): string {
-  return md
+  return withoutFigures(md)
     .split("\n")
     .map((line) => parseInline(line).map((s) => s.text).join(""))
     .join("\n");
@@ -76,7 +83,7 @@ export function snippetText(snippet: string): string {
 
 export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l));
 
-/** Blocks for rendering: paragraphs keep their single newlines; list lines become (nested) lists. */
+/** Blocks for rendering: paragraphs keep their single newlines; list lines become (nested) lists; a figure line is a figure. */
 export function parseBlocks(md: string): Block[] {
   const blocks: Block[] = [];
   let para: string[] = [];
@@ -87,6 +94,13 @@ export function parseBlocks(md: string): Block[] {
   };
   for (const line of md.replace(/\r\n?/g, "\n").split("\n")) {
     const m = LIST_LINE.exec(line);
+    const figure = line.includes("[[figure:") ? figureOf(line) : null;
+    if (figure) {
+      flush();
+      stack = [];
+      blocks.push({ type: "figure", id: figure });
+      continue;
+    }
     if (!line.trim()) {
       flush();
       stack = [];
@@ -156,9 +170,21 @@ function listNode(list: ListBlock, atoms?: AtomSplit): PMNode {
   };
 }
 
-export function mdToDoc(md: string, atoms?: AtomSplit): PMNode {
+/**
+ * The stored text as the editor's document. With `figures`, a graphic in an answer is a block that
+ * moves but can't be typed into; without it (library text), the line stays words.
+ */
+export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode {
   const blocks = parseBlocks(md);
-  const content = blocks.map((b) => (b.type === "p" ? { type: "paragraph", content: inlineNodes(b.text, atoms) } : listNode(b, atoms)));
+  const content = blocks.map((b) =>
+    b.type === "p"
+      ? { type: "paragraph", content: inlineNodes(b.text, atoms) }
+      : b.type === "figure"
+        ? figures
+          ? { type: "figure", attrs: { id: b.id } }
+          : { type: "paragraph", content: [{ type: "text", text: figureLine(b.id) }] }
+        : listNode(b, atoms),
+  );
   return { type: "doc", content: content.length ? content : [{ type: "paragraph" }] };
 }
 
@@ -221,12 +247,17 @@ function listToMd(list: PMNode, depth: number): string {
 export function docToMd(doc: PMNode): string {
   let out = "";
   let prevList = false;
+  let prevFigure = false;
   for (const b of doc.content ?? []) {
     const isList = b.type === "bulletList" || b.type === "orderedList";
-    const s = isList ? listToMd(b, 0) : inlineToMd(b.content);
-    if (out) out += isList || prevList ? "\n" : "\n\n";
+    const isFigure = b.type === "figure";
+    const s = isList ? listToMd(b, 0) : isFigure ? figureLine(String(b.attrs?.id ?? "")) : inlineToMd(b.content);
+    if (isFigure && !b.attrs?.id) continue;
+    // A figure always stands a blank line from its neighbours.
+    if (out) out += (isList || prevList) && !isFigure && !prevFigure ? "\n" : "\n\n";
     out += s;
     prevList = isList;
+    prevFigure = isFigure;
   }
   return out.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/^\n+|\s+$/g, "");
 }

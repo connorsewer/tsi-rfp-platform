@@ -7,6 +7,7 @@ import { content_items, exhibit_ties, exhibit_versions, requirements, rfp_exhibi
 import { recordEvent } from "@/lib/export/paths";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { answersUsing, answersWords, placesTakenOut, putFigure, takeOutOfAnswers } from "./figure-work";
 import { exhibitRow } from "./read";
 import { storeVersion, type ExhibitVersionRow } from "./store";
 
@@ -166,12 +167,17 @@ export function untieExhibit(db: Db, input: { rfp_id: string; exhibit_id: string
   return { ok: true, message: `${name} untied from ${req.label}.`, exhibit_id: e.exhibit_id };
 }
 
-/** Takes an exhibit off the RFP: hidden from every list and the response, kept with its files and ties. */
+/**
+ * Takes an exhibit off the RFP: hidden from every list and the response, kept with its files and ties.
+ * A graphic inside answers comes out of each one as its next version (D-233), after the take-off's
+ * event, so Undo this turn takes those back first; the event keeps where each stood, for Put back.
+ */
 export function takeOffExhibit(db: Db, input: { rfp_id: string; exhibit_id: string; actor_id: string }, now: Date = new Date()): ExhibitResult {
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
   if (!e) return { ok: false, message: GONE };
   const name = exhibitName(db, e);
   if (e.taken_off_at) return { ok: false, message: `Nothing changed: ${name} is already off this RFP.` };
+  const answers = answersUsing(db, input.rfp_id, e.exhibit_id).map((a) => ({ requirement_id: a.requirement_id, after: a.after }));
   db.update(rfp_exhibits).set({ taken_off_by: input.actor_id, taken_off_at: now.toISOString() }).where(eq(rfp_exhibits.exhibit_id, e.exhibit_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
@@ -183,9 +189,10 @@ export function takeOffExhibit(db: Db, input: { rfp_id: string; exhibit_id: stri
     new_state: "taken_off",
     related_object_type: "exhibit",
     related_object_id: e.exhibit_id,
-    metadata: { exhibit: name },
+    metadata: { exhibit: name, ...(answers.length ? { answers } : {}) },
   });
-  return { ok: true, message: `${name} taken off this RFP.`, exhibit_id: e.exhibit_id };
+  const out = answers.length ? takeOutOfAnswers(db, { rfp_id: input.rfp_id, exhibit_id: e.exhibit_id, actor_id: input.actor_id }) : null;
+  return { ok: true, message: out?.labels.length ? `${name} taken off this RFP and out of ${answersWords(out.labels)}.` : `${name} taken off this RFP.`, exhibit_id: e.exhibit_id };
 }
 
 export function putBackExhibit(db: Db, input: { rfp_id: string; exhibit_id: string; actor_id: string }): ExhibitResult {
@@ -206,7 +213,12 @@ export function putBackExhibit(db: Db, input: { rfp_id: string; exhibit_id: stri
     related_object_id: e.exhibit_id,
     metadata: { exhibit: name },
   });
-  return { ok: true, message: `${name} is back on this RFP.`, exhibit_id: e.exhibit_id };
+  // The answers its take-off took it out of get it back where it stood, unless one already shows it.
+  const back = placesTakenOut(db, e.exhibit_id).flatMap((p) => {
+    const r = putFigure(db, { rfp_id: input.rfp_id, requirement_id: p.requirement_id, exhibit_id: e.exhibit_id, after: p.after, actor_id: input.actor_id });
+    return r.ok ? [requirementOf(db, input.rfp_id, p.requirement_id)?.label ?? ""] : [];
+  });
+  return { ok: true, message: back.length ? `${name} is back on this RFP and in ${answersWords(back)}.` : `${name} is back on this RFP.`, exhibit_id: e.exhibit_id };
 }
 
 /** A new file for an exhibit: it takes the old one's place everywhere the exhibit is used; the old one stays a version. */

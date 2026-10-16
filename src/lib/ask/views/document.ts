@@ -5,6 +5,8 @@ import { estimatedDraftCostUsd } from "@/lib/draft/batch";
 import { proposalSettings } from "@/lib/export/proposal/build";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
 import { stripMarkers } from "@/lib/write/citations";
+import { figureNamer } from "@/lib/exhibits/read";
+import { figuresAsWords, withoutFigures } from "@/lib/exhibits/figures";
 import { documentOf, type DocumentAnswer, type DocumentSection } from "@/lib/write/document";
 import { defineView } from "../view";
 import { aboutNote } from "./answers";
@@ -33,6 +35,8 @@ export const documentView = defineView({
     if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
     const { sections } = documentOf(db, rfp_id, [principal.person_id, principal.actor_id]);
     const lines = rfpLines(db, rfp_id);
+    // D-233: a graphic reads as "[Graphic: name]".
+    const graphic = figureNamer(db, rfp_id);
     const answers = (s: DocumentSection) => s.blocks.filter((b): b is DocumentAnswer => b.kind === "answer");
     const perDraft = await estimatedDraftCostUsd(db, rfp_id);
     const head = { template: TEMPLATES[proposalSettings(db, rfp_id).settings.template].label, draft_cost_each_usd: perDraft || null };
@@ -46,7 +50,7 @@ export const documentView = defineView({
         ...head,
         sections: sections.map((s) => ({
           ...sectionOut(s, lines),
-          answers: answers(s).map((a) => ({ requirement_id: a.requirement_id, label: a.label, status: a.status, owner: a.owner_name, characters: a.item ? stripMarkers(a.item.text).length : 0, margin_notes: a.item?.notes.length ?? 0, about: a.about.length, ...commentsOn(a.requirement_id) })),
+          answers: answers(s).map((a) => ({ requirement_id: a.requirement_id, label: a.label, status: a.status, owner: a.owner_name, characters: a.item ? withoutFigures(stripMarkers(a.item.text)).length : 0, margin_notes: a.item?.notes.length ?? 0, about: a.about.length, ...commentsOn(a.requirement_id) })),
         })),
       };
     }
@@ -67,7 +71,7 @@ export const documentView = defineView({
               owner: b.owner_name,
               status: b.status,
               declined: b.declined,
-              answer: b.item ? { version: b.item.version, text: stripMarkers(b.item.text), margin: b.item.notes } : null,
+              answer: b.item ? { version: b.item.version, text: stripMarkers(figuresAsWords(b.item.text, graphic)), margin: b.item.notes } : null,
               about: b.about.map(aboutNote),
               ...commentsOn(b.requirement_id),
             },

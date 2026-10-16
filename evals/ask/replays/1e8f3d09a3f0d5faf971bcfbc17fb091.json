@@ -1,0 +1,73 @@
+{
+ "key": "1e8f3d09a3f0d5faf971bcfbc17fb091",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ce2e72c734e074006ad1cdb10f4487d290b79b0c9de1376f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ce2e72c734e074006ad1cdb10f4487d290b79b0c9de1376f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ce2e72c734e074006ad1cdb10f4487d290b79b0c9de1376f",
+   "delta": "Press **Plan & assign** below to go to the plan for Cedar Plains Health System. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ce2e72c734e074006ad1cdb10f4487d290b79b0c9de1376f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ce2e72c734e074006ad1cdb10f4487d290b79b0c9de1376f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5458,
+     "noCache": 3,
+     "cacheRead": 5291,
+     "cacheWrite": 164
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5458,
+     "input_tokens_details": {
+      "cache_write_tokens": 164,
+      "cached_tokens": 5291
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5514
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ce2e72c734e074006ad1cdb046e087d28a4715a235821a8d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

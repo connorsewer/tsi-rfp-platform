@@ -8,6 +8,7 @@ import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { useFigures } from "@/components/exhibits/figure-slot";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { FormError } from "@/components/tsi/form-error";
@@ -84,6 +85,8 @@ export function DocumentEdit({
   useUnsavedGuard(dirty, "Discard your changes to this answer?");
 
   const count = stripMarkers(plainText(words)).length;
+  // D-233: the answer's graphics show as blocks that move but can't be typed into.
+  const figures = useFigures();
   return (
     <form
       ref={formRef}
@@ -102,7 +105,7 @@ export function DocumentEdit({
       <span id={id} className="sr-only">
         Answer {label}
       </span>
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} contentClassName="min-h-40" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} figures={figures ?? undefined} contentClassName="min-h-40" />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>

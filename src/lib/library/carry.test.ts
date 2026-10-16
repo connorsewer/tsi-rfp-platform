@@ -116,6 +116,15 @@ describe("carryApprovals: reuse counts as a recheck (D-226)", () => {
     expect(ledger[0].note).toContain("3.1 in FAU collections");
   });
 
+  it("counts words sent unchanged beside a graphic as unchanged (D-233)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const a = s.answer(`[[figure:0b9f2c7e-1d3a-4b5c-9e8f-7a6b5c4d3e2f]]\n\n${MFA}`);
+    s.ship([a.response_item_id]);
+    expect(carryApprovals(db, { rfp_id: s.rfp.rfp_id }).rechecked).toHaveLength(1);
+    expect(entryOf(db, s.entry.content_item_id).content_text_or_reference).toBe(MFA);
+  });
+
   it("is safe to run again: an entry reviewed since the approval is left alone", () => {
     const db = openDb(":memory:");
     const s = seed(db);
@@ -241,6 +250,17 @@ describe("carryApprovals: approved words become the next version (D-226)", () =>
     expect(carryApprovals(db).revised).toHaveLength(0);
     // The answer that gave the words isn't told its cited entry changed: the change is its own words.
     expect(sourceChanges(db).filter((c) => c.response_item_id === s.a.response_item_id)).toEqual([]);
+  });
+
+  it("never carries a graphic: the next version is the answer's words alone (D-233)", async () => {
+    const db = openDb(":memory:");
+    const figure = "[[figure:0b9f2c7e-1d3a-4b5c-9e8f-7a6b5c4d3e2f]]";
+    const s = await improved(db, { text: `${MFA_NEWER}\n\n${figure}` });
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).revised).toHaveLength(1);
+    const after = entryOf(db, s.entry.content_item_id);
+    expect(after.content_text_or_reference).toBe(MFA_NEWER);
+    expect(after.content_text_or_reference).not.toContain("[[figure:");
   });
 
   it("leaves it in the Inbox when Jev hasn't read the pair, read it as different, or someone else approved it", async () => {

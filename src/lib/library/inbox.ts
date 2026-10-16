@@ -7,6 +7,7 @@ import { content_items, facts_registry, people, requirements, response_items, rf
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
@@ -180,7 +181,8 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       label: q.source_label ?? `#${q.ordinal + 1}`,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
-      text: stripMarkers(r.response_text),
+      // D-233: a graphic is the RFP's own exhibit, never the library's words.
+      text: withoutFigures(stripMarkers(r.response_text)),
       by: r.owner_approved_by ? actorName(r.owner_approved_by, roster) : null,
       at: r.final_approved_at ?? r.owner_approved_at,
       lob: rfp.line_of_business,
@@ -212,7 +214,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       requirement_id: s.requirement_id,
       label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
       question: q?.requirement_text ?? s.subject,
-      text: s.answer_text ?? "",
+      text: withoutFigures(s.answer_text ?? ""),
       by: name,
       at: s.answered_at,
       lob: rfp.line_of_business,
@@ -255,7 +257,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         requirement_id: null,
         label: s.section || null,
         question: s.question,
-        text: s.answer_text,
+        text: withoutFigures(s.answer_text),
         by: null,
         at: s.shipped_on,
         lob: s.line_of_business ?? e.line_of_business_tags[0] ?? "OTHER",

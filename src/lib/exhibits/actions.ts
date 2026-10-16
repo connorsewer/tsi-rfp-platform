@@ -6,10 +6,14 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { fileBytes, ownFile } from "@/lib/attached/files";
 import type { Db } from "@/lib/domain/db";
-import { content_items, exhibit_ties, exhibit_versions } from "@/lib/domain/schema";
+import { currentResponse } from "@/lib/domain/latest-version";
+import { content_items, exhibit_ties, exhibit_versions, requirements } from "@/lib/domain/schema";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
-import { exhibitRow } from "./read";
+import { answersUsing, answersWords, moveFigureIn, putFigure, takeFigureOut } from "./figure-work";
+import { canMove, figureIds, wordParagraphs } from "./figures";
+import { exhibitRow, kindOf } from "./read";
+import { decideWordPicture } from "./word-pictures";
 import { exhibitFileProblem } from "./store";
 import { addExhibit, addFromLibrary, addVersion, exhibitName, fromLibraryOnRfp, putBackExhibit, requirementOf, takeOffExhibit, tieExhibit, untieExhibit, restoreVersion } from "./work";
 
@@ -108,6 +112,36 @@ function askFilePreview(db: Db, actor_id: string, i: { rfp_id: string; file_id: 
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",
   };
+}
+
+/** D-233: the answer a graphic goes in, out of or moves in, by its newest version; or why not. */
+function figurePreview(db: Db, i: { rfp_id: string; requirement_id: string; exhibit_id: string }, act: "insert" | "remove" | "move", where?: number | null | "up" | "down"): Preview {
+  const req = requirementOf(db, i.rfp_id, i.requirement_id);
+  if (!req) return NO_REQ();
+  const e = exhibitRow(db, i.rfp_id, i.exhibit_id);
+  if (!e || (act === "insert" && e.taken_off_at)) return GONE();
+  const name = exhibitName(db, e);
+  const a = currentResponse(db, req.requirement_id);
+  if (!a) return nope(`${req.label} has no answer yet. Draft or write it first.`);
+  const versions = { ...(e.taken_off_at ? {} : { [`rfp_exhibits:${e.exhibit_id}`]: digest(e.version_id, e.taken_off_at) }), [`response_items:${req.requirement_id}`]: a.version };
+  const inIt = figureIds(a.response_text).includes(i.exhibit_id);
+  const where_ = `${req.label}'s answer`;
+  if (act === "insert") {
+    const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
+    if (kindOf(mime) !== "image") return nope(`${quoted(name)} isn't a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead (exhibit_tie).`);
+    const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
+    if (type === "file_upload") return nope(`${req.label} takes a file, not words. Tie ${quoted(name)} to it instead (exhibit_tie).`);
+    if (inIt) return nope(`Nothing changed: ${quoted(name)} is already in ${where_}. Move it instead (answer_figure_move).`);
+    const words = wordParagraphs(a.response_text).length;
+    const after = typeof where === "number" ? Math.max(0, Math.min(where, words)) : words;
+    const spot = after === 0 ? "before its first paragraph" : after >= words ? "at its end" : `after paragraph ${after} of ${words}`;
+    return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, after }, versions };
+  }
+  if (!inIt) return nope(`Nothing changed: ${quoted(name)} isn't in ${where_}.`);
+  if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${a.version + 1}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
+  const way = where === "down" ? "down" : "up";
+  if (!canMove(a.response_text, i.exhibit_id, way)) return nope(`Nothing changed: ${quoted(name)} is already at the ${way === "up" ? "top" : "end"} of ${where_}.`);
+  return { says: `Move ${quoted(name)} ${way} one paragraph in ${where_}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, way }, versions };
 }
 
 export const EXHIBIT_ACTIONS = {
@@ -212,7 +246,13 @@ export const EXHIBIT_ACTIONS = {
     preview: (i, { db }) => {
       const x = onIt(db, i.rfp_id, i.exhibit_id);
       if (!x) return GONE();
-      return { says: `Take ${quoted(x.name)} off this RFP; its file is kept`, shows: { exhibit: x.name }, versions: x.versions };
+      // D-233: a graphic inside answers comes out of each, as a new version of each.
+      const answers = answersUsing(db, i.rfp_id, i.exhibit_id).map((a) => a.label);
+      return {
+        says: `Take ${quoted(x.name)} off this RFP; its file is kept${answers.length ? `, and it comes out of ${answersWords(answers)}` : ""}`,
+        shows: { exhibit: x.name, in_answers: answers },
+        versions: x.versions,
+      };
     },
     rfp: onRfp,
     refresh: pages,
@@ -257,5 +297,68 @@ export const EXHIBIT_ACTIONS = {
     rfp: onRfp,
     refresh: pages,
     run: (i, { db, principal }) => restoreVersion(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  answer_figure_insert: defineAction({
+    name: "answer_figure_insert",
+    title: "Put a graphic in the answer",
+    describe: "Puts one of the RFP's pictures inside an answer after a paragraph, as the answer's next version, leaving its words as they are.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      exhibit_id: exhibit_id.describe("The picture's exhibit id (a PNG or JPEG), from the RFP's Exhibits view."),
+      after: z.number().int().min(0).nullish().describe("How many paragraphs of the answer's words come before it: 0 puts it first, 1 after the first paragraph; null for the end of the answer."),
+    }),
+    preview: (i, { db }) => figurePreview(db, i, "insert", i.after ?? null),
+    rfp: onRfp,
+    refresh: pages,
+    run: (i, { db, principal }) => putFigure(db, { ...i, after: i.after ?? null, actor_id: principal.actor_id }),
+  }),
+
+  answer_figure_remove: defineAction({
+    name: "answer_figure_remove",
+    title: "Take a graphic out of the answer",
+    describe: "Takes a picture out of an answer as the answer's next version; the picture stays on the RFP.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, requirement_id, exhibit_id: exhibit_id.describe("The picture's exhibit id, as the answer shows it.") }),
+    preview: (i, { db }) => figurePreview(db, i, "remove"),
+    rfp: onRfp,
+    refresh: pages,
+    run: (i, { db, principal }) => takeFigureOut(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  answer_figure_move: defineAction({
+    name: "answer_figure_move",
+    title: "Move a graphic in the answer",
+    describe: "Moves a picture inside an answer one paragraph up or down, as the answer's next version.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, requirement_id, exhibit_id: exhibit_id.describe("The picture's exhibit id, as the answer shows it."), way: z.enum(["up", "down"]).describe("Up or down one paragraph.") }),
+    preview: (i, { db }) => figurePreview(db, i, "move", i.way),
+    rfp: onRfp,
+    refresh: pages,
+    run: (i, { db, principal }) => moveFigureIn(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-233. A person's decision on a picture an uploaded Word copy brought back: a new version, a new
+   * graphic, or one taken out. The page's line, never Ask's: Ask can only point to the page.
+   */
+  word_picture_decide: defineAction({
+    name: "word_picture_decide",
+    title: "Decide a picture from Word",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, picture_id: z.string().min(1), decision: z.enum(["accepted", "rejected"]) }),
+    rfp: onRfp,
+    refresh: (i) => [...pages(i), `/rfps/${i.rfp_id}/export`],
+    run: (i, { db, principal }) => decideWordPicture(db, { ...i, actor_id: principal.actor_id }),
   }),
 };

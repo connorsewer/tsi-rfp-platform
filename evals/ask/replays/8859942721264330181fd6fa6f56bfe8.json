@@ -1,0 +1,79 @@
+{
+ "key": "8859942721264330181fd6fa6f56bfe8",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b49e293d10be18d006ad1cf144a6c87d2817bd1d469e5e960",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b49e293d10be18d006ad1cf144a6c87d2817bd1d469e5e960",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b49e293d10be18d006ad1cf144a6c87d2817bd1d469e5e960",
+   "delta": "The support tier is currently standard. [[/rfps/⟨id:1⟩/plan]] Use the card below to choose white glove and record the change under your name. It has not changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b49e293d10be18d006ad1cf144a6c87d2817bd1d469e5e960",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b49e293d10be18d006ad1cf144a6c87d2817bd1d469e5e960",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8722,
+     "noCache": 3,
+     "cacheRead": 8511,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8722,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 8511
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8786
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b49e293d10be18d006ad1cf1374b087d294b27db18553320e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -14,6 +14,9 @@ import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
 import { appWords, readWordExtras, type WordComment } from "./word-extras";
+import { figureOfAlt } from "@/lib/exhibits/figure-files";
+import { withoutFigures } from "@/lib/exhibits/figures";
+import { picturesToDecide, recordPictures } from "@/lib/exhibits/word-pictures";
 
 /**
  * An edited Word document coming back. Each tagged content control is read as it would
@@ -28,8 +31,19 @@ export interface ReadItem {
   text: string;
   /** Authors of tracked insertions and deletions inside the control. */
   authors: string[];
-  /** A picture sits inside the control. Answers hold words only, so it doesn't come back. */
-  picture: boolean;
+  /** D-233: the pictures inside the control, in order, each with where it stands among the words. */
+  pictures: WordPicture[];
+}
+
+/** A picture in an answer's box: the graphic its alt text names, if any, its part in the file, and its fingerprint. */
+export interface WordPicture {
+  exhibit_id: string | null;
+  /** Its part in the file: "word/media/image3.png". */
+  media: string;
+  sha256: string;
+  /** How many paragraphs of words stand before it in the box. */
+  after: number;
+  name: string | null;
 }
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -74,6 +88,59 @@ function paragraphText(p: XNode, authors: Set<string>): string {
 /** A picture anywhere under a node: a DrawingML drawing or a legacy VML one. */
 function hasPicture(n: XNode): boolean {
   return children(n).some((c) => c.nodeType === 1 && (isW(c, "drawing") || isW(c, "pict") || hasPicture(c)));
+}
+
+/** Every element under a node with this local name, in document order, whatever its namespace. */
+function under(n: XNode, local: string, acc: XNode[] = []): XNode[] {
+  for (const c of children(n)) {
+    if (c.nodeType !== 1) continue;
+    if (c.localName === local) acc.push(c);
+    under(c, local, acc);
+  }
+  return acc;
+}
+
+const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+/** The document's relationships: id to the part it points at, under word/. */
+async function relsOf(zip: JSZip): Promise<Map<string, string>> {
+  const xml = await zip.file("word/_rels/document.xml.rels")?.async("string");
+  const out = new Map<string, string>();
+  if (!xml) return out;
+  for (const m of xml.matchAll(/<Relationship\b[^>]*>/g)) {
+    const id = /\bId="([^"]+)"/.exec(m[0])?.[1];
+    const target = /\bTarget="([^"]+)"/.exec(m[0])?.[1];
+    if (id && target && !/TargetMode="External"/.test(m[0])) out.set(id, path.posix.normalize(path.posix.join("word", target.replace(/^\//, "../"))));
+  }
+  return out;
+}
+
+/**
+ * D-233: the pictures in a box, each with the graphic its alt text names (word.ts and fill.ts write
+ * it), its part, the sha256 of its bytes, and how many paragraphs of words stand before it.
+ */
+async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>): Promise<WordPicture[]> {
+  const out: WordPicture[] = [];
+  let words = 0;
+  let inList = false;
+  for (const p of paragraphs(content)) {
+    for (const d of under(p, "drawing")) {
+      const docPr = under(d, "docPr")[0];
+      const blip = under(d, "blip")[0];
+      const embed = blip?.getAttributeNS?.(R, "embed") || blip?.getAttribute?.("r:embed") || "";
+      const media = rels.get(embed);
+      const bytes = media ? await zip.file(media)?.async("nodebuffer") : undefined;
+      if (!media || !bytes) continue;
+      const alt = `${docPr?.getAttribute?.("descr") ?? ""} ${docPr?.getAttribute?.("title") ?? ""}`;
+      out.push({ exhibit_id: figureOfAlt(alt), media, sha256: createHash("sha256").update(bytes).digest("hex"), after: words, name: docPr?.getAttribute?.("name") || null });
+    }
+    // A list is one block of words however many lines it has, as the answer's text counts it.
+    const said = paragraphText(p, new Set());
+    const list = said.trim() ? listLine(p, said) !== null : false;
+    if (said.trim() && !(list && inList)) words++;
+    inList = list;
+  }
+  return out;
 }
 
 /** Every `w:p` under a node in order, including those inside a table or a nested control. */
@@ -162,6 +229,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
   const xml = await zip.file("word/document.xml")?.async("string");
   if (!xml) throw new Error("That file isn't a Word document (.docx).");
   const doc = new DOMParser().parseFromString(xml, "text/xml") as unknown as { getElementsByTagNameNS(ns: string, n: string): ArrayLike<XNode> };
+  const rels = await relsOf(zip);
   const items: ReadItem[] = [];
   let unknownTags = 0;
   const seen = new Set<string>();
@@ -189,7 +257,7 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
           : controlText(content, authors);
-    items.push({ tag, text: normalizeText(text), authors: [...authors], picture: !!content && hasPicture(content) });
+    items.push({ tag, text: normalizeText(text), authors: [...authors], pictures: !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : [] });
   }
   return { items, unknownTags };
 }
@@ -236,8 +304,8 @@ export async function importEditedDocument(
 
   let unknown = read.unknownTags;
   let unchanged = 0;
-  // Answers of this RFP with a picture in the file: the picture stays behind, so the page says so.
-  let pictures = 0;
+  // D-233: pictures in the answers' boxes that differ from their graphics, each a row to decide.
+  const pictureRows: ReturnType<typeof picturesToDecide> = [];
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -249,7 +317,6 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
-      if (item.picture) pictures++;
       const base = item.tag.version
         ? db.select().from(response_items).where(and(eq(response_items.requirement_id, req.requirement_id), eq(response_items.version, item.tag.version))).get()
         : null;
@@ -257,7 +324,11 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
-      const baseWords = base?.response_text ?? "";
+      // D-233: the box's pictures are compared with the answer's graphics on their own rows; the words without them.
+      const shown = base?.response_text ?? "";
+      const pics = base ? picturesToDecide(db, { rfp_id: req.rfp_id, requirement_id: req.requirement_id, base_text: shown, base_version: base.version, pictures: item.pictures }) : [];
+      pictureRows.push(...pics);
+      const baseWords = withoutFigures(shown);
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;
@@ -337,13 +408,14 @@ export async function importEditedDocument(
       metadata: { file_name: imp.file_name, checksum, ...summary },
     });
     propose(txDb(tx), { rfp_id: input.rfp_id, source: "word", actor_id: input.actor_id, proposals, batch_id: imp.document_import_id, now });
+    recordPictures(txDb(tx), imp.document_import_id, pictureRows, now);
     if (rfp && inFile.length) {
       summary.comments = commentsFromWord(tx, { rfp_id: rfp.rfp_id, document_import_id: imp.document_import_id, uploader: input.actor_id, comments: inFile, now });
       tx.update(document_imports).set({ summary }).where(eq(document_imports.document_import_id, imp.document_import_id)).run();
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures: pictureRows.length };
 }
 
 /** One upload with its proposed changes, for the review page. */

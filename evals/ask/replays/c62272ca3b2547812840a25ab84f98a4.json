@@ -1,0 +1,73 @@
+{
+ "key": "c62272ca3b2547812840a25ab84f98a4",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_020d4fabcaecae18006ad1cc9efb5487d2b4be975999dd78ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_020d4fabcaecae18006ad1cc9efb5487d2b4be975999dd78ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_020d4fabcaecae18006ad1cc9efb5487d2b4be975999dd78ae",
+   "delta": "I drafted a question for Xena Patel to confirm how availability is measured, including the reporting period and planned maintenance. It also points out the conflict between the monthly guarantee in the draft and her earlier explanation. The question waits on Review for a person to approve sending it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/review]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_020d4fabcaecae18006ad1cc9efb5487d2b4be975999dd78ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_020d4fabcaecae18006ad1cc9efb5487d2b4be975999dd78ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14726,
+     "noCache": 3,
+     "cacheRead": 14271,
+     "cacheWrite": 452
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14726,
+     "input_tokens_details": {
+      "cache_write_tokens": 452,
+      "cached_tokens": 14271
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14848
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_020d4fabcaecae18006ad1cc9e0f5887d2866e8aad3565fe33",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

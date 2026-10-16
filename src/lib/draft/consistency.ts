@@ -1,3 +1,4 @@
+import { withoutFigures } from "@/lib/exhibits/figures";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { draftingConsistencyEditorTask } from "@/lib/ai-gateway/tasks/drafting-consistency-editor";
@@ -44,7 +45,7 @@ function answersFor(db: Db, rfp_id: string): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       if (!a?.response_text.trim()) return [];
-      return [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: a.response_text, settled: a.status === "approved" || a.status === "final" }];
+      return [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: withoutFigures(a.response_text), settled: a.status === "approved" || a.status === "final" }];
     });
 }
 

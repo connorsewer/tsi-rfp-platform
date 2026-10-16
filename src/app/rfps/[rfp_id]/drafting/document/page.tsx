@@ -1,6 +1,8 @@
 import { Poppins } from "next/font/google";
 import { eq } from "drizzle-orm";
 import { DocumentView } from "@/components/write/document-view";
+import { FiguresProvider } from "@/components/exhibits/answer-figure";
+import { figuresOf } from "@/lib/exhibits/read";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -59,6 +61,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const threads = Object.fromEntries(threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId]));
   const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
   return (
+    <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div className={poppins.variable}>
       <DocumentView
         rfpId={rfp_id}
@@ -78,6 +81,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
       />
       {canWrite && <Bar rfpId={rfp_id} sections={sections} cost={cost} />}
     </div>
+    </FiguresProvider>
   );
 }
 

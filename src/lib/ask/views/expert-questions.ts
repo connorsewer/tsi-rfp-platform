@@ -3,6 +3,8 @@ import { evidenceWords } from "@/lib/review/packets";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
 import { dayInZone, teamZone } from "@/lib/time/zone";
+import { figureNamer } from "@/lib/exhibits/read";
+import { figuresAsWords } from "@/lib/exhibits/figures";
 import { stripMarkers } from "@/lib/write/citations";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
@@ -88,6 +90,8 @@ export const expertQuestionsView = defineView({
 
     const { fix, reviewers, packet, linkRows } = p;
     const lines = linesOf(db, packet?.items.map((e) => e.requirement.requirement_id) ?? []);
+    // D-233: a graphic reads as "[Graphic: name]".
+    const graphic = figureNamer(db, params.rfp_id);
     return {
       showing: "reviewer_packets",
       reviewers: reviewers.map((r) => ({ person_id: r.person_id, name: r.name, department: r.department, answers: r.item_count })),
@@ -104,7 +108,7 @@ export const expertQuestionsView = defineView({
               question: lines.line(e.requirement.requirement_id, e.requirement.requirement_text),
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,
-              answer: stripMarkers(e.response_item.response_text),
+              answer: stripMarkers(figuresAsWords(e.response_item.response_text, graphic)),
               evidence: e.evidence.map(evidenceWords),
             })),
           }

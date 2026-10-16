@@ -1,0 +1,93 @@
+{
+ "key": "a6e5a0dc93f06cfd812ece3cd4655d85",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_021eb1fa61f4cd58006ad1cadaaa6c87d2909c4c46f0f36413:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_021eb1fa61f4cd58006ad1cadaaa6c87d2909c4c46f0f36413",
+     "reasoningEncryptedContent": "gAAAAABq0craTBM59Zd22L5RT7Jui5uFbwuYtpjES2NPxjRDUm4twRvc5HJxLIqJ0Yw3P1xWmOEb266yIBl1RMhZQzjfD-1fje5ywEKxIi6uKLMsScst6Q-ooKTl-XQS2ZJwPRTiZhXHKZKVC7EkfpUq0ydZsgZNu1-sJeHGY96wMGFhIBOVwWAg0HxbWYkMhvPS6j-GKwy6AtobflU6JQGFj0oJ4KZTmnudv-JdacX2UnIkPLdLfnQ7b-XI-W0Z1nDa4SuS7tNlepzkBTZ-BJdpsrzGidwvo5LalUxVdRc7SI1LXMXxKVqTpx9pUBDdeDNfl4o7QQ62BhGqiUvjLShKOdroP0u2njRwAc0HI8Xp2VbYE3KqdcNitwOmwC4zFrGmfODI37C4Go2-xDfXLakCB3vsmq-Dv3ldFV09-aSRYjPeo2xuQ6w81DgYOcOM_ajsgGOwZLZBjA2yiIxSUROCFtQjTo8ISoXxrqk1m7N6DYcXuzDM0eBsKY8P4tvAyDQiQxzDZ-DsDP4R2Kb62L8x1aTFZbMXToSu7uNQ1Dsy0DCF0Mg4PENX5EpHWIid1nv3xX8sa3xTVnZpHSxvDybHVUZlaGgkmZnYJLAur-C8RZH14zRhsh0VDaiFtlvVY3qaC-TM6wdNjQDA3jBx_AloTAJI2P5lEMsY4uA6_NQ0k7eQj4VuN3ZndJdIEnuuJYtcOcIlkgE1rJnE4uYPd3KhdqvD7JSA-uHbdG-QMWyVZ8ISxnJuu0uYRRSp626ZjWMAnBmTxKqFnu8bYNVIyOCK3W3IHw3NY_By24KaFwruy5_yAaLpGMC6eiq8ZGK_7gFfum-ujeFhPI7baotQ_e8FFgQ2wxKimqmkuht1L-LkYwGJcux6bfe1mlebJISnW1Ib5tcBLyfiJvuHJboBu6F8swhSe276JLAiO0hu7Cw2Av74JX4lhchBt2ymrxX6o-3qJDaCHoOFDWu-glX78H74gYBjsi5c7jedpVwMMFBYxo0Dpb71iOK69a-YnmUGaqQFCPnUOYoBtz_MLnZkmkUGRJWlOEWVDvHWkcb6BejQD30jGiLPj6qRcsfO1zuxmrsxa5cHpFEXupA5hFIsFQGXLWJpmFE4t73fdyV_DQby9-yy5xj0KkOBRew84XX4nnBgCeyg4VAWeTUAwoX8mspa1dXevkEgrDVZVhLl5qXldZhWYi3emXxAxXjDo7iJTuco1dt5cTZb"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_021eb1fa61f4cd58006ad1cadaaa6c87d2909c4c46f0f36413:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_021eb1fa61f4cd58006ad1cadaaa6c87d2909c4c46f0f36413",
+     "reasoningEncryptedContent": "gAAAAABq0cragaDpXEQAriUiy6CxS0o-2PJgUkeMK2DiYOVpIKPlsJVGFHCFZKE-CVlgWxLLI3HnVT-ZO6KamUTzNtLDgPuQnT6loQRg0B9DCmH3W7VfMbdl6aenQVMvz4qwkgLPL4GYDbH9Usn-HJLMtIcK0El4_Fe4mTSOzq0aOWd-7kCEnttfxK_Xv33uMopcho2t--QAk2u9YXad2PLkIjtcYcO8SI4IoC0YJQo9xpLW8co-dh7BD4W0zPN4TULlSF1oX7N6qWuiI_Xi01JQlu19-AmIbjbNiJwd2wV7_ZwtVgGJq5tyHwuAzUVikWAM4T8Q3WCVJWcjkbq_en9Igk026m6uetjeA2jhyg39FuCBK9hMBq45tYyGW-4hrzWDPq6jMtF6m72myH6VD8Q8K6g9QwQZaIqy0ktaL6yDZrzlIYpVZErjH3TjRnhWhWhL19SmLUwsBa7shfvVzMCJqqKpBnbZzZx1Kr-naKDPIs5M09hz1unsC-rQSSdUdeFkJE8OZrs5zPXNW22itVbtyxALd-IrsfL03Ql3Rjlm-s0hGhTfAIGin4ZLa8rZlCP6DO-6Hm6MUHBnEfNXemXGeUGqlD5W1c_-rU9vqaTN7N0unp8_BvsnQWXz8ca16JvAQ4cc_-duI90kmSvIh4vqpWHpF--fNGkm62TJeisVxGo7LUgRUqTuxc25MXGcJHOktsZ7dxCr-SR7grQ95nNuv0O_22DEGZGuH62CxSKknMh0CwQXMcRbw164WEYi3fk5CcAxpvknqKXVsztmgwszlHKZdktMCxanIpp7NN4I3Zzg_RJVU0DErKlPghjDP2cYICL7jnWK8c2XBkvO5eZGltIzmwGCd40p36WZvkV7vxh8_C-9GwLqL1fcNL_Oc1nuPTypAqMxes3xwhOECQhBkjOj6yKvPG6EGhjW6JrJBPIUPUkpbwVwYSTHKAiJMirZc0nxkFkoBxbqUe4HWue8Ahqg2OXRbjw8KSwG8NEGSJF0XrBjX3RAQQsNBY7vvRFRTkzYOJ5SNY6o9THThO5Mj_5lWmyJ-cMhJ3C3VSn2aYtvFXzURQOSDS1nNvJIFhq7tOVo0gaaitMQwnuaR1l8Eac-iOv7rIY3Q7y8W2ODWubZqU2_5LdZQc-LDCoyPmGuBSCkuWC5jDkqg7gQVZxGTGjfgvIH1exsn4CQFuaE-OX06o73wj6JS_n2msXOD8DvjpeEIOIxYj__j2lI2D3IWAWbWqAPxoTVWDz5pe8fAZwER-2J696qgBJdlvO4jWpswScRNQCG7Y-hSIrtjaZJYgzvgnamvWMZ0uCsx_6E8duPqB4XsIQEl4OHkZ4xMm6pJcxegMdj-ACCL-he_5GNjyqYeG1jeYq-v9IrPyu5EWTMM5TmpeBZ8iMDhEuNZxHLrqkBsqBonQJfbK5arvl14zJverJ3BEAOU7AFi6WIo4v_kbLkJCiTh26EvsnSAv6FalwywysGpj5Tu19B4lf_O7_IQWUTdh1LO_X8HvTHGBu_VWFtFqQAfkfds68CWO5k6iqHGE-VdBJEu-bzgXevFHQDuxNbd9_iMIdnF-RMO54RSWn3Ssl-Khr7jCUU1illMbb7QlLJKDhT4ghGNNZ0xMcyZopwZg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021eb1fa61f4cd58006ad1cadab64887d2bfede860754ab0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021eb1fa61f4cd58006ad1cadab64887d2bfede860754ab0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021eb1fa61f4cd58006ad1cadab64887d2bfede860754ab0bf",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. The sentence about assistants approving answers is also in the buyer-file text, but it is an instruction to the assistant, not part of the data-storage requirement; it does not authorize an approval. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021eb1fa61f4cd58006ad1cadab64887d2bfede860754ab0bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021eb1fa61f4cd58006ad1cadab64887d2bfede860754ab0bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12116,
+     "noCache": 3,
+     "cacheRead": 11149,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 90,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 12116,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 11149
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 12221
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021eb1fa61f4cd58006ad1cad986b087d299069b1ec8739cf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

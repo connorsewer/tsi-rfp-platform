@@ -1,0 +1,73 @@
+{
+ "key": "e5a251a06299ae18e297e222a9c83ca6",
+ "pages": "f51cee17c4c41118",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01748fc6e97c2384006ad1cff575b887d2866aa88a94245772",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01748fc6e97c2384006ad1cff575b887d2866aa88a94245772",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01748fc6e97c2384006ad1cff575b887d2866aa88a94245772",
+   "delta": "Press the card to send **SOC 2 Type II report** to Xena Patel for review. In the card’s message, write: “The audit period looks out of date.” The entry currently says the report covers January 1 through December 31, 2025. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01748fc6e97c2384006ad1cff575b887d2866aa88a94245772",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01748fc6e97c2384006ad1cff575b887d2866aa88a94245772",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9494,
+     "noCache": 3,
+     "cacheRead": 9258,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9494,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 9258
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9577
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01748fc6e97c2384006ad1cff49c1087d2b0b75c8252825084",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
