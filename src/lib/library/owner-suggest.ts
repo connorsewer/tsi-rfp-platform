@@ -1,5 +1,5 @@
 import { policy } from "@/config/policy";
-import { and, eq, gt, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { accounts, content_items, domain_owners, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
@@ -94,7 +94,7 @@ const ON_MAP_ROLES = ["primary", "backup", "approver"] as const;
  * is suggested only when the expert map has them for one of the entry's topics, so a writer who
  * drafted it (D-042: the proposal team isn't the expert) is never suggested on that alone.
  */
-function fromRfp(db: Db, response_item_id: string, domains: string[], now: string): OwnerSuggestion | null {
+function fromRfp(db: Db, response_item_id: string, domains: string[]): OwnerSuggestion | null {
   if (!domains.length) return null;
   const a = db
     .select({ owner: requirements.proposed_domain_owner_id, approver: response_items.owner_approved_by, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number })
@@ -115,7 +115,9 @@ function fromRfp(db: Db, response_item_id: string, domains: string[], now: strin
       .select({ domain: domain_owners.domain, subject: domain_owners.subdomain, name: people.name, department: people.department })
       .from(domain_owners)
       .innerJoin(people, eq(people.person_id, domain_owners.person_id))
-      .where(and(eq(domain_owners.person_id, person_id), inArray(domain_owners.domain, domains), inArray(domain_owners.role_type, [...ON_MAP_ROLES]), or(isNull(domain_owners.effective_to), gt(domain_owners.effective_to, now))))
+      // On the map now, as the map reads it (an end date means they left); a primary row names the subject first.
+      .where(and(eq(domain_owners.person_id, person_id), inArray(domain_owners.domain, domains), inArray(domain_owners.role_type, [...ON_MAP_ROLES]), isNull(domain_owners.effective_to)))
+      .orderBy(sql`case ${domain_owners.role_type} when 'primary' then 0 when 'backup' then 1 else 2 end`, domain_owners.domain)
       .get();
     if (row) return { person_id, name: row.name, department: row.department, backup: null, subject: row.subject ?? row.domain, domain: row.domain, basis: "rfp", rfp: { name: rfpShortName(a), how } };
   }
@@ -126,8 +128,7 @@ function fromRfp(db: Db, response_item_id: string, domains: string[], now: strin
 function suggester(db: Db, now: Date): (item: Pick<Item, "domains" | "lobs" | "subject" | "from_answer">) => OwnerSuggestion | null {
   const cover = cachedCover(db, now);
   const subjects = subjectDomains(db);
-  const at = now.toISOString();
-  return (item) => (item.from_answer ? fromRfp(db, item.from_answer, item.domains, at) : null) ?? suggestFor(item, cover, subjects);
+  return (item) => (item.from_answer ? fromRfp(db, item.from_answer, item.domains) : null) ?? suggestFor(item, cover, subjects);
 }
 
 
