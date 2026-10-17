@@ -147,6 +147,8 @@ export default async function WriteAnswersPage({
     const approved = rows.filter((row) => filterOf(row) === "approved").length;
     return (
       <div className="flex flex-col gap-1 pt-4">
+        {/* A Draft all run elsewhere still lands here without a reload. */}
+        <AutoRefresh active={drafting || checkingNow} />
         <p className="text-meta text-tertiary tabular-nums">{approved} of {rows.length} approved</p>
         {todraft === rows.length ? (
           <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
