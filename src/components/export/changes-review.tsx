@@ -18,7 +18,7 @@ import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
 
 /** D-250: "Accept and approve", one press for a change to an approved answer. */
-export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string }>;
+export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 
 export type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 /** Writer view W2: where an accepted answer change lives in the library. */
@@ -234,8 +234,10 @@ function ChangeCard({
     setChose("approved");
     onDecide(row.change_id, async () => {
       const r = await acceptApprove({ change_id: row.change_id, seen_version: row.current_version });
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
+      if (r.ok) {
+        if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
+        toast(r.message);
+      } else toast.error(r.message);
     });
   };
   // D-204: "Accept and resolve" is one press and one Undo: nothing is written while the toast offers Undo.
