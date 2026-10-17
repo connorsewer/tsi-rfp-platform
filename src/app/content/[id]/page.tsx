@@ -106,12 +106,8 @@ function shippedFact(e: ShippedEvidence): string {
   return [`Sent in ${e.bids} ${e.bids === 1 ? "bid" : "bids"}`, e.won ? `${e.won} won` : null, last ? `last ${last}` : null].filter(Boolean).join(", ");
 }
 
-/** What the entry has none of yet, said once under the answer instead of three empty tabs. */
-function emptyLine(sources: number, usage: number, reviews: number): string | null {
-  const none = [!sources && "sources", !reviews && "trust decisions"].filter(Boolean) as string[];
-  const parts = [none.length ? `No ${none.join(" or ")} recorded yet.` : null, !usage ? "No RFP in this tool has drawn on it yet." : null].filter(Boolean);
-  return parts.length ? parts.join(" ") : null;
-}
+/** An empty section keeps its card and band and says so inside (rule 14), instead of a loose line under the answer. */
+const none = (words: string) => <p className="text-table text-muted-foreground">{words}</p>;
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
@@ -134,10 +130,9 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   // D-145: only a super admin is offered Delete.
   const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
   // One line of facts, each only when it says something.
-  // Type, topics, line of business, use and "also review" live in the side column, so the
-  // line keeps what the side column doesn't lead with: who keeps it, how it did and when it was checked.
+  // Owner, type, topics, line of business, use and "also review" live in the side column (L-4), so the
+  // line keeps what the side column doesn't lead with: how it did and when it was checked.
   const facts = [
-    item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",
     outcomes ? outcomeFact(outcomes) : null,
     shipped ? shippedFact(shipped) : null,
     item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}` : null,
@@ -147,7 +142,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
     <PageFrame>
       <PageHeader
         title={
-          <span className="line-clamp-2" title={item.title}>
+          <span className="line-clamp-3 @2xl:line-clamp-2" title={item.title}>
             {item.title}
           </span>
         }
@@ -160,9 +155,9 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
       />
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage
-        contentTitle={item.origin === "document_library" ? "Document" : "Answer"}
         content={
             <ContentEditor
+              card={{ id: "answer-h", title: item.origin === "document_library" ? "Document" : "Answer", bodyClassName: "p-4 @4xl:px-5" }}
               title={item.title}
               body={item.content_text_or_reference}
               version={item.version}
@@ -200,11 +195,10 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
         }
         sections={[
           waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} framed={false} /> } : null,
-          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : null,
-          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : null,
-          ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : null,
+          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Evidence", body: none("No sources recorded yet.") },
+          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : { id: "usage", title: "Used in this tool", body: none("No RFP in this tool has drawn on it yet.") },
+          ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : { id: "reviews", title: "Reviews", body: none("No trust decisions recorded yet.") },
         ].filter((s) => s !== null)}
-        empty={emptyLine(sources.length, usage.length, ledger.length + verdicts.length)}
         side={
           <>
           <SideFacts

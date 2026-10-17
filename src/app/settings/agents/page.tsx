@@ -165,66 +165,9 @@ export default async function AgentsPage() {
           <div className="flex flex-col gap-3">
             <CopyText text={endpoint} />
             <p className="text-meta text-muted-foreground">Claude Code:</p>
-            <CopyText code text={`claude mcp add --transport http rfx ${endpoint} --header "Authorization: Bearer <key>"`} />
+            <CopyText text={`claude mcp add --transport http rfx ${endpoint} --header "Authorization: Bearer <key>"`} />
             {!on && <Advanced>Set AGENT_ACCESS to on for the service in Railway. Any other value closes it.</Advanced>}
           </div>
-        </SettingsGroup>
-
-        <SettingsGroup
-          id="routines"
-          title="Routines"
-          description="Wake your agent when something happens, or at a set time. It gets a playbook, the TSI way of doing that job, and does the work with its key. Nothing here does the work for it."
-          meta={liveKeys.length === 0 ? "No live keys" : undefined}
-        >
-          {liveKeys.length === 0 ? (
-            <p className="text-meta text-muted-foreground">Make a key below, then choose what wakes it.</p>
-          ) : (
-            <div className="flex flex-col gap-8">
-              {liveKeys.map((k) => {
-                const wake = wakeView(db, k);
-                return (
-                  <section key={k.key_id} aria-label={`Routines for ${k.name}`} className="flex flex-col gap-4">
-                    {liveKeys.length > 1 && <h3 className="text-table font-semibold">{k.name}</h3>}
-                    <div className="flex flex-col gap-2">
-                      <p className="text-meta font-semibold text-muted-foreground">Wake address</p>
-                      {operates ? (
-                        <WakeAddressForm keyId={k.key_id} current={wake} />
-                      ) : (
-                        <p className="text-table text-pretty text-muted-foreground">
-                          {wake ? `${wake.host} · ${wake.status_line}. ` : "No wake address yet. "}Only {operatorWhoCan()} can set or change it.
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-col">
-                      <p className="text-meta font-semibold text-muted-foreground">Playbooks</p>
-                      <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} />
-                    </div>
-                  </section>
-                );
-              })}
-              {operates && SECRETS_LINE[secretsKeyState()] && <Advanced>{SECRETS_LINE[secretsKeyState()]}</Advanced>}
-              <details className="text-meta text-muted-foreground">
-                <summary className="w-fit cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Setting up a Claude routine</summary>
-                <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-pretty">
-                  <li>
-                    At claude.ai/code, make a cloud environment for your agent. Add the environment variable RFX_AGENT_KEY with the agent&apos;s key, and put this line in its setup script:
-                    <div className="mt-1.5">
-                      <CopyText code text={`claude mcp add -s user --transport http rfx ${endpoint} --header "Authorization: Bearer $RFX_AGENT_KEY"`} />
-                    </div>
-                  </li>
-                  <li>
-                    Make a routine on that environment with this prompt:
-                    <div className="mt-1.5">
-                      <CopyBlock text={ROUTINE_PROMPT} />
-                    </div>
-                  </li>
-                  <li>Give the routine an API trigger, generate its token, and paste the URL and token above.</li>
-                  <li>Send a test. The routine starts a session and says it was woken.</li>
-                </ol>
-                <p className="mt-2 text-pretty">A routine takes 30 wake-ups an hour; this page sends at most 20. Wake-ups carry event names, ids and links, never buyer or answer text.</p>
-              </details>
-            </div>
-          )}
         </SettingsGroup>
 
         {canMake && (
@@ -235,7 +178,7 @@ export default async function AgentsPage() {
 
         <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
-            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." action={canMake ? <TextLink href="#new-key">Make one for each agent you connect</TextLink> : undefined} />
+            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." action={canMake ? <TextLink href="#new-key">Make key</TextLink> : undefined} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -281,6 +224,61 @@ export default async function AgentsPage() {
             </div>
           )}
         </SettingsGroup>
+
+        {/* Drawn once a key is live: before that there is nothing to wake. */}
+        {liveKeys.length > 0 && (
+          <SettingsGroup
+            id="routines"
+            title="Routines"
+            description="Wake your agent when something happens, or at a set time. It gets a playbook, the TSI way of doing that job, and does the work with its key. Nothing here does the work for it."
+          >
+            <div className="flex flex-col gap-8">
+                {liveKeys.map((k) => {
+                  const wake = wakeView(db, k);
+                  return (
+                    <section key={k.key_id} aria-label={`Routines for ${k.name}`} className="flex flex-col gap-4">
+                      {liveKeys.length > 1 && <h3 className="text-table font-semibold">{k.name}</h3>}
+                      <div className="flex flex-col gap-2">
+                        <p className="text-meta font-semibold text-muted-foreground">Wake address</p>
+                        {operates ? (
+                          <WakeAddressForm keyId={k.key_id} current={wake} />
+                        ) : (
+                          <p className="text-table text-pretty text-muted-foreground">
+                            {wake ? `${wake.host} · ${wake.status_line}. ` : "No wake address yet. "}Only {operatorWhoCan()} can set or change it.
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col">
+                        <p className="text-meta font-semibold text-muted-foreground">Playbooks</p>
+                        <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} />
+                      </div>
+                    </section>
+                  );
+                })}
+                {operates && SECRETS_LINE[secretsKeyState()] && <Advanced>{SECRETS_LINE[secretsKeyState()]}</Advanced>}
+                <details className="text-meta text-muted-foreground">
+                  <summary className="w-fit cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Setting up a Claude routine</summary>
+                  <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-pretty">
+                    <li>
+                      At claude.ai/code, make a cloud environment for your agent. Add the environment variable RFX_AGENT_KEY with the agent&apos;s key, and put this line in its setup script:
+                      <div className="mt-1.5">
+                        <CopyText text={`claude mcp add -s user --transport http rfx ${endpoint} --header "Authorization: Bearer $RFX_AGENT_KEY"`} />
+                      </div>
+                    </li>
+                    <li>
+                      Make a routine on that environment with this prompt:
+                      <div className="mt-1.5">
+                        <CopyBlock text={ROUTINE_PROMPT} />
+                      </div>
+                    </li>
+                    <li>Give the routine an API trigger, generate its token, and paste the URL and token above.</li>
+                    <li>Send a test. The routine starts a session and says it was woken.</li>
+                  </ol>
+                  <p className="mt-2 text-pretty">A routine takes 30 wake-ups an hour; this page sends at most 20. Wake-ups carry event names, ids and links, never buyer or answer text.</p>
+                </details>
+            </div>
+          </SettingsGroup>
+        )}
       </div>
     </PageFrame>
   );

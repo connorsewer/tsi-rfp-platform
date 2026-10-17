@@ -102,8 +102,10 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </>
               }
             />
+            {/* No loose "Not read" under the title: the System read block below says it once, with its act. */}
+            {(classified || row.duplicate_of_intake_event_id || detail.demo || convertedName) && (
             <div className="flex flex-wrap items-center gap-2">
-              <ClassificationChip classification={row.classification} unavailable={Boolean(failure)} />
+              {classified && <ClassificationChip classification={row.classification} />}
               {classified && <ConfidenceMeter value={row.recommendation_confidence} />}
               <DuplicateFlag duplicateOf={row.duplicate_of_intake_event_id} />
               {detail.demo && <Tag>Demo data</Tag>}
@@ -113,10 +115,6 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </TextLink>
               )}
             </div>
-            {canWrite && !decided && !classified && !reading && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <ClassifyButton intake_event_id={intake_event_id} retry={Boolean(failure)} />
-              </div>
             )}
           </div>
 
@@ -224,7 +222,15 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             </h2>
             {failure ? (
               <div className="flex flex-col gap-1 text-table text-pretty">
-                <p>{CLASSIFIER_FAILED}</p>
+                <p>
+                  {CLASSIFIER_FAILED}
+                  {canWrite && !decided && (
+                    <>
+                      {" "}
+                      <ClassifyButton intake_event_id={intake_event_id} retry />
+                    </>
+                  )}
+                </p>
                 <details className="text-muted-foreground">
                   <summary className="w-fit cursor-pointer rounded-xs text-meta outline-none select-none focus-visible:focus-ring">Details</summary>
                   <p className="mt-1 text-meta break-words">{failure}</p>
@@ -235,7 +241,15 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             ) : reading ? (
               <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
-              <p className="text-table text-muted-foreground">Not read. Read it now, or route it by hand.</p>
+              <p className="text-table text-muted-foreground">
+                Not read yet.
+                {canWrite && !decided && (
+                  <>
+                    {" "}
+                    <ClassifyButton intake_event_id={intake_event_id} />
+                  </>
+                )}
+              </p>
             )}
             {citations.length > 0 && (
               <ul className="flex flex-col gap-1.5 text-table">
@@ -332,9 +346,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             {tab === "source" && (
               <Facts
                 rows={[
-                  ["Sender", <>{row.sender_name ?? "Not yet recorded"}{row.sender_email && <span className="block text-meta break-all text-muted-foreground">{row.sender_email}</span>}</>],
-                  ["How it arrived", label(row.source_channel)],
-                  ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not yet recorded")],
+                  // The header already says when, how and from whom it came; only what it doesn't say is here.
+                  ...(row.sender_email ? ([["Email", <span key="email" className="break-all">{row.sender_email}</span>]] as Array<[string, React.ReactNode]>) : []),
+                  ...(row.source_name && row.source_name !== DEMO_SOURCE_NAME && row.source_name !== label(row.source_channel) ? ([["Source", row.source_name]] as Array<[string, React.ReactNode]>) : []),
                   ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-meta break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
                   ...(isAskReference(row.raw_message_reference)
                     ? ([["Added", "From Ask, in the words of whoever added it"]] as Array<[string, React.ReactNode]>)

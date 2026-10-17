@@ -48,14 +48,12 @@ export function LibraryCoverage({
   if (!coverage?.at) {
     return (
       <span>
-        Library coverage not checked yet.
-        {read && (
-          <>
-            {" "}
-            <button type="button" disabled={pending} onClick={run} className={LINK}>
-              Check library coverage
-            </button>
-          </>
+        {read ? (
+          <button type="button" disabled={pending} onClick={run} className={LINK}>
+            Check library coverage
+          </button>
+        ) : (
+          "Library coverage not checked yet."
         )}
       </span>
     );

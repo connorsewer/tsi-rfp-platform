@@ -41,49 +41,43 @@ export function WhoIsOnIt({
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
-        actions={
-          <>
-            {/* One way to set the three roles, the RFP frame's Assign dialog (`?assign=1`); the cells only say who. */}
-            {canChange && (
-            <TextLink href="?assign=1" scroll={false} className="text-table">
-              {ownerId && leadId && writerIds.length ? "Change owner, lead or writer" : "Set owner, lead and writer"}
-            </TextLink>
-            )}
-            {load.questions ? assign : null}
-          </>
-        }
+        actions={load.questions ? assign : undefined}
       >
       <div className="@container">
-      <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
-        <div>
-          <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
-          <dd className="flex items-baseline gap-2">
-            <span className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-meta text-muted-foreground">RFP lead</dt>
-          <dd className="flex items-baseline gap-2">
-            <span className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-meta text-muted-foreground">Writer</dt>
-          <dd className="flex items-baseline gap-2">
-            <span className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
-          <dd>
-            {load.unowned ? (
-              <span className="font-semibold tabular-nums">{load.unowned}</span>
-            ) : (
-              <span className="text-muted-foreground">{load.questions ? "None" : "No questions yet"}</span>
-            )}
-          </dd>
-        </div>
-      </dl>
+      {ownerId || leadId || writerIds.length ? (
+        <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
+          <div>
+            <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
+            <dd className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</dd>
+          </div>
+          <div>
+            <dt className="text-meta text-muted-foreground">RFP lead</dt>
+            <dd className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</dd>
+          </div>
+          <div>
+            <dt className="text-meta text-muted-foreground">Writer</dt>
+            <dd className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</dd>
+          </div>
+          {load.unowned > 0 && (
+            <div>
+              <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
+              <dd className="font-semibold tabular-nums">{load.unowned}</dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        // Nothing set: one line with the act, not three Unassigned fields. Changing them later is the header's More menu.
+        <p className="p-4 text-table text-muted-foreground">
+          No owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && (
+            <>
+              {" "}
+              <TextLink inline href="?assign=1" scroll={false}>
+                Assign an owner and lead
+              </TextLink>
+            </>
+          )}
+        </p>
+      )}
       {load.people.length > 0 && (
         <Table inset="card" frameClassName="border-t border-divider">
           <TableHeader>

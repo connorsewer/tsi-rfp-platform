@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
  * Not a Library tab. A search of the entries opens it with "Draft an answer
- * from these", and with no question it says what it does and offers questions to start from.
+ * from these", Entries has a "Draft an answer" button beside Add (L-11), and with no question it says what it does and offers questions to start from.
  */
 export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {
   await showViewerTimes();
@@ -50,8 +50,9 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
           <ul className="flex flex-col divide-y divide-divider">
             {EXAMPLES.map((e) => (
               <li key={e}>
-                <Link href={`/content/search?q=${encodeURIComponent(e)}`} className="block px-4 py-2.5 text-table outline-none hover:bg-surface-hover hover:underline focus-visible:focus-ring focus-visible:-outline-offset-2">
-                  {e}
+                <Link href={`/content/search?q=${encodeURIComponent(e)}`} className="group flex items-center justify-between gap-3 px-4 py-2.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2">
+                  <span className="min-w-0 group-hover:underline">{e}</span>
+                  <ArrowRight aria-hidden className="size-3.5 shrink-0 text-tertiary group-hover:text-foreground" />
                 </Link>
               </li>
             ))}

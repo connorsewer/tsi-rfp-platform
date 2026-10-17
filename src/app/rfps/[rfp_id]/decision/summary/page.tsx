@@ -50,9 +50,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
     return (
       <PageFrame width="reading">
         <Card id="gng-h" title="Go/no-go summary" bodyClassName="flex flex-col gap-3 p-4">
-          <Quiet>
-            One page for sales and leadership: the recommendation or decision first, then fit, value, risks, effort and what&rsquo;s still open, each line with the page it came from. It&rsquo;s made from the decision package and the RFP&rsquo;s records, with no AI run of its own.
-          </Quiet>
+          <Quiet>The recommendation or decision first, then fit, value, risks, effort and what&rsquo;s open, each line with its source.</Quiet>
           {canMakeGoNoGo(db, rfp_id) ? (
             canMake ? (
               <div>

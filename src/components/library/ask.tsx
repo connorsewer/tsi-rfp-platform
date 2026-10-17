@@ -24,12 +24,12 @@ export function AskForm({ initial }: { initial: string }) {
         defaultValue={initial}
         autoFocus={!initial}
         aria-label="Question"
-        placeholder="Ask in the buyer's words, e.g. How do you protect consumer data at rest?"
+        placeholder="The buyer's question, in their words"
         className="flex-1"
       />
       <Button type="submit">
         <Search aria-hidden />
-        Ask
+        Draft answer
       </Button>
     </Form>
   );

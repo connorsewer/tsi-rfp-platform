@@ -66,30 +66,18 @@ export function KickoffAnswers({
     const retired = recorded?.retired ?? [];
     return (
       <>
+        {/* The questions always show, so a viewer reads what is asked; only the answer form folds until a writer opens it. */}
         <ol className="flex max-w-[80ch] list-decimal flex-col gap-2 pl-5 text-table marker:text-tertiary">
           {questions.map((q, i) => {
             const answer = recorded?.answers[i]?.trim();
-            const hint = !recorded ? suggestions[i] : null;
             return (
               <li key={q.id} className="text-pretty">
                 <span className={answer ? "font-semibold" : undefined}>{q.text}</span>
-                {answer ? (
+                {answer && (
                   <div className="mt-0.5 text-foreground">
                     <RichBlocks text={answer} blockClassName="mb-1 last:mb-0" />
                   </div>
-                ) : hint && !hint.text ? (
-                  // Nothing to draft from, said plainly instead of a suggestion.
-                  <p className="mt-0.5 text-meta text-tertiary">{hint.from}.</p>
-                ) : hint?.text.includes("\n") ? (
-                  <div className="mt-0.5 text-muted-foreground">
-                    <span className="text-tertiary">Suggested</span> <span className="text-meta text-tertiary">{hint.from}</span>
-                    <RichBlocks text={hint.text} blockClassName="mb-1 last:mb-0" />
-                  </div>
-                ) : hint ? (
-                  <p className="mt-0.5 text-muted-foreground">
-                    <span className="text-tertiary">Suggested:</span> {hint.text} <span className="text-meta text-tertiary">{hint.from}</span>
-                  </p>
-                ) : null}
+                )}
               </li>
             );
           })}
@@ -111,7 +99,7 @@ export function KickoffAnswers({
             </ul>
           </section>
         )}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1">
           {canWrite && (
             <Button
               type="button"
@@ -122,7 +110,7 @@ export function KickoffAnswers({
                 setMode("answers");
               }}
             >
-              {recorded ? "Edit the answers" : "Record the answers"}
+              {recorded ? "Edit the answers" : `Answer the ${questions.length} kick-off questions`}
             </Button>
           )}
           {editQuestions && (

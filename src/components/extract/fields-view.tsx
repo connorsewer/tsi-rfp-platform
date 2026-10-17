@@ -11,7 +11,7 @@ import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ function StatusChip({ f }: { f: FieldView }) {
   // suggestion until a person confirms it, never the green a confirmation gets.
   if (f.status === "missing") return <span className="text-table text-muted-foreground">Not in the package</span>;
   // Found is most rows' state, so it reads as quiet text; the chips are kept for the rows that differ.
-  if (f.status === "found") return <span className="text-table text-muted-foreground">Not confirmed</span>;
+  if (f.status === "found") return <span className="text-table text-tertiary">Not confirmed</span>;
   // A person's confirmation is a named decision, not a verdict: the solid neutral chip with their name (DESIGN.md Color).
   if (f.status === "human_confirmed") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} by={f.confirmed_by ?? undefined} />;
   return <GovernanceChip {...e} />;
@@ -121,7 +121,15 @@ export function FieldsView({
             ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
             : "Only a found field above the confidence bar reaches the RFP on its own."}
         </p>
-        <div className="@2xl:ml-auto">{toolbar}</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
+          {toolbar}
+          {/* The act for the fields the package doesn't state; the count itself stays in the tab badge. */}
+          {missing > 0 && !missingOpen && (
+            <Button variant="outline" onClick={() => setShowMissing(true)}>
+              Fill the missing ones
+            </Button>
+          )}
+        </div>
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
@@ -136,7 +144,9 @@ export function FieldsView({
               <TableHead hide="3xl" className="w-[148px]">
                 Confidence
               </TableHead>
-              <TableHead className="w-[7.5rem] @2xl:w-[200px]">Status</TableHead>
+              <TableHead hide="2xl" className="w-[200px]">
+                Status
+              </TableHead>
               {showSource && (
                 <TableHead hide="2xl" className="w-[132px]">
                   Source
@@ -175,19 +185,26 @@ export function FieldsView({
                     }}
                     className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
                   >
-                    <TableCell className="max-w-0 truncate whitespace-nowrap">
+                    <TableCell className="max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal">
                       <RowLink param="field" id={f.id} onOpen={() => openRow(f.id)}>
                         {fieldLabel(f.name)}
                       </RowLink>
                     </TableCell>
-                    <TableCell className={cn("max-w-0 truncate whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
+                    <TableCell className={cn("max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
+                      {/* Below @2xl the Status column is gone: its word goes under the value. */}
+                      {f.status !== "missing" && (
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
+                          <StatusChip f={f} />
+                          {f.status !== "human_confirmed" && <ConfidenceMeter value={f.confidence} score={false} />}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell hide="3xl" className="whitespace-nowrap">
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
                       {f.status === "missing" || f.status === "human_confirmed" ? null : <ConfidenceMeter value={f.confidence} score={false} />}
                     </TableCell>
-                    <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
+                    <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
                       {/* The value cell already says "Not in the package"; the status column carries only real states. */}
                       {f.status === "missing" ? null : <StatusChip f={f} />}
                     </TableCell>
@@ -209,17 +226,6 @@ export function FieldsView({
                 </Fragment>
               );
             })}
-            {missing > 0 && !missingOpen && (
-              <TableFullRow colSpan={columns + 1}>
-                  {/* DESIGN.md Empty states: the sentence ends in its act. Change 17: the count and the act, not the list of names. */}
-                  <p className="text-table text-pretty text-muted-foreground">
-                    {missing === 1 ? "1 field" : `${missing} fields`} not in the package ·{" "}
-                    <button type="button" onClick={() => setShowMissing(true)} className={LINK_INLINE}>
-                      Fill them in
-                    </button>
-                  </p>
-              </TableFullRow>
-            )}
           </TableBody>
         </Table>
       )}

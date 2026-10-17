@@ -85,6 +85,8 @@ export default async function PeoplePage() {
   const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
   const current = people.filter((p) => !p.left);
   const picks = current.map((p) => ({ id: p.person_id, name: p.name }));
+  // Owns and Backs up say nothing while every value is 0 (rule 7): they come back with the first subject area.
+  const showCounts = people.some((p) => p.owns > 0 || p.backs > 0);
   const away = current.filter((p) => isAway(p, today)).length;
   const bare = order.filter((d) => !byDomain.has(d));
   // Two gaps, counted apart so neither clashes with the area count: areas short of a person, and topics with no area at all.
@@ -93,7 +95,7 @@ export default async function PeoplePage() {
 
   if (people.length === 0) {
     return (
-      <PageFrame width="reading">
+      <PageFrame width="full">
         <PageHeader title="People" />
         <EmptyState
           icon={Users}
@@ -106,7 +108,7 @@ export default async function PeoplePage() {
   }
 
   return (
-    <PageFrame width="reading">
+    <PageFrame width="full">
       <PageHeader
         title="People"
         meta={
@@ -121,14 +123,6 @@ export default async function PeoplePage() {
                 </TextLink>
               </>
             )}
-            {bare.length > 0 && (
-              <>
-                {" · "}
-                <TextLink href="#areas-h">
-                  {bare.length} library {bare.length === 1 ? "topic has" : "topics have"} no area yet
-                </TextLink>
-              </>
-            )}
           </>
         }
       />
@@ -140,10 +134,17 @@ export default async function PeoplePage() {
         actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
       >
         {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the body says so and the band keeps the add. */}
-        {areas.length === 0 && <EmptyState icon={Network} className="px-4" title="No subject areas yet." />}
+        {areas.length === 0 && (
+          <EmptyState
+            icon={Network}
+            className="px-4"
+            title={bare.length > 0 ? `${bare.length} library ${bare.length === 1 ? "topic has" : "topics have"} no area yet.` : "No subject areas yet."}
+          />
+        )}
         {bare.length > 0 && areas.length > 0 && (
-          <p className="px-4 py-3 text-table text-muted-foreground">
-            {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}
+          <p className="flex flex-wrap items-center gap-x-2 px-4 py-2 text-table text-muted-foreground">
+            {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} no area yet.
+            {edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} label="Add a subject area" />}
           </p>
         )}
         {areas.length > 0 && (
@@ -224,7 +225,7 @@ export default async function PeoplePage() {
       <Card
         id="people-h"
         title="Everyone"
-        meta={edits ? "Click a name to edit it" : "A super admin adds and edits people"}
+        meta={edits ? undefined : "A super admin adds and edits people"}
         actions={edits && <PersonDialog trigger="add" save={savePerson} />}
       >
         {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
@@ -235,12 +236,16 @@ export default async function PeoplePage() {
               <TableHead hide="3xl" className="w-40">
                 Department
               </TableHead>
-              <TableHead hide="2xl" numeric className="w-20">
-                Owns
-              </TableHead>
-              <TableHead hide="2xl" numeric className="w-20">
-                Backs up
-              </TableHead>
+              {showCounts && (
+                <>
+                  <TableHead hide="2xl" numeric className="w-20">
+                    Owns
+                  </TableHead>
+                  <TableHead hide="2xl" numeric className="w-20">
+                    Backs up
+                  </TableHead>
+                </>
+              )}
               {accounts && (
                 <TableHead hide="2xl" className="w-40">
                   Sign-in
@@ -252,7 +257,7 @@ export default async function PeoplePage() {
                 </TableHead>
               )}
               {/* The away control's width, not more, so Name keeps at least 160 px at 1440. */}
-              <TableHead numeric className="w-44 @max-2xl:w-[50%]">
+              <TableHead numeric className="w-44 @max-2xl:w-28">
                 <span className="sr-only">Away</span>
               </TableHead>
             </TableRow>
@@ -271,12 +276,17 @@ export default async function PeoplePage() {
                       )}
                     </span>
                   </Tip>
+                  {p.department && <span className="block truncate pl-8 text-meta text-muted-foreground @3xl:hidden">{p.department}</span>}
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
                   <span className="block truncate text-muted-foreground" title={p.department ?? undefined}>{p.department ?? "Not set"}</span>
                 </TableCell>
-                <TableCell hide="2xl" numeric>{p.owns || <span className="text-tertiary">0</span>}</TableCell>
-                <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                {showCounts && (
+                  <>
+                    <TableCell hide="2xl" numeric>{p.owns || <span className="text-tertiary">0</span>}</TableCell>
+                    <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                  </>
+                )}
                 {accounts && (
                   <TableCell hide="2xl" className="max-w-0 py-1">
                     {/* Sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
