@@ -1,10 +1,12 @@
 import { AssignEverySuggestion, OwnerSuggestionList } from "@/components/library/owner-suggestions";
 import { countGrouped } from "@/lib/format/count";
-import { fmt, topicLabel } from "@/components/library/labels";
+import { topicLabel } from "@/components/library/labels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { UserRound } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
@@ -34,11 +36,16 @@ export default async function SuggestedOwnersPage() {
       <PageHeader
         title="Suggested owners"
         meta={
-          s.groups.length
-            ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business`
-            : uncovered.length
-              ? `${countGrouped(uncovered.length, "topic")} with no expert yet`
-              : "Nothing to assign"
+          [
+            s.groups.length
+              ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business`
+              : uncovered.length
+                ? `${countGrouped(uncovered.length, "topic")} with no expert yet`
+                : null,
+            s.no_topic > 0 ? `${countGrouped(s.no_topic, "entry", "entries")} with no topic yet` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "Nothing to assign"
         }
       />
       {s.groups.length ? (
@@ -54,8 +61,8 @@ export default async function SuggestedOwnersPage() {
             </div>
           )}
         </Card>
-      ) : (
-        // With an empty SME map "every entry has an owner" was true only because the map covered nothing.
+      ) : !mapped && uncovered.length > 0 ? null : (
+        // The topics card below says the same thing and carries the link. With an empty SME map "every entry has an owner" was true only because the map covered nothing.
         <Card id="experts-h" title="By expert" bodyClassName="px-4">
           <EmptyState
             icon={UserRound}
@@ -65,27 +72,23 @@ export default async function SuggestedOwnersPage() {
           />
         </Card>
       )}
-      {(uncovered.length > 0 || s.no_topic > 0) && (
+      {uncovered.length > 0 && (
         <Card
           id="unmapped-h"
-          title="Not on the expert map"
-          meta={s.no_topic > 0 ? `${countGrouped(s.no_topic, "entry", "entries")} with no topic yet` : undefined}
+          title="Topics with no expert"
+          meta={countGrouped(uncovered.length, "topic")}
+          actions={<Link href="/settings/people" className={buttonVariants({ variant: "outline", size: "sm" })}>Open the expert list</Link>}
         >
-          {uncovered.length > 0 && (
-            <div className="flex flex-col gap-2 p-4">
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-table">
-                {uncovered.map(([d, n]) => (
-                  <li key={d}>
-                    <TextLink href={`/content?topic=${encodeURIComponent(d)}`} className="text-table">
-                      {topicLabel(d)}
-                    </TextLink>{" "}
-                    <span className="text-muted-foreground tabular-nums">{fmt(n)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-meta text-muted-foreground">Add someone for these topics to the expert list to get suggestions for them.</p>
-            </div>
-          )}
+          <ul className="divide-y divide-divider text-table">
+            {uncovered.map(([d, n]) => (
+              <li key={d} className="flex items-baseline justify-between gap-3 px-4 py-2">
+                <TextLink href={`/content?topic=${encodeURIComponent(d)}`} className="min-w-0 truncate text-table">
+                  {topicLabel(d)}
+                </TextLink>
+                <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{countGrouped(n, "entry", "entries")}</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
     </PageFrame>

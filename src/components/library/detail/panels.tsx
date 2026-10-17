@@ -694,6 +694,7 @@ export function SideFacts({
   const stale = stalenessOf(item);
   const used = usageWords(item, "");
   const mark = restrictedOf(item.metadata);
+  const oneClientShown = !!oneClientMark(item.metadata) || oneClientRead(item.metadata, item.content_hash);
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
@@ -750,20 +751,20 @@ export function SideFacts({
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
-          <Fact k="Restricted">{mark ? <span className="text-pretty">Yes, {restrictedWords(mark)}</span> : missing("No")}</Fact>
-          {restricted && (
-            <>
-              <dt className="sr-only">Change restriction</dt>
-              <dd className="col-start-2 flex flex-col">{restricted}</dd>
-            </>
+          {/* Rule 7: "No" is the norm for both, so a row shows only when it is set; the acts share one line. */}
+          {mark && <Fact k="Restricted"><span className="text-pretty">Yes, {restrictedWords(mark)}</span></Fact>}
+          {oneClientShown && (
+            <Fact k="One client">
+              <OneClientWords metadata={item.metadata} contentHash={item.content_hash} roster={roster} />
+            </Fact>
           )}
-          <Fact k="One client">
-            <OneClientWords metadata={item.metadata} contentHash={item.content_hash} roster={roster} />
-          </Fact>
-          {oneClient && (
+          {(restricted || oneClient) && (
             <>
-              <dt className="sr-only">Change whether it was written for one client</dt>
-              <dd className="col-start-2 flex flex-col">{oneClient}</dd>
+              <dt className="sr-only">Marks on this entry</dt>
+              <dd className="col-start-2 flex flex-wrap gap-x-3">
+                {restricted}
+                {oneClient}
+              </dd>
             </>
           )}
         </dl>
