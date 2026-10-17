@@ -47,7 +47,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </TextLink>
         )),
-        <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} untagged={cleanup.changed + cleanup.untagged} />,
+        <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} untagged={cleanup.changed + cleanup.untagged} reread={cleanup.reread} />,
       ]}
     />
   );

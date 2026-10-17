@@ -20,12 +20,15 @@ export function AddMenu({
   add,
   upload,
   untagged = 0,
+  reread = 0,
 }: {
   create: (input: { title: string; body: string }) => Promise<Result>;
   add: (fd: FormData) => Promise<Result>;
   upload: (fd: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
   /** Entries the AI cleanup would tag (never tagged or changed since); the menu offers the run only when there are some. */
   untagged?: number;
+  /** Flagged dates the same run reads again; with nothing to tag the item offers that instead. */
+  reread?: number;
 }) {
   const [open, setOpen] = useState<"entry" | "document" | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -50,10 +53,10 @@ export function AddMenu({
             <FileUp aria-hidden />
             Upload from Word
           </DropdownMenuItem>
-          {untagged > 0 && (
+          {(untagged > 0 || reread > 0) && (
             <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(CLEANUP_EVENT))}>
               <Tags aria-hidden />
-              Tag {countGrouped(untagged, "entry", "entries")}
+              {untagged > 0 ? `Tag ${countGrouped(untagged, "entry", "entries")}` : `Read ${countGrouped(reread, "flagged date", "flagged dates")} again`}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
