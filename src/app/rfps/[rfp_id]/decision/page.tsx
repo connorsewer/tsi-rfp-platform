@@ -18,6 +18,8 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
+import { rfpFrameForPage } from "@/lib/rfp/frame";
+import { rfpOverview } from "@/lib/rfp/overview";
 import { PageFrame } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -34,7 +36,7 @@ import { planFor } from "@/lib/decide/plan";
 import { buttonVariants } from "@/components/ui/button";
 import { ContractTermsList } from "@/components/decide/contract-terms";
 import { decisionRecord } from "@/lib/decide/decision-record";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { me, myActs, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
@@ -89,6 +91,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   if (!v) notFound();
   const { record, lessons, themesByBid, terms, last } = await decisionRecord(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
+  // The past-bid and library shares moved here from Overview's analysis card; same read, nothing recomputed.
+  const frame = rfpFrameForPage(db, rfp_id);
+  const fit = (frame && rfpOverview(db, rfp_id, { frame, yours: await myActs() })?.analysis?.fit) || [];
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
@@ -364,7 +369,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // A section with nothing in it folds into one quiet line at the foot of Evidence and audit, so
   // the page leads with what decides.
   const hasMissing = pkg.missing_information.length > 0 || pkg.material_assumptions.length > 0;
-  const hasSimilar = record.lines.length > 0 || !!last;
+  const hasSimilar = record.lines.length > 0 || !!last || fit.length > 0;
   const hasAudit = runs.length > 0 || events.length > 0;
   let tailN = 5;
   const nMissing = hasMissing ? ++tailN : undefined;
@@ -553,6 +558,19 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
             {hasSimilar && (
               <Section n={nSimilar} id="s-track-record" title="Similar past bids">
+                {fit.length > 0 && (
+                  <ul className="flex flex-col gap-2 border-b border-divider p-4 @3xl:grid @3xl:grid-cols-3 @3xl:gap-6">
+                    {fit.map((f) => (
+                      <li key={f.label} className="flex min-w-0 flex-col gap-1">
+                        <span className="flex justify-between gap-3 text-table">
+                          <span className="min-w-0 truncate text-muted-foreground">{f.label}</span>
+                          <span className="shrink-0 font-semibold tabular-nums">{f.value}</span>
+                        </span>
+                        {f.share !== null && <Meter value={f.share} label={f.label} barClassName="w-full" className="w-full" />}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
               </Section>
             )}

@@ -1,9 +1,11 @@
 import { Avatar } from "@/components/tsi/avatar";
 import { Card } from "@/components/tsi/card";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { OutsideWords } from "@/components/tsi/outside-words";
 import { TextLink } from "@/components/tsi/text-link";
 import type { OverviewAnalysis, OverviewBrief, OverviewVerdict } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
+import { ScopeCite } from "./scope-cite";
 import { SystemMark } from "./system-mark";
 
 /**
@@ -109,6 +111,17 @@ function BriefLine({ name, brief }: { name: string; brief: OverviewBrief }) {
   return (
     <div id="ov-brief" className="flex flex-col gap-0.5">
       <p className="text-body font-semibold text-pretty">{name}</p>
+      {brief.scope && (
+        <OutsideWords from="the buyer’s" className="max-w-measure">
+          <span className="text-table text-muted-foreground">{brief.scope.text}</span>
+          {brief.scope.ev && (
+            <>
+              {" "}
+              <ScopeCite ev={brief.scope.ev} file={brief.scope.file} locator={brief.scope.locator} />
+            </>
+          )}
+        </OutsideWords>
+      )}
       {(issuer || facts.length > 0) && (
         <p className="flex flex-wrap gap-x-3 text-table text-muted-foreground">
           {issuer && <span>{issuer}</span>}
