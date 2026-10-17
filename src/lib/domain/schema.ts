@@ -27,7 +27,7 @@ export const people = sqliteTable("people", {
   rfp_responsibility: text(),
   /** D-022. Last day away (inclusive), ISO date. Questions route to the backup until then. */
   away_until: text(),
-  /** D-164. The IANA zone this person reads times in; null follows the workspace's zone. */
+  /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
   created_at: now().notNull(),
 });
