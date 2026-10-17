@@ -3,8 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { applyZohoImport, planZohoImport, type CrmImportPlan, type CrmImportResult } from "@/lib/rfp/zoho-import";
 import { CRM_SYNC_ACTOR, type CrmAdapter } from "./adapter";
-import { applyCrmWriteBack, crmWriteStarted, planCrmWriteBack, writeSummary } from "./write-back";
-import { crmWriteSwitchedOff } from "./write-switch";
+import { applyCrmWriteBack, crmUsers, crmWriteStarted, planCrmWriteBack, writeSummary } from "./write-back";
+import { crmOwnedWrites, crmWriteSwitchedOff } from "./write-switch";
 
 /**
  * D-136 phase 1: the CRM feeds the app. A sync reads every RFP record from the CRM and runs
@@ -84,7 +84,9 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
     // D-139. The rows just read are what the CRM holds now; the app writes only what differs.
     // A super admin's off switch on Settings › CRM stops it too.
     if ((opts.write ?? process.env.CRM_WRITE !== "off") && !crmWriteSwitchedOff(db) && crmWriteStarted(db)) {
-      const writePlan = planCrmWriteBack(db, rows);
+      // D-249: the CRM's users name the Proposal Lead and RFP Analyst; read only while those are written.
+      const users = crmOwnedWrites(db).on ? await crmUsers(adapter) : [];
+      const writePlan = planCrmWriteBack(db, rows, { users });
       if (writePlan.counts.fields > 0) {
         const wrote = await applyCrmWriteBack(db, adapter, writePlan, CRM_SYNC_ACTOR, "integration");
         lastRun = { at, ok: wrote.failed.length === 0, message: `${lastRun.message} ${writeSummary(wrote)}` };

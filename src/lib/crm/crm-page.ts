@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { crmSyncStarted, lastCrmSync } from "./sync";
 import { crmWriteStarted } from "./write-back";
-import { crmWriteSwitch } from "./write-switch";
+import { crmOwnedWrites, crmWriteSwitch } from "./write-switch";
 import { crm } from "./zoho";
 
 /** The counts an import records (`zoho.rfps_imported`), as Last import shows them. */
@@ -25,5 +25,7 @@ export function crmPage(db: Db) {
   const sw = crmWriteSwitch(db);
   const off = sw.env_off || sw.off;
   const run = last?.metadata as CrmImportRun | null | undefined;
-  return { linked, last, connected, started, writing, auto, sw, off, run };
+  // D-249. Signet's own fields have their own switch, off until a super admin turns it on.
+  const owned = crmOwnedWrites(db).on;
+  return { linked, last, connected, started, writing, auto, sw, off, run, owned };
 }

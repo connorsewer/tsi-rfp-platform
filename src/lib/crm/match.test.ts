@@ -146,7 +146,7 @@ describe("Same RFP? (D-148)", () => {
     db.update(rfp_opportunities).set({ submission_deadline: "2026-10-15T15:30:00.000Z" }).where(eq(rfp_opportunities.rfp_id, mine.rfp_id)).run();
     const later = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows).rows.find((r) => r.record_id === "700216")!;
     expect(later.changes.map((c) => c.label)).toContain("Due Date");
-    await applyCrmWriteBack(db, crm.adapter, { rows: [later], counts: { records: 1, fields: later.changes.length, held: 0 } }, "connor");
+    await applyCrmWriteBack(db, crm.adapter, { rows: [later], counts: { records: 1, fields: later.changes.length, held: 0, waiting: 0 }, owned_on: false }, "connor");
     expect(crm.sent).toEqual([expect.objectContaining({ id: "700216" })]);
   });
 
