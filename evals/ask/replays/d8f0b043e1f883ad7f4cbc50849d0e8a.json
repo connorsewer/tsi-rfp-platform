@@ -1,0 +1,73 @@
+{
+ "key": "d8f0b043e1f883ad7f4cbc50849d0e8a",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03bfc8a88a098c3f006ad2d1496d7887d2a1475b1151107d73",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03bfc8a88a098c3f006ad2d1496d7887d2a1475b1151107d73",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03bfc8a88a098c3f006ad2d1496d7887d2a1475b1151107d73",
+   "delta": "The Debrief currently records this RFP as **lost**, and its CRM status is **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record the outcome again under your name. Choose **won** and complete its fields yourself, then press it. Nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03bfc8a88a098c3f006ad2d1496d7887d2a1475b1151107d73",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03bfc8a88a098c3f006ad2d1496d7887d2a1475b1151107d73",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8554,
+     "noCache": 3,
+     "cacheRead": 8332,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8554,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 8332
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8644
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03bfc8a88a098c3f006ad2d1485b1087d2837faf8ec8844fd4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -497,6 +497,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
       answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
+      change_accept_approve: { ...any, change_id: "chg-1", seen_version: null },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
       sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },

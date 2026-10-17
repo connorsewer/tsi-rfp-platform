@@ -1,0 +1,73 @@
+{
+ "key": "383ae0de83c31eb2e83bab9abc1e8cfb",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f44a76d7482d2a3006ad2cc7c914887d29ac5d534718bb407",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f44a76d7482d2a3006ad2cc7c914887d29ac5d534718bb407",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f44a76d7482d2a3006ad2cc7c914887d29ac5d534718bb407",
+   "delta": "I couldn’t find a named buyer contact for the City of Maple Ridge RFP. The package names the City and BC Bid as the submission portal, but its file does not name a contact. [[/rfps/⟨id:1⟩/package]][[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f44a76d7482d2a3006ad2cc7c914887d29ac5d534718bb407",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f44a76d7482d2a3006ad2cc7c914887d29ac5d534718bb407",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14904,
+     "noCache": 3,
+     "cacheRead": 14211,
+     "cacheWrite": 690
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14904,
+     "input_tokens_details": {
+      "cache_write_tokens": 690,
+      "cached_tokens": 14211
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15030
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f44a76d7482d2a3006ad2cc7b898887d2a0fd2e923e42098f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

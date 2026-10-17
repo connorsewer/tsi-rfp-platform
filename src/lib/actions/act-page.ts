@@ -23,6 +23,8 @@ export const ACT_PAGE: Record<string, string> = {
   answer_revise_version: "/rfps/[rfp_id]/drafting",
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
+  destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
+  change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
   // D-233: a picture from a Word copy is decided on its upload's Changes from Word, never in Ask.
   word_picture_decide: "/rfps/[rfp_id]/export/changes/[import_id]",

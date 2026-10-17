@@ -1,0 +1,93 @@
+{
+ "key": "ed5a7c42e0aa57ad8b1ae50193d21136",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06f3ab11c4d2dd55006ad2d0f3d94087d2bc0c480b4847e882:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06f3ab11c4d2dd55006ad2d0f3d94087d2bc0c480b4847e882",
+     "reasoningEncryptedContent": "gAAAAABq0tDzSVZUsX1MaaIB_sEaeu3uvTzIF6UGm9rH97N269r6iV0bGEbliSFAjVAU_hM3zvlJe8K7J3gExUc25HAZV6nBIlUSRlCPxzNfbXdlMF7vNTmxLofFz9DVDmG8JOi7q-VVlP-wejZJGj7DHg5dK9Maiic0vNAWM3De_bBVQhJvBJen1yiZ9-qbqQ0WKjP7yO0Ows8g9g020lxE8of9eEPy4X9PWm4sYxdlEprotGZxo5k4VKMgfwQ71TE1fS1cIwbpHWa-8ggxJ1bYGZhTe8O-K2GTOeTR8px_GCiXLOWR3TGT06jZRG4hknv05sMo25Nm_SX-oxl0LQRIE-P4QPNdT_DRj5Xu73wOp3YXRnHjbUZ7wlBSlf-oIs3vZHaB4DFtaXQPnG6zbuhh7zarEMfs7H1sa5_-mTemJ8ie4opMkqpYVqAMX6810yHRcim1Jj_U4FJMHxldvCPSpNBXvFvjrr4VwGm9fRR0jTIdmVfL0hOTtiYAyCPLsHSDJlnbJ-n_iTFRFS89nH8gC0wAsgPpIDvIt7l1-fyAWjgNyXE1_pwBlfHVG8Xac71X5oPEyva-_1pQd6WLdZzMWgjxPEp1JusKRtiZtjUh58OHoR-iM_cQPYhxBCImBMFT0EsC61UlOB_mqMBzjXk-G9grDzRODtjcCYc-asCdzXP_fKmSPM7ASJy9rrI3bijfgxyMSzT9L4sQiqotPDKDEYiLAP3YZ3J6aqwed0zVNlhdwxIuRN_ZaeBAGOLH1t18tJFscLp0D1vPtLTWR1R6PzXJ6k-vUJca4qGNiUAqFVSP9Td1Z_59S0O8erT5VeQKId6zWxbjTJjkVjrQFYFYja3tvUsTYUUsPTh8XOtsI_vSdReFlc56kiDu1rTK9oKk56qWcmkEYpQnX_WmCZeSFPmue5QEbDgAOCS6WNlOVyqA8CZhfyZSFqTgBaOxBc4oaVFaQ4_mREr4GrbHa7n0S1I0YaQ97LwMz7BMlp-zfRCkx0BIrb_yHCPybRFLHPi-o0AtaFZY7wawExJIJRUhe8OiubvhoeV-4YOqcuYwM6CNA7yIn0v_dLz-qIb5npuNQuB91c-_DU9ebGk2rzT5K7BQQZA69uqwMiCAv82r4rDAYksccozXtMqMbdBAHqdFEn0TYSKaaxCOIg7YRVxRycZXd38I4vmzyv0v77O5h0dbkci-EjJc8-24YEQPFcGhmX1XItaS"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06f3ab11c4d2dd55006ad2d0f3d94087d2bc0c480b4847e882:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06f3ab11c4d2dd55006ad2d0f3d94087d2bc0c480b4847e882",
+     "reasoningEncryptedContent": "gAAAAABq0tD0LaKx2x4dWtLFfnGUnYBTetp-i6t8MozyGhB82CCN6KT5o9Bs_s5oigMARY5Znlw5LNOSZu4EVHENYHX4BKmlIDVt7fJflbZjWlsPFCmJPpWBC9_P2zbyOLLelvVdCLksUCc6chxGb4YYQMs7W8NEIU5L0uYFO4-yytL2_6P7UmOrLOXBxZGLndT1J9eJGZkE2-i9mhiZMhcTyPVrzKZIykbbm9e-cmIFG0UamCD-qcjMNXWDHdGqS4P6euroTytrZ9xaFTXKkvEMupSPNbHRkpPVerXrStI58FkKUeIwuzGZUconEgUDN1OXlJ0yNa6DgoO2LY2jpDQ8gptbSTjYMD8hJbdG6aT6NKM1nnTJXyKKxuV640u3m5XscyUMVcDJY0cYrkqiLOgq3Wu6URdWl4f07BWCjZ8ZVNNrJ0O3Qqij515Y3_qZt42JEQP1H9N9pQvD05_z5Te6cVgah6H5jhvOJassHEHW94BHCfeXQSAF91G74zw9cmU4rhLV6p9bq82zQiBDN_yYqMFxw29ajyGRjf7Awdxf6drEXAmmyWg28gb7SyyCvYbnMS7WKA_OOKz-0xFZ8xcCMc2-R0ddh1eYnMU9AJfP7gFGRRNxdzD-f8ZQ51AyoHiKJi10mEpEEcgGH5VS3zmWtji7QacrtwTE6humioocE79gNuxQ_G09G5z5E6thlEDQ0Zcg8cnU5CS-qortgss10zuTcCrP4HCmBGW5PPHHer887Tr0-SYyFADqpJy5NH0Z9l7hvwzRNrQQrvIFI8KaUeEyxk1buIhgnRcyy1_PV0Z7hW62_FfdKWLlBnYV6KVW30IaejgXo64xhINogPLWJEbcf_7g0hlDP-vf79pd1tQBhjSjOAcsmXgMjjUNl5dUrRmB8ljvjEyH0P9PKJdymiVKelZwM1Ycn4KnMMmXZt8ax5kcAPse83QdLNGfFxu3hdE017crvctgIsP1OjB35bMoipKZaLQo0QHfw_IEGE_yQ_zquv5VuY9gVRxqWpBrh3xAPKxKImBbtxIecP1M71MuvVxxd8WvbpaWgN9X1CvDfVBEjL-YrvSgG2Ug8ZHQRrOhJL3pJCie7pQwZwQCFmMeV8qow5njEXzp0FOeUyQ7JN2z_wVyfiU-IjrALPQ7RkMHar7jnHXDMciUi5xvvAFLuLwyicYtOh5_uU2bLI7gGyCxun7raXm0xNmOSWYZVbooykw5HWqH5Vzs1Zd__sihnXxxLMZXfYA2vwCKqJGWxCfq8yHwCCkbyrOpsiWW6J89QdnGkeKTsH22vZOV4H6_Xm3Jxd1xWo0_kEo4vjqM7uP9xGmwuvhOhB7c6sI0LXGvxaahVfFWrf_LTpdTgDLps3Wfch-2STlN5RcyXlfManRBHy0iJ0YE0H1WtU-Otyddeor7pzMmJoYF5OE2mnRiLJgIsZqsNWRQCs7VOqQfz5BUONlf0mEOno127lVT8DY0uWsPTP0Br0x404RSaki6kaQUNWWowqTLYgggIfDY20ntdjH3MB3tmDvF8n5PuZjigl5p3_QcGbksutZgddAqBPIfBSAvAfUKItJlM5Jw-B5DBZ7udaOSZiFcR9CQWoEGIL0_PFDYoMjSRPzCl3qTvQ7P3LDyPbTn_iczti8vE2wrLY9307EyYlg_t7SZe0kIAOog"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f3ab11c4d2dd55006ad2d0f41cb087d2844794b282100ade",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f3ab11c4d2dd55006ad2d0f41cb087d2844794b282100ade",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f3ab11c4d2dd55006ad2d0f41cb087d2844794b282100ade",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. The answer needs to establish that TSI can meet that requirement; the question does not ask for a particular document or format. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f3ab11c4d2dd55006ad2d0f41cb087d2844794b282100ade",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f3ab11c4d2dd55006ad2d0f41cb087d2844794b282100ade",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12530,
+     "noCache": 3,
+     "cacheRead": 12233,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 106,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 12530,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cached_tokens": 12233
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 12655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f3ab11c4d2dd55006ad2d0f3020c87d2b92fb0680ad0841a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

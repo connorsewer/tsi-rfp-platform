@@ -6,7 +6,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { Card } from "@/components/tsi/card";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
-import { decideRfpChange, placeChangeAction, placeFactAction } from "../../../drafting/actions";
+import { acceptApproveRfpChange, decideRfpChange, placeChangeAction, placeFactAction } from "../../../drafting/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import fs from "node:fs";
 import path from "node:path";
@@ -59,7 +59,7 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         )}
       </Card>
       {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
-      <WordChanges rfpId={rfp_id} importId={import_id} pictures={pictures} rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
+      <WordChanges rfpId={rfp_id} importId={import_id} pictures={pictures} rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} acceptApprove={acceptApproveRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
     </div>
   );
 }

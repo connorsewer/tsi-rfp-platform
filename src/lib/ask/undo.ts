@@ -14,6 +14,7 @@ import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
+import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
@@ -72,6 +73,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
+  ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
   ...PROPOSAL_REVERSERS,

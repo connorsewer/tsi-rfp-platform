@@ -6,6 +6,7 @@ import { crmPreview } from "@/lib/export/crm";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { exportPlaces } from "@/lib/export/places";
 
 function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
   return db
@@ -47,7 +48,9 @@ export function exportPage(db: Db, rfp_id: string) {
   const preview = crmPreview(db, rfp_id);
   const uploads = documentImportsFor(db, rfp_id);
   const approvedCount = questions.length - open.length;
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount };
+  // D-250: what goes out where, so each place gets its own file and the pre-flight names suggestions still open.
+  const places = exportPlaces(db, rfp_id);
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

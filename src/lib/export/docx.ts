@@ -10,6 +10,7 @@ import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./path
 import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
@@ -36,8 +37,11 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const ordered = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(ordered);
   const levels = headingLevels(ordered);
+  // D-250: a question a person sent somewhere other than Word goes out there, so it isn't here, approved or open.
+  const places = destinations(db, rfp_id);
+  const elsewhere = (id: string) => leavesWord(places.get(id));
   const rows = ordered
-    .filter((requirement) => approved.has(requirement.requirement_id))
+    .filter((requirement) => approved.has(requirement.requirement_id) && !elsewhere(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
   const answeredIds = new Set(rows.map((r) => r.requirement.requirement_id));
@@ -47,7 +51,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .filter((r) => !answeredIds.has(r.requirement_id));
+    .filter((r) => !answeredIds.has(r.requirement_id) && !elsewhere(r.requirement_id));
 
   // One lookup for every cited source, rather than one per answer.
   const citedIds = [...new Set(rows.flatMap((r) => r.answer.source_content_item_ids))];

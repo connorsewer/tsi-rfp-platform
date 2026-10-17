@@ -231,6 +231,14 @@ const CASES: Record<
   artifact_attach_people: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.resumes.required_artifact_id, content_item_ids: [s.neilsResume.content_item_id] }) },
   // D-210: a form renamed and made due only if comes back as it was, unsorted; a repeat separated folds back in.
   plan_edit_form: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id, name: "Form W-9", timing: "only_if", condition: "if paid by cheque" }), pages: (s) => [`/rfps/${s.rfp_id}/plan`] },
+  // D-250: an exhibit set to upload goes back to the suggestion.
+  exhibit_place_set: {
+    before: async (s) => {
+      s.db.update(S.required_artifacts).set({ kind: "document", timing: "with_bid" }).where(eq(S.required_artifacts.required_artifact_id, s.coi.required_artifact_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, goes_in: "upload" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/plan`],
+  },
   plan_unmerge_form: {
     before: async (s) => {
       s.db.update(S.required_artifacts).set({ merged_into: s.coi.required_artifact_id }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();

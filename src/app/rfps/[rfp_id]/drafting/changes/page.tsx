@@ -9,7 +9,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { changeRows } from "@/lib/export/changes-view";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { eq } from "drizzle-orm";
-import { decideRfpChange, placeChangeAction, placeFactAction } from "../actions";
+import { acceptApproveRfpChange, decideRfpChange, placeChangeAction, placeFactAction } from "../actions";
 
 export const metadata = { title: "Proposed changes · Signet" };
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
           <TextLink href={`/rfps/${rfp_id}/drafting`} className="w-fit text-table">
             Back to Draft
           </TextLink>
-          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
+          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} acceptApprove={acceptApproveRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
         </>
       )}
     </div>

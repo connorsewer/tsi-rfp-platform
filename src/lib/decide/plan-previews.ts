@@ -106,6 +106,23 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
   };
 }
 
+/** D-250: where an exhibit goes out, a Word appendix or a file we upload; null hands it back to the suggestion. */
+export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; goes_in: string | null }): Preview {
+  const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
+  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document isn't on this RFP's list. Read Plan & assign again for its id.");
+  if (a.kind !== "document") return nope(`${quoted(a.name)} isn't under Exhibits. Move it there first.`);
+  const after = i.goes_in || null;
+  if (after !== null && after !== "appendix" && after !== "upload") return nope("Pick appendix (a Word appendix) or upload (a file we upload), or null for the suggestion.");
+  if (after === a.goes_in) return nope(after ? `Nothing changed: ${quoted(a.name)} already goes in that way.` : "Nothing changed: nobody had set where it goes.");
+  const words = (v: string | null) => (v === "upload" ? "A file we upload" : v === "appendix" ? "Word appendix" : "The suggestion");
+  return {
+    says: after === "upload" ? `Upload ${quoted(a.name)} separately and leave it out of the Word appendices` : after === "appendix" ? `Put ${quoted(a.name)} in the Word appendices` : `Hand ${quoted(a.name)} back to the suggested place`,
+    shows: { document: a.name, before: words(a.goes_in), after: words(after) },
+    versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.goes_in) },
+    from: "buyer_file",
+  };
+}
+
 const DUE_WORDS: Record<string, string> = { with_bid: "with the bid", on_award: "on award", only_if: "only if" };
 const dueWords = (timing: string | null, condition: string | null) => (timing ? `${DUE_WORDS[timing] ?? timing}${timing === "only_if" && condition ? ` ${condition}` : ""}` : "not sorted");
 

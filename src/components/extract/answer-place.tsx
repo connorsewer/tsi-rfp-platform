@@ -35,11 +35,17 @@ const form = (fields: Record<string, string>) => {
  * A set or a confirm, with the shared toast. A confirm offers Undo, which hands the rows it stored
  * back to their suggestion through the same act a person's "Back to the suggestion" uses.
  */
-function useRun(rfpId: string, place?: Act, unread?: Act) {
+function useRun(rfpId: string, place?: Act, unread?: Act, unconfirm?: Act) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
   const back = async (ids: string[]) => {
+    // D-250: one press hands every row back at once, and keeps a row someone placed since.
+    if (unconfirm) {
+      const r = await unconfirm(rfpId, form({ requirement_ids: ids.join(",") }));
+      router.refresh();
+      return r;
+    }
     for (const id of ids) {
       const r = await place!(rfpId, form({ requirement_id: id, destination: "" }));
       if (!r.ok) return r;
@@ -132,8 +138,8 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
  * which stores every suggestion on the RFP under the person's name and offers Undo, and (D-248) a read
  * of the RFP's instructions for where they say answers go, which suggests and confirms nothing.
  */
-export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, confirm, place, read, unread }: { rfpId: string; waiting: number; suggested: number; said: number; instructions: number; confirm: Act; place: Act; read?: Act; unread?: Act }) {
-  const { pending, run } = useRun(rfpId, place, unread);
+export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, confirm, place, read, unread, unconfirm }: { rfpId: string; waiting: number; suggested: number; said: number; instructions: number; confirm: Act; place: Act; read?: Act; unread?: Act; unconfirm?: Act }) {
+  const { pending, run } = useRun(rfpId, place, unread, unconfirm);
   const canRead = !!read && instructions > 0;
   if (!waiting && !canRead) return null;
   return (

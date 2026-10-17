@@ -69,6 +69,13 @@ export const applyDraftingNotesAction = serverAction("drafting_notes_apply", (rf
  */
 export const decideRfpChange = serverAction("change_decide", (rfp_id: string, sent: DecisionInput) => ({ rfp_id, change_id: sent?.change_id, decision: sent?.decision, edited_text: sent?.edited_text, seen_version: sent?.seen_version, resolve: sent?.resolve === true || undefined }));
 
+/** D-250: "Accept and approve", one press for a change to an approved answer, from the changes page. */
+export const acceptApproveRfpChange = serverAction("change_accept_approve", (rfp_id: string, sent: { change_id?: unknown; seen_version?: unknown }) => ({
+  rfp_id,
+  change_id: typeof sent?.change_id === "string" ? sent.change_id : "",
+  seen_version: Number.isSafeInteger(sent?.seen_version) ? (sent.seen_version as number) : null,
+}));
+
 /** Writer view W2: a new variant of the entry, or the entry's next version (sent to its owner when the person doesn't own it). */
 export const placeChangeAction = serverAction("library_place_change", (rfp_id: string, change_id: string, content_item_id: string, home: "variant" | "update") => ({ rfp_id, change_id, content_item_id, home }));
 
