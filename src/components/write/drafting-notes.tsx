@@ -42,7 +42,10 @@ export function DraftingNotes({
   save,
   apply,
   checkConsistency,
+  quiet = false,
 }: {
+  /** D-5: with no notes and nothing to apply, check or review, the line is not drawn; the Document's brief opens the sheet. */
+  quiet?: boolean;
   rfpId: string;
   view: DraftingNotesView;
   /** What one revision costs, when the price is known. */
@@ -72,9 +75,10 @@ export function DraftingNotes({
   const cost = costEach !== null && view.targets ? ` · about $${(costEach * view.targets).toFixed(2)}` : "";
   const firstLine = view.notes.split("\n")[0];
 
+  const idle = quiet && !view.notes && !view.waiting && !view.running && !view.consistency.running && view.consistency.editable <= 1;
   return (
     <>
-      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
+      {!idle && <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
         {view.notes ? (
           <span className="min-w-0 truncate">Notes: {firstLine}</span>
         ) : (
@@ -99,7 +103,7 @@ export function DraftingNotes({
             Review {count(view.waiting, "change")}
           </Link>
         )}
-      </p>
+      </p>}
       <Sheet
         open={open}
         onOpenChange={(next) => {

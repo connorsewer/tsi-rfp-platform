@@ -303,7 +303,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line ("82 without a draft · 1 flagged"), the filter and a scope select only if it has more than one value.
   - List of requirements grouped by section, with the Draft all button above it as a secondary.
   - Detail: id and kind, the question, one acts row (Assign, Ask the buyer, Comment as quiet links), the draft and its buttons.
-- **Not here:** Drafting notes live in the Document's brief. The cost is in the Draft all tooltip. Owner counts are the header's and Plan's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
+- **Not here:** Drafting notes are set from the Document's brief ("Add notes" opens their sheet here); the line under the list shows only once there are notes or changes to review. The cost is in the Draft all tooltip. Owner counts are the header's and Plan's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** List header holds a count line, one filter and one button, before row 1. Detail holds one primary and one secondary. No second ink button on screen.
 
 ### Document · `/rfps/[rfp_id]/drafting/document`
@@ -311,9 +311,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** The lead and reviewers, on each pass.
 - **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
 - **Regions, in order:**
-  - Toolbar on one row: Writing or As it prints, Draft all.
-  - Count line ("82 not drafted"), with the mandatory-instruction note in the same band.
-  - The sheet; runs of missing answers fold to one "Start answers 1.02 to 1.15" row.
+  - Count line ("82 not drafted") with the mandatory-instruction note and the brief's one line (notes, win themes, each a link) in the same band.
+  - Toolbar on one row: Writing or As it prints, Draft all (secondary, its cost in the tooltip).
+  - The sheet; a missing answer is one quiet "Start this answer" link, with no "Not drafted yet" repeated.
 - **Not here:** The brief (buyer, submit-by, notes, win themes) is Overview's; here it is a link. The drafted count belongs to the stage bar.
 - **Budget at 1280:** Two strata above the first requirement. One secondary act. The sheet marks only drafted rows.
 
@@ -369,7 +369,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line and filter.
   - List of answers waiting, then the selected answer with its evidence and the approve form.
 - **Not here:** Writing answers is Draft. Expert answers are on Expert questions.
-- **Budget at 1280:** List about 320 px beside one detail pane; if the list is empty only the sentence shows. One primary.
+- **Budget at 1280:** List about 320 px beside one detail pane; if nothing is waiting, the page is a count line ("1 of 83 approved") and the sentence, with no list column or filter. One primary.
 
 ### Expert questions · `/rfps/[rfp_id]/review`
 - **Job:** Track questions sent to an outside expert and record their answers.

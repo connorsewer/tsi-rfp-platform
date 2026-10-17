@@ -60,6 +60,7 @@ export function AnswerList({
   selectedId: shownId,
   basePath,
   header,
+  status,
   comments = {},
   forYou: forYouIds = [],
 }: {
@@ -67,6 +68,8 @@ export function AnswerList({
   selectedId: string | null;
   basePath: string;
   header: React.ReactNode;
+  /** D-5: the one count line above the toolbar ("82 without a draft · 1 flagged"). */
+  status?: React.ReactNode;
   comments?: Record<string, number>;
   /** Questions with an open comment waiting on the person. */
   forYou?: string[];
@@ -236,6 +239,7 @@ export function AnswerList({
         Skip to the answer
       </a>
       <div className="shrink-0 space-y-2 border-b border-border p-3">
+        {status && <p className="text-pretty text-meta text-tertiary tabular-nums">{status}</p>}
         <label className="relative block">
           <span className="sr-only">Filter by label or words</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tertiary" />
@@ -249,6 +253,8 @@ export function AnswerList({
             className="h-control w-full rounded-sm border border-border-strong bg-surface pr-2 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
         </label>
+        {/* A scope with one value is not drawn (rule 7). */}
+        {shown.length > 1 && (
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. One row; where the words don't fit the pane, a select.
             The shared segmented control, in words (no icon-only filter). */}
@@ -278,6 +284,7 @@ export function AnswerList({
           }))}
         />
         </div>
+        )}
         {header}
       </div>
       <div ref={scrollRef} onKeyDown={rowKeys} className="relative min-h-0 flex-1 overflow-y-auto">
