@@ -580,11 +580,11 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
                 {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
                 {edit && a.place && (
                   <FormMove
-                    label={a.place.value === "upload" ? "Put it in the appendices" : "Upload it separately"}
+                    label={a.place.value === "upload" ? "Put in appendices" : "Upload separately"}
                     move={exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload")}
                   />
                 )}
-                {edit && a.place?.from === "own" && <FormMove label="Back to the suggestion" move={exhibitPlaceAction.bind(null, rfp_id, a.id, "")} />}
+                {edit && a.place?.from === "own" && <FormMove label="Use the suggestion" move={exhibitPlaceAction.bind(null, rfp_id, a.id, "")} />}
               </span>
             )}
           </span>
