@@ -13,6 +13,7 @@ import { Card } from "@/components/tsi/card";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
+import { SettingRow } from "@/components/tsi/setting-row";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { policy } from "@/config/policy";
 import { MODEL_CATALOG, defaultModelFor } from "@/lib/ai-gateway/settings";
@@ -101,7 +102,8 @@ export default async function SystemSettingsPage() {
   // A super admin is warned while there is still room to add space.
   const volumeFull = isSuperAdmin && !!disk && disk.used_pct >= DISK_WARN_PCT;
   const summary = {
-    models: MODEL_TIER.map((t) => `${t === "fast" ? "Fast" : "Reasoning"}: ${tiers[t].model_id}`).join(" · "),
+    // Provider names, never model ids: the ids are inside the row.
+    models: tiers.fast.provider === tiers.reasoning.provider ? `${label(tiers.fast.provider)} runs both tiers` : MODEL_TIER.map((t) => `${label(t)}: ${label(tiers[t].provider)}`).join(" · "),
     search: [
       !meaningOn() ? "Meaning off" : meaning.current >= meaning.entries ? `Meaning on ${meaning.entries.toLocaleString()} entries` : `Meaning ${meaning.current.toLocaleString()} of ${meaning.entries.toLocaleString()}`,
       problems.length === 0 ? "in step" : `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`,
@@ -116,8 +118,9 @@ export default async function SystemSettingsPage() {
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
     backups: (volumeFull ? `Volume ${Math.round(disk!.used_pct)}% full · ` : "") + (!bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet"),
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
+    // The working provider's spend is the meter in the header; the row names only what is not there.
     spend: [
-      ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
+      ...view.spend.filter((x) => x.reached).map((x) => `${label(x.provider)} ceiling reached`),
       `Jev ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
     ].join(" · "),
   };
@@ -138,7 +141,7 @@ export default async function SystemSettingsPage() {
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>
-            {isSuperAdmin && <TextLink inline href="/settings/system/activity">Activity across every RFP</TextLink>}
+            {demo && <span>Demo data: the numbers on Insights are not TSI&rsquo;s</span>}
             {workingRow && workingRow.ceiling_usd > 0 && (
               <>
                 <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${usd(workingRow.spent_usd)} of ${usd(workingRow.ceiling_usd)}`} barClassName="w-16" />
@@ -149,252 +152,18 @@ export default async function SystemSettingsPage() {
       />
 
       {/* Every group here folds to one line, so they are rows in one card. */}
-      <Card as="div">
+      <div className="flex flex-col gap-card-gap">
+      <Card as="div" title="Models and spend">
         <SettingsGroup id="models" title="Models" summary={kept ? keptBy(kept) : summary.models} description="Which model runs each kind of work. A change applies to the next call.">
           {kept ? <KeptLine who={kept} /> : <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />}
         </SettingsGroup>
 
-        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
-          <ul className="grid gap-x-8 @xl:grid-cols-2">
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Related words</span>
-              <span className="text-muted-foreground">Fast model, once per question</span>
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Meaning</span>
-              {!meaningOn() ? (
-                <span className="text-muted-foreground">Off</span>
-              ) : meaning.current >= meaning.entries ? (
-                <span className="inline-flex items-center gap-1.5 text-foreground tabular-nums">
-                  <CircleCheck aria-hidden className="size-3.5" />
-                  {meaning.entries.toLocaleString()} entries
-                </span>
-              ) : (
-                <span className="text-muted-foreground tabular-nums">
-                  {refreshing ? "Building" : "Waiting"}: {meaning.current.toLocaleString()} of {meaning.entries.toLocaleString()}
-                </span>
-              )}
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Health</span>
-              {problems.length === 0 ? (
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <CircleCheck aria-hidden className="size-3.5" />
-                  In step
-                </span>
-              ) : (
-                <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={problems.join(" · ")}>
-                  {problems.join(" · ")}
-                </span>
-              )}
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Weekly sweep</span>
-              <span className="min-w-0 truncate text-muted-foreground tabular-nums" title="Puts the word index, vectors and fact links back in step, and counts the facts that need a person. Runs on its own once a week.">
-                {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
-              </span>
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Facts</span>
-              <Link href="/content/facts" className="min-w-0 truncate rounded-xs text-muted-foreground tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
-                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no owner`].filter(Boolean).join(" · ")}
-              </Link>
-            </li>
-          </ul>
-          <p className="mt-2 text-meta text-muted-foreground">An entry is read again after its text changes.</p>
-          <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
-        </SettingsGroup>
-
-        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
-          <ul className="grid gap-x-8 @xl:grid-cols-2">
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Labeled</span>
-              <span className="text-muted-foreground tabular-nums">
-                {labels.total ? `${labels.labeled} of ${labels.total}${labels.skipped ? ` · ${labels.skipped} skipped` : ""}` : "No pairs sampled yet"}
-              </span>
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Measured</span>
-              <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={measured ? "Wrong greens: unsupported sentences the check shows green. Wrong reds: sound sentences it flags red." : undefined}>
-                {measuring
-                  ? "Measuring now"
-                  : measured
-                    ? `${monthDay(measured.at)} · ${pct(measured.score.agreement)} agree · ${pct(measured.score.false_green)} wrong greens · ${pct(measured.score.false_red)} wrong reds`
-                    : "Not measured yet"}
-              </span>
-            </li>
-            {greenLine?.at_current && (
-              <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table @xl:col-span-2">
-                <span>Green line</span>
-                <span className="min-w-0 truncate text-muted-foreground tabular-nums">
-                  {greenLine.current?.toFixed(2)} today: {pctOr(greenLine.at_current.wrong_act)} wrong greens
-                  {!greenLine.at_target
-                    ? " · no line keeps them at 2% on these labels"
-                    : greenLine.at_target.line !== greenLine.current
-                      ? ` · ${greenLine.at_target.line.toFixed(2)} would keep them at ${pctOr(greenLine.at_target.wrong_act)}`
-                      : " · at or under the 2% target"}
-                </span>
-              </li>
-            )}
-          </ul>
-          {caseRows.length > 0 && (
-            <ul className="mt-3 flex flex-col">
-              {caseRows.map((r) => (
-                <li key={r.key} className="flex min-h-(--row-h) flex-wrap items-center justify-between gap-x-3 border-b border-border py-1 text-table">
-                  {/* Measured here, set on Policy. */}
-                  <Link href={`/policy#${r.line.path}`} className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-                    {settingName(r.line.path)}
-                    {r.line.view ? ` (${r.line.view})` : ""}
-                  </Link>
-                  <span className="min-w-0 text-muted-foreground tabular-nums">
-                    {r.reads ? `${r.reads} labelled` : `${r.open} to label`}
-                    {r.at_current ? ` · ${r.current} today: ${pctOr(r.at_current.wrong_act)} wrong` : ""}
-                    {r.reads ? (!r.at_target ? " · no line reaches 2% yet" : r.at_target.line !== r.current ? ` · ${r.at_target.line.toFixed(2)} for 2%` : " · at the 2% target") : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {cases.left > 0 && (
-              <Link href="/settings/system/cases" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
-                Label {cases.left} Jev {cases.left === 1 ? "read" : "reads"}
-              </Link>
-            )}
-            {labels.left > 0 ? (
-              <Link href="/settings/system/labels" className={buttonVariants({ size: "sm" })}>
-                Label {labels.left} {labels.left === 1 ? "pair" : "pairs"}
-              </Link>
-            ) : (
-              <ActButton act={samplePairsAction} primary={labels.total === 0}>
-                {labels.total ? "Sample more pairs" : "Sample pairs from the drafts"}
-              </ActButton>
-            )}
-            {labels.labeled > 0 && <ActButton act={measureAction}>Measure</ActButton>}
-            {labels.labeled > 0 && (
-              <a href="/settings/system/labels/csv" download className={cn(LINK_ALONE, "text-table")}>
-                Download labels
-              </a>
-            )}
-            {measured?.reads && (
-              <a href="/settings/system/labels/reads" download className={cn(LINK_ALONE, "text-table")}>
-                Download reads
-              </a>
-            )}
-          </div>
-          <Advanced>Reads are sampled as the app uses Jev, mostly ones near a line, up to 20 a line a day. Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
-        </SettingsGroup>
-
-        <SettingsGroup
-          id="portals"
-          title="Portal watch"
-          summary={summary.portals}
-          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
-        >
-          <div className="flex flex-col gap-4">
-            <ul className="grid gap-x-8 @xl:grid-cols-2">
-              {portalSources().map((s) => {
-                const last = watched?.sources.find((x) => x.id === s.id);
-                const missing = s.missing();
-                return (
-                  <li key={s.id} className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-                    <a href={s.home} target="_blank" rel="noreferrer" className="rounded-xs outline-none hover:underline focus-visible:focus-ring">
-                      {s.name}
-                    </a>
-                    <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={last?.error ?? missing ?? undefined}>
-                      {missing ?? (last?.error ? "Couldn\u2019t read last time" : last ? `${last.matched} matched of ${last.read.toLocaleString()}` : "Not read yet")}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            {watched && (
-              <p className="text-meta text-muted-foreground">
-                Last read {monthDayYear(watched.at)}: {watched.added === 0 ? "nothing new" : `${watched.added} added to Intake`}.
-              </p>
-            )}
-            <PortalWatchForm started={watching} />
-          </div>
-        </SettingsGroup>
-
-        <SettingsGroup
-          id="email"
-          title="Email"
-          summary={summary.email}
-          open={needs.email}
-          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
-        >
-          <ul className="grid gap-x-8 @xl:grid-cols-2">
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Email to people</span>
-              <span className={mailState === "on" ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
-                {mailState === "on" && <CircleCheck aria-hidden className="size-3.5" />}
-                {mailState === "on" ? "On" : mailState === "off" ? "Off: links are shown to copy" : "On, but the server has no relay yet"}
-              </span>
-            </li>
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Owner</span>
-              <span className="text-muted-foreground">{email.owner ? `${email.owner.name}${email.owner.email ? "" : " (no email on People)"}` : "Nobody yet"}</span>
-            </li>
-          </ul>
-          {mayEmail && <EmailForm on={email.on} ownerId={email.owner?.person_id ?? null} people={roster} canPickOwner={isSuperAdmin} />}
-          <Advanced>
-            Only people on People are emailed, at the address on their row; a buyer never is. Mail goes through the relay named by the Railway variables SMTP_URL and EMAIL_FROM (any SMTP service: a Microsoft 365 mailbox, SendGrid, Resend); links open at APP_URL, or the site&rsquo;s Railway address. EMAIL=off stops every send. Each email is recorded on Activity without its link. Microsoft Graph replaces the relay once Entra is set up.
-          </Advanced>
-        </SettingsGroup>
-
-        <SettingsGroup
-          id="backups"
-          title="Backups"
-          summary={summary.backups}
-          open={needs.backups}
-          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs on its own each night."}`}
-        >
-          <ul className="grid gap-x-8 @xl:grid-cols-2">
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Last backup</span>
-              <span className={backup.last ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
-                {backup.last && <CircleCheck aria-hidden className="size-3.5" />}
-                {backup.last ? `${monthDayTime(backup.last.at)}, ${backup.last.kept} kept` : bucketSet ? "None yet" : "No bucket"}
-              </span>
-            </li>
-            {isSuperAdmin && disk && (
-              <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-                <span>Volume</span>
-                <span className={volumeFull ? "font-semibold text-attention" : "text-muted-foreground"}>
-                  {Math.round(disk.used_pct)}% of {gb(disk.total_mb)} used
-                </span>
-              </li>
-            )}
-            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-              <span>Restore test</span>
-              <Tip plain text={backup.check?.problem ?? undefined}><span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"}>
-                {!backup.check
-                  ? "Not tested yet"
-                  : backup.check.ok
-                    ? `Opened ${monthDay(backup.check.at)}: ${backup.check.rfps.toLocaleString()} RFPs, ${backup.check.files.toLocaleString()} files`
-                    : `Failed ${monthDay(backup.check.at)}`}
-              </span></Tip>
-            </li>
-          </ul>
-          {volumeFull && (
-            <p className="text-table text-pretty font-semibold text-attention">
-              Add space to the volume in Railway before it fills: uploads and backups fail on a full volume.
-            </p>
-          )}
-          {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
-          <Advanced>
-            The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials with either preset (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, or the AWS_ names) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.
-          </Advanced>
-        </SettingsGroup>
-
         <SettingsGroup id="keys" title="AI provider keys" summary={kept ? keptBy(kept) : summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
-          {kept ? <KeptLine who={kept} /> : <ul className="grid gap-x-8 @xl:grid-cols-2">
+          {kept ? <KeptLine who={kept} /> : <ul>
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);
               return (
-                <li key={provider} className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-                  <span>{label(provider)}</span>
+                <SettingRow key={provider} label={label(provider)}>
                   {present ? (
                     <span className="inline-flex items-center gap-1.5 text-foreground">
                       <CircleCheck aria-hidden className="size-3.5" />
@@ -403,7 +172,7 @@ export default async function SystemSettingsPage() {
                   ) : (
                     <span className="text-muted-foreground">No key</span>
                   )}
-                </li>
+                </SettingRow>
               );
             })}
           </ul>}
@@ -602,7 +371,9 @@ export default async function SystemSettingsPage() {
             </Table>
           )}
         </SettingsGroup>
+      </Card>
 
+      <Card as="div" title="Features">
         {trace && (
           <SettingsGroup
             id="ask"
@@ -624,6 +395,237 @@ export default async function SystemSettingsPage() {
         </SettingsGroup>
 
         <SettingsGroup
+          id="email"
+          title="Email"
+          summary={summary.email}
+          open={needs.email}
+          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
+        >
+          <ul>
+            <SettingRow label="Email to people">
+              <span className={mailState === "on" ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
+                {mailState === "on" && <CircleCheck aria-hidden className="size-3.5" />}
+                {mailState === "on" ? "On" : mailState === "off" ? "Off: links are shown to copy" : "On, but the server has no relay yet"}
+              </span>
+            </SettingRow>
+            <SettingRow label="Owner">
+              <span className="text-muted-foreground">{email.owner ? `${email.owner.name}${email.owner.email ? "" : " (no email on People)"}` : "Nobody yet"}</span>
+            </SettingRow>
+          </ul>
+          {mayEmail && <EmailForm on={email.on} ownerId={email.owner?.person_id ?? null} people={roster} canPickOwner={isSuperAdmin} />}
+          <Advanced>
+            Only people on People are emailed, at the address on their row; a buyer never is. Mail goes through the relay named by the Railway variables SMTP_URL and EMAIL_FROM (any SMTP service: a Microsoft 365 mailbox, SendGrid, Resend); links open at APP_URL, or the site&rsquo;s Railway address. EMAIL=off stops every send. Each email is recorded on Activity without its link. Microsoft Graph replaces the relay once Entra is set up.
+          </Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="portals"
+          title="Portal watch"
+          summary={summary.portals}
+          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
+        >
+          <div className="flex flex-col gap-4">
+            <ul>
+              {portalSources().map((s) => {
+                const last = watched?.sources.find((x) => x.id === s.id);
+                const missing = s.missing();
+                return (
+                  <SettingRow
+                    key={s.id}
+                    label={
+                      <a href={s.home} target="_blank" rel="noreferrer" className="rounded-xs outline-none hover:underline focus-visible:focus-ring">
+                        {s.name}
+                      </a>
+                    }
+                  >
+                    <Tip plain text={last?.error ?? undefined}><span className="tabular-nums">
+                      {missing ?? (last?.error ? "Couldn\u2019t read last time" : last ? `${last.matched} matched of ${last.read.toLocaleString()}` : "Not read yet")}
+                    </span></Tip>
+                  </SettingRow>
+                );
+              })}
+            </ul>
+            {watched && (
+              <p className="text-meta text-muted-foreground">
+                Last read {monthDayYear(watched.at)}: {watched.added === 0 ? "nothing new" : `${watched.added} added to Intake`}.
+              </p>
+            )}
+            <PortalWatchForm started={watching} />
+          </div>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="backups"
+          title="Backups"
+          summary={summary.backups}
+          open={needs.backups}
+          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs on its own each night."}`}
+        >
+          <ul>
+            <SettingRow label="Last backup">
+              <span className={backup.last ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
+                {backup.last && <CircleCheck aria-hidden className="size-3.5" />}
+                {backup.last ? `${monthDayTime(backup.last.at)}, ${backup.last.kept} kept` : bucketSet ? "None yet" : "No bucket"}
+              </span>
+            </SettingRow>
+            {isSuperAdmin && disk && (
+              <SettingRow label="Volume">
+                <span className={volumeFull ? "font-semibold text-attention" : "text-muted-foreground"}>
+                  {Math.round(disk.used_pct)}% of {gb(disk.total_mb)} used
+                </span>
+              </SettingRow>
+            )}
+            <SettingRow label="Restore test">
+              <Tip plain text={backup.check?.problem ?? undefined}><span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"}>
+                {!backup.check
+                  ? "Not tested yet"
+                  : backup.check.ok
+                    ? `Opened ${monthDay(backup.check.at)}: ${backup.check.rfps.toLocaleString()} RFPs, ${backup.check.files.toLocaleString()} files`
+                    : `Failed ${monthDay(backup.check.at)}`}
+              </span></Tip>
+            </SettingRow>
+          </ul>
+          {volumeFull && (
+            <p className="text-table text-pretty font-semibold text-attention">
+              Add space to the volume in Railway before it fills: uploads and backups fail on a full volume.
+            </p>
+          )}
+          {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
+          <Advanced>
+            The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials with either preset (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, or the AWS_ names) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.
+          </Advanced>
+        </SettingsGroup>
+      </Card>
+
+      <Card as="div" title="Health">
+        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
+          <ul>
+            <SettingRow label="Related words">
+              <span className="text-muted-foreground">Fast model, once per question</span>
+            </SettingRow>
+            <SettingRow label="Meaning">
+              {!meaningOn() ? (
+                <span className="text-muted-foreground">Off</span>
+              ) : meaning.current >= meaning.entries ? (
+                <span className="inline-flex items-center gap-1.5 text-foreground tabular-nums">
+                  <CircleCheck aria-hidden className="size-3.5" />
+                  {meaning.entries.toLocaleString()} entries
+                </span>
+              ) : (
+                <span className="text-muted-foreground tabular-nums">
+                  {refreshing ? "Building" : "Waiting"}: {meaning.current.toLocaleString()} of {meaning.entries.toLocaleString()}
+                </span>
+              )}
+            </SettingRow>
+            <SettingRow label="Health">
+              {problems.length === 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <CircleCheck aria-hidden className="size-3.5" />
+                  In step
+                </span>
+              ) : (
+                <span className="tabular-nums">
+                  {problems.join(" · ")}
+                </span>
+              )}
+            </SettingRow>
+            <SettingRow label="Weekly sweep">
+              <Tip plain text="Puts the word index, vectors and fact links back in step, and counts the facts that need a person. Runs on its own once a week."><span className="tabular-nums">
+                {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
+              </span></Tip>
+            </SettingRow>
+            <SettingRow label="Facts">
+              <Link href="/content/facts" className="rounded-xs tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
+                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no owner`].filter(Boolean).join(" · ")}
+              </Link>
+            </SettingRow>
+          </ul>
+          <p className="mt-2 text-meta text-muted-foreground">An entry is read again after its text changes.</p>
+          <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
+          <ul>
+            <SettingRow label="Labeled">
+              <span className="text-muted-foreground tabular-nums">
+                {labels.total ? `${labels.labeled} of ${labels.total}${labels.skipped ? ` · ${labels.skipped} skipped` : ""}` : "No pairs sampled yet"}
+              </span>
+            </SettingRow>
+            <SettingRow label="Measured">
+              <Tip plain text={measured ? "Wrong greens: unsupported sentences the check shows green. Wrong reds: sound sentences it flags red." : undefined}><span className="tabular-nums">
+                {measuring
+                  ? "Measuring now"
+                  : measured
+                    ? `${monthDay(measured.at)} · ${pct(measured.score.agreement)} agree · ${pct(measured.score.false_green)} wrong greens · ${pct(measured.score.false_red)} wrong reds`
+                    : "Not measured yet"}
+              </span></Tip>
+            </SettingRow>
+            {greenLine?.at_current && (
+              <SettingRow label="Green line">
+                <span className="tabular-nums">
+                  {greenLine.current?.toFixed(2)} today: {pctOr(greenLine.at_current.wrong_act)} wrong greens
+                  {!greenLine.at_target
+                    ? " · no line keeps them at 2% on these labels"
+                    : greenLine.at_target.line !== greenLine.current
+                      ? ` · ${greenLine.at_target.line.toFixed(2)} would keep them at ${pctOr(greenLine.at_target.wrong_act)}`
+                      : " · at or under the 2% target"}
+                </span>
+              </SettingRow>
+            )}
+          </ul>
+          {caseRows.length > 0 && (
+            <ul className="mt-3">
+              {caseRows.map((r) => (
+                <SettingRow
+                  key={r.key}
+                  label={
+                    /* Measured here, set on Policy. */
+                    <Link href={`/policy#${r.line.path}`} className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                      {settingName(r.line.path)}
+                      {r.line.view ? ` (${r.line.view})` : ""}
+                    </Link>
+                  }
+                >
+                  <span className="tabular-nums">
+                    {r.reads ? `${r.reads} labelled` : `${r.open} to label`}
+                    {r.at_current ? ` · ${r.current} today: ${pctOr(r.at_current.wrong_act)} wrong` : ""}
+                    {r.reads ? (!r.at_target ? " · no line reaches 2% yet" : r.at_target.line !== r.current ? ` · ${r.at_target.line.toFixed(2)} for 2%` : " · at the 2% target") : ""}
+                  </span>
+                </SettingRow>
+              ))}
+            </ul>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {cases.left > 0 && (
+              <Link href="/settings/system/cases" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
+                Label {cases.left} Jev {cases.left === 1 ? "read" : "reads"}
+              </Link>
+            )}
+            {labels.left > 0 ? (
+              <Link href="/settings/system/labels" className={buttonVariants({ size: "sm" })}>
+                Label {labels.left} {labels.left === 1 ? "pair" : "pairs"}
+              </Link>
+            ) : (
+              <ActButton act={samplePairsAction} primary={labels.total === 0}>
+                {labels.total ? "Sample more pairs" : "Sample pairs from the drafts"}
+              </ActButton>
+            )}
+            {labels.labeled > 0 && <ActButton act={measureAction}>Measure</ActButton>}
+            {labels.labeled > 0 && (
+              <a href="/settings/system/labels/csv" download className={cn(LINK_ALONE, "text-table")}>
+                Download labels
+              </a>
+            )}
+            {measured?.reads && (
+              <a href="/settings/system/labels/reads" download className={cn(LINK_ALONE, "text-table")}>
+                Download reads
+              </a>
+            )}
+          </div>
+          <Advanced>Reads are sampled as the app uses Jev, mostly ones near a line, up to 20 a line a day. Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup
           id="csp"
           title="Page script policy"
           summary={kept ? keptBy(kept) : `${CSP_MODE[csp.mode]} · ${cspTotal === 0 ? "no reports this week" : `${cspTotal.toLocaleString()} ${cspTotal === 1 ? "report" : "reports"} this week`}`}
@@ -634,14 +636,13 @@ export default async function SystemSettingsPage() {
           ) : csp.reports.length === 0 ? (
             <p className="text-table text-pretty text-muted-foreground">Nothing reported this week.</p>
           ) : (
-            <ul className="grid gap-x-8 @xl:grid-cols-2">
+            <ul>
               {csp.reports.map((r) => (
-                <li key={r.directive} className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
-                  <span>{r.directive}</span>
+                <SettingRow key={r.directive} label={r.directive}>
                   <span className="text-muted-foreground tabular-nums">
                     {r.count.toLocaleString()} since {monthDay(new Date(r.since).toISOString())}
                   </span>
-                </li>
+                </SettingRow>
               ))}
             </ul>
           )}
@@ -649,14 +650,35 @@ export default async function SystemSettingsPage() {
         </SettingsGroup>
 
         {demo && (
-          <SettingsGroup id="demo-data" title="Demo data" summary="This workspace holds demo data; the numbers on Insights are not TSI's." description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
+          <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
             <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
           </SettingsGroup>
         )}
-
-        {/* The commit the site runs; the promote workflow's live-… release names it. The card's last row. */}
-        <p className="border-t border-divider px-4 py-2.5 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
       </Card>
+
+      {/* The pages under System (S-6): the way in from here, with what waits in each. */}
+      <Card title="Review" as="section" id="review-h" attrs={{ id: "review", "data-section": "", tabIndex: -1 }} className="scroll-mt-4 outline-none focus-visible:focus-ring">
+        <ul className="px-4">
+          {isSuperAdmin && (
+            <SettingRow label={<TextLink href="/settings/system/ask-flags">Flagged answers</TextLink>}>
+              {flagged > 0 ? `${flagged} to look at` : "None waiting"}
+            </SettingRow>
+          )}
+          <SettingRow label={<TextLink href="/settings/system/cases">Label reads</TextLink>}>
+            {cases.left > 0 ? `${cases.left} to label` : "None waiting"}
+          </SettingRow>
+          <SettingRow label={<TextLink href="/settings/system/labels">Label claim checks</TextLink>}>
+            {labels.left > 0 ? `${labels.left} to label` : "None waiting"}
+          </SettingRow>
+          {isSuperAdmin && (
+            <SettingRow label={<TextLink href="/settings/system/activity">Activity</TextLink>}>Every event, across RFPs</SettingRow>
+          )}
+        </ul>
+      </Card>
+      </div>
+
+      {/* The commit the site runs; the promote workflow's live-… release names it. The card's last row. */}
+      <p className="px-1 text-meta text-muted-foreground">{versionLine(runningVersion())}</p>
     </PageFrame>
   );
 }

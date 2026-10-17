@@ -49,13 +49,13 @@ function settingsPlace(segments: string[]): Crumb[] | null {
   if (!under) return null;
   return [
     { label: "Settings", href: "/settings", last: false },
-    { label: "System", href: "/settings/system#check-accuracy", last: false },
+    { label: "System", href: "/settings/system", last: false },
     { label: under, href: `/${segments.join("/")}`, last: true },
   ];
 }
 
-/** The labeling pages sit under System's Check accuracy section. */
-const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks", activity: "Activity" };
+/** The pages under System: the labeling pages sit under Check accuracy, the rest under the Review group. */
+const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks", activity: "Activity", "ask-flags": "Flagged answers" };
 
 export function Breadcrumb() {
   const pathname = useAddress();

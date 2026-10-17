@@ -1,8 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
-import { Card } from "@/components/tsi/card";
-import { EmptyState } from "@/components/tsi/empty-state";
+import { EmptyCard } from "@/components/tsi/empty-state";
 import { Tags } from "lucide-react";
 import { LabelCase } from "@/components/evals/label-case";
 import { getDb } from "@/lib/domain/db";
@@ -39,9 +38,7 @@ export default async function LabelCasesPage() {
         <LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} />
       ) : (
         // Nothing left to label: the card's body says so, with the way back to Check accuracy as its act.
-        <Card id="label-h" title="Reads to label" bodyClassName="px-4">
-          <EmptyState icon={Tags} title={progress.total ? "Every read is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
-        </Card>
+        <EmptyCard id="label-h" band="Reads to label" icon={Tags} title={progress.total ? "Every read is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
       )}
     </PageFrame>
   );
