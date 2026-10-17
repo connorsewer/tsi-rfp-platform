@@ -367,7 +367,7 @@ const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
   submission_authorization: { path: "submission", stage: "Submit" },
   submission_receipt: { path: "submission", stage: "Submit" },
   outcome_record: { path: "submission/debrief", stage: "Debrief" },
-  exhibit: { path: "exhibits", stage: "Exhibits" },
+  exhibit: { path: "exhibits", stage: "Submit" },
 };
 
 /** Events with no related object still have a home by family. */

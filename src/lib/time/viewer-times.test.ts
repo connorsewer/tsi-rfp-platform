@@ -11,6 +11,7 @@ const EXEMPT: Record<string, string> = {
   "page.tsx": "redirects to /today",
   "work/page.tsx": "redirects to /today",
   "people/page.tsx": "re-exports settings/people/page.tsx",
+  "settings/system/cases/page.tsx": "redirects to /settings/system/labels#reads",
 };
 
 function files(dir: string): string[] {
