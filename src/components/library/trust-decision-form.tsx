@@ -1,14 +1,12 @@
 "use client";
 
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
+import { ChoiceList } from "@/components/tsi/choice-list";
 import { useId } from "react";
 import { FormError } from "@/components/tsi/form-error";
 import { ActFooter, REASON_HELP, ReasonField } from "@/components/tsi/human-act";
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
-import { Tip } from "@/components/tsi/tip";
 
 /** What the list reads from a choice: its label, the line that says what it does, and what it needs written. */
 export type ChoiceWords = Pick<TrustChoiceSpec, "label" | "hint"> & { needs: TrustChoiceSpec["needs"] | "none" };
@@ -66,28 +64,17 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
         <div id={`${id}-choice`} className="text-table text-muted-foreground">
           Decision
         </div>
-        <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => onChoice(v as C)} className="flex flex-col">
-          {choices.map((c, i) => {
-            const on = choice === c.value;
-            const consequence = consequenceOf(c);
-            // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
-            return (
-              <Tip key={c.value} plain text={on ? (keyHints ? `Key ${i + 1}` : undefined) : [consequence, keyHints ? `Key ${i + 1}` : ""].filter(Boolean).join(" ")}>
-                <label className={cn("flex cursor-pointer gap-2.5 rounded-sm px-2 py-1.5 transition-colors duration-(--dur-1) hover:bg-surface-hover", on && "bg-surface-hover")}>
-                  <Radio.Root
-                    value={c.value}
-                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
-                  >
-                    <Radio.Indicator className="size-2 rounded-full bg-primary" />
-                  </Radio.Root>
-                  <span className="min-w-0">
-                    <span className="block text-body">{c.spec.label}</span>
-                  </span>
-                </label>
-              </Tip>
-            );
-          })}
-        </RadioGroup>
+        <ChoiceList
+          labelledBy={`${id}-choice`}
+          value={choice}
+          onValueChange={onChoice}
+          // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
+          choices={choices.map((c, i) => ({
+            value: c.value,
+            label: c.spec.label,
+            tip: choice === c.value ? (keyHints ? `Key ${i + 1}` : undefined) : [consequenceOf(c), keyHints ? `Key ${i + 1}` : ""].filter(Boolean).join(" "),
+          }))}
+        />
         {/* What the picked choice does, once, under the list; nothing before a pick. */}
         {picked && (
           <p aria-live="polite" className="px-2 text-meta text-pretty text-muted-foreground">

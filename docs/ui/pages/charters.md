@@ -13,7 +13,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Top bar
 - **Job:** Say where the person is and give the two ways to go anywhere: search and Ask.
-- **Regions, in order:** breadcrumb (place › record › view), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
+- **Regions, in order:** breadcrumb (place › record, drawn on landing pages too), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
 - **Not here:** Page acts (they are in the page's title row); counts.
 - **Budget:** Three controls at the end. A new control replaces one or moves into a menu.
 
@@ -43,10 +43,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and the writers, first screen of the day and between tasks.
 - **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 9). "Skip for now" is the one secondary; "Open in Intake" is a quiet link.
 - **Regions, in order:**
-  - Title row: icon tile, Today, the date. The count is not repeated here (it is in the tabs).
+  - Title row at the head of the list column: icon tile, Today, the date and nothing else. The counts are in the tabs and the rail badge.
   - Tabs Needs me, Waiting, Done today, with a kind filter only when more than one kind is queued.
   - Queue grouped Overdue, This week, Anytime. A row in the Overdue group carries no Overdue chip.
-  - Detail pane: one title at `title-sm` naming the selected item, then that item's evidence, then the owning page's form.
+  - Detail pane (a Workbench, DESIGN.md Components): one title at `title-sm` naming the selected item with its facts line, then that item's evidence, then the owning page's form. An intake act titles its form by the one item it records ("Item 1 of 4").
 - **Not here:** The decision forms and their rules are owned by Intake item, Decision and Library › To review ([app-map](app-map.md#journey-a-the-day)). Today embeds them. No batch heading over a single-item form.
 - **Budget at 1280:** Queue rows show a tile, a title, one meta line and one chip. Detail pane holds one item: at most one evidence block, one form, one pinned footer. One primary, one secondary (Skip for now). No "Open in Intake" twice.
 
@@ -55,7 +55,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -66,10 +66,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Whoever triages, once per notice.
 - **Primary act:** Record outcome. Pressed early, it names what is missing (an outcome or a target RFP) and focuses it.
 - **Regions, in order:**
-  - List column: the waiting items, filter, search, with the selected one marked.
+  - List column (a Workbench): the page title Intake, then filter and search, then the waiting items, the selected one marked.
   - Detail title row: title at `title-sm`, one facts line (received, source), nothing repeated in tabs below.
   - System read: one block, "Not read yet" with "Read it now" as a quiet link, or the read with its evidence.
-  - Decision: outcome choices, Why, "Records as", Record outcome, in that order.
+  - Decision: outcome choices as the flat radio list the trust form uses, Why, "Records as", Record outcome, in that order.
   - Source and Activity tabs, with only what the header does not already say.
 - **Not here:** The queue and its system read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
 - **Budget at 1280:** List column about 320 px. Detail: one block for the read, one for the decision. Six outcome choices at most, shown compact. One primary (Record outcome); "Read it now" is a text link. No status line floating under the title.
@@ -81,7 +81,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone, daily; leadership for a quick read of the pipeline.
 - **Primary act:** Open an RFP. "Add RFP" is the primary only because this place's main creating job is adding; if input is missing the press names it.
 - **Regions, in order:**
-  - Title row: tile, RFPs, count line ("3 RFPs · 2 in Triage"), Add RFP.
+  - Title row: RFPs, count line ("3 RFPs · 2 in Triage"), Add RFP.
   - Toolbar on one row: views, search, Columns, Export CSV.
   - Full-bleed table: Name and issuer, Stage with schedule word, Deadline, Next action, row menu.
 - **Not here:** Tier, owner and decision are the RFP header's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)); the table links to them. Trends are Insights'.
@@ -104,7 +104,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and a super admin, now and then.
 - **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
 - **Regions, in order:**
-  - Title row: tile, People, count line.
+  - Title row: People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
 - **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
@@ -152,9 +152,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and reviewers, daily until the first top-100 pass is done.
 - **Primary act:** Record trust decision. If no choice is made the press names it and focuses the choices. After recording it opens the next entry.
 - **Regions, in order:**
-  - Title row: tile, To review, "76 waiting". The title says that the rail badge counts what is the person's and this count is the whole queue.
-  - List column: one filter select naming the current choice and its count, then two-line rows.
-  - Detail: state pill and "1 of 76", title, meta, Answer card (Edit and More at the band's end), Trust decision card.
+  - Title row: To review, "76 waiting". The title says that the rail badge counts what is the person's and this count is the whole queue.
+  - List column (a Workbench): the title row, one filter select naming the current choice and its count, then two-line rows.
+  - Detail: title at `title-sm` with "Full record" at its end, a facts line (state pill, "1 of 76", meta), Answer card (Edit and More at the band's end), Trust decision card.
 - **Not here:** The entry's tags, owner and recheck are on the entry. Answers proposed from RFPs are on From RFPs.
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
@@ -173,7 +173,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and writers, when an answer cites a number.
 - **Primary act:** Check a fact that needs verification (opens it). Nothing is pressed if every fact is verified.
 - **Regions, in order:**
-  - Title row: tile, Facts, "23 facts · 21 verified · 2 need verification".
+  - Title row: Facts, "23 facts · 21 verified · 2 need verification".
   - Toolbar on one row: Proof select, search.
   - Full-bleed table: Fact, Value (with its unit), Source, Proof.
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
@@ -195,7 +195,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Writers, occasionally outside an RFP.
 - **Primary act:** Draft answer (the box's button, not named "Ask"). If the box is empty the press says what to type.
 - **Regions, in order:**
-  - Title row: tile, Draft an answer, no tab lit but Entries' sibling.
+  - Title row: Draft an answer, no tab lit but Entries' sibling.
   - Question box and its one button.
   - The drafted answer with its cited entries, once there is one; before that, "Questions buyers often ask" as pressable rows.
 - **Not here:** Ask (the dock) is a different feature; the button does not use its name. Answers for an RFP are drafted on the RFP's Draft › Answers.
@@ -219,11 +219,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
 - **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
-  - Decision: the recorded decision as the one figure, with who and when; the system's read in its well beneath, as a suggestion.
-  - Where it stands: five KPIs on one figure size, one computed run count.
-  - How far along: the run chart, drawn once a plan exists.
+  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; the system's read in its well beneath, as a suggestion; last, one line for the analysis ("0 of 33 gates pass · Risk high · Support tier White glove · Changed since the Sep 21 package · Open Decision", the one link). No separate Brief or Analysis card.
+  - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
+  - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
   - Side column: Your move (one card), Recent activity (five lines).
-  - One line for the analysis ("0 of 33 gates pass · Risk high · Open Decision") and the brief (buyer, submit-by) as one line in the Decision card.
 - **Not here:** The analysis is owned by Decision. Tier, deadline and owner are the header's. Next up restates Today and is not drawn ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your move). No section that restates a header fact.
 
@@ -304,7 +303,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line ("82 without a draft · 1 flagged"), the filter and a scope select only if it has more than one value.
   - List of requirements grouped by section, with the Draft all button above it as a secondary.
   - Detail: id and kind, the question, one acts row (Assign, Ask the buyer, Comment as quiet links), the draft and its buttons.
-- **Not here:** Drafting notes live in the Document's brief. The cost is in the Draft all tooltip. Owner counts are the header's and Plan's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
+- **Not here:** Drafting notes are set from the Document's brief ("Add notes" opens their sheet here); the line under the list shows only once there are notes or changes to review. The cost is in the Draft all tooltip. Owner counts are the header's and Plan's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** List header holds a count line, one filter and one button, before row 1. Detail holds one primary and one secondary. No second ink button on screen.
 
 ### Document · `/rfps/[rfp_id]/drafting/document`
@@ -312,9 +311,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** The lead and reviewers, on each pass.
 - **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
 - **Regions, in order:**
-  - Toolbar on one row: Writing or As it prints, Draft all.
-  - Count line ("82 not drafted"), with the mandatory-instruction note in the same band.
-  - The sheet; runs of missing answers fold to one "Start answers 1.02 to 1.15" row.
+  - Count line ("82 not drafted") with the mandatory-instruction note and the brief's one line (notes, win themes, each a link) in the same band.
+  - Toolbar on one row: Writing or As it prints, Draft all (secondary, its cost in the tooltip).
+  - The sheet; a missing answer is one quiet "Start this answer" link, with no "Not drafted yet" repeated.
 - **Not here:** The brief (buyer, submit-by, notes, win themes) is Overview's; here it is a link. The drafted count belongs to the stage bar.
 - **Budget at 1280:** Two strata above the first requirement. One secondary act. The sheet marks only drafted rows.
 
@@ -370,7 +369,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line and filter.
   - List of answers waiting, then the selected answer with its evidence and the approve form.
 - **Not here:** Writing answers is Draft. Expert answers are on Expert questions.
-- **Budget at 1280:** List about 320 px beside one detail pane; if the list is empty only the sentence shows. One primary.
+- **Budget at 1280:** List about 320 px beside one detail pane; if nothing is waiting, the page is a count line ("1 of 83 approved") and the sentence, with no list column or filter. One primary.
 
 ### Expert questions · `/rfps/[rfp_id]/review`
 - **Job:** Track questions sent to an outside expert and record their answers.

@@ -1,7 +1,7 @@
 "use client";
 
 import { Optional } from "@/components/tsi/form-field";
-import { CHOICE_INPUT } from "@/components/tsi/human-act";
+import { RADIO_RING } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -175,7 +175,7 @@ export function ReviewLinkForm({
                 action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
               )}
             >
-              <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${CHOICE_INPUT}`} />
+              <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${RADIO_RING}`} />
               <span className="flex-1">{text}</span>
             </label>
           ))}

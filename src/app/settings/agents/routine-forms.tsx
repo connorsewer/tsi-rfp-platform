@@ -1,6 +1,6 @@
 "use client";
 
-import { CHECKBOX } from "@/components/tsi/human-act";
+import { CHECKBOX, RADIO_RING } from "@/components/tsi/human-act";
 import { Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -138,7 +138,7 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
         <legend className="sr-only">Where to send wake-ups</legend>
         {FORMATS.map((f) => (
           <label key={f.value} className="flex items-start gap-2 text-table">
-            <input type="radio" name={`format-${keyId}`} value={f.value} checked={format === f.value} onChange={() => setFormat(f.value)} className={`mt-0.5 ${CHECKBOX}`} />
+            <input type="radio" name={`format-${keyId}`} value={f.value} checked={format === f.value} onChange={() => setFormat(f.value)} className={`mt-0.5 size-4 ${RADIO_RING}`} />
             <span>
               {f.label} <span className="text-muted-foreground">· {f.hint}</span>
             </span>

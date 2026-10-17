@@ -117,11 +117,11 @@ export function RfpHeader({
   return (
     <div data-tour="rfp-header" className="flex flex-col px-4 pt-4 pb-3 transition-[padding] duration-(--dur-2) ease-out-ui @xl:px-rfp @xl:group-data-condensed/head:py-2.5">
       <div className="flex min-w-0 items-center gap-x-3 @max-3xl:flex-wrap @max-3xl:gap-y-1.5 @xl:group-data-condensed/head:flex-nowrap">
-        {/* A long name takes two lines beside the tags rather than a clipped one. In a narrow pane (a phone, or the
+        {/* X-13: a long name takes one line beside the tags at @3xl and up (the full name is the title). In a narrower pane (a phone, or the
             work panel beside a docked Ask or the evidence panel) it takes the whole row and the tags wrap under it.
             Folded, the name row stays one line. */}
         <h1
-          className="line-clamp-2 min-w-0 text-rfp-title font-semibold @max-3xl:basis-full @xl:group-data-condensed/head:line-clamp-1 @xl:group-data-condensed/head:basis-auto"
+          className="line-clamp-2 min-w-0 text-rfp-title font-semibold @max-3xl:basis-full @3xl:line-clamp-1 @xl:group-data-condensed/head:line-clamp-1 @xl:group-data-condensed/head:basis-auto"
           title={rfp.rfp_name}
         >
           {rfp.rfp_name}
@@ -200,7 +200,7 @@ export function RfpHeader({
               <span className="text-foreground">{label(decision.decision)}</span>
               {/* Narrower than @3xl the word stands alone; the title carries who and the suggestion. */}
               <span className="text-muted-foreground @max-3xl:hidden"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
-              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground @max-3xl:hidden">, against the suggestion</span>}
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground @max-3xl:hidden">, over the suggestion</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not yet recorded</span>

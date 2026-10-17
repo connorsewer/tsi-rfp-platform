@@ -27,6 +27,7 @@ type Item = ContentDetail["item"];
 import { TrustChip } from "../trust-chip";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
+import { ReqLabel } from "@/components/tsi/req-label";
 
 export { TrustChip };
 
@@ -303,7 +304,7 @@ export function UsagePanel({ usage }: { usage: UsageRow[] }) {
               </TextLink>
             </TableCell>
             <TableCell hide="xl" className="truncate" title={u.requirement_text ?? undefined}>
-              {u.requirement_label && <span className="mr-1.5 font-mono text-meta">{u.requirement_label}</span>}
+              {u.requirement_label && <ReqLabel className="mr-1.5 text-meta">{u.requirement_label}</ReqLabel>}
               <span className="text-muted-foreground">{u.requirement_text ?? ""}</span>
             </TableCell>
             <TableCell hide="2xl" className="truncate">

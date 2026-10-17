@@ -4,7 +4,8 @@ import { Check, Copy } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
-import { CHECKBOX, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
+import { CHECKBOX, FIELD_LABEL, HELP, LEGEND } from "@/components/tsi/human-act";
+import { ChoiceList } from "@/components/tsi/choice-list";
 import { Card } from "@/components/tsi/card";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
@@ -386,28 +387,19 @@ function PersonField({ field, value, disabled, set }: { field: CardPersonField; 
   const id = useId();
   const optional = !field.required && <span className="text-muted-foreground"> (optional)</span>;
   if (field.kind === "choice" && field.options.length <= RADIOS_MAX) {
-    // A row with a hint under its label grows to hold it, and so does every row beside it, so they stay one height.
-    const tall = field.options.some((o) => o.hint);
     return (
       <fieldset className="min-w-0">
-        <legend className={LEGEND}>
+        <legend id={`${id}-legend`} className={LEGEND}>
           {field.label}
           {optional}
         </legend>
-        <div className="flex flex-col gap-1.5">
-          {field.options.map((o) => (
-            <label key={o.value} className={cn(choiceClass(value === o.value), "items-start", tall && "h-auto min-h-8 py-1.5")}>
-              <input type="radio" name={id} value={o.value} checked={value === o.value} disabled={disabled} onChange={() => set(o.value)} className={cn(RADIO, "mt-0.5")} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className="text-pretty">{o.label}</span>
-                  {o.value === field.suggested && <SuggestedTag />}
-                </span>
-                {o.hint && <span className={HELP}>{o.hint}</span>}
-              </span>
-            </label>
-          ))}
-        </div>
+        <ChoiceList
+          labelledBy={`${id}-legend`}
+          disabled={disabled}
+          value={typeof value === "string" ? value : null}
+          onValueChange={set}
+          choices={field.options.map((o) => ({ value: o.value, label: o.label, hint: o.hint, trailing: o.value === field.suggested ? <SuggestedTag /> : undefined }))}
+        />
       </fieldset>
     );
   }

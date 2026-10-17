@@ -1,3 +1,4 @@
+import { libraryProgress } from "@/lib/library/progress";
 import { monthDay } from "@/lib/format/date";
 import { countGrouped } from "@/lib/format/count";
 import { ClockAlert } from "lucide-react";
@@ -25,6 +26,7 @@ const SEGMENTS = [
 
 export function LibraryView({ data: d }: { data: LibraryInsights }) {
   const h = d.health;
+  const progress = libraryProgress(h);
   const unowned = h.total - h.owned;
   const dueSoon = d.due.slice(1, 2).reduce((a, m) => a + m.count, 0);
 
@@ -36,14 +38,14 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           label="Library entries"
           value={h.total}
           href="/content"
-          sub={h.total ? `${fmt(d.reviewed.done)} reviewed · ${fmt(d.reviewed.this_week)} this week` : h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"}
+          sub={h.total ? `${fmt(progress.reviewed)} reviewed · ${fmt(d.reviewed.this_week)} this week` : h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"}
         />
         <Tile
           label="Approved"
-          value={h.total ? h.approved / h.total : null}
+          value={progress.approvedShare}
           format={{ style: "percent", maximumFractionDigits: 0 }}
           href={h.total ? "/content?trust=approved_trusted,approved_with_conditions" : undefined}
-          sub={h.total ? `${fmt(h.approved)} of ${fmt(h.total)} can be used as is` : "Items are approved in Review"}
+          sub={h.total ? `${fmt(progress.approved)} of ${fmt(progress.total)} can be used as is` : "Items are approved in Review"}
         />
         <Tile
           label="Review overdue"

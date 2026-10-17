@@ -11,8 +11,7 @@ import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { IdentityTag } from "@/components/tsi/identity-tag";
-import { entityHue } from "@/lib/design/identity";
+import { LobTag } from "@/components/tsi/lob-tag";
 import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./labels";
 import { Tip } from "@/components/tsi/tip";
 
@@ -170,11 +169,11 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("lob", {
           header: "LOB",
-          // D-206: one line of business is its identity tag, in the hue the RFP header gives it; several, or Other, stay words.
+          // D-206, X-15: every line of business draws as a tag; Other and several take the neutral one.
           cell: (c) => {
             const l = c.getValue();
-            if (l.length === 1 && l[0] !== "OTHER") return <IdentityTag hue={entityHue(l[0]!)}>{lobText(l)}</IdentityTag>;
-            return <span className={cn(l[0] === "OTHER" && l.length === 1 && "text-muted-foreground")}>{lobText(l)}</span>;
+            if (l.length === 0) return <span className="text-muted-foreground">{lobText(l)}</span>;
+            return <LobTag values={l} text={lobText(l)} />;
           },
         }),
         helper.accessor("used", {

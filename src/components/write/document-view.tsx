@@ -137,8 +137,24 @@ export function DocumentView({
     );
   }
 
+  const countLine = (
+    <>
+      {print ? `${template} template` : total - drafted > 0 ? `${total - drafted} not drafted` : "Every answer has a draft"}
+      {!print && draftAll?.running && " · drafting the rest now"}
+    </>
+  );
   return (
     <div className="@container flex w-full min-w-0 flex-col gap-4">
+      {/* D-3, D-7: the count line says the norm once ("82 not drafted"); the stage bar owns the drafted count, so no "x of y". Rows that are not drafted say nothing of it. */}
+      <div className="flex flex-col gap-1">
+        {/* With the brief inline, the count leads its one counts line; the plain count shows only where the brief moves to the outline rail. */}
+        <p className={cn("text-meta text-tertiary tabular-nums", brief && !print && (outline ? "hidden @4xl:block" : "hidden"))}>
+          {countLine}
+        </p>
+        {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
+        {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
+        {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
+      </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented
           label="How the page looks"
@@ -149,20 +165,11 @@ export function DocumentView({
             { value: "print", label: "As it prints" },
           ]}
         />
-        <span className="text-meta text-tertiary tabular-nums">
-          {print ? `${template} template` : `${drafted} of ${total} drafted`}
-          {!print && draftAll?.running && " · drafting the rest now"}
-        </span>
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
-          <span className="flex items-center gap-2">
-            <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} variant="outline" />
-            {draftAll.cost && <span className="text-meta text-tertiary">{draftAll.cost}</span>}
-          </span>
+          <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
       </div>
-      {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
-      {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -200,10 +207,6 @@ export function DocumentView({
           </nav>
         )}
 
-        {brief && !print && (
-          // Without an outline (or on a narrow page), the brief sits above the page instead.
-          <WriterBriefCard brief={brief} yours={yours} className={cn(outline && "@4xl:hidden")} />
-        )}
         {/* As it prints is a letter page with an inch of margin, centred; Writing starts at the brief's left edge and leaves room for the notes. */}
         <Sheet ref={keepPlace} print={print}>
           {sections.map((s) => (

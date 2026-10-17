@@ -119,7 +119,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
               {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
-              {!closed && <TextLink href="#s-matrix">See the matrix</TextLink>}
+              {!closed && <TextLink inline href="#s-matrix">See the matrix</TextLink>}
             </span>
           ) : (
             <span className="block text-pretty text-muted-foreground">

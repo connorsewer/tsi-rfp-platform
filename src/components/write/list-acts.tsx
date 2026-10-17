@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
+import { Tip } from "@/components/tsi/tip";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
@@ -24,12 +25,11 @@ type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 /**
  * The list's whole-RFP acts in one place: the next acts as buttons (Stop while a run
  * goes, else Draft all and Approve the clean answers), the rest in More, and one line that says
- * where the list stands. Replaces three stacked rows.
+ * Replaces three stacked rows. Where the list stands is the list's count line, not here.
  */
 export function ListActs({
   rfpId,
   actorId,
-  status,
   remaining,
   cost,
   reads,
@@ -45,8 +45,6 @@ export function ListActs({
 }: {
   rfpId: string;
   actorId: string;
-  /** "80 without a draft · about $8.00 · 12 of 83 with an owner". */
-  status: string;
   remaining: number;
   /** What Draft all spends, "about $8.20", asked before it starts. */
   cost?: string | null;
@@ -112,10 +110,7 @@ export function ListActs({
   // A viewer reads where drafting stands; the acts are a writer's.
   if (!canWrite)
     return (
-      <div className="flex flex-col gap-1">
-        <WhoCan className="text-meta" action="app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer" act="draft, edit and approve answers" />
-        <p className="text-pretty text-meta text-tertiary">{status}</p>
-      </div>
+      <WhoCan className="text-meta" action="app/rfps/[rfp_id]/drafting/actions.ts draftOneAnswer" act="draft, edit and approve answers" />
     );
 
   // Draft all is a button, not an override in More (AG-S4).
@@ -162,9 +157,6 @@ export function ListActs({
         </DropdownMenu>
         )}
       </div>
-      <p className="text-pretty text-meta text-tertiary">
-        {status}
-      </p>
       {scope && !running && remaining > 0 && <p className="text-pretty text-meta text-tertiary">{scope}</p>}
       {cleanDialog}
     </div>
@@ -181,14 +173,12 @@ export function DraftAll({
   cost,
   reads,
   draftAll,
-  variant = "default",
 }: {
   rfpId: string;
   remaining: number;
   cost?: string | null;
   reads?: React.ReactNode;
   draftAll: Run;
-  variant?: "default" | "outline";
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -203,9 +193,12 @@ export function DraftAll({
     });
   return (
     <>
-      <Button size="sm" variant={variant} onClick={() => setAsking(true)}>
-        Draft all {remaining}
-      </Button>
+      {/* D-4: one control, one weight. Draft this answer is the page's primary; the batch act is a secondary, with its price on hover and in the question it asks. */}
+      <Tip text={cost ? `Spends ${cost}` : null}>
+        <Button size="sm" variant="outline" onClick={() => setAsking(true)}>
+          Draft all {remaining}
+        </Button>
+      </Tip>
       <AlertDialog open={asking} onOpenChange={setAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -1,7 +1,7 @@
 import { usdCompact } from "@/lib/format/money";
 import { ClockAlert } from "lucide-react";
 import Link from "next/link";
-import { formatDeadline } from "@/components/rfp/dates";
+import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -56,7 +56,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
                 ) : (
                   "None at risk"
                 )}
-                {nextDue && ` · next ${formatDeadline(nextDue.submission_deadline, null).replace(/, \d{4}$/, "")}`}
+                {nextDue && ` · next ${deadlineShort(nextDue.submission_deadline, null)}`}
               </>
             )
           }
@@ -150,7 +150,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
               </TableCell>
               <TableCell className="max-w-0">
                 <span className="block">
-                  {formatDeadline(r.submission_deadline, r.submission_timezone)}
+                  {deadlineShort(r.submission_deadline, r.submission_timezone)}
                 </span>
                 <span className={cn("block truncate text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {late ? `Overdue by ${-r.days} ${r.days === -1 ? "day" : "days"}` : r.days === 0 ? "Today" : `In ${r.days} ${r.days === 1 ? "day" : "days"}`}

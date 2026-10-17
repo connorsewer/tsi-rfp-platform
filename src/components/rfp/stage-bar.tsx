@@ -120,6 +120,9 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       nav.removeEventListener("scroll", check);
     };
   }, [level, pathname]);
+  // E-4 (rule 3): the line is hidden on the page whose act it names. Overview draws it as its Your move card and
+  // Plan & assign's own button is the same act.
+  const showStatus = status && !onOverview && active?.key !== "plan";
   const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
@@ -148,7 +151,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
                 {/* D-206: a 2 px line joins the stages, ink up to the one the RFP is in. */}
                 {i > 0 && <li aria-hidden className={cn("h-0.5 w-3 shrink-0 rounded-bar", i <= here ? "bg-ink" : "bg-border-strong")} />}
                 <li>
-                  <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}><Link
+                  {/* D-2/S-10 legend: the blue disc is where the RFP is, the underline is the stage on screen. */}
+                  <Tip text={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}${on && !isHere ? ` · on screen; the RFP is in ${STAGES[here]?.label ?? "another stage"}` : ""}`}><Link
                     href={`/rfps/${rfpId}/${s.sub[0].path}`}
                     aria-current={on ? "page" : undefined}
                     data-stage={s.key}
@@ -212,7 +216,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
           )}
         </nav>
         {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
-        {status && <div className={cn("flex", ownLine ? "min-w-0 basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}>{status}</div>}
+        {showStatus && <div className={cn("flex", ownLine ? "min-w-0 basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}>{status}</div>}
       </div>
       {/* A stage's views always sit in one place, on their own row under the stages. */}
       {views && (

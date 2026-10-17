@@ -37,8 +37,7 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
     );
   if (!declined && !open)
     return (
-      <p className="text-table text-tertiary">
-        <i>Not drafted yet</i> ·{" "}
+      <p className="text-table">
         <button type="button" onClick={() => setOpen(true)} className={LINK_ALONE}>
           Start this answer
         </button>
