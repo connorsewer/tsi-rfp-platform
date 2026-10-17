@@ -198,10 +198,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                 Fact
               </TableHead>
               {/* The column a person scans by gets the width; Proof is a narrow fixed one. */}
-              <TableHead hide="2xl" className="w-[38%]">
+              <TableHead hide="2xl" className="w-auto">
                 Value
               </TableHead>
-              <TableHead hide="4xl" className="w-auto">
+              <TableHead hide="4xl" className="w-[28%]">
                 Source
               </TableHead>
               {/* The verdict is the last thing a narrow pane drops. */}
@@ -259,6 +259,12 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
                       )}
+                      {/* Used in steps aside below 3xl; its marks (the red "4.01 differs") ride on this line. */}
+                      {rfpId && r.used.length > 0 && (
+                        <span className="shrink-0 @3xl:hidden">
+                          <UsedLinks rfpId={rfpId} used={r.used} />
+                        </span>
+                      )}
                     </span>
                   </TableRowHead>
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
@@ -295,8 +301,23 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                   {owners && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>}
                   {rfpId && (
                   <TableCell top hide="3xl" className="max-w-0">
+                    <UsedLinks rfpId={rfpId} used={r.used} />
+                  </TableCell>
+                  )}
+                </TableRow>
+              );
+            })}
+        </TableBody>
+      </Table>
+      )}
+    </div>
+  );
+}
+
+function UsedLinks({ rfpId, used }: { rfpId: string; used: FactUse[] }) {
+  return (
                     <span className="flex flex-wrap gap-x-2 tabular-nums">
-                      {r.used.map((u) => {
+                      {used.map((u) => {
                         const off = USE_WORD[u.verdict];
                         return (
                           <Tip key={u.requirement_id} text={USE_TITLE[u.verdict](u.label)}><TextLink
@@ -310,15 +331,6 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                         );
                       })}
                     </span>
-                  </TableCell>
-                  )}
-                </TableRow>
-              );
-            })}
-        </TableBody>
-      </Table>
-      )}
-    </div>
   );
 }
 
