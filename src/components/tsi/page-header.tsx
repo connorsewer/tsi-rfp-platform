@@ -20,7 +20,7 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 }
 
 /**
- * The page's name at 24 px led by its place's icon tile (D-206), one line of facts under it, its actions
+ * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its actions
  * on the right, the place's guidance strip while the person's guidance runs and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
  * reader needs sits beside the control it governs.
  */
@@ -30,7 +30,7 @@ export function PageHeader({
   actions,
   primary,
   nav,
-  tile = true,
+  tile = false,
   small = false,
   className,
 }: {
@@ -41,7 +41,7 @@ export function PageHeader({
   /** The one primary act. Wide, it ends the actions; narrow, it stays beside the title while `actions` wrap under it. */
   primary?: React.ReactNode;
   nav?: React.ReactNode;
-  /** False where the breadcrumb already carries the place's icon (a tabbed place's views: Insights). */
+  /** Off by default: the breadcrumb carries the place's icon on every page (DESIGN.md rules 1 and 16). */
   tile?: boolean;
   /** A detail page's title at `title-sm`, as its charter says (an intake item), not the 24 px page title. */
   small?: boolean;
