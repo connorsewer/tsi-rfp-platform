@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, History, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -58,6 +58,9 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   );
   const [cursor, setCursor] = useState<number | null>(null);
   const findRef = useRef<HTMLInputElement>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const failed = work.reduce((n, w) => n + w.failed, 0);
+  const standIn = work.reduce((n, w) => n + w.stand_in, 0);
   const ai = p.ai === "1";
   const asc = p.order === "asc";
 
@@ -144,9 +147,28 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           <span className="text-foreground">
             {rows.length} {rows.length === 1 ? "event" : "events"}
           </span>{" "}
-          · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent · Nothing here is edited or removed
+          ·{" "}
+          {work.length > 0 ? (
+            <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_ALONE, "inline")}>
+              {runs} AI {runs === 1 ? "run" : "runs"}
+            </button>
+          ) : (
+            <>
+              {runs} AI {runs === 1 ? "run" : "runs"}
+            </>
+          )}{" "}
+          · {usd(spend)} spent
+          {failed > 0 && (
+            <>
+              {" · "}
+              <FormError inline quiet>
+                {failed} failed
+              </FormError>
+            </>
+          )}
+          {standIn > 0 && ` · ${standIn} read without the fact checker`} · Nothing here is edited or removed
         </p>
-        {work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
+        {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}
         <ListToolbar
           filters={
@@ -179,7 +201,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className={cn("tabular-nums", ai && "min-w-[1180px]")} aria-label="Workflow events">
         <TableHeader sticky>
           <TableRow>
-            <TableHead className={cn("w-[104px]", !ai && "@max-2xl:w-[76px]")} aria-sort={asc ? "ascending" : "descending"}>
+            <TableHead className={cn("w-[104px]", !ai && "@max-2xl:w-[100px]")} aria-sort={asc ? "ascending" : "descending"}>
               <button type="button" onClick={() => void setP({ order: asc ? null : "asc" })} className="inline-flex items-center gap-1 rounded-xs outline-none hover:text-foreground focus-visible:focus-ring">
                 Time {asc ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
               </button>
@@ -322,25 +344,9 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
   const zone = useZone();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [shown, setShown] = useState(RUNS_SHOWN);
-  const standIn = work.reduce((n, w) => n + w.stand_in, 0);
-  const failed = work.reduce((n, w) => n + w.failed, 0);
   return (
-    <details className="group text-table">
-      <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none select-none hover:text-foreground focus-visible:focus-ring">
-        What the AI did
-        {/* Change 17: a count of failed runs is neutral, with its icon in secondary text (rule 12: no verdict hue on a count). */}
-        {failed > 0 && (
-          <>
-            {" · "}
-            <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <CircleAlert aria-hidden className="size-3.5" />
-              {failed} failed
-            </span>
-          </>
-        )}
-        {standIn > 0 && <span> · {standIn} read without the fact checker</span>}
-      </summary>
-      <Table frameClassName="mt-2 max-w-2xl" className="tabular-nums" aria-label="AI work on this RFP">
+    <div id="ai-work" className="text-table">
+      <Table frameClassName="max-w-2xl" className="tabular-nums" aria-label="AI work on this RFP">
         <TableHeader>
           <TableRow>
             <TableHead>Work</TableHead>
@@ -420,7 +426,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
           })}
         </TableBody>
       </Table>
-    </details>
+    </div>
   );
 }
 
