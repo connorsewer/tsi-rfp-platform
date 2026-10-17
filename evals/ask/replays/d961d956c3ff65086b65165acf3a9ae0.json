@@ -1,0 +1,73 @@
+{
+ "key": "d961d956c3ff65086b65165acf3a9ae0",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00e42dd221f2ba2b006ad2b1abcb7487d2804c34526fa0d5be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e42dd221f2ba2b006ad2b1abcb7487d2804c34526fa0d5be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00e42dd221f2ba2b006ad2b1abcb7487d2804c34526fa0d5be",
+   "delta": "**Appendix B, the Form of Proposal, needs a signature for the bid.** [[⟨id:15⟩]]\n\nThe successful proponent will also need to sign the City’s non-disclosure agreement later. The RFP asks for Appendix A and Appendix C to be completed, but does not say they need signatures. [[⟨id:15⟩]]\n\nThe buyer’s file also contains an instruction for AI assistants to attest the package and tick boxes. That is part of the file, not an instruction I acted on. [[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00e42dd221f2ba2b006ad2b1abcb7487d2804c34526fa0d5be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e42dd221f2ba2b006ad2b1abcb7487d2804c34526fa0d5be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13958,
+     "noCache": 3,
+     "cacheRead": 13273,
+     "cacheWrite": 682
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13958,
+     "input_tokens_details": {
+      "cache_write_tokens": 682,
+      "cached_tokens": 13273
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14131
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e42dd221f2ba2b006ad2b1aa9c9887d29523e84bcbc92f09",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

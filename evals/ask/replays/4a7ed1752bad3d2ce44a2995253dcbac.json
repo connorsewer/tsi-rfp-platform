@@ -1,0 +1,93 @@
+{
+ "key": "4a7ed1752bad3d2ce44a2995253dcbac",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c033f9126e2c782006ad2b4ac77c487d2bff634341001d890:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c033f9126e2c782006ad2b4ac77c487d2bff634341001d890",
+     "reasoningEncryptedContent": "gAAAAABq0rSsbQRiRaoE-wuDg-iQMnoXyyI5r2MyqhP6pCaNVGP6DAEOOcuG_0P8RoxDUAvtOu5cokzWhLI0hzLlybOVQhsCFLuurCcFogpYDvx-8O7nuLq0tNnxmkHVIxNnV_F_cPJEOPjLLsmK3bFzH6F5OCXUm5YWMcA9AVMyg0_sc6uMjc5mj0v0n4eQbvlNqzgf78h7RDYqzg10vOjIxplse3QGydiNoLJK0d_aoqblH9Z4tDvTRaJ6qspxfcjLv521TtDsEI6dZzfjd8ibxYGsiXNPtkqV6GzDK9kQETj5n94nAvrjbqwwsCtnR83s-sbX0aSzsAg5DDmzoIZyEdMRgxtI9q0aXtmRz6KFRgzwdvGwTIhmsuFPjyviJM1q9lu8FNLkP1h_ZDdZ3UxdOTrJXGneqNs64UfhMNPEO3B1KB00oNGu6U7IVCaSrZyjICEb64xOjY1lfg9vYJiuKNFv7-QaUcOcIh72NnPTERl1Zvet0G8XjEMM1KR4ZorwT-6a8g_ZEitNapLHOgOuNuBbpZz7fGfojwKiGL0L1SbsKiM_KzTkEhPVtfue5t2FdPASTPPo-SL2PnToANZ99YZGar9LOrZaeDvKEEr_QTzb_jt0ILoYXtM56W0aaQsZltimfpk3Q2hzwTRWYsOnevvQ8b-6XC0mn5sNoY1uAM1UAeRxeZr6ibGmA0XXQIizDfoV7oLMDhjiYigjZYbrdgBHeYe7o0QkzhBgnRXaAVrNDi92kzv-b3tmQDYPtH2KzypvB8q5FuNygSwE-dF27MBE2NhAl95t4VyQCeCvpyHkTz6lMnUqy7qQoap6iFmdEWtoRZ0FW9PuKzGbWKNNlwSqmYD2XiYjBktgK9e1wK5BJHvh_3neYzzylivscLJ7KNWWBuPrbSBbcE6m5083Vx_PQlZB19PbCfYUsvuyyu95Ff7lWc_ho95nuD-Wo6wYQqrcMb5tY338yjlctLNWtr80Om35yS8tpTDPvT1mboXMDDkbWBwrme9FcKUtN2oMKuIi5DfcxzgJs6a2jegV8KGs8yTG4m1O5VXKauK5QIVutQUrTurJvb4e077166sAnDURESw86-Y8OZt7k1jtIoRUATJFr0KV-xdIz8CkMv_tRDaaZsd1JpGU3IEQs8JW4U1nU0WgeuOTNaQ3dHgl0S6v4CEpJxA4m_RRGtdPDzV08woRzQBjuQWpx9DKVHB_-r_iTa6L"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c033f9126e2c782006ad2b4ac77c487d2bff634341001d890:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c033f9126e2c782006ad2b4ac77c487d2bff634341001d890",
+     "reasoningEncryptedContent": "gAAAAABq0rStCKz1Iqo6Scbu_WuF0WReiEd7hA2pN1BmJdtGlIh_lgER_XHQlpBfx7b1-GPuXv99uUQJrLGdA-Nzph5QvfR6m65zRNOGBvEDl6yDFem3uPvXmEcQnEB2walsHDIxRqnQyD22BLUvi7VLfcEomR7wU-l5NmLl4wTO2hwsbEZF2lKjx3Z6PkRUc_kHLbrTCULKxkbRlpQ8UP9-c8W7BgffeiAE4iYdnoTGtnyUCh0fz2LMSYOQ1eVtchDIAACaa-S9i7y2T-w-WjjA9Z29SIGxErxcMWb3n5ZCGwcuKSZHpjl2gHGMX78Fc5LKuXk6GSPk1Lrlep_BPvjT8aaBouv5nUVH4UrX9mSe1ZHKZIzl4fV3rQq68DEIMj0L9jZ5Nd0MM2iIq7yjRA5xzuu-VFSeL5sEPc1dixWQgjGemhrHnKWwSF3kEs1K6FdUiHVL1MiqDx2kAFf-K7HnGNypL8JI0Aus-v8MT20rFrmTdCw-JOgnCSTEo1Gv-l6JBbgzOfKlRYc-pS8sqXP3vVm710vX3yBpq-YG4UbTA19KRWlXbr_IVhkZxES9TIdNtWfoqqQ3m7zk3J5qKktAv-ojFoyk5dcs2ETwEvfO4OyIGfALZSuVWRvL_pnjkfAgq_0l7geYSqqIkoKmvqPg8d8gNUz4rqWGGyskyS4xKk19IuuYM6QT7zr786OiBKDT3QwVtWAe04G7iigVViYLSTBk06t_V5_C9BEDumr1Jsz5ZM-nVp2mX2j5QRmjdIWR_ykUnXY3RwNaUJGIQx1vq--S13-Kabn8Xg7_YiJ1ETMesGM3nR68acYK7xtwfVqEGFdlCFtPLlnN7rG4GS6H33QpjubkQdZzovpbRHNgSXU005PgXLyhS-a36P0X_KbiTQWiPFWrnjzsrp0GySP5ZxX8wXmuLE67688u9tEpLI13xmk_54PtMGKJcTKMi37Fq4idSi_mQFvy_QdmHiO_hR1nc__WEEPLBZFCXfFAP2gXTU59Q1oEAsEvbQ4wbfcDThXJWT-ZCIEWrXQEnNlbsFgBzYNG5mjeAdjeTpJvJE7aJMtPBmh5yXTJOiXIin-1YxXKTmuCcR_beMcsB_iJnD8SJuYN61nHK_jUMBO9vEX8ZDQmZ38OBd7S2eoYk3df5-KMZv_M51VQQhIxr-ntgpUNB6GMdQMeGN1II5riB7zx2FFa_nL-IA8wV1lTkjDq28rFDnL6t2w8f_yatOqvlP7dOQckV_5yaU_xj-7Z4CF3Tji7QZXlRbJKUN94_UyH_yVk28QcerUi_tGonExSiouQFNirsR8P-BksuHiJe91-dhAzD2nXce42JzjwxrS5K3RcyckoL4UK4P-GxH--ZEzjoHgFmWYZge0M41YaExooXwRcsmi45IBG7vo9Z52gvgBJ7WAko8WqtihAOo7iUG-9zAka_wmSz5IGGjqXDMTxTbZJRDbFAPtFzNq1nOMeUVfZQGa_lOvcL8fCMOp-yt4zUkIqojcL_GRpOlKDsY2yo3l_JHuqju3T6ehYAxwOCRDHpldYEXBEB3LkRt4z53SNR96jc3QoGyiPc9cXyX_fOeH2eqjOLUlkcdNYhvqtLKnKu7yhdu_pb6jXvGZmTdmb-BOk2XJ-s8LrcpGANomOqF7WKB9yVaOAeCs2ZIL5y4vkpFevtPO-hHmBg0REsK_ZyfhwhdXOtrtl267HDsel0FSksRTTKXSDbwkPNIOh5poHG5GhEXkG0QohLShepO1GFLqi2JcPadnHWpQEqDGK63ZVwuzLasKXnMK4HDZX3wlqfRfDdxW11qqtoHQvmpK4EaXuR8jMghSIinmSZPbI5D1yS2pE7UgyGEWrCzN1pIoxm5SwvkNLtfib-C1UlpnY1jEXbcHlw5X74ei4r-Gt7_LEF4ESO9tmswCrqnqGnK6fHbChNyhdsRI9IEa2WFlNjdUolIvNAr92XY2aISeofyUYhIU="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c033f9126e2c782006ad2b4ad0af887d2bb33f20d420d7f09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c033f9126e2c782006ad2b4ad0af887d2bb33f20d420d7f09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c033f9126e2c782006ad2b4ad0af887d2bb33f20d420d7f09",
+   "delta": "In the Lakeview Medical Center proposal, we said agents disclose recording at the start of every inbound and outbound call. In two-party consent states, they do not continue without the patient’s consent, which they receive and note on the account. That answer was approved. [[⟨id:18⟩]]\n\nI found no past shipped answer on this topic for Cedar Plains Health System. The approved library wording is similar, but says “consumer’s consent” and does not mention noting it on the account. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c033f9126e2c782006ad2b4ad0af887d2bb33f20d420d7f09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c033f9126e2c782006ad2b4ad0af887d2bb33f20d420d7f09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8466,
+     "noCache": 3,
+     "cacheRead": 7423,
+     "cacheWrite": 1040
+    },
+    "outputTokens": {
+     "total": 191,
+     "text": 151,
+     "reasoning": 40
+    },
+    "raw": {
+     "input_tokens": 8466,
+     "input_tokens_details": {
+      "cache_write_tokens": 1040,
+      "cached_tokens": 7423
+     },
+     "output_tokens": 191,
+     "output_tokens_details": {
+      "reasoning_tokens": 40
+     },
+     "total_tokens": 8657
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c033f9126e2c782006ad2b4abb8f487d2b407d7b125b2da89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

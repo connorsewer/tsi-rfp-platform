@@ -265,6 +265,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     clearArtifactAction: ["writer"],
     confirmDestinationsAction: ["writer"],
     setDestinationAction: ["writer"],
+    readPlacesAction: ["writer"],
+    undoReadPlacesAction: ["writer"],
     editRequirementAction: ["writer"],
     gateCategoryAction: ["writer"],
     joinWithNextAction: ["writer"],
@@ -339,6 +341,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     runCrmSync: ["writer"],
     runCrmWrite: ["operator"],
     setCrmWriteAction: ["operator"],
+    setCrmOwnedWritesAction: ["operator"],
   },
   // A person's own password, any role.
   "app/settings/password-actions.ts": {

@@ -13,6 +13,7 @@ import { personGatedRows } from "./gate-mark";
 import { placedRows } from "./destinations";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
+import { readPlaces } from "./destinations";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
 /**
@@ -157,6 +158,8 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   });
 
   await assessGates(db, gateway, rfp_id, correlation_id);
+  // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
+  await readPlaces(db, gateway, rfp_id, correlation_id, { type: "user", id: actor_id });
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);

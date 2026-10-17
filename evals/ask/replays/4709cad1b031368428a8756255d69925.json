@@ -1,0 +1,73 @@
+{
+ "key": "4709cad1b031368428a8756255d69925",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_092a4822be78f002006ad2b79079a087d28a350fdd6077cefe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092a4822be78f002006ad2b79079a087d28a350fdd6077cefe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_092a4822be78f002006ad2b79079a087d28a350fdd6077cefe",
+   "delta": "Press the approval card to approve version 1 of answer #21 under your name. It is **not approved yet**; I can’t confirm approval until you press it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_092a4822be78f002006ad2b79079a087d28a350fdd6077cefe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092a4822be78f002006ad2b79079a087d28a350fdd6077cefe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14021,
+     "noCache": 3,
+     "cacheRead": 13806,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14021,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 13806
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14087
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_092a4822be78f002006ad2b78fb65887d2b824d957dd7acaee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

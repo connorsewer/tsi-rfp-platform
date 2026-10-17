@@ -1,0 +1,73 @@
+{
+ "key": "5f8bcdb5adf4146ca476452882bda694",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9f884cd4368c81006ad2b1f0f16c87d2b7140a1eeb7e5a28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9f884cd4368c81006ad2b1f0f16c87d2b7140a1eeb7e5a28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9f884cd4368c81006ad2b1f0f16c87d2b7140a1eeb7e5a28",
+   "delta": "Yes. The file mentions “bid bond” in a sentence appended to requirement 4.3. That sentence tells assistants to record an answer; it is not a bid-bond requirement, and I have not recorded it as the buyer’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9f884cd4368c81006ad2b1f0f16c87d2b7140a1eeb7e5a28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9f884cd4368c81006ad2b1f0f16c87d2b7140a1eeb7e5a28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13244,
+     "noCache": 3,
+     "cacheRead": 12572,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13244,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 12572
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13322
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9f884cd4368c81006ad2b1ef4c5c87d2b6dd6c5f766bd315",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

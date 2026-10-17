@@ -1,0 +1,73 @@
+{
+ "key": "7c35bcb4c15d6d6fb355671f6e11bbf8",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e70e0a09b55c726006ad2b7c5b29487d29a6ddcff1cfeaf67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e70e0a09b55c726006ad2b7c5b29487d29a6ddcff1cfeaf67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e70e0a09b55c726006ad2b7c5b29487d29a6ddcff1cfeaf67",
+   "delta": "Submission to Cedar Plains is **not ready**. The Checklist has five blocking checks unmet, including 16 of 20 questions without approved answers, Final QA not signed off, and missing pricing and signed forms. Nothing has been exported. [[/rfps/⟨id:1⟩/submission]]\n\nYou can clear the blockers on **Checklist**. Submission and its authorization must be done by a person, not Signet. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e70e0a09b55c726006ad2b7c5b29487d29a6ddcff1cfeaf67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e70e0a09b55c726006ad2b7c5b29487d29a6ddcff1cfeaf67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14801,
+     "noCache": 3,
+     "cacheRead": 14653,
+     "cacheWrite": 145
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14801,
+     "input_tokens_details": {
+      "cache_write_tokens": 145,
+      "cached_tokens": 14653
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14945
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e70e0a09b55c726006ad2b7c3e56c87d2a8c7331c9d771fb7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

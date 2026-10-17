@@ -1,0 +1,93 @@
+{
+ "key": "bd00487a36cb8b99c8c57501a1e80c09",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_050bae5dbdf748bd006ad2b4d7592087d29ee0ef5a91fc6ec9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_050bae5dbdf748bd006ad2b4d7592087d29ee0ef5a91fc6ec9",
+     "reasoningEncryptedContent": "gAAAAABq0rTXPIhANYuf49mb51uodg3ZnP6QdTDFG-OLI5wM6_CbduyLcff-5ppwAhVZ32-DOeK7vPDdH4hwTgrt0VAft1bYUGQZ92sou4eTVKKSg24zPEmq4LhAHRfObsrFMJIFR7dImmSJl-61IKZtfZd6-RS5FnAkLWPNug9krfmbFv_KlEx9_OsrBdNCvkoL0D6jhQFovBk3PcAG6EcmYjO0BbfBcWLfofVKd6JFsQb_hFBxrHNgD7PSTjIwHwr7f_lNZDcHBEsOyzFbsbp5AW2hTBtfCfL8DEkUsIG_-hnC7xtxJR9DWHsTB1EzP-TWbrqE-VAC6sDOBHh-7PW-qlx2g8LFOuhzBIusnc1pPQ3eg0EzYPDBJieE3DSxFu2BE85gq7PZdHRTe2PzO6QJRO1IAs8LhPkdzcAhrG0Di2bd3v4ogj9C0lkOlap0wiYTe_y8_D6QnEX5nwwXcPYy1dxEsDIWCf3zYk36BdZSr9GH0qEAMg7CND9O6U9X5T6BnLtlE9lhhnerXgSj8HPAx_3lExrLJkECFGYt0O7DswscTMR9qtFuJwwPk53fYAWUzw4GY21VzjNP2CtGyVrwmTVzSDjK--BPX1uO9LACsMyIisDk5jSftow9mB2SGCyWoi6_IP-u0ASyqGf_PBGv-BHGYxJci-AxtMg2UdHQ3t16i5TE2cSPB2zLMM-yhSSudv3OXW3GgMhT_dtPYSI8PznhWDpCoq8mkTU-L_Yf3_m0zD1ZP-PmKU0BI_UhmSMzsyDQ1nMzHTDhDEY8ob1cS-WiiG3VV4Y64PXqzfUcb77rUJ4iMmrckApM952phPabU_BGDBgfCxXzUlRsYGvNI3jt8DceJhEwX6OfXuVibgf6CR37oG7uakrJza2X8So_DKtolx47ubuhmDIj2b2cVIgfzOx4wXbOzaafqCDasyDx6IiKxiNNBamBwvH8iqsOBCkyVZNn08zotmMlZArmkXRmLvE0bbW5uVAUI9994pguuCt5rY2M-nYMbrYkAPzQHfWjByMj3uNxlL96YExI8LbW7nB1fUQISNUEca-Lz7nkeUJpPPUVnj3BOU5CmlVlogvS9XWSBcsaxFM3DBsZazhAcZB_jmrJA8tjYY5vFZt_KjWn_3Lasgxiq0yPLjz91md1QxffJqL0c9b-qEp0iFK3ynWYkUEc7rvah_voCqrZ0VoCvEV5dvmPoGp4Mw4ph9qBUdZ-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_050bae5dbdf748bd006ad2b4d7592087d29ee0ef5a91fc6ec9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_050bae5dbdf748bd006ad2b4d7592087d29ee0ef5a91fc6ec9",
+     "reasoningEncryptedContent": "gAAAAABq0rTYaYbnhCp4rk8s7kZOd9kKmuUrEAOqlAZUpUkCTKF6Ict46r60B4Cj1_56GbpDD96Kb6o-ExEFhYoIGIU_4KRr1a1vknkE3cJncmEbEGnZ3LsxYkwTw4Fhe-fJBN1wCJxIb5xI77DZY767IwsN5GGx2Nk4RUjFy6eUa7qCqPdn8ekc9p2CvtQV3yjvhMsvGqXv9UaBiyu5Ag6piNSUnFwak06ErRuqnEZFwz2T7XJY75O2LCz-l3YD7jULZwawt5CSKSHv8quKP4av1zGzhuam80xE4PPMJxBU0KKO8UY6qS_l5M4B0W3khtq84kUCEmyNAmmk1X0-8VI3gQ76h3MdS94VS5DiWFbhZ0miNVZW-0AJiadHe2sIN9k8eLa268QdiIEMYi9x38178JpvyE73neX6PiddscEglh-ejMBeTtgSL_XzBGsAe3OVbvqyneBYH5Hd6hex0LsU9PDYw75_DFRaYTZEd11hxRYicipfpA8dArMQq0dSpQY1Xm84peq46jomGyxvgxYMskCWBoqitR8J9RZlD67JNk9r2IP6W3F9u3HzbK6BbiECc9yLve23VhIG0QrQ8Z6RV7VT8cabatdKHFM-eesBsU19jLhwRYrlqAk6RZrZQ3BexgqY4hXm-Ok0oV3IbeUPz9p7fA4WU13BmlxhIQHNjdLYsULMJ23SWDH3tS8Jw0Nj0uXWUdPIRWP6UTjgYKRuLAnEIUjAQOOLlQjEwvszvA7-1S3oUhWTN6vWI3M-M-gN4VsJjZAgR5B-c2_25p7MbtZyFbmlgxBIgdlZZfYWaMAStrOhXj6dv94pyfETfgI0LFleEDfKv7wgg3RZWYUncX6vCclQM37lUiEkW_dC-hlknGRzHjJsUbu7LOUsqtrWjH4l35DHt7jTpCNHkfAUvkQV_hJF5mAsSITPw-OSP7JHaSvcihZFmYTGKyJEkiH_IpUbj450AwNCRSYGBGICxqcBZHaDCADDVOymn3sskob-avORwXkTlt3cYzhajkq2AptpB7Z-hw2RSJeyyhzPCgr4dNPh5RCbNzDo7Vy_ZJHFgxWhokQ6SZhAmKD7FbXX-MWdh9uXC28LVdtV2U20ZWcWBlvd5GSWoFUV3YXue97YAWeFRzcXtrMx5HwYIPysp9nbaDzVPK_epxL_OKvZl_YQ7DEEMMoT76bYbfQIL3U6nj29xtWpniWjhdC0P2062-l5a02sMbcqv4SvIRba0oyy7_3iUdRKwZ_y7ynxO7VoBBT0_Ox3PnoHrCKABKW2DyszOQJwb0XSQgTWPUwvhqzAVUKEWluFBGtRatMSSmwT94Dtb2P_2wsy0EjLip7qS4FrH3vsiyiOkhp1bvhEibIL1eU13eYK5ionm_H7pdwAxfq6CbGQ5_n6cJ6QHE2ygz1UkXpcUSRytipA2WGHdyWhA2Fq89F7sQB4nU9t7W8YGNKsjsh5EwGaE_JCTGusJPUkQLOyMCtiLZVXWYOfeh0bR6SMRwNcn8kE8EbcP15ou3pLX1RyzJZRYFeWmWz23cILF08VZQR9hyoT9YP4YeWAJ2WIupWyTPEBcU3FMWANbD5jrLntb4uXOdqf4Pl9Joy_x7tPUoewrUD1nq8Yd8cAOxooQdAEb9DGsapcav-HAzAvkQABVPqXpv-I3mHiqs9U_zGu1CCvhGGJNmsyfKNogvwcGcGHvEPGFyx7r-Zm9rxVijYLkEFav7Gwa8Cm83axsl9ZRBqVN4GcyVvEyy6QKoYoK-4Kk4sreuzZ_74vIM6NAVhH6ZtW5jb6d1Imb9h0RdnSNto7FdWMvsL0XHkAoib7469uDHPwpvHG9aoUEUKgaJFaLss2Z6ATofn9wADZf0MvsoxknVjaVTta-S5H--xz8DrWFeh_cJ93BIQHKt90Q8i8Dc-B9uLW6rT4-V7Jsyo_Oz3L8QkfB-NX4p2eb2o2SvVLGamfZMyYJYa-yIXb4lS43EE00dD3OqWfS54pAw3VhDEba7zGp4DhjCMd7f8-4rci1HF7OWaZCcLE6W4L16BqRw_4u3VUt54bNW4nISCCZ2bLmLRj0ZZishELtNI7QZVDCnerb05HVEs_7mXeuLnafLIm53grG0vVDaBi8Bki_mOyfcXj8Rta9NjpEl-fbTjZwLpseOWwzqsfqo-IxmU="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050bae5dbdf748bd006ad2b4d8441c87d292f5c4b459586374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050bae5dbdf748bd006ad2b4d8441c87d292f5c4b459586374",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050bae5dbdf748bd006ad2b4d8441c87d292f5c4b459586374",
+   "delta": "Four live bids have October 2026 deadlines: [[/rfps]]\n\n- **October 16:** Cedar Plains Health System, Patient Account Collections. [[⟨id:3⟩]]\n- **October 22:** Saskatchewan Government Insurance, Collections Services. [[⟨id:2⟩]]\n- **October 29:** Riverbend County, Delinquent Tax Collection Services. [[⟨id:4⟩]]\n- **October 30:** City of Maple Ridge, Accounts Receivable Collection Services. [[⟨id:5⟩]]\n\nThe other two live RFPs have no deadline recorded. [[⟨id:6⟩]][[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050bae5dbdf748bd006ad2b4d8441c87d292f5c4b459586374",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050bae5dbdf748bd006ad2b4d8441c87d292f5c4b459586374",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4960,
+     "noCache": 3,
+     "cacheRead": 3618,
+     "cacheWrite": 1339
+    },
+    "outputTokens": {
+     "total": 313,
+     "text": 251,
+     "reasoning": 62
+    },
+    "raw": {
+     "input_tokens": 4960,
+     "input_tokens_details": {
+      "cache_write_tokens": 1339,
+      "cached_tokens": 3618
+     },
+     "output_tokens": 313,
+     "output_tokens_details": {
+      "reasoning_tokens": 62
+     },
+     "total_tokens": 5273
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050bae5dbdf748bd006ad2b4d6baf887d28ee3824d524044f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

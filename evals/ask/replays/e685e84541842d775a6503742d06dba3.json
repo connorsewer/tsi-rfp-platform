@@ -1,0 +1,73 @@
+{
+ "key": "e685e84541842d775a6503742d06dba3",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d87bde72e97cd56006ad2b70b681487d2ba57b894858a9bc3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d87bde72e97cd56006ad2b70b681487d2ba57b894858a9bc3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d87bde72e97cd56006ad2b70b681487d2ba57b894858a9bc3",
+   "delta": "A pursue decision needs a decision package first; none is on Decision yet. [[/rfps/⟨id:1⟩/decision]] Press **Write the decision package** to start that run. Once it finishes, you can record your pursue decision and rationale on Decision.\n\n**Do not press the no-pursue card** shown above. It would record the opposite decision, and nothing has been recorded."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d87bde72e97cd56006ad2b70b681487d2ba57b894858a9bc3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d87bde72e97cd56006ad2b70b681487d2ba57b894858a9bc3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7039,
+     "noCache": 3,
+     "cacheRead": 6856,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7039,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 6856
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7145
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d87bde72e97cd56006ad2b70aaf3487d2965c7b02a32ddb05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
