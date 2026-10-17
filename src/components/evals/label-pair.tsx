@@ -23,11 +23,14 @@ const CHOICES = [
 export function LabelPair({
   pair,
   canUndo,
+  keys = true,
   label,
   undo,
 }: {
   pair: { id: string; claim: string; passage: string; source: string };
   canUndo: boolean;
+  /** Y N C S U label from the keyboard. One form on a page owns them; a second sits beside it with them off. */
+  keys?: boolean;
   label: (fd: FormData) => Promise<Result>;
   undo: () => Promise<Result>;
 }) {
@@ -61,8 +64,8 @@ export function LabelPair({
 
   useKeys(
     [
-      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Supports, says nothing, contradicts, skip (Y N C S)" : undefined, run: () => pick(c.value) })),
-      { keys: "u", label: "Undo the last label", run: back, enabled: canUndo },
+      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Supports, says nothing, contradicts, skip (Y N C S)" : undefined, run: () => pick(c.value), enabled: keys })),
+      { keys: "u", label: "Undo the last label", run: back, enabled: keys && canUndo },
     ],
     { layer: "page", group: "Label pairs" },
   );

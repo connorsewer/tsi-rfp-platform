@@ -90,6 +90,9 @@ What a writer sees at the top of the Document's outline: the questions that are 
 
 ## People
 
+**Workspace**:
+Settings › Workspace (D-251; it was Team): the organization, sign-in, roles, the admin-edit switch and time zone. "People" means only the directory of the people at TSI who answer questions.
+
 **Super admin**, **writer**, **viewer**:
 The three roles. A viewer reads; a writer works on RFPs; a super admin also runs the team and the settings.
 

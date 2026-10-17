@@ -69,7 +69,7 @@ Connor (admin), rarely; Nikki once to load demo data. Acts: save model tiers, lo
 None. Settings changes are configuration, logged with the actor, but not on rule 12.
 
 ## Copy
-- Title "Settings". Sections "Models", "Keys", "Spend", "Demo data", "Display".
+- Title "Settings". Sections "Models", "Keys", "Spend", "Demo data". Display (row density) is in the rail footer, not here.
 - Buttons "Save models", "Load demo packages".
 - Keys help: "Presence only. Keys live in .env and never show, log or send."
 - Spend help: "The gateway refuses a call that would cross a ceiling."

@@ -59,7 +59,7 @@ function settingsPlace(segments: string[]): Crumb[] | null {
 }
 
 /** The pages under System: the labeling pages sit under Check accuracy, the rest under the Review group. */
-const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks", activity: "Activity", "ask-flags": "Flagged answers" };
+const SYSTEM_PAGES: Record<string, string> = { cases: "Label checks", labels: "Label checks", activity: "Activity", "ask-flags": "Flagged answers" };
 
 export function Breadcrumb() {
   const pathname = useAddress();

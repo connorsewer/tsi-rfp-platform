@@ -2,14 +2,12 @@
 
 import { usd } from "@/lib/format/money";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
-import { PREF_COOKIES, setPref, type Density } from "@/components/shell/prefs";
 import { submitOnModEnter } from "@/components/tsi/human-act";
 import { SettingRow } from "@/components/tsi/setting-row";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -221,43 +219,6 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
   );
 }
 
-const DENSITY: Array<{ value: Density; label: string }> = [
-  { value: "comfortable", label: "Comfortable" },
-  { value: "compact", label: "Compact" },
-];
-
-function applyDensity(next: Density) {
-  setPref(PREF_COOKIES.density, next);
-  document.documentElement.dataset.density = next;
-  window.dispatchEvent(new CustomEvent("tsi:density", { detail: next }));
-}
-
-/**
- * settings.md Display. Density is the same preference as ⌘⇧D and the rail footer toggle: a
- * cookie plus `data-density`, with an event so the shell's own state follows.
- */
-export function DisplayForm() {
-  const [density, setDensity] = useState<Density>("comfortable");
-
-  useEffect(() => {
-    const read = () => setDensity(document.documentElement.dataset.density === "compact" ? "compact" : "comfortable");
-    read();
-    // ⌘⇧D toggles it elsewhere; follow along.
-    const observer = new MutationObserver(read);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });
-    return () => observer.disconnect();
-  }, []);
-
-
-  return (
-    <ul>
-      <SettingRow label="Row density">
-        <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
-      </SettingRow>
-    </ul>
-  );
-}
-
 /**
  * D-164. Time zones: the person's own (any role, for them alone) and, for a super admin, the
  * team's. Each saves when picked, like Row density.
@@ -283,7 +244,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
           items={[{ value: "team", label: `The team's (${teamLabel})` }, ...ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))]}
           onValueChange={(v) => v && v !== (mine ?? "team") && save(saveMyZoneAction, v)}
         >
-          <SelectTrigger id="my_zone" className="w-full">
+          <SelectTrigger id="my_zone" className="w-full max-w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -305,7 +266,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
             items={ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))}
             onValueChange={(v) => v && v !== team && save(withAdmin(saveTeamZoneAction), v)}
           >
-            <SelectTrigger id="team_zone" className="w-full">
+            <SelectTrigger id="team_zone" className="w-full max-w-64">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
