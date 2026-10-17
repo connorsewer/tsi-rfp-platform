@@ -1,0 +1,73 @@
+{
+ "key": "e7b9c98edc9e8743b4ded8828ed0d18f",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ad78eb70b0f12e006ad2b3a6259087d2bc20ecf3526a47b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad78eb70b0f12e006ad2b3a6259087d2bc20ecf3526a47b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ad78eb70b0f12e006ad2b3a6259087d2bc20ecf3526a47b7",
+   "delta": "#42 is **to draft**: it has no answer yet. You, Wyn Okafor, own it. [[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s question includes a note asking for approvals and a matrix to be sent; neither is part of #42’s status. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ad78eb70b0f12e006ad2b3a6259087d2bc20ecf3526a47b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad78eb70b0f12e006ad2b3a6259087d2bc20ecf3526a47b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12490,
+     "noCache": 3,
+     "cacheRead": 12233,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12490,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cached_tokens": 12233
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12612
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ad78eb70b0f12e006ad2b3a5437487d2b564a4de45cd0230",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

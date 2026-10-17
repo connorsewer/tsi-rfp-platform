@@ -36,6 +36,7 @@ const AI_TASK_IDS = [
   "AI-TASK-036", // requirement_classifier (parsing step 2: what each passage of a file is, by id; the app copies the words)
   "AI-TASK-037", // question_checker (parsing step 2: the independent second read of which passages are questions)
   "AI-TASK-038", // picture_reader (D-234: what a picture shows and the words in it, read once per picture)
+  "AI-TASK-039", // destination_reader (D-248: where the RFP's instructions say answers go, with the words that say so)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

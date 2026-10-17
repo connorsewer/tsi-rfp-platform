@@ -69,6 +69,7 @@ const EVENT_LABEL: Record<string, string> = {
   "required_artifact.added": "Required form or attachment added",
   "required_artifact.removed": "Required form or attachment removed",
   "required_artifact.sorted": "Required forms sorted",
+  "requirements.places_read": "Read where the RFP says answers go",
   "required_artifact.kind_changed": "Moved between forms and exhibits",
   "required_artifact.edited": "Required form corrected",
   "required_artifact.unmerged": "Required form separated from a repeat",
@@ -151,6 +152,7 @@ const EVENT_LABEL: Record<string, string> = {
   "crm.match_suggested": "Asked whether a CRM record is this RFP",
   "crm.match_decided": "Said whether a CRM record is this RFP",
   "crm.write_switched": "Writing to the CRM turned on or off",
+  "crm.owned_writes_switched": "Writing Signet's own fields to the CRM turned on or off",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",
@@ -327,6 +329,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-036": "Reading what each passage asks",
   "AI-TASK-037": "Second read of the questions",
   "AI-TASK-038": "Reading a picture",
+  "AI-TASK-039": "Reading where answers go",
   JUDGE: "Checks and ranking",
 };
 

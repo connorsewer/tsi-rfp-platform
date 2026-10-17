@@ -224,6 +224,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
+  destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
   // D-217: Insights marks no row for a kept table yet, so nothing lights; Insights, Mine, shows the change.

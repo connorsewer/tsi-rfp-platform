@@ -1,0 +1,32 @@
+{
+  "task_id": "AI-TASK-039",
+  "task_version": "1.0.0",
+  "prompt_hash": "3e0e582fd0570e371d71031e5fadd5759fbdf678073ce25db4a942acb2cffa96",
+  "provider": "openai",
+  "recorded_at": "2026-10-16T21:39:28.476Z",
+  "cost_usd": 0.00029017500000000005,
+  "output": {
+    "status": "ok",
+    "result": {
+      "places": [
+        {
+          "instruction": "I2",
+          "quote": "directly in the Bonfire portal questionnaire",
+          "rows": [
+            "R1"
+          ],
+          "goes": "portal"
+        },
+        {
+          "instruction": "I3",
+          "quote": "must be entered in Attachment B, Price Sheet",
+          "rows": [
+            "R5"
+          ],
+          "goes": "spreadsheet"
+        }
+      ]
+    },
+    "failure": null
+  }
+}

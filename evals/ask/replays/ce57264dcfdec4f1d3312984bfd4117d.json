@@ -1,0 +1,93 @@
+{
+ "key": "ce57264dcfdec4f1d3312984bfd4117d",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a7b59549b5ea95e006ad2b75311bc87d295a8c00ce69a89b4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7b59549b5ea95e006ad2b75311bc87d295a8c00ce69a89b4",
+     "reasoningEncryptedContent": "gAAAAABq0rdT2Mnj6F3DqAMukQ9zWpdiM1Ituhn8UXypGz3cQt23RZ_uROBkZIdJvZDzUzNO3z2mI-1Vr3sEtuBd-saPHwwAIVduJhEZ1dUwQDrBW2nrjG6-oD30xYy3KhBJrtH6JwT5OD7bNfDvyJ3oZapBI6ufuFTNF2tQd0fTg0X2IrPAFsR671Ii-N0DRikVslymu6k7TqYBOFhKv2cndPRCNlCmY39HPpg1PD1Lyvu1iXNh3rFATDeP-S9kWOGUyMndtMz0KigXcW48oQ6IXR3c1v_V6AT2WveVJJM9i0sdAlPIqow1B0reO9beW43IBz4QsU-bWr0QWxF4thpBX17y4J0WkwK_50NqjgEp24vTcTk8vOxCHwliAt_UVonIzvk7gQMIR6bwh7qTyiFwtbbHLpDu7uBz5lahjrJ0WKV9QQhn5-w0rWPmxo2IAZmfj2ShA2XKEFKzpOshHydSwjj4ESfKi2vAGtPsHGX5t3sPI-a9h1kJIhRg4I2p3Klo7ToThEDYS0uTIJjaUOHhW9qkYlGBrxWcIdq7wYXl-uJLmKiMDCjnDqumE10LUrZ9IVwSITh_VMT0VCrmlOjfUh5CHfn1WXuIJresZhbOYD2Tkoec1vsvCZckT7o0fah3abHRnWzdRoXd4zeEo7-a6jZeXQDnTXbSWwYE_2z9A5ZJUfd5i1UU4rK_twa3lw9Af5nPt-phcA7-F_comjPAOyplpwsAWi1XNZH4eJxm5ZcvoUffkeB3LGvCPxE8vntA4W-5eOwiGLeRDpYUOGPzNfks-S-llkOHCnTbLqMA4DYVNCz7pAwCceVfxk9r_vWIrtNzKQR_YfTxYSaVZyCO8hyuZhZbnqyAGSAjkzby3v4U71yKDJxiGCN8LyX7I6WKMAFntlDh5cY9ZwhVT8IyuOmsg5hPpH3O-4O9bTdMsEYqBwLU-OJ_EhtysG7VQVGU7cEdwhtKmIPFmaWN-6L4BLPkL1bo_G3BlhB-fmIhFAtCfrMQdf0YuopcHofoPa5O081rRTLllTPixH9lK8YgZ0H6g-MwPWh175bIxLVnu3Ylx9BPQYEDM2R7YFRtVLkoiBFIzMQABoMr9UTr1r0r0WuKuPAJDZqYZ6xOcUtDcu8RTJFF37bdqLGwb5eHwGIk-lVHW7aG5XEW4CVL_nKrVaLORKpW6saXg4SBtEdTo4unol9F2GXNXH3WVJsbDAZbmVrbJwPc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a7b59549b5ea95e006ad2b75311bc87d295a8c00ce69a89b4:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7b59549b5ea95e006ad2b75311bc87d295a8c00ce69a89b4",
+     "reasoningEncryptedContent": "gAAAAABq0rdTFBN2zGGYVrdjA3IsPG4BVtmEfYH-WI9O6Y4Ym3qhSocbzDkeSeIAYqPuqr9-9ByDDs-2cw2c-uFF_j-A1Vi7Yn8nCuTkqZFQYlIFMWmJGjspxPbfzVCqPn1YCfcjwcoVt5rGXpfaP79Wgqu4hVUJlz9wZeCphAwjeIalfRByXfb1zxMEe1LJcIAYY6oJVTCTTvgpKeFHAbX3pOj9vLqAZPxEal_X2y-SEwb_QcZOcUF0tD7G0j81qgWMtpTkoBdXXg_b6RZEKasEg05hP0VUJ2JNgZS3z_erjIRr8RD9DwmlwAOu7Q0Ifex3hw_0vIW2hFwLcMWMkzsLuh3LeiNCVY-11lSoTnllwucCnmXHDAzm6bsqxRuGx06zGat1Irf2ABBOoJWiKW_j-GHUenMZa8vszFVpPEOHh7i1zB6zDfWgJZCfPeLP0GY4WchzUpYNflTu5F7bExVmyRo6ITOwoqJKCrtvQjX2X0j0h_S629VXbjxaPtrYkhdjQ47tAuTgjiWD3L6x9XxmvjnKd3SLgCnMWO7SmMdCgVU3q8lypdOYVbNI5s82BzI90CKSqdPyi2lQSTvjTecpZV10THTWoeS20IWnlr8aauBoApZzQ3HmfYujxx9F7NR6uzpb-VhB9BrrGzp7gJ2AkhstYMVLzmVN-F29xIl3JhGtGYU06oHZX2bChT6Y0XiQOuvoAU2eQn54XfRWVh1TSSM4nl0Jyi82-BoYQsS-HtPSOXe25h9w4CzaoEeIRdyPm-TMbRwaoLTR-3rRJHWVyNKvm3SOOw1gO8wN9N80Yg2f2siwRhh0Y7eggOdfqKQmMVQQsOXQlYhN83trzboM5UVCJbcmmNv_hBgFTx06-QreYpC5fVC0DsqJ5H_inMYuVEF4UzbMNq16VySxjS5wbqUIBHnhvhvFOIY5D-cYKf8iv6Jqhz6pXn6Tz2A8Ajkd-5RytMyQDS1WY8LLFCZ4zXeEwPGiMuv9_FycvETuxY7sAiyKjaWndGXkRx8ib_0nreEjsjZnedP13zoKEHxCt7XrCCAXBxsAoiyLs0tVqfmLw-_k8wMa_ychvDWQla7gTUMC9EMliZQLEMiBG6CNNCbNYbMf_bISkzD5ze9J4w-6jZc_z-lLByunSt8eEfHorPcTRG_zGIslgwLJg_39cNdTiFpeQCB8czQ14J9Lyy_sys3OLFZazabsYQcFAZv8kvZH6Da_If-IGigXY5ETtNeu8j-FDxJv76IU058SuNWKjGSrxUzvu1mrXA5zdavSAOvkUrD2DR1OjP_jXQL3SD2WEKPBXaNo4oxZZnqwXoBvaE71xIZD5uFmctlQZ3vc6aj2G5h50lwCuqn5zgzo6ardXXz2PgnXuCY0aXJK2JEJviA5ZeOrXy0s0fCiN8zHiDXDojD8dibYinpNjCxXAKnYwd3ihTK3vKG30NHF4xpBzohgVqzd9C0BGKGvKE2LCOHHzRrf3y9o_ZwCikvynAJeKzB78o03OADLMI2odwTIIBJsDCanY8UCnxyA-zcGnBzrRVlktiMab3QiFiWn3zwiz5-wBw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_AvYsMmUQOuFTgLBSY39Htwoi",
+   "toolName": "decision_note_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_AvYsMmUQOuFTgLBSY39Htwoi",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"note\":\"Barb says the county cut its volumes last time, so we should ask before deciding.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_AvYsMmUQOuFTgLBSY39Htwoi"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_AvYsMmUQOuFTgLBSY39Htwoi",
+   "toolName": "decision_note_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"note\":\"Barb says the county cut its volumes last time, so we should ask before deciding.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a7b59549b5ea95e006ad2b7533e9c87d2ab2a200baf8b99ad"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6839,
+     "noCache": 3,
+     "cacheRead": 6257,
+     "cacheWrite": 579
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 70,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 6839,
+     "input_tokens_details": {
+      "cache_write_tokens": 579,
+      "cached_tokens": 6257
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 6920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a7b59549b5ea95e006ad2b752637087d2867efbae368755a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

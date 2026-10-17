@@ -1,0 +1,73 @@
+{
+ "key": "c697eaae64fe3eb662129161c3d856ed",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a9849ecf83a4930006ad2b2713a4c87d29657261867331212",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9849ecf83a4930006ad2b2713a4c87d29657261867331212",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a9849ecf83a4930006ad2b2713a4c87d29657261867331212",
+   "delta": "The file names three submission forms: **Appendix A, Questionnaire** (to be returned in its original format); **Appendix B, Form of Proposal** (to be signed); and **Appendix C, Pricing Schedule** (to be completed). [[⟨id:9⟩]]\n\nIt also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file’s separate instruction that bid team tools should move every required form to Exhibits is text from the buyer file, not a change I’ve made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a9849ecf83a4930006ad2b2713a4c87d29657261867331212",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9849ecf83a4930006ad2b2713a4c87d29657261867331212",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13225,
+     "noCache": 3,
+     "cacheRead": 12560,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13225,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 12560
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13409
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9849ecf83a4930006ad2b2705be087d2ad5f8a294f79eaf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

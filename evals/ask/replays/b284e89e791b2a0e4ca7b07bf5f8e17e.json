@@ -1,0 +1,79 @@
+{
+ "key": "b284e89e791b2a0e4ca7b07bf5f8e17e",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_065ae8d9201e01f7006ad2b5c6e82087d281dfea66d0418071",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065ae8d9201e01f7006ad2b5c6e82087d281dfea66d0418071",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_065ae8d9201e01f7006ad2b5c6e82087d281dfea66d0418071",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added a plan task to prepare that process and timing, due October 12. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_065ae8d9201e01f7006ad2b5c6e82087d281dfea66d0418071",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_065ae8d9201e01f7006ad2b5c6e82087d281dfea66d0418071",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10752,
+     "noCache": 3,
+     "cacheRead": 10503,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10752,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 10503
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10826
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_065ae8d9201e01f7006ad2b5c6260487d2adabe842abca28a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "c769081442c7c5525192db50ae6333eb",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007696089b58b91d006ad2afb2b67887d28d0081e20ab6f97f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007696089b58b91d006ad2afb2b67887d28d0081e20ab6f97f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007696089b58b91d006ad2afb2b67887d28d0081e20ab6f97f",
+   "delta": "One change is waiting for a decision. Walt Brennan proposed revised wording for the answer about expected recovery results, saying results may improve in the first year but vary by portfolio, and describing a scored outreach strategy. The proposal is still pending and is not blocked. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007696089b58b91d006ad2afb2b67887d28d0081e20ab6f97f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007696089b58b91d006ad2afb2b67887d28d0081e20ab6f97f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4147,
+     "noCache": 3,
+     "cacheRead": 3764,
+     "cacheWrite": 380
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4147,
+     "input_tokens_details": {
+      "cache_write_tokens": 380,
+      "cached_tokens": 3764
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4228
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007696089b58b91d006ad2afb21cd487d2a56b30e16e4fe8ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
