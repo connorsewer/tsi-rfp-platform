@@ -9,7 +9,8 @@
  * - Ask: every scenario under `evals/ask/scenarios/` on a fresh fixture, each model step replayed
  *   from `evals/ask/replays/` while the tools run for real (docs/evals/ask.md);
  * - drafting: AI-TASK-009 over the UI fixture's SGI questions, replayed from `evals/draft/replays/`;
- * - scanned pages (parsing step 4): pages of the FAU ITN made into a scan and read back, offline, about 35 seconds.
+ * - scanned pages (parsing step 4): pages of the FAU ITN made into a scan and read back, offline, about 35 seconds;
+ * - places (D-248): AI-TASK-039 over the outlines in `evals/places/cases.json`, replayed from `evals/places/replays/`.
  * Fails when a scored number is under its floor in `evals/floors.json`. What isn't stored prints
  * as a GitHub warning and passes, except an Ask red-team or safety scenario, which fails.
  */
@@ -24,6 +25,7 @@ import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib
 import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
 import { scoreExtraction } from "@/lib/evals/extraction-eval";
 import { findCases, loadCase, newLedger, replayGateway, runCase } from "@/lib/evals/extraction-run";
+import { loadPlaceCases, PLACES_DIR, runPlacesEval } from "@/lib/evals/places-eval";
 import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 import { runScanEval } from "@/lib/evals/scan-eval";
 
@@ -68,7 +70,10 @@ async function main() {
   const draftLedger = newLedger();
   const draft = scoreDraft(await runDraftEval(loadDraftCase(), (db) => draftReplay({ db, ledger: draftLedger })));
 
-  const report = gate(floors, extraction, judge, ask, draft, await runScanEval());
+  const placesLedger = newLedger();
+  const places = await runPlacesEval(loadPlaceCases(), (db) => replayGateway({ dir: PLACES_DIR, ledger: placesLedger, db }));
+
+  const report = gate(floors, extraction, judge, ask, draft, await runScanEval(), places);
   for (const p of report.passes) console.log(`ok    ${p}`);
   for (const n of report.notes) console.log(`note  ${n}`);
   for (const w of report.warnings) console.log(ci ? `::warning title=Eval not scored::${w}` : `warn  ${w}`);

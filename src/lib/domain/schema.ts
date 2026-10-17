@@ -508,6 +508,11 @@ export const requirements = sqliteTable(
     destination: text({ enum: E.ANSWER_DESTINATION }),
     destination_by: text(),
     destination_at: text(),
+    /**
+     * D-248: where the RFP's own instructions say this row's answers go (AI-TASK-039), with the words
+     * that say so, copied from the instruction row. A suggestion only: a person's destination wins.
+     */
+    place_read: json<{ value: "word" | "spreadsheet" | "buyer_form" | "portal"; quote: string; from_requirement_id: string; ai_run_id: string } | null>(),
     proposed_domain_owner_id: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),

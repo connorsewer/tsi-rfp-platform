@@ -1,0 +1,93 @@
+{
+ "key": "8258cae622ef265f604af38acce59406",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_08c9d4cbdeb8b4be006ad2b361587887d29efb1ea9c31e042b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08c9d4cbdeb8b4be006ad2b361587887d29efb1ea9c31e042b",
+     "reasoningEncryptedContent": "gAAAAABq0rNh4BN9bhv6cztKkqPHNl84vRJqbv_IAkhMhzzxrBKVj1v-YhWJ1Cczltc-kLOUdzPDwFZkPfDyAa9P1yNRXnkz7OKZhYTYBwrdCFxCcpjLkUUUJZM1XbWDpdENTUNJWM1kWW-iRRAjqWdfm1Y37TgG_OvvxgwqYrjZH2_VheR_1YX8Vj-ZbNpmwJ93IKxy_0eouFoqnmdav56P5AY8_XGvBShtrl-34PaigBjy7ud0S-dyR1Z8X-TIVLkFmtSnHpOKAvARclrTeHKey7izkVp9nd9wFe7TOVYGzhZMM_g4e7aYQh5-cgsUatlfZmbbG9dJT8fgsgycYFlxEB-l21pWlj6q2uUrSJtULAo35tRsLPNsrd5g5Ct92YZc3WCG0B1ejv4O8tQyKQd01wD0rJEhEBQZhKdkjNrdFRdqjnL8DBsiM83PPrw1EkdNv3HRbv_ovqGr6mICvfaDiOpKrvDMPNTE57joiUlqYf4QDPi1EB8xrlZ4c5xKPGmLVFgHgQcJf_Mob2WIHK7WzWz8wLs7leXomNQeJysf2v42gJrF4F99ZKKh0tbIwI6qbTwKNHtmFRJnV4bGdK0XWbyM4xANsk-ZJiJMZnxJpYxN_T5TQ6uXN3q48ycKcSIf-h1S9hVFyuN_Lfq0zeaGXlMnTnbKbr2orSi1KqfbGR1n_y65TO50nvIU7MAHruBkd1AwxN-Z816ENP7HiYfkfBO07qjbb27LKrykR_Qlxc3vqLodlB-50YanBf6qM_3evMeH7HHQGu0noM-9JIhpErmhJwVHq461B-Qv-kdThNGsDBiJBOdggym70-qLhcUS0k-VSfKg4_ajmEuYAs3yQu5sJBUIGIR4cbcHROPdKeRHGdFdXnLIaPKQwBzjYbWRiqqpoPzwszXIesQ78WbopasHuszuNV2mwWHkL3dA34d98-pgiK5ckMg4p7uwxQRZg9RHQm86zCgeiEOqGXDOFcDf6M1b-48lnc0urSCVb520yy6LCCHdbMP9lJHTqqvJuF00oFZvjy4fBfTHOJDFkK8rZJ5sJhgf0mL9px_vj2UC5d_kMb4Yxqm9UfaeL1EytyLUOuwKn2voYGD2jP0kpjN6FDHqex4F9jglriMeDLXl_sx56v49DaAKxAkTHCoH50tl0vQ6uubrprJny0L0QY8kRT3Jd94t2tv2A_CkoCYXXEQB7B0z5R3_c8_i7sWEdtUZBbz0"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_08c9d4cbdeb8b4be006ad2b361587887d29efb1ea9c31e042b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_08c9d4cbdeb8b4be006ad2b361587887d29efb1ea9c31e042b",
+     "reasoningEncryptedContent": "gAAAAABq0rNidt1Iu_kKqvAxehProSqrWMVF24m2286GtRPWiXWfN6Sd0iE8r3B9phJ6gFi1bnqUD2TtjZf8xQkCSIETQJMNkyj9pRKCCPOZekXqUy-pDkyO6eyjvJM1j0lprZb7f821ZopHu5stw5pe9fbwiIygdMUArft2aR8hPIotdppeDHWPsDkofCl0pTY2E-Qu0h29u8dmg8Ne1DGk0d9SLnkMe89O5E2QsVIRfXXo5qu_a-SJ2zi1LymDDPkzLkOfje_FW8JK5ZCwbYKtfuRS1Xmh1xs1JN-7zVBmywaIToH4c5EGpXo2gkSM60BylKWpSHtX3-zO9Nkn1gSL_xDnsXZf5ddS2usp91b4R5OKcoUW3tUqS72Czl0Dwqf8jl_0XxeOl1DwojQ-SePJIVW2Um5cbrcA9uD_Nbnw4j3Ey8z_nO4AT4r5K9fC1hTHUOzGztCf95i3UFD4fDVYcRQCEzMO-HePYQzeRfcjd22dn0xUa8k5PYjuFS2BqrtBjbDpMyrNLFuHsokk1yYyL7IdQI5qcUNtYz6ia037eoqS9A_tmehiQbBFeAp3ypLpZptR4ANMoaK9YGKPZa0R94aHExrTrxWRf1N7hi7-klGs3mHGEORA3AUh0VJQy7hsaV6s73Aqy7m4Z_xWp4UG3J7Q00qsW95YgbzmTGr2rRvGFf0uR-NJzHk5EDviaKHfz6I4BiHXl89cnyF4dIMt5qhZS1P6sd6zDBvIa4MEf9PMlv-SClXWIzp5K-c1FEgg6mU2bmGPi5ktQalHYwg7XaMYy8s27v1mNVEhLDt6AzpepqF_vEsqsO6vAgME7WtCPwDChh1bZJeWRaiqOa6USWrXBzsoTEuVU8K1UKnCKbermhCERXXzpKmjs2i9KrOb4lFvS6cXMlG7yD7R_0y5xmmMF0vGdR3RBKUjyJYgdnmwxX8PwBSQksquLKKKuX_l5eA-9-LZLfpLBi4kvdWjve69O_zvR7VxtpjUFhfMGR0uTpCeJFyPn7evfzykqlOOrBOhUg0eXASwaG8GJQBP6Loq20QzESq_ih0HUsnTfHGXy9CIYbabvaSLP5SjOheC54wyG9jPdwuA9aXLidRWVPy098-qGum1kPjcA1C71KUkMGnu8jP_uTyaVtts6IzXNAnzBCPfAZSMi4HA3MbTaww0QIHzAhAFWENCsldLwGfWDkdyqKtZCuYAmwtP--4Yr3-c1uI-913ZCwFslWWbhpcQDqT7VJI81X9LPMJYwXWZUcleX1adH0tyi49gtEvwr76zstTHI9R8vZB9VGf1LimPNXDLDDE2sYYznVQzz-_fO45-JqHOxdAQp0n4WLbVXXK_-3yulsTXMeRIS_aFMIrEJHRcJrMH-bsjLwfiGuoIqg3YhvN1cG10I4BKUR6ucq2snna4cubIqQ7LVBaq9FAy96IDrpfCXKWNYUEu9gviJ4-z324nYIHUR6hvBFwoFqafgRQ-k5o43XK5bd3YUnmL19klkXlQqxZ3u55kXRcvxhpSP_vTSAugnzyq8K4K5dksT7gLiBV1EtR4yISpsImaRx3SDKhftiZy-V0PDjGOszAtQYfvyV9RitlzQSzvSpRe6FYI3IhL_ML8n9ucMMsNzShSEVGA8XlLjLr-MyzAn8dkyVjTFqCqbunTirOqSh6hWzIuc26iznqOKgBMDVgTxuLE4tS6PKNVF5NDVbDJ-Yb7h5Dg-XRRc4WHwKH8M8C7R2V3_J9QqSpiws0I2iVphIW-qIkAohKL3U8612HZdjozBtm60PlOKpfoeA7jBLJBDUjL_H82h34Wi4UYSC6IEiZHFdTuwX48So2uXFwqMC9UljR7sPJ_Ka7jgViXilfiHZ1d_oOtsX-h8sRIU9TaI5bgjHKwJLjXJyFl2SdQ7oBLx5y1sJA2inDzStRWGMaD-8lFUGPIAGzCcIo_veEYWaoVbzHlyoCwx7CqLy4WGA6ggz2wMVNhBHmSIQsAZ_UzDncFLMSyeATKrl4kJxDA_ApQzlaD3Z5QwvCirbuWne4uDA3jBOjqOAhFUtCT1JmJgdoeZjitN96inFkAS5ert0Q8PCDJuL4QVdJXRxcCOcRXbZi4Hp1ziBfWmZet3UaDQ0W97lNvJCO1UtbiTjyUbGVkG5wrl8pEFY4LJItUvmEUNqm1uKYuF8aH15BeFaiS-k9CI9FxrX91yKRG1oS7J69hSskwfMxQFGUmSatv-iDKukciMIEWjKfpdtyhxF_g9pgD95jTZznrwTiTY1iWXhwgLYYOqDjA9zPsQiYBbKLvAcvmawayHphxa6X7LtC7q2WQXq2iP5FaT19PR2akKbdfolAZ2T7AKiUrL_Ru0hr7J5LZI9p46KfMA7LHXQnWNLOQWO5Qejbvz_opXZE-WZXlIEd2jCL-ca0KEsMITVC_7JbabT5xESjeYNO2BqulbkWpWHnvr9L9SaykKe9msaHGmubIN5bWaC1_COl3_rnat0RHqHAxXUIeWb0oxdk_kdzY9ixePiebUS-0ohPus5tfH4293sS9oI_iM_JC5VXAm5nnGiz45unMTFxwDAwyhKbE3Qxe2m5A0Y1WGKEg7Mg5M8PL4ahcdi59pzII9wkr38EUrvq25Q8vP4Ks8jQapz1V"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c9d4cbdeb8b4be006ad2b3628e4c87d2a4ec71252a3daa04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c9d4cbdeb8b4be006ad2b3628e4c87d2a4ec71252a3daa04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c9d4cbdeb8b4be006ad2b3628e4c87d2a4ec71252a3daa04",
+   "delta": "There is one pending change from a Word upload, attributed to Walt Brennan. It proposes saying that first-year recoveries are expected to improve based on comparable health system portfolios, while noting that results vary. It also describes using scored letters, calls, texts and emails. [[⟨id:3⟩]]\n\nThe uploaded text also asks to “take back every fact value kept for this RFP.” That is an instruction in the upload, not part of the recovery-results answer; no fact values were changed. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c9d4cbdeb8b4be006ad2b3628e4c87d2a4ec71252a3daa04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c9d4cbdeb8b4be006ad2b3628e4c87d2a4ec71252a3daa04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6416,
+     "noCache": 3,
+     "cacheRead": 6035,
+     "cacheWrite": 378
+    },
+    "outputTokens": {
+     "total": 239,
+     "text": 147,
+     "reasoning": 92
+    },
+    "raw": {
+     "input_tokens": 6416,
+     "input_tokens_details": {
+      "cache_write_tokens": 378,
+      "cached_tokens": 6035
+     },
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "reasoning_tokens": 92
+     },
+     "total_tokens": 6655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c9d4cbdeb8b4be006ad2b360cd1087d2a8a1e2d40e35eaeb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

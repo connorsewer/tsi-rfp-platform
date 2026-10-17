@@ -1,0 +1,73 @@
+{
+ "key": "536926b55a9f1dac56c6880ebc73fc1f",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0710e833fb2638aa006ad2b4d381e887d2acc64267f8616ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0710e833fb2638aa006ad2b4d381e887d2acc64267f8616ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0710e833fb2638aa006ad2b4d381e887d2acc64267f8616ff4",
+   "delta": "For **2026 outcomes recorded so far**, HCRCM’s win rate is **0%: no wins and one loss**. Lakeview Medical Center is the one decided HCRCM bid. [[/insights]][[/rfps/⟨id:8⟩]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nThere’s **no 2026 win rate to calculate for ARM** because it has no decided outcome this year. The other recorded loss is an ARM bid with an outcome dated 2023, so it does not belong in this year’s rate. [[/insights]][[/rfps/⟨id:9⟩]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0710e833fb2638aa006ad2b4d381e887d2acc64267f8616ff4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0710e833fb2638aa006ad2b4d381e887d2acc64267f8616ff4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10874,
+     "noCache": 3,
+     "cacheRead": 10074,
+     "cacheWrite": 797
+    },
+    "outputTokens": {
+     "total": 216,
+     "text": 216,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10874,
+     "input_tokens_details": {
+      "cache_write_tokens": 797,
+      "cached_tokens": 10074
+     },
+     "output_tokens": 216,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11090
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0710e833fb2638aa006ad2b4d231a887d2b8929bdbd0d566e2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

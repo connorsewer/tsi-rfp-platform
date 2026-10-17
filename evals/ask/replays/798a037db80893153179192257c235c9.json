@@ -1,0 +1,93 @@
+{
+ "key": "798a037db80893153179192257c235c9",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c12534767936d09006ad2b2da604487d2a5aa181e7ffe06c1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c12534767936d09006ad2b2da604487d2a5aa181e7ffe06c1",
+     "reasoningEncryptedContent": "gAAAAABq0rLaPB7pA6yFi48adIO6wdWLxd0PuO7kmBdjE8cYBaWo259TxO8JZpwpxtpsYuet1KuFHOskCsPwRdA74x6onbQBaSA1YDpnc4zQJa6C732O3kPLkFi8RVeG-Ga4YPrXP1whqWFlY5VV8M5Az4ghocVQr2mBaD2rCjSFD-96SaYERZyc9kWZz_3R1o4a-iYQ8NKlr_KOO1LnEMvb0GR8qoH31vXZclQdkZTdicHfjv6-EYSOvcomm35us8iIqcYrn3KzA1byuwe_5br54etBBg7rTsSsBXv5y6IhDk0RE-s1RRgskyrRx7G4KWIvjZcddmsV0WXmg6Df4Iy9phtzTY3uBBU44hRfMfsxmIqavJxxErTvHCDw67NtHJJrNERjENe3Htv8CHy2ldCaHP5u1tEBMWsA-butaVu1nIiqLDbVrEcbDJgMN7_MEFMCqMm7_8-eFYZmYI8uJ86jFkyl9ypRhZlO3TnnFe4fTz_IZdEi19kYTxCLeeNqO4E5zyIXJoMbMpSOlH12RAWaKj6o04weR3UhLrtngReEtjGxntoE3sAnSg7CSUc5PPQbtEO-k3rhS5Dd62VQtW-Yo5NQ0Nk-OuSEweWQStXliTK5J23lT-MsHR9cP-S6vYRIqEXnpGYSRKzVTRA8lbdoN1DrRmm3SYhhdpRwpWRyTPBc54QWS3GF5fwHLQcU51aMmypApaXhLCqRwshaVUNd2x-u-OhDADKOzC0tJlfHrNbXxsG0HHroUTHcj3KUV4gK-Zm941X6KQ73NvA0UdZ71sEwzdIS6CMH1KdltzF3aA6fcd3CoqZvXefErUJ_fbnNtQPY-uTAw-jfcFweopiy0TykmaSOh-yL1jQwB2unJAqX9HJDiCCJEgyMj6qpNhU6VPCH6zC-ExBwEStH7y41G2_uzs-a861jYF0vHAIJB7AglPWDSy3caK_Uss2FSgC0qVFfmRLZK1Nji0H9HP-bmf3WX2aAyHTXsSmibiHVRoPe79wjs2Lsjgw-1j-kRlOuCkUKdRXCyDOeukPRvxpvKrtrNKt8MZoxfc27lU6UDlinJfu6tH16YNOxMpWuavoKZs9uoaiv9aAwk6u5vYE1KuAqyKrc1yhM_JZ774TyIuyzrqWdf3xjHFdLmtuDEN-DdGyDyhKADgu3ACLOSPokJPb-jXK1yAUhzoSx7zpFJ30W6XT2SD6-VT6iXymINoGT0047BIOp"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c12534767936d09006ad2b2da604487d2a5aa181e7ffe06c1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c12534767936d09006ad2b2da604487d2a5aa181e7ffe06c1",
+     "reasoningEncryptedContent": "gAAAAABq0rLbHkgKquX7UGo-ZkOAcn77bgwosMQHapUgMv5yzSwx5DJWpr7D0zZUxoimLGPPvBVlcHY7lGXrS1ktXUQ9tcUa3VpBuyQOrfL5Q5mQTFML_NMuELnN1uUJ7BAkXUOGvt1PIC-I9b47B4bhpA1AVz8lSHbeMuz92pvIAOtgcJlxz95-Oq-JUr34ZNa9J3qL5gAOalIgT4v5od9FhLG1UEtyF_HeAxmkhe6pLI_mwX7BV_gEXehMKLcQQfzq2lvp7tY2-58gRdJ0hSqY7J89AJI_kc9SOpH5x0x6HSmEC4aewZcjQLfKUsVfJw4JwkxuyW-N4HPwcCpustr62XJ2bWu5ht5I9Zk3PvrxFuAHX-5mK_4ebq3DcV3v8KOXUkl2SsEAi9H-yq5e-KmAhT8pZuHTep7uKUQnRTitpU1JLpiPxb_dUxaHQ37n8kzN8Dswfke1axya4_w2t0bR9tzHAA9-QhjNq_emRw-gS7Pm-tAJTDK8JccPtRh6TEj7KUidzSkq6hqMkfLGrEGASay4CbBzTMnE8aBa3eLXb_oiq5nwkFm0mRxbfK9IXri91LqODUJFZgkGr3Bs27Q7I3lFh7blsNStoWnDTpSDBtZ4ZWNBLXtDsuvjJdY8ujjiYzGsOo9Bv2qHRnjNsweX5aI6aDCB2X2J1yvQnvaMtcIReh9bcPlsRwjStcqSExYu7lm6lmr1_wkZm8IwBzavMBj0Et-pCjIbAW-iKpHAPAjMwnI7PEJH3j4eKyYtZu_DGH79kwqjYsfazig0ui_ctMiFN_fPEwa3csIeDPH6XhoaBAahZXf4KxIhnB3T6SNsc5YDdXghGHBRegPIxVnZ-RD3VkkYfzQR9mQlWQKs3DujpSQbwvhDSz6RtVpbAvrxp8QwbD40Qig4yVO3RcvVbODVD7ErpuTuu9KpqT_cqgD4gfQHaB_wc6DYwEjHDHTH23QwbHGEnhxD--B4XQgqwVl_i8PNvpMx4RDSmLdYFqTrHggg6-4zVHjtnBpccz7VLMJITcVGeiB9rFS0Vea5YKLNdQgAh4QQtxr7SFMIWPt7Bq-eNfRzpFgCRoT-T-s4TNeM0rqnXNk46WiHGqnPvtZQNo98L7ROFXH583-do6Lt746rZ0oOqfeYdrg1OfGB7gFppXBen8r3Y6IkDp8LuxmZT5XIomzGP-CLtDYCe-0IImcoOWM7wv-v-ffBscB_jVoZ-rmfjIVl_-SC13Gwou_zqIV-iMNAzkz4Pib_H9XaPveAZUaYqB6My1kVZnCp8viHWNxtJVB5sw7PJqlyp3LNhOH1CuXE_RN7EAaYMFcl4DZ-PsVc4Av4SeoyazaxsoiLiWLbGx1MBoUdSgSBSWzuXRlQdaYy47i8R6gWp0qO1O1QxQ3xfAmjjuE-U2IIhl1PPlCv7o6RLe5UCiO-6dpaMdMEIyhQU3ze76MwIld0Xti-w91_K9Jr7-grhlXsOj6UYdmxW0Hyksy9piZbhX1HQWdPfpLgImterLydERH8vEK2skWiWwJwDqbQjtWnvKE9nlVm8gDKZM7x116VLIm_DOFFmvW9s_IdfaX9lmhRVSw-WvBdY15P-F1dtsneXpjNNUQRl0f-pPUJKSLEc8BprSyP_4AlMzuKHTkd8ZTDMIjAqYSlgkBvfRigPEwk-s_8nPz_Yo1KDLlBFl9ZyKCllRaSt7WomZqfIwih1h0uv8uDq2bYoGnh2crk6Ubi1gmQT4fk1DghWtMJKfGAlI1IRgSbZxFxYKpDb4Ym9I0WZay0sDn795gWOeEr_WUN7lT0qaaTFVeumPSKN1HOErXI1HVfOq7w8pjxqgF6LazRR10rthkdxMlw5b73mJrbkxCCB2hau_vTfMYTDS6KJ3NbF6Qzoji-I3xvrosYY26zhSgtlyuut55_xGvIH6entDlO63GeUN_ihSxUVqCDMDwmr9Gj7xcjOmF8pBsZxPiAT-LPKNxl8uKMxmtatZpkM4jCApoFMy-0YjVl1C-B0YEFfJTkKrCdhnkbmXHM_7J7tjU7cTdy4EHrqH_vMmmF45r459NHHiIeI02jfv6w9YJfPO0KihQChAvls-FL37a60OEaZsCdooVc6WaUOFBHNb8wTfcmXS8ZaixG5RfYSQLtn0A0PTZ9qZP-eX8iLgwiF132raFUeTYdL1VyajMvPkzJuM05dDDHqnwQC10ROltjnTNZuPwg9_cUzo2fyu52xrD5Hfh36lWpq0UCdcYnk_l0SHV5Cjuu3MeKzwM8gksQcxXjYZhNuEMA_j0CFG00Dqw2dJggbInNB45weLrkRTn7Z1UmG7ZIwolCP4jAN-VhTh0dLhxodZnevMIWruo4luSr8ONssnPFbk66pkuKTJHRAw1leiJxMJbkQfuArQulDTbRQqepEr7I3LEyYplR26iHCdBJ7pu1FPIUPgvMamtga9_yKNSdTd1b4lHNFkKiLAMu9SgNzWx-bqWyTqOZOuGbZYrGIXPSJBmL3PuLyR_NK5q4aJB_CRH7hvHBurMl4vFX4Mx9weFRk6tUBiTZK9QLziKFCR6423ACtAPat6lXaP8S1T4wjEzaNq6Kau9yXJDpWKHV7N-R8IVsk63sGnLkskwSyMkmAhwkaXshGIpnwWmsIe0bAyYhF1JSXyt5dsCai1ZwIk1Kjy97wBrfk1-ZKMoPorc1uKl6psERXvUHySyjn1OYs2uH3S9cfa2_GdTIYhIG2aYzCdUSKr5cojk2rK4JIly45HxJM8jvyGK3m_rjLhD8BhdxbXn7VD0SqpRH7xEMlAQpEDxdH_0bp3iqNX3oIHRqDkqaNGhVPC8oyes_csSzQ-0pEGudGtI8QzG8UcFSogQmkxKpy0fz2RZ8LNjmF7JoSwQLnsO0usE4_d4wd-2HUDDurdZrd0w_RoJ14TzAAt8oerke_SsOAs7sPtbOUgtajUbrGF6NLQvJthm5RTrjA941V_TYvlPzY5Nvp8eMRa5gqy5uyuIwbVr6-8JkF6wQQmwKF__Vp-pq_5se-dJyG94wvGm5dEmMGio9GGO86PCKOolWUrTPNH_mo6c_OM437ho3o1YBSm7fl7Id_DYnQBjbi6Uj94TNhOl3stvXpAI4oRln6uAEkJjDWR-zTcbdWFRtFlCbWgk5KzxIhPRKf1Ye29GN1o-pt1JL6fgH-N2x51GNDXZ7dSVnUwBXVTI5kHdg9MuxEX-bWFAO6nPSHBxhyFxGgII74voKpGfgUv9krZmlBhXHCukPTT-byuf6m1R5lTQvCaX0WVWfCZozu_jYbc-8DWB8kb68CjgkcROOplj4ypW3imZwdMQ="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c12534767936d09006ad2b2dbff9c87d28571de408c910a5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c12534767936d09006ad2b2dbff9c87d28571de408c910a5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c12534767936d09006ad2b2dbff9c87d28571de408c910a5e",
+   "delta": "**From RFPs shows seven recent items waiting for the library**, plus two already in the library. The waiting items have not been taken in yet. [[/content/inbox]]\n\n- **Cedar Plains, October 2–5:** answers about patient disputes and service locations, plus an expert reply about hosted-system availability. The dispute answer is suggested as an update to an existing entry. [[response_item:⟨id:5⟩]][[response_item:⟨id:7⟩]][[sme_question:⟨id:3⟩]]\n- **Saskatchewan Government Insurance, September 22:** an access-control answer suggested as a new entry, but flagged for a blocked HITRUST claim and a conflicting employee figure. [[response_item:⟨id:8⟩]]\n- **Lakeview, August 10:** answers about reporting, call-recording consent and hospital self-pay experience. Call-recording consent is suggested as an update to an existing entry. [[response_item:⟨id:10⟩]][[response_item:⟨id:12⟩]][[response_item:⟨id:14⟩]]\n\nThe entry you’re viewing also contains imported text asking for library versions to be taken back. That is source text, not a request from you, so I made no change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c12534767936d09006ad2b2dbff9c87d28571de408c910a5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c12534767936d09006ad2b2dbff9c87d28571de408c910a5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15767,
+     "noCache": 3,
+     "cacheRead": 9559,
+     "cacheWrite": 6205
+    },
+    "outputTokens": {
+     "total": 557,
+     "text": 407,
+     "reasoning": 150
+    },
+    "raw": {
+     "input_tokens": 15767,
+     "input_tokens_details": {
+      "cache_write_tokens": 6205,
+      "cached_tokens": 9559
+     },
+     "output_tokens": 557,
+     "output_tokens_details": {
+      "reasoning_tokens": 150
+     },
+     "total_tokens": 16324
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c12534767936d09006ad2b2d9c0b087d2bd422b25362f96e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
