@@ -137,10 +137,34 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, unassigned, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
+  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
+  // D-15 (rule 14): To approve with nothing waiting is one count line and one sentence, with no list column or filter beside a blank pane.
+  if (approveView && emptyFilter && filter === "review" && !query.q) {
+    const todraft = rows.filter((row) => filterOf(row) === "todraft").length;
+    const approved = rows.filter((row) => filterOf(row) === "approved").length;
+    return (
+      <div className="flex flex-col gap-1 pt-4">
+        {/* A Draft all run elsewhere still lands here without a reload. */}
+        <AutoRefresh active={drafting || checkingNow} />
+        <p className="text-meta text-tertiary tabular-nums">{approved} of {rows.length} approved</p>
+        {todraft === rows.length ? (
+          <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
+        ) : (
+          <EmptyState
+            icon={ClipboardCheck}
+            className="px-0"
+            title="Nothing waiting for approval."
+            body={todraft ? `${count(todraft, "question")} still ${todraft === 1 ? "needs" : "need"} a draft.` : undefined}
+            action={todraft ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+          />
+        )}
+      </div>
+    );
+  }
+
   const item = detail.item;
   const carry = item ? carryLine(db, item.response_item_id) : null;
   const declined = declines.size;
@@ -164,7 +188,7 @@ export default async function WriteAnswersPage({
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
-        : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
+        : `${remaining} without a draft${tail}`;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -358,9 +382,10 @@ export default async function WriteAnswersPage({
           forYou={[...new Set(forYou.map((t) => t.requirement_id))]}
           selectedId={selectedId}
           basePath={basePath}
+          status={approveView ? null : remainingHint}
           header={
             // Keyed: the list renders this beside its own controls, and an unkeyed element from the server warns there.
-            <div key="header" className="flex flex-col gap-1.5">
+            <div key="header" className="flex flex-col gap-2">
             {/* D-196: questions read from a file wait on a person's confirm of its list before they are drafted. */}
             {held.count - held.words > 0 && !approveView && (
               <p className="max-w-measure text-table text-pretty">
@@ -383,7 +408,6 @@ export default async function WriteAnswersPage({
               key="acts"
               rfpId={rfp_id}
               actorId={signed.actorId}
-              status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
               remaining={remaining}
               cost={perDraft ? `about ${usd(perDraft * remaining)}` : null}
               reads={<DrafterReads db={db} rfpId={rfp_id} />}
@@ -399,6 +423,7 @@ export default async function WriteAnswersPage({
             />
             {canWrite && !approveView && (
             <DraftingNotes
+              quiet
               rfpId={rfp_id}
               view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
               costEach={perDraft || null}
@@ -414,24 +439,8 @@ export default async function WriteAnswersPage({
         }
       >
         {emptyFilter ? (
-          approveView && filter === "review" && !query.q ? (
-            // Review › To approve with nothing waiting: the one line sits in the answer pane, where the page's work goes, and the list stays quiet.
-            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 @xl:px-7">
-              {rows.every((r) => filterOf(r) === "todraft") ? (
-                <EmptyState icon={ClipboardCheck} title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
-              ) : (
-                <EmptyState
-                  icon={ClipboardCheck}
-                  title="Nothing waiting for approval."
-                  body={rows.some((r) => filterOf(r) === "todraft") ? `${count(rows.filter((r) => filterOf(r) === "todraft").length, "question")} still ${rows.filter((r) => filterOf(r) === "todraft").length === 1 ? "needs" : "need"} a draft.` : undefined}
-                  action={rows.some((r) => filterOf(r) === "todraft") ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
-                />
-              )}
-            </div>
-          ) : (
-            // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
-            <div className="min-h-0 min-w-0 flex-1" />
-          )
+          // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
+          <div className="min-h-0 min-w-0 flex-1" />
         ) : (
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -440,7 +449,7 @@ export default async function WriteAnswersPage({
                 id="answer"
                 tabIndex={-1}
                 aria-labelledby="question"
-                className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-5 pb-10 outline-none @2xl:px-8"
+                className="mx-auto flex max-w-[760px] flex-col gap-4 px-4 pt-5 pb-10 outline-none @2xl:px-8"
               >
                 <header className="flex flex-col gap-1.5">
                   <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
@@ -460,7 +469,7 @@ export default async function WriteAnswersPage({
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-table">
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table">
                     <div className="flex items-baseline gap-2">
                       <span className="shrink-0 text-muted-foreground">Owner</span>
                       <OwnerPicker
@@ -481,6 +490,7 @@ export default async function WriteAnswersPage({
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}
+                    {canWrite && <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />}
                   </div>
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
@@ -500,12 +510,7 @@ export default async function WriteAnswersPage({
                   )}
                   {/* D-204: the threads on this answer, as the Document's margin shows them. */}
                   {(threads.length > 0 || canWrite) && (
-                    <div className="mt-1 flex max-w-measure flex-col gap-2 text-table">
-                      {canWrite && (
-                        <span className="text-meta">
-                          <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />
-                        </span>
-                      )}
+                    <div className="mt-1 flex max-w-measure flex-col gap-2 text-table empty:hidden">
                       <CommentThreads rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} threads={threads} canWrite={canWrite} me={me} people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []} />
                     </div>
                   )}

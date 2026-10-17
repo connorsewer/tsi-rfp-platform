@@ -17,6 +17,8 @@ export function WriterBriefCard({
   due = true,
   yours = null,
   bare = false,
+  inline = false,
+  lead,
   className,
 }: {
   brief: WriterBrief;
@@ -26,6 +28,10 @@ export function WriterBriefCard({
   yours?: { count: number; undrafted: number } | null;
   /** In the Document's outline rail, a plain block with its own heading; everywhere else a card with a band. */
   bare?: boolean;
+  /** D-7: one quiet line (who is on it, the notes, the themes) with a link to each, above the page when there is no outline rail. */
+  inline?: boolean;
+  /** Inline only: the page's own count ("82 not drafted"), first on the one counts line. */
+  lead?: React.ReactNode;
   className?: string;
 }) {
   const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
@@ -90,6 +96,25 @@ export function WriterBriefCard({
       )}
     </>
   );
+  if (inline) {
+    // Design MUST 2: the counts on one muted line, the two edits on a quiet link row under it.
+    const themes = brief.themes.length;
+    return (
+      <div className={cn("flex flex-col gap-1 text-meta", className)}>
+        <p className="min-w-0 text-pretty text-tertiary tabular-nums">
+          {lead && <>{lead} · </>}
+          {assigned && <>{assigned} · </>}
+          <span>{brief.notes ? `Notes: ${brief.notes.split("\n")[0]}` : "No notes for every answer"}</span>
+          {" · "}
+          {themes ? `${themes} win ${themes === 1 ? "theme" : "themes"}` : "No win themes"}
+        </p>
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <TextLink href={brief.notes_href}>{brief.notes ? "Edit notes" : "Add notes"}</TextLink>
+          <TextLink href={brief.themes_href}>{themes ? "Edit themes in the plan" : "Set themes in the plan"}</TextLink>
+        </p>
+      </div>
+    );
+  }
   if (!bare)
     return (
       <Card id="brief-card-h" title="The brief" meta={assigned} className={className} bodyClassName="flex flex-col gap-3 p-4 text-meta">
