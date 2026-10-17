@@ -336,7 +336,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: Trust, Topic, search, Send for review.
   - Full-bleed table: Entry, Trust, Cited by.
 - **Not here:** Trust decisions are Library › To review. Entry text is on the entry.
-- **Budget at 1280:** Three columns plus the checkbox. The majority trust state is a quiet word; only other states are chips. At 400 Cited by outlasts Trust.
+- **Budget at 1280:** Three columns plus the checkbox. The majority trust state is a quiet word; only other states are chips. Below 36rem Trust drops and its word moves under the title; Cited by stays.
 
 ### Facts registry · `/rfps/[rfp_id]/drafting/registry`
 - **Job:** Check the registry facts this RFP's answers use and spot conflicts.
@@ -352,10 +352,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
 - **Job:** Fill in the cover, letter, contact and executive summary for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
-- **Primary act:** Save. Download is the secondary, beside it; a download with unsaved edits saves them first. If a required field is empty the press names it.
+- **Primary act:** Save. Download is the secondary, beside it in the side card; a download with unsaved edits saves them first, and the card says so.
 - **Regions, in order:**
   - Five numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary and close. Optional fields say "(optional)".
-  - Side card: a count of what is still to fill with a jump link, and the one primary.
+  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Download together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Five cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 

@@ -5,7 +5,7 @@ import { StageActions } from "@/components/rfp/stage-actions";
 import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { ClockAlert, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useId, useRef, useState, useTransition } from "react";
@@ -753,6 +753,8 @@ export function SmeQuestions({
     ]),
   );
 
+  const tracks = SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || (counts[f.key] > 0 && counts[f.key] < rows.length));
+
   const move = (d: 1 | -1) => {
     if (!shown.length) return;
     const at = open ? shown.findIndex((r) => r.id === open.id) : -1;
@@ -864,21 +866,21 @@ export function SmeQuestions({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
           <div className="flex min-h-0 shrink-0 flex-col border-border @4xl:w-[360px] @4xl:border-r">
-            <div className="shrink-0 px-3 py-2">
-              <Segmented
-                label="Status"
-                value={p.status}
-                onValueChange={(status) => void setP({ status, q: null })}
-                options={SME_FILTERS.filter(
-                  (f) =>
-                    f.key === "all" || f.key === p.status || counts[f.key] > 0,
-                ).map((f) => ({
-                  value: f.key,
-                  label: f.label,
-                  count: counts[f.key],
-                }))}
-              />
-            </div>
+            {/* Rule 7: a filter that counts the same rows as All, or no rows, is not drawn; with none left there is no track. */}
+            {tracks.length > 1 && (
+              <div className="shrink-0 px-3 py-2">
+                <Segmented
+                  label="Status"
+                  value={p.status}
+                  onValueChange={(status) => void setP({ status, q: null })}
+                  options={tracks.map((f) => ({
+                    value: f.key,
+                    label: f.label,
+                    count: counts[f.key],
+                  }))}
+                />
+              </div>
+            )}
             <ul
               aria-label="Expert questions"
               className="min-h-0 flex-1 overflow-y-auto border-t border-border"
@@ -952,8 +954,7 @@ export function SmeQuestions({
                       {statusWord(open, now)}
                     </StatePill>
                     {isOverdue(open, now) && open.due_at ? (
-                      <span className="inline-flex items-center gap-1">
-                        <ClockAlert aria-hidden className="size-3.5" />
+                      <span>
                         Due {monthDay(open.due_at, zone)}, no answer. The
                         question stays open.
                       </span>
@@ -1013,6 +1014,16 @@ export function SmeQuestions({
                         someone before approving.
                       </span>
                     )}
+                    {open.requirement_id && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · On {open.requirement_label ?? "its requirement"}
+                        {open.response_version ? `, version ${open.response_version}` : ""}{" "}
+                        <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`}>
+                          Open answer
+                        </TextLink>
+                      </span>
+                    )}
                   </p>
                   {open.alternate &&
                     !open.answer &&
@@ -1036,20 +1047,6 @@ export function SmeQuestions({
                         .
                       </p>
                     )}
-                  {open.requirement_id && (
-                    <p className="text-table text-muted-foreground">
-                      On {open.requirement_label ?? "its requirement"}
-                      {open.response_version
-                        ? `, version ${open.response_version}`
-                        : ""}{" "}
-                      <TextLink
-                        inline
-                        href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`}
-                      >
-                        Open answer
-                      </TextLink>
-                    </p>
-                  )}
                 </div>
 
                 <Card
