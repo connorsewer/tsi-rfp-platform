@@ -24,8 +24,8 @@ export function Measures({ measures: all, spend, closed, footer }: { measures: M
     <Card id="ov-measures" title="Where it stands" bodyClassName="px-4 py-3">
       <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-3 @max-xl:[&>li:last-child:nth-child(odd)]:col-span-2", COLS[Math.min(measures.length, 5)])}>
         {measures.map((raw) => {
-          // "Expert question open": the count's label stays short; "open" leads the line beneath it.
-          const m = raw.key === "experts" && raw.label.endsWith(" open") ? { ...raw, label: raw.label.slice(0, -5), sub: ["open", raw.sub].filter(Boolean).join(" · ") } : raw;
+          // "Expert question open": the count's label stays short; "open" leads the line beneath it, and "oldest 25 days" reads "25 days old" so the line fits one row in a fifth of the card.
+          const m = raw.key === "experts" && raw.label.endsWith(" open") ? { ...raw, label: raw.label.slice(0, -5), sub: ["open", raw.sub?.replace(/^oldest (.+)$/, "$1 old")].filter(Boolean).join(" · ") } : raw;
           return (
           <li key={m.key} className="min-w-0">
             <Link
