@@ -1,6 +1,7 @@
 import { LibraryView } from "@/components/library/library-view";
 import { TextLink } from "@/components/tsi/text-link";
 import { AddMenu } from "@/components/library/add-menu";
+import { DraftAnswerLink } from "@/components/library/draft-answer-link";
 import { documentImportsFor } from "@/lib/export/upload";
 import { addDocument, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
 import { CleanupLine } from "@/components/library/cleanup-line";
@@ -50,6 +51,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </TextLink>
         )),
+        <DraftAnswerLink key="draft" />,
         <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} />,
       ]}
     />

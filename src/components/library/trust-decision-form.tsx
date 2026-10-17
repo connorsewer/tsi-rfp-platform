@@ -60,28 +60,28 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
         <div id={`${id}-choice`} className="text-table text-muted-foreground">
           Decision
         </div>
-        <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => onChoice(v as C)} className="flex flex-col gap-1">
-          {choices.map((c, i) => (
-            <Tip key={c.value} plain text={keyHints ? `Key ${i + 1}` : undefined}><label
-              className={cn("flex cursor-pointer gap-2.5 rounded-sm border px-3 py-2 transition-colors duration-(--dur-1) hover:bg-surface-hover", choice === c.value ? "border-foreground bg-surface" : "border-border")}
-            >
-              <Radio.Root
-                value={c.value}
-                className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
-              >
-                <Radio.Indicator className="size-2 rounded-full bg-primary" />
-              </Radio.Root>
-              <span className="min-w-0">
-                <span className="block text-body">{c.spec.label}</span>
-                <span className="block text-meta text-pretty text-muted-foreground">
-                  {c.before ? `${c.before} ` : ""}
-                  {c.spec.hint}
-                  {c.spec.needs === "note" && " A note is required."}
-                  {c.after ? ` ${c.after}` : ""}
-                </span>
-              </span>
-            </label></Tip>
-          ))}
+        <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => onChoice(v as C)} className="flex flex-col">
+          {choices.map((c, i) => {
+            const on = choice === c.value;
+            const consequence = [c.before, c.spec.hint, c.spec.needs === "note" ? "A note is required." : "", c.after].filter(Boolean).join(" ");
+            // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
+            return (
+              <Tip key={c.value} plain text={on ? (keyHints ? `Key ${i + 1}` : undefined) : [consequence, keyHints ? `Key ${i + 1}` : ""].filter(Boolean).join(" ")}>
+                <label className={cn("flex cursor-pointer gap-2.5 rounded-sm px-2 py-1.5 transition-colors duration-(--dur-1) hover:bg-surface-hover", on && "bg-surface-hover")}>
+                  <Radio.Root
+                    value={c.value}
+                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
+                  >
+                    <Radio.Indicator className="size-2 rounded-full bg-primary" />
+                  </Radio.Root>
+                  <span className="min-w-0">
+                    <span className="block text-body">{c.spec.label}</span>
+                    {on && <span className="block text-meta text-pretty text-muted-foreground">{consequence}</span>}
+                  </span>
+                </label>
+              </Tip>
+            );
+          })}
         </RadioGroup>
       </div>
 

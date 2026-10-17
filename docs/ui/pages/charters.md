@@ -121,7 +121,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line, once ("1 approved · 72 unreviewed · 1 stale").
   - Facet sidebar (Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
   - Full-bleed table: Title, Trust, Topic, Line of business, Used.
-- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" and "Draft an answer" are in the Add menu.
+- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" is in the Add menu. "Draft an answer" is a button beside Add (D-251), not a tab.
 - **Budget at 1280:** One facts line and one count line above the toolbar, never "78" more than once. Five columns; Topic and Line of business drop before Title truncates. Trust is a quiet word for the majority, a chip for exceptions.
 
 ### Library entry · `/content/[id]`
@@ -131,9 +131,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
   - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
-  - Sources and Decisions cards, each keeping its band when empty and giving a sentence and an act.
+  - Evidence, Used in this tool and Reviews cards, each keeping its band when empty and saying so in one sentence inside.
   - Side card "About this entry": Owner, Tags, Line of business, Recheck.
-- **Not here:** The owner is stated once, in the side card. Restricted and One client show only when set; their acts are in the Answer card's More menu. The trust form is Library › To review's ([app-map](app-map.md#journey-d-library-upkeep)).
+- **Not here:** The owner is stated once, in the side card. Restricted and One client show only when set; their two acts share one quiet line in the side card (moving them into More needs the restricted form as a sheet). The trust form is Library › To review's ([app-map](app-map.md#journey-d-library-upkeep)).
 - **Budget at 1280:** Main column plus one side card. Three acts in the band at most, one primary. Side card rows each have at most one quiet link.
 
 ### Compare two answers · `/content/[id]/compare/[other]`
@@ -163,7 +163,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, after an RFP is submitted.
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
-  - Title row: From RFPs, "1 answer to decide", and "Compare now" for the Word copies as an act here.
+  - Title row: From RFPs, "1 answer to decide", "Compare edits" as the title row's act, and when edits were last compared in the facts line.
   - One card per RFP: band with the RFP name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
 - **Not here:** The trust decision on an entry already in the library is To review. The explainer for the page is one line, or a Tip.
 - **Budget at 1280:** One card per RFP, content width equal to the other tabs. Blockers above the answer, not under it. One secondary and one ghost act per card; no loose line under the card.
@@ -186,7 +186,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row: Suggested owners (the tab says the same), "N entries matched to M experts by topic and line of business".
   - Card "By expert": one line on where matches come from, then a group per expert with its entries and Assign. Empty: the band says why and links to the Library or the expert list.
-  - Card "Not on the expert map", only when topics have no expert: each topic as a link with its count, one line on adding experts.
+  - Card "Topics with no expert", only when topics have none: the topic count in the band, each topic a row (link, "N entries"), one line on adding experts. Entries with no topic are in the facts line. With no groups and topics listed, the empty "By expert" card is left out.
 - **Not here:** The expert list and subject areas are People's. Each entry's owner is shown on the entry.
 - **Budget at 1280:** Two cards at pane width. One primary per group, one batch act in the band.
 
