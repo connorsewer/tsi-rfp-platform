@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useAddress } from "@/components/shell/address";
 import { useShellState } from "@/components/shell/shell-state";
 import { SubNav } from "@/components/tsi/sub-nav";
 
@@ -27,7 +27,8 @@ export const isEntryPath = (pathname: string) => {
 
 /** The Library's views, in the section tab row (shell/section-tabs.tsx) on those views only. */
 export function LibraryTabs() {
-  const pathname = usePathname();
+  // The address in the bar, as SectionTabs reads it: on a missing entry's 404 the server path is internal (L-9 made /content/<id> carry the row).
+  const pathname = useAddress();
   const { counts } = useShellState();
   // Only the views carry the tabs; a compare or the Word changes page keeps its own header.
   // Rule 20: the search is a view of the entries, so it keeps the row with Entries marked. So does an entry (L-9).

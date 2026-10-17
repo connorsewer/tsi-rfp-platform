@@ -131,7 +131,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
           <TableHead hide="2xl" className="w-[16%]">
             State
           </TableHead>
-          <TableHead hide="xl" className="w-[18%]">
+          <TableHead hide="xl" className="w-[9rem]">
             Answers approved
           </TableHead>
           <TableHead className="w-[6.5rem]">Schedule</TableHead>
