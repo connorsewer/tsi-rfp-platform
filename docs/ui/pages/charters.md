@@ -500,7 +500,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: Group, Approver, search.
   - Full-bleed table grouped by 11 group rows: Setting, Value, Needs approval from, Used on.
 - **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …".
-- **Budget at 1280:** Four columns. One line per row. Groups collapsed except the one in view; a chevron only on rows that expand.
+- **Budget at 1280:** Four columns. One line per row. Groups collapsed except the first (a filter, find or link opens what it names); a chevron only on rows that expand.
 
 ### Settings: CRM · `/settings/crm`
 - **Job:** Import the CRM's RFP export.

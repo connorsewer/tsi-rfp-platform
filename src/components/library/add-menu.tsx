@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronDown, FilePlus2, FileUp, PenLine, Plus } from "lucide-react";
+import { ChevronDown, FilePlus2, FileUp, PenLine, Plus, Tags } from "lucide-react";
 import { useRef, useState } from "react";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddDocument } from "./add-document";
 import { NewEntry } from "./new-entry";
+import { CLEANUP_EVENT } from "./cleanup-line";
+import { countGrouped } from "@/lib/format/count";
 
 type Result = { ok: boolean; message: string; id?: string };
 
@@ -17,10 +19,13 @@ export function AddMenu({
   create,
   add,
   upload,
+  untagged = 0,
 }: {
   create: (input: { title: string; body: string }) => Promise<Result>;
   add: (fd: FormData) => Promise<Result>;
   upload: (fd: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
+  /** Entries the AI cleanup would tag (never tagged or changed since); the menu offers the run only when there are some. */
+  untagged?: number;
 }) {
   const [open, setOpen] = useState<"entry" | "document" | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -45,6 +50,12 @@ export function AddMenu({
             <FileUp aria-hidden />
             Upload from Word
           </DropdownMenuItem>
+          {untagged > 0 && (
+            <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(CLEANUP_EVENT))}>
+              <Tags aria-hidden />
+              Tag {countGrouped(untagged, "entry", "entries")}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <NewEntry create={create} open={open === "entry"} onOpenChange={(next) => setOpen(next ? "entry" : null)} />

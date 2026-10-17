@@ -408,7 +408,7 @@ Workflow state (lifecycle, response status, expert status, job status) is a neut
 
 ### Pending-approval marker
 
-Policy values from `src/config/policy.ts` show the value followed by a dotted-underline "Pending approval: <approver>" with a `scale` icon. It's configuration, not evidence, so it isn't amber.
+Policy values from `src/config/policy.ts` show the value followed by a dotted-underline "Pending approval: <approver>" with a `scale` icon. It's configuration, not evidence, so it isn't amber. In Policy's "Needs approval from" column the column holds only who must approve; when most values are pending the norm is said once in the title's count line (the marker there is a link to the pending filter) and the rows show just the name. Only the exceptions are marked, as a quiet "Approved by <name>". The column never mixes "who must" with "who did" under one heading.
 
 ### Always-human act
 

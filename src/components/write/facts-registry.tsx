@@ -14,6 +14,7 @@ import type { FactProposal } from "@/lib/facts/proposals";
 import type { StewardState, Stewardship } from "@/lib/facts/stewardship";
 import { monthDay } from "@/lib/format/date";
 import type { FactLinkCount } from "@/lib/library/fact-links";
+import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
@@ -80,12 +81,21 @@ function ProofCell({ row, norm }: { row: RegistryRow; norm: ProofKind | null }) 
   return <GovernanceChip family={family} label={proof.label} />;
 }
 
+/** The unit as a quiet suffix of the value, unless the value already says it ("91%", "$60B+", "10,000+ agents"). */
+function unitSuffix(r: RegistryRow): string | null {
+  const u = r.unit?.trim();
+  if (!u) return null;
+  if (r.value_text.toLowerCase().includes(u.toLowerCase())) return null;
+  if (u === "USD" && r.value_text.includes("$")) return null;
+  return u;
+}
+
 /**
  * docs/ui/pages/write-registry.md (WO-UI-25). The only numbers an answer may reuse, with
  * source and proof, so a writer can see why a number check came back amber or red.
  * Read-only: the registry is rebuilt from the KB, and sign-off happens outside the app.
  */
-export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode }) {
+export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summary = "line" }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode; /** "none" when the page's title row already says the count line. */ summary?: "line" | "none" }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
   const [cursor, setCursor] = useState<string | null>(null);
@@ -144,20 +154,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
     return <p className="px-4 py-8 @xl:px-7 text-table text-muted-foreground">The registry is empty. Rebuild it from the registry file with the import script in the README.</p>;
   }
 
-  const facts = [
-    `${rows.length} facts`,
-    `${count("verified")} verified`,
-    count("needs_verification") && `${count("needs_verification")} need verification`,
-    count("pending") && `${count("pending")} pending sign-off`,
-    count("external_safe") && `${count("external_safe")} external-safe`,
-    checkCount("due") && `${checkCount("due")} due for a check`,
-    checkCount("unowned") && `${checkCount("unowned")} with no owner`,
-  ].filter(Boolean);
-
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
-        <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
+        {summary === "line" && <p className="text-table text-muted-foreground">{registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
@@ -194,17 +194,18 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts registry">
         <TableHeader sticky>
           <TableRow>
-              <TableHead className="w-[220px] @max-2xl:w-auto">
+              <TableHead className="w-[240px] @max-2xl:w-auto">
                 Fact
               </TableHead>
-              <TableHead hide="2xl" className="w-[180px]">
+              {/* The column a person scans by gets the width; Proof is a narrow fixed one. */}
+              <TableHead hide="2xl" className="w-[38%]">
                 Value
               </TableHead>
               <TableHead hide="4xl" className="w-auto">
                 Source
               </TableHead>
               {/* The verdict is the last thing a narrow pane drops. */}
-              <TableHead className="w-[180px] @max-2xl:w-32">
+              <TableHead className="w-[150px] @max-2xl:w-36">
                 Proof
               </TableHead>
               {owners && (
@@ -246,25 +247,25 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks }: { rf
                     <span className={cn("hidden truncate tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
                     </span>
-                    {r.unit && <span className="block truncate text-meta text-muted-foreground">{r.unit}</span>}
+                    {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
+                    <span className="hidden truncate text-meta text-muted-foreground @max-4xl:block" title={r.note || undefined}>
+                      {sourceWord(r.source)}
+                      {r.note && !r.supersedes && !r.superseded_by ? ` · ${r.note}` : ""}
+                    </span>
                   </TableRowHead>
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
-                    <span className="block truncate" title={r.value_text}>
-                      {r.value_text}
-                    </span>
-                    {r.library && !r.superseded_by && (
-                      <>
-                        <span className="block truncate text-meta text-muted-foreground" title="Library answers that state this fact, read by the facts check">
-                          In {r.library.answers.toLocaleString()} library {r.library.answers === 1 ? "answer" : "answers"}
+                    {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
+                    <span className="flex items-baseline gap-2">
+                      <span className="min-w-0 truncate" title={r.value_text}>
+                        {r.value_text}
+                        {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
+                      </span>
+                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                        <span className="shrink-0 text-meta">
+                          <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
-                        {/* Its own line, so a narrow cell never truncates the one thing to press. */}
-                        {r.library.disagree > 0 && (
-                          <span className="block text-meta">
-                            <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
-                          </span>
-                        )}
-                      </>
-                    )}
+                      )}
+                    </span>
                   </TableCell>
                   <TableCell top hide="4xl" className="max-w-0">
                     {sourceWord(r.source)}

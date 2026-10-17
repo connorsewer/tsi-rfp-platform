@@ -51,9 +51,9 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   match: { w: "w-[30%]", hide: "xl", td: "text-muted-foreground" },
   summary: { w: "w-[36%]", hide: "2xl", td: "text-muted-foreground" },
   trust: { w: "w-[128px]", hide: "xl" },
-  topic: { w: "w-[118px] @7xl:w-[180px]", hide: "2xl" },
-  lob: { w: "w-[112px]", hide: "3xl" },
-  used: { w: "w-[56px]", numeric: true },
+  topic: { w: "w-[160px] @7xl:w-[180px]", hide: "3xl" },
+  lob: { w: "w-[128px]", hide: "4xl" },
+  used: { w: "w-[72px] pr-4", numeric: true, td: "pr-4" },
   // Chosen columns drop one by one as the frame narrows, so the title always keeps ~200 px or more.
   owner: { w: "w-[120px]", hide: "xl" },
   lastUsed: { w: "w-[92px]", hide: "4xl", td: "tabular-nums" },

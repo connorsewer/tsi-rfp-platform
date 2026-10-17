@@ -33,7 +33,13 @@ export default async function SuggestedOwnersPage() {
     <PageFrame width="full">
       <PageHeader
         title="Suggested owners"
-        meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
+        meta={
+          s.groups.length
+            ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business`
+            : uncovered.length
+              ? `${countGrouped(uncovered.length, "topic")} with no expert yet`
+              : "Nothing to assign"
+        }
       />
       {s.groups.length ? (
         <Card id="experts-h" title="By expert" meta={s.groups.length} actions={canWrite && s.groups.length > 1 ? <AssignEverySuggestion count={s.suggested} experts={s.groups.length} accept={acceptEverySuggestedOwner} /> : undefined}>
