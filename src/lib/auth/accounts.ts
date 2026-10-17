@@ -153,7 +153,7 @@ export interface TeamAccount extends AccountRow {
   email: string | null;
 }
 
-/** Settings › Team: everyone with an account, the ones who can sign in first, then by name. */
+/** Settings › Workspace: everyone with an account, the ones who can sign in first, then by name. */
 export function teamAccounts(db: Db, now: Date = new Date()): TeamAccount[] {
   const byPerson = accountsByPerson(db, now);
   const order = { active: 0, invited: 1, expired: 2, off: 3 } as const;

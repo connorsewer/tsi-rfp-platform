@@ -56,11 +56,11 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 14. **Draft › Proposed changes** owns every change still waiting on this RFP's answers (from drafting notes, the consistency pass or a Word copy).
 15. **Review › To approve** owns answer approval.
 16. **Review › Expert questions** owns expert questions, the reviewer packets sent and recording the expert's answer. The expert's own page is the packet at `/r/[token]`.
-17. **Review › Q&A** owns the questions to ask the buyer and the questions deadline (see open questions for where this lives).
+17. **Plan & assign › Buyer Q&A** (D-251, moved from Review) owns the questions to ask the buyer and the questions deadline.
 18. **Review › Final QA** owns the last whole-response read and its sign-off.
 19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the compliance matrix.
-20. **Submit › Export** owns the buyer's Word and Excel files, the working copy and the CRM file. The proposal download and Exhibits stay where they are today (see open questions). The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
-21. **Exhibits** owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
+20. **Submit › Export** owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
+21. **Submit › Exhibits** (D-251) owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
 22. **Debrief** owns the outcome and the debrief marks. If no receipt is on the record it points to the Submit checklist.
 23. **Activity** owns the full event record, filters and AI runs. Overview shows five lines of it.
 
@@ -86,22 +86,22 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 1. **RFPs** owns the portfolio table and "Add RFP".
 2. **Insights** (Leadership, Library, Team views) owns trends and KPIs. It restates no live RFP fact beyond the 30-day list.
 3. **People** owns the directory, subject areas, who owns what and away status.
-4. **Settings › Team** owns the organization, sign-in, roles and the admin-edit switch. (Time zone and display are the person's own.)
+4. **Settings › Workspace** (was Team, D-251) owns the organization, sign-in, roles, the admin-edit switch and time zone. Row density is in the rail footer.
 5. **Settings › Policy** owns policy values and their approvers.
 6. **Settings › CRM** owns the CRM import.
 7. **Settings › Agents** owns agent connection, keys and routines.
-8. **Settings › System** owns providers and spend, feature switches and health. Its sub-pages (Activity, Flagged answers, Label reads, Label claim checks) sit under one crumb "Settings › System › …".
+8. **Settings › System** owns providers and spend, feature switches and health. Its sub-pages (Activity, Flagged answers, Label checks) sit under one crumb "Settings › System › …".
 9. **Sign-in and Welcome** own getting a person into the app. Nothing else owns it.
 
 ## Open questions for Connor
 
 Each of these is a move or a rename the cross-page review proposes. None is decided; the map above keeps today's home.
 
-1. **Move buyer Q&A to Plan & assign (or Draft).** Today it is under Review, but the questions deadline is a planning fact and "Ask the buyer" on Draft already links to it. (X-3, D-11)
-2. **Put Exhibits under Submit (or Plan) as a view of that stage.** Today it is an icon tab; four places mention forms and exhibits and none owns them. (X-1, X-3)
+1. ~~**Move buyer Q&A to Plan & assign (or Draft).**~~ Done (D-251). Today it is under Review, but the questions deadline is a planning fact and "Ask the buyer" on Draft already links to it. (X-3, D-11)
+2. ~~**Put Exhibits under Submit (or Plan) as a view of that stage.**~~ Done (D-251). Today it is an icon tab; four places mention forms and exhibits and none owns them. (X-1, X-3)
 3. **Make Submit › Export own every file that leaves the app, the proposal Word file included.** Today the buyer's file can be downloaded from the header menu, Draft › Proposal and Submit › Export. Proposal's download would become "Continue to Export". (X-3)
 4. **Order Submit's tabs Export, then Checklist.** The checklist already tells the person to export first. (X-3)
-5. **Rename Settings › Team to "Workspace".** It would hold organization, sign-in and roles, so "People" means only the directory; time zone and display would move to the person's own preferences. (X-10, S-7)
+5. ~~Rename Settings › Team to "Workspace".~~ Done (D-251): time zone stays; Display is in the rail footer.
 6. **Turn Draft › Facts registry into a link or filter into Library › Facts.** Today the two are the same table with different chrome. (X-2)
 7. **Decide what Draft's Proposed changes is.** Decide whether it is a Draft view with its own tab, or whether its route redirects to Answers; today it has no tab and often shows only "Nothing is waiting". (D-1)
 8. **Give Draft an answer a tab, or file it under Entries.** Today the Entries tab lights while on it, and no tab reaches it. (L-11, X-10)

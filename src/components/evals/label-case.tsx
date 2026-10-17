@@ -45,6 +45,7 @@ export function LabelCase({
   item,
   line,
   canUndo,
+  keys = true,
   label,
   undo,
 }: {
@@ -52,6 +53,8 @@ export function LabelCase({
   /** What the line does, in words: "Marks a draft as committing TSI". */
   line: string;
   canUndo: boolean;
+  /** Y N S U label from the keyboard. One form on a page owns them; a second sits beside it with them off. */
+  keys?: boolean;
   label: (fd: FormData) => Promise<Result>;
   undo: () => Promise<Result>;
 }) {
@@ -82,8 +85,8 @@ export function LabelCase({
 
   useKeys(
     [
-      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Yes, no, skip (Y N S)" : undefined, run: () => pick(c.value) })),
-      { keys: "u", label: "Undo the last label", run: back, enabled: canUndo },
+      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Yes, no, skip (Y N S)" : undefined, run: () => pick(c.value), enabled: keys })),
+      { keys: "u", label: "Undo the last label", run: back, enabled: keys && canUndo },
     ],
     { layer: "page", group: "Label reads" },
   );
@@ -117,5 +120,28 @@ export function LabelCase({
         </div>
       )}
     </form>
+  );
+}
+
+/**
+ * After the last read is labeled the form is gone, but its label can still be undone: this link, and U.
+ * The pair card beside it turns its own U off while this is mounted (LabelPair `undoKey`).
+ */
+export function UndoLastRead({ undo }: { undo: () => Promise<Result> }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const back = () =>
+    start(async () => {
+      const r = await undo();
+      if (!r.ok) toast.error(r.message);
+      else router.refresh();
+    });
+  useKeys([{ keys: "u", label: "Undo the last read label", run: back, enabled: !pending }], { layer: "page", group: "Label reads" });
+  return (
+    <Tip text="Undo · U">
+      <Button type="button" variant="link" size="xs" pending={pending} onClick={back} className="h-auto px-0 text-table font-normal">
+        Undo the last read
+      </Button>
+    </Tip>
   );
 }

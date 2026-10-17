@@ -29,8 +29,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Stage bar
 - **Job:** The RFP's map: where it is, where the person is, what comes next.
-- **Regions:** the numbered stages with their labels, Overview, Exhibits and Activity, and the one "Waiting on you" line.
-- **Budget at 1280:** With the rail open every stage keeps its label; only Overview, Exhibits and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
+- **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line.
+- **Budget at 1280:** With the rail open every stage keeps its label; only Overview and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
@@ -107,7 +107,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Title row: People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
-- **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
+- **Not here:** Sign-in, roles and the organization are Settings › Workspace ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
 - **Budget at 1280:** Two cards. Owns and Backs up are hidden while every value is 0. "Mark away" is a quiet text link or a row menu item, once per row. One primary (Add person), one secondary.
 
 ## Library
@@ -292,7 +292,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
-- **Not here:** Deadline, client and tier are the header's. Exhibits are on Exhibits. Buyer Q&A is on Review (an open question in the [app-map](app-map.md#open-questions-for-connor)).
+- **Not here:** Deadline, client and tier are the header's. Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.
 
 ### Answers · `/rfps/[rfp_id]/drafting`
@@ -325,7 +325,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line.
   - The change rows, each with accept, place and fact acts.
 - **Not here:** The answers themselves are on Answers. Changes from a returned Word file are on [Changes from Word](#changes-from-word-rfp--rfpsrfp_idexportchangesimport_id).
-- **Budget at 1280:** A list at 76ch. It needs its own tab or a redirect to Answers; until then it names itself in the crumb (an [open question](app-map.md#open-questions-for-connor)).
+- **Budget at 1280:** A list at 76ch. It stays a route of its own (D-251 item 6): Answers has no list of changes, and the drafting-notes link, Overview's consistency check, Ask's changes card and Ask's page act all open it. It redirects to Answers only once Answers can decide a change in place.
 
 ### Library used · `/rfps/[rfp_id]/drafting/library`
 - **Job:** Audit which library entries this RFP's answers cite and whether they are trusted.
@@ -352,10 +352,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
 - **Job:** Fill in the cover, letter, contact and executive summary for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
-- **Primary act:** Save. Download is the secondary, beside it in the side card; a download with unsaved edits saves them first, and the card says so.
+- **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so.
 - **Regions, in order:**
   - Five numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary and close. Optional fields say "(optional)".
-  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Download together.
+  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Continue to Export together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Five cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
@@ -382,7 +382,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** The packet is the expert's page, `/r/[token]`. Approving the answer is To approve.
 - **Budget at 1280:** Detail head is two lines. Three cards. One primary (Record answer, with the shortcut hint), one secondary.
 
-### Q&A · `/rfps/[rfp_id]/qa`
+### Buyer Q&A · `/rfps/[rfp_id]/qa` (a Plan & assign view)
 - **Job:** Collect the questions to ask the buyer before the questions deadline.
 - **Who, how often:** The lead and writers, early and again as questions come up.
 - **Primary act:** Save question. If the box is empty the press says so.
@@ -426,7 +426,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line ("1 of 83 approved · 61 empty cells").
   - For the buyer, For editing, For the CRM: one line per file with its download.
   - Side card: the one sentence and the caveat in a Tip.
-- **Not here:** The proposal Word file and Exhibits stay where they are for now ([open questions](app-map.md#open-questions-for-connor)). Readiness is the Checklist's.
+- **Not here:** Every file that leaves the app is here, the branded proposal included (D-251); its look and fields are Draft › Proposal. Exhibits are the view beside this one. Readiness is the Checklist's. Not yet moved: the Word desk on Answers, the Go/no-go Word file and Activity's CSV (the compliance matrix stays on the Checklist, which owns it).
 - **Budget at 1280:** Three cards at most. One primary, one secondary per card. Row descriptions are one line.
 
 ### Changes from Word (RFP) · `/rfps/[rfp_id]/export/changes/[import_id]`
@@ -439,14 +439,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Waiting changes from other sources are on Proposed changes. Comments are counted here and read on their threads.
 - **Budget at 1280:** One card plus a list at 76ch. Nothing in the file is one sentence in the card.
 
-### Exhibits · `/rfps/[rfp_id]/exhibits`
+### Exhibits · `/rfps/[rfp_id]/exhibits` (a Submit view)
 - **Job:** Hold TSI's own supporting files, each tied to a requirement.
 - **Who, how often:** The lead and writers, as exhibits arrive.
 - **Primary act:** Upload files. The library link goes in More.
 - **Regions, in order:**
   - Card with a band, icon tile, count, and either the files table or the empty sentence with Upload files inside.
 - **Not here:** The buyer's own files are Files and checks. Forms in requirements are counted on Requirements only when there are some.
-- **Budget at 1280:** One card. One primary, one More menu. Where Exhibits lives is an [open question](app-map.md#open-questions-for-connor).
+- **Budget at 1280:** One card. One primary, one More menu. It is a Submit view between Export and Checklist (D-251).
 
 ### Debrief · `/rfps/[rfp_id]/submission/debrief`
 - **Job:** Record the outcome and what to reuse next time.
@@ -471,17 +471,16 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ## Settings and the rest
 
-### Settings: Team · `/settings`
+### Settings: Workspace · `/settings`
 - **Job:** Show who the workspace is and how sign-in and roles work.
 - **Who, how often:** A super admin, rarely.
-- **Primary act:** None; the page's controls are the personal ones (time zone and display). The press on a switch that needs a super admin says so.
+- **Primary act:** None; the one control is the personal time zone. The press on a switch that needs a super admin says so.
 - **Regions, in order:**
   - Tab row, title row with "Sign-in is off".
-  - Access card: Organization, Sign-in and Admin edits as labelled rows with the status in the band's end.
-  - Roles as a Tip beside it.
-  - Your preferences: time zone and display.
-- **Not here:** The people are on People. Policy values are Settings › Policy. Naming of this tab is an [open question](app-map.md#open-questions-for-connor).
-- **Budget at 1280:** Three cards at most, reading width 864. One explanation line per card, only while guidance is on. Rows are one pattern (label and help left, control right).
+  - Organization, Sign-in, Roles and Admin edits. Where a switch is off the line reads "Off. Whoever runs the server turns this on." and then what that means.
+  - Time zone: yours (the select stops at 16rem) and the team's.
+- **Not here:** The people are on People. Policy values are Settings › Policy. Display (row density) is in the rail footer, beside the theme menu (⌘⇧D). It was called Team until D-251, so "People" means only the directory.
+- **Budget at 1280:** Reading width 864. One explanation line per card, only while guidance is on. Rows are one pattern (label and help left, control right).
 
 ### Settings: People · `/settings/people`
 - **Job:** Same job as People, reached from Settings.
@@ -554,25 +553,15 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Flagging itself is done under an answer.
 - **Budget at 1280:** One card or one list. No sentence with nothing to press.
 
-### System: Label claim checks · `/settings/system/labels`
-- **Job:** Label claim-check pairs for the accuracy sample.
+### System: Label checks · `/settings/system/labels`
+- **Job:** Label the two samples behind the accuracy check: Jev's reads and claim-check pairs.
 - **Who, how often:** A super admin, occasionally.
-- **Primary act:** Label the next pair. When none, "Open Check accuracy" inside the card.
+- **Primary act:** Label the next read, then the next pair. When both are done, "Open Check accuracy" inside the last card.
 - **Regions, in order:**
-  - Crumb "Settings › System › Label claim checks".
-  - One card: the pair to label, or the empty sentence and its act in the body.
-- **Not here:** Accuracy results are System › Check accuracy. Reads are labelled on Label reads (or merged with it, an [open question](app-map.md#open-questions-for-connor)).
-- **Budget at 1280:** One card with a body. One primary.
-
-### System: Label reads · `/settings/system/cases`
-- **Job:** Label reads for the accuracy sample.
-- **Who, how often:** A super admin, occasionally.
-- **Primary act:** Label the next read. When none, "Open Check accuracy" inside the card.
-- **Regions, in order:**
-  - Crumb "Settings › System › Label reads".
-  - One card, as Label claim checks.
-- **Not here:** Claim-check pairs are Label claim checks.
-- **Budget at 1280:** One card with a body. One primary.
+  - Crumb "Settings › System › Label checks".
+  - Two cards, Reads and Claim checks, each with its progress meter in the band and the item or the empty sentence in the body. Y N C S U belong to the first card with something to label.
+- **Not here:** Accuracy results are System › Check accuracy. `/settings/system/cases` redirects here (Label reads, #reads).
+- **Budget at 1280:** Two cards. One primary each.
 
 ### Expert packet · `/r/[token]`
 - **Job:** Let one outside expert read one proposed answer with its sources and record what they think.

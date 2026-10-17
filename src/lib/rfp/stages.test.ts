@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
 
 const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false, hasOwner: true };
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, the Overview and Activity apart", () => {
     const expected: Record<string, string | null> = {
-      package: "triage", extraction: "triage", requirements: "triage", qa: "review", decision: "triage", plan: "plan",
+      package: "triage", extraction: "triage", requirements: "triage", qa: "plan", exhibits: "submit", decision: "triage", plan: "plan",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null,
     };
@@ -24,7 +24,8 @@ describe("stages", () => {
     expect(locate(["review", "final-qa"]).sub?.label).toBe("Final QA");
     expect(locate(["review"], "view=packets").sub?.label).toBe("Reviewer packets");
     expect(locate(["requirements"]).stage?.key).toBe("triage");
-    expect(locate(["qa"]).stage?.key).toBe("review");
+    expect(locate(["qa"]).stage?.key).toBe("plan");
+    expect(locate(["exhibits"]).sub?.label).toBe("Exhibits");
     expect(locate(["drafting"], "filter=mine").stage?.key).toBe("draft");
     expect(locate(["submission", "debrief"]).stage?.key).toBe("debrief");
     expect(locate(["timeline"]).stage).toBeNull();

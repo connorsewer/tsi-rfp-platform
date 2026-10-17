@@ -59,7 +59,7 @@ function settingsPlace(segments: string[]): Crumb[] | null {
 }
 
 /** The pages under System: the labeling pages sit under Check accuracy, the rest under the Review group. */
-const SYSTEM_PAGES: Record<string, string> = { cases: "Label reads", labels: "Label claim checks", activity: "Activity", "ask-flags": "Flagged answers" };
+const SYSTEM_PAGES: Record<string, string> = { cases: "Label checks", labels: "Label checks", activity: "Activity", "ask-flags": "Flagged answers" };
 
 export function Breadcrumb() {
   const pathname = useAddress();
@@ -106,7 +106,7 @@ export function Breadcrumb() {
   const place = placeFor(`/${segments[0] ?? ""}`);
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
-      {place && <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="xs" className="mr-1" />}
+      {place && <IconTile icon={PLACE_ICONS[place]} neutral hue={PLACE_HUE[place]} size="xs" className="mr-1" />}
       {parent && (
         <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="-ml-1 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
           <ChevronLeft aria-hidden className="size-4" />

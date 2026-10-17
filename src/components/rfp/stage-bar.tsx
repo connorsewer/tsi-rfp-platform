@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FolderOpen, History, LayoutDashboard } from "lucide-react";
+import { Check, History, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ const TAB =
  * marker, named in its title, still one click away; on screen it opens out again.
  *
  * D-198 (DESIGN.md rule 4): the bar never clips a label. It folds only as far as its pane needs, in
- * steps: first Overview, Exhibits and Activity to their icons, then the stages' counts, then the
+ * steps: first Overview and Activity to their icons, then the stages' counts, then the
  * stages' labels. The stage on screen and the stage the RFP is in always keep theirs. Where even
  * that won't fit (a phone), the bar scrolls, the stage on screen is scrolled into view and an edge
  * fade shows while anything is still out of view.
@@ -55,7 +55,6 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   // The dot sits on the stage the lifecycle says, the one the RFPs list and Today name too.
   const here = STAGES.findIndex((s) => s.key === currentStage(facts));
   const onActivity = rest[0] === ACTIVITY_PATH;
-  const onExhibits = rest[0] === "exhibits";
   const onOverview = rest[0] === OVERVIEW_PATH;
   // How far the bar is folded, for this page: a new page starts unfolded and measures again,
   // before paint, because the stage on screen keeps its label and changes the width.
@@ -122,7 +121,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   }, [level, pathname]);
   // E-4 (rule 3): the line is hidden on the page whose act it names. Overview draws it as its Your move card and
   // Plan & assign's own button is the same act.
-  const showStatus = status && !onOverview && active?.key !== "plan";
+  const showStatus = status && !onOverview && activeSub?.path !== "plan";
   const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
@@ -189,15 +188,6 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
             })}
           </ol>
           <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
-          <Link
-            href={`/rfps/${rfpId}/exhibits`}
-            aria-current={onExhibits ? "page" : undefined}
-            aria-label={readingsFolded && !onExhibits ? "Exhibits" : undefined}
-            className={cn(TAB, "font-normal", readingsFolded && !onExhibits && "px-1.5", onExhibits ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            <FolderOpen aria-hidden className="size-3.5" />
-            {(!readingsFolded || onExhibits) && "Exhibits"}
-          </Link>
           <Link
             href={`/rfps/${rfpId}/${ACTIVITY_PATH}`}
             aria-current={onActivity ? "page" : undefined}

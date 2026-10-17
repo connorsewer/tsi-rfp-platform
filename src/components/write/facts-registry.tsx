@@ -214,7 +214,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                 </TableHead></Tip>
               )}
               {rfpId && (
-                <Tip describes text={"Answers on this RFP that state this fact"}><TableHead hide="3xl" className="w-[160px]">
+                <Tip describes text={"Answers on this RFP that state this fact"}><TableHead hide="2xl" className="w-[160px]">
                   Used in
                 </TableHead></Tip>
               )}
@@ -259,9 +259,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
                       )}
-                      {/* Used in steps aside below 3xl; its marks (the red "4.01 differs") ride on this line. */}
+                      {/* D-9: Used in outlasts Source (4xl); it steps aside below 2xl, with the Value column; its marks (the red "4.01 differs") ride on this line. */}
                       {rfpId && r.used.length > 0 && (
-                        <span className="shrink-0 @3xl:hidden">
+                        <span className="shrink-0 @2xl:hidden">
                           <UsedLinks rfpId={rfpId} used={r.used} />
                         </span>
                       )}

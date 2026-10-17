@@ -188,7 +188,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.compliance_confirmed": "Where instructions are met confirmed",
   "required_artifact.provided": "Form or exhibit provided",
   "required_artifact.cleared": "Form or exhibit cleared",
-  "bid_decision.revised": "Pursue decision revised",
+  "bid_decision.revised": "Bid decision revised",
   "response_item.written": "Answer written",
   "response_item.draft_declined": "Draft declined",
   "response_item.renumbered": "Answer renumbered",
@@ -369,7 +369,7 @@ const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
   submission_authorization: { path: "submission", stage: "Submit" },
   submission_receipt: { path: "submission", stage: "Submit" },
   outcome_record: { path: "submission/debrief", stage: "Debrief" },
-  exhibit: { path: "exhibits", stage: "Exhibits" },
+  exhibit: { path: "exhibits", stage: "Submit" },
 };
 
 /** Events with no related object still have a home by family. */

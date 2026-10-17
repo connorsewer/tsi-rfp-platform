@@ -13,7 +13,7 @@ import { operatorEmails, personOnList } from "@/lib/shell/operator";
 import { erasePerson, type EraseBlocker } from "@/lib/people/erase";
 
 /**
- * D-089. Sign-in, on People and on Settings › Team: invite someone, change their role, sign them
+ * D-089. Sign-in, on People and on Settings › Workspace: invite someone, change their role, sign them
  * out, or turn it off. Super admins only. From Team, someone not yet on the roster is added and
  * invited in one step (D-166).
  */

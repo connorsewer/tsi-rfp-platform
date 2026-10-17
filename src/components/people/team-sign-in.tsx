@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { LinkReady, ROLES, SignInCell, type AccountView, type SignInActs } from "./sign-in-cell";
 
 /**
- * D-166. Settings › Team › Sign-in, for super admins: everyone who has an account, with the same
+ * D-166. Settings › Workspace › Sign-in, for super admins: everyone who has an account, with the same
  * menu as People's Sign-in column (role, new link, sign out everywhere, turn off), and one way
  * in for someone new. People keeps its column; this is the list an admin looks for first.
  */

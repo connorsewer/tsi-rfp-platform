@@ -133,7 +133,7 @@ describe("actorIdFor", () => {
   });
 });
 
-describe("Settings › Team list (D-166)", () => {
+describe("Settings › Workspace list (D-166)", () => {
   it("lists every account with name and state, the ones who can sign in first", () => {
     const { db, maya } = seed();
     const zed = db.insert(S.people).values({ name: "Zed Adams", email: "zed@tsico.com" }).returning().get();

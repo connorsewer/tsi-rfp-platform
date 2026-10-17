@@ -1,0 +1,73 @@
+{
+ "key": "e2aa11f430d6d32c1a6990b16022ad8f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0da46362e71d0a05006ad317815bf487d28fe0d13889df1a00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da46362e71d0a05006ad317815bf487d28fe0d13889df1a00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0da46362e71d0a05006ad317815bf487d28fe0d13889df1a00",
+   "delta": "All five questions without drafts fit today’s AI allowance: the estimated cost is $0.20, and you have $19.64 remaining. [[/rfps/⟨id:1⟩/drafting]]\n\nPress **Draft all** below to start one run for those five answers. It has not started yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da46362e71d0a05006ad317815bf487d28fe0d13889df1a00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da46362e71d0a05006ad317815bf487d28fe0d13889df1a00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11920,
+     "noCache": 3,
+     "cacheRead": 11749,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11920,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 11749
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12008
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0da46362e71d0a05006ad3177f75fc87d283f5ceac9b334dcc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

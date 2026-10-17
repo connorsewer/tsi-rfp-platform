@@ -194,7 +194,7 @@ const PRACTICE: TourStep[] = [
   {
     path: "/rfps/{rfp}/plan",
     title: "Take the lead",
-    body: "Someone leads every bid. Use Set owner, lead and writer in Who's on it and make yourself the RFP lead.",
+    body: "Someone leads every bid. Use Assign an owner and lead in Who's on it and make yourself the RFP lead.",
     anchor: "[data-tour='who']",
     task: { key: "lead", label: "Make yourself the lead" },
   },
@@ -405,7 +405,7 @@ const CRM: TourStep[] = [
 const ADMIN: TourStep[] = [
   {
     path: "/settings",
-    title: "Team",
+    title: "Workspace",
     body: "Sign-in, roles and time zone. A super admin invites people here and sets each role: a writer works on bids and the library, a viewer only reads.",
     anchor: "main h1",
   },
@@ -445,7 +445,7 @@ export const TOUR_CHAPTERS: TourChapter[] = [
   { key: "people", title: "People and experts", blurb: "Owners, backups and away dates", minutes: 1, roles: EVERYONE, rfp: false, steps: PEOPLE },
   { key: "insights", title: "Insights", blurb: "How bids, the library and the team are doing", minutes: 1, roles: EVERYONE, rfp: false, steps: INSIGHTS },
   { key: "crm", title: "How the CRM connects", blurb: "What comes in, what goes back, and Same RFP?", minutes: 1, roles: EVERYONE, rfp: true, steps: CRM },
-  { key: "admin", title: "Settings", blurb: "Team, policy, CRM, agents and the system", minutes: 1, roles: EVERYONE, rfp: false, steps: ADMIN },
+  { key: "admin", title: "Settings", blurb: "Workspace, policy, CRM, agents and the system", minutes: 1, roles: EVERYONE, rfp: false, steps: ADMIN },
 ];
 
 /** The stage-by-stage chapter, for its callers. */

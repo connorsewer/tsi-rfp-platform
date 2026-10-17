@@ -799,7 +799,7 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
       sources: files.slice(0, 2),
       at: ev?.at ?? null,
       href: `${root}/qa`,
-      where: "Review › Q&A",
+      where: "Plan & assign › Buyer Q&A",
     });
   }
 
@@ -809,10 +809,10 @@ function noticed(db: Db, frame: RfpFrame, now: Date): Finding[] {
     out.push({
       key: "buyer_questions",
       text: `${count(suggested.length, "question")} for the buyer ${suggested.length === 1 ? "is" : "are"} suggested and not sent.${qd ? ` Questions close ${weekdayMonthDay(qd)}.` : ""}`,
-      sources: ["Review › Q&A"],
+      sources: ["Plan & assign › Buyer Q&A"],
       at: lastSuggested(db, rfp_id)?.event_at ?? null,
       href: `${root}/qa`,
-      where: "Review › Q&A",
+      where: "Plan & assign › Buyer Q&A",
     });
   }
 

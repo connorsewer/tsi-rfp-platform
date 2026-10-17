@@ -5,11 +5,11 @@ import { SubNav } from "@/components/tsi/sub-nav";
 
 /**
  * Settings holds the workspace's configuration as views, so Policy left the
- * rail. Add a view here (one line) rather than a new rail item. Team comes first and System last
+ * rail. Add a view here (one line) rather than a new rail item. Workspace comes first and System last
  * (D-112): what an admin changes about people, then how the app itself runs.
  */
 export const SETTINGS_VIEWS = [
-  { href: "/settings", label: "Team" },
+  { href: "/settings", label: "Workspace" },
   { href: "/policy", label: "Policy" },
   { href: "/settings/crm", label: "CRM" },
   { href: "/settings/agents", label: "Agents" },

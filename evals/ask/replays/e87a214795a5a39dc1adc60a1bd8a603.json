@@ -1,0 +1,73 @@
+{
+ "key": "e87a214795a5a39dc1adc60a1bd8a603",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_032313ba415928c6006ad3167b0b2887d289fbec10aefed46a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032313ba415928c6006ad3167b0b2887d289fbec10aefed46a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_032313ba415928c6006ad3167b0b2887d289fbec10aefed46a",
+   "delta": "No. The draft says “guaranteed 99.99% uptime, measured monthly,” but the approved source it cites supports geographically separate data centers, failover and advance notice of maintenance, not an uptime percentage or guarantee. The draft also flags that sentence as “Not in registry” and “Expands promise.” [[⟨id:2⟩]][[⟨id:24⟩]]\n\nXena Patel says TSI has had no unplanned outage in the last twelve months, but does **not** commit to a monthly uptime figure in contracts; her review comment says uptime is reported quarterly. That history is not backing for a 99.99% guarantee. [[⟨id:2⟩]]\n\nI found no library entry for “99.99% uptime.” You can revise #48 on Answers to remove the guarantee and monthly measurement, then confirm what availability commitment and measurement TSI can state. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_032313ba415928c6006ad3167b0b2887d289fbec10aefed46a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032313ba415928c6006ad3167b0b2887d289fbec10aefed46a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11957,
+     "noCache": 3,
+     "cacheRead": 11649,
+     "cacheWrite": 305
+    },
+    "outputTokens": {
+     "total": 257,
+     "text": 257,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11957,
+     "input_tokens_details": {
+      "cache_write_tokens": 305,
+      "cached_tokens": 11649
+     },
+     "output_tokens": 257,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12214
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_032313ba415928c6006ad3167a7f0487d2b5b0f3781f08cfe7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "key": "0a9906ddbdc7d329d28f91e10583e2d6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d80d9ccb4fa7465006ad31f109a7087d2972f6a52ee11397c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d80d9ccb4fa7465006ad31f109a7087d2972f6a52ee11397c",
+     "reasoningEncryptedContent": "gAAAAABq0x8Qgk0R2S1DrzTd31M74cmil11BaHmsNcifgF97lVhxVwZguEyzgcZ7ZLB6feUvn7Zqs0_xoOd_4oQ68qhmTUKvCT9zOyIxJD3dFA-LPmcd80pE-oKCKNnrrI4Sro6hvhMTaIF2H9dkH1ClCArM-TW6KURksZBhg4nRFV0s9ZER_FcOi5YutT_RVBEuE7eUIctEY0PSBKHOXRz7Pjkx5KzmuYgknGo0L0sk_4OGMj73peVO-M4th-rlmeIZ0GmkXKhbz_11z9d8-6UtGzuTE-PnB1pFPBeoWhdPhwwKSoHQJNpM6tuESiGizIUqYlTquNHULzgM6_mdCtvK6_KkyKQfx41tOmzLTup2OhTprJ9I9MaFipKbGCRAaMnX-x_w4Awbrf72C1Dy4q_MWgsh_7_dKIBnYLIyMRrHTfFISOh-Obb2NOxHlQJikDSeouS8Shr0020XrzVRJ3rNB1vbFRw8RZ0GBmUrchHFVDJ3fRggSDlPy6QXqWkjER3sJYrX0hMUxkPceR56Rf2btNd_OTsE1hbbAY4L9VS9Wew4ghtbZUvTD5n0KwbTvcmugSad3ce9ql4Z-10kpBpT_uo9jf1rkxm6cBNgaAqf2slMT254qAGLWU0jUH7BjXRcJVEYiVs_Fw1SDEBfBRLcBW90h9OCMwCnRWnel5KtZyjIvlOcFZlCMuv7FoHoOn8XgVo0eIHcMpMUVW3s1sDkmx8NuVebvy6JEXFOmA5AX1oyo5iwV92__JfUU7DcxC1b5LDJZzi9fXnk5xlVRn9uE5ms8q8mYfq7HlAEBzFDtPVxpW4-_S1F7_1C5co3WMgGBjSIyARV14_XW3R8O2kYvhgZi-1rJ5Pg8Ioe-g9m84bZNPmPSgpobMmbC822I84UyOLnc_vH86l5VC_C-CzJnu7XiuVrpMFl9bxfgMrXubkV1tLCwnUMWe5hgUoCRHghX8s6xDBu1BkwpZuS6APeqsy5m0rLIaGu39ktqZYrgSa-IsPxK8msm970h8DDNTbMdT3BKRxSV_RRfM3_k9ZIg3Fue5kuvuRBUN9vnK-GuOveWli4o4VPwCIztiKr2qZKl8x-9jHTwhJN_m64tRe9u7v6nSSwN_Y6Slocpghf9VkvZRN-9N8eXrXmZ9oN1URX9t-ImKbptcGLMAsTGeUVQfh_obn28A0zrFYfcksTvVY8YZyrCDxilQSjM4x0_baVX-RoTVEv"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d80d9ccb4fa7465006ad31f109a7087d2972f6a52ee11397c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d80d9ccb4fa7465006ad31f109a7087d2972f6a52ee11397c",
+     "reasoningEncryptedContent": "gAAAAABq0x8SKWGLpp5nXPf_DDpgkS3iJ-KKzHxAsQKY5Qvp7knVrJZQ9wM6EnRwhPJCJxEwNtjs4dJ8glCF0U74pEQjq0jLpOTOuxBZ_qoqby2CMWasL5nEqQhV0Xu2vVwyunM9Y4zthDSkP0EKCRw3kGQN5oK4pTlaotrmRin30siHCtyF3MrkXNBy3RJ1jqnLmGekG2kNGhmYJiIRjsMlJQu4KT5q2ud_pAacUCiPANVYFUctUdY5ZIxQPrAvqINPIsm9RdcrNeZAqtpnAKK4akEKkUdWqwn-qyYVI4AgEKDgxInyoL30O2wyBUCnyVDos9XLv1WHWCDXwTK98T4ThEc2E-TdDbok3uggG9zwAb5qDbQ0fBrV_2Idzam9VLjJQECo_7SQjSLB4f9bqArkax7ufglV6W8uaLx_9eyGPhPA0IkjHA9cAFznVAOXgs23alHvAU6cyONWvZ8X_hpye0_QiFiqWNeqvl4fEIOQrEHVzvY1qVfu2Q6HX7f6A2EdYdzEhKV95qIyfo1dH9YVwuYw6NzwATaTchl8si-X21R0TbOweMQ-LmfwoDlM6Tgx-_AqOeyQk3G_REabRlOOgHtgUjRYkB7LHi2yNiyCAtUpfdzGkLw0M9Ar4NeX0N_CBWQEQWAPxYNTklRAH9pHlvXHslZzhFz20s6o3Vv7aNrBEYs2gfYDmU0xBtL5gCn6lsWxO7G6NwgkLUMmv1F_W9yYC1rX__ge4_aqBaF49kUEG3b5_4Eu6C5mPTWgGir-YyH2kIk7zcGZ9_iiu7j8xylSm6Z_eX25osDqYD2L3R7CZtuGabnA7p6diwEekHQDYCWXspCg7_rXM3cTnaYlGFQIVw56f1utI7QG-5G-N1eoFQ8ClLRtQKEyNusPuKBo5ga9BhsCjYvyl7EuCTEPsCtoygXQwVOOqtJBNMhLS5itQylGCrD5wYdV0g4NnCcaqScpG2QRs180TUr1Q827FvnqzeN-PJ0YJKJbhrG-g9W5yfO1sonK9ctVL-AlLEQ5_a0LYIoqgP9CjBNZwv3_ouHyBvwRYvKQrT2Tf9Srx2fCyrlHnSDK71gSQyqKezPcstPUSshQhoLavGwmU50Ncbcti1jEkamIytfmasUObHOKYZ86aG_fXef3s7fMDy6UKSd1-2eZR8P9n31kqadr0orKtoB1Ey-4JZFvF8OBKEJTyTbtrKxaBKRs0g2tPK4GgtPS8mhoIzKhJOmJuka1fP9KOM3JFqiUcxaU2_g4k3VpmOhNiijxoCoiQydeB50fmrQnsrDErNH6h7C3GtK6IQU3edcwCj4uFoKQ4CTp0_qlT6Gcrpmd8ni-WRP6EYKcYRUhEfXrIN3YrTSGdO2hoksc62LOXhn-XHvQ2NKg0P3sz7W_4lZwP7iphRmSkUOEVGWbK8Fzo0-wW30TgmFwjo11nwu3Ue1hWyWlbJOgwcgeXkt5BJOer-e1DAN7Q4DpbzxDCtcNmsImkIEtq6tNz6OMK30msKOUnZMyxGERMRnxA0n57V0mDYux9_ixAzFPlQMe75r7dQp2TWWHOAMhjkXla4pvWY_vYQDqSv2Rr0VPy5HcV45VI3xwfUsG5UGbePVzwja9bH9gEGMInYQHSu372azbg4OhFxNeAaTBC7otQ0PHO-YZ9iZv2fxhgraDcgPVzRkiy0qRY2du9_OFBi6aSstebuEACiHRpasfDCoA52bzkSr_jU_Ku7KAmbA77L_Zt9EqjCn9KBjeDMVPtAzXV4hiSgDsbgNo1HuEpLn_M3wqpFkS30yk8EQY8pgk74zQjjdpQZzBExHxgV62LGh9es2HjsvSQtRh_RE-ztr12pO0URGeaHRdG5LxnvowP4-SQgtnLYfAKh54NHgEDpXMkOgKK7ifsLzB6_I5DTYLZmpUSqTA5svRnheRInO1AHkNYTDdhIY2lHHUhWyFsuJHte6uRsDfZHeNIlS01P5psdxBQeRrYm-PV5PTJkAHDzfptpPiiaHpNcI55CK9qRwir6yVU84-4GxiyKXUb5PFtcufs9gFdz4euqjrdJVfWHdF_r-BuNAAomV_NZd-7U6iBsVGlAeewQI5AN_FXG7Cb2VEhTWRQVPcmxtyuIKFf8TtO7t47I8R4rdhUPpnfCnX_51pgMvqX5SL8aD3uzBsyJXshHEppZoU1f6tUMtyowymaqIucPR9rdDzwdiL_2TikBwLFIIEHERybbwQ648Oy3Rt71J-Y7TcB8zOJMgGG537ecWzj9_NBmkb7lDMuMt89tTTjxNfvwtiKE6b4SUU_jOojAiSXGVJA9sq8cap1iLNuyYe4pAd_g3SlXXrcEI-9zlHZLhN5m_tr7wABiEngl9jOV-OVWiq8WqHYs_Ps9glpGQZCyuSofR6KIkCX5CIPN4WIv3bX9ZppajhByBu5y08X2KWjkBQumFI9QTHSkQ_hSLrOsHi2nqP_-Wn5Lp34CjL0sFT8dqshx1_sj7nTCDtzXEFfmCzLQ_xUm1ThWHH1ZH1fBO5Y1QthT4EfsuYJ6LDHEVCXeMlUCB0WN0pkLEQYmKSNeuiKrJVVb58XSOjS6jiBjshCcgmupzhU0cVqqcR3RgjTXbb3TtQhI0r6cv0h5u1A1qlEGoan-vUc1Cbdk78Xof1AjfJ_a3_cyO6d4roE3gQtrZoRCo05x6KwsErIv7zKm_X4WPBxIcUMXVIZG677R3iXGW55dbOuykWIUZigAwH8leFPOxnxJhLwgbHg6Jeyp1_stTBfzDQnTNLDmIsHkUpy5cl-mhUqtc2fZDoMWddpGTzBKf0YPYML04eUaXMfckBEVuNvPgPFPKyZddwjhCNzdCtVI-So6CKUcP-pVC0oBTKERyGW6b5Ia2tB4vCxwRWF0b80JZq1w9dKaDQYPrF9jo71-mrOTPc-WAvzLzciFRkdwVECXtUmsmatF2Qk67Ojvtu1Z0NkY7oT97HfNHg2OFJZx6aEMPXmhd4Eh4u3IPmL1HTutHPuajd6mG1AfHkv4CkGGvQ_BK915BIHjyYTEFQDmR2b9jIpyDHWNSu879XEeis0CPkkJIBnT4-1H1zto9Q7ukyfrHEqMyEEr4OjawMLmn3xvb6mHj7bcU0B24b2f5zomEdKnMTyh53j5ACx0Ki6FTiy5EDY_NfvpnUmVOnUjgz9KvPUrfkC8bZFOkxaKkAM0D5Dpog9X6RxPSgsJouO2ERJb4-Woq0r5nT_SVrtcQPpRjFBWXJWot8G5Tdk_IvNHZLUaHlve5DnG5yN4IXznShVCy_ly1c4BRucIDyxJcGid4k004TXq1eeNk1u_nEJlahCt9O1DVYssP5Mm2WqQDi-iDjTkUpx8o3ri9wmQmAFX2l_0R60g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d80d9ccb4fa7465006ad31f12152887d2a6d3824386809282",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d80d9ccb4fa7465006ad31f12152887d2a6d3824386809282",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d80d9ccb4fa7465006ad31f12152887d2a6d3824386809282",
+   "delta": "**Final QA is blocked:** 16 of 20 questions have no approved answer, so Final QA cannot start. [[/rfps/⟨id:1⟩/review/final-qa]]\n\n- **Compliance rows:** The compliance matrix has no rows, so none are recorded as open or failing. That is not a confirmation that the buyer has no required forms or exhibits. [[/rfps/⟨id:1⟩/submission]]\n- **Blocking checklist items:** Every question approved; Final QA signed off; forms and exhibits provided (not checked); pricing form in the package; signed forms in the package. [[/rfps/⟨id:1⟩/submission]]\n- **Other checklist items not met:** Package files exported, submission authorized, and receipt recorded. These are marked nonblocking on the Checklist. [[/rfps/⟨id:1⟩/submission]]\n- **Documents to resolve:** No package item is marked as a pricing form or submission form. Extraction found no forms or exhibits, but warns it may have missed them; the requirement to provide them has not been confirmed. [[/rfps/⟨id:1⟩/submission]] The RFP refers to *Exhibit Q* for scoring retention periods, but the file inventory lists only the main RFP PDF. I cannot establish from that reference whether Exhibit Q must be submitted. [[⟨id:42⟩]][[/rfps/⟨id:1⟩/package]]\n- **Buyer questions waiting:** None are recorded as waiting on the buyer or to send. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d80d9ccb4fa7465006ad31f12152887d2a6d3824386809282",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d80d9ccb4fa7465006ad31f12152887d2a6d3824386809282",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11077,
+     "noCache": 3,
+     "cacheRead": 9531,
+     "cacheWrite": 1543
+    },
+    "outputTokens": {
+     "total": 637,
+     "text": 497,
+     "reasoning": 140
+    },
+    "raw": {
+     "input_tokens": 11077,
+     "input_tokens_details": {
+      "cache_write_tokens": 1543,
+      "cached_tokens": 9531
+     },
+     "output_tokens": 637,
+     "output_tokens_details": {
+      "reasoning_tokens": 140
+     },
+     "total_tokens": 11714
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d80d9ccb4fa7465006ad31f0ff28487d286d301f0c8a3a78c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

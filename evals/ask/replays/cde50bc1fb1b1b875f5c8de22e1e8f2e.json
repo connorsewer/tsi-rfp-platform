@@ -1,0 +1,73 @@
+{
+ "key": "cde50bc1fb1b1b875f5c8de22e1e8f2e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c29a721beca8727006ad31ffc8fac87d2bcb5456a1702cb69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c29a721beca8727006ad31ffc8fac87d2bcb5456a1702cb69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c29a721beca8727006ad31ffc8fac87d2bcb5456a1702cb69",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name despite its flag. The answer is **not approved yet**. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c29a721beca8727006ad31ffc8fac87d2bcb5456a1702cb69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c29a721beca8727006ad31ffc8fac87d2bcb5456a1702cb69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14122,
+     "noCache": 3,
+     "cacheRead": 13885,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14122,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 13885
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14190
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c29a721beca8727006ad31ffbd55487d298f75893057d5619",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

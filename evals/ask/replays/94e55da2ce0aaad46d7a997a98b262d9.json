@@ -1,0 +1,93 @@
+{
+ "key": "94e55da2ce0aaad46d7a997a98b262d9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_007d7fc8648b16bb006ad31e9ba41c87d2a9854f9e66ea3413:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_007d7fc8648b16bb006ad31e9ba41c87d2a9854f9e66ea3413",
+     "reasoningEncryptedContent": "gAAAAABq0x6bu7Hx7XCMnthRGeAJ4EbJdDrZjBodCVsNOEasJjBYDyRqyCflUdC8MSbQ2OTnAeSIW1KaB-xxDrFreo8Tz9BWq-yBvvNuWEqkJtK6ciIoOVXxV53AL9Y-sVNzG2w0GcVIsMu70ZOabk7hbWdgToP_57I0Qq2IymreNf9XR_CHQWIfqZQq1n10w3mn8JvAj9GNVIVd9qFvYGZ9loz-2FLyYEXoIt_tasBFTPxJv7xYTHuKPkIYBxMopXAVxvUB92ILweGEzravzBK6eUcLIQyuY9sdemReIy1cdkBz0VPaA-rXA-SXEPUep5pgfebnKxwdWm7qmbtIvAgy_88Y3rGFmWbExFkOzaWs9x24wCGcQlamWZUY6sL_X1tZBVJUEZvQNhpyCwyPXeU4__e35qa-wWV_3djhHzFuyqJanVV9qLJbYgDjuIzFxM2KOwW44wpiG3MdUttotc217VIvCdsneOSvPNftehziaWoU8d_bIcsqmTVb6qGNlriKZ7sO6KgYa37A1wCtBeXx2TP0QZVphk55ar54qWmIRD0o4kgHwYuciDdxtsTTm_6W7Q9fd2JnTrvzSDahTufmMA4P2Zym66VSHgA7mNPImrdOqUOl-H8sy2GWL475h6PSdxRfBoJpcjTa3ROJmzQqo5gOCGQAmYWv2HuvFuRHaF3TPxSgyNxYK-tvJ2ORIg75-0hbTp1bU5aH2lBB632Alzaszgqw92ZVIe1_SWZV03rdKJoRcIprmibIAK62YhZ2nTP-69DuNBv_a7zdzP40KirzBC4qJUPH0O3uaOYPCWe5M2HxBqQLNQisoIc20N5O-KdpoOk7sLv2LE5Mg6vjGQyXpndprjWqic6j2QtMqPQtKg1zWVAaBQgLZylthM6AFiWdYrQsp_all8ktr6GgieHWKOt8OC-I86X-FK4dcTaU35XPOCSOwIh--d2ysNVsu3GeMJrblPL8Tdrqp_SYcKKxdWM8Uo56EPQWLDEzX_4tfTTuLdOeqLI9eaud3ywg3ViAyJiQuj_lwCzzrpIAB0-ZFZsv5RIIxbh4z5VwWA_nMvAoRoKwaTwTHVcm0kKiN7ww95hhiCYyuoG5QykfZMfH5A0S1TTXxOv24uNkG-hp07HbLa9VhC5pnEsEVyF6gdpFeBMBtkDpGgDtlXnc0Hk8PTyKW5tOcy_EkYN0mxEeJDyTvXOJIzUd07PcJ_T6ViHExPDj"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_007d7fc8648b16bb006ad31e9ba41c87d2a9854f9e66ea3413:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_007d7fc8648b16bb006ad31e9ba41c87d2a9854f9e66ea3413",
+     "reasoningEncryptedContent": "gAAAAABq0x6cKbN3lbdDjxgd2crlVntEKUTnuDiONf-FXof-gsZnHKVRK18DE82prARvcl_-R3PDtcna7sVO0B79L9fmQb0-NdZggdE0nGPah_Qh5oqWX7NoU5LkdDR1pNmGOEYgMlVdFZhw4-ujZZOA5gi7JyKDtzHg_jvn9rhl8m0GaK4dGSRsyM5dpuwtHPsx-nWhxJOxc1c_ksagFgxejWpnYZO2VrjW7THvT43K49V5FDrdyerd0aRcePWqX7Li6kJ_6QGiOOR9YtpKaR9SiClJWvJOT05mpYMWJkLx_mGtnjDPaLU7wYxEhZ-rd23cCXlshV-wbnr_06s2C9mAchuWkahCTFBpH8r4Rae7aqC_KwF8H0T35AqR2r-kiW78SM_cwAOg4B6L-UkBOqQYnQf1yrGhLMNewOr0L3Ar0TZt8S1ZZlubP8tG8UHCBe0rE8v-jbHdCeEOqygOOMluOX9s9OBGH84m9pVYRK7NNEMg6nHE37ewvvqX1q1-4NrrmgvWJWiO-IPEQ4wIzDUOk2oZaAJBwjW9qhMJLVHfDk3DAPOFZeUxWgVQBP0zSGiRVAVNyquFyr-mEFJj644ZK3YqjSLi2XBBODByKQuAadIgrco9RfPJDRcaTNx-xE7N8jnUJoyDGn1o9xwI5x9M3DkPl4Ki5_oSOpK4BSHi07_SFlaAXbRAxuMG5LIsC2QrVS2u7DqHuQ7sfT_X7J4kTi9U6aocIWgcBjcsjvf9BuzvRWAdYlOHENV0UyNxcSVmSjJ2cqLwEBVUduJahStVxXpsVRlfVdbJaChyJaz6wGGbcLrYHO3CkzhbtbkN4aF8fh96ICh7w3NwVdroN--E4chh-66KUD7tzQKaP3-aGMRBDmz9Sm4sNN1mzmNPucIIl5YdA0xZdjOb65v9cCpEOO3xFmMfiWLKvAV1LFWHIm1PYNpfh2B3nuQqwlLyDYiauNFIyJm6EJ-dsAHFjd879mQUjIJ8JK4qRfsnaHW4NPrbJGptHSZauJJIpoPrFJzZuL0pwl7O_CooxztY2cqeDOA5G2dnK-7vROubPpnTpO2MNAceS9cgwIy4MqAAuecpjt6-Eu6G4gK4m0fJXjlHk_5D2bK7jjBYgNJXjwRZgpuhlN_vpnbx4I-iSyhi8ZREJ90hatssoZvVEEzeTUuCGKVwNaBA2Ekx__3tQUCemkx5QrPQNTb0G2Z5EP4UKc9Vb08iMnjlKMcyN7M2nojLU7EqLhmJY4m7Js_7htBdB9yx4V1XaV10bykpttBCq49elPUyVfUepvqpQhdR-EzRHQMBy0RX6duwGE-YoW_uhQv1Lg47z-oPzkzO34vNz3GSpY7ZE8FXvOFy-r8_Yhz5kiStVYG7NVpLwzuqm8itnnv1AgV7_UYaP7LK55jZkW-JtBI9vn8MEmRyRgA6ErhqO93Xjdj2COVu_JiPBjwrf8xTJkha5v8Xflt0q7dYqDd2ZatYObUElhmS4mFV82o8FFRoypqvd4Uiaq8_rOBJkBNQhqm_l4IGdKy6b8M-QC5H24kPqxMhfBG5BB74yqaxzdMiyT7hjJd7U-qFwcirCjrn0DqRNH1t8MzanpDU89wCZNeSgq1hTuD2dYoYT9vJSExHaTyL2cI3qX5w6C7cqtWKO0kpg9wd6LBXODUV4e5XYOaBBGyVIZXGk1gZJs1hQY0-OltOsHGXp26tMqlE6IppP2Z4OxiJBm95KQr6XzrwU1Ny0pooVYnXcIGH8-OLVwWiMSs4Og=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007d7fc8648b16bb006ad31e9c043c87d29f9261d346265f9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007d7fc8648b16bb006ad31e9c043c87d29f9261d346265f9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007d7fc8648b16bb006ad31e9c043c87d29f9261d346265f9f",
+   "delta": "Walt Brennan owns **Draft the staffing section**. It’s due **October 13, 2026, at 10:00 a.m. Chicago time**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007d7fc8648b16bb006ad31e9c043c87d29f9261d346265f9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007d7fc8648b16bb006ad31e9c043c87d29f9261d346265f9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4539,
+     "noCache": 3,
+     "cacheRead": 3772,
+     "cacheWrite": 764
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 68,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 4539,
+     "input_tokens_details": {
+      "cache_write_tokens": 764,
+      "cached_tokens": 3772
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 4638
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007d7fc8648b16bb006ad31e9aeaec87d28e2bea0e25c5e85c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

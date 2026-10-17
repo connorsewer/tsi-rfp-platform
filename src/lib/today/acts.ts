@@ -753,9 +753,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           (n ? `${count(n, "question")} for the buyer ${n === 1 ? "is" : "are"} written and not sent. ` : "") +
           (suggested ? `${count(suggested, "question")} ${suggested === 1 ? "was" : "were"} suggested from what the RFP leaves unclear: add the ones worth asking. ` : "") +
           (passed ? "The questions deadline has passed: send them if the buyer still takes questions, or drop them. " : "") +
-          "Copy them on Review › Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
+          "Copy them on Plan & assign › Buyer Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
         href: `${root}/qa`,
-        stage: "Review › Q&A",
+        stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
         priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
       });
@@ -770,9 +770,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · sent${oldest.sent_at ? ` ${monthDay(oldest.sent_at)}` : ""}`,
         dueAt: null,
         dueLabel: null,
-        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on Review › Q&A.`,
+        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on Plan & assign › Buyer Q&A.`,
         href: `${root}/qa`,
-        stage: "Review › Q&A",
+        stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
         priority: "informational",
         group: "waiting",

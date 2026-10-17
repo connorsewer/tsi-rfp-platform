@@ -9,7 +9,6 @@ import { solicitationWord } from "@/lib/export/proposal/fill";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { buttonVariants } from "@/components/ui/button";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { saveProposalAct } from "./actions";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -40,13 +39,11 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         <EmptyState icon={FileText}
           variant="panel"
           title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
-          body={early ? "As a super admin you can download it now as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}
+          body={early ? "As a super admin you can take it now from Export as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}
           action={
             early ? (
               <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <a href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  Download as a draft
-                </a>
+                <TextLink href={`/rfps/${rfp_id}/export`}>Continue to Export</TextLink>
                 {plan}
               </span>
             ) : (

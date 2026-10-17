@@ -583,30 +583,36 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               meta={nothing.length > 0 ? `${nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.` : undefined}
             >
               {hasAudit && (
-              <ul className="flex flex-col gap-1 text-table">
-                {runs.map((r) => (
-                  <li key={r.id}>
-                    <TextLink href={`?ev=run:${r.id}`} scroll={false}>
-                      {TASK_WORDS[r.task_id] ?? r.task_id} run
-                    </TextLink>
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {eventTime(r.generated_at)}
-                    </span>
-                  </li>
-                ))}
-                {events.map((e) => (
-                  <li key={e.sequence}>
-                    <TextLink href={`?ev=event:${e.sequence}`} scroll={false}>
-                      {EVENT_WORDS[e.event_type] ?? label(e.event_type)}
-                    </TextLink>
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-col gap-1 text-table">
+                {/* Activity has no filter by decision package, so this keeps a short summary: the counts, the latest three, and the whole trail one link away. */}
+                <p>
+                  {runs.length} {runs.length === 1 ? "run" : "runs"} and {events.length} {events.length === 1 ? "event" : "events"} on this decision.
+                </p>
+                <ul className="flex flex-col gap-1">
+                  {runs.slice(-1).map((r) => (
+                    <li key={r.id}>
+                      <TextLink href={`?ev=run:${r.id}`} scroll={false}>
+                        {TASK_WORDS[r.task_id] ?? r.task_id} run
+                      </TextLink>
+                      <span className="text-muted-foreground"> · {eventTime(r.generated_at)}</span>
+                    </li>
+                  ))}
+                  {events.slice(-3).map((e) => (
+                    <li key={e.sequence}>
+                      <TextLink href={`?ev=event:${e.sequence}`} scroll={false}>
+                        {EVENT_WORDS[e.event_type] ?? label(e.event_type)}
+                      </TextLink>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <TextLink href={`/rfps/${rfp_id}/timeline`} className="w-fit">
+                  All activity on this RFP
+                </TextLink>
+              </div>
               )}
             </Section>
           </div>

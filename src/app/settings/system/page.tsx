@@ -10,6 +10,7 @@ import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
+import { count } from "@/lib/format/count";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -599,12 +600,12 @@ export default async function SystemSettingsPage() {
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {cases.left > 0 && (
-              <Link href="/settings/system/cases" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
+              <Link href="/settings/system/labels#reads" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
                 Label {cases.left} Jev {cases.left === 1 ? "read" : "reads"}
               </Link>
             )}
             {labels.left > 0 ? (
-              <Link href="/settings/system/labels" className={buttonVariants({ size: "sm" })}>
+              <Link href="/settings/system/labels#claim-checks" className={buttonVariants({ size: "sm" })}>
                 Label {labels.left} {labels.left === 1 ? "pair" : "pairs"}
               </Link>
             ) : (
@@ -666,11 +667,8 @@ export default async function SystemSettingsPage() {
               {flagged > 0 ? `${flagged} to look at` : "None waiting"}
             </SettingRow>
           )}
-          <SettingRow label={<TextLink href="/settings/system/cases">Label reads</TextLink>}>
-            {cases.left > 0 ? `${cases.left} to label` : "None waiting"}
-          </SettingRow>
-          <SettingRow label={<TextLink href="/settings/system/labels">Label claim checks</TextLink>}>
-            {labels.left > 0 ? `${labels.left} to label` : "None waiting"}
+          <SettingRow label={<TextLink href="/settings/system/labels">Label checks</TextLink>}>
+            {cases.left + labels.left > 0 ? [cases.left > 0 && count(cases.left, "read"), labels.left > 0 && count(labels.left, "claim check")].filter(Boolean).join(" · ") + " waiting" : "None waiting"}
           </SettingRow>
           {isSuperAdmin && (
             <SettingRow label={<TextLink href="/settings/system/activity">Activity</TextLink>}>Every event, across RFPs</SettingRow>

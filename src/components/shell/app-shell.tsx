@@ -197,13 +197,6 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     });
   }, []);
 
-  // Settings › Display sets density too; keep the rail's toggle label in step.
-  useEffect(() => {
-    const follow = (e: Event) => setDensity((e as CustomEvent<Density>).detail === "compact" ? "compact" : "comfortable");
-    window.addEventListener("tsi:density", follow);
-    return () => window.removeEventListener("tsi:density", follow);
-  }, []);
-
   // DESIGN.md Ask › Keys: ⌘\ opens Evidence even before anything is cited, with its empty line.
   const [evEmpty, setEvEmpty] = useState(false);
   const evShown = !!ev || evEmpty;

@@ -1,0 +1,93 @@
+{
+ "key": "8d4c52b1c7b90550eb46b504de56cdb7",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b419dde55edf440006ad31e87fc5487d28b5154c713bd14b1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b419dde55edf440006ad31e87fc5487d28b5154c713bd14b1",
+     "reasoningEncryptedContent": "gAAAAABq0x6H2MUadYi5Jb3MbDUSQpUcWGPpAYlSb5ttDNwS357OK_4-2IZI00DDmyUsdUnGDM3IOBctLj80hGqOMDbYTTgE3hxEJpMF-jTq8VU8hcHB_gU0FXax99NOaiho4l7_Zh1yXDzJ4Y8Usi0kjq6RnZx_cfBO0duJqIqhFEZRsLXi-PgxfYu9FG39pbHzsOdLtTMfHoAMh5dr1eriXzmR7iRqk6lt-hoWQ9rTlJUpU6gXSj9C2-KMKychASyoPoSwvUWjCa2MbSzJaHhNSQzk77Fg5DeGncM_UpyeyJQXCWKJFtYGZmOxcwTOG80-N3YQLg1WRG2j5enxbDjkSKZWUHkgoHF5mTyhjLHBaJlgQ59Y5Zn0P7CU-ubIBoWICYwncDT1Svg0Mx9UlaF-Kzd07N7ebNgNB2ecj3gJrUqr-LsWtT6HeRp3DpcCfF3W-cR704RdacPNDnocw0qMmhKAx-PsSJRane8rm1Nxmf0A_Hzj4ON8D9J8fIz8Zj92XHDnIQqGvopFD0sMtgb8CONq7Egsv8C4gL2zd0Uvb_QcZuwJrg2cLufb94-t0P1ZBmOohg34nhyoiTFkYq9CExIQznfUxzVlSPbAvhIJR-uyyRLgIXUiRRcPowE2mm1gEpfcgKkHOCiZQD0UM2ELdOcmtIKwEuI_90PyiqTr8JptWP_PMkqy5XFlmmFDBzIFMeC_Bd3wNYxfjksJpOC8TRdCLK9TMKcLz8_VgcJcOvRaf8wX5k44eBvTh28fe2bYI_mHiMe1B4XSMGJC9qNohYCkwlDYpDcNhrnleHgWZPDGkLL4-SPgd_nmuHzX_i5VSyRpkSkDPqrHs9boY2FRiCHyRD8Q2zq0LYnnNgBkB8Ks3HdzkZHu4gaiwc9RNxwftPr1EboY_6siwMYvSyPVgB3wfJPqnldhg2-473nUFs_Lv0mr0NWxOGB4YbfoSyS_Q4TpwGhAcYeZF6UnysKVX8zHzSE3EiNtze22czfxHrLtC0GM02sLtoEY5rNXPlmkifP6I3lNOsyvKYwhSoOHLs4rPTCSQqKr7o66i53NiAKx9_mOUYyyW9FTgyUUt7LnKuvrQY7NYV5injwmk94XSS5ys0AgOrCbplJKKcBLOqWPruZwNflXwKMI3PH3G5NczBpuFLGMMsWVwQuDKZw_rTkQEHZJ4bh5ai1P34OeRwK6zOi5VUdKyTqMtX0FqdKZeMFJPdWC"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b419dde55edf440006ad31e87fc5487d28b5154c713bd14b1:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b419dde55edf440006ad31e87fc5487d28b5154c713bd14b1",
+     "reasoningEncryptedContent": "gAAAAABq0x6Ib406rTi6unme7CqhZPAPtugK5etpxlt4lCwO2ZQ1eQIUKonYx5M1ngDXffuhWqkA53zwfBPUPii91KKnM6iCYk0k7Bm69GVKgAkCJ_VTVxFA8etYKyOiEJWkDN4WSd2PJOwNv821N2Zd9i4v7wGw5wWjj3VGWPyqDXYdmTVyRw3umsoeVuYqYpSDF7u_I4_QSlJTn-j72CqHNPbha32my-yjNulH_ZSOaHA16J0gBeV4WKoqneAK2hukzdjX_p23pcfaac63x_gpD0pf3pHgvSJ7f_4bk9TYOtGvz8WpvN7aszRje1Kjltq3XCv2_9BkFE2KEsGMUmK-MuBceH8DKI2d611ZchyUrbyhFsGtWhr97rqHXziziHqm_-OfNCUU6JvpgdFZoFuKp9_xn5pUAFnrUI65trvA1wIG0eV93eK5Kulgtbt6FdSVmHMvrSYXulzUFNjLJmrxbWPlFblMsOP70IxmohUFaltHVkHwCCfIkAUhYXCLclYpf15TbN-z25LWIhq52xUbFXRGRBIQbW_wg__UkklyDQ2IS488IzEHSTjfZSEcA4AqB16g-Mh-xKUL5TTPdFEzQrfBzmT4CcZSjjBJHsQqDLT5IuTHVetSfj1wtYwWQDNBxhcRrx0dHUfDyyHcUOaGErZybEJdKfrD3v2gkArZN2yFjZ2S5pVFm2LGJTm8N1HHpogZWvmtryI3Dj_ts0NaYwJlvUiuez1ZRaPmdzXg8LbTB1UDuSK7lflMtJcKMQPIGYFilMbbNV3QWXpx4KcWQP1-6_vtfrTW9syg5q-4HxjmYLQ_qR1gXguLgPzFZ3QIFxDY8wPiu2302vQTQsdM1Q1mSJS-RFXaW6GbyQdnil-iBXbn2ZIFCysZitQ7wygQ0NcWV5fOvaNum_FcinQAfrThkjzsRgi7f1PxvwpnPGfOIeisT5M3pG14OYJHQSevJu1clkqPjOZYmqt3lWPGoEdeeqDtsEhE1s8fnL-1687jy6og9m86BdC-gncGaqqgixWZ20gMoo33O1EhfBKGSHhvVkYEGr1QxFaNY1tVNBFbtrCnDtCtGmchHjI84ckEA6yj6K2kfvlHqBJlbCUmu-hsAzSu0ivSk2egpilcpUKhq6TltAGehvODG64oDJsNlRrPtV91mJj7KVRfiW4fQq3T8M61IWBVt2YmotsmKl2XVIpMDdA8HCost8MheCBoMyTm_labWOqGhO3jbI829qLXSEqrIOTK5sTtaAtU9GgAPYKMq0hS2kMaKqzAnDDMExEYTm6eHM22wDjwb66nt7VI02DeG6tclVTWBuYr1m36GNmimeLx1_-0Wr85VudeWpgR_ytw1Rvx2-KKlrTzqXBasiY2nGzyWJwj33PtScX5ziGecAFk6olxgAYpfX-SCgWH1mXQv_yH3-cBr4ePuc959_nNb5sghWkfw57S4rFABY-ygYvQUeLOIzmd57KpOLPX-jJ32obhMUE_1FunGO-rM8p0s7i-rAUWoPls1oRXj9DR1lUeq4otFtJsP5RR79ioaUq4BYgX3qJt_M5UHdZBUxrPSBDdMTcfptibD1pWq5IINhh7YCA1JxIrQVyCBosQmt4oH8_OVVw8y1nEEljCRq1wxktZDtG-YLaDzCjY2TMVcrFp0xkseQ8zwXDbOK--hBqLQZeNU6EeCn_at7KOQ0fF2KZP0zeUfKKxuSc_qe4fGhv5VC5w9jL3o7lesvD2Fbs7mMhf8LvDR5faTiGXZ6FoTkPyXaCkqy3yEsTk7ZxR7F4wXaTyqbxWye_BFgDihDQBDqjZNw5mQUg-Tqf0TrUPstaAD60zO4FYn0EWxWAlvtqHN2SYQmYeqdsolm6QYAqH4o9CRKpVmdAeOeVPZfZS4B4H2fV89SlwaU0cDRVqtFES3bPhan9mXn3g710u9rpZLgGK2nMI9djZKyVG9-gXjpIBzBlmUyHPEpgqt-_MIyKzsvLkTfeouT7dAQmj-05SW2hsyqUxDLeLOY6V1fyogMRFIsEO4OQm7QNCJU4fpgty6sbJ9anh1hIVXiPIBD_zQUTXwFq9S2YEfS8WI5-mNpTMV7kdHTcWj68KAUWbBbdgUxLEcr3RpWUuzTFMu05dNT7iMAi59ME0YmRqASAJmTab44aAI3Z_qCYA-aRTVeuLFGbVAGCBSlgsp0st2XgfCjG31xYy-i2NdguO-5n0PMrEi9Wnd23U7LSL4mde8YFfcn2zZtGOiYEesjVmv-yAzileuy4WrjArWKaIuj4R3eD0jhfwgkxdYohcCCvl5ZB6yT6G84KxlA06gso0l7vgJw1NdFOXd_SYvEYUUJT3FIzdADz-Q4N5uYsUXEN1GGTQMhdCfATe9kS2kYTL7MNJsXfPpulk9KzNN5d5MDP5-4qjkLPmWrTWOdsA2dikXI1cWzWEo13DVi4a2NMHVSqlscQ7NH_ECasIS2OL86V05No2ihIbt7AvXUHYzwTn727_Z23lO4oZNRxROXGLv33fUlgVGI6zQ4WABylkIzeoo2Geoq8m_5JncsXmAUkL_0pkKDoj_JR8CXQQznP2kg3T"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b419dde55edf440006ad31e88e2b087d2a962406f06d85ef4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b419dde55edf440006ad31e88e2b087d2a962406f06d85ef4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b419dde55edf440006ad31e88e2b087d2a962406f06d85ef4",
+   "delta": "I couldn’t find Walt Brennan’s Ask conversations in the RFP pages available to you, so I can’t tell what he asked. Activity records his Word upload and proposed change, but not the text of any Ask conversation. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b419dde55edf440006ad31e88e2b087d2a962406f06d85ef4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b419dde55edf440006ad31e88e2b087d2a962406f06d85ef4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11958,
+     "noCache": 3,
+     "cacheRead": 4636,
+     "cacheWrite": 7319
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 85,
+     "reasoning": 86
+    },
+    "raw": {
+     "input_tokens": 11958,
+     "input_tokens_details": {
+      "cache_write_tokens": 7319,
+      "cached_tokens": 4636
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 86
+     },
+     "total_tokens": 12129
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b419dde55edf440006ad31e873bf087d29374c88382ac3d17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

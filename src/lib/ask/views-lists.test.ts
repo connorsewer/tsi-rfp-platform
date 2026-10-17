@@ -156,7 +156,7 @@ describe("the Settings views", () => {
     db.insert(S.accounts).values({ person_id: invited.person_id, actor_id: "shivam.rao", role: "viewer", invite_hash: "h", invite_expires_at: "2099-01-01T00:00:00.000Z" }).run();
 
     const asAdmin = await read(db, "/settings", { ...nikki, person_id: admin.person_id, actor_id: "connor.laughlin", role: "super_admin" });
-    expect(asAdmin.title).toBe("Team");
+    expect(asAdmin.title).toBe("Workspace");
     expect(asAdmin.data).toMatchObject({ sign_in: "on", signed_in_as: { name: "Connor Laughlin", role: "super_admin" }, accounts: [{ name: "Connor Laughlin", email: "connor@tsi.example", state: "active" }, { name: "Neil Joseph" }, { name: "Shivam Rao", state: "invited" }] });
 
     const asWriter = await read(db, "/settings", { ...nikki, person_id: writer.person_id, actor_id: "neil.joseph", role: "writer" });

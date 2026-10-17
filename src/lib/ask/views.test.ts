@@ -23,8 +23,8 @@ const NO_VIEW: Record<string, string> = {
   "/welcome/[token]": "an invite: the token is a credential, and Ask never reads one",
   "/r/[token]": "a review link: the token is a credential, and Ask never reads one",
   "/settings/system/labels": "labelling the sentence check: each label must be the person's own read (D-116); System's view has the counts",
+  "/settings/system/cases": "redirects to /settings/system/labels (next.config.ts), whose labelling is the person's own read",
   "/settings/system/ask-flags": "a super admin judging Ask's own flagged answers: the call is the person's own read, and the page shows other people's words by their choice",
-  "/settings/system/cases": "labelling Jev's reads: each label must be the person's own read; System's view has the counts",
 };
 
 /** Pages whose view is still to come. It is empty, and stays empty: a new page comes with its view, or with its reason in NO_VIEW. */

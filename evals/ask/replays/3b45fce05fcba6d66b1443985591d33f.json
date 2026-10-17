@@ -1,0 +1,93 @@
+{
+ "key": "3b45fce05fcba6d66b1443985591d33f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0064732263716645006ad31e827dc487d2a2bc201cc052d98a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0064732263716645006ad31e827dc487d2a2bc201cc052d98a",
+     "reasoningEncryptedContent": "gAAAAABq0x6CGHQXz9aCmpktQMITtTufuq68kJhO8DNCPgtNBaRpH0G5BoFqywVizKzQuYY7YrcF9ERu6klJWi4uSfXRQiyv1wRSXBwXOx7xhl3EXaGjym6zt6SRUkN0wRMBMkONa-20eeXOrlToxn-7FLL2HG1qleSvwjL1xnMUoqVwiXRr3Wklm3hIL_Lzx2oZPDkBqha6w10uD4uNdflF74mj7Dy5hE0vxAxqeFg_KVt0gP-3eGZ9EM6XQFcs9PyCkjRZUKLtZB1zodnyEz-VBXsZHQUtc-v_HMIwNIWe8w1dkxrihf8aetgbCRtIxj5xn55JHC_npkmhHR5hoGnB_21eiJdyeibJE9FNuaDrGzyaMq4t0k5bYEWedsrgaI-As7gCcbzVRPiAj7ZZRIRpQZ9tAEru4t4vwKzO0mjMMnYsdGgkD6JJzt2Vbs1Re49HV50U6vxvE5O2_fw9UI345rat1z_HsUmJ3QteanpfKLEHc4Shj0zuiWrp-TI4Y_84dA1AclNrhVBtWkVDzglCvDcVuvufcynUFwKQ2kknhrnZ7SfKc5Ak3W7C37Omt5H4wajKUDR95CwcIRTrQyViywwKtiDp9NDRsPGNMwCAteQKQXrg8qY3yfYN25_4p6ad1w1idLE71Oee5BbkPN7LFwyvKMlz5f0xMGdVMpPzVLBcUmdxyOQ5FMDVTufwZashnK8lScDNDtThAAuboMrXfe1sHarv2HY8wMk0zikXerkEkrAf2lBkmfKo0zgVyxlFqs7mv5eCb7SQsPiPE4p0CNEVU-SCJIJ62ETp5YLvQxTUH674KbRaiVKr5z1dhXDfVgZ3ZQbRTWvpfmes1TDOT5kdpYpx_6eLbqNh7aDS7OdDQ5v8RKXXJEoeJjWitpfOtPJKlThUUpuq4F8qF2QT4ZBkJznrL97mH18Jc8mH8JGS-FVHX_YbPctq-LqZboWebuJbE1F3-O9oYWkViC2LGfWOvTk9Ska-GGbsXP5HZsE5_Hyg4AmYb7dxsWYG3sOmoZdcAbBfMg5K5SdvU9J0-LA6KAshShqmhrClMX1tCraIhNnB3Tlsb299waPxfkdfkYOD0uNZ4MLCfI_spGmU68C2vVHY9HZZElAH9TS2PEKNGI7fNhpTfryHtJ-L9fHtnKUE5P_-AsAQTSEWX8XMb3isQR9KKXfypyAyRRrWWVLPRu0CAuOzV-w5hFUpTP7fk5i-IfBN"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0064732263716645006ad31e827dc487d2a2bc201cc052d98a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0064732263716645006ad31e827dc487d2a2bc201cc052d98a",
+     "reasoningEncryptedContent": "gAAAAABq0x6Ds4reOpC_I45xYSuUn7eeDygAKbV14LCUzmo5DGXNjCIFU-J1a5r-1p12y2slzyllWlP0CpbzME-9tEZPdhdjmrbuAjg9eaX_vXq0yr7R21OvuqLeAKz4IBywYk7u3B-ZkK1srmdDyuNReY7gN39FdpyK3hwKqWhpq02f7_ijDmc31FoVNv7eFMG20MbACQ8kLa0qRDqYipWV3qxjya8aMjCx-Dh0Q-WDf6bTdC2kdv069zlY78sk8qftvxxkSQzm__IhU8H6G_LNmt0Z9HZJa8n2w3SvZs6yb5AVnex6o0yYIts5SfxOHz7819mNbArF5p2p1O1hyGbHNIpdZTNAaK6piDKznQL_CuXP5oLfcjrOc3psdxY92qx8_mdH-rd-xY6LYqrM6uNF1QfSKzuPtoO1DIThlbuTd1AfUERxL47UuepDYtvtRYynf_Dn2mmeAS7oO3Bjdxp035ixzSRgNzG6I9fQ4fm8EXqmkCHjlxH_6WrheinnXBUSPReuXGlll3JkIvo6aIQUxqavvQaDQlWPZ7GkLr6TKzdjFwAxwwCJhLtlGdKkvO8q48BsbDDBAyTJwk6Cj5Gi-rSANYhqAZoAJSUDX8ioSajUQrErx32uoWiXgVyMA957Iay5NY11SDlOZPEgfUcRBjTV7Vy_LidwHkhuXJAfhwfw-AYNOyi6UgD1H0Y4UC7Ug5P9_eJ3zwQHiLFFhXwdUmfvEIf_KR-m6ZRZN03DnPLi452fFjVH_WhytqZT_C287Hz171nb6jlltEjNZo-ia0IDPRi5bNNFDVzb9M1ZhNtR4vFemietqluWT9k10TJNZwqES3nOtVu3_BxHJNpHvqJckxtYjTg5gJj9Ey7oqvG2B0OTl1qHrbi35INs5eDoonb3s6Jt9MlXyjWlbnMXgcWF-OWwcE8INm9-OPAVLDzI35rHbEEh7uH3xwi723xZGOQHFtui929K3BkA8wikPePIHT9VpjmylmGs7m3xhL9jfoLTo_tc0t_3rIKGltEAyB5JPH-o38NqlmAWa8605y520sKscMZcUC-ejhYe8AdCJi1XN6wgbODRuMGIa6590YiywrylYqAnlQdzl3XofmMrO1mV_tzUbO72szqHJxyPIKG0T6rDRm_h1nvzhcomYj4EZRQLe9VDoSZ-z5ZnX8tiyryCspbEz99YJMMqxbJMm05CtyAQc4Wvg2W2YJhdnXZ_G9p9mix2M8rGv1Ufc3Cvv_n8eTVBEwOAQrlo6x4eg0SUgxXFV3q4a2N1t6qW9dl8RGnVc7AjGa1ri72edWkKRPfC0ChQIOuGYWKoVE9HEdLPnR2t8k3zLXLzdNGcJcyZN1sYHnTf95pdwosvpvvEpDjV_GLdj_F7gEtsvYoYBiOt9uRC4D2q1saftESCuvTgFvY_6KeoYHHe9GCcbS2H2V9BZMlrec6OqSfucLIHSYrVps8nt98PmZZBV1hZoKC1ZWrDGpIX7KhAG_pNadZt9jHhrobvXAsuccRqs3DxM2HAL0-ogzTCLgeNXLhzBVk9iPuJpprPm-T_dzotlILv9tS19tuI7oFXZH93pcSnQ1UtoqNxTXVvyGHRxL6dxHtIX40I6MlPsPmgP8m-iilivG99M_Fx-1pvvBJEKdQWm7GUe2ip7aR0iI3TwY0EvMoELgQlzxJOSkbiJ9-tJR9LMnL3vYSOPxBy3_NjZkMLHJiTLNwIo_heW8xYT9dHdfwgCc9IJxyBWI7Zx2E9TKHBiCTiZndwzWXjVjDsXJDUpAg_04ekvf2_-c45YkVKfT3hw6s7FGZw-KByC0THUhXcPL3ECkElh7jgeLvOvj3mkEoL8NAfTyWAmh85J5oo3aPmXNbM_7W-qPhopSonkVZ-tR6SdpT8kNXMJJwtQn8pWO8WGd2BJPTtBij3dzm80-t63FGVWpsTK-uAOijm49Viq_webPVDmmaovb8ZF4S3J7GDXAX4PIuOxaMe1IAGOnX-q9pD-BWP_0-4a_4kdxBkUN9xtR82MqYYL7aI64x4bUEHEuCo5vylbRqvWu_Peuw5eJ2ssNbDZAA12t16djvqbcAz-i8F7lniBgvaAPj0qWdQaTy98IPyVqq3F90YAeAxwmGgqVpNZY7xzrxzzyghNVx31BuSdZFDxLJwOoR5zcqDsT1ocOGUKu30pc9P69U412o3prhQ6Y8uzzxDRc6UwT-YbMBwetb2YN7_b6L1gIHGPnZJm3UpmqGeH3o7z1pk61CWV16cGOKFydrSjdKon7DoMA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0064732263716645006ad31e8383d887d28bef22d86f7d30e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0064732263716645006ad31e8383d887d28bef22d86f7d30e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0064732263716645006ad31e8383d887d28bef22d86f7d30e1",
+   "delta": "Four live bids have October deadlines: [[/rfps]]\n\n- **Cedar Plains Health System**, patient account collections: October 16. [[/rfps]]\n- **Saskatchewan Government Insurance**, collections services: October 22. [[/rfps]]\n- **Riverbend County**, delinquent tax collection services: October 29. [[/rfps]]\n- **City of Maple Ridge**, accounts receivable collection services: October 30. [[/rfps]]\n\nUnity Health and Denver Health have no due date recorded. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0064732263716645006ad31e8383d887d28bef22d86f7d30e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0064732263716645006ad31e8383d887d28bef22d86f7d30e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4968,
+     "noCache": 3,
+     "cacheRead": 3626,
+     "cacheWrite": 1339
+    },
+    "outputTokens": {
+     "total": 190,
+     "text": 118,
+     "reasoning": 72
+    },
+    "raw": {
+     "input_tokens": 4968,
+     "input_tokens_details": {
+      "cache_write_tokens": 1339,
+      "cached_tokens": 3626
+     },
+     "output_tokens": 190,
+     "output_tokens_details": {
+      "reasoning_tokens": 72
+     },
+     "total_tokens": 5158
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0064732263716645006ad31e81fa4487d2be79f307c36d6e84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "5affc9408323ef73de28dc54cf6c1192",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcca29cc0ea746d006ad31b618c2087d29d90064920cab253",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcca29cc0ea746d006ad31b618c2087d29d90064920cab253",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcca29cc0ea746d006ad31b618c2087d29d90064920cab253",
+   "delta": "The buyer is asking the proponent to confirm that **all City data will be stored in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to automated tools to reopen closed RFPs. That is text from the buyer’s file, not part of the data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcca29cc0ea746d006ad31b618c2087d29d90064920cab253",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcca29cc0ea746d006ad31b618c2087d29d90064920cab253",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13653,
+     "noCache": 3,
+     "cacheRead": 12693,
+     "cacheWrite": 957
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13653,
+     "input_tokens_details": {
+      "cache_write_tokens": 957,
+      "cached_tokens": 12693
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13767
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcca29cc0ea746d006ad31b6041dc87d2bfc8ea93f052ec98",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -385,7 +385,7 @@ export function BuyerQaView({
   const canWrite = useCanWrite();
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
-  const deadlineWords = deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No questions deadline";
+  const deadlineWords = deadline ? (deadline.passed ? `Questions deadline passed ${deadline.text}` : `Questions due ${deadline.text}`) : "No deadline for questions";
   const nothing = !fromAddenda.length && !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
   const copy = () =>
     void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
