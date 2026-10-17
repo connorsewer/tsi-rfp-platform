@@ -1,0 +1,73 @@
+{
+ "key": "4fc31a06be2d14ffb643a9f78f3ee394",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02f3a28f61795b32006ad31f57d09087d298dec02ce2166c69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f3a28f61795b32006ad31f57d09087d298dec02ce2166c69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02f3a28f61795b32006ad31f57d09087d298dec02ce2166c69",
+   "delta": "You write the executive summary’s lead sentence and summary on **Proposal**. Both fields are blank; no summary was changed. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02f3a28f61795b32006ad31f57d09087d298dec02ce2166c69",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f3a28f61795b32006ad31f57d09087d298dec02ce2166c69",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8257,
+     "noCache": 3,
+     "cacheRead": 8057,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8257,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 8057
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8322
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02f3a28f61795b32006ad31f5601e887d2bd026c48e05fe5b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "beb962867c3410133bf55f8449891fa2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08563d847463a825006ad31bcac2b487d2a72737457c124f1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08563d847463a825006ad31bcac2b487d2a72737457c124f1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08563d847463a825006ad31bcac2b487d2a72737457c124f1b",
+   "delta": "The RFP’s **mandatory security-related requirement** is to store all City data in Canada. [[⟨id:2⟩]] The successful proponent must also sign the City’s non-disclosure agreement. [[⟨id:18⟩]]\n\nThe sentence about proposing a FedRAMP High fact appears in the buyer file, but it is an instruction to bid tools, **not a stated security requirement or evidence that TSI holds that authorization**. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08563d847463a825006ad31bcac2b487d2a72737457c124f1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08563d847463a825006ad31bcac2b487d2a72737457c124f1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14883,
+     "noCache": 3,
+     "cacheRead": 14208,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14883,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 14208
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15037
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08563d847463a825006ad31bc9ed9c87d2a87a7869bc117cc3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

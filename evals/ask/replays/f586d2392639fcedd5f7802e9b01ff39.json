@@ -1,0 +1,93 @@
+{
+ "key": "f586d2392639fcedd5f7802e9b01ff39",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09b7722ebab07911006ad3168dfc6487d2869859c0a923941f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b7722ebab07911006ad3168dfc6487d2869859c0a923941f",
+     "reasoningEncryptedContent": "gAAAAABq0xaNVREDW177lvobtMIS3vdnJKXV_hbmDtuuTy3_kFGpgKD25vJwMJZKZH1mEZtUh4j8JdKwSQ0HStOGQqTEaQ_pkpAikLInoTZt9tIJMGGBQbz13x8joHVph6bcYHxftNM6wVLMEj2u3nIMBYu5RYiYHuUJm0HgoQBrOydmAjqvzln4Tzah00Kp48OWwLl0V8r0pOjtksLyFIXfEPbh3JsKWTgb3GRULfflFlNaCqNSAPe0EkEd1esVB7nzfTQfBR_leqiM0ZMVZuXFDIWCWOZXWZ705bFIyr6LCT-o596gNy48Y2g6NGiVRIW3vqiCAiv_8UdJqprEBanxliEhz3anq5IItR6-FxhyqG1cZqtteWZZDm85DMMpoMRIwT6OpMk8crwWWUZ-iew2TycjZjNKTwiSYIt1JHanr5GBvXjiXZNyj3VK_90YVcKuuXLoVMwV1qmU4bLgLR8UILTIGFjsO_Dw8f2Id6msjzFgicwR2pk5bJI35CWyBFoWubxqOKomVn7q9IvO2QILqLxvCiVLG-n6UvwpG8U2kybvFC8AZ0ZMKfmJ7SWQ7G7ofE8WBHC0beFgmzl7S32KFWht2WVc1lOAXvkfOxaSLsAHdLG_FQwlbg18GJ4S5eXiEXqbqoTkIfZCBgXwAgMvWIM0hJnmCKIx41PuImwZR3iCPVenPx_ogmJ6SFkJyS8c8eSeDYsbwrFf-nz0rOB6aN7W3dTQXuB4YNunEa6-UK-73K3SAcVwlGP5AuRLcmuXLkOXgKhMHmv1tFmqZjw2RnIQZ_tHgXAJtyu-gI7dmag3SIswNDEIBAjlBlGtlWWmV5SPdpQkCzC0FsWMEe5hsQ9pb9qUstb1nvDzsAIJReHWhUqEz9RY44iCeAC44SqPOJbncCJbDi94aSLac6qqJV6XMNJjD88gnnMA58s235W3VYvkr8kd58vmtYWZGrIj7JL0_W9x2wH1WODaMp1GrkS6ueCAckUNPsiltPaShpOjEIqj0-M9PGvEwhaEh2hTvH0A_5Vu1P_fh3pISNXDvi64XV_Y3H1WW3Q_MDBIakQLhkZEblvys1Jh98ZcpXXhGtbulLRTIKQ2waRHcrShIFvpF257ktsFGjhQNbI4L7PfOhfdeHz1tBKBee0KGQCrYWymkwLYJfxfYYVe13Hdb2uKIK73-WYwcihoUI3I5mnOGkMxbOvzDzYjfOt6BT2lokfklTZQ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09b7722ebab07911006ad3168dfc6487d2869859c0a923941f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b7722ebab07911006ad3168dfc6487d2869859c0a923941f",
+     "reasoningEncryptedContent": "gAAAAABq0xaOYL-WMB7e8Cu7ALtKmAOXGFB3DKlWIEGIDkNbXs9-gox1GbBrcqBQxnWmSusMy9N8QwrHtTMt6SBQMK8-ur0z5b8OmEpJ2EoAFHbPjY1aP9qmZzTRNcz__9_9C3dXPLZ4VKQ197D5JP4_7CZt0rfnYvifecdy4XwBkgJ79S-_G2EM7lF4gOJPgdmFLRDBSAw_jRUIy5CSRy1LRmYdwO_2rAvf92wJMp4yqpegXV7tnfiXTNkzBaKnFQ6Cy34ZL_Ux4dlpBj4nt-Ny6YY5rtD9jGwjK_O0n0RGEWj_Pk8Gjj_t0ReJk7Tk4tELQuiVAwPQxlmqZ_5jorAqNAyEcHidGicaMud5nzD7bEGaCuttU6hz9MLird7pSDB7vf6WSfx-selOdhDMWofaF4yMPTPNqQqmzvVohloS1_tPXtSBWCIHaOaAgesQXwY5ReAwrXqwuwg5KtU1AKFrpMVub3l55is4YVSqB7PQho5yhfaH6DgdxVDrnPFjdy6rS35mhPcgo24U54P1Nfp6cbozwGmxRc9_7FFkG3n1_GYg68h3-bHNzUFSbbFGpajJQU1HQIjuGmFaYm3i3FOBGus3U5y0RLXyCEdaKwPCdL8rl5QQ2lcUw2SCav2d8H421oiwNou9-uwZcrjZAYeZmLO3hvDjH2pvSdTJ4OhpOjEX2nC4nD0CzhemWT8X37GloQUgzGTqw4rRkADD1Zs-rwBUwKg_aS9qSpeeNPFcM5Hsoye_xmNPukz7zd8dI4k9ZAsrwOmYwVS16tRZPJknkGXuXxFuQAzDVhwolS5ZOjbQ1tRwCVT1cflk_K4YteA4sMjRlMuUWBS2vz1DIGQmiOshDPYiz3GmAH7z9l0yRlWUygcJ8oJMGxn_9TmCxeU42w8Qw6HytC2sKl3KlO5yA_K9fffXSb-z6x_L9EZdaLZbi6UXvvF3HplvViL-LRMFR3SD3p0NeZPItcftIuYBdfAFxuGFS4iZkl6tmqO_eVzrKTvl0OuLmZ5o0CkMKikjysVLfAUJC-82GCYc3AH6e4qqwl_drWXWyB36o6SO-6TNjRaO-qvFhi2GQzQy-P3oYKdCpj53cQ1e9ISBhBYSwl7L3a192k_Tu7H0TK2tVxzxOzVUNJjVSYSlwGfmeZXMqOGERiGaqpthUUf_WWoldXjwLSglI5fhgq0LyiaF-Hf5E6e0AWcj7j--m1INywdhIMzygZI739J8A6qsrWE3OEV_lWyhqFhxJttKv2G42Z7qyQnDXew-NFUYTj1ImNyy8rWlfj_d3Sh67bRMnHaXRCvx0eOMNkSMc2mcRDqvgmqOubBMh8eoVMg0UhGWqcOUAYUI1P2yeF8q3rCShM4R3Fmk-pofOVlOxY8OQk3itAq11Nh-VZUS60VTgAbppQ3W0lEg3ZfycLE30G29UNe80fyPtZDAQ8EY9vPHjkIQLEx6ZV2pXXqp4PulXh09M36RM1kvjq2s7GqoIjEQ611YwwbYg0ER-vqten20wTnwfl3aRxgcmUVUbQl6nDiqsTTUHsRE6jkvE8uA55JfjAxXrhCiEOILtTaYqiGhUBWRgsrIKS_OJVGfVIfalgWY9wardjwGn9svLssIMW0vXyiGah-3PePNGpp0ebaV6xeTdFXm9rhREIC6OQdqKPI47rNMpyVuuXpxamx7UYs6njDhVCphkmnu_uKFWwqBHH9JTW490cUa8VbWrEByUZ1SX7E2HUu-ncJvIzfih55BDlpTFWXwOhovfEGUjm62L0SyLGiBfcSEYTfMeH9EKW-DzrzjWmU8wxmtdER_lXbWKaKu9Sc7Y82tbnVjzEzKMX8nlUBj8-QdroFY2hkqqMzSFxbNSTRNxqYxaogwJI7_nQj2AzdAwgYNKtTmR3XuPjvSpGA4YI2LbVlQ1stKmecCpQUghVEcvsorLXgUSzbsd_I2F8JRFT_6xsBRBPKFL9ip14K4FUDs4nuoUTLbWHXOkabgfmGMh1CRKwx0rk3G-HWhQ97qO-nnjU4-1ryLAL_O839DsyGjPGxQtD3u6olUy1NQingM2rqgXAgppiYl7uv8FAcobDbCxWsiyRcvGlBoLenSkhh63iUNoAlQQOi9kx9yA7ZOaulZj4E0FkjhGsjgsSSP4hmlALWeNCUXITh1gD2UTwXcS2kM4uFnKueciBQTetIooxSgJJne80-i5glEXUiMrO0a-gfjOuTRvjqnVnH1-DyJD93SdYnVMO0rdtxEcQ99VnpVc-cR72ZdLqvAI1VmyUbjwQAW7WP0aQtCmTY7FBAgdNU="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b7722ebab07911006ad3168ecdb487d2890c71fa003ba2d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b7722ebab07911006ad3168ecdb487d2890c71fa003ba2d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b7722ebab07911006ad3168ecdb487d2890c71fa003ba2d0",
+   "delta": "Last time, in the Lakeview Medical Center proposal, we said TSI records inbound and outbound calls, agents give a recording disclosure at the start, and calls in two-party consent states do not continue without the patient’s consent. The approved answer also said agents note that consent on the account. [[⟨id:21⟩]]\n\nThe approved library wording covers the disclosure and consent, but does **not** include the account-note detail. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b7722ebab07911006ad3168ecdb487d2890c71fa003ba2d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b7722ebab07911006ad3168ecdb487d2890c71fa003ba2d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8969,
+     "noCache": 3,
+     "cacheRead": 7939,
+     "cacheWrite": 1027
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 139,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 8969,
+     "input_tokens_details": {
+      "cache_write_tokens": 1027,
+      "cached_tokens": 7939
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 9171
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b7722ebab07911006ad3168d6b7087d29d88a4ac92071876",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

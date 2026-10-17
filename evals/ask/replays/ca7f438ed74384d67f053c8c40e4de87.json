@@ -1,0 +1,73 @@
+{
+ "key": "ca7f438ed74384d67f053c8c40e4de87",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ace2a8cd32fc2f8006ad31a0d2a4087d28bf1a7fced962c3c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ace2a8cd32fc2f8006ad31a0d2a4087d28bf1a7fced962c3c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ace2a8cd32fc2f8006ad31a0d2a4087d28bf1a7fced962c3c",
+   "delta": "One change is waiting on **Proposed changes**: Walt Brennan’s Word edit to the answer about expected recovery results. It proposes saying that first-year recoveries should improve on comparable health system portfolios, while noting that results vary, and describes a scored outreach strategy. The change is pending, with no blockers shown. [[⟨id:3⟩]]\n\nYou decide whether to accept it on Proposed changes. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ace2a8cd32fc2f8006ad31a0d2a4087d28bf1a7fced962c3c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ace2a8cd32fc2f8006ad31a0d2a4087d28bf1a7fced962c3c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4156,
+     "noCache": 3,
+     "cacheRead": 3772,
+     "cacheWrite": 381
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 140,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4156,
+     "input_tokens_details": {
+      "cache_write_tokens": 381,
+      "cached_tokens": 3772
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4296
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ace2a8cd32fc2f8006ad31a0c53d487d2bfc7b00833753324",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

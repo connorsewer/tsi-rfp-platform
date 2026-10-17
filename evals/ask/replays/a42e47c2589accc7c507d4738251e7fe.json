@@ -1,0 +1,93 @@
+{
+ "key": "a42e47c2589accc7c507d4738251e7fe",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04985cd340b109ef006ad31eb9171887d29a40bf771a6eb65c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04985cd340b109ef006ad31eb9171887d29a40bf771a6eb65c",
+     "reasoningEncryptedContent": "gAAAAABq0x6524gVqFPYx1k88RkkXjfPrX7GfEkwB2Y_DPjsMk6jOLrxf7PJYXXJNh7V5CPRHEyvZ38O9zbXbIgQxfYY2IfJzXzzeCvYRgCOQNfP5et_GQho8eNvNBxmf2NSCOcsWF313aQzjYIKm6uEKF2vAF4xFrqgwxitLYcRt6vvT6XjPjMp7XaQGu3g48gXtYV6L7SFJGAQqgv0KB_Q1AwJYyQhhsMt08bxTDsDdK1oQ_ayARS422cRaBZ4CJjPhEo4kGwh2PNdb6i-BfpreZX_KUE44uRJb_lbGcMVL3_KgCsnLSYYw43s_UDApBVBsR41Vn-oPKmeGk9EHIPC6jYIvO3PeCOfwMkvUUBfnJ23zwchjYAbElQwEX1lWPpsGUiHj4jwM315CEdczhTdpwwbCjLciR_xXxBvaXbyZLdChSwoXWAH08XvXIY1ocO53xaEWDP33nqQ_E0K5_VHQONyQnbyuJLxktT8e0x5fwqRl64rPK_LeFzix64QWirREwtR7Ds7Lz3uq_4rywSG0lkQaRIUlkp2Jp00nSdskTp5sMFQy9Wo8-0mUKzcMGVAzerLSbGlXb25DfaDFU9Lcw0Itmit0XT3VdEhDSNFn4IpmPczAjM4_ajtcBeh-1w7n0_yXSD1onTV1Q6OXP4alb3--XTpVifyA153qh5dIOefZ6zQUxbZsUITv-Aq3aadiblt0db9-NsFfKjGZbf1MhgR-ZLADZO2s2Cbu0P44_K3vbOe5XF4IDVjkdBoJslAkNGM6WghE7TqV3s2R04KSYg5eNAodGLx9BuSlhvsrrTI7CQJgsPUXTtiKGbQ78kqtLzlxRnRbPkfChGMBgOSSbXFMwEwnCYh0UBhV4N4ymMUdtH_lxEcISEW2gOToirk340gI4Vui5ua2glvPNecQ8cTJPqtnj4V-IwhYWk7uaER61cL6vvOWAYBrD_JaOeQA3EwSIXfPPhWwrALDUtA5Nek2lqHuuK_VRqiw62fU3kW-KYkuy_IYZloYY3l41YkYeBwVObe9yshfh6J-x2Bojrm8JItTNvUrPlleRqQ-frupkNkfBuq_9g-hCfEtBqXYAm2F6QcSUinpT_gnsJK_WRGt52zgxWBcKSfscbNcqXzZX3WIADuz99MX8yrFnEsydbcXeuEWshk_VImgsjmHiYQcX0iFjH-0YFRCosJ3yMywtdUwxCxA-JxLZjIRGOSlWHvKTe4"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04985cd340b109ef006ad31eb9171887d29a40bf771a6eb65c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04985cd340b109ef006ad31eb9171887d29a40bf771a6eb65c",
+     "reasoningEncryptedContent": "gAAAAABq0x652BUMpPKs6oanPuRXXdBHaR59YMK83ElgM_KEe02xgw2SFb18DNRROH2bBy4cDlvOV8EPOG_iHttGlc6N8X6Q-5J2suwB2wTEnGBTxwkTjXzK-r42CQCWV9k0-HE6wj22ZUwhu0G_ufYrv9APC50y-pTg29MZ1YM4aUaai8VP6Rmi7lU5Qv4CfKGowsg7HaGU4orT0yk-veHPsMGdXfVQGK5YwufAYnmBfRiyhbNaMdPmVxjyq6MEhiFxoIXIOM6ry1KHadA0teYSnN39OeQ0ihPT0xYRplmF0d08eN_A3iJ8-7YMWxj_wgx1kiCJSWPEHoFuBaxbTno9L_jMV6VQkfEAlRIIJwUqvvZgkFqQWqnsr-KWCKYWG7f8Gbg4bXMCd-Az-FhMcXwteLnDVyfJoig8PvHvHMmyhA9YwYb0RtEJIhS6ogA8RBqZP_i33Z7NaNsogy017K4RQVdmq9zutn_zWjQBKB8z87CwjSn2C9KZsx9Md2KTiJT-B0qV1C_3vPIx505NeoAhPfg78soBcEdr-ZPtwAtc6H8zGUgTdWoDGOKAiYpchblQGw92mwt9M-nLPKGhdGaD8l8sLkZo1bBVQH35SfBiCVIzM2UL8PNKaPin64l_5kBQ-WMxcAWtaMrT1h1lmyRnqNESJwM0CfvVWAt9w3AkG-iS7BH7OJ-WfTnmB6oJGdDNnKNE-Z78mh9DEZ0Nr7HRi8Ow1168AY1OyOOPAvEvb9e61jxbAx7cd2f87h5eKX7tZWjWyPum-Rs-B5WftXTiazU3zDO-AcX43U3AWY1A5qEcoXGZLs_uJZhlP3R-TmV8jP75Dq4MUf6BF_fKsUo47VZWAGz1V641q6gLKbkyaJOlafYZtlhYCfQGUx8KNGTOH2fABSxzXOMzTu64qvZXo2XZg1r1IaqL0gS1z-b2AqGFENic_V46ImOBNAHdL88kKHnLAFczBUPawwj6qrVJiOTzJj9_gJ_IhMWXWwNbo_ItliIKGzCzDjZZcAaI8Iw7eTT6qT5p4Bm6ABmtlRlKtMq_tEju0n874Wa7dgEt_uNQ6Jdj8k9PTzXVurMPVzAEvJs6EK24z-zgUaPtDe52sfdXAPnflB2ep3lLt7az0tdEQPgGYxbyzS3L4dvtp_HqekuW9QpHsEh1ZP4Faaonx9G4JRnqXjMtnqBu3Y7nEGWHi83g1k-hfe_sQhctJCC9oVbUAlJaNcP5N-u3MBHN20BfSAzwcaaBZsUCaFzf0GeOFaGwZQIz781mrF2uhjZgBEWHogMMjnLKsgNZjVW9SVXYBvJ8KMScBWvMc5LDXgxI-n10JxEHFyY-4Mbp95cITHEJTjcP199HZjAr2aP1dJYQcaofmXpKncHJGvI2oVUd_qYtzF8nOMWrh3g4sSgC6Q9iGLmvZm7Qcjc4DUDAvZ4_v6ezh0sOgoTjHdnQdIupxf0eWRbUhgpUOlUyx8Ju3nLgMnvhUQmhItWCw_H7fMPT8wzJ6a1E09oUauZBn2mkN2XS-aZQhjy1x45OSJDnWMeu-BSt3FSt70Z4bwTGDSshK8Tawp1VzaT64x8IapyJ0UcR7yz9uY3ZuZjx9smPsaf9xlhDmPaYbajTAiplOxJ_KSnOZqs0LLmeFDMu_nDU348AH97CekN3lVHCrHrQTLzoPZBOqkckrkiIKvlJuLmQTnHamx-d11ASnfjs1oGo7ozkbxkAtJJBCStNqf0u1XJUo-jiw43B5S8_h4IP0Bw4T2mROHQcQofZBTNl-nm0fvTfLSOHUc5vxHi-9UjVCBuSpMNguPhloIXPM6Suir353gIgd3whq5ZlBYsAsxTtdQ5xEtZOhbvWKAThTvSmi00MqUbEJQ8TQ4ey9zSA0QmYF9IMUnXS8E9IfLf1_blHBDlu1NF8gnumejp4JCieG4g6SfAz9qzN-1Wz_myP7AB94CMNek64scr4T_pzJ-C4qlIvXLftj9oW2CGwkhBAc1et-IaoYIZr5Y_bagv_1FHQ2DTVCiVRkx_l7gPfJYBCWKjn35chtlM2k_4OV9GngLXuSdiu"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_siPRXujXpmWQuyNXShEVlhPO",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_siPRXujXpmWQuyNXShEVlhPO",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"For Cedar Plains question 34, how quickly do we have to notify Cedar Plains of a data breach? Please confirm the notification timeframe.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_siPRXujXpmWQuyNXShEVlhPO"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_siPRXujXpmWQuyNXShEVlhPO",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"For Cedar Plains question 34, how quickly do we have to notify Cedar Plains of a data breach? Please confirm the notification timeframe.\",\"domain\":\"information_security\",\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_04985cd340b109ef006ad31eb98f8c87d2a4c7f002c36f4954"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16763,
+     "noCache": 3,
+     "cacheRead": 13878,
+     "cacheWrite": 2882
+    },
+    "outputTokens": {
+     "total": 193,
+     "text": 142,
+     "reasoning": 51
+    },
+    "raw": {
+     "input_tokens": 16763,
+     "input_tokens_details": {
+      "cache_write_tokens": 2882,
+      "cached_tokens": 13878
+     },
+     "output_tokens": 193,
+     "output_tokens_details": {
+      "reasoning_tokens": 51
+     },
+     "total_tokens": 16956
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04985cd340b109ef006ad31eb858ec87d2a8c8f94ff4e5266a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

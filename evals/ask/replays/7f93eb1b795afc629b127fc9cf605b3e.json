@@ -1,0 +1,93 @@
+{
+ "key": "7f93eb1b795afc629b127fc9cf605b3e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c0231f20bd7f171006ad31dbd23ec87d2af1e9fb45a0a3d02:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c0231f20bd7f171006ad31dbd23ec87d2af1e9fb45a0a3d02",
+     "reasoningEncryptedContent": "gAAAAABq0x29Skwjox3vi1jLh8-wgTipf5CP6LPeCd1jfveuUHDDRuhHoMf31q0mELhOnqiGlk9w-rUFydsZgItB1ttjBItJCnj1lWYoJTsUiQZsD9iPsloro1JSa-Ltroqw4IgZ7mNZhgAGU3A-v5kraJjsV3FOOJR_e3KsFcTI9mv0lbhDulzMToykd_9x8Wiae6dN4DV6GgSackGtCenbiCQ55GNSk1BuMuFOpM3xo5RGp-fxkKjqQmUP5z9t7vEiEy2lAwLxRqTESHmbJqFQ7P3QYJL-mOvZxE9Yu_wjlAolqj1ue9XBYVcTJtz2RPCsTBIIAtxPXfAVtcgCDnN8IIwZR1jxzk3JRbs0PRiiDGNvHLkrsSLWydd7amzXFxRJ7CKl02s-OOIZn-kXp0m3x3iK39MkiRqDfo5fOXZFE70o3rr8qvNmUeDWE8dIYxe9g2tRHtDr0W_fujQOfk5DMFpqxgxLlUZf-G_KkZZFFEGH74q1GW6kbMBaSvcykQRwUlz0pfTM1KMTP63_YnhhxevmTnpAbMiP1aYY47uMEpFurLrEvk0jwD07jeme2W8zgLui4Vrmzmjel9WkBM4VA59kbwG-cVyffKGZ1qIhJ6xkR3c0DOaIQNAB3ozzVAnRgwcEVYce_W8SJ0R-3IaFA-GeFq7Zf7sRtdlLf_LDFgjZolk-vSI9LnRDKCIg68jaZlrqB27PZBVecQGu_g7aM2ikGjY-2fsH6JEJMSyiJvbh7W4oHYNAc5txGmsClUUzDW8DI6lNd5eYe7yvpSIt5WnTrqf9dNJ86U7GLemoarZcHLfWpl8gd7FEYxPyPwKiq22zN6Ewa6GEjghKlWQ8PjKXof7B4NlaE9zwCiSgC_i8ze4Lnw1qAGMHq76qBVwj9BxloHSSCwcKgxi4ZIkPxKJqae-9te3FWpCISlxBI3Y_T-BPDvn9Aq8J-ZXJXeQQ7vLua0OTEL7043HrROKr0uAntGhU-UZ5Gs9TORvA_vWlnl_wBqsDU7qykz197_l9_CUl6Nz56YHkxP4fmqjMZq-HdBTQ_nawamNSbpWpPLOoUb-RRI7pQwDDYeV5iUraYlQ7Z1pQI1EiCryOnRATP63qxPY5UHdlwPk5VMT6qDdyJc-Deo8Gk6mMkJFjOKKml4FfH4U3HH6UG30FUyFf9hdzpy-XTbU-jIAImT--ioUI00jPetxeRMfSyR5FGYQjxXwjCKVW"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c0231f20bd7f171006ad31dbd23ec87d2af1e9fb45a0a3d02:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c0231f20bd7f171006ad31dbd23ec87d2af1e9fb45a0a3d02",
+     "reasoningEncryptedContent": "gAAAAABq0x2-PmHTCfDWyztxiCoISgelCbO3WtMv7np40xTs4UhSVMYCaFM3Ny5XFLqtNC5rqOXHyOOcMImbbqpiH8g4gv-rXPv-CZlxLp7QMGesBk3Ftos-CCDUL2RX9vE8ap0PZWUtdIvCpYTrXhfEf3Aan_QFDjTB2M7gSdQ9kpttHv4Hw7693-jCtdjTAmevwc0ejA4aoTyK__BpfxMXfD9EwjtgU8txP_fxNhDKmWc6Neu2d9hykwEv5Wdl8JcQ927s7xyZONfqGIofKWbgt8OyWs9naWeRmkkLlc52sXBMhgTI_AWCLhWN-AGrERg17Chaa2InNHGZQgz3vJH3zNnC342vY3hmK0MB4q0UMbMCGRaHKsd0cTGnmP306-PBssBRea3lotKnyQXg5FtJQfOrl2buDSexAJ59_mmu90DIL9xitnEIfGOvpxA4Gp31B2B53h13vHbXw9nSbIcnM3UWKmFfw8KHVvNRQIIBbU_Qf2nHz1-8PvgRLzm-SWYbNpAV-raAPr1FEAqS-Sxuo6P7bZ-HDRthuooFIPOvDgHO66pGfTebKk5xYG1dPtAvfmWt93EyANNl2sjKSbSof0ps0G8PehTUmczodL8isweHhj3xPFNrBs2HGFpnRSBNnMlZC6QFqbGx62KgKKxQs-jWUEnBaIjDC9bC2KEsRaotJlNkokZ37UHu8DzcvmREoqsixNQO6wmFOISOsIGAX8jR8Q3OoqPDfRAvVCSEWpG_xWotW-UI-GYxivU8m7P34n0Mv_fThM8bF_uynQfG0N_WrxJQj8_vNX675BwnThYY2qdcJVyxldKPPjoiSkRVgV3PrDGNUYAtPj1TnbSJ56exGFeko7gXZE2exTbizjOYs5W7Rk3UDEBSI5uwgw53L_D-asxSsiT1nl61Wo1fXnuP-nL5PwezpbIivmksqCwQKlhpxq4iBJW6PAmDNc16_U4TSKQPfKVckwEH8pdaBVCo87NLYdjOEUIrR22GWhWUl-2f-AAuBzKljSfLjQ86MvvKQM6PIeG5205du00sSl8DNJdJ1s_0wEvuj10dSjMyDiD4jtY91XdZmgpLivKThZmGN6kvGvk6NEeWK6M0UYWw6Ifa8dU8hwt9F-nZIdfQBOmtMlpXy7saCInzzYwBSXXfo2YIfIYSgyytblnt4M4rDsX4xZpGMiLcVRJVsGCrdsw2H4oUMYnu2WLGyM-PjLSYaIoc3mKUFQFahAKXZv1TeYbhjcut1eRVJCegWYCuZehOakoG770kCZZ5jN6OtFS87q4FLj-nI9fLcl184gVEKxISF3EXERkZCIFV75eEMwH1C5vLT3K_wWw_AihdcRv0nWBzRLfdE2Vp92RgdIYM7601Nm25qfYnTx5WPyoiJ6Bb09eFpvKWRH0DiNNOFK3o4CLJExWGiKvCyff-fSI8_NIalye_o9LKStigqhbI2d6WkuYdtLfPDCHEqglwGZY5vJ2plMDGgt1pC15hu3XT0iZmhyQeK1h6Cp1qrZhefQjyzKdMUunT0oKD1Jy7eJGDbPvUWXa4oVyFeTq02Vqas7w97Ftt9uuWpXkWm9QQFOCdItWF5sQWWi3A0dl8M50-u_nzApRfZmu2PeyQ1ulMm0jvuh6dGTDpxAsuEBrpTbul2IKxr--RRB9CMIcRapj0S12Sq1rxcTBIPRG720D-343nQGQfUed2rQJmY2lcvh6KfDYjye8a6d0_O6ao7eC_48X8Po6cHjfvpBJonaFZuRF0MMQEbsWIhco5Cp8xsc2jsFPq9zSRaL-GkU3rP5wZQNJH1S5etleAbmlFIjaSivjThhnvFY1u4XCPEF5zCdk8DV-G5pwnUUxbWU4sJfV60Yek1L2en0APtDGYk4vziAcnWlKtDYsxcwsQF-Uq0ITZdogEf6TFBeN4PhDYHZo_0vwS-nyBYGKxM_MpjTKWFfkfOU38bOdCJ4QuxfInZHLRch2XGMm0saLTLepZW5PAlo-G3aFtueH1aR0_wM9JEK895YT80riKTekmH7HkMaNS2dbs2TK2TEDrWqLwWatF8QqczCET6StDLhvoWvUv9qCN9KeOiBZZaHm8AXuucn52eaMsimbMJETPKKLDZxqSgVza"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c0231f20bd7f171006ad31dbe070087d2a379702a2bf80a0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0231f20bd7f171006ad31dbe070087d2a379702a2bf80a0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c0231f20bd7f171006ad31dbe070087d2a379702a2bf80a0c",
+   "delta": "Question #42 asks for a **written description** of how TSI retains Cedar Plains records and how it destroys them when retention ends. A useful response would cover the retention period and what sets it, how records are protected while kept, and the destruction process, including any copies or backups. Those are points to address, not claims about TSI’s current practice. [[⟨id:2⟩]]\n\nIt is a scored question assigned to Wyn Okafor and has no draft yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c0231f20bd7f171006ad31dbe070087d2a379702a2bf80a0c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c0231f20bd7f171006ad31dbe070087d2a379702a2bf80a0c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12270,
+     "noCache": 3,
+     "cacheRead": 11257,
+     "cacheWrite": 1010
+    },
+    "outputTokens": {
+     "total": 183,
+     "text": 134,
+     "reasoning": 49
+    },
+    "raw": {
+     "input_tokens": 12270,
+     "input_tokens_details": {
+      "cache_write_tokens": 1010,
+      "cached_tokens": 11257
+     },
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "reasoning_tokens": 49
+     },
+     "total_tokens": 12453
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c0231f20bd7f171006ad31dbc54f887d2a7bdcf50ddf48361",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

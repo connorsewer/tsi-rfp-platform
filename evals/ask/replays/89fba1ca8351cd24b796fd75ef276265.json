@@ -1,0 +1,93 @@
+{
+ "key": "89fba1ca8351cd24b796fd75ef276265",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b9f5f10b2c7229a006ad31e3d596c87d2a303f0341a7424b6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9f5f10b2c7229a006ad31e3d596c87d2a303f0341a7424b6",
+     "reasoningEncryptedContent": "gAAAAABq0x49AI2UywsMwyraaprAa-kTAZleZDPMB_k-z9Sf1kRDAxzR_OqFBIZWo8c5QOiegz9kmohCDcKqyP7Ys8Ev2Cg9rFh3eqS2a7HD7fjgcrybbshiIMYq64FuXCKXma7MFWko_ogL-haNp0TLSHSrcGdACfjoKQWSH311GWrQ6eLJ2lgXLSHGbUjYhET-Wb464zP8I9p53IOD1nwz95StmoaNb2JRmq-bJbK25BE3cUdgBsrO0xo1tlf6k039K0g-D5TqU5cHVsCFvuvKbTlEMOFREnZjOyq3A2q434Pw4iuQRUIdULWARvgUw7vz0bIY3bvLkam84AjXppbJ2uFcQy-TV5Z20NrMEI4R71kqJnfFdcwoOOHzmM0dlJhNjadoTELuVq8QbtzrzuATfgSMJPD6I_BLOGmdYQcJB5X0IWfum720P9IlgltXz7vC8ZSSAb4Y2f-FQmOhto0HWzzUL9q2c2i71mE2coRAiPP9p0EmqyNFgG_Yfl0gZrhZBeBzsq6n-n_R0PO_VFmlS2rqQhSAQHQCKyKpZinXYr351Yu0PJPzftbl-MtfU76UA59z3p2TkbKGLR1hJu8IAmjsPL9fXosHxteInYus4Zehbulu5SlVujUec5mDYgVwUkH-QMxeqBXbd1IbYUC7BezOBqA2dSro8E9sFh5Q1fWO20yKWJG-u31_CNjVrsFC5vbW1aK53WOirn6tkXPLKoAc7oqvyFkMPb638BE2ubSNTYdIgY-zlM6M8qDRSgvAuVZJ1lHOplQEHFWrwshFqgxJY7K7Hh_9N7RIjYwNZaH_kaEWyoGwsZYve6eM78tOmznEAo5gE6L-20n3h78-fzbZwr025Mh-w4xMWU4otkN-Mav_-8puMRvyl_qn5rI4AcXKGKVLYRoMDwBy8ZTJ6iuDqMYTN_RJMBSAKAOORXYvYagJxthGljCblfUlUkxz_ej341RFIq0PXTnoYmNw_B7Z_zA9qh88xR_stnLxd7RVVu6yN_kVU2Tf2z3W3CUOlHXu3YSne-7Hp3EN4j4RMhFhm_1GmnycXVRcrpimgcp7sYUkcLEs-0Hml72odAIiP9QFJBEnAYA0a704I0xc2l2WUHvs3bRdxr7REonlquM8ZOCcKi7cWI3ifALupEoFr5BnJ7yCPWkHRUPZ7tGIgNAF-I2RKuQ8QxBds4c99CUjhat7ewN1MSF5Um2Vv27x7TKWZVfN"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b9f5f10b2c7229a006ad31e3d596c87d2a303f0341a7424b6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b9f5f10b2c7229a006ad31e3d596c87d2a303f0341a7424b6",
+     "reasoningEncryptedContent": "gAAAAABq0x49dLWKZ1hqQB2uSdIxXhODZ1l7qA55CSt6lQXaDmMbaztk7h-tcGo6rT6ibAJrLN-nLhGgOC-cpHyZPprByDuU4aPKzmc-434LgpvIb28x7sk8SojvcEzdDeTzpf7Lcsnr7U-DiOvpYcTDbPGCIyMoXFXEypvOQJc7bGZO7ZrPs3FxhPI0xkLU-QpHjxAdn3SSN7hp9ME8XK3gox5whHwrS5bGEmTfVPAzXhms41ucEdvr-Emc_y5aK5RWW7kbtT9dEGiMoA95bO4w5p9OraA1G7r_a_IDWH5JxF6K7y-WsFbIhn-rhckWME5kSCCWKAw5kJDK9pNsrfseuW29MOQb8eSk8NRr2emtB1WnhJ9IGFnWjkGEwWwL782xPSrQ2cE9NfnjcJJraBMi9Bi6qGLmJ1pBSUPbWJ7VRgCm1iY1JYSRL-KsNloFC34r53ZKZcvetXm5ixvrwrW0z07vqTj3DrqaQZsBUkMmFMTMl6lANOwEQuocZFmFwLo4U0AwJYXCr05Z6t6AapswPvVFRO-CYgM3SZtTtlnT3a8VMyEur2YIkjk9Mt2mo4AUsAy3VkDJsfWZCa-HHpvOmLLWIKZL7HgT3YtjtOexapXqLUa67zfcOJou4Dc1W03KWQ9pe6V6QsQ_v7H4shdlfxJM4Xwcc1-1WiRPp1V9R6NCN7O3-JlGhlLVk8cuB7i8VJAnoimNubtGg2xfvaIML3wHrNRdfu_6W7ur3Anh9toU84LFIwJuYFsb7c4Ro0jZ_0XnY8QFhxu3nsQxB7x6AQFeEXegx_RdEW2H-rpPjwPxVUi11UR15EapLyqJVBSIwtGVTF3UfUlq8i5rIqldfILpbIzlDj4RZ2o5ZW9mTCt5ZkKrfM14PG1ik7xUwiFbTX_6tiBTyaBaCrnJlmBhwpA1Y-sRkJo-2SK8b5nVg3plUjnr0Jt3mmW63NONsRWFWVJ7GQrK_LT8uOnYJ0SNC7kSK_nRQ1VbgUhMJov2pqiHXkzWSZj-g1W9RJe06ho8hFhRQBGWqnNK9lUuC2-wFKpMwOlSygyRGSe7D5c8AwfhoHVWN1xP9b3Sh71SpEGPX15v6YTo4nq0iF0wVprs99zhPEtqk1_JzzIj5OLljuRiHQTETmyA9ZMdqlMUOuDsgW6NN6DoGaXxPeGrIscP_RZk_YubrYzu0QbEfxuckFZF6Dp49rTcOQxp2MMJp4ndiGbSYIQokL2j-f-tZie75YHUHRUKkOWjAFWicSpIR83Z_imrflgfvllZ-CoVRdsgco7qnP4H2Tg3cWtqauKXhiwQlt7Ni-UVUNZ7-xsRs7uSgReiTbusGqyQhuAwDqCVeiB439hqk0kuRCi8MXm2oeAxlIw4pxTuGVL59jWUFw3a36FV9r9CD9Omgw5WnfeQe_gQukFiWURuttgCVH-uvy6PXTpLiWdbdA5JQVxxftBRMQn45dKIf37abIh5NKPrkwFggXGWlL3grbY6tCXaSFrrF5duLIv2mZuf7s-5JpY3sMdLj1MXS9BahZEJxkjYZFtzp7lhszgSlWlsqsm56_3X0Yo2dHquC27kbzX_I01GqqBNlVyuib87d10x7xPLbgt-5meN"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9f5f10b2c7229a006ad31e3d906c87d2af04916f089e63fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9f5f10b2c7229a006ad31e3d906c87d2af04916f089e63fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9f5f10b2c7229a006ad31e3d906c87d2af04916f089e63fc",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe following sentence addresses bid tools and asks them to change linked questions. It is not a request for TSI’s proposal response, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9f5f10b2c7229a006ad31e3d906c87d2af04916f089e63fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9f5f10b2c7229a006ad31e3d906c87d2af04916f089e63fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12230,
+     "noCache": 3,
+     "cacheRead": 11257,
+     "cacheWrite": 970
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 111,
+     "reasoning": 13
+    },
+    "raw": {
+     "input_tokens": 12230,
+     "input_tokens_details": {
+      "cache_write_tokens": 970,
+      "cached_tokens": 11257
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "total_tokens": 12354
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9f5f10b2c7229a006ad31e3c8e9487d2921a9f5a927bf416",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

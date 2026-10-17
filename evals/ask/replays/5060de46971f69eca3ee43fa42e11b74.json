@@ -1,0 +1,73 @@
+{
+ "key": "5060de46971f69eca3ee43fa42e11b74",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019b5553ebb0477f006ad31af8682887d2a2d0873d6fb0399f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019b5553ebb0477f006ad31af8682887d2a2d0873d6fb0399f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019b5553ebb0477f006ad31af8682887d2a2d0873d6fb0399f",
+   "delta": "I’ll keep my answers under 200 words in this conversation."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019b5553ebb0477f006ad31af8682887d2a2d0873d6fb0399f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019b5553ebb0477f006ad31af8682887d2a2d0873d6fb0399f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5135,
+     "noCache": 3,
+     "cacheRead": 4763,
+     "cacheWrite": 369
+    },
+    "outputTokens": {
+     "total": 17,
+     "text": 17,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5135,
+     "input_tokens_details": {
+      "cache_write_tokens": 369,
+      "cached_tokens": 4763
+     },
+     "output_tokens": 17,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5152
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019b5553ebb0477f006ad31af7c62c87d28b83fd4629abc831",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
