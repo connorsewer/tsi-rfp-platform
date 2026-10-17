@@ -388,7 +388,6 @@ export function LibraryUsedView({
   const anyOwner = rows.some((r) => r.owner);
   const anyReviewed = rows.some((r) => r.last_reviewed_at);
   const cols = 4 + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
-  const nobody = [!anyOwner && "has an owner", !anyReviewed && "has been reviewed"].filter(Boolean).join(" or ");
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
@@ -401,7 +400,7 @@ export function LibraryUsedView({
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
           {allApproved && ". Every cited entry is approved."}
-          {nobody && ` · none ${nobody}`}
+          {!anyOwner && " · none has an owner"}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
@@ -425,6 +424,7 @@ export function LibraryUsedView({
                 <Tip text="Send for review · S">
                   <Button
                     type="button"
+                    variant={chosen.length ? "default" : "outline"}
                     onClick={() => {
                       if (chosen.length) return setSheet(true);
                       setTried(true);

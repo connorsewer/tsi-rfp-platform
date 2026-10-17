@@ -158,7 +158,14 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
             </>
           )}{" "}
           · {usd(spend)} spent
-          {failed > 0 && ` · ${failed} failed`}
+          {failed > 0 && (
+            <>
+              {" · "}
+              <FormError inline quiet>
+                {failed} failed
+              </FormError>
+            </>
+          )}
           {standIn > 0 && ` · ${standIn} read without the fact checker`} · Nothing here is edited or removed
         </p>
         {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}

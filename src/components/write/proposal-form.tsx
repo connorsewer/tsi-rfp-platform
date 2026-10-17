@@ -138,6 +138,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     return r.ok;
   };
 
+  const saved =
+    message &&
+    (message.ok ? (
+      <p role="status" className="text-table">
+        {message.message}
+      </p>
+    ) : (
+      <FormError>{message.message}</FormError>
+    ));
+
   const rail = (
     <>
       <RailBlock id="proposal-what" label="In the proposal">
@@ -200,14 +210,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             </Button>
           )}
         </div>
-        {message &&
-          (message.ok ? (
-            <p role="status" className="text-table">
-              {message.message}
-            </p>
-          ) : (
-            <FormError>{message.message}</FormError>
-          ))}
+        {saved}
         {canDownload && (
           <>
             <p className="text-meta text-pretty text-muted-foreground">Download saves your changes first. {fileName}</p>
@@ -387,6 +390,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
             <Text k="closing_line" label="Closing line" hint="One line that points to the next step." area rows={2} {...field} />
           </Section>
+        </div>
+        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
+        <div className="flex flex-wrap items-center gap-3 @4xl:hidden">
+          <Button type="submit" pending={saving}>
+            Save
+          </Button>
+          {saved}
         </div>
       </StageColumns>
     </form>
