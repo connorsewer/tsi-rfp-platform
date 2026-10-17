@@ -24,6 +24,7 @@ export function LabelPair({
   pair,
   canUndo,
   keys = true,
+  undoKey = true,
   label,
   undo,
 }: {
@@ -31,6 +32,8 @@ export function LabelPair({
   canUndo: boolean;
   /** Y N C S U label from the keyboard. One form on a page owns them; a second sits beside it with them off. */
   keys?: boolean;
+  /** U undoes the last pair. Off while the reads card above holds an undo of its own, so U never undoes an old pair by surprise. The Undo link still works. */
+  undoKey?: boolean;
   label: (fd: FormData) => Promise<Result>;
   undo: () => Promise<Result>;
 }) {
@@ -65,7 +68,7 @@ export function LabelPair({
   useKeys(
     [
       ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Supports, says nothing, contradicts, skip (Y N C S)" : undefined, run: () => pick(c.value), enabled: keys })),
-      { keys: "u", label: "Undo the last label", run: back, enabled: keys && canUndo },
+      { keys: "u", label: "Undo the last label", run: back, enabled: keys && undoKey && canUndo },
     ],
     { layer: "page", group: "Label pairs" },
   );
@@ -104,7 +107,7 @@ export function LabelPair({
           className="h-8 w-72 rounded-sm border border-border bg-surface px-2 text-table outline-none focus-visible:focus-ring"
         />
         {canUndo && (
-          <Tip text="Undo · U">
+          <Tip text={undoKey ? "Undo · U" : "Undo"}>
             <Button type="button" variant="link" size="xs" onClick={back} className="h-auto px-0 text-table font-normal">
               Undo the last label
             </Button>
