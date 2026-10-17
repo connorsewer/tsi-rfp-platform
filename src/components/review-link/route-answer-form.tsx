@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { scrollBehavior } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { RADIO_RING } from "@/components/tsi/human-act";
 
 const CHOICES = [
   { value: "pursue", label: "Pursue it", help: "TSI should look at bidding." },
@@ -51,7 +52,7 @@ export function RouteAnswerForm({ firstName, record }: { firstName: string; reco
               answer === c.value ? "border-activity bg-selection" : "border-border bg-surface hover:bg-surface-hover",
             )}
           >
-            <input type="radio" name={`${id}-answer`} value={c.value} checked={answer === c.value} onChange={() => setAnswer(c.value)} className="mt-1 size-4 accent-primary" />
+            <input type="radio" name={`${id}-answer`} value={c.value} checked={answer === c.value} onChange={() => setAnswer(c.value)} className={`mt-1 size-4 ${RADIO_RING}`} />
             <span className="flex flex-col">
               <span className="text-title-sm font-semibold">{c.label}</span>
               <span className="text-body text-muted-foreground">{c.help}</span>

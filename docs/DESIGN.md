@@ -296,7 +296,7 @@ Twenty rules from the UI polish audit of 14 Oct 2026 (two independent audits and
 17. **Explanations.** A sentence that explains how the app works appears once, where the act is, one line at most. Longer explanations live in the tour card or in a `Tip` behind an info icon beside the heading they explain. Anything shown to teach a new person (a guidance strip, the welcome, Ask's empty-state note) stays until they hide it or turn guidance off, and for 14 days at most. While guidance is on, a card's header band may carry one tertiary line on what the section is for. "Hide guidance" in the rail footer turns all of it off at once and "Show guidance" brings it back (D-206).
 18. **Figures.** KPI numbers use `figure` (28) with the denominator in 15 px tertiary text; `figure-lg` (30) is for the Insights tiles and the Overview's recorded decision. A tile with no value yet shows "None yet" in tertiary text at title size, never a dash glyph.
 19. **Narrow panes.** Beside Ask and on a phone the header keeps its two rows (on a phone the name row may wrap, the name taking two lines), the stage bar folds by rule 4 and toolbars follow rule 16: below a tablet's width the toolbar is two rows, filters, then find and acts. `tests/e2e/narrow.spec.ts` guards every page at 560 docked and at 390.
-20. **Hit areas.** Every control a person presses has a hit area of at least 24 by 24 px; on the expert packet, at least 44 by 44 px, even when the visible chip is smaller.
+20. **Hit areas.** Every control a person presses has a hit area of at least 24 by 24 px; on the expert packet, at least 44 by 44 px, even when the visible chip is smaller. The packet's instruction ("Read the answer and its sources, then record what you think") is body size; the privacy and closing facts follow as a short list; a count chip carries its word ("1 blocked").
 
 ## Colors
 
@@ -331,6 +331,7 @@ Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app
 | border | oklch(0.905 0.007 257) | oklch(0.3 0.016 257) |
 | divider | oklch(0.94 0.005 257) | oklch(0.26 0.014 257) |
 | border-strong | oklch(0.87 0.008 257) | oklch(0.37 0.018 257) |
+| input (field, radio and checkbox edge) | border-strong | oklch(0.5 0.016 257), 3:1 on the card |
 | text | oklch(0.21 0.04 257) | oklch(0.95 0.005 257) |
 | text-secondary | oklch(0.47 0.018 257) | oklch(0.75 0.012 257) |
 | text-tertiary | oklch(0.54 0.015 257) | oklch(0.66 0.014 257) |

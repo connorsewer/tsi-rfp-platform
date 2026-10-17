@@ -76,7 +76,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
                 <label className={cn("flex cursor-pointer gap-2.5 rounded-sm px-2 py-1.5 transition-colors duration-(--dur-1) hover:bg-surface-hover", on && "bg-surface-hover")}>
                   <Radio.Root
                     value={c.value}
-                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
+                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-(--gray-500) bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
                   >
                     <Radio.Indicator className="size-2 rounded-full bg-primary" />
                   </Radio.Root>

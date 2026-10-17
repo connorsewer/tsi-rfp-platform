@@ -416,6 +416,8 @@
   --surface-selected: var(--blue-50);
   --border: var(--gray-200);
   --border-strong: var(--gray-300);
+  /* S-16: a control's edge needs 3:1 on the card (WCAG 1.4.11); border-strong (1.6:1) is for rules, so fields, radios and checkboxes draw with this. */
+  --input: var(--gray-400);
   --text: var(--gray-900);
   --text-secondary: var(--gray-600);
   --text-tertiary: var(--gray-500);
@@ -541,6 +543,26 @@
 }
 
 @layer components {
+  /* P-13: a radio drawn by us, so its empty state is a ring in dark as well as light. The edge is the field edge (--input). */
+  .choice-ring {
+    appearance: none;
+    border-radius: 9999px;
+    /* Every radio edge (this ring, ui/radio-group, the trust form) is gray-500: about 4.5:1 on the card in light, redefined for dark. */
+    border: 1px solid var(--gray-500);
+    background: var(--surface);
+  }
+  .choice-ring:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+    box-shadow: inset 0 0 0 2.5px var(--surface);
+  }
+  /* Forced colors drop the drawn background, so a chosen ring would read empty. */
+  @media (forced-colors: active) {
+    .choice-ring:checked {
+      background: Highlight;
+      border-color: Highlight;
+    }
+  }
   /* Sentence-case keyboard hint (DESIGN.md Buttons) */
   .kbd {
     display: inline-flex;

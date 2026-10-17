@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { CHOICE_INPUT } from "@/components/tsi/human-act";
+import { RADIO_RING } from "@/components/tsi/human-act";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -114,7 +114,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
 
   const choice = (value: typeof scope, label: string, meta: string, extra?: React.ReactNode) => (
     <label className={cn("flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-1.5 text-table", scope === value && "bg-selection")}>
-      <input type="radio" name={`${id}-scope`} value={value} checked={scope === value} onChange={() => setScope(value)} className={cn("mt-1 size-4", CHOICE_INPUT)} />
+      <input type="radio" name={`${id}-scope`} value={value} checked={scope === value} onChange={() => setScope(value)} className={cn("mt-1 size-4", RADIO_RING)} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-baseline justify-between gap-3">
           <span>{label}</span>

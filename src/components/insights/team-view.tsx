@@ -91,7 +91,8 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
           <BarRow
             key={w.fn}
             labelWidth="14rem"
-            title={people ? `${w.fn}: ${people}` : w.fn}
+            // Carried from #699: the label cuts long names, so the title holds every person, not just the two shown.
+            title={w.people.length ? `${w.fn}: ${w.people.join(", ")}` : w.fn}
             label={
               <>
                 <span>{w.fn}</span>
@@ -118,6 +119,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
           <BarRow
             key={r.fn}
             labelWidth="14rem"
+            title={`${r.fn} · ${count(r.answered, "answer")}`}
             label={
               <>
                 <span>{r.fn}</span>

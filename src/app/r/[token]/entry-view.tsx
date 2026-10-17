@@ -10,8 +10,7 @@ import { ChevronRight } from "lucide-react";
 import { SourcePill } from "@/components/review-link/source-pill";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { countVerdicts, encode } from "@/components/tsi/governance-map";
-import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import { countVerdicts, encode, rollupEntries, rollupName } from "@/components/tsi/governance-map";
 import { mapCitationMarkers, stripMarkers } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
@@ -113,14 +112,19 @@ function FirstTouch({
   list?: boolean;
 }) {
   return (
-    <p className="text-meta text-pretty text-tertiary">
-      {kind === "review"
-        ? "Read the answer and its sources, then record what you think."
-        : "Answer in your own words; a sentence or two is plenty."}{" "}
-      No account is needed. Only {who} sees your reply, nothing here reaches the
-      buyer, and {list ? "this one closes" : "the link closes"} once
-      you&rsquo;ve replied.
-    </p>
+    <div className="flex flex-col gap-1.5">
+      {/* S-13: what to do is body size; the facts about privacy and the link follow as a short list. */}
+      <p className="text-body text-foreground">
+        {kind === "review"
+          ? "Read the answer and its sources, then record what you think."
+          : "Answer in your own words; a sentence or two is plenty."}
+      </p>
+      <ul className="flex list-disc flex-col gap-0.5 pl-5 text-table text-pretty text-muted-foreground">
+        <li>No account is needed.</li>
+        <li>Only {who} sees your reply; nothing here reaches the buyer.</li>
+        <li>{list ? "This one closes" : "The link closes"} once you&rsquo;ve replied.</li>
+      </ul>
+    </div>
   );
 }
 
@@ -335,12 +339,12 @@ export function ReviewEntry({
           )}
           {flaggedNow && (
             <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-2 text-table font-semibold">
-                Our checks flagged{" "}
-                <VerdictRollup
-                  blocked={counts.blocked}
-                  contradicts={counts.contradicts}
-                />
+              <p className="flex flex-wrap items-center gap-2 text-table font-semibold">
+                Our checks flagged
+                {/* S-13: each count says its word, so the chip and its sentence below match. */}
+                {rollupEntries({ blocked: counts.blocked, contradicts: counts.contradicts }).map(({ family, count }) => (
+                  <GovernanceChip key={family} family={family} label={rollupName({ [family]: count })} />
+                ))}
               </p>
               <ul className="flex flex-col gap-1.5 text-table">
                 {answer.flags
