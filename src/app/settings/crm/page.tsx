@@ -4,7 +4,7 @@ import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
 import { CrmImportForm } from "./crm-import-form";
 import { CrmSyncForm } from "./crm-sync-form";
-import { CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
+import { CrmOwnedWritesSwitch, CrmWriteForm, CrmWriteSwitch } from "./crm-write-form";
 import { crmPage } from "@/lib/crm/crm-page";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe, operatorWhoCan, seesOperatorEdits } from "@/lib/shell/me";
@@ -33,7 +33,7 @@ const WHAT_IT_DOES = [
  */
 export default async function CrmSettingsPage() {
   await showViewerTimes();
-  const { linked, last, connected, started, writing, auto, sw, off, run } = crmPage(getDb());
+  const { linked, last, connected, started, writing, auto, sw, off, run, owned } = crmPage(getDb());
   // Write-back has an off switch here, a super admin's; the page says plainly whether it is on.
   // Once OPERATOR_EMAILS names the operator, write-back is theirs.
   const admin = operatorEmails() === null ? !signInOn() || (await shownMe()).role === "super_admin" : await seesOperatorEdits();
@@ -91,7 +91,15 @@ export default async function CrmSettingsPage() {
           >
             <div className="grid max-w-2xl gap-3">
               {writing && admin && !sw.env_off && <CrmWriteSwitch off={sw.off} />}
-              <CrmWriteForm started={writing} canWrite={admin} off={off} whoCan={whoWrites} />
+              {/* D-249. Signet's own fields have their own switch, off until a super admin has seen them in the preview. */}
+              <p className="text-table text-pretty text-muted-foreground">
+                {owned
+                  ? "Signet's own fields are written too: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. A value the CRM already holds differently is held for a person."
+                  : "Signet's own fields aren't written yet: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. The preview lists them as waiting."}
+              </p>
+              {admin && !sw.env_off && <CrmOwnedWritesSwitch on={owned} />}
+              {/* A new preview after the switch moves: the old one listed the fields by the other setting. */}
+              <CrmWriteForm key={String(owned)} started={writing} canWrite={admin} off={off} whoCan={whoWrites} />
             </div>
           </SettingsGroup>
         )}

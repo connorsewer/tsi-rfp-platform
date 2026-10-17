@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { CrmWritePlan } from "@/lib/crm/write-back";
 import { withAdmin } from "@/components/shell/admin-prompt";
-import { previewCrmWrite, runCrmWrite, setCrmWriteAction } from "./actions";
+import { previewCrmWrite, runCrmWrite, setCrmOwnedWritesAction, setCrmWriteAction } from "./actions";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
@@ -46,6 +46,11 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
     ...r.changes.map((c) => ({ key: `${r.record_id}-${c.api}`, name: r.name, label: c.label, from: c.from, to: c.to, held: null as string | null })),
     ...r.held.map((c) => ({ key: `${r.record_id}-${c.api}-held`, name: r.name, label: c.label, from: c.from, to: c.to, held: c.reason })),
   ]);
+  // D-249. Signet's own fields while their switch is off, or a person with no CRM user.
+  const waiting = plan?.rows.flatMap((r) => r.waiting.map((c) => ({ key: `${r.record_id}-${c.api}-waiting`, name: r.name, label: c.label, from: c.from, to: c.to, why: c.note ?? "Waits until Signet's own fields are turned on" })));
+  // A row with a note can't be written whatever the switch says; the rest wait for it.
+  const cannot = plan?.rows.reduce((n, r) => n + r.waiting.filter((c) => c.note).length, 0) ?? 0;
+  const waits = (plan?.counts.waiting ?? 0) - cannot;
 
   return (
     <div className="flex flex-col gap-4">
@@ -68,9 +73,11 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
             {plan.counts.fields > 0
               ? `${countLocale(plan.counts.fields, "field")} to write on ${countLocale(plan.counts.records, "record")}`
               : "Nothing to write; the CRM already matches the app"}
-            {plan.counts.held > 0 && `, ${plan.counts.held} held for a person`}. Nothing is written until you write.
+            {plan.counts.held > 0 && `, ${plan.counts.held} held for a person`}
+            {waits > 0 && `, ${waits} of Signet's own waiting`}
+            {cannot > 0 && `, ${cannot} can't be written`}. Nothing is written until you write.
           </p>
-          {lines && lines.length > 0 && (
+          {((lines && lines.length > 0) || (waiting && waiting.length > 0)) && (
             <div className="overflow-x-auto">
               <Table aria-label="Fields the app would write to the CRM">
                 <TableHeader>
@@ -82,7 +89,7 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {lines.map((l) => (
+                  {lines?.map((l) => (
                     <TableRow key={l.key}>
                       <TableCell className="max-w-60">
                         <span className="block truncate">{l.name}</span>
@@ -91,7 +98,21 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
                       <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
                       <TableCell className="text-pretty">
                         {l.to}
-                        {l.held && <FormError quiet className="text-meta">Held: {l.held}</FormError>}
+                        {/* Held is the safe rule working, not an error: muted, like a waiting row. */}
+                        {l.held && <span className="block max-w-72 text-meta text-muted-foreground">Held: {l.held.charAt(0).toLowerCase()}{l.held.slice(1)}</span>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {waiting?.map((l) => (
+                    <TableRow key={l.key}>
+                      <TableCell className="max-w-60">
+                        <span className="block truncate">{l.name}</span>
+                      </TableCell>
+                      <TableCell>{l.label}</TableCell>
+                      <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
+                      <TableCell className="text-pretty">
+                        {l.to}
+                        <span className="block max-w-72 text-meta text-muted-foreground">{l.why}</span>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -139,6 +160,31 @@ export function CrmWriteSwitch({ off }: { off: boolean }) {
         }
       >
         {off ? "Turn on writing to the CRM" : "Turn off writing to the CRM"}
+      </Button>
+    </span>
+  );
+}
+
+/** D-249. A super admin's switch for Signet's own fields; off, the preview lists them as waiting. */
+export function CrmOwnedWritesSwitch({ on }: { on: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <span>
+      <Button
+        type="button"
+        variant="outline"
+        pending={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await withAdmin(() => setCrmOwnedWritesAction(!on))();
+            if (!r.ok) return void toast.error(r.message);
+            toast(r.message);
+            router.refresh();
+          })
+        }
+      >
+        {on ? "Stop writing Signet's own fields" : "Write Signet's own fields too"}
       </Button>
     </span>
   );
