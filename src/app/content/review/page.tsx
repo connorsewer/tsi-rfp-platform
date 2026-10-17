@@ -1,5 +1,4 @@
 import { ClipboardCheck } from "lucide-react";
-import Link from "next/link";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
@@ -18,8 +17,8 @@ import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
+import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane } from "@/components/tsi/workbench";
 import { TextLink } from "@/components/tsi/text-link";
-import { cn } from "@/lib/utils";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
 import { askOwner } from "@/lib/library/owner-suggest";
 import { recordReview } from "./actions";
@@ -66,8 +65,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
     : [];
 
   return (
-    <div data-bleed className="grid min-h-full @2xl:grid-cols-[352px_minmax(0,1fr)]">
-      <aside aria-label="Review queue" className="flex min-h-0 flex-col border-border @max-2xl:border-b @2xl:border-r">
+    <Workbench
+      narrow="stack"
+      listLabel="Review queue"
+      detailLabel="Entry"
+      after={<ReviewKeys prevHref={prev ? href(prev) : null} nextHref={next ? href(next) : null} />}
+      list={
+        <>
         <PageHeader
           className="px-4 pt-5 pb-3"
           title="To review"
@@ -103,30 +107,33 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
-        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border text-table @max-2xl:max-h-64">
+        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
           {start > 0 && <li className="px-4 py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
             <li key={r.id}>
-              <Link
+              <QueueRow
                 href={href(r.id)}
-                aria-current={r.id === currentId ? "true" : undefined}
-                className={cn("block border-b border-border px-4 py-2 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2", r.id === currentId && "row-selected")}
-              >
-                <span className="line-clamp-2" title={r.title}>{r.title}</span>
-                <span className="mt-0.5 block text-meta text-muted-foreground">
-                  {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
-                  {r.used ? ` · used ${fmt(r.used)}` : ""}
-                  {r.heavy ? " · on the used-3x list" : ""}
-                  {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
-                </span>
-              </Link>
+                selected={r.id === currentId}
+                title={r.title}
+                titleAttr={r.title}
+                titleClassName="line-clamp-2"
+                meta={
+                  <>
+                    {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
+                    {r.used ? ` · used ${fmt(r.used)}` : ""}
+                    {r.heavy ? " · on the used-3x list" : ""}
+                    {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
+                  </>
+                }
+              />
             </li>
           ))}
           {start + WINDOW < ids.length && <li className="px-4 py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
-      </aside>
-
-      <section aria-label="Entry" className="min-w-0 px-4 py-5 @2xl:px-6">
+        </>
+      }
+    >
+      <WorkbenchPane stack>
         {!detail || !item ? (
           <EmptyState icon={ClipboardCheck} hue="orchid"
             variant="panel"
@@ -136,13 +143,16 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         ) : (
           <div className="flex max-w-[88ch] flex-col gap-4">
             <header className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 text-table text-muted-foreground">
-                <TrustChip status={item.trust_status} />
-                <span className="ml-auto tabular-nums">{at >= 0 ? `${fmt(at + 1)} of ${fmt(ids.length)}` : ""}</span>
-                <TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>
-              </div>
-              <h2 className="text-title font-semibold text-pretty">{item.title}</h2>
-              <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
+              <WorkbenchHead
+                title={item.title}
+                aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
+                meta={
+                  <>
+                    <TrustChip status={item.trust_status} />
+                    <span className="min-w-0 text-pretty">{[at >= 0 ? `${fmt(at + 1)} of ${fmt(ids.length)}` : null, ...facts].filter(Boolean).join(" · ")}</span>
+                  </>
+                }
+              />
               {flags.length > 0 && (
                 <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
@@ -184,9 +194,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             </Card>
           </div>
         )}
-      </section>
-      <ReviewKeys prevHref={prev ? href(prev) : null} nextHref={next ? href(next) : null} />
-    </div>
+      </WorkbenchPane>
+    </Workbench>
   );
 }
 

@@ -5,7 +5,9 @@ import { FitLine } from "@/components/radar/fit-line";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, ReasonField, choiceClass } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, LEGEND, ReasonField } from "@/components/tsi/human-act";
+import { ChoiceList } from "@/components/tsi/choice-list";
+import { SECTION_LABEL } from "@/components/tsi/workbench";
 import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/app/intake/actions";
 import { ENTITY } from "@/lib/domain/enums";
@@ -178,18 +180,17 @@ export function IntakeDecisionFields({
   return (
     <>
       <fieldset>
-        <legend className={LEGEND}>Outcome</legend>
+        <legend id={`${id}-outcome-legend`} className={`${LEGEND} ${SECTION_LABEL}`}>
+          Outcome
+        </legend>
         <FitLine fit={item.fit} className="-mt-0.5 mb-2" />
-        <div className="grid gap-1.5 @xl:grid-cols-2">
-          {INTAKE_DECISIONS.map((o) => (
-            <label key={o.value} className={choiceClass(d.outcome === o.value)}>
-              <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
-              <span className="min-w-0 flex-1 truncate">{o.label}</span>
-              {tag(o.value === item.suggestedOutcome)}
-            </label>
-          ))}
-        </div>
-        {CLOSING_HELP[d.outcome] && <p className={`${HELP} mt-1.5`}>{CLOSING_HELP[d.outcome]}</p>}
+        <ChoiceList
+          labelledBy={`${id}-outcome-legend`}
+          value={d.outcome}
+          onValueChange={d.setOutcome}
+          choices={INTAKE_DECISIONS.map((o) => ({ value: o.value, label: o.label, trailing: tag(o.value === item.suggestedOutcome) }))}
+        />
+        {CLOSING_HELP[d.outcome] && <p className={`${HELP} mt-1.5 px-2`}>{CLOSING_HELP[d.outcome]}</p>}
         {item.addendumFor && (
           <p className={`${HELP} mt-1.5`}>
             Reads as an addendum to <span className="text-foreground">{item.addendumFor.rfp_name}</span>. {item.addendumFor.why}

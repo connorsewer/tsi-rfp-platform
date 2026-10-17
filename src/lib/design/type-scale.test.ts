@@ -76,6 +76,8 @@ describe("type scale", () => {
       "components/tsi/identity-tag.tsx",
       "components/tsi/rich-text-editor.tsx",
       "components/tsi/state-pill.tsx",
+      // Cohesion batch 11 (X-6): QueueRow, the one title of every workbench list row, is 500.
+      "components/tsi/workbench.tsx",
       "components/tsi/sub-nav.tsx",
       "components/ui/button.tsx",
       "components/ui/input.tsx",

@@ -22,6 +22,7 @@ import { useZone } from "@/components/shell/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { QueueRow } from "@/components/tsi/workbench";
 
 // TSI's clock, the same one the detail page shows (D-052), not the browser's.
 const day = (iso: string, zone: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone }) ?? iso;
@@ -141,29 +142,25 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
             const on = r.id === selectedId;
             return (
               <li key={r.id} data-row={r.id}>
-                <Link
+                <QueueRow
                   href={href(r.id)}
-                  scroll={false}
-                  aria-current={on || undefined}
-                  className={cn(
-                    "flex flex-col gap-0.5 border-b border-border px-4 py-2.5 text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2",
-                    on ? "row-selected" : r.id === cursor ? "bg-surface-hover" : "hover:bg-surface-hover",
-                  )}
-                >
-                  <span className="flex items-center gap-1.5">
-                    {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
-                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
-                  </span>
-                  <span className="truncate text-meta text-muted-foreground" title={r.sender ?? undefined}>
-                    {r.sender ?? label(r.channel)}
-                    {/* Unread is the norm, said in the count line; only a read or decided item adds its word. */}
-                    {(() => {
-                      const word = r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed || r.classification === "unclassified" ? null : label(r.classification);
-                      return word ? ` · ${word}` : "";
-                    })()}
-                  </span>
-                </Link>
+                  selected={on}
+                  className={cn(!on && r.id === cursor && "bg-surface-hover")}
+                  unread={r.mine}
+                  title={r.subject}
+                  titleAttr={r.subject}
+                  trailing={<span className="tabular-nums">{day(r.received, zone)}</span>}
+                  meta={
+                    <span className="block truncate" title={r.sender ?? undefined}>
+                      {r.sender ?? label(r.channel)}
+                      {/* Unread is the norm, said in the count line; only a read or decided item adds its word. */}
+                      {(() => {
+                        const word = r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed || r.classification === "unclassified" ? null : label(r.classification);
+                        return word ? ` · ${word}` : "";
+                      })()}
+                    </span>
+                  }
+                />
               </li>
             );
           })}

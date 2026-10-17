@@ -43,10 +43,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and the writers, first screen of the day and between tasks.
 - **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 9). "Skip for now" is the one secondary; "Open in Intake" is a quiet link.
 - **Regions, in order:**
-  - Title row: icon tile, Today, the date. The count is not repeated here (it is in the tabs).
+  - Title row at the head of the list column: icon tile, Today, the date and nothing else. The counts are in the tabs and the rail badge.
   - Tabs Needs me, Waiting, Done today, with a kind filter only when more than one kind is queued.
   - Queue grouped Overdue, This week, Anytime. A row in the Overdue group carries no Overdue chip.
-  - Detail pane: one title at `title-sm` naming the selected item, then that item's evidence, then the owning page's form.
+  - Detail pane (a Workbench, DESIGN.md Components): one title at `title-sm` naming the selected item with its facts line, then that item's evidence, then the owning page's form. An intake act titles its form by the one item it records ("Item 1 of 4").
 - **Not here:** The decision forms and their rules are owned by Intake item, Decision and Library › To review ([app-map](app-map.md#journey-a-the-day)). Today embeds them. No batch heading over a single-item form.
 - **Budget at 1280:** Queue rows show a tile, a title, one meta line and one chip. Detail pane holds one item: at most one evidence block, one form, one pinned footer. One primary, one secondary (Skip for now). No "Open in Intake" twice.
 
@@ -66,10 +66,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Whoever triages, once per notice.
 - **Primary act:** Record outcome. Pressed early, it names what is missing (an outcome or a target RFP) and focuses it.
 - **Regions, in order:**
-  - List column: the waiting items, filter, search, with the selected one marked.
+  - List column (a Workbench): the page title Intake, then filter and search, then the waiting items, the selected one marked.
   - Detail title row: title at `title-sm`, one facts line (received, source), nothing repeated in tabs below.
   - System read: one block, "Not read yet" with "Read it now" as a quiet link, or the read with its evidence.
-  - Decision: outcome choices, Why, "Records as", Record outcome, in that order.
+  - Decision: outcome choices as the flat radio list the trust form uses, Why, "Records as", Record outcome, in that order.
   - Source and Activity tabs, with only what the header does not already say.
 - **Not here:** The queue and its system read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
 - **Budget at 1280:** List column about 320 px. Detail: one block for the read, one for the decision. Six outcome choices at most, shown compact. One primary (Record outcome); "Read it now" is a text link. No status line floating under the title.
@@ -153,8 +153,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Record trust decision. If no choice is made the press names it and focuses the choices. After recording it opens the next entry.
 - **Regions, in order:**
   - Title row: tile, To review, "76 waiting". The title says that the rail badge counts what is the person's and this count is the whole queue.
-  - List column: one filter select naming the current choice and its count, then two-line rows.
-  - Detail: state pill and "1 of 76", title, meta, Answer card (Edit and More at the band's end), Trust decision card.
+  - List column (a Workbench): the title row, one filter select naming the current choice and its count, then two-line rows.
+  - Detail: title at `title-sm` with "Full record" at its end, a facts line (state pill, "1 of 76", meta), Answer card (Edit and More at the band's end), Trust decision card.
 - **Not here:** The entry's tags, owner and recheck are on the entry. Answers proposed from RFPs are on From RFPs.
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
