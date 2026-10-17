@@ -3,6 +3,7 @@ import { Card } from "@/components/tsi/card";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { TextLink } from "@/components/tsi/text-link";
+import { monthDay } from "@/lib/format/date";
 import type { OverviewAnalysis, OverviewBrief, OverviewVerdict } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
 import { ScopeCite } from "./scope-cite";
@@ -61,25 +62,13 @@ export function Decision({ verdict, closed, name, brief, analysis, rfpId }: { ve
 function AnalysisLine({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpId: string }) {
   const eligibility = analysis.dimensions.find((d) => d.key === "eligibility")?.level;
   const risk = analysis.dimensions.find((d) => d.key === "risk")?.level;
-  const decision = `/rfps/${rfpId}/decision`;
   const tier = analysis.tier ? (analysis.tier.assigned ? `Support tier ${analysis.tier.assigned}` : "Support tier not assigned") : null;
-  const themes = analysis.themes.length;
-  // Decision owns the tier and the read; the plan owns the win themes. Each stays one link away from here.
   const items: React.ReactNode[] = [
     eligibility,
     risk && `Risk ${risk.toLowerCase()}`,
-    analysis.stale && "Fields or gates changed since",
-    tier && (
-      <TextLink href={`${decision}#s-tier`} inline>
-        {tier}
-      </TextLink>
-    ),
-    themes > 0 && (
-      <TextLink href={`/rfps/${rfpId}/plan`} inline>
-        {themes} win {themes === 1 ? "theme" : "themes"}
-      </TextLink>
-    ),
-    <TextLink key="open" href={decision} inline>
+    tier,
+    analysis.stale && (analysis.made_at ? `Changed since the ${monthDay(analysis.made_at)} package` : "Changed since the package"),
+    <TextLink key="open" href={`/rfps/${rfpId}/decision`} inline>
       Open Decision
     </TextLink>,
   ].filter(Boolean);

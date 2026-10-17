@@ -14,6 +14,19 @@ const LABEL_ROOM = 9;
  * The drawing is hidden from assistive tech and the sentence under it says what it shows.
  * At 400 px the drafted line and the tick labels drop before anything scrolls sideways.
  */
+/** True while the chart has nothing to draw: the sentence alone says where it stands (Change 9). */
+export const runHeld = (run: RunChart) => !(run.total > 0 && (run.drafted.length > 1 || run.approved.length > 1));
+
+/** The one sentence under the chart, also its accessible text. */
+export function RunSentence({ run }: { run: RunChart }) {
+  return (
+    <p className="text-body text-pretty">
+      <span className="font-semibold">{run.lead}</span>
+      {run.sentence.length > run.lead.length && <> {run.sentence.slice(run.lead.length).trim()}</>}
+    </p>
+  );
+}
+
 export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }) {
   const x = (d: number) => (d / run.days) * 100;
   const y = (n: number) => (run.total > 0 ? 100 - PAD - (n / run.total) * (100 - 2 * PAD) : 100 - PAD);
@@ -22,12 +35,7 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
   for (const t of [...run.ticks].sort((a, b) => a.at - b.at)) if (!labelled.length || x(t.at) - x(labelled.at(-1)!.at) >= LABEL_ROOM) labelled.push(t);
   // Held until a line has two points: a lone pace diagonal and a Today mark at the edge say less than the sentence.
   const lines = run.total > 0 && (run.drafted.length > 1 || run.approved.length > 1);
-  const sentence = (
-    <p className="text-body text-pretty">
-      <span className="font-semibold">{run.lead}</span>
-      {run.sentence.length > run.lead.length && <> {run.sentence.slice(run.lead.length).trim()}</>}
-    </p>
-  );
+  const sentence = <RunSentence run={run} />;
 
   // Change 9: a chart needs two points. Before a drafted or approved line has them, only the sentence says where it stands.
   const title = closed ? "How it ran" : "How far along";

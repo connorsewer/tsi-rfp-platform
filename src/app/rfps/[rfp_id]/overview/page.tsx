@@ -3,7 +3,7 @@ import { Decision } from "@/components/rfp/overview/brief";
 import { Measures } from "@/components/rfp/overview/measures";
 import { NextUp, RecentActivity, YourMove, yourMove } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
-import { RunChartView } from "@/components/rfp/overview/run-chart";
+import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
@@ -37,6 +37,9 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const ov = rfpOverview(db, rfp_id, { frame, yours: await myActs() });
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
+  // While the chart is held its sentence is a footer under "Where it stands", not a card of its own.
+  const hasMeasures = ov.measures.some((m) => ov.closed || m.key !== "days");
+  const runFooter = !!ov.run && runHeld(ov.run) && hasMeasures;
   let i = 0;
   return (
     <PageFrame width="full" className="@container/ov mx-auto gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
@@ -52,10 +55,10 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
         </div>
         {ov.measures.length > 0 && (
           <div {...settle(i++)}>
-            <Measures measures={ov.measures} spend={ov.spend.parts} closed={ov.closed} />
+            <Measures measures={ov.measures} spend={ov.spend.parts} closed={ov.closed} footer={runFooter && ov.run ? <RunSentence run={ov.run} /> : undefined} />
           </div>
         )}
-        {ov.run && (
+        {ov.run && !runFooter && (
           <div {...settle(i++)}>
             <RunChartView run={ov.run} closed={ov.closed} />
           </div>
