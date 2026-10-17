@@ -381,7 +381,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 ? questionsFoundAt
                   ? formatDeadlineTime(questionsFoundAt, rfp.submission_timezone)
                   : questionsFound
-                : "Not in the package"}
+                : "No deadline for questions"}
           </dd>
           {questionsFound && <dd className="text-meta text-muted-foreground">Found in the package, not yet confirmed</dd>}
           <dd className="text-meta">
