@@ -39,6 +39,9 @@ export interface GateMarkResult {
 /** How a person made it: from the row ("Make this a gate"), or by routing an instruction to an owner. */
 export type MadeVia = "row" | "owner";
 
+/** Why the routing's gate came off with its owner: that removal says nothing about whether the words are a gate. */
+export const OWNER_CLEARED = "Its owner was cleared.";
+
 /** What a person-made gate says where the system's would give its reasons. */
 export const PERSON_MADE_RATIONALE = "A person made this a gate. The system didn't suggest it.";
 
@@ -260,7 +263,7 @@ export function gateFollowsOwner(db: Writer, row: Pick<Requirement, "requirement
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .all();
   if (!made.some((e) => (e.metadata as { via_gate?: unknown } | null)?.via_gate === "owner")) return;
-  if (!removable(db, g)) unmarkGate(db, { rfp_id: row.rfp_id, gate_id: g.gate_id, actor_id: ctx.actor_id, correlation_id: ctx.correlation_id, actor_type: ctx.actor_type, reason: "Its owner was cleared." });
+  if (!removable(db, g)) unmarkGate(db, { rfp_id: row.rfp_id, gate_id: g.gate_id, actor_id: ctx.actor_id, correlation_id: ctx.correlation_id, actor_type: ctx.actor_type, reason: OWNER_CLEARED });
 }
 
 /** Person-made gates on rows, for Read again: a row someone made a gate is a row someone worked on. */

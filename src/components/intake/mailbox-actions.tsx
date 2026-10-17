@@ -104,9 +104,10 @@ export function MailboxActions({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" pending={busy} />}>
+        <DropdownMenuTrigger render={<Button variant="outline" pending={busy} aria-label="Mailbox" />}>
           {!busy && <Inbox aria-hidden />}
-          Mailbox
+          {/* A phone keeps the icon and the chevron; the primary and New intake keep the row. */}
+          <span className="@max-xl:sr-only">Mailbox</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-56">

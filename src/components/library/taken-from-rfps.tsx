@@ -8,7 +8,7 @@ import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/tsi/card";
 import type { TakenVersion } from "@/lib/library/carry";
-import { rfpLead, suggestionReason } from "@/lib/library/owner-reason";
+import { rfpLead, suggestionReason, UNDO_REASON } from "@/lib/library/owner-reason";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { shortDate } from "./labels";
 import { TrustChip } from "./trust-chip";
@@ -45,10 +45,17 @@ function Taken({ t, undo, setOwner, canWrite }: { t: TakenVersion; undo: Undo; s
     suggested &&
     startOwning(async () => {
       const r = await setOwner(t.content_item_id, { owner_id: suggested.person_id, reason: suggestionReason(suggested) });
-      if (r.ok) toast(`${suggested.name} is now the owner.`);
+      if (r.ok) toast(`${suggested.name} is now the owner.`, { action: { label: "Undo", onClick: () => void unOwn(suggested.name) } });
       else toast.error(r.message);
       router.refresh();
     });
+  // The Undo on that toast: the entry goes back to no owner, with the reason on the record.
+  const unOwn = async (name: string) => {
+    const r = await setOwner(t.content_item_id, { owner_id: null, reason: UNDO_REASON });
+    if (r.ok) toast(`${name} is no longer the owner.`);
+    else toast.error(r.message);
+    router.refresh();
+  };
   const takeBack = () =>
     start(async () => {
       const r = await undo({ content_item_id: t.content_item_id, version: t.version });

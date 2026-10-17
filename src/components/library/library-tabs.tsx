@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useAddress } from "@/components/shell/address";
 import { useShellState } from "@/components/shell/shell-state";
 import { SubNav } from "@/components/tsi/sub-nav";
 
@@ -15,13 +15,24 @@ const TABS = [
   { href: "/content/owners", label: "Owners", count: null },
 ] as const;
 
+/** The Library views that are not an entry's id, so `/content/<id>` is an entry. */
+// A new /content/<view> route must be added here, or its page is read as an entry (and /content/<view> would show the entry tab row).
+const NOT_ENTRY = new Set(["review", "inbox", "facts", "owners", "search", "changes", "export", "hits", "word"]);
+
+/** An entry's own page, `/content/<id>`: a page under Entries, so it keeps the row with Entries marked (rule 16). */
+export const isEntryPath = (pathname: string) => {
+  const m = /^\/content\/([^/]+)$/.exec(pathname);
+  return !!m && !NOT_ENTRY.has(m[1]);
+};
+
 /** The Library's views, in the section tab row (shell/section-tabs.tsx) on those views only. */
 export function LibraryTabs() {
-  const pathname = usePathname();
+  // The address in the bar, as SectionTabs reads it: on a missing entry's 404 the server path is internal (L-9 made /content/<id> carry the row).
+  const pathname = useAddress();
   const { counts } = useShellState();
-  // Only the views carry the tabs; an entry, a compare or the Word changes page keeps its own header.
-  // Rule 20: the search is a view of the entries, so it keeps the row with Entries marked.
-  const current = TABS.find((t) => pathname === t.href) ?? (pathname === "/content/search" ? TABS[0] : undefined);
+  // Only the views carry the tabs; a compare or the Word changes page keeps its own header.
+  // Rule 20: the search is a view of the entries, so it keeps the row with Entries marked. So does an entry (L-9).
+  const current = TABS.find((t) => pathname === t.href) ?? (pathname === "/content/search" || isEntryPath(pathname) ? TABS[0] : undefined);
   if (!current) return null;
   return (
     <SubNav

@@ -2,7 +2,7 @@
 
 import { useAddress } from "@/components/shell/address";
 import { Suspense } from "react";
-import { LibraryTabs } from "@/components/library/library-tabs";
+import { LibraryTabs, isEntryPath } from "@/components/library/library-tabs";
 import { InsightsTabs } from "@/components/insights/insights-tabs";
 import { SettingsNav } from "./settings-nav";
 
@@ -15,7 +15,7 @@ export function SectionTabs() {
   const pathname = useAddress();
   const settings = /^\/(settings|policy)(\/|$)/.test(pathname);
   const tabs = settings ? <SettingsNav /> : <Suspense><LibraryTabs /><InsightsTabs /></Suspense>;
-  if (!settings && !LIBRARY_PATHS.has(pathname) && pathname !== "/insights") return null;
+  if (!settings && !LIBRARY_PATHS.has(pathname) && !isEntryPath(pathname) && pathname !== "/insights") return null;
   return <div className="shrink-0 border-b border-border bg-surface px-(--page-gutter)">{tabs}</div>;
 }
 

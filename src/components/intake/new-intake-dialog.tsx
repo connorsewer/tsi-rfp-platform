@@ -56,7 +56,7 @@ export function NewIntakeDialog() {
       }}
     >
       <Tip text="New intake · N">
-        <DialogTrigger id="new-intake" render={<Button />}>
+        <DialogTrigger id="new-intake" render={<Button variant="outline" />}>
           New intake
         </DialogTrigger>
       </Tip>

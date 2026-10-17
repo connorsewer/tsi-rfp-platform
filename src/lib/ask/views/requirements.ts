@@ -79,6 +79,8 @@ function opened(r: RequirementView, lines: Lines) {
     goes: goes(r.goes),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
+    // What people settled for the same words on other RFPs, as the row says it.
+    ...(r.taught.length > 0 && { carried_from_other_rfps: r.taught }),
     // The words the engine doubted, as it read them: the page has the buyer's.
     ...(r.scan && { scan: rowScanMark(r.scan), ...(r.scan.doubtful.length > 0 && { doubted: r.scan.doubtful.map((d) => outside("buyer_file", d.word)) }) }),
     sources: r.citations.map(cite),

@@ -344,6 +344,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     runCrmSync: ["writer"],
     runCrmWrite: ["operator"],
     setCrmWriteAction: ["operator"],
+    setCrmOwnedWritesAction: ["operator"],
   },
   // A person's own password, any role.
   "app/settings/password-actions.ts": {

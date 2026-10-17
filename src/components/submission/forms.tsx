@@ -11,7 +11,7 @@ import type { LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
 import { CRM_DISPOSITIONS } from "@/lib/outcomes/crm-dispositions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
-import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
@@ -129,30 +129,21 @@ export function AuthorizationForm({
         run(fd, setError);
       }}
     >
-      {/* Plain lines, not a box: the form already sits in its section's card. */}
+      {/* Plain lines, not a box: the form already sits in its section's card. The blocker count is the rail's, once; the press names what is missing. */}
       <div className="flex flex-col gap-1.5 text-table">
-        {unmet.length > 0 ? (
+        {unmet.length > 0 && !unmetListedAt && (
           <>
             <p className="font-semibold">
               {unmet.length} blocking {unmet.length === 1 ? "item is" : "items are"} not met
-              {unmetListedAt && (
-                <span className="font-normal">
-                  . <TextLink inline href={unmetListedAt}>See them under Readiness</TextLink>
-                </span>
-              )}
             </p>
-            {!unmetListedAt && (
-              <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
-                {unmet.map((u) => (
-                  <li key={u.label} className="text-pretty">
-                    {u.label}. <span className="text-muted-foreground">{u.detail}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+              {unmet.map((u) => (
+                <li key={u.label} className="text-pretty">
+                  {u.label}. <span className="text-muted-foreground">{u.detail}</span>
+                </li>
+              ))}
+            </ul>
           </>
-        ) : (
-          <p className="font-semibold">Every blocking item is met.</p>
         )}
         <p className="text-muted-foreground">
           {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. Before an export there is nothing to take it over. */}
@@ -165,12 +156,26 @@ export function AuthorizationForm({
           )}
         </p>
       </div>
-      <Choices legend="Submission method" name="method" options={methods} value={method} onChange={setMethod} suggested={suggestedMethod} />
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${ids}-version`} className={FIELD_LABEL}>
-          Package version
-        </label>
-        <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-4">
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
+          <label htmlFor={`${ids}-method`} className={FIELD_LABEL}>
+            Submission method
+          </label>
+          <ChoiceSelect
+            id={`${ids}-method`}
+            value={method}
+            onValueChange={setMethod}
+            placeholder="Choose how it is submitted"
+            options={methods.map((m) => ({ value: m, label: m === suggestedMethod ? `${label(m)} (suggested by the package)` : label(m) }))}
+            className="max-w-sm"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-version`} className={FIELD_LABEL}>
+            Package version
+          </label>
+          <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
+        </div>
       </div>
       <Text
         id={`${ids}-conditions`}
@@ -179,10 +184,16 @@ export function AuthorizationForm({
         help={unmet.length > 0 ? "One per line. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
         value={conditions}
         onChange={setConditions}
-        placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
+        placeholder="Who agreed to each unmet item, and how"
       />
-      <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
-      <ActFooter act="Authorize submission" primary={primary} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
+      <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="What makes this package ready" />
+      {/* Rule 10: while items block it, the act stays pressable (a condition is the way past them) but is not the page's ink act. */}
+      {unmet.length > 0 && unmetListedAt && (
+        <p className="text-table text-pretty text-muted-foreground">
+          Readiness still has blocking items. To authorize anyway, write a condition for each in Conditions.
+        </p>
+      )}
+      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
     </form>
   );
 }

@@ -22,9 +22,11 @@ import { Tip } from "@/components/tsi/tip";
  * under its open row (D-090). A row's id is its path, so `/policy#decision.decision_sla_hours` lands on it.
  */
 export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: PolicyActs | null }) {
-  const [p, setP] = useQueryStates({ group: parseAsString, approver: parseAsString, q: parseAsString }, { history: "replace" });
+  const [p, setP] = useQueryStates({ group: parseAsString, approver: parseAsString, status: parseAsString, q: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
+  // L-12: groups start closed except the first; a filter, a find or a deep link opens what it names.
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(rows.slice(0, 1).map((r) => r.group)));
   const findRef = useRef<HTMLInputElement>(null);
 
   const q = (p.q ?? "").toLowerCase().trim();
@@ -32,6 +34,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
     (r) =>
       (!p.group || r.group === p.group) &&
       (!p.approver || r.approvers.includes(p.approver)) &&
+      (!p.status || (p.status === "pending" ? r.status === "pending_approval" : r.status !== "pending_approval")) &&
       (!q || r.setting.toLowerCase().includes(q) || r.path.toLowerCase().includes(q) || r.value.toLowerCase().includes(q)),
   );
   const groups = [...new Set(rows.map((r) => r.group))];
@@ -42,6 +45,18 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
   // Rule 7 (change 13): the column's norm is said once, in the count line; only the rows that differ are marked.
   // Connor 14 Oct: rows stay grouped by area, with who approves as a column, not as 32-row approver runs.
   const normPending = pending * 2 > rows.length;
+
+  const searching = !!(p.group || p.approver || p.status || q);
+  const groupOpen = (g: string) => searching || openGroups.has(g);
+  const toggleGroup = (g: string) =>
+    setOpenGroups((s) => {
+      const next = new Set(s);
+      if (next.has(g)) next.delete(g);
+      else next.add(g);
+      return next;
+    });
+  // A row has something to open when it has a note, a list or an act for its approver.
+  const expands = (r: PolicyViewRow) => !!(r.note || r.items?.length || (edit && r.approved));
 
   const toggle = (path: string) =>
     setOpen((s) => {
@@ -58,6 +73,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       if (!path || !rows.some((r) => r.path === path)) return;
       setCursor(path);
       setOpen(new Set([path]));
+      setOpenGroups((s) => new Set(s).add(rows.find((r) => r.path === path)!.group));
       requestAnimationFrame(() => document.getElementById(path)?.scrollIntoView({ block: "center" }));
     }
     land();
@@ -104,7 +120,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
               {allPending ? (
                 <PendingApproval className="align-baseline text-table" title="Every value is a proposal until its approver signs off." />
               ) : normPending ? (
-                <PendingApproval subject={`${pending} of ${rows.length}`} className="align-baseline text-table" title="A value is a proposal until its approver signs off. Approved values are marked." />
+                <PendingApproval subject={`${pending} of ${rows.length}`} href="/policy?status=pending" className="align-baseline text-table" title="A value is a proposal until its approver signs off. Approved values are marked. Press to list the pending ones." />
               ) : (
                 `${pending} pending approval`
               )}
@@ -114,6 +130,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Group" value={p.group} options={groups} onChange={(v) => void setP({ group: v })} labelFor={(g) => GROUP_LABEL[g] ?? g} />
           <FacetMenu name="Approver" value={p.approver} options={approvers} onChange={(v) => void setP({ approver: v })} labelFor={(a) => a} />
+          {/* The one number a person will want to open: the values still waiting on their approver. */}
+          {pending > 0 && pending < rows.length && (
+            <FacetMenu name="Status" value={p.status} options={["pending", "approved"]} onChange={(v) => void setP({ status: v })} labelFor={(s) => (s === "pending" ? `Pending approval · ${pending}` : `Approved · ${rows.length - pending}`)} anyLabel="Every value" />
+          )}
           <label className="relative">
             <span className="sr-only">Find a policy value</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -124,10 +144,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
         <TableHeader sticky>
           <TableRow>
-            <TableHead className="w-[280px] @max-2xl:w-[36%]">Setting</TableHead>
+            <TableHead className="w-[280px] @max-2xl:w-[40%]">Setting</TableHead>
             <TableHead className="w-auto">Value</TableHead>
             {/* Who can act is the last thing a narrow pane drops. */}
-            <TableHead className="w-[260px] @max-2xl:w-[32%]">
+            <TableHead className="w-[260px] @max-2xl:w-[30%]">
               Approver
             </TableHead>
             <TableHead hide="4xl" className="w-[210px]">
@@ -141,13 +161,23 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
             .map((g) => (
               <Fragment key={g}>
                 <TableGroupRow colSpan={4}>
-                  {GROUP_LABEL[g] ?? g}
-                  <span className="ml-2 font-normal text-muted-foreground tabular-nums">{shown.filter((r) => r.group === g).length}</span>
+                  <button
+                    type="button"
+                    aria-expanded={groupOpen(g)}
+                    disabled={searching}
+                    onClick={() => toggleGroup(g)}
+                    className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                  >
+                    <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", groupOpen(g) && "rotate-90")} />
+                    {GROUP_LABEL[g] ?? g}
+                    <span className="ml-1 font-normal text-muted-foreground tabular-nums">{shown.filter((r) => r.group === g).length}</span>
+                  </button>
                 </TableGroupRow>
-                {shown
+                {(groupOpen(g) ? shown : [])
                   .filter((r) => r.group === g)
                   .map((r) => {
-                    const on = open.has(r.path);
+                    const can = expands(r);
+                    const on = can && open.has(r.path);
                     const selected = r.path === cursor;
                     return (
                       <Fragment key={r.path}>
@@ -156,27 +186,32 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           selected={selected}
                           onOpen={() => {
                             setCursor(r.path);
-                            toggle(r.path);
+                            if (can) toggle(r.path);
                           }}
                           className="scroll-mt-10"
                         >
                           <TableRowHead top>
-                            <Tip text={r.path}><button
-                              type="button"
-                              aria-expanded={on}
-                              aria-controls={`${r.path}-note`}
-                              onClick={() => {
-                                setCursor(r.path);
-                                toggle(r.path);
-                              }}
-                              className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
-                            >
-                              <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
-                              {r.setting}
-                            </button></Tip>
+                            {can ? (
+                              <Tip text={r.path}><button
+                                type="button"
+                                aria-expanded={on}
+                                aria-controls={`${r.path}-note`}
+                                onClick={() => {
+                                  setCursor(r.path);
+                                  toggle(r.path);
+                                }}
+                                className="flex max-w-full items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                              >
+                                <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
+                                <span className="truncate">{r.setting}</span>
+                              </button></Tip>
+                            ) : (
+                              // Nothing to open, so no chevron; the name lines up with the ones that have one.
+                              <Tip text={r.path}><span className="block truncate pl-[1.125rem]">{r.setting}</span></Tip>
+                            )}
                           </TableRowHead>
-                          <TableCell top className="tabular-nums">
-                            {r.value}
+                          <TableCell top className="max-w-0 tabular-nums">
+                            <span className="block truncate" title={r.value}>{r.value}</span>
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                             {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
@@ -190,14 +225,14 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                               )
                             ) : normPending ? (
                               <>
-                                <span className="font-semibold">Approved</span> <span className="text-muted-foreground">by {r.approved?.by ?? r.approver}</span>
+                                <span className="text-muted-foreground">Approved by {r.approved?.by ?? r.approver}</span>
                               </>
                             ) : (
                               r.approved?.by ?? r.approver
                             )}
                           </TableCell>
-                          <TableCell top hide="4xl" className="text-muted-foreground">
-                            {r.used_on.join(", ")}
+                          <TableCell top hide="4xl" className="max-w-0 text-muted-foreground">
+                            <span className="block truncate" title={r.used_on.join(", ") || undefined}>{r.used_on.join(", ")}</span>
                           </TableCell>
                         </TableRow>
                         {on && (

@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
@@ -50,27 +50,9 @@ const PARAMS = {
 };
 
 const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
-const IN_APP = new Set(["manual", "rfp_answer", "sme_answer", "document_library"]);
-
-const ORIGIN_WORDS: Record<string, string> = {
-  responsive_export: "Responsive",
-  kb_wiki: "the knowledge base",
-  library_doc: "the library document",
-  facts_registry: "the facts registry",
-  document_library: "files added in the app",
-  manual: "hand-written entries",
-};
-
-function joinAnd(words: string[]): string {
-  if (words.length <= 1) return words.join("");
-  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-}
-
-
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
-  origins: string[];
   roster: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
@@ -82,7 +64,7 @@ export interface LibraryViewProps {
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
@@ -294,12 +276,14 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     // beside them; otherwise the tagging pass's summary line shows, once it has run.
     const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
+    // Line of business is always a column (it drops on a narrow pane); a tick in Columns keeps it.
+    v.lob = !hitMap;
     return v;
   }, [p.cols, hitMap, hasSummaries]);
   const toggleColumn = (c: OptionalColumn, on: boolean) => void setP({ cols: on ? [...new Set([...p.cols, c])] : p.cols.filter((x) => x !== c) });
   const onVisibleChange = useCallback(
-    (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => next[c]) }),
-    [setP],
+    (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => (c === "lob" ? p.cols.includes(c) : next[c])) }),
+    [setP, p.cols],
   );
 
   const exportHref = useMemo(() => {
@@ -314,7 +298,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [p]);
 
   // Entries written here, or added from an approved RFP answer or an expert reply, weren't imported.
-  const originText = joinAnd(origins.filter((o) => !IN_APP.has(o)).map((o) => ORIGIN_WORDS[o] ?? o));
+  const unreviewed = useMemo(() => rows.filter((r) => r.trust === "imported_unreviewed" && !isRetired(r)).length, [rows]);
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
   const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
@@ -348,7 +332,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           meta={
             <>
               {countGrouped(total, "entry", "entries")}
-              {originText && ` · imported from ${originText}`}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
             </>
           }
@@ -376,7 +359,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           <>
             {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
             <div className="-mt-1">
-              <HealthStrip health={health} tail={cleanup} />
+              <HealthStrip health={health} unreviewed={unreviewed} tail={cleanup} />
             </div>
           </>
         )}
@@ -441,6 +424,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {searchBox(false)}
+              {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
+              {(failed || hitMap || searching || anyFilter || view.length !== total) && (
               <span aria-live="polite" className="truncate" title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
@@ -456,6 +441,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
+              )}
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
@@ -512,6 +498,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             ) : (
               <LibraryTable
                 ref={tableRef}
+                pinLob={p.cols.includes("lob")}
                 rows={view}
                 selectedId={selectedId}
                 visible={visible}

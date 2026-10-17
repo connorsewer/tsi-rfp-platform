@@ -125,7 +125,7 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): string | null {
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; narrow?: boolean }) {
+function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string }) {
   if (!gate) return null;
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
@@ -133,12 +133,12 @@ function GateCell({ gate, narrow = false }: { gate: RequirementView["gate"]; nar
   }
   // Under the label there is no Gate header above it, so it names itself.
   if (narrow) return <span className="text-meta text-muted-foreground">Open gate</span>;
+  // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
+  const more = askedLine(gate) ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
-      <span className="truncate text-meta text-tertiary @max-2xl:hidden">
-        {askedLine(gate) ?? (gate.made_by ? `made by ${gate.made_by.name}` : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`)}
-      </span>
+      {more && <span className="truncate text-meta text-tertiary @max-2xl:hidden">{more}</span>}
     </span>
   );
 }
@@ -299,6 +299,12 @@ export function RequirementsView({
   const gateCount = data.rows.filter(isGate).length;
   const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
+  // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
+  const usualGate = useMemo(() => {
+    const open = data.rows.filter((r) => r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.made_by);
+    const u = usualOf(open.map((r) => r.gate!.classification));
+    return { classification: u, n: open.filter((r) => r.gate!.classification === u).length, of: open.length };
+  }, [data.rows]);
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
@@ -322,6 +328,7 @@ export function RequirementsView({
                 A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
               </TooltipContent>
             </Tooltip>
+            {usualGate.classification && usualGate.of > 1 && usualGate.n > 1 && <> · {usualGate.n} suggest {encode("gate_classification", usualGate.classification).label.toLowerCase()}</>}
           </span>
           {/* On a narrow page the coverage sentence takes its own line, so no line ends on a lone dot. */}
           {f.questions > 0 && (
@@ -558,7 +565,7 @@ export function RequirementsView({
                     </TableCell>
                   )}
                   <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
-                    <GateCell gate={r.gate} />
+                    <GateCell gate={r.gate} usualClass={usualGate.classification} />
                   </TableCell>
                 </TableRow>
               );
@@ -635,11 +642,22 @@ function Detail({
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
             {meta.join(" · ")}
           </p>
+          {row.taught.map((line) => (
+            <p key={line} className="max-w-measure text-table text-pretty text-muted-foreground">
+              {line}
+            </p>
+          ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
-              {row.kind === "boilerplate" ? (
+              {row.kind === "boilerplate" && row.kind_from ? (
+                // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
+                <p>
+                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
+                  {edit ? "Pick the one it is." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
+                </p>
+              ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}

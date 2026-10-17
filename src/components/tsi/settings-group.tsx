@@ -61,7 +61,8 @@ export function SettingsGroup({
               {title}
             </h2>
           </span>
-          <span className="min-w-0 truncate text-meta text-muted-foreground tabular-nums">{summary}</span>
+          {/* Below @md the state sits under the name, indented past the chevron, and wraps rather than clipping. */}
+          <span className="min-w-0 basis-full pl-5 text-meta text-muted-foreground tabular-nums @md:basis-auto @md:truncate @md:pl-0">{summary}</span>
         </summary>
         <div className="@md:pl-5">{body}</div>
       </details>
@@ -71,18 +72,5 @@ export function SettingsGroup({
     <Card id={`${id}-h`} title={title} meta={meta} className={cn("scroll-mt-4 outline-none focus-visible:focus-ring", className)} attrs={{ id, "data-section": "", tabIndex: -1 }}>
       {body}
     </Card>
-  );
-}
-
-/**
- * A label and its value on one line. Below @md they stack, both left-aligned, so a wrapped
- * description never ragged-rights against the edge; from @md the value sits right.
- */
-export function SettingsRow({ label, children, className }: { label: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <li className={cn("flex min-h-(--row-h) flex-col items-start gap-0.5 border-b border-border py-1.5 text-left text-table @md:flex-row @md:items-center @md:justify-between @md:gap-3", className)}>
-      <span className="shrink-0">{label}</span>
-      <span className="text-muted-foreground @md:text-right">{children}</span>
-    </li>
   );
 }

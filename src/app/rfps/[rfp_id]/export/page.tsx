@@ -1,5 +1,4 @@
 import { countLocale } from "@/lib/format/count";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
@@ -11,6 +10,8 @@ import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { TextLink } from "@/components/tsi/text-link";
+import { Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -53,11 +54,22 @@ function FileLine({ event, counts, inline }: { event: ExportEventRow; counts: st
 }
 
 /** One file: its name and what it holds on the left, its buttons on the right. */
-function FileRow({ name, what, line, children }: { name: React.ReactNode; what: React.ReactNode; line?: React.ReactNode; children?: React.ReactNode }) {
+function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; what: React.ReactNode; tip?: string; line?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
       <span className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-        <span className="text-table font-semibold break-words">{name}</span>
+        <span className="flex items-center gap-1 text-table font-semibold break-words">
+          {name}
+          {/* Rule 17: one line below; what more there is to say is a Tip beside the name. */}
+          {tip && (
+            <Tooltip>
+              <TooltipTrigger aria-label={`More about ${typeof name === "string" ? name : "this file"}. ${tip}`} className="grid size-6 place-items-center rounded-xs font-normal text-tertiary outline-none hover:text-foreground focus-visible:focus-ring">
+                <Info aria-hidden className="size-3.5" />
+              </TooltipTrigger>
+              <TooltipContent>{tip}</TooltipContent>
+            </Tooltip>
+          )}
+        </span>
         <span className="text-meta text-pretty text-muted-foreground">{what}</span>
         {line}
       </span>
@@ -92,7 +104,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const anyExhibits = exhibits.length > 0 || exhibitsOf(db, rfp_id).length > 0;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
-  const openHref = open > undrafted ? `/rfps/${rfp_id}/review/approve` : `/rfps/${rfp_id}/drafting${undrafted > 0 ? "?filter=todraft" : ""}`;
+  const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
     <>
@@ -103,9 +115,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           <>
             <p className="text-title-sm font-semibold tabular-nums">
               {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
+              {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
             </p>
             {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
-            {!closed && emptySlots > 0 && <p className="text-table text-muted-foreground">{countLocale(emptySlots, "questionnaire cell")} would go out empty.</p>}
             {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
             {!closed && places.toConfirm > 0 && (
               <p className="text-table text-pretty text-muted-foreground">
@@ -113,24 +125,12 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 <TextLink href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
               </p>
             )}
+            {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
+            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft the ${undrafted.toLocaleString()} still open` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
         )}
       </RailBlock>
-      {/* While answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
-      <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
-        {closed ? null : open > 0 ? (
-          <Link href={openHref} className={buttonVariants({ variant: "default" })}>
-            Open the {open.toLocaleString()} still to approve
-          </Link>
-        ) : (
-          word && (
-            <a href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
-              Download the Word document
-            </a>
-          )
-        )}
-        <p className="text-meta text-pretty text-muted-foreground">Every export is a new file, kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and the app never sends these files; a person does.</p>
-      </div>
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. The app never sends these files; a person does.</p>
     </>
   );
 
@@ -154,20 +154,22 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 name="Word document"
                 what={
                   <>
-                    Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under &ldquo;Not yet approved&rdquo;.
+                    {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
                     {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} a person sent somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
                 }
+                tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
                 line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
               >
                 {word && (
-                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default", size: "sm" })}>
                     Download .docx
                   </a>
                 )}
               </FileRow>
               {(exhibits.length > 0 || anyExhibits) && (
-                <FileRow name="Exhibits" what={exhibits.length ? packageWords(exhibits) : "No exhibits tied to questions yet. Tie one on the Exhibits page and it goes out with the response."}>
+                <FileRow name="Exhibits" what={exhibits.length ? packageWords(exhibits) : "None tied to a question yet."}
+                  tip={exhibits.length ? undefined : "Tie an exhibit to a question on the Exhibits page and it goes out with the response."}>
                   {word && exhibits.length > 0 && (
                     <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .zip
@@ -177,10 +179,10 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               )}
               {/* D-250: exhibits the buyer collects as uploads go to them apart, so they aren't Word appendices. */}
               {places.uploads.length > 0 && (
-                <FileRow name="Files we upload" what={<>Upload {places.uploads.length === 1 ? "this" : "these"} to the buyer separately; {places.uploads.length === 1 ? "it isn't" : "they aren't"} in the Word appendices: {places.uploads.map((u) => u.name).join(", ")}.</>} />
+                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it isn't" : "they aren't"} in the Word appendices.`} />
               )}
               {places.portal.length > 0 && (
-                <FileRow name="Portal answers" what={<>The {countLocale(places.portal.length, "answer")} that {places.portal.length === 1 ? "goes" : "go"} in the buyer&rsquo;s portal, as plain text to copy into each field, with its length against any limit.</>}>
+                <FileRow name="Portal answers" what={`${countLocale(places.portal.length, "answer")} as plain text to copy into the buyer’s portal.`} tip="Each answer with its length against any limit.">
                   {word && (
                     <a id="export-portal" href={`/rfps/${rfp_id}/export/portal`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .docx
@@ -213,7 +215,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   <FileRow
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
-                    what="Every approved answer in the cell its requirement names; the buyer&rsquo;s formatting is kept."
+                    what="Approved answers in the cells their requirements name."
+                    tip="The buyer’s formatting is kept."
                     line={
                       f && (
                         <FileLine
@@ -246,7 +249,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
           <Section n={2} id="s-word" title="For editing">
             <ul className="flex flex-col">
-              <FileRow name="Working copy" what="Every answer, drafts included, with a box for each one still unwritten. Edit it in Word, Track Changes on if you like, and upload it: each changed answer comes back to accept or reject.">
+              <FileRow name="Working copy" what="Every answer, drafts included, to edit in Word and upload."
+                tip="Turn Track Changes on if you like. Each changed answer comes back to accept or reject. A box marks each answer still unwritten.">
                 {word && (
                   <>
                     <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -281,7 +285,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <ul className="flex flex-col">
               <FileRow
                 name="CRM fields"
-                what={<>The fields this app keeps on the RFP&rsquo;s CRM record. {preview.note} Once write-back is started on Settings › CRM, the sync writes them to the record itself; this CSV is for updating it by hand.</>}
+                what={<>The fields Signet keeps on the RFP’s CRM record, for updating it by hand. {preview.note}</>}
+                tip="Once write-back is started on Settings › CRM, the sync writes them to the record itself."
                 line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : undefined}
               >
                 <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>

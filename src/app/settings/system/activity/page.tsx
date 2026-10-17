@@ -1,7 +1,7 @@
 import { History } from "lucide-react";
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
-import { EmptyState } from "@/components/tsi/empty-state";
+import { EmptyCard } from "@/components/tsi/empty-state";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,7 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
     return (
       <PageFrame width="reading">
         <PageHeader title="Activity" />
-        <EmptyState icon={History} title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." />
+        <EmptyCard id="activity-h" band="The record" icon={History} title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." action={<TextLink href="/settings/system">Back to System</TextLink>} />
       </PageFrame>
     );
   }

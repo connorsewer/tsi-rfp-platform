@@ -5,9 +5,18 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
+import { FormField } from "@/components/tsi/form-field";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/tsi/date-picker";
 
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 /** D-022 on the People page: mark someone away through a day, or back. Their questions route to the backup meanwhile. */
 export function AwayControl({
@@ -44,39 +53,67 @@ export function AwayControl({
     });
   };
 
-  if (editing) {
-    return (
-      <form
-        className="flex flex-wrap items-center justify-end gap-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (until && !pending) send(until);
-        }}
-      >
-        <label htmlFor={id} className="sr-only">
-          Last day {name} is away
-        </label>
-        <DatePicker id={id} min={today} value={until} onChange={setUntil} autoFocus className="h-7 w-40 px-1.5" />
-        <SubmitButton missing={until ? null : `Pick the last day ${name} is away.`} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full text-right">
-          Save
-        </SubmitButton>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
-          Cancel
-        </Button>
-      </form>
-    );
-  }
-  return away ? (
-    <span className="flex items-center justify-end gap-2">
-      <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
-      <Button type="button" size="sm" variant="outline" pending={pending} onClick={() => send(null)}>
-        Back now
-      </Button>
+  // A dialog, not an inline form: a narrow Away column stays as narrow as its link.
+  const editor = (
+    <Dialog open={editing} onOpenChange={setEditing}>
+      <DialogContent className="sm:max-w-sm">
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (until && !pending) send(until);
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Mark {name} away</DialogTitle>
+          </DialogHeader>
+          <FormField label="Last day away" hint="Their questions go to the backup until then.">
+            <DatePicker id={id} min={today} value={until} onChange={setUntil} autoFocus />
+          </FormField>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+            <SubmitButton missing={until ? null : `Pick the last day ${name} is away.`} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
+              Save
+            </SubmitButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+  return (
+    <span className="relative flex items-center justify-end gap-2">
+      {editor}
+      {away ? (
+        <>
+          <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">
+            Away through {day(away)}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            pending={pending}
+            onClick={() => send(null)}
+          >
+            Back now
+          </Button>
+        </>
+      ) : (
+        // Rule 7: an act every row repeats is one quiet text link; the rows that differ (away) carry the weight.
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label={`Mark ${name} away`}
+          className={cn(
+            LINK_ALONE,
+            "px-2.5 whitespace-nowrap text-muted-foreground",
+          )}
+        >
+          Mark away
+        </button>
+      )}
     </span>
-  ) : (
-    // Rule 7: an act every row repeats is a quiet text button; the rows that differ (away) carry the weight.
-    <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
-      Mark away
-    </Button>
   );
 }

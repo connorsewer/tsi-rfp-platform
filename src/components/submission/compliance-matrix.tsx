@@ -58,7 +58,7 @@ export function ComplianceMatrix({
   return (
     // The download sits beside the summary, not inside it, so it stays a link of its own and
     // shows with the matrix closed.
-    <div className="relative mt-2 border-t border-border text-table">
+    <div id="s-matrix" className="relative mt-2 scroll-mt-4 border-t border-border text-table">
       <details className="group/matrix" open={open.length > 0 && open.length <= 10}>
         <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs pr-28 outline-none select-none focus-visible:focus-ring">
           <span className="font-semibold">Compliance matrix</span>

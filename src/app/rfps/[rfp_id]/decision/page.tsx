@@ -1,3 +1,4 @@
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ClockAlert, Scale } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,7 +55,7 @@ const lower = (v: string | null | undefined) => label(v).toLowerCase();
 const EVENT_WORDS: Record<string, string> = {
   "decision_package.generated": "Decision package generated",
   "predecision_work.authorized": "Pre-decision work authorized",
-  "bid_decision.recorded": "Pursue decision recorded",
+  "bid_decision.recorded": "Bid decision recorded",
   "support_tier.assigned": "Support tier assigned",
   "support_tier.overridden": "Support tier assigned over the suggestion",
 };
@@ -194,7 +195,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const gateLines = [...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
   const attrLines = [...factorLines("Factor", attr.positive_factors), ...factorLines("Concern", attr.concerns)];
   const feasLines = factorLines("Factor", feas.factors);
-  const riskLines = factorLines("Risk", risk.risks);
+  const riskLines = factorLines("", risk.risks);
   const sla = policy.decision.decision_sla_hours;
   const tierSuggested = tierRec?.recommendation.recommended_tier ?? pkg.recommended_support_tier;
   const planDrafted = canAssignTier && planFor(db, rfp_id).milestones.length > 0;
@@ -226,17 +227,28 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </RailBlock>
   );
 
+  // The system's read is a flush row like Fit and risk's (muted label, value, confidence), never a box in the card;
+  // rule 12's dashed edge and word ride on the value as the suggested tag.
+  const suggestion = (
+    <RailBlock id="rec-h" label="System read">
+      <p className="flex flex-wrap items-center gap-2 text-table font-semibold">
+        {label(pkg.recommended_decision)}
+        <SuggestedTag />
+      </p>
+      <ConfidenceMeter value={pkg.recommendation_confidence} showName />
+    </RailBlock>
+  );
+
   const rail = (
     <>
-      <RailBlock id="rec-h" label="Suggested">
-        <p className="text-title-sm font-semibold">{label(pkg.recommended_decision)}</p>
-        <ConfidenceMeter value={pkg.recommendation_confidence} showName />
-      </RailBlock>
-
+      {/* With no decision yet the rail leads with the suggestion and the form that records it; no "not recorded" line. */}
+      {!final && suggestion}
+      {(final || !!pkg.decision_due_at) && (
       <RailBlock id="verdict-h" label="Decision">
         {final ? (
           <>
-            {/* The verdict is in the RFP header above; the rail says who, when and why. */}
+            {/* The recorded decision leads the rail as its one figure; who, when and why follow. */}
+            <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
               {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
@@ -268,7 +280,6 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </>
         ) : (
           <>
-            <p className="text-title-sm font-semibold text-muted-foreground">Not yet recorded</p>
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
@@ -278,6 +289,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </>
         )}
       </RailBlock>
+      )}
+      {final && suggestion}
 
       {/* While the decision is open, its form follows the Decision block and the leadership link waits at the end. */}
       {!canDecide && leadership}
@@ -353,7 +366,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const hasMissing = pkg.missing_information.length > 0 || pkg.material_assumptions.length > 0;
   const hasSimilar = record.lines.length > 0 || !!last;
   const hasAudit = runs.length > 0 || events.length > 0;
-  let tailN = 7;
+  let tailN = 5;
   const nMissing = hasMissing ? ++tailN : undefined;
   const nSimilar = hasSimilar ? ++tailN : undefined;
   const nAudit = ++tailN;
@@ -396,7 +409,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {firstNoteLink}
             </Section>
 
-            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={sla.status === "pending_approval" ? <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" /> : undefined}>
+            <Section n={2} id="s-deadline" title="Deadline and SLA">
+              {sla.status === "pending_approval" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" />
+                </div>
+              )}
               <p className="text-table">
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
@@ -413,53 +431,43 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               )}
             </Section>
 
-            <Section
-              n={3}
-              id="s-gates"
-              title="Candidate blockers and conditions"
-              ev={firstCite(gateLines)}
-              aside={
-                // The link counts requirements marked as gates; with none, it would read "0 gates" above a condition.
-                gateCount > 0 ? (
-                  <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
-                    {gateCount === 1 ? "1 gate requirement" : `${gateCount} gate requirements`}
-                  </TextLink>
-                ) : undefined
-              }
-            >
+            <Section n={3} id="s-gates" title="Candidate blockers and conditions" ev={firstCite(gateLines)}>
               {gate.classification && (
                 <p className="flex flex-wrap items-center gap-2 text-table">
                   Across the gates: <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />
+                  {/* The link counts requirements marked as gates; with none, it would read "0 gates" above a condition. */}
+                  {gateCount > 0 && (
+                    <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
+                      {gateCount === 1 ? "1 gate requirement" : `${gateCount} gate requirements`}
+                    </TextLink>
+                  )}
                 </p>
               )}
               <Lines lines={gateLines} empty="No candidate blocker and no condition came back. A gate never closes an RFP on its own; a person reads it." />
             </Section>
 
-            <Section n={4} id="s-attractiveness" title="Attractiveness" ev={firstCite(attrLines)} aside={reading(attr.level, "attractiveness")}>
-              <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
-            </Section>
-
-            <Section
-              n={5}
-              id="s-feasibility"
-              title="Delivery feasibility"
-              ev={firstCite(feasLines)}
-              aside={
-                <>
-                  {reading(feas.level, "delivery_feasibility")}
-                  {typeof feas.days_remaining === "number" && <span className="text-meta text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
-                </>
-              }
-            >
-              <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
-            </Section>
-
-            <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)}</span>}>
-              <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+            <Section n={4} id="s-fit" title="Fit and risk" ev={firstCite(attrLines, feasLines, riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)} risk</span>}>
+              <div className="flex flex-col gap-1.5">
+                <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
+                  Attractiveness {reading(attr.level, "attractiveness")}
+                </h3>
+                <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
+              </div>
+              <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
+                <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
+                  Delivery feasibility {reading(feas.level, "delivery_feasibility")}
+                  {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
+                </h3>
+                <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
+              </div>
+              <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
+                <h3 className="text-table font-semibold">Risk</h3>
+                <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+              </div>
               <ContractTermsList rfpId={rfp_id} terms={terms} />
             </Section>
 
-            <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
+            <Section n={5} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
               {/* What the tier decides, where it is first met. */}
               {tiers.length === 0 && <Quiet>The tier sets how much of the team this bid gets. White glove has a dedicated lead and custom work, Standard an assigned lead and templates, Automated lead oversight only.</Quiet>}
               {tierRec ? (

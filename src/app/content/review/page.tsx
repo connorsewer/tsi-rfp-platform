@@ -5,6 +5,7 @@ import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
+import { ReviewViews } from "@/components/library/review-views";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
@@ -17,7 +18,6 @@ import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
-import { SubNav } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
@@ -44,6 +44,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const db = getDb();
   const { view, owner, queue, names, ids, at, currentId, detail, start, shown, next, prev, item, checks, flags, alsoReview } = reviewPage(db, sp);
   const scope = (v: string, id?: string) => new URLSearchParams({ ...(v !== "all" ? { v } : {}), ...(owner ? { owner } : {}), ...(id ? { id } : {}) }).toString();
+  // Rule 7: a view that only repeats All ("Most used" is a sort) or holds nothing is not offered, unless it is the one open.
+  const shownViews = REVIEW_VIEWS.filter((v) => v === view || v === "all" || (queue.counts[v] > 0 && !(v === "used" && queue.counts.used >= queue.counts.all)));
   const href = (id: string) => `/content/review?${scope(view, id)}`;
 
   // One line of facts, and only the ones that aren't at their default. The entry's
@@ -95,18 +97,9 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             </>
           }
           nav={
-            <SubNav
-              label="Views"
-              variant="segmented"
-              // "Sent in bids" is a view like the others, not only a count link.
-              // Five views don't fit the queue column on one line, so the track wraps.
-              className="h-auto flex-wrap [&>a]:h-[calc(var(--control-h)-4px)]"
-              items={REVIEW_VIEWS.map((v) => ({
-                href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,
-                label: REVIEW_VIEW_LABELS[v],
-                count: queue.counts[v],
-                active: v === view,
-              }))}
+            shownViews.length > 1 && <ReviewViews
+              value={view}
+              options={shownViews.map((v) => ({ value: v, label: `${REVIEW_VIEW_LABELS[v]} · ${fmt(queue.counts[v])}`, href: `/content/review${scope(v) ? `?${scope(v)}` : ""}` }))}
             />
           }
         />
@@ -158,8 +151,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               )}
             </header>
             {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
-            <Card id="answer-h" title={item.origin === "document_library" ? "Document" : "Answer"} bodyClassName="px-4 py-4 text-body @2xl:px-5">
-              <ContentEditor
+            <ContentEditor
+                card={{ id: "answer-h", title: item.origin === "document_library" ? "Document" : "Answer", bodyClassName: "px-4 py-4 text-body @2xl:px-5" }}
                 key={`${item.content_item_id}:${item.version}`}
                 title={item.title}
                 body={item.content_text_or_reference}
@@ -172,8 +165,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 review={canWrite ? { people: detail.people, create: createItemReviewLink.bind(null, item.content_item_id), owner: askOwner(item.owner_id, signed.personId, detail.roster) } : undefined}
               >
                 <ContentPanel item={item} />
-              </ContentEditor>
-            </Card>
+            </ContentEditor>
             <Card id="decide-h" title="Trust decision" bodyClassName="flex flex-col gap-4 px-4 py-4 @2xl:px-5">
               {checks && <BeforeApproveBlock checks={checks} quiet />}
               {canWrite ? (

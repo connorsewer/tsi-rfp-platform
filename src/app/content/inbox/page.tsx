@@ -1,6 +1,6 @@
 import { Inbox } from "lucide-react";
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
-import { CompareEditsLine, RepeatedEdits } from "@/components/library/repeated-edits";
+import { CompareEdits, RepeatedEdits } from "@/components/library/repeated-edits";
 import { FactEdits } from "@/components/library/fact-edits";
 import { LoopHealthCard } from "@/components/library/loop-health";
 import { OthersApprovals } from "@/components/library/others-approvals";
@@ -11,6 +11,7 @@ import { assignOwner } from "@/app/content/[id]/actions";
 import { batchSummary, othersApprovals, takenFromRfps } from "@/lib/library/carry";
 import { actorId } from "@/lib/shell/me";
 import { countGrouped } from "@/lib/format/count";
+import { shortDate } from "@/components/library/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
@@ -58,13 +59,14 @@ export default async function LibraryInboxPage() {
       <PageHeader
         title="From RFPs"
         meta={
-          waiting || in_library ? (
-            <>
-              {parts.length ? parts.join(" · ") : "Nothing to decide"}
-              {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
-            </>
-          ) : undefined
+          <>
+            {waiting || in_library ? parts.length ? parts.join(" · ") : "Nothing to decide" : null}
+            {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
+            {waiting || in_library ? " · " : null}
+            {swept_at ? `Edits to drafted answers compared ${shortDate(swept_at)}` : "Edits to drafted answers not compared yet"}
+          </>
         }
+        actions={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (
@@ -81,11 +83,11 @@ export default async function LibraryInboxPage() {
               lead={
                 <>
                   <p className="text-meta text-pretty text-muted-foreground">
-                    Adding an answer starts it unreviewed. Updating an approved entry sends it back to{" "}
+                    Added answers start unreviewed; updated entries go to{" "}
                     <TextLink inline href="/content/review" className="text-meta">
                       To review
                     </TextLink>
-                    , where someone approves the new words.
+                    .
                   </p>
                   <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
                 </>
@@ -103,7 +105,6 @@ export default async function LibraryInboxPage() {
       )}
       <TakenFromRfps taken={taken} undo={undoCarried} setOwner={assignOwner} canWrite={canWrite} />
       <LoopHealthCard health={loopHealth(db)} lastRead={lastRead} />
-      {canWrite && <CompareEditsLine at={swept_at} compare={compareEdits} />}
     </PageFrame>
   );
 }
