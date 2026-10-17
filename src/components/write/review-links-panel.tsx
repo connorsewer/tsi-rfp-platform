@@ -1,5 +1,7 @@
 import { formatDateTime } from "@/components/rfp/dates";
+import { Link2 } from "lucide-react";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { REVIEWER_ACTION_LABEL, type ReviewerAction } from "@/lib/review/review-links";
@@ -24,9 +26,11 @@ const STATUS_WORD = { open: "Open", completed: "Recorded", revoked: "Withdrawn",
 /** D-018 on Write › Expert questions: every review link on this RFP, and withdraw for the open ones. */
 export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
   return (
-    // With none yet the band says so; the first link comes from asking an expert on an answer.
-    <Card id="links-h" title="Review links" meta={rows.length || "None yet. Ask an expert from an answer to make one."}>
-      {rows.length > 0 && (
+    // With none yet the body says so; the first link comes from asking an expert on an answer.
+    <Card id="links-h" title="Review links" meta={rows.length || undefined}>
+      {rows.length === 0 ? (
+        <EmptyState icon={Link2} className="px-4" title="No review links yet. Ask an expert from an answer to make one." />
+      ) : (
         <Table inset="card">
           <TableHeader>
             <TableRow>

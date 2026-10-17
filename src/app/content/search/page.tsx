@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
@@ -32,7 +33,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader title="Draft an answer from the library" />
       <AskForm initial={q} />
       {q ? (
@@ -76,7 +77,7 @@ async function Answers({ q }: { q: string }) {
     // DESIGN.md Empty states: one sentence and one act. A writer can start the entry; a viewer can browse.
     const canWrite = (await me()).role !== "viewer";
     return (
-      <EmptyState
+      <EmptyState icon={Search} hue="orchid"
         variant="panel"
         title="Nothing in the library answers this yet."
         action={canWrite ? <NewEntry create={createEntry} /> : <TextLink href="/content">Open the Library</TextLink>}

@@ -7,14 +7,13 @@ import { toast } from "sonner";
 import { replaceApply, replacePreview } from "@/app/content/bulk-actions";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, CHECKBOX, RecordsAs } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ReplacePreview } from "@/lib/library/replace";
 import { cn } from "@/lib/utils";
 import { fmt } from "./labels";
-import { Recorder } from "@/components/shell/signed-in";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 
@@ -207,10 +206,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
 
       {fresh && preview.entries > 0 && (
         <SheetFooter className="border-t border-border">
-          <p className="text-table text-muted-foreground">
-            Records as <span className="text-foreground"><Recorder fallback="Nikki Parker" /></span>
-            {backToReview > 0 && ` · ${entries(backToReview)} approved now will go back to review`}
-          </p>
+          <RecordsAs actorName="Nikki Parker" note={backToReview > 0 && ` · ${entries(backToReview)} approved now will go back to review`} />
           <div className="flex items-center gap-3">
             <SubmitButton missing={picked.length ? null : "Tick at least one entry."} pending={applying} hintBefore>
               {`Change ${entries(picked.length)}`}

@@ -1,11 +1,15 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
+import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
+import { plainError } from "@/lib/ai-gateway/plain-error";
+import { destinationReaderTask } from "@/lib/ai-gateway/tasks/destination-reader";
+import { emit } from "@/lib/decide/context";
 import type { Principal } from "@/lib/actions/principal";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { ANSWER_DESTINATION, type AnswerDestination, type WorkflowEventType } from "@/lib/domain/enums";
 import { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
-import { package_items, requirements } from "@/lib/domain/schema";
+import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { fileOfRows } from "./list-confirm";
@@ -20,6 +24,9 @@ import { headingPaths, inDocumentOrder, isHeading } from "./outline";
  *
  * A question takes, in order: its own value, the nearest heading above it with one, its suggestion.
  * A File upload question takes a file (D-222), whatever its section says, so it is never set here.
+ *
+ * D-248: where the RFP's own instructions say where answers go, the suggestion is what they say, with
+ * their words as the reason (readPlaces). It is still a suggestion: a person's place wins.
  */
 
 export { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
@@ -34,6 +41,8 @@ export interface Destination {
   /** What the app suggests for the row, whoever set it since. */
   suggested: Shown;
   reason: string;
+  /** D-248: the suggestion is what the RFP's instructions say, and `reason` quotes them. */
+  said: boolean;
   /** Who set it and when, on `own` and `section`. */
   by: string | null;
   at: string | null;
@@ -58,6 +67,9 @@ function suggestOne(r: Row, file: { name: string | null; type: string } | undefi
   return { value: "word", reason: "It's answered in our response." };
 }
 
+type PlaceRead = NonNullable<Row["place_read"]>;
+const saidSo = (p: PlaceRead) => ({ value: p.value as Shown, reason: `The RFP says "${p.quote}".`, said: true });
+
 /**
  * The rows of a heading's section: every row whose heading path runs through it. The path is the
  * outline's own (headingPaths), so a section ends wherever the response and resolve() say it does.
@@ -69,8 +81,10 @@ function sectionOf(rows: Row[], paths: Map<string, Row[]>, h: Row): Row[] {
 interface Worked {
   rows: Row[];
   paths: Map<string, Row[]>;
-  suggestion: Map<string, { value: Shown; reason: string }>;
+  suggestion: Map<string, Suggestion>;
 }
+
+type Suggestion = { value: Shown; reason: string; said?: boolean };
 
 function work(db: Db, rfp_id: string): Worked {
   const rows = inDocumentOrder(db, rfp_id);
@@ -87,16 +101,20 @@ function work(db: Db, rfp_id: string): Worked {
           .map((f) => [f.id, { name: f.name, type: f.type }] as const)
       : [],
   );
-  const suggestion = new Map<string, { value: Shown; reason: string }>();
+  const suggestion = new Map<string, Suggestion>();
   rows.forEach((r) => {
     if (r.kind === "question") {
       const f = fileOf.get(r.requirement_id);
-      suggestion.set(r.requirement_id, suggestOne(r, f ? files.get(f) : undefined));
+      const own = suggestOne(r, f ? files.get(f) : undefined);
+      // What the RFP says, on the row or the nearest heading above it that it names, beats the app's own guess.
+      const said = takesFile(r) ? null : (r.place_read ?? [...(paths.get(r.requirement_id) ?? [])].reverse().find((h) => h.place_read)?.place_read ?? null);
+      suggestion.set(r.requirement_id, said ? saidSo(said) : own);
     }
   });
   // A heading suggests what most of its questions do, a File upload question aside. A tie, or none, is Word.
   rows.forEach((r) => {
     if (!isHeading(r)) return;
+    if (r.place_read) return suggestion.set(r.requirement_id, saidSo(r.place_read));
     const asked = sectionOf(rows, paths, r).filter((q) => q.kind === "question" && !takesFile(q));
     const tally = new Map<Shown, number>();
     for (const q of asked) {
@@ -117,7 +135,7 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
   for (const r of w.rows) {
     if (!carries(r)) continue;
     const s = w.suggestion.get(r.requirement_id)!;
-    const base = { suggested: s.value, reason: s.reason, by: null, at: null, heading: null };
+    const base = { suggested: s.value, reason: s.reason, said: !!s.said, by: null, at: null, heading: null };
     if (takesFile(r)) {
       out.set(r.requirement_id, { ...base, value: "upload", from: "file" });
       continue;
@@ -242,6 +260,11 @@ export function waitingCount(map: Map<string, Destination>): number {
   return [...map.values()].filter((d) => d.from === "suggested").length;
 }
 
+/** Suggestions nobody has confirmed that are the RFP's own words (D-248). */
+export function saidCount(map: Map<string, Destination>): number {
+  return [...map.values()].filter((d) => d.from === "suggested" && d.said).length;
+}
+
 /**
  * The count the page asks a person about: suggestions that send an answer somewhere other than our
  * Word response. A Word suggestion is where an answer goes anyway, so it isn't held up as a question.
@@ -273,10 +296,6 @@ const reverseDestination: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-export const DESTINATION_REVERSERS = {
-  "requirement.destination_set": reverseDestination,
-} satisfies Partial<Record<WorkflowEventType, Reverser>>;
-
 /** Rows a person placed, for Read again: a row someone placed is a row someone worked on. */
 export function placedRows(db: Db, rfp_id: string): string[] {
   return db
@@ -287,3 +306,171 @@ export function placedRows(db: Db, rfp_id: string): string[] {
     .filter((r) => r.d)
     .map((r) => r.id);
 }
+
+const READ_ACTOR = "extract.readPlaces";
+const READ_EVENT = "requirements.places_read";
+const PLACES: ReadonlySet<string> = new Set(["word", "spreadsheet", "buyer_form", "portal"]);
+/** Spaces and line breaks as one space, and curly quotes as straight, so a copied quote is found as written. */
+const flat = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, " ").trim();
+
+export interface PlacesReadResult {
+  status: "ok" | "skipped" | "failed";
+  /** Headings and questions the RFP's instructions gave a place to. */
+  placed: number;
+  /** Whether any row's suggestion from the instructions differs from the last read's, so Undo has something to put back. */
+  changed?: boolean;
+  message: string;
+  ai_run_id: string | null;
+}
+
+/**
+ * D-248. One fast read of the RFP's instruction rows against its outline (AI-TASK-039): where an
+ * instruction says the answers to some sections or questions go, those rows take that place as their
+ * suggestion, with the instruction's words as the reason. A place is kept only when its quote is in the
+ * instruction row word for word, and only for headings and questions that are on the list. Each read
+ * replaces the last. Never throws: a failed read is recorded and the earlier suggestions stand.
+ */
+export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string, by: { type: "system" | "user"; id: string } | Principal = { type: "system", id: READ_ACTOR }): Promise<PlacesReadResult> {
+  // inDocumentOrder leaves out removed rows (REMOVED_STATUS), as the preview does.
+  const rows = inDocumentOrder(db, rfp_id);
+  const outline = rows.filter(carries);
+  const said = rows.filter((r) => r.kind === "instruction");
+  if (!outline.length || !said.length) {
+    clearReads(db, rfp_id);
+    return { status: "skipped", placed: 0, message: said.length ? "There are no headings or questions to place yet." : "The RFP has no instructions to read.", ai_run_id: null };
+  }
+  const R = new Map<string, Row>(outline.map((r, i) => [`R${i + 1}`, r]));
+  const I = new Map<string, Row>(said.map((r, i) => [`I${i + 1}`, r]));
+  const line = (ref: string, r: Row) =>
+    `[${ref}] ${[r.source_label, r.kind === "heading" ? `heading, level ${r.heading_level ?? 1}` : "question"].filter(Boolean).join(" · ")} · ${r.requirement_text.replace(/\s+/g, " ").slice(0, 240)}`;
+  const outlineText: UntrustedText = { source_object_type: "requirement", source_object_id: "outline", text: [...R].map(([ref, r]) => line(ref, r)).join("\n") };
+  const instructions: UntrustedText[] = [...I].map(([ref, r]) => ({ source_object_type: "requirement", source_object_id: ref, text: `[${ref}] ${r.requirement_text}` }));
+  const files = db
+    .select({ name: package_items.original_filename, type: package_items.document_type })
+    .from(package_items)
+    .where(eq(package_items.rfp_id, rfp_id))
+    .all()
+    .map((f) => ({ name: f.name ?? "Unnamed file", type: f.type }));
+
+  let ai_run_id: string | null = null;
+  try {
+    const run = await gateway.generate(destinationReaderTask, { rows: outlineText, instructions, files }, { rfp_id, correlation_id });
+    ai_run_id = run.ai_run_id;
+    if (run.output.status !== "ok" || !run.output.result) throw new Error(`The AI declined to read them${run.output.failure?.summary ? ` (${run.output.failure.summary.trim().replace(/\.$/, "")})` : ""}.`);
+    // A row two instructions send to different places is left to the app's own suggestion.
+    const found = new Map<string, PlaceRead | null>();
+    let dropped = 0;
+    for (const p of run.output.result.places) {
+      const from = I.get(p.instruction.trim());
+      const quote = flat(p.quote);
+      if (!from || !PLACES.has(p.goes) || quote.length < 4 || !flat(from.requirement_text).includes(quote)) {
+        dropped++;
+        continue;
+      }
+      for (const ref of p.rows) {
+        const r = R.get(ref.trim());
+        if (!r) continue;
+        const prior = found.get(r.requirement_id);
+        const place: PlaceRead = { value: p.goes, quote, from_requirement_id: from.requirement_id, ai_run_id: run.ai_run_id };
+        found.set(r.requirement_id, prior === undefined ? place : prior && prior.value === p.goes ? prior : null);
+      }
+    }
+    const kept = [...found].filter((e): e is [string, PlaceRead] => e[1] !== null);
+    // What the last read left, so Undo can put it back (restoreRead).
+    const before = db
+      .select({ id: requirements.requirement_id, place_read: requirements.place_read })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.place_read)))
+      .all();
+    db.transaction((tx) => {
+      clearReads(tx, rfp_id);
+      for (const [id, place] of kept) tx.update(requirements).set({ place_read: place }).where(eq(requirements.requirement_id, id)).run();
+    });
+    record(db, rfp_id, correlation_id, by, { placed: kept.length, dropped, ai_run_id, before });
+    const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions don't say where any answers go.";
+    const sig = (rows: Array<[string, PlaceRead | null]>) => JSON.stringify(rows.map(([id, p]) => `${id}:${p?.value}:${p?.quote}`).sort());
+    const changed = sig(before.map((r) => [r.id, r.place_read])) !== sig(kept);
+    return { status: "ok", placed: kept.length, changed, message, ai_run_id };
+  } catch (err) {
+    const reason = plainError(err);
+    record(db, rfp_id, correlation_id, by, { placed: 0, dropped: 0, ai_run_id, failed: reason });
+    return { status: "failed", placed: 0, message: `The instructions weren't read. ${reason}`, ai_run_id };
+  }
+}
+
+function clearReads(db: Pick<Db, "update">, rfp_id: string) {
+  db.update(requirements).set({ place_read: null }).where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.place_read))).run();
+}
+
+type ReadMeta = { placed: number; dropped: number; ai_run_id: string | null; failed?: string; before?: Array<{ id: string; place_read: PlaceRead | null }> };
+
+function record(db: Db, rfp_id: string, correlation_id: string, by: { type: "system" | "user"; id: string } | Principal, m: ReadMeta) {
+  const event = {
+    rfp_id,
+    event_type: READ_EVENT,
+    reason: m.failed ? `Not read: ${m.failed}` : `${m.placed} placed${m.dropped ? `, ${m.dropped} not kept` : ""}`,
+    related_object_type: "rfp",
+    related_object_id: rfp_id,
+    metadata: { placed: m.placed, dropped: m.dropped, ai_run_id: m.ai_run_id, ...(m.failed ? { failed: m.failed } : { before: m.before ?? [] }) },
+  } as const;
+  // A person's read is their event, under their turn, so Undo this turn can find it.
+  if ("actor_id" in by) appendEvent(db, by, event);
+  else emit(db, { ...event, correlation_id, actor_type: by.type, actor_id: by.id });
+}
+
+/** The reads of the RFP's instructions on record, oldest first, with the takes-back among them. */
+const readEvents = (db: Db, rfp_id: string) =>
+  db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, READ_EVENT))).orderBy(sql`rowid`).all();
+
+/** The read whose suggestions stand now: the latest that read anything and hasn't been taken back. */
+function readInForce(db: Db, rfp_id: string): string | null {
+  const stack: string[] = [];
+  for (const e of readEvents(db, rfp_id)) {
+    const m = (e.metadata ?? {}) as ReadMeta & { reverses?: string };
+    if (m.reverses) {
+      const i = stack.lastIndexOf(m.reverses);
+      if (i >= 0) stack.splice(i, 1);
+    } else if (!m.failed && m.ai_run_id) stack.push(e.event_id);
+  }
+  return stack.at(-1) ?? null;
+}
+
+/**
+ * Takes one read back: the suggestions it left go, and the ones the read before left come back. Only
+ * while it is the read in force, so a later read or Read again is never undone under it.
+ */
+function restoreRead(db: Db, rfp_id: string, e: { event_id: string; metadata: unknown }): { ok: true } | { ok: false; why: string } {
+  const m = (e.metadata ?? {}) as ReadMeta;
+  if (m.failed || !m.ai_run_id) return { ok: true };
+  if (readInForce(db, rfp_id) !== e.event_id) return { ok: false, why: "The instructions were read again since, so those suggestions stay." };
+  db.transaction((tx) => {
+    clearReads(tx, rfp_id);
+    for (const r of m.before ?? []) tx.update(requirements).set({ place_read: r.place_read }).where(eq(requirements.requirement_id, r.id)).run();
+  });
+  return { ok: true };
+}
+
+/** The page's Undo on a read's toast: the read named by its run, while nothing has replaced it. */
+export function undoPlacesRead(db: Db, principal: Principal, input: { rfp_id: string; ai_run_id: string }): DestinationResult {
+  const e = readEvents(db, input.rfp_id).find((x) => (x.metadata as ReadMeta | null)?.ai_run_id === input.ai_run_id && !(x.metadata as { reverses?: string }).reverses);
+  if (!e) return { ok: false, message: "That read is no longer on record. Reload and try again." };
+  const r = restoreRead(db, input.rfp_id, e);
+  if (!r.ok) return { ok: false, message: r.why };
+  appendEvent(db, principal, { rfp_id: input.rfp_id, event_type: READ_EVENT, reason: "Undone from the page.", related_object_type: "rfp", related_object_id: input.rfp_id, metadata: { reverses: e.event_id, reverses_type: READ_EVENT, how: "undone" } });
+  return { ok: true, message: "The suggestions are back as they were." };
+}
+
+/** Undo this turn in Ask: the same take-back, from the read's own event. */
+const reversePlacesRead: Reverser = (db, e, by) => {
+  if (!e.rfp_id) return { ok: false, why: "That read names no RFP, so there is nothing to put back." };
+  const r = restoreRead(db, e.rfp_id, e);
+  if (!r.ok) return r;
+  appendEvent(db, by.principal, { rfp_id: e.rfp_id, event_type: READ_EVENT, reason: UNDID, related_object_type: "rfp", related_object_id: e.rfp_id, metadata: { how: "undone", ...reverses(e, by) } });
+  return { ok: true };
+};
+reversePlacesRead.takes = (e) => !(e.metadata as { reverses?: string } | null)?.reverses;
+
+export const DESTINATION_REVERSERS = {
+  "requirement.destination_set": reverseDestination,
+  "requirements.places_read": reversePlacesRead,
+} satisfies Partial<Record<WorkflowEventType, Reverser>>;

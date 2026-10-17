@@ -1,3 +1,4 @@
+import { ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
@@ -134,7 +135,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
 
       <section aria-label="Entry" className="min-w-0 px-4 py-5 @2xl:px-6">
         {!detail || !item ? (
-          <EmptyState
+          <EmptyState icon={ClipboardCheck} hue="orchid"
             variant="panel"
             title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries land here."}
             action={ids.length ? <TextLink href={href(ids[0])}>Open the first in the queue</TextLink> : <TextLink href="/content">Open the Library</TextLink>}

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  *   table sets a `min-w-*`; "pane" makes the frame the pane's scroller, which keeps the header
  *   sticky; "page" leaves scrolling to the page, so a sticky header sticks to the page scroller.
  * - Borders sit on cells, not rows, so a sticky header keeps its rule (border-separate).
- * - `inset="page"` lines the first and last columns up with the page's 24 px gutter; `inset="card"`
+ * - `inset="page"` lines the first and last columns up with the page's 28 px gutter (16 on a phone); `inset="card"`
  *   lines them up with a card's header band (16 px), for a table that runs to the card's edges.
  * - Full-width rows (TableGroupRow, TableEmpty) span only the columns on screen. A colspan that
  *   counted a dropped column would make a phantom column that takes a share of the width.
@@ -44,7 +44,7 @@ const CELL = "overflow-clip [overflow-clip-margin:4px] text-ellipsis wrap-break-
 
 const INSET = {
   none: "",
-  page: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 @2xl:[&_tr>*:first-child]:pl-6 @2xl:[&_tr>*:last-child]:pr-6",
+  page: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 @xl:[&_tr>*:first-child]:pl-7 @xl:[&_tr>*:last-child]:pr-7",
   card: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4",
 } as const
 
@@ -339,6 +339,27 @@ function TableCaption({
   )
 }
 
+/**
+ * A column's norm (DESIGN.md rule 7): the value more than half its rows share, so only the rows that
+ * differ stand out. No value holds a majority, no norm: every row keeps its chip.
+ */
+function usualOf<T>(values: readonly T[]): T | undefined {
+  const n = new Map<T, number>();
+  for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
+  let best: T | undefined;
+  let most = 0;
+  for (const [v, c] of n) if (c > most) [best, most] = [v, c];
+  return most * 2 > values.length ? best : undefined;
+}
+
+/**
+ * A column's norm (rule 7): the value most rows share reads as one quiet word, so the eye goes to
+ * the rows that differ, which keep their chip. The word stays, so a screen reader still hears it.
+ */
+function TableNorm({ usual, word, children }: { usual: boolean; word: string; children: React.ReactNode }) {
+  return usual ? <span data-slot="table-norm" className="text-table text-tertiary">{word}</span> : <>{children}</>;
+}
+
 export {
   Table,
   TableHeader,
@@ -352,4 +373,6 @@ export {
   TableFullRow,
   TableGroupRow,
   TableCaption,
+  TableNorm,
+  usualOf,
 }

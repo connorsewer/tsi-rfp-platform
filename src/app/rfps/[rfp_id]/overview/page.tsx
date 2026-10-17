@@ -45,7 +45,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const entity = frame.rfp.entity ?? entityForLine(frame.rfp.line_of_business);
   let i = 0;
   return (
-    <PageFrame width="full" className="@container/ov mx-auto max-w-content-max gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
+    <PageFrame width="full" className="@container/ov mx-auto gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         {/* Stacked, the person's move leads the page; side by side it heads the side column instead. */}
         {move && (

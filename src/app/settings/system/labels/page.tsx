@@ -2,6 +2,8 @@ import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { Tags } from "lucide-react";
 import { LabelPair } from "@/components/evals/label-pair";
 import { getDb } from "@/lib/domain/db";
 import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
@@ -23,7 +25,7 @@ export default async function LabelPairsPage() {
   const pair = nextPair(db);
   const done = progress.total - progress.left;
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader
         title="Label claim checks"
         meta={progress.total > 0 ? <Meter value={done} max={progress.total} label="Pairs labeled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" /> : undefined}
@@ -37,13 +39,10 @@ export default async function LabelPairsPage() {
           undo={undoLabelAction}
         />
       ) : (
-        // Nothing left to label: the band says so, with the way back to Check accuracy as its act.
-        <Card
-          id="label-h"
-          title="Pairs to label"
-          meta={progress.total ? "Every pair is labeled" : "None to label yet"}
-          actions={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
-        />
+        // Nothing left to label: the card's body says so, with the way back to Check accuracy as its act.
+        <Card id="label-h" title="Pairs to label" bodyClassName="px-4">
+          <EmptyState icon={Tags} title={progress.total ? "Every pair is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
+        </Card>
       )}
     </PageFrame>
   );

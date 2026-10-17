@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordsAs } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
@@ -9,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { assignOwner } from "@/app/work/actions";
-import { Recorder } from "@/components/shell/signed-in";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 
@@ -186,7 +186,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
             <FormError>{error}</FormError>
           )}
           <DialogFooter className="items-center">
-            <p className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>
+            <RecordsAs actorName="Nikki Parker" className="mr-auto text-meta" />
             <Button type="submit" disabled={changed.length === 0} pending={pending}>
               {writer_id === undefined ? "Save owner and lead" : "Save"}
             </Button>

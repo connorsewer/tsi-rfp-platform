@@ -7,6 +7,7 @@ import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
+import { readPlaces } from "./destinations";
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
@@ -172,6 +173,8 @@ export async function runExtraction(
 
     // D-150: sort the forms it found. Never throws; a failed read leaves them "Not sorted yet".
     const forms = unsortedForms(db, rfp_id).length ? await sortRequiredForms(db, gateway, rfp_id, correlation_id) : undefined;
+    // D-248: where the RFP's instructions say answers go. Never throws; a failed read leaves the app's own suggestions.
+    await readPlaces(db, gateway, rfp_id, correlation_id);
 
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
 

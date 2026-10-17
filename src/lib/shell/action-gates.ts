@@ -265,6 +265,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     clearArtifactAction: ["writer"],
     confirmDestinationsAction: ["writer"],
     setDestinationAction: ["writer"],
+    readPlacesAction: ["writer"],
+    undoReadPlacesAction: ["writer"],
     editRequirementAction: ["writer"],
     gateCategoryAction: ["writer"],
     joinWithNextAction: ["writer"],

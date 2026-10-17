@@ -2,6 +2,8 @@ import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { Tags } from "lucide-react";
 import { LabelCase } from "@/components/evals/label-case";
 import { getDb } from "@/lib/domain/db";
 import { caseProgress, lastLabeledCase, nextCase } from "@/lib/evals/jev-cases";
@@ -28,7 +30,7 @@ export default async function LabelCasesPage() {
   const item = nextCase(db);
   const done = progress.total - progress.left;
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader
         title="Label reads"
         meta={progress.total > 0 ? <Meter value={done} max={progress.total} label="Reads labeled" valueText={`${done} of ${progress.total} done`} barClassName="w-24" /> : undefined}
@@ -36,13 +38,10 @@ export default async function LabelCasesPage() {
       {item ? (
         <LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} />
       ) : (
-        // Nothing left to label: the band says so, with the way back to Check accuracy as its act.
-        <Card
-          id="label-h"
-          title="Reads to label"
-          meta={progress.total ? "Every read is labeled" : "None to label yet"}
-          actions={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>}
-        />
+        // Nothing left to label: the card's body says so, with the way back to Check accuracy as its act.
+        <Card id="label-h" title="Reads to label" bodyClassName="px-4">
+          <EmptyState icon={Tags} title={progress.total ? "Every read is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
+        </Card>
       )}
     </PageFrame>
   );

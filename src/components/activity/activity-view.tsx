@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, CircleAlert, Cpu, History, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -13,12 +13,11 @@ import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { LINK_ALONE, LINK_INLINE, TextLink } from "@/components/tsi/text-link";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableGroupRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Toggle } from "@/components/ui/toggle";
 import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/export-button";
 import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
+import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
 import { cn } from "@/lib/utils";
 import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
@@ -126,9 +125,9 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
 
   if (rows.length === 0) {
     return (
-      <EmptyState
+      <EmptyState icon={History}
         variant="panel"
-        className="px-4 @xl:px-6"
+        className="px-4 @xl:px-7"
         title="No activity yet"
         body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
         action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Files</TextLink>}
@@ -139,7 +138,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   const cols = ai ? 9 : 5;
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @2xl:px-6">
+      <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
         {/* Design audit (plain Tip list): the rule that makes the record worth trusting is said on the page, not on hover. */}
         <p className="text-table text-muted-foreground tabular-nums">
           <span className="text-foreground">
@@ -148,31 +147,32 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent · Nothing here is edited or removed
         </p>
         {work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
-        <div className="flex flex-wrap items-center gap-2">
-          <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
-          <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
-          {p.correlation_id && (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
-              One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
-              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="relative grid size-5 place-items-center rounded-xs outline-none after:absolute after:-inset-1.5 hover:bg-surface-hover focus-visible:focus-ring">
-                <X aria-hidden className="size-3.5" />
-              </button>
-            </span>
-          )}
-          <label className="relative">
-            <span className="sr-only">Find an event</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7 @max-xl:w-36" />
-          </label>
-          {/* Rule 11: the key is named in the tooltip and the ? sheet, not on the control. */}
-          <Tip text="Show AI run detail · A"><Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
-            AI run detail
-          </Toggle></Tip>
-          <span className="ml-auto flex items-center gap-3">
-            {filtered && <span className="text-meta text-muted-foreground tabular-nums">{shown.length} shown</span>}
-            <TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />
-          </span>
-        </div>
+        {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}
+        <ListToolbar
+          filters={
+            <>
+              <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
+              <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
+              {/* Rule 11: the key is named in the tooltip and the ? sheet, not on the control. */}
+              <FacetMenu name="View" value={ai ? "ai" : null} options={["ai"]} labelFor={() => "AI run detail"} anyLabel="Events only" tip="AI run detail · A" onChange={(v) => void setP({ ai: v ? "1" : null })} />
+              {p.correlation_id && (
+                <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
+                  One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
+                  <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="relative grid size-5 place-items-center rounded-xs outline-none after:absolute after:-inset-1.5 hover:bg-surface-hover focus-visible:focus-ring">
+                    <X aria-hidden className="size-3.5" />
+                  </button>
+                </span>
+              )}
+            </>
+          }
+          find={<FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find an event" />}
+          acts={
+            <>
+              {filtered && <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground tabular-nums">{shown.length} shown</span>}
+              <TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />
+            </>
+          }
+        />
       </div>
       {/* Plain view fits its pane and drops Reason and Opens as it narrows; AI run detail is
           the one wide view, widened on purpose, so it keeps every column and scrolls. */}

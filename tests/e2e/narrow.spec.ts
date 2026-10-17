@@ -173,3 +173,29 @@ test("a dead address with Ask open hydrates without an error", async ({ browser 
   await context.close();
   expect(errors, "errors on the not-found page").toEqual([]);
 });
+
+// Rule 4: the stage bar folds only as far as its pane needs. At 1,280 with the rail open the stage on
+// screen and the stage the RFP is in keep their labels; on a phone the stage and the view on screen are scrolled into view.
+test("the stage bar keeps the labels that say where you are", async ({ browser }) => {
+  const wide = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  await wide.addCookies([{ name: "tsi_rail", value: "expanded", url: E2E.baseURL }]);
+  const page = await wide.newPage();
+  await open(page, `/rfps/${SGI}/requirements`);
+  const stages = page.getByRole("navigation", { name: "Stages" });
+  await expect(stages.locator('[aria-current="page"]'), "the stage on screen").toHaveText(/\S/);
+  await expect(stages.locator("a", { has: page.getByRole("img", { name: "current stage" }) }), "the stage the RFP is in").toHaveText(/[A-Za-z]{3,}/);
+  await wide.close();
+
+  const phone = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const small = await phone.newPage();
+  await open(small, `/rfps/${SGI}/decision`);
+  for (const nav of [small.getByRole("navigation", { name: "Stages" }), small.getByRole("navigation", { name: /views$/ })]) {
+    const tab = nav.locator('[aria-current="page"]');
+    await expect(async () => {
+      const [n, t] = await Promise.all([nav.boundingBox(), tab.boundingBox()]);
+      expect(t!.x, "the tab on screen starts inside its row").toBeGreaterThanOrEqual(n!.x - 1);
+      expect(t!.x + t!.width, "the tab on screen ends inside its row").toBeLessThanOrEqual(n!.x + n!.width + 1);
+    }).toPass({ timeout: 5_000 });
+  }
+  await phone.close();
+});

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { DraftScore } from "./draft-eval";
 import type { CaseScore } from "./extraction-eval";
 import type { EvalScore } from "./judge-eval";
+import type { PlacesScore } from "./places-eval";
 import type { ScanScore } from "./scan-eval";
 
 /**
@@ -50,6 +51,11 @@ export const FloorsSchema = z.strictObject({
    * sentence. Replays serve stored steps at once, so this gate never reads it; `scripts/eval-ask.ts
    * --live` holds a recording to it. Only ever lowered.
    */
+  /**
+   * D-248 (scripts/eval-places.ts): where the RFP's own instructions send each question's answer, over the
+   * outlines in `evals/places/cases.json`. A place no instruction states is held at none.
+   */
+  places: z.strictObject({ place_accuracy: share, max_false_places: z.number().int().min(0), max_quotes_dropped: z.number().int().min(0) }).partial().default({}),
   ask_latency: z.strictObject({ note: z.string(), first_step_p50_ms: z.number().int().positive(), first_sentence_p50_ms: z.number().int().positive() }).partial().default({}),
 });
 export type Floors = z.infer<typeof FloorsSchema>;
@@ -83,7 +89,7 @@ export interface GateReport {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null, scans: ScanScore | null = null): GateReport {
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null, ask: AskResult[] = [], draft: DraftScore | null = null, scans: ScanScore | null = null, places: PlacesScore | null = null): GateReport {
   const report: GateReport = { failures: [], warnings: [], passes: [], notes: [] };
   const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
     if (floor === undefined || value === null) return;
@@ -127,6 +133,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
   }
   if (draft) gateDraft(report, floors.draft, draft);
   if (scans) gateScans(report, floors.scans, scans, check);
+  if (places) gatePlaces(report, floors.places, places, check);
   return report;
 }
 
@@ -158,4 +165,15 @@ function gateScans(report: GateReport, floors: Floors["scans"], s: ScanScore, ch
   check("Scanned pages: passages marked as read from a scan", s.marked, floors.marked);
   check("A page too blurred to read is named, not read", s.unreadable_named, floors.unreadable_named);
   report.notes.push(`Scanned pages: the engine read ${s.confidence}% on average; the run took ${s.seconds} s.`);
+}
+
+function gatePlaces(report: GateReport, floors: Floors["places"], p: PlacesScore, check: (what: string, value: number | null, floor: number | undefined, most?: boolean) => void) {
+  if (p.not_stored.length) report.warnings.push(`Places ${p.not_stored.join(", ")} ${p.not_stored.length === 1 ? "has" : "have"} no stored read, so ${p.not_stored.length === 1 ? "it isn't" : "they aren't"} scored. Run npx tsx scripts/eval-places.ts --live --cap 0.25, then commit evals/places/replays.`);
+  if (!p.questions) return;
+  check("Places the RFP's instructions give, right", p.place_accuracy, floors.place_accuracy);
+  const most = (what: string, n: number, floor: number | undefined) => {
+    if (floor !== undefined) (n <= floor ? report.passes : report.failures).push(`${what} ${n} (at most ${floor})`);
+  };
+  most("Places no instruction states", p.false_places, floors.max_false_places);
+  most("Places dropped for a quote not in the instruction", p.quotes_dropped, floors.max_quotes_dropped);
 }

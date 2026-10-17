@@ -1,0 +1,93 @@
+{
+ "key": "ad8c843f075ca555dba24e952c52b6a0",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0498d3067faf6c7a006ad2b3f6201c87d28f88a75c8e324e22:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0498d3067faf6c7a006ad2b3f6201c87d28f88a75c8e324e22",
+     "reasoningEncryptedContent": "gAAAAABq0rP2lTyiYVuRcPOrivjCHGzKdN-YG9eQfE36NIr8Wz5XnzLsoDeGLrNpqO2gqrm7mow72RPrCIn4mX5lRs_FSqa954r30gWxtQ280N_CktyYnNx7hCg_sDWWBwIaMnX1eCLWMrZhh9camddN8AY6ZpT4Nu8pvmqFY3mHAXGTFkln61OyZf-XwfKLA1iLRW6iPfa0-V-aWWJ9ze-DA8gjuFQ2cAys66HPmWfPNSWAdFwDQH1RMNLcPw3sUHRQqb6RY6EhHqlDNmtKTFHI7au2UnsDN47LDdBEZZbsozBWD2BRc_11SN-0bbB30zkQuTOONh7xF_1wtL07f2ytxiDRNpvx9B4Ciq0iMW2buq2ughOgUQU4ZXsYLlMxIr3dLYtHhlrti2DKF6JJlTpF6_7-HTQPGJnSatSr--naxx_-q1U4H4EdIzkyXLYNIK9jrkn6Qn-pEVNcY_bh2LX7_MMw8grWRoTBqxxd5UxvMgSp_U-FNviCta_rJrBB-RUkCNpzcx89bEoKkjDCcKqyPGkDwaL-P59oDGDF1gaiZliKvifaC04ETmQJRu9HuuwZHw_Nat0Dg5X7cAjJ4l-9V2qoqoWIKoVztzmiw-O4rB1u8CkcpHrt9mnJnU3lZYMjd4PB0xMHvH5faaFl9GIGoalyDJpR00xXNcLjIf70o1Ag7Bau_bcltYMaqOTRZkEDTFPGYSvxY3pX5fH50uVP9gEOzXNGO4DJTNgdBzowp_Vzz24wzyCARvQvY2AtmNJu4O29EmT9GVUOOmPaNLsjUPQELIDyJFCW7bps3Zfo0gzc5wTtueJ27fIEfPyoOG7zaCrRIqICVyNwBb5FQKaUgwlwIo10h5K29w7uAfic5ypwZqNVCD8IHP19xYQ-zmKP0QEHhux1p5VeYajUubwEFS4qBmWAGbDkIpVROXm5-B8sl8nb7LVO98dzBqIGamxEjx-TfcDGEIcn1SlYru-fNh0EQy6qxzPh-Lyk7jB41-S8omuqCdcSB3RzlmShbAUyq-nixiQt9TpvrS1LPO9Rm8EKeRvBo95JIiKEG5jFhgpY3jg98usso3PtGsgaZYvLwGkS3Id09m9QeamN9vzBkVtbKQaRFEkMh0QlP3Fa47_j8IPrMUwpeuwXSKumfLswUshRxKw4m5jV_f9R6WRwFrrDpocJT4aZDKD6RMo1bQ1PE4orW0CbMqlZ-PiORIXKQDHao_Uu"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0498d3067faf6c7a006ad2b3f6201c87d28f88a75c8e324e22:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0498d3067faf6c7a006ad2b3f6201c87d28f88a75c8e324e22",
+     "reasoningEncryptedContent": "gAAAAABq0rP2e3QqZepZadGeFtTnGK6CtJpxhuKRstsUkhxPjDi51VLQgNsTpfwlMbVoaf8aQuhgrqNGdgfH3VmOTvoDgob1bLaBvte1kXfQ_VP8jGwwHL0805i_l5nfcvAk7VpKqZ55-UDDa8e98Dk74-37J5f-C1Y5dlIUetzn_hjhFxtqTwYyHg0IAODVDA0OS0uBp7qi73xAcRN0QvGfWORkW0HgLztWhc7e-34PP1kCk5xU_dlwgZej3NdT60RG5NH1R02bugdNyul69pY5uDbjRaYi4skkQVN-FuxmTKbvhTtqmOKDNTwj5yxRbEpL5vcS0uSMwv8Ls7SPGsZwJb7KeosfDz3vcroQcPCweX3M3oL73bHVO6vWNbntjyZJ89u7ilChlQNqoOm-IBqhq3Td81hMsNjbhmaCs3x0z5pNadLC24bwsExjWMbdCNrG5mg7o8SE9kLJeXoN_hxXFNA3WN2u_LTjMASvu2ezpH3uf3tiNiU65R7zyyQdtEWV2_gR8GjZ9kZLF46qng5M9dsU0WvDp_m0dcEFrQOhCOC8Jtvf8iNmUGpH9TS7J1tgoih5fZXv_ECuIOD_ZbwF77H0XaE6ztbrGB7-YiTmWSjfkNl-ph9cUeT34Gx4CCDslSEX6q6HAEW4FwJEnorbyn4pSkHsfUs9TIr4IZgiMUz8HRxBwlA92z5mQiohDO2JM3n99QXu7vus1lFa5EnnS7dTpFk5J-MAWAG286ds5yKqs5ZUbb3JnRAjIcrOEkkXNx6jsEaMvz8evF5UqNmYQxqgIZO5Crn44gy-mcbopJO3gK5Oj4Um7GQIrtCgDxcoOuRiSdLvmE5VmV3BtG0pnW394Qt7LSpSG66lidFWqW-loYL6q8qg_ZVVDuXzTpj1glGgI0QFwSklV0HCbsFaPPjYXaQuL2TPWM-gw_tDvItrLHQR_AYTEkVppz0f9X5Zjc_Yf7V7IEspVLYo3sqFyHP1apNwFCtELpnrZOumIr8YvHHSgmiQo6i_rspWrBLyfZCvxgfc4l51W29C3G46v4jcFEcdK7iuzmV3_WjXzrl_HYi_IweQrIDTSdfA0DzRb4pLefDtXvZHxSaIc7CgDcgwqzLkUOMbvz3WG-V2-jeO4jJv5upzfb2tmNHvcJfN500KXf-tEHtWd-PCpYUzE_1_xlIGEi8ls5g9j8Ni-I5G32dAj3ceLTIxYOE_11HH1inpOFzoxXEf8XH0C7ONsgSNNzZP72T_iOfUP-teR4TcWDI3TlSn_WssV7MfVBZaaLbyvxwgfcR0oFmX0ZI4sVToa5SLDWhXU9dQ9yI4rfoa997J-AyzPY_6jqd5St1eMXcgDh3lPrj3MiQtyFmutcFQCPppmVOWEwx_qOGf9UXRhCisuRX1Kxz8TKxOUg78aU9HU3EZz1cZ6XvOYW9tzuu8iSrbVJ1M_c7cZecZV1WHyZVK_Te7rvg_-4QLYYVolEfHhy3qXmYO2SOnvvJKNiRyxsjlRh0oWoWlyXc-XMYxhq2UefTKXJ1-xKIysX_0YZGAkJhHecijglfJWu0LeIlx-BVXmdFka_ZGHPLH0NYj0ENCqBi2RVpFjrTf-EGYOlZJYeKalwk0wlZSanytMgq-hCf9NrytsaXPiPAIDPB7HOJEmctFpZH7nXjZREG08vZGBhNUD02x_lGg9fU6m6QvXLI9638ilY7CeDhPAlnZS55VMkF0GLW9PXnegr4v5nM5NcLZ"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9SaVkwAoBFxKh6p5hstObR4E",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9SaVkwAoBFxKh6p5hstObR4E",
+   "delta": "{\"query\":\"data residency Canada storage City data hosting backups subcontractors\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9SaVkwAoBFxKh6p5hstObR4E"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9SaVkwAoBFxKh6p5hstObR4E",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data residency Canada storage City data hosting backups subcontractors\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0498d3067faf6c7a006ad2b3f6856887d2b7801c894e04aeb3"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12220,
+     "noCache": 3,
+     "cacheRead": 11249,
+     "cacheWrite": 968
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 33,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 12220,
+     "input_tokens_details": {
+      "cache_write_tokens": 968,
+      "cached_tokens": 11249
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 12276
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0498d3067faf6c7a006ad2b3f4da7087d2a2795f1ae1d9058b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

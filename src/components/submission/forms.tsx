@@ -4,7 +4,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, ReasonField, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
@@ -181,9 +181,8 @@ export function AuthorizationForm({
         onChange={setConditions}
         placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
       />
-      <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
-      <p className={HELP}>This records who said go, for this exact package. You submit it yourself.</p>
-      <ActFooter act="Authorize submission" primary={primary} actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
+      <ActFooter act="Authorize submission" primary={primary} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
     </form>
   );
 }

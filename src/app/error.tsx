@@ -20,10 +20,10 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   // A page open across a deploy calls code the new build doesn't have; only a reload picks it up.
   if (isStaleBuild(error)) {
     return (
-      <PageFrame width="pane">
+      <PageFrame width="reading">
         <EmptyState
           variant="panel"
-          icon={<RefreshCw aria-hidden />}
+          icon={RefreshCw}
           as="h1"
           title={<>Signet was updated</>}
           body={
@@ -43,10 +43,10 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   // sentence when refused. One that still throws (a page opened before a role change) lands here.
   if (typeof document !== "undefined" && document.body.dataset.role === "viewer") {
     return (
-      <PageFrame width="pane">
+      <PageFrame width="reading">
         <EmptyState
           variant="panel"
-          icon={<TriangleAlert aria-hidden />}
+          icon={TriangleAlert}
           as="h1"
           title={<>That didn&rsquo;t go through</>}
           body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you weren&rsquo;t changing anything, go back and try again.</span>}
@@ -61,10 +61,10 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   }
 
   return (
-    <PageFrame width="pane">
+    <PageFrame width="reading">
       <EmptyState
         variant="panel"
-        icon={<TriangleAlert aria-hidden />}
+        icon={TriangleAlert}
         as="h1"
         title={<>This page didn&rsquo;t load</>}
         body={

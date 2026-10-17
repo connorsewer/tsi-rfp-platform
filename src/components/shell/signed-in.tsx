@@ -14,5 +14,10 @@ export function SignedInProvider({ name, children }: { name: string; children: R
 
 /** The name an act records as: the signed-in person, else the page's own (review links, tests). */
 export function Recorder({ fallback }: { fallback: string }) {
-  return <>{useContext(Ctx) ?? fallback}</>;
+  return <>{useRecorder(fallback)}</>;
+}
+
+/** The same name as `Recorder`, for a part that draws more than the text (the avatar beside "Records as"). */
+export function useRecorder(fallback: string): string {
+  return useContext(Ctx) ?? fallback;
 }

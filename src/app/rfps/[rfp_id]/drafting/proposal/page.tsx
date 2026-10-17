@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
@@ -34,9 +35,9 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
     // D-225: a super admin can still take the file, marked as a draft on every page.
     const early = await seesSuperAdminEdits();
     return (
-      <PageFrame width="wide">
+      <PageFrame width="full">
         {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
-        <EmptyState
+        <EmptyState icon={FileText}
           variant="panel"
           title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
           body={early ? "As a super admin you can download it now as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}
@@ -60,7 +61,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const built = await buildProposal(db, rfp_id);
   const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
   return (
-    <PageFrame width="wide">
+    <PageFrame width="full">
       <ProposalForm
         rfpId={rfp_id}
         settings={settings as never}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
+import { BookOpen, ChevronDown, FileOutput, Replace, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -384,7 +384,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
+          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
@@ -491,7 +491,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             </div>
             )}
             {view.length === 0 ? (
-              <EmptyState
+              <EmptyState icon={Search} hue="orchid"
                 className="px-4 py-6"
                 title={hitMap ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No entries match these filters."}
                 action={

@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordsAs } from "@/components/tsi/human-act";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,7 +8,6 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
-import { Recorder } from "@/components/shell/signed-in";
 import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
@@ -217,9 +217,7 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
       >
         Confirm {count(file.rows, "row")}
       </Button>
-      <span className="text-meta text-muted-foreground">
-        Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
-      </span>
+      <RecordsAs actorName={actorName} className="text-meta" />
       <span className="text-meta text-muted-foreground">{quiet}</span>
       {error && <FormError className="basis-full">{error}</FormError>}
     </div>

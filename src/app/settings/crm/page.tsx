@@ -43,7 +43,7 @@ export default async function CrmSettingsPage() {
   const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
 
   return (
-    <PageFrame width="split">
+    <PageFrame width="reading">
       <PageHeader
         title="CRM"
         meta={`${linked > 0 ? `${linked.toLocaleString()} ${linked === 1 ? "RFP" : "RFPs"} linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"} · ${writeState}`}

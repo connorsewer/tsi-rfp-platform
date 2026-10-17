@@ -3,6 +3,8 @@ import { countGrouped } from "@/lib/format/count";
 import { fmt, topicLabel } from "@/components/library/labels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { UserRound } from "lucide-react";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
@@ -28,7 +30,7 @@ export default async function SuggestedOwnersPage() {
   const mapped = anyoneOnMap(db);
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (
-    <PageFrame width="pane">
+    <PageFrame width="full">
       <PageHeader
         title="Suggested owners"
         meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
@@ -48,12 +50,14 @@ export default async function SuggestedOwnersPage() {
         </Card>
       ) : (
         // With an empty SME map "every entry has an owner" was true only because the map covered nothing.
-        <Card
-          id="experts-h"
-          title="By expert"
-          meta={mapped ? "Every entry the expert map covers has an owner" : "No experts on the list for these topics yet"}
-          actions={mapped ? <TextLink href="/content">Open the Library</TextLink> : <TextLink href="/settings/people">Open the expert list</TextLink>}
-        />
+        <Card id="experts-h" title="By expert" bodyClassName="px-4">
+          <EmptyState
+            icon={UserRound}
+            hue="orchid"
+            title={mapped ? "Every entry the expert map covers has an owner." : "No experts on the list for these topics yet."}
+            action={mapped ? <TextLink href="/content">Open the Library</TextLink> : <TextLink href="/settings/people">Open the expert list</TextLink>}
+          />
+        </Card>
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (
         <Card

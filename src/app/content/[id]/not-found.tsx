@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 /** A library link that points nowhere, in the same shape as the app's 404. */
 export default function ContentItemNotFound() {
   return (
-    <PageFrame width="pane">
+    <PageFrame width="reading">
       <EmptyState
         variant="panel"
-        icon={<SearchX aria-hidden />}
+        icon={SearchX}
         as="h1"
         title="This library entry isn't here"
         body="It may have been removed, or the link was copied short."

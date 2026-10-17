@@ -1,3 +1,4 @@
+import { History } from "lucide-react";
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -25,9 +26,9 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
   await showViewerTimes();
   if (!(await seesSuperAdminEdits())) {
     return (
-      <PageFrame width="split">
+      <PageFrame width="reading">
         <PageHeader title="Activity" />
-        <EmptyState title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." />
+        <EmptyState icon={History} title="Only a super admin can see this" body="The record across every RFP names people and what they did, so it stays with the super admins. Each RFP's own Activity page is open to its team." />
       </PageFrame>
     );
   }

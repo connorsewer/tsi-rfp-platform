@@ -3,7 +3,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Figure } from "@/components/tsi/figure";
 import { POP, useChanged } from "./settle";
-import { Check, Search } from "lucide-react";
+import { Check, PenLine, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
@@ -21,6 +21,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
 import { useSetMoving } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { EmptyState } from "@/components/tsi/empty-state";
 
 /** Change 7: what an empty filter says, once, in the list; the answer pane beside it stays blank. */
 const EMPTY_FILTER: Record<ListFilter, string> = {
@@ -89,7 +90,8 @@ export function AnswerList({
     startMove(() => router.push(href(id), { scroll: false }));
   };
   // Review › To approve opens on the answers waiting for approval.
-  const defaultFilter: AnswerFilter = basePath.endsWith("/review/approve") ? "review" : "all";
+  const approveView = basePath.endsWith("/review/approve");
+  const defaultFilter: AnswerFilter = approveView ? "review" : "all";
   const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(LIST_FILTERS).withDefault(defaultFilter as ListFilter));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -281,20 +283,24 @@ export function AnswerList({
       <div ref={scrollRef} onKeyDown={rowKeys} className="relative min-h-0 flex-1 overflow-y-auto">
         {entries.length === 0 ? (
           q ? (
-            <p className="px-4 py-6 text-table text-muted-foreground">Nothing matches. Clear the filter to see every question.</p>
-          ) : (
-            <p className="px-4 py-6 text-table text-pretty text-muted-foreground">
-              {EMPTY_FILTER[filter]}
-              {counts.todraft > 0 && filter !== "todraft" && (
-                <>
-                  {" "}
-                  {counts.todraft === 1 ? "1 question still needs" : `${counts.todraft} questions still need`} a draft.{" "}
-                  <TextLink inline href={`${basePath}?filter=todraft`}>
-                    Show them
-                  </TextLink>
-                </>
-              )}
-            </p>
+            <EmptyState
+              icon={Search}
+              className="px-4 py-6"
+              title="Nothing matches."
+              action={
+                <button type="button" onClick={() => void setQ("")} className={LINK_ALONE}>
+                  Clear search
+                </button>
+              }
+            />
+          ) : approveView && filter === "review" ? null : (
+            <EmptyState
+              icon={PenLine}
+              className="px-4 py-6"
+              title={EMPTY_FILTER[filter]}
+              body={counts.todraft > 0 && filter !== "todraft" ? `${counts.todraft === 1 ? "1 question still needs" : `${counts.todraft} questions still need`} a draft.` : undefined}
+              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+            />
           )
         ) : virtual ? (
           <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>

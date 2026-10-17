@@ -3,6 +3,7 @@ import { AwayControl } from "@/components/people/away-control";
 import { AddAreaButton, AreaMenu, CoverCell, PersonDialog } from "@/components/people/people-editor";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { Network, Users } from "lucide-react";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
@@ -92,10 +93,10 @@ export default async function PeoplePage() {
 
   if (people.length === 0) {
     return (
-      <PageFrame width="split">
+      <PageFrame width="reading">
         <PageHeader title="People" />
         <EmptyState
-          variant="panel"
+          icon={Users}
           title="Nobody on the list yet"
           body={edits ? "Add people here, or import the expert list. Each subject area then shows its owner and backup." : "A super admin adds people here. Each subject area then shows its owner and backup."}
           action={edits ? <PersonDialog trigger="add" save={savePerson} /> : undefined}
@@ -105,7 +106,7 @@ export default async function PeoplePage() {
   }
 
   return (
-    <PageFrame width="wide">
+    <PageFrame width="reading">
       <PageHeader
         title="People"
         meta={
@@ -135,10 +136,11 @@ export default async function PeoplePage() {
       <Card
         id="areas-h"
         title="Subject areas"
-        meta={areas.length || "None yet"}
+        meta={areas.length || undefined}
         actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
       >
-        {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the header's link says it and the band says None yet. */}
+        {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the body says so and the band keeps the add. */}
+        {areas.length === 0 && <EmptyState icon={Network} className="px-4" title="No subject areas yet." />}
         {bare.length > 0 && areas.length > 0 && (
           <p className="px-4 py-3 text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet.{edits && ` Add subject area lists ${bare.length === 1 ? "it" : "them"} first.`}

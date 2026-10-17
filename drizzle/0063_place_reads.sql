@@ -1,0 +1,1 @@
+ALTER TABLE `requirements` ADD `place_read` text;

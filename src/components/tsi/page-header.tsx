@@ -4,19 +4,18 @@ import { PlaceTile } from "@/components/shell/place-tile";
 import { cn } from "@/lib/utils";
 
 /**
- * One page frame. Three widths: `pane` for forms and settings, `split` for
- * read-and-act pages, `wide` for tables and dashboards. `full` leaves the width to the page.
+ * One page frame, two widths (DESIGN.md rule 2): `full` for tables, dashboards and read-and-act
+ * pages, up to the content cap; `reading` for forms, settings and single cards. Every page sits on
+ * the same gutter, so sibling tabs never jump width.
  */
 const WIDTH = {
-  pane: "max-w-pane",
-  split: "max-w-split",
-  wide: "max-w-wide",
-  full: "",
+  reading: "max-w-split",
+  full: "max-w-content-max",
 } as const;
 
 export type PageWidth = keyof typeof WIDTH;
 
-export function PageFrame({ width = "wide", className, children }: { width?: PageWidth; className?: string; children: React.ReactNode }) {
+export function PageFrame({ width = "full", className, children }: { width?: PageWidth; className?: string; children: React.ReactNode }) {
   return <div className={cn("@container flex w-full min-w-0 flex-col gap-6", WIDTH[width], className)}>{children}</div>;
 }
 

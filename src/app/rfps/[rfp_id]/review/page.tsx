@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import { FiguresProvider } from "@/components/exhibits/answer-figure";
 import { figuresOf } from "@/lib/exhibits/read";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
@@ -104,7 +105,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
           <div className="flex max-w-3xl flex-col gap-6">
             {reviewers.length === 0 && (
               <Card id="packets-h" title="Reviewer packets" bodyClassName="p-4">
-                <EmptyState title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
+                <EmptyState icon={Users} title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
               </Card>
             )}
             {packet && (

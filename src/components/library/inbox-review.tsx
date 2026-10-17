@@ -139,7 +139,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <div className="font-reading text-reading text-pretty">
+        <div className="max-w-measure font-reading text-reading text-pretty">
           <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
         </div>
       )}

@@ -524,7 +524,7 @@ export function BuyerQaView({
         </Card>
       )}
 
-      {qa.withdrawn > 0 && <EmptyState title={`${qa.withdrawn} ${qa.withdrawn === 1 ? "question" : "questions"} dropped`} body="They stay on the record in Activity." />}
+      {qa.withdrawn > 0 && <EmptyState variant="inline" title={`${qa.withdrawn} ${qa.withdrawn === 1 ? "question" : "questions"} dropped`} body="They stay on the record in Activity." />}
     </div>
   );
 }
