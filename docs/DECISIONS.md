@@ -236,6 +236,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-243 | 2026-10-16 | Where each answer goes, per section: suggested by the app, confirmed or changed by any writer | here |  |
 | D-246 | 2026-10-16 | Portal acknowledgments are no file, contract-terms papers are due on award, and same-named forms merge | here |  |
 | D-248 | 2026-10-16 | The RFP's own instructions decide where answers are suggested to go, quoted beside the suggestion | here | Amends D-243 |
+| D-252 | 2026-10-16 | What people settle in Triage carries to the same words on the next RFP | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1352,3 +1353,15 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - **Not built.** Submitted files: the CRM adapter has no upload and the record no attachments field yet. Departmental comments stay on hold (Connor).
 - No Ask way by design: turning a CRM write on is the operator's, like the write switch. No migration (a settings row).
 - `src/lib/crm/{write-back,write-switch,sync,adapter,crm-page}.ts`, `src/app/settings/crm/{page,crm-write-form,actions}.tsx?`.
+
+## D-252 · 2026-10-16 · What people settle in Triage carries to the same words on the next RFP
+- **Why.** Nikki asked (14 Oct) whether her Triage corrections teach the app. They didn't: a re-read kept them on the same RFP, and nothing carried them to the next one, so the same boilerplate clause from a buyer's standard terms came back as a question, or as a gate she had already said wasn't one.
+- **What carries.** `lessonsFor` (`src/lib/extract/learned.ts`) reads people's calls on every other RFP that isn't a practice one (D-132), keyed by the requirement's words without the outline label (`sameKey`). Where people settled the same words differently, the latest call wins. A change Undo took back counts as never made.
+  - **Kind.** A person's Mark as for the same words is the kind a new row takes, settled: no second-read conflict and no lead-in or obligation guess on top. A row with a cell to answer in stays a question. Carried boilerplate on a row this RFP's read has as a question or an instruction is the one exception: it would take the row out of Draft unseen, so it waits as Confirm kind in the table, and its detail says whose call it is, with the read's kind one press away.
+  - **Not a gate.** Words a person recorded Not a gate, or took off the gates, aren't sent to the gate model, so they aren't suggested again. A suggested gate already on the row stays.
+  - **A gate.** Words a person made a gate, or recorded any other disposition on, go to the gate model even outside a gate category. What the model writes is a suggestion, open and undecided, like any other.
+  - A gate that came with routing an instruction to someone (D-209) teaches nothing either way: it says who answers the row, not that it is a gate.
+- **The guard.** Nothing becomes a gate or stops being one, and nothing is decided, without a person on this RFP. A carried call only shapes what the reads suggest.
+- **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate because Nikki Parker recorded the same words as not a gate on FAU Custodial, Oct 14."; "Marked an instruction because Nikki Parker marked the same words that way on …"). A carried kind is the row's first kind, as the reader's would be, not a change to one a person saw, so it takes no toast; a person changes it with Mark as, and Ask's opened row carries the same lines when there are any.
+- No migration, no new event type, no prompt change.
+- `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
