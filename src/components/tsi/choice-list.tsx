@@ -12,6 +12,8 @@ export interface Choice<C extends string> {
   tip?: string;
   /** After the label: a dashed "suggested" mark. */
   trailing?: React.ReactNode;
+  /** A line under the label that says what the choice means. */
+  hint?: React.ReactNode;
 }
 
 /**
@@ -19,9 +21,9 @@ export interface Choice<C extends string> {
  * picked, a hover wash, never a bordered card. The trust decision and the intake outcome both draw
  * it. Nothing is preselected; the host says what a choice does under the list.
  */
-export function ChoiceList<C extends string>({ labelledBy, value, onValueChange, choices, className }: { labelledBy: string; value: C | null | ""; onValueChange: (v: C) => void; choices: Array<Choice<C>>; className?: string }) {
+export function ChoiceList<C extends string>({ labelledBy, value, onValueChange, choices, className, disabled }: { labelledBy: string; disabled?: boolean; value: C | null | ""; onValueChange: (v: C) => void; choices: Array<Choice<C>>; className?: string }) {
   return (
-    <RadioGroup aria-labelledby={labelledBy} value={value || null} onValueChange={(v) => onValueChange(v as C)} className={cn("flex flex-col", className)}>
+    <RadioGroup aria-labelledby={labelledBy} disabled={disabled} value={value || null} onValueChange={(v) => onValueChange(v as C)} className={cn("flex flex-col", className)}>
       {choices.map((c) => {
         const on = value === c.value;
         return (
@@ -33,9 +35,12 @@ export function ChoiceList<C extends string>({ labelledBy, value, onValueChange,
               >
                 <Radio.Indicator className="size-2 rounded-full bg-primary" />
               </Radio.Root>
-              <span className="flex min-w-0 flex-1 items-baseline gap-2 text-body">
-                <span className="min-w-0">{c.label}</span>
-                {c.trailing}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex flex-wrap items-baseline gap-x-2 text-body">
+                  <span className="min-w-0 text-pretty">{c.label}</span>
+                  {c.trailing}
+                </span>
+                {c.hint && <span className="text-meta text-pretty text-muted-foreground">{c.hint}</span>}
               </span>
             </label>
           </Tip>
