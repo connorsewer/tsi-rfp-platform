@@ -584,7 +584,6 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
                     move={exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload")}
                   />
                 )}
-                {edit && a.place?.from === "own" && <FormMove label="Use the suggestion" move={exhibitPlaceAction.bind(null, rfp_id, a.id, "")} />}
               </span>
             )}
           </span>
