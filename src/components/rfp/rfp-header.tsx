@@ -200,7 +200,7 @@ export function RfpHeader({
               <span className="text-foreground">{label(decision.decision)}</span>
               {/* Narrower than @3xl the word stands alone; the title carries who and the suggestion. */}
               <span className="text-muted-foreground @max-3xl:hidden"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
-              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground @max-3xl:hidden">, against the suggestion</span>}
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground @max-3xl:hidden">, over the suggestion</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not yet recorded</span>

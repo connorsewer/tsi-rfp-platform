@@ -68,10 +68,10 @@ export default async function IntakePage() {
                 perItemUsd={perItemUsd}
               />
               <NewIntakeDialog />
-              <DecideOldest oldestId={oldest?.id ?? null} waiting={open.length} />
             </>
           )
         }
+        primary={canWrite && <DecideOldest oldestId={oldest?.id ?? null} waiting={open.length} />}
       />
       {failed > 0 && (
         <p role="status" className="mx-4 mb-3 flex max-w-measure @xl:mx-6 items-start gap-2 text-table text-pretty">

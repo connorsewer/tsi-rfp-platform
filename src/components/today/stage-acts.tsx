@@ -241,7 +241,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
 
 /** What the Undo toast says once a stage form on Today records (D-100). */
 const RECORDED: Partial<Record<ActKind, string>> = {
-  record_decision: "Pursue decision recorded",
+  record_decision: "Bid decision recorded",
   assign_tier: "Tier and plan confirmed",
   approve_plan: "Tier and plan confirmed",
   approve_dispatch: "Question approved",

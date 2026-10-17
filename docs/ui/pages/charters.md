@@ -55,7 +55,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest.
+  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -92,7 +92,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Leadership and Nikki, weekly.
 - **Primary act:** Read; there is no act. The one drill-through is the live-RFPs tile, which opens RFPs.
 - **Regions, in order:**
-  - Tab row Leadership, Library, Team; title row with one facts line ("As of Oct 16 · 3 live RFPs").
+  - Tab row Leadership, Library, Team; title row with one facts line ("As of Oct 16 · 3 live RFPs"), no tile (the crumb carries the place's icon).
   - KPI strip of four figures.
   - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids are passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.
@@ -104,7 +104,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and a super admin, now and then.
 - **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
 - **Regions, in order:**
-  - Title row: tile, People, count line.
+  - Crumb "People" in the top bar. Title row: tile, People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
 - **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.

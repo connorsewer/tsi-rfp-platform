@@ -41,7 +41,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
     // The view tabs are in the top bar; the heading names the view.
     <PageFrame width="full" className="gap-8">
       {/* Rule 20: the heading names the tab; "Insights" is the top-bar crumb. */}
-      <PageHeader title={view.label} meta={meta} />
+      <PageHeader title={view.label} meta={meta} tile={false} />
       {view.key === "mine" ? <Mine db={db} /> : render(view.key, db, leadership)}
     </PageFrame>
   );
