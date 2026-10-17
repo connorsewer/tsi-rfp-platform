@@ -10,6 +10,8 @@ import { applyGateRead, judgeGates } from "./gate-judge";
 import { recordEvent } from "@/lib/domain/events";
 import { openProposalsByGate } from "@/lib/facts/propose";
 import { personGatedRows } from "./gate-mark";
+import { lessonsFor, type Lessons } from "./learned";
+import { sameKey } from "./requirements";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -56,9 +58,9 @@ export function isGateCandidate(r: GateRow): boolean {
  * A suggested gate on a row that is no longer a candidate goes: nobody decided it, and it would
  * count as open forever. A gate a person made or decided, or one a fact proposal waits on, stays (D-209).
  */
-function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: string })[]): void {
+function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: string })[], taught: Lessons["gates"]): void {
   const made = new Set(personGatedRows(db, rfp_id));
-  const not = new Set(rows.filter((r) => !isGateCandidate(r) && !made.has(r.requirement_id)).map((r) => r.requirement_id));
+  const not = new Set(rows.filter((r) => !isGateCandidate(r) && !taughtGate(r, taught) && !made.has(r.requirement_id)).map((r) => r.requirement_id));
   if (not.size === 0) return;
   const waiting = openProposalsByGate(db, rfp_id);
   const stale = db
@@ -69,6 +71,16 @@ function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: s
     .filter((g) => not.has(g.requirement_id) && !waiting.has(g.gate_id))
     .map((g) => g.gate_id);
   if (stale.length) db.delete(requirement_gates).where(inArray(requirement_gates.gate_id, stale)).run();
+}
+
+/** The same words a person made a gate, or recorded one, on another RFP (lessonsFor): the model reads it whatever its category. */
+function taughtGate(r: GateRow, taught: Lessons["gates"]): boolean {
+  return (r.kind === "question" || r.kind === "instruction") && taught.get(sameKey(r.requirement_text))?.gate === true;
+}
+
+/** Whether the model reads the row for a gate: a candidate nobody called Not a gate elsewhere, or one somebody made a gate. */
+function readForGate(r: GateRow, taught: Lessons["gates"]): boolean {
+  return taughtGate(r, taught) || (isGateCandidate(r) && taught.get(sameKey(r.requirement_text))?.gate !== false);
 }
 
 export interface AssessGatesResult {
@@ -83,10 +95,11 @@ export interface AssessGatesResult {
 
 export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<AssessGatesResult> {
   const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
-  pruneGates(db, rfp_id, rows);
+  const taught = lessonsFor(db, rfp_id).gates;
+  pruneGates(db, rfp_id, rows, taught);
   // A requirement already assessed keeps its gate (and any disposition a person recorded).
   const gated = new Set(db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id));
-  const candidates = rows.filter((r) => !gated.has(r.requirement_id) && isGateCandidate(r));
+  const candidates = rows.filter((r) => !gated.has(r.requirement_id) && readForGate(r, taught));
   if (candidates.length === 0) {
     return { status: "skipped", reason: "No mandatory requirement in a gate category.", candidates: 0, gates_written: 0, by_classification: {}, cost_usd: null };
   }

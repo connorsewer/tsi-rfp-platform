@@ -1,0 +1,73 @@
+{
+ "key": "f290c462811c54ad74a14d0f2f21ad39",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a8ed835bd9d9ae9006ad2d1564e5887d2a6fe4e25823bf453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8ed835bd9d9ae9006ad2d1564e5887d2a6fe4e25823bf453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a8ed835bd9d9ae9006ad2d1564e5887d2a6fe4e25823bf453",
+   "delta": "Final QA is not ready for sign-off: 16 of 20 questions still have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nThe next step is to finish approving the answers on **To approve**. Sign-off must then be recorded in your own words on Final QA; I haven’t signed off for you. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a8ed835bd9d9ae9006ad2d1564e5887d2a6fe4e25823bf453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8ed835bd9d9ae9006ad2d1564e5887d2a6fe4e25823bf453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9324,
+     "noCache": 3,
+     "cacheRead": 9093,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9324,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 9093
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9462
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8ed835bd9d9ae9006ad2d155857487d2a38694ce141ba93f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

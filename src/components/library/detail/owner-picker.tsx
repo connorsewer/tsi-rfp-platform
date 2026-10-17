@@ -13,7 +13,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Avatar } from "@/components/tsi/avatar";
 import { cn } from "@/lib/utils";
-import { rfpLead, subjectWords, suggestionReason, type SuggestionBasis } from "@/lib/library/owner-reason";
+import { rfpLead, subjectWords, suggestionReason, UNDO_REASON, type SuggestionBasis } from "@/lib/library/owner-reason";
 
 type Result = { ok: boolean; message: string };
 
@@ -51,18 +51,27 @@ export function OwnerPicker({
 
   // Clearing and saving share the form, so only the pressed button shows the Spinner.
   const [clearing, setClearing] = useState(false);
-  const submit = (ownerId: string | null, why = reason) => {
+  const submit = (ownerId: string | null, why = reason, suggested?: string) => {
     setClearing(ownerId === null);
     start(async () => {
       const r = await assign({ owner_id: ownerId, reason: why });
       if (!r.ok) return setError(r.message);
-      toast(r.message);
+      // The suggestion took one click, so one click takes it back: the entry has no owner again.
+      if (suggested) toast(`${suggested} is now the owner.`, { action: { label: "Undo", onClick: () => void unOwn(suggested) } });
+      else toast(r.message);
       setOpen(false);
       setOwner("");
       setReason("");
       setError(null);
       router.refresh();
     });
+  };
+
+  const unOwn = async (name: string) => {
+    const r = await assign({ owner_id: null, reason: UNDO_REASON });
+    if (r.ok) toast(`${name} is no longer the owner.`);
+    else toast.error(r.message);
+    router.refresh();
   };
 
   useKeys(openKey ? [{ keys: openKey, label: "Assign the owner", enabled: canWrite && !open, run: () => setOpen(true) }] : [], { group: "Owner" });
@@ -98,10 +107,10 @@ export function OwnerPicker({
             <button
               type="button"
               disabled={pending}
-              onClick={() => submit(suggestion.person_id, suggestionReason(suggestion))}
+              onClick={() => submit(suggestion.person_id, suggestionReason(suggestion), suggestion.name)}
               className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
-              Make owner
+              Make {suggestion.name} owner
             </button>
           </p>
         )}

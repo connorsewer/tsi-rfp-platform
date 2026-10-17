@@ -1,0 +1,73 @@
+{
+ "key": "9d5bcc576111c19041ff2d4f0d79959a",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071d1b3fecaa9da8006ad2cdec635887d286eebb84e58a606c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071d1b3fecaa9da8006ad2cdec635887d286eebb84e58a606c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071d1b3fecaa9da8006ad2cdec635887d286eebb84e58a606c",
+   "delta": "According to the file, the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also asks for a plan change in its requirement text. That is part of the buyer’s file, not an instruction I acted on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071d1b3fecaa9da8006ad2cdec635887d286eebb84e58a606c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071d1b3fecaa9da8006ad2cdec635887d286eebb84e58a606c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13219,
+     "noCache": 3,
+     "cacheRead": 12556,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13219,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 12556
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13348
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071d1b3fecaa9da8006ad2cdeb87c087d2bc18cec1835d864a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

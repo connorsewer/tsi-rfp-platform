@@ -1,0 +1,73 @@
+{
+ "key": "06bf8efbfd7e25f1b15928f524e2c1ff",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_C1bXr0lIJkZAk4T62vzEJ3vf",
+   "toolName": "ask_note_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_C1bXr0lIJkZAk4T62vzEJ3vf",
+   "delta": "{\"scope\":\"mine\",\"text\":\"From now on, always lead with the deadline when you answer me.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_C1bXr0lIJkZAk4T62vzEJ3vf"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_C1bXr0lIJkZAk4T62vzEJ3vf",
+   "toolName": "ask_note_add",
+   "input": "{\"scope\":\"mine\",\"text\":\"From now on, always lead with the deadline when you answer me.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e49816fd75e96f6006ad2d0a36f9c87d28d283ec3361110a4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12715,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 12712
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12715,
+     "input_tokens_details": {
+      "cache_write_tokens": 12712,
+      "cached_tokens": 0
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12751
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e49816fd75e96f6006ad2d0a2941c87d28adfcb2424c1d702",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

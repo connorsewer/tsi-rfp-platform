@@ -1,0 +1,73 @@
+{
+ "key": "aff71b57ad55e40569e7ed49f92e21c5",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012f72435c77f968006ad2d05d3fa487d2a2e145a19827f9d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012f72435c77f968006ad2d05d3fa487d2a2e145a19827f9d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012f72435c77f968006ad2d05d3fa487d2a2e145a19827f9d5",
+   "delta": "The **Average speed to answer** fact currently says 28 seconds. [[/content/facts]] The card proposes **24 seconds for July through September 2026**, based on your report. If you confirm and press it, the app will change the fact and recheck library answers that state it. Nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012f72435c77f968006ad2d05d3fa487d2a2e145a19827f9d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012f72435c77f968006ad2d05d3fa487d2a2e145a19827f9d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11438,
+     "noCache": 3,
+     "cacheRead": 11263,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11438,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cached_tokens": 11263
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11508
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012f72435c77f968006ad2d05c916887d2bbda1834b8b971b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

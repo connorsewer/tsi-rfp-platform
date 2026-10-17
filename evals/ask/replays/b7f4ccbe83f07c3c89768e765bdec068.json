@@ -1,0 +1,73 @@
+{
+ "key": "b7f4ccbe83f07c3c89768e765bdec068",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4ac007ca180149006ad2ce27e19087d28bf5b9956de55065",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4ac007ca180149006ad2ce27e19087d28bf5b9956de55065",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4ac007ca180149006ad2ce27e19087d28bf5b9956de55065",
+   "delta": "I drafted a question asking Xena Patel to confirm how availability is measured, including the period and method, and what commitment the answer can state. It waits on Expert questions for a person to approve sending it. [[⟨id:28⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4ac007ca180149006ad2ce27e19087d28bf5b9956de55065",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4ac007ca180149006ad2ce27e19087d28bf5b9956de55065",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14762,
+     "noCache": 3,
+     "cacheRead": 14376,
+     "cacheWrite": 383
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14762,
+     "input_tokens_details": {
+      "cache_write_tokens": 383,
+      "cached_tokens": 14376
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14840
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4ac007ca180149006ad2ce2727fc87d29bf93be8d27f28bf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

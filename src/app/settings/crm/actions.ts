@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { getDb } from "@/lib/domain/db";
 import { acting, operator, writer } from "@/lib/shell/me";
-import { crmWriteSwitch, setCrmWriteOff } from "@/lib/crm/write-switch";
+import { crmWriteSwitch, setCrmOwnedWrites, setCrmWriteOff } from "@/lib/crm/write-switch";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
 import { crm } from "@/lib/crm/zoho";
 import { previewCrmSync as planSync } from "@/lib/crm/sync";
 import { serverAction } from "@/lib/actions/server";
-import { applyCrmWriteBack, planCrmWriteBack, writeSummary, type CrmWritePlan } from "@/lib/crm/write-back";
+import { applyCrmWriteBack, crmUsers, planCrmWriteBack, writeSummary, type CrmWritePlan } from "@/lib/crm/write-back";
 
 export type CrmImportPreview = Omit<CrmImportPlan, "rows"> & {
   rows: Array<Omit<CrmImportPlan["rows"][number], "record"> & { record?: undefined }>;
@@ -93,8 +93,8 @@ export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan 
   const gate = await writer();
   if (!gate.ok) return gate;
   try {
-    const { rows } = await crm().readRfps();
-    return { ok: true, plan: planCrmWriteBack(getDb(), rows) };
+    const [{ rows }, users] = await Promise.all([crm().readRfps(), crmUsers(crm())]);
+    return { ok: true, plan: planCrmWriteBack(getDb(), rows, { users }) };
   } catch (error) {
     return { ok: false, message: plainError(error, "The CRM") };
   }
@@ -112,8 +112,8 @@ export async function runCrmWrite(): Promise<{ ok: boolean; message: string; adm
     const db = getDb();
     const off = crmWriteSwitch(db);
     if (off.env_off || off.off) return { ok: false, message: "Writing to the CRM is off. Turn it on first." };
-    const { rows } = await crm().readRfps();
-    const r = await applyCrmWriteBack(db, crm(), planCrmWriteBack(db, rows), gate.me.actorId);
+    const [{ rows }, users] = await Promise.all([crm().readRfps(), crmUsers(crm())]);
+    const r = await applyCrmWriteBack(db, crm(), planCrmWriteBack(db, rows, { users }), gate.me.actorId);
     revalidatePath("/settings/crm");
     return { ok: r.failed.length === 0, message: writeSummary(r) };
   } catch (error) {
@@ -126,6 +126,15 @@ export async function setCrmWriteAction(off: boolean): Promise<{ ok: boolean; me
   const gate = await operator();
   if (!gate.ok) return gate;
   const r = setCrmWriteOff(getDb(), { off, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath("/settings/crm");
+  return r;
+}
+
+/** D-249. A super admin (the operator) turns writing Signet's own fields (lead, analyst, complexity, first draft date, pass reason) on or off. */
+export async function setCrmOwnedWritesAction(on: boolean): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await operator();
+  if (!gate.ok) return gate;
+  const r = setCrmOwnedWrites(getDb(), { on, actor_id: gate.me.actorId });
   if (r.ok) revalidatePath("/settings/crm");
   return r;
 }

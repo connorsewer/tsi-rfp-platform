@@ -1,0 +1,73 @@
+{
+ "key": "cea9492fce2f7b5a102ee80430589f8c",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e16693dc07d3407006ad2d1a4a55487d28ae04292d9802844",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e16693dc07d3407006ad2d1a4a55487d28ae04292d9802844",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e16693dc07d3407006ad2d1a4a55487d28ae04292d9802844",
+   "delta": "Press the card to record your trust decision for **Penetration testing**. You can enter your note there; the entry is currently marked **review needed**, and its record does not verify that last year’s findings are closed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e16693dc07d3407006ad2d1a4a55487d28ae04292d9802844",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e16693dc07d3407006ad2d1a4a55487d28ae04292d9802844",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7823,
+     "noCache": 3,
+     "cacheRead": 7619,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7823,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 7619
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7897
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e16693dc07d3407006ad2d1a3fb9487d2a3752ae1ac08d01b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

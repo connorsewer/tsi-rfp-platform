@@ -41,6 +41,8 @@ export interface ChangeRow {
   marked: boolean;
   /** D-204: open comment threads on the words this change rewrites, which "Accept and resolve" settles in one press. */
   threads: number;
+  /** D-250: a pending change to an answer whose newest version is approved, which "Accept and approve" takes in one press. */
+  approved: boolean;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -58,6 +60,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
     let label = "", question = "", href = "", current_text: string | null = null, trust: string | null = null;
     let current_version = c.current_version;
+    let approved = false;
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
       label = r?.source_label ?? "Answer";
@@ -69,6 +72,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
           current_text = displayMarkers(now.response_text, base);
           current_version = now.version;
         }
+        approved = now?.status === "approved" && now.version <= c.base_version;
       }
     } else {
       const it = items.get(c.target_id);
@@ -101,6 +105,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
       marked: c.provenance?.marked === true,
       threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,
+      approved,
     };
   });
 }

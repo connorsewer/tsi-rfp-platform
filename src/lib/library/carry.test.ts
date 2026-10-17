@@ -17,7 +17,7 @@ import { setOneClient } from "./one-client";
 import { loopHealth, readContradictions } from "./loop-health";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { assignContentOwner } from "./owner";
-import { suggestionReason } from "./owner-reason";
+import { suggestionReason, UNDO_REASON } from "./owner-reason";
 import { suggestedEntries } from "./owner-suggest";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
@@ -530,6 +530,10 @@ describe("an owner for an entry the library added (D-226)", () => {
     expect(row().unowned).toBeNull();
     const [ev] = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.owner_assigned")).all();
     expect(JSON.stringify(ev)).toContain("Suggested from FAU collections: they answered it there");
+    // The toast's Undo clears the owner again, and the row offers the same person.
+    expect(assignContentOwner(db, { content_item_id: added.content_item_id, owner_id: null, actor_id: "connor.admin", reason: UNDO_REASON }).ok).toBe(true);
+    expect(entryOf(db, added.content_item_id).owner_id).toBeNull();
+    expect(row().unowned?.suggestion).toMatchObject({ person_id: pat.person_id, basis: "rfp" });
   });
 
   it("suggests the approver when they're on the map and the question's owner isn't", async () => {

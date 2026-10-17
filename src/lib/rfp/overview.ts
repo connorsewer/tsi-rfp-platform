@@ -669,6 +669,19 @@ function runSentence(i: {
 
 type Summary = Record<string, unknown> & { classification?: string; level?: string };
 
+/** The past-bid and library shares: who this RFP's buyer and line of business have won and lost, and how much the library covers. */
+export function fitShares(summary: Pick<GoNoGoSummary, "fit">, rfp: { issuer_name: string | null; line_of_business: string | null }): OverviewAnalysis["fit"] {
+  const fit: OverviewAnalysis["fit"] = [];
+  const past = summary.fit.past;
+  const tally = (t: { won: number; lost: number }) => (t.won + t.lost ? { value: `${t.won} won of ${t.won + t.lost}`, share: t.won / (t.won + t.lost) } : { value: "None yet", share: null });
+  if (past) {
+    fit.push({ label: `Past bids with ${rfp.issuer_name}`, ...tally(past.issuer) });
+    fit.push({ label: `${label(rfp.line_of_business)} bids`, ...tally(past.line) });
+  }
+  if (summary.fit.library) fit.push({ label: "Questions the library covers", value: `${summary.fit.library.approved} of ${summary.fit.library.total}`, share: summary.fit.library.approved / summary.fit.library.total });
+  return fit;
+}
+
 function analysis(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>, summary: GoNoGoSummary, who: (id: string | null) => string): OverviewAnalysis | null {
   const { rfp } = frame;
   const tiers = tierHistory(db, rfp.rfp_id);
@@ -708,14 +721,7 @@ function analysis(db: Db, frame: RfpFrame, pkg: ReturnType<typeof latestPackage>
       ]
     : [];
 
-  const fit: OverviewAnalysis["fit"] = [];
-  const past = summary.fit.past;
-  const tally = (t: { won: number; lost: number }) => (t.won + t.lost ? { value: `${t.won} won of ${t.won + t.lost}`, share: t.won / (t.won + t.lost) } : { value: "None yet", share: null });
-  if (past) {
-    fit.push({ label: `Past bids with ${rfp.issuer_name}`, ...tally(past.issuer) });
-    fit.push({ label: `${label(rfp.line_of_business)} bids`, ...tally(past.line) });
-  }
-  if (summary.fit.library) fit.push({ label: "Questions the library covers", value: `${summary.fit.library.approved} of ${summary.fit.library.total}`, share: summary.fit.library.approved / summary.fit.library.total });
+  const fit = fitShares(summary, rfp);
 
   const assigned = tiers[0] ?? null;
   const suggested = rec?.recommendation.recommended_tier ?? pkg?.recommended_support_tier ?? null;

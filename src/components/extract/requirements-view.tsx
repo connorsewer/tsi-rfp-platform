@@ -83,6 +83,7 @@ export interface EditActs {
   /** D-248: read where the RFP's instructions say answers go. */
   readPlaces?: Act;
   unreadPlaces?: Act;
+  unconfirmPlaces?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -384,7 +385,7 @@ export function RequirementsView({
             p.filter !== "artifacts" && edit && (
               <>
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
-                {edit.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} />}
+                {edit.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />
                 <RequirementDialog rfpId={rfpId} save={edit.add} />
               </>
@@ -641,11 +642,22 @@ function Detail({
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
             {meta.join(" · ")}
           </p>
+          {row.taught.map((line) => (
+            <p key={line} className="max-w-measure text-table text-pretty text-muted-foreground">
+              {line}
+            </p>
+          ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
-              {row.kind === "boilerplate" ? (
+              {row.kind === "boilerplate" && row.kind_from ? (
+                // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
+                <p>
+                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
+                  {edit ? "Pick the one it is." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
+                </p>
+              ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
