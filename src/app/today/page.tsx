@@ -4,7 +4,6 @@ import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { AnswersInlineForm } from "@/components/today/answers-inline-form";
 import { AttestInlineForm } from "@/components/today/attest-inline-form";
 import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
 import { GatesInlineForm } from "@/components/today/gates-inline-form";
+import { Workbench, WorkbenchHead } from "@/components/tsi/workbench";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { LibraryReviewForm } from "@/components/today/library-review-form";
 import { RecheckPackets } from "@/components/today/recheck-packets";
@@ -101,10 +101,10 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const due = rfp?.submission_deadline ? countdown(rfp.submission_deadline, now, rfp.submission_timezone) : null;
   return (
     <>
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-title font-semibold text-balance">{act.title}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-table text-muted-foreground">
+      <WorkbenchHead
+        title={act.title}
+        meta={
+          <>
             {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
             {rfp?.submission_deadline && (
               <span className="tabular-nums">
@@ -118,15 +118,18 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
                 Stage <StatePill>{stage.label}</StatePill>
               </span>
             )}
-          </div>
-        </div>
-        {act.href && (
-          <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false} className="shrink-0">
-            <ArrowUpRight aria-hidden />
-            Open {act.stage}
-          </Button>
-        )}
-      </div>
+          </>
+        }
+        // An intake item's own "Open in Intake" sits in its form; one link, not two (P-12).
+        aside={
+          act.href && act.formKind !== "classify_intake" ? (
+            <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false}>
+              <ArrowUpRight aria-hidden />
+              Open {act.stage}
+            </Button>
+          ) : undefined
+        }
+      />
       {/* Why the act is here reads as the head's secondary line, not a banner. */}
       <p className="mt-2 max-w-measure text-table text-pretty text-muted-foreground">
         <span className="sr-only">Why this is here: </span>
@@ -557,7 +560,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const actor = signed.name;
   // One RFP at a time, the library's upkeep on its own, or the person's own.
   const done = doneToday(db, signed.actorId, now);
-  const { allNeeds, allWaiting, pool, mineCount, counts, list } = todayQueue(await myActs(), done, view, facet);
+  const { allNeeds, pool, mineCount, counts, list } = todayQueue(await myActs(), done, view, facet);
   const rfpRows = db.select().from(rfp_opportunities).all();
   const shortNames = new Map(rfpRows.map((r) => [r.rfp_id, rfpShortName(r)] as const));
   // A chip never shows a clipped name. With no number to go by, the buyer's name is enough when it's their only RFP.
@@ -583,12 +586,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const nextId = list[selectedIndex + 1]?.id ?? list[selectedIndex - 1]?.id ?? null;
   const nextHref = todayHref(view, nextId, facet);
 
-  const dateLine = [
-    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: shownZone() }),
-    // A sense of progress through the day.
-    done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
-    `${allWaiting.length} waiting on others`,
-  ].join(" · ");
+  // Rule 6: the counts are in the tabs and the rail badge; the date is the one fact here.
+  const dateLine = now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: shownZone() });
   const n = (t: typeof content_items | typeof people | typeof rfp_opportunities) => db.select({ n: count() }).from(t).get()?.n ?? 0;
   const [entries, peopleCount, rfpCount] = [n(content_items), n(people), shortNames.size];
   const setup: SetupStep[] = [
@@ -605,51 +604,59 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const selectedDone = view === "done" ? (selected as DoneAct | null) : null;
 
   return (
-    <div data-bleed className="@container/today flex h-full min-h-0">
-      <section aria-label="Acts" className={cn("@container w-full min-w-0 shrink-0 flex-col border-divider bg-surface-subtle @3xl/today:flex @3xl/today:w-[360px] @5xl/today:w-[420px] @3xl/today:border-r", picked ? "hidden" : "flex")}>
-        <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
-        <div data-queue className="min-h-0 flex-1 overflow-y-auto">
-          {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}
-          {/* The invitation is the queue's first row while it stands, not below the fold. */}
-          {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} practiceRfp={practiceRfp} offerPractice={offerPractice} checklist={setupLeft ? null : checklist} retired={!started.welcomed && welcomeRetired(db, signed.actorId, started)} />}
-          {list.length === 0 ? (
-            <Empty view={view} nextDue={nextDueDate(db, now)} />
-          ) : view === "done" ? (
-            <DoneQueue done={done} selectedId={selected?.id ?? null} />
-          ) : (
-            <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
-          )}
-          {view !== "done" && <OrderRule />}
-        </div>
-        {/* Under the scroller, so no act moves: the first act sits where it did. */}
-        {askOn() && <AskFoot />}
-      </section>
-      <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
-        {picked && (
-          <TextLink href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table @3xl/today:hidden">
-            <ChevronLeft aria-hidden className="size-4" />
-            All acts
-          </TextLink>
-        )}
-        {selectedAct ? (
-          <ActSettle key={selectedAct.id}>
-            {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
-            <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
-              <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} />
-            </AfterAct>
-          </ActSettle>
-        ) : selectedDone ? (
-          <DoneDetail done={selectedDone} actor={actor} />
-        ) : (
-          <NothingOpen view={view} needs={allNeeds.length} first={view === "needs" && list.length > 0 ? todayHref(view, list[0].id, facet) : null} />
-        )}
-      </section>
-      <TodayKeys
-        hrefs={hrefs}
-        selectedIndex={selectedIndex}
-        openHref={selectedAct?.href ?? selectedDone?.href ?? null}
-        views={[todayHref("needs", null, facet), todayHref("waiting", null, facet), todayHref("done")]}
-      />
-    </div>
+    <Workbench
+      narrow={picked ? "detail" : "list"}
+      wide
+      listLabel="Acts"
+      listClassName="bg-surface-subtle"
+      detailLabel={selected?.title ?? "Nothing selected"}
+      list={
+        <>
+          <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
+          <div data-queue className="min-h-0 flex-1 overflow-y-auto">
+            {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}
+            {/* The invitation is the queue's first row while it stands, not below the fold. */}
+            {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} practiceRfp={practiceRfp} offerPractice={offerPractice} checklist={setupLeft ? null : checklist} retired={!started.welcomed && welcomeRetired(db, signed.actorId, started)} />}
+            {list.length === 0 ? (
+              <Empty view={view} nextDue={nextDueDate(db, now)} />
+            ) : view === "done" ? (
+              <DoneQueue done={done} selectedId={selected?.id ?? null} />
+            ) : (
+              <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
+            )}
+            {view !== "done" && <OrderRule />}
+          </div>
+          {/* Under the scroller, so no act moves: the first act sits where it did. */}
+          {askOn() && <AskFoot />}
+        </>
+      }
+      after={
+        <TodayKeys
+          hrefs={hrefs}
+          selectedIndex={selectedIndex}
+          openHref={selectedAct?.href ?? selectedDone?.href ?? null}
+          views={[todayHref("needs", null, facet), todayHref("waiting", null, facet), todayHref("done")]}
+        />
+      }
+    >
+      {picked && (
+        <TextLink href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table @3xl/bench:hidden">
+          <ChevronLeft aria-hidden className="size-4" />
+          All acts
+        </TextLink>
+      )}
+      {selectedAct ? (
+        <ActSettle key={selectedAct.id}>
+          {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
+          <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
+            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} />
+          </AfterAct>
+        </ActSettle>
+      ) : selectedDone ? (
+        <DoneDetail done={selectedDone} actor={actor} />
+      ) : (
+        <NothingOpen view={view} needs={allNeeds.length} first={view === "needs" && list.length > 0 ? todayHref(view, list[0].id, facet) : null} />
+      )}
+    </Workbench>
   );
 }

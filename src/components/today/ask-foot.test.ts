@@ -77,6 +77,6 @@ describe("Today's Ask field", () => {
   });
 
   it("sits under the queue's scroller, drawn only while Ask is on", () => {
-    expect(page).toMatch(/<div data-queue className="min-h-0 flex-1 overflow-y-auto">[\s\S]*?<\/div>\s*\{\/\*[^*]*\*\/\}\s*\{askOn\(\) && <AskFoot \/>\}\s*<\/section>/);
+    expect(page).toMatch(/<div data-queue className="min-h-0 flex-1 overflow-y-auto">[\s\S]*?<\/div>\s*\{\/\*[^*]*\*\/\}\s*\{askOn\(\) && <AskFoot \/>\}\s*<\/>/);
   });
 });

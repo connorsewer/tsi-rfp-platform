@@ -25,6 +25,7 @@ import type { RouteShare as RouteShareData } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Copy } from "lucide-react";
 import { LINK_ALONE } from "@/components/tsi/text-link";
+import { WorkbenchSection } from "@/components/tsi/workbench";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -207,9 +208,15 @@ export function IntakeInlineForm({
           })}
         </ol>
 
-        <section aria-labelledby={`${ids}-item`} className="mt-5 flex flex-col gap-4 border-t border-border pt-4">
+        {/* P-2: the form is titled by the one item it records, so it can't read as a decision on all of them. */}
+        <WorkbenchSection
+          id={`${ids}-item`}
+          title={item.subject}
+          aside={items.length > 1 ? <span className="shrink-0 text-meta text-muted-foreground tabular-nums">Item {index + 1} of {items.length}</span> : undefined}
+          className="mt-5 gap-4"
+        >
           <div className="flex flex-col gap-1">
-            <p id={`${ids}-item`} className="text-table text-muted-foreground">
+            <p className="text-table text-muted-foreground">
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
@@ -269,7 +276,7 @@ export function IntakeInlineForm({
               {error}
             </FormError>
           )}
-        </section>
+        </WorkbenchSection>
       </DetailScroll>
       <ActBar actor={actorName}>
         <SubmitButton missing={d.missing && `${d.missing}.`} pending={pending}>

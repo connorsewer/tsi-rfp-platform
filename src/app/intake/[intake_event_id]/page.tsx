@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { IntakeList } from "@/components/intake/intake-list";
@@ -14,6 +13,7 @@ import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { PageHeader } from "@/components/tsi/page-header";
+import { SECTION_LABEL, Workbench, WorkbenchHead, WorkbenchPane } from "@/components/tsi/workbench";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const H2 = "text-title-sm font-semibold";
+const H2 = SECTION_LABEL;
 const TABS = [
   { key: "source", label: "Source" },
   { key: "activity", label: "Activity" },
@@ -78,23 +78,21 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const nextHref = nextId ? `/intake/${nextId}` : "/intake";
 
   return (
-    <div data-bleed className="flex h-full min-h-0">
+    <Workbench
+      listLabel="Intake queue"
+      detailLabel={row.subject_line ?? "No subject"}
+      list={
+        <>
+          <PageHeader className="shrink-0 px-4 pt-5 pb-3" title="Intake" />
+          <IntakeList rows={list} selectedId={intake_event_id} compact />
+        </>
+      }
+    >
       <CrumbName name={crumbName(row.subject_line ?? "No subject")} />
-      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border @3xl:flex">
-        <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
-          <Link href="/intake" className="rounded-xs text-title-sm font-semibold outline-none hover:underline focus-visible:focus-ring">
-            Intake
-          </Link>
-          <span className="text-meta text-muted-foreground tabular-nums">{list.length}</span>
-        </div>
-        <IntakeList rows={list} selectedId={intake_event_id} compact />
-      </aside>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10">
-        <div className="flex max-w-measure flex-col gap-6">
+      <WorkbenchPane>
+        <div className="flex max-w-measure flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <PageHeader
-              small
+            <WorkbenchHead
               title={row.subject_line ?? "No subject"}
               meta={
                 <>
@@ -121,9 +119,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
           {detail.portal && (
             <section aria-labelledby="why-h" className="flex flex-col gap-2 border-t border-border pt-4">
-              <h2 id="why-h" className={H2}>
+              <h3 id="why-h" className={H2}>
                 Why this came in
-              </h2>
+              </h3>
               <p className="text-body text-pretty">
                 {detail.portal.source_name} notice from {detail.portal.buyer}, posted {monthDayYear(/^\d{4}-\d{2}-\d{2}$/.test(detail.portal.posted) ? `${detail.portal.posted}T12:00:00Z` : detail.portal.posted)}
                 {detail.portal.due ? `, responses due ${formatDateTime(detail.portal.due)}` : ""}.{" "}
@@ -148,9 +146,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
           {(fileCount > 0 || detail.portal || row.portal_url) && (
             <section aria-labelledby="files-h" className="flex flex-col gap-2 border-t border-border pt-4">
-              <h2 id="files-h" className={H2}>
+              <h3 id="files-h" className={H2}>
                 Files
-              </h2>
+              </h3>
               <div className="flex flex-col gap-4">
                 {detail.files.length > 0 && (
                   <ul className="flex flex-col gap-2 text-table">
@@ -218,9 +216,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
           )}
 
           <section aria-labelledby="read-h" className="flex flex-col gap-2 border-t border-border pt-4">
-            <h2 id="read-h" className={H2}>
+            <h3 id="read-h" className={H2}>
               What the system read
-            </h2>
+            </h3>
             {failure ? (
               <div className="flex flex-col gap-1 text-table text-pretty">
                 <p>
@@ -280,9 +278,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
           {/* Possible duplicates are read before the outcome, not in a tab under it. */}
           {duplicates.length > 0 && (
             <section aria-labelledby="duplicates-h" className="flex flex-col gap-2 border-t border-border pt-4">
-              <h2 id="duplicates-h" className={H2}>
+              <h3 id="duplicates-h" className={H2}>
                 Possible duplicates
-              </h2>
+              </h3>
               <ul className="flex flex-col gap-2 text-table">
                 {duplicates.map((d) => (
                   <li key={d.intake_event_id}>
@@ -299,9 +297,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
           <section aria-labelledby="outcome-h" className="flex flex-col gap-3 border-t border-border pt-4">
             {/* An open form already reads "Outcome"; the heading shows only over a recorded one. */}
-            <h2 id="outcome-h" className={row.converted_rfp_id || row.review_outcome ? H2 : "sr-only"}>
+            <h3 id="outcome-h" className={row.converted_rfp_id || row.review_outcome ? H2 : "sr-only"}>
               Outcome
-            </h2>
+            </h3>
             {row.converted_rfp_id ? (
               <p className="text-table">
                 {row.review_outcome === "added_to_rfp" ? "Added to the RFP" : "Converted"} by {who(row.reviewed_by)}
@@ -389,7 +387,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
           </section>
         </div>
-      </div>
-    </div>
+      </WorkbenchPane>
+    </Workbench>
   );
 }

@@ -1,5 +1,4 @@
 import { timeOfDay } from "@/lib/format/date";
-import Link from "next/link";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { StatePill } from "@/components/tsi/state-pill";
@@ -18,6 +17,7 @@ import { HideWhileHeld } from "@/components/shell/undo";
 import { MINE, type TodayView } from "@/lib/today/queue";
 import { Tip } from "@/components/tsi/tip";
 import { FacetChips } from "./facet-chips";
+import { QueueRow } from "@/components/tsi/workbench";
 
 export { MINE, type TodayView };
 
@@ -32,10 +32,6 @@ export function todayHref(view: TodayView, act?: string | null, rfp?: string | n
   const s = q.toString();
   return s ? `/today?${s}` : "/today";
 }
-
-// D-206: a row leads with its kind of work's tile; rows inside a group card are split by the divider.
-const ROW = "grid grid-cols-[26px_minmax(0,1fr)_auto] items-start gap-3 border-b border-divider px-3.5 py-2.5 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2";
-const SELECTED = "row-selected hover:bg-surface-selected";
 
 export interface Facet {
   key: string;
@@ -85,7 +81,7 @@ function OverdueChip() {
  */
 function MetaLine({ text }: { text: string }) {
   return (
-    <span className="mt-px block overflow-hidden text-meta leading-4 text-muted-foreground">
+    <span className="block overflow-hidden">
       <span className="-ml-3 flex flex-wrap">
         {text.split(" · ").map((part, i) => (
           <span key={i} className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">
@@ -101,32 +97,41 @@ function MetaLine({ text }: { text: string }) {
 export function QueueItem({ act, href, selected, mine = false }: { act: Act; href: string; selected: boolean; mine?: boolean }) {
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
+  const dueTip = act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
+  // Rule 7: the Overdue group says it once in its header. The chip marks only overdue work met outside that group.
+  const chip = mine && act.dueText === "Overdue" && act.group !== "overdue";
   return (
     <li>
-      <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} tabIndex={selected ? 0 : -1} className={cn(ROW, selected && SELECTED)}>
-        {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
-        <span className="min-w-0">
-          <span className={cn("block text-table font-medium", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
-          <MetaLine text={act.objectLabel} />
-        </span>
-        <span className="flex flex-col items-end gap-1 text-meta whitespace-nowrap text-muted-foreground">
-          {act.running ? (
-            <span className="inline-flex items-center gap-1 text-activity">
-              <Spinner className="size-3.5" />
-              Running
-            </span>
-          ) : mine && act.dueText === "Overdue" ? (
-            <Tip plain text={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}><span><OverdueChip /></span></Tip>
-          ) : (
-            <Tip plain text={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
-              {act.dueText}
-            </span></Tip>
-          )}
-          {/* Verdicts only where something is wrong; a count of work is already in the title. */}
-          {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
-          {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
-        </span>
-      </Link>
+      <QueueRow
+        href={href}
+        replace
+        selected={selected}
+        tabIndex={selected ? 0 : -1}
+        tile={waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
+        title={act.title}
+        titleClassName=""
+        muted={waiting}
+        meta={<MetaLine text={act.objectLabel} />}
+        trailing={
+          <>
+            {act.running ? (
+              <span className="inline-flex items-center gap-1 text-activity">
+                <Spinner className="size-3.5" />
+                Running
+              </span>
+            ) : chip ? (
+              <Tip plain text={dueTip}><span><OverdueChip /></span></Tip>
+            ) : act.group === "overdue" && act.dueText === "Overdue" ? null : (
+              <Tip plain text={dueTip}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
+                {act.dueText}
+              </span></Tip>
+            )}
+            {/* Verdicts only where something is wrong; a count of work is already in the title. */}
+            {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
+            {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
+          </>
+        }
+      />
     </li>
   );
 }
@@ -153,16 +158,16 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
     <GroupCard label="Recorded by you today" count={done.length}>
         {done.map((d) => (
           <li key={d.id}>
-            <Link href={todayHref("done", d.id)} scroll={false} replace aria-current={d.id === selectedId ? "true" : undefined} className={cn(ROW, d.id === selectedId && SELECTED)}>
-              <span aria-hidden className="size-[26px]" />
-              <span className="min-w-0">
-                <span className="block text-table font-medium text-foreground">{d.title}</span>
-                <MetaLine text={d.objectLabel || "No RFP"} />
-              </span>
-              <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
-                {timeOfDay(d.at)}
-              </span>
-            </Link>
+            <QueueRow
+              href={todayHref("done", d.id)}
+              replace
+              selected={d.id === selectedId}
+              tile={<span aria-hidden className="size-[26px]" />}
+              title={d.title}
+              titleClassName=""
+              meta={<MetaLine text={d.objectLabel || "No RFP"} />}
+              trailing={<span className="tabular-nums">{timeOfDay(d.at)}</span>}
+            />
           </li>
         ))}
     </GroupCard>
