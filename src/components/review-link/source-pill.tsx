@@ -22,8 +22,8 @@ export function SourcePill({ source }: { source: PillSource }) {
   const trust = encode("trust", source.trust_status);
   return (
     <>
-      {/* The page's and Ask's one citation pill. On the expert's phone its hit area reaches 12 px above and below, a 44 px target. */}
-      <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)} className="after:-inset-y-3">
+      {/* The page's and Ask's one citation pill. On the expert's page its hit area is 44 by 44 px (rule 20); the 12 px margin each side keeps neighbours' targets from overlapping. */}
+      <CitePill label={`Source ${source.rank}: ${source.title}`} pressed={open} onPress={() => setOpen(true)} className="mx-3 after:-inset-x-3 after:-inset-y-3.5">
         {source.rank}
       </CitePill>
       <Sheet open={open} onOpenChange={setOpen}>

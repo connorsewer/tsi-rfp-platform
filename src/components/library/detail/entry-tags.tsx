@@ -1,8 +1,7 @@
 "use client";
 
 import { CHECKBOX } from "@/components/tsi/human-act";
-import { IdentityTag } from "@/components/tsi/identity-tag";
-import { entityHue } from "@/lib/design/identity";
+import { LobTag } from "@/components/tsi/lob-tag";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -64,15 +63,9 @@ export function EntryTags({
       // D-206: each line of business but Other is its identity tag, in the hue the RFP header and the table give it.
       shown: lobs.length ? (
         <span className="inline-flex flex-wrap gap-1">
-          {lobs.map((v) =>
-            v === "OTHER" ? (
-              <span key={v}>{options.lob.find((o) => o.value === v)?.label ?? v}</span>
-            ) : (
-              <IdentityTag key={v} hue={entityHue(v)}>
-                {options.lob.find((o) => o.value === v)?.label ?? v}
-              </IdentityTag>
-            ),
-          )}
+          {lobs.map((v) => (
+            <LobTag key={v} values={[v]} text={options.lob.find((o) => o.value === v)?.label ?? v} />
+          ))}
         </span>
       ) : (
         names(lobs, options.lob, "Any")

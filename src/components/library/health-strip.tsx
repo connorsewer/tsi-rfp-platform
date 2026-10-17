@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
+import { libraryProgress } from "@/lib/library/progress";
 import { fmt } from "./labels";
 import { Tip } from "@/components/tsi/tip";
 
@@ -14,10 +15,11 @@ const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:
 export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?: React.ReactNode }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
   const unowned = h.total - h.owned;
-  const never = h.total - h.reviewed;
+  const p = libraryProgress(h);
+  const never = p.neverReviewed;
   const parts: React.ReactNode[] = [
     <Link key="approved" href="/content?trust=approved_trusted,approved_with_conditions" className={LINK}>
-      {fmt(h.approved)} of {fmt(h.total)} approved
+      {fmt(p.approved)} of {fmt(p.total)} approved
     </Link>,
     unowned > 0 ? (
       <span key="owner">

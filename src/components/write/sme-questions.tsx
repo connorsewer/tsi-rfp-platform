@@ -52,6 +52,7 @@ import { Input } from "@/components/ui/input";
 import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -915,13 +916,8 @@ export function SmeQuestions({
                         <RowState row={r} now={now} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
-                        {[
-                          r.requirement_label,
-                          r.person?.name ?? "No owner",
-                          r.due_at ? `due ${monthDay(r.due_at, zone)}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {r.requirement_label && <><ReqLabel>{r.requirement_label}</ReqLabel>{" · "}</>}
+                        {[r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at, zone)}` : null].filter(Boolean).join(" · ")}
                       </span>
                     </button>
                   </li>

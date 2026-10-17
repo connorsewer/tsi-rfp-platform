@@ -27,7 +27,12 @@ export const LEGEND = "mb-1.5 text-table";
 export const FIELD_LABEL = "text-table";
 /** Every native checkbox and radio: one accent (the text ink) and one focus ring. */
 export const CHOICE_INPUT = "shrink-0 accent-foreground focus-visible:focus-ring";
-export const RADIO = `size-3.5 ${CHOICE_INPUT}`;
+/**
+ * P-13: drawn, not native. A native unchecked radio is a filled gray disc in dark, so no option reads as
+ * empty. An empty ring (the field edge on the card), a primary ring with a dot when chosen, in either theme (`.choice-ring`, globals.css).
+ */
+export const RADIO_RING = "choice-ring shrink-0 focus-visible:focus-ring";
+export const RADIO = `size-3.5 ${RADIO_RING}`;
 export const CHECKBOX = `size-4 ${CHOICE_INPUT}`;
 export const HELP = "text-meta text-pretty text-muted-foreground";
 

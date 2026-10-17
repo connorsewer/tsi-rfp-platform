@@ -328,9 +328,16 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
             >
               <span className="flex items-baseline gap-2">
                 <span className="min-w-0 flex-1 truncate">{r.short_name}</span>
-                <Tip plain text={meta ? `${meta.label}. ${meta.explain}` : undefined}><span className="shrink-0 text-meta text-muted-foreground tabular-nums">
-                  <span className={r.priority === 8 ? undefined : "text-foreground"}>{meta?.short}</span>
-                </span></Tip>
+                {/* X-15: the phone says the schedule in the desktop Stage column's word, not the priority word that column set hides at 1280. */}
+                {r.schedule && (
+                  <Tip plain text={RISK_EXPLAIN[r.schedule]}>
+                    <span className="flex shrink-0 items-center gap-1 text-meta text-muted-foreground">
+                      {r.schedule === "green" ? <Clock aria-hidden className="size-3 shrink-0" /> : <ClockAlert aria-hidden className="size-3 shrink-0" />}
+                      {SCHEDULE_WORD[r.schedule]}
+                      {meta && <span className="sr-only">. Priority: {meta.label}</span>}
+                    </span>
+                  </Tip>
+                )}
               </span>
               <span className="truncate text-meta text-muted-foreground">
                 {r.issuer_name}

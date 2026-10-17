@@ -35,6 +35,7 @@ import { CopyText } from "./copy-text";
 import { DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { TextLink } from "@/components/tsi/text-link";
+import { ReqLabel } from "@/components/tsi/req-label";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -167,7 +168,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             </div>
             <p className="text-meta text-muted-foreground">
               To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody on file for this domain"}
-              {row.requirement_label ? ` · about ${row.requirement_label}` : ""}
+              {row.requirement_label && <> · about <ReqLabel>{row.requirement_label}</ReqLabel></>}
               {row.due_at ? ` · due ${formatDateTime(row.due_at)}` : ""}
             </p>
             <p className="rounded-sm border border-border bg-surface px-3 py-2 text-table whitespace-pre-line text-pretty">{row.body}</p>

@@ -22,6 +22,7 @@ import { useHeldKeys } from "@/components/shell/undo";
 import { useSetMoving } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { ReqLabel } from "@/components/tsi/req-label";
 
 /** Change 7: what an empty filter says, once, in the list; the answer pane beside it stays blank. */
 const EMPTY_FILTER: Record<ListFilter, string> = {
@@ -349,7 +350,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         moved && !selected && "animate-land",
       )}
     >
-      <span className="text-meta text-muted-foreground tabular-nums">{row.label}</span>
+      <ReqLabel className="text-meta text-muted-foreground">{row.label}</ReqLabel>
       <span className={cn("line-clamp-2", !drafted && "text-muted-foreground")} title={row.text}>
         {scanLabel(row.text)}
         <span className="sr-only">{drafted ? `, version ${row.version}` : ", no draft yet"}</span>

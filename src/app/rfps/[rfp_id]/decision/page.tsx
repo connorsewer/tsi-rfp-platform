@@ -9,7 +9,7 @@ import { PreDecisionForm } from "@/components/decide/predecision-form";
 import { Lines, Plain, Quiet, Section } from "@/components/decide/section";
 import { TrackRecordList } from "@/components/decide/track-record";
 import { WeightSliders } from "@/components/decide/weight-sliders";
-import { formatDateTime } from "@/components/rfp/dates";
+import { eventTime } from "@/lib/format/deadline";
 import { label } from "@/components/rfp/labels";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -147,7 +147,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         {passed ? (
           <Card id="verdict-h" title={label(passed.decision)} bodyClassName="flex flex-col gap-1.5 p-4">
             <p className="text-meta text-muted-foreground">
-              {who(passed.decision_owner_id)} · {formatDateTime(passed.decided_at)} · recorded without a decision package
+              {who(passed.decision_owner_id)} · {eventTime(passed.decided_at)} · recorded without a decision package
             </p>
             <p className="text-table text-pretty">{passed.rationale}</p>
             <p className="text-table">
@@ -238,7 +238,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <>
             {/* The verdict is in the RFP header above; the rail says who, when and why. */}
             <p className="text-meta text-muted-foreground">
-              Recorded by {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
+              Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
               {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
@@ -257,7 +257,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                       <span className="font-semibold">{label(d.decision)}</span>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {who(d.decision_owner_id)} · {formatDateTime(decidedAt(i + 1))}
+                        · {who(d.decision_owner_id)} · {eventTime(decidedAt(i + 1))}
                         {d.override_flag && " · override"}
                       </span>
                     </li>
@@ -272,7 +272,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
-                {overdue ? "Was due" : "Decide by"} {formatDateTime(pkg.decision_due_at)}
+                {overdue ? "Was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
               </p>
             )}
           </>
@@ -364,7 +364,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       <DecideKeys hasForm={canDecide && canWrite} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-table font-normal text-muted-foreground tabular-nums">
-          <span className="font-semibold text-foreground">Decision package</span> · version {pkg.version} · {formatDateTime(pkg.generated_at)}
+          <span className="font-semibold text-foreground">Decision package</span> · version {pkg.version} · {eventTime(pkg.generated_at)}
             {pkgRun && (
               <>
                 {" · "}
@@ -398,7 +398,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
             <Section n={2} id="s-deadline" title="Deadline and SLA" aside={sla.status === "pending_approval" ? <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" /> : undefined}>
               <p className="text-table">
-                {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
+                {pkg.decision_due_at ? `Decide by ${eventTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
               <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay })}</Quiet>
@@ -407,7 +407,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>
                   <span className="text-muted-foreground">
                     {" "}
-                    · authorized by {who(auth.authorized_by)} · {formatDateTime(auth.authorized_at)} · {lower(auth.status)}
+                    · authorized by {who(auth.authorized_by)} · {eventTime(auth.authorized_at)} · {lower(auth.status)}
                   </span>
                 </p>
               )}
@@ -484,7 +484,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     Assigned: <span className="font-semibold">{label(t.assigned_tier)}</span>
                     <span className="text-muted-foreground">
                       {" "}
-                      · {who(t.assigned_by)} · {formatDateTime(t.assigned_at)}
+                      · {who(t.assigned_by)} · {eventTime(t.assigned_at)}
                       {t.override_flag && " · over the suggestion"}
                     </span>
                   </p>
@@ -566,7 +566,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     </TextLink>
                     <span className="text-muted-foreground">
                       {" "}
-                      · {formatDateTime(r.generated_at)}
+                      · {eventTime(r.generated_at)}
                     </span>
                   </li>
                 ))}
@@ -577,7 +577,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     </TextLink>
                     <span className="text-muted-foreground">
                       {" "}
-                      · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {formatDateTime(e.event_at)}
+                      · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
                     </span>
                   </li>
                 ))}
