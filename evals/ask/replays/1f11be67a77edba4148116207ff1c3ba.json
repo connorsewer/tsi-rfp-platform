@@ -1,0 +1,73 @@
+{
+ "key": "1f11be67a77edba4148116207ff1c3ba",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_0GDZ8B1AmgMMkewDYdTYQfGN",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_0GDZ8B1AmgMMkewDYdTYQfGN",
+   "delta": "{\"query\":\"ask_note_add remember team wording note for Signet\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_0GDZ8B1AmgMMkewDYdTYQfGN"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_0GDZ8B1AmgMMkewDYdTYQfGN",
+   "toolName": "act_find",
+   "input": "{\"query\":\"ask_note_add remember team wording note for Signet\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07afa5d4413e39ac006ad2d0abdc8487d29ba39269179fdf4b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6547,
+     "noCache": 3,
+     "cacheRead": 5672,
+     "cacheWrite": 872
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6547,
+     "input_tokens_details": {
+      "cache_write_tokens": 872,
+      "cached_tokens": 5672
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6574
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07afa5d4413e39ac006ad2d0ab22b887d2979c45c0f5704224",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

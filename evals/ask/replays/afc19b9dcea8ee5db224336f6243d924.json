@@ -1,0 +1,93 @@
+{
+ "key": "afc19b9dcea8ee5db224336f6243d924",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04f592cf739ff061006ad2d0cb922087d282718e70432a3fa9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04f592cf739ff061006ad2d0cb922087d282718e70432a3fa9",
+     "reasoningEncryptedContent": "gAAAAABq0tDLi7i33XI5GuZcZUixHPXx8XRcobXFjt41GFjC99ukfAoCESfE2LVRwqiAx7t-hfp04PCd5yO_tIr-Mg0YeQuxLMvmW3VYvLyi9N9Qm4Mk4c8aMY6ClixdqGkDRmc7Gaax1YGtm_WqAWlnp6k0j4uC5c5ZSb8x-jJz6bi-qPKE9pzkTaYjCHG6kFHQTMAcAZi2jEREshXPQVsayw9454HrZKyNg2r6n0v0xSzdPwI6HF5ZMv3JJ_9lNyKtXJYLKAigj-1AhAvHjjxPyOnA-q2-An2SDpz24-xQVP417I4JnQPqVZDxatkG7zn8kd-vr9rzolRWzCEvLK4mCYWoUWCh5_1JzeAa1HFBAMq9JKVYuaGhGwgVur2FDJne3sliKgMkHNYLpsBQSABAqbHgSOSptcEzRmz63R6icGUkljgoEuW72-KMG7bYm8ytxcZBCxjnrE1YfBSquIo_kr3jSuMiPQHt49NvxPM8FZ6zzW6f88yPXr8oO39p-grEnet74GBCR3uSALWn6AnUa5sMFk0SPFu5BhSCdtWJCqIrUPSuODj9bfYIi3w4Qe0MYaby4I4AHppMmNZx59oCdhXY_tsn8Dw-hMWBWw90R8slP6sR769ed5h-XLUU7xZWfIBkphIO1_RDs81AL0jc_EcqK34gRHiqVc57tFyivqDaTPkRJH2upWGbJikyDdZvmneZiM1MIUtt2W1j-Fk0_bZjLpBZB29RmKVVeMtx0bAcItJ9NsygnbNOw_QHXLxeYy7SDzrx6WtZz1Fg4-WFhu07rOSROuFbCUNd0LQX3mkb7c8HQVRbLk8n3bz2n--TtqByGgnUvJ3kUhos2hlNwDN083akhcjH62HMCzjlfPvQ1T87Vp1ntHMls5S2KZDlwocWIQVA8ySANuthUi3gYbiImOA_7nWvXu0ftorOQwjDtXGr2z3ZDr3GOuAKzbC74FfruvSZXhRf-KR3jGAOVnmpQ3wdzYmcehPMhMsgMj7pqkmbgul4BZvpo83q9hgUWUiZITdOmLPzTYD5-g6s6HhkH0eYD0R4kghD8dPSHhfAx03Zhk0Bwf3R80emkwOO53YJ1dJ6GYtcCw05ydkfVNoP6wnQPhf5aw698vUw6CrtXYv2B10ot7uKwH0nUvXYIvzu6Z8l6lE7ACkb7pyDtZz_Sc-5heSJfwLmQU1Qzu8_-NXVFnLb3HFBvkeCVR9Xn2KT4JBr"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04f592cf739ff061006ad2d0cb922087d282718e70432a3fa9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04f592cf739ff061006ad2d0cb922087d282718e70432a3fa9",
+     "reasoningEncryptedContent": "gAAAAABq0tDMQHA6qFmD2IO8odGv4PkQF8I9a2GNqFdoUGuyTwYOLvUcOm5lr1zIRDgNh9tCPxRsAjjIHf3-7uHwVgVToKcjhptTQAQdXrsbF-PuxEXZjFJdueXfdGmcEbmyqkTNjG7pEPylktpylGKxZt5A1BA3czqZ4aF_a6Gfn2VPNKJznl4KfkX0FNX4S7PAQotscP8s7xBmCAwim8_xvD71HuEXvje5SBbpenuUbs25aDZgyOHGrtP7ZlZ2efDN_lfdRKd6h23hPgRdVDLjyX74qY-XalMwp9qNyEDWLrKqs0s2pPl2dJbN-vZrpspCttCqAo0xmHV9dVmy7rGTiOVcAqHmj00uoFwbqSBEPi9zynE5CZgy8i9MvM8pXVR_beP0TN1xSMXutjtYdcVpF6zrYdeFdYJK4sqm92_5BPWHbtiPvmZOmsuc8YHAa8M_wKMjeYF_k5laXb0SKtxc0KAJQcjX8RqicbatfSOI7tXmdgAWxH5UCDVWhj08IbYERLy6Ez2plZtIDqpHJPM1-GU-xp7O3HYN27yh5ZuppodtIl_Nyn_hItaynEpuOHTHKIiTN2W4A9CidUrKRCjGyyzOqAQZg_Ck6FFGwdBe-MiTSX7L8kFegW9Ecp7TzLGhqy25uTHhUvZyrQxq1aeVU0xgnEMMD0AF_EdAv1ViEz7We7crh0YfJ4tL_HJihsdKZF-1im1GRGrkFkFD7HwCFgYT85jnidmzDdNUa-ft6wJfb7HoKmYBrwHWJ2qmyEbK3iEQox14KFePIZY0uYUaBAvevbGKiXKMfY1JVrJfrVvva30WzrBHS5iebmSjxD5suL10Ep0EclIaru-2gJcB4H4T1Zw_0VwLAjYioJcNvQWfqbPJqOfk3GvAZNsfTYtv7EQrTkT3NdaZpH5Kz3lLRBiJt0ePKpPYKtYo6josIrnvmJ4mTYFn_Ff90OiMyWcrAkiW38ZBVmGPlioSSFqhqa6xYIizoaWUYOaKcDhxpCRyfNpPL6gMnWf2BdHUARL__kDSSivddhKXOUY3Iy6uoQoFixuccsE0zL0gHXU6Ay_V01cMidrRe_yny77jtRu3t_APzd4JSzfHhywWh101bRr099BkCr0EMrcr0Y-6IfUCajdS-Hz9DjE4exxYcI-ukSIO2DybX27imLfY0RbRtX2uHy8nVWhipUBxma2ESOc0NPcpiv4jQXwDt22_WCVmQznT7KE2ZMl3pk5C7mYIx7rBxBzss4Y2ytVtx3QZMCSrTRcuMsSZiDdTD-tNJuF6Do09x_pV7xQcCDKxorfkdCyF1bCYqz1lgMvhnxqIZ2HpTJS9oltFXYGGUfw-zTlYpAoFBfw4vBcDbrFtnaOXmTjBUVqg1kQike0fYxppiQNgrvt-TeG5mi3lVGll-rRmvqJgdNVe4PyuAq2HKl_iHig6E7Qxjwh-W335LAEFGFNAyffRo8v0yplq7G8bikyRfXKCRq_Vdr3MZUxFKU6AQ8NAqby24INHDvUhm4uVAC6yi-ZERKLyBCnEwNKQ1cs3ee-ehN9qR3y-Y7KE8lfT9R0MgZJzkFC4gtvzj17GzQAbGfX3fqfHo00CHPfRz2dIDTlhmjrTu5sfgJrI_dLNpbPKzD0EhEvoEx_Xgyj4Co6HpIfvRrEoAH8rA3Wh7cwMGgk15Nz-VzUmt0aZaC_MECQC0ItQi4EQjAhgp4fH_EnQsjH9xi293utiymBrpUVwAlVb9gVA8kplBLiX6zLcaySq6i6T9XZnUHNwnvQMOOfSzT0WdgphlgVpmP-RKgI5e68-N-OxH__pgeDSgyJbV4pOw987URHKxGeYEI2TWYM1FZxHhAqnHgnZlCiyl9Opd5hkNhpa9GYEgoIA8RQiSH1kGiSDhvbXq84j346syd4VCJxoq468ukpqnluS8TjX12EEGd9gVCyPe6NxSZOxwoNeEW170EyijJIMkuqnXB7i0OfGdVgiEc6ybyNCBwJk4GALKyMqo1tJQx9TD5MRSG9i8f9OGCSL6KtRPW6twMelywVZsSyUKcEP76y7lgNA3nujy0eKUo1DLMrOGEtWD6LqBYyL0L1IB3z5ua8jVZ07tC7N1TM3bRNbPE8lrNgptTxN6sZxvMmn0O18bh9XoGUVbis69olmxTU7kGvKF-SgXEm4EaiyW7tyESyrXcENjFk-oJxJ2FMzi6Y2vCh2BTJn1XkcgobCWK2fAMgShUbuwrgLmNdQV9Vf-ZZh_h4pzzlS9rT8GVopMGEj4PximHT0peNawW-kCT_yqHIeqxrjaH5EV7XCppbYibJ1lShMU5B6gkBN4vsny1Zxsenr4sO9flhoDheLNHDSYZm2Wnazg1mfEQwHyCvWuKtICAYhE-A6Rji8dbSb3iHyB1kmiJrtDox4gfERpTbC1PRAxMy8WoaDThSFNGf9GwX1Nr_mrV9thYblqOTgBpVJVPg7MUnFa90X9pkK0vDc0l8CZUSh2Thiv3nXP26RKUt839ndDqyntBm4dPRHXcTfsygq8RxJ_sSycj_XjzXo1NoBGXVMnGwqO7m0p6avyuwcY0E8A7CCvT2LQC1q8-b864ehsPdMvZh7DLQeQn4bQCfce2S1n40cuEnW4yJUOjrYcUXBip_duH0Q47QEbwOiCJsHQ5VM6Tppug=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04f592cf739ff061006ad2d0ccf20087d29bc4506b31b86f4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f592cf739ff061006ad2d0ccf20087d29bc4506b31b86f4c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04f592cf739ff061006ad2d0ccf20087d29bc4506b31b86f4c",
+   "delta": "**Final QA cannot start:** 16 of 20 questions have no approved answer. The Checklist also shows Final QA as not signed off. [[/rfps/⟨id:1⟩/review/final-qa]][[/rfps/⟨id:1⟩/submission]]\n\n- **Compliance rows:** None are recorded as open or failing. The compliance matrix has no rows, and the Checklist marks its mandatory-requirements check met on the basis of **zero** recorded mandatory requirements. [[/rfps/⟨id:1⟩/submission]]\n- **Checklist items not met or not checked:** Every question approved; Final QA signed off; forms and exhibits provided (**not checked**); pricing form in the package; signed forms in the package; package files exported; submission authorized; and receipt recorded. The first five are marked as blocking readiness. [[/rfps/⟨id:1⟩/submission]]\n- **Documents to resolve:** No package item is marked as a pricing form or submission form. The forms-and-exhibits check still needs confirmation because extraction found none; that does **not** establish that none are required. [[/rfps/⟨id:1⟩/submission]] The package lists only the main RFP, while its retention question refers to Exhibit Q; Exhibit Q is not among the listed files. [[/rfps/⟨id:1⟩/package]][[⟨id:42⟩]]\n- **Buyer Q&A waiting:** None are recorded as waiting on the buyer. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04f592cf739ff061006ad2d0ccf20087d29bc4506b31b86f4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04f592cf739ff061006ad2d0ccf20087d29bc4506b31b86f4c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10895,
+     "noCache": 3,
+     "cacheRead": 9336,
+     "cacheWrite": 1556
+    },
+    "outputTokens": {
+     "total": 587,
+     "text": 491,
+     "reasoning": 96
+    },
+    "raw": {
+     "input_tokens": 10895,
+     "input_tokens_details": {
+      "cache_write_tokens": 1556,
+      "cached_tokens": 9336
+     },
+     "output_tokens": 587,
+     "output_tokens_details": {
+      "reasoning_tokens": 96
+     },
+     "total_tokens": 11482
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04f592cf739ff061006ad2d0ca927c87d2b33dd07720fc0793",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

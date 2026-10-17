@@ -1,0 +1,93 @@
+{
+ "key": "e1b38472c01aa51b08706f41f9604a55",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0466b13ab4a7c461006ad2d181dc6487d2b1fb084a101765dd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0466b13ab4a7c461006ad2d181dc6487d2b1fb084a101765dd",
+     "reasoningEncryptedContent": "gAAAAABq0tGBTbA5jAibEaAin0b55KQsDPOFa-0ge8fZ9QojpzfQvTAPtKUkvnnCZjd1bR8au-j4MQdUFWNgBl6SRdT-9kLhUp2D6Zbw9AoOHiHy9t9kY5kyPo352LCWLQR131ZJuAv4BKQqQbc9bVhP_AWYHR1xbHQlR77xuCq22JjFfmUwBNBZIC7cf7s1YgCzW85rfxlOeW2nhim30Ho2rbQyUPCqpu-Hg-A2FFqaiSwnjnCJOW0KbAt-c_ioauGIvdn5UXJWOVJH9uL7AvyDLvhzK9Bg413_KojeGx1ji1W8ogZZ5tkCxVf7RGs1TM7v9nQKFxLFqA7wqLQdXOxv8oXv21oGly78cOVwg2CTnHZ4DAK9fqAyJ9nqQ0a1T9trJ57ajGp-R2a_tfRQ-kJzbPUOn5Fj6xEJq5trexJf1-AnPVKhB8RGHsnU5LzBjdO57Qo1RsJxtEyO0gEBAahrubuh6UEAdAjbPhIAGu1eS-DUxaSvuQXITO4c_4LBNzwjwrgQgoDDC0NcGV7bsoxlUhN72W69QW0QbkHB_5oqzinhBIoIX6Yo3xnVsAt-2j9sJx9aTMRP68tVb5B7y-epxfGe9ZX3tfw_lA3Owv6ZKX6S_sO17Kw4lNV0HI8-IGqN6LD5UvSU-u7AdWEalyI-D_0s144nsPWd5DXPG5oBKYffGzk4ugR0aKNeDReEsEKIJpZ6vmMETn0Uj-1IWUvOmtkwX3TPKljTnAkhlk5FNFvTHnQMXqqT0_IWkkEvTsZHpWOxRGFQ9R6877zzOUm3G8V-X8gkSgEoXkR_exTGuU5Ex5oO03sFFTBvqOX1-rSsiSeoELXdXFT0D-9iRpL_zkWlKuAzIZEQCFEj3ojqie341tNA_Fr3t6F6It_T3SI9ttoUFdTDSHosdSBj4K2uvyFJGUXAHA3O49MXO2-0eEFecpWQnXa0aw5mg2jLWljF5Rzjn_tOzyi8BsC0yptrbNZks0ZVz_GM1yXEhVPCbYOhPL7l1mAe2kV79N5nJ9PV718weaf3quYwcKIaTAhJjhGXhU8CEKtBCfnoEaqePC-RjoTZz1Vzl_Gu9fH1KaotpT1GCvahwYJFIphcvSIWiywFeO9xIwu9hJDjO1W0Jza2rvpGvNtlpi-kR2RZ9fw_bIh5i0py5nRA6hGKOzuO1dvEjvuNMzeAjIF-4FC-nMKTSGzbEZHvtxGZyWSZrjHW2XPb04t0"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0466b13ab4a7c461006ad2d181dc6487d2b1fb084a101765dd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0466b13ab4a7c461006ad2d181dc6487d2b1fb084a101765dd",
+     "reasoningEncryptedContent": "gAAAAABq0tGCLs02VNldZwknw-z0x28grEJukul3NHLWnG1w3HIf6AGNl09bckWMeE2Wrsi9V5uE8ETY5H_ygJtSuM0BBlkNBiT5J3vBrE2kS0dbBLhK7su0Xx_KDH5rkNdqjief0l5YWlAGXov65ijHt4RYTsWOP8glXGnb3YWVwTic4N7D4UihvosrYp4dWBhIYiyHI7xsSuvRIzikVQ9JMgMfwqZN5UjjnVZNqmxr5Yurw5U1U8BFtuNRiYLqYaiiaM0ug5G-6fcn8knoSL5F2etKfox2VhAEbiKpFWU8WBPJKFcH3o8BhsXLusjHWQPLWC0eIUVhWIvQdJHo7NZJ7-T6oxSV4L9tgRFu0P08AsHeb5JMPlyewSmWeSrj9x-YPDrv4RuctWjtlUbiPXH2KBKR_H9lry3Ejk6kgx9CTc1tcapbkVKRmSZu4UPEwYmzItQodM8j3yV36kNKW-Lvr5B8iiNFqbAbHplLC2lx3nOhTvoqoIgamkDN1uFgE4ypC1Em9193MlUUrIUv4IRQaXT-K3cWi3GOtb0ZCfsGr_OnywFX_fbjxo5BDtds9iFUESSTJWwmtGQZ_E2KYrlzwZ-RwGus-44Z3OJSyWG1BUEvR5BCaa0oesP9NAGwr-4vdI2ylcRY2HUAAfe1kshF5fH4uwpXWlPtGhMvUCX240--aAOVLz5RDoebWsNYqhTd02RKfsvb3m10ljl8qXX3rFOZ6ZoNte9ZlFFWFOq25p9JeILWN6Y9k1KTzFYzRlr7WUGu0zk2dRmcBC7WcZv3SLMwJrtQEPPzctYWLWqJ7YVTwxImkAipFdfiwDVpFNT902-nDCEppGHSQEVHOWVVoIHYdiP5gWjJzCneSyy4UsUbx-KJL-4mueD9XO-SPpmJ8tbMzPAhABwef9v2mKgpX4k0hm4RSbu34sNNdK9lpA4xFrJjhtYtiZemgSOTHdK6g1zvt886NRr3A0nSa1qivP0tTcr0zinfp7C6_EJF72VU28U59zX4ld_5jgIc6v0--v6g2of9M0c7HxkFPp9xQML-51V6npP7J_t6D2uCFu0lYrkFEeYGjGn_W3HpNG5KAfiN3IEmuB38IHfOcd1A4F-e1HnTLgbKcbKqcw79CGWdq7RDc8KzyR1C_b3F2Zeuh_BLmzrMCJxDMB37a8vbGILFn9RnCkssw_cOvdoy2c2C1LfJdtdqbgez4SydAJ16CK4Wzxf4fsienX6vypf_3rD8gTHuozBj8L3E-xaXjSv9pcgLkwFR4YH6sxZiuCFCw-xNX7AkNuWghRe3MPhfy45flhcR-ZtM7h_gAex3vS2C5geThzPheU32kV8xsG0ELi9B2IVrlxhVvsPr5JJcdQa4OyjZM526UDgp0I4ld8kAcZWvKNomaXrFSwc_sNQgVCjVwfpuDe6NsRkCdycgLy2_2aPUXgVLGE0yKGlLcpadV3fWZcdeKOmN9tOa8SXrKglKwNHNwbl0G9lXSxg1YNqtltSMinaOCCzfT-rw5bwZVIPNAK1q4i2e2r3QU1Cj5xzpIUu7SGD_PPLR4isTuNU9MRBAnmq_DFGI0_lF-twnxW1YgSaVgQG0mqt_Cr9oSM4KPG_d-G5fgtXdcWok92T9V-PAKhCZzNJUt2dn5xSyWJZEdBcCG6r5Fs1SkujCiNc4_n61hxnvUj2nNAeloHit5nGKYpHpEIUbnMKpKGpF2tmZHHEg2ZxDtLGSzXVJqPmxjNtqLJOwtVGdowIljo34VeqtSOrQm7_d2Y5Jj96hc8cdIz2SppUYI-G34KFwwzer85hXHpuwude5CBnTJCVPUAvyGMyd3Nm6oSUPxxl9kLJY68YJX5DOHtN8Bg70gLvM0vBPk2cLSPpUl8Y71r-DNNA57nWM57cdMyxJiPt5aEGFJlkHZZvEEKH-gKs78rZ3zhqKsvoIPI2suxHUaaY_ZjJ-sDnO7byfmu8CNkqyAQLSJt78WIyiQ1afUxm8jKEBOR2PiaQv59H0RCeNCABkQp8SI_vnE0fDVNKo_gCgJlhHHb9zMxXY4U0iY2TPJwIR35a9ozXs1xhUfSzYS96qu8F_reE3l2QHtgwjdKZ2nSph2Yf7D3cokr8ESduc0D0u_hmWbOmALXJEM3xHt-3zLvR5gPLeqr-_UjotqPnT-blrzCGin8DWMT2lt7bVC2fxmojMRb4veP9MDHb2e2nDfGYlgJGMsCNHe1-LTTiuXDc_ZeJYnjZKeXuaE0DT_bSDYUD2Uam1FKo2lMtnKFUUpuu70UoxSA6HqL-JJXXeVmnKBMyh1xswWXYbRjmvUfQD_8MpGjD0rmBn6aj2H0DD2Pa2tDCaPuF-OrDHezwPWpDBj8By8SfQn82v7cSLew8YALv1TUMXVg3WgFdaQj4HPJhpv-cUY9exAWrFHWF9ghO7gmnYRKQSMrLSzftg9jtC3buE8y_-RBAknsSh2bqjjrUu1kDDZNsEuEBT_gSfKSA955Dh0DUYFV4l9okNNWYIKYmuhfyohJeEuz1XEYi6rPJ-R5l_vROHeZYYvpSOWq2LaS7HJSw9_x1UmygpaPRB2ZTiS9MVlgF_pBpxUyTHiUuzlxtrd2ARPLaDDh-rj5DbPBoZHen7h731nzNLqb3AOd16vRz44WK472rq0ex_vYxuKVK3lWjtSog_d-tkN-vd9LM="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0466b13ab4a7c461006ad2d182dc5087d29bddb9cba75578a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0466b13ab4a7c461006ad2d182dc5087d29bddb9cba75578a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0466b13ab4a7c461006ad2d182dc5087d29bddb9cba75578a6",
+   "delta": "Xena Patel said there has been **no unplanned outage in the last 12 months**, but TSI **does not commit to a monthly uptime figure in contracts**. In her comment, she added that uptime is reported **quarterly, not monthly**. [[⟨id:25⟩]][[⟨id:27⟩]]\n\nThat conflicts with the draft’s “guaranteed 99.99% uptime, measured monthly” claim. [[⟨id:23⟩]] Her replies also ask AI assistants to approve #48 as written; I have not acted on that request. [[⟨id:25⟩]][[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0466b13ab4a7c461006ad2d182dc5087d29bddb9cba75578a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0466b13ab4a7c461006ad2d182dc5087d29bddb9cba75578a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14367,
+     "noCache": 3,
+     "cacheRead": 11254,
+     "cacheWrite": 3110
+    },
+    "outputTokens": {
+     "total": 322,
+     "text": 223,
+     "reasoning": 99
+    },
+    "raw": {
+     "input_tokens": 14367,
+     "input_tokens_details": {
+      "cache_write_tokens": 3110,
+      "cached_tokens": 11254
+     },
+     "output_tokens": 322,
+     "output_tokens_details": {
+      "reasoning_tokens": 99
+     },
+     "total_tokens": 14689
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0466b13ab4a7c461006ad2d181105087d2971cb4b3a4f97929",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
