@@ -59,19 +59,42 @@ export function Decision({ verdict, closed, name, brief, analysis, rfpId }: { ve
 function AnalysisLine({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpId: string }) {
   const eligibility = analysis.dimensions.find((d) => d.key === "eligibility")?.level;
   const risk = analysis.dimensions.find((d) => d.key === "risk")?.level;
-  const parts = [eligibility, risk && `Risk ${risk.toLowerCase()}`, analysis.stale && "Fields or gates changed since"].filter((p): p is string => !!p);
-  return (
-    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-divider pt-3 text-table text-muted-foreground">
-      <SystemMark />
-      {parts.map((p) => (
-        <span key={p} className="after:ml-2 after:content-['·']">
-          {p}
-        </span>
-      ))}
-      <TextLink href={`/rfps/${rfpId}/decision`} inline>
-        Open Decision
+  const decision = `/rfps/${rfpId}/decision`;
+  const tier = analysis.tier ? (analysis.tier.assigned ? `Support tier ${analysis.tier.assigned}` : "Support tier not assigned") : null;
+  const themes = analysis.themes.length;
+  // Decision owns the tier and the read; the plan owns the win themes. Each stays one link away from here.
+  const items: React.ReactNode[] = [
+    eligibility,
+    risk && `Risk ${risk.toLowerCase()}`,
+    analysis.stale && "Fields or gates changed since",
+    tier && (
+      <TextLink href={`${decision}#s-tier`} inline>
+        {tier}
       </TextLink>
-    </p>
+    ),
+    themes > 0 && (
+      <TextLink href={`/rfps/${rfpId}/plan`} inline>
+        {themes} win {themes === 1 ? "theme" : "themes"}
+      </TextLink>
+    ),
+    <TextLink key="open" href={decision} inline>
+      Open Decision
+    </TextLink>,
+  ].filter(Boolean);
+  return (
+    <div className="flex items-baseline gap-2 border-t border-divider pt-3 text-table text-muted-foreground">
+      <SystemMark />
+      {/* The wrapper clips each line's first separator, so a wrapped line never starts or ends with a dot. */}
+      <div className="min-w-0 overflow-hidden">
+        <ul className="-ml-3 flex flex-wrap gap-y-0.5">
+          {items.map((it, k) => (
+            <li key={k} className="relative pl-3 before:absolute before:left-0 before:w-3 before:text-center before:content-['·']">
+              {it}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
