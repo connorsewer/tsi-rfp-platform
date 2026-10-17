@@ -400,7 +400,7 @@ Hue, icon shape and words each carry the verdict alone, so the chip reads in gra
 
 ### Setting row
 
-`SettingRow` (`src/components/tsi/setting-row.tsx`) is every row of a setting, on Team, Agents and System: the label with one line of help under it at the start, the control or value in a fixed 280 px column at the end, `divider` between rows, one row height. Below `@md` the value stacks under the label, left-aligned. A long value wraps in its column, never clips. A page does not draw its own label-and-value row. A page whose one section is empty or refused draws `EmptyCard` (`empty-state.tsx`): the section's band, the sentence and its act in the body.
+`SettingRow` (`src/components/tsi/setting-row.tsx`) is every row of a setting, on Team, Agents and System: the label (a fixed 220 px column) with one line of help under it, the control or value left-aligned beside it, taking the rest of the width, `divider` between rows, one row height. Below `@md` the value stacks under the label, left-aligned. A long value wraps in its column, never clips. A page does not draw its own label-and-value row. A page whose one section is empty or refused draws `EmptyCard` (`empty-state.tsx`): the section's band, the sentence and its act in the body.
 
 ### Confidence meter
 

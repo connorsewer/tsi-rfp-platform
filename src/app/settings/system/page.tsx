@@ -139,14 +139,16 @@ export default async function SystemSettingsPage() {
       <PageHeader
         title="System"
         meta={
+          <span className="flex flex-col gap-1">
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>
-            {demo && <span>Demo data: the numbers on Insights are not TSI&rsquo;s</span>}
             {workingRow && workingRow.ceiling_usd > 0 && (
               <>
                 <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${usd(workingRow.spent_usd)} of ${usd(workingRow.ceiling_usd)}`} barClassName="w-16" />
               </>
             )}
+          </span>
+          {demo && <span className="text-meta">Demo data: the numbers on Insights are not TSI&rsquo;s.</span>}
           </span>
         }
       />

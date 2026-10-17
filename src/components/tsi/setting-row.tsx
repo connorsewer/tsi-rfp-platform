@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * One row of a setting (S-15): the label, with its help under it, at the start; the control or the
- * value in a fixed 280 px column at the end, so every card on a settings page lines up the same way.
+ * value beside it, left-aligned, taking the rest of the width, so every card on a settings page lines up the same way.
  * Below @md the value stacks under the label, both left-aligned. Rows are `<li>`s inside a `<ul>` the
  * page draws, split by `divider`; a long value wraps in its column rather than clipping.
  *
@@ -26,7 +26,7 @@ export function SettingRow({
 }) {
   const Label = htmlFor ? "label" : "span";
   return (
-    <li className={cn("flex min-h-(--row-h) flex-col items-start gap-1 border-b border-divider py-2 text-left text-table last:border-b-0 @md:grid @md:grid-cols-[minmax(0,1fr)_17.5rem] @md:items-center @md:gap-x-4", className)}>
+    <li className={cn("flex min-h-(--row-h) flex-col items-start gap-1 border-b border-divider py-2 text-left text-table last:border-b-0 @md:grid @md:grid-cols-[13.75rem_minmax(0,1fr)] @md:items-center @md:gap-x-4", className)}>
       <div className="flex min-w-0 flex-col gap-0.5">
         <Label {...(htmlFor ? { htmlFor } : {})}>{label}</Label>
         {help && <span className="text-meta text-pretty text-muted-foreground">{help}</span>}

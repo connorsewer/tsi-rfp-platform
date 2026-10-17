@@ -127,7 +127,7 @@ export default async function SettingsPage() {
               {/* The variable is for whoever runs the server; it sits in the tooltip. */}
               Off.{" "}
               <Tip plain text={"Railway variable SIGN_IN=on"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                A super admin turns this on
+                Whoever runs the server turns this on
               </span></Tip>
               . The first person to sign in with the admin password becomes the super admin and invites the rest here.
             </p>
