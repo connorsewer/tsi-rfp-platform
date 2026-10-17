@@ -191,10 +191,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               {places.viaWord.length > 0 && questionnaires.length > 0 && (
                 <FileRow
                   name="Word, then the buyer&rsquo;s spreadsheet"
-                  what={
-                    <>
-                      {countLocale(places.viaWord.length, "answer")} {places.viaWord.length === 1 ? "is" : "are"} worked in Word first. 1. Download {places.viaWord.length === 1 ? "its" : "their"} working copy, which names each answer&rsquo;s sheet and cell. 2. Upload the edited copy under For editing and accept the changes. 3. Download the spreadsheet below.
-                    </>
+                  what={<>{countLocale(places.viaWord.length, "answer")} {places.viaWord.length === 1 ? "is" : "are"} worked in Word first:</>}
+                  line={
+                    <ol className="text-meta list-decimal pl-5 text-pretty text-muted-foreground">
+                      <li>Download {places.viaWord.length === 1 ? "its" : "their"} working copy, which names each answer&rsquo;s sheet and cell.</li>
+                      <li>Upload the edited copy under For editing and accept the changes.</li>
+                      <li>Download the spreadsheet below.</li>
+                    </ol>
                   }
                 >
                   {word && (
