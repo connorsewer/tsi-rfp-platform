@@ -186,7 +186,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row: Suggested owners (the tab says the same), "N entries matched to M experts by topic and line of business".
   - Card "By expert": one line on where matches come from, then a group per expert with its entries and Assign. Empty: the band says why and links to the Library or the expert list.
-  - Card "Topics with no expert", only when topics have none: the topic count in the band, each topic a row (link, "N entries"), one line on adding experts. Entries with no topic are in the facts line. With no groups and topics listed, the empty "By expert" card is left out.
+  - Card "Topics with no expert", only when topics have none: the topic count in the band, each topic a row (link, "N entries"), and "Open the expert list" as a secondary button in the band. Entries with no topic are in the facts line. With no groups and topics listed, the empty "By expert" card is left out.
 - **Not here:** The expert list and subject areas are People's. Each entry's owner is shown on the entry.
 - **Budget at 1280:** Two cards at pane width. One primary per group, one batch act in the band.
 

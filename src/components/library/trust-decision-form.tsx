@@ -4,7 +4,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useId } from "react";
 import { FormError } from "@/components/tsi/form-error";
-import { ActFooter, ReasonField } from "@/components/tsi/human-act";
+import { ActFooter, REASON_HELP, ReasonField } from "@/components/tsi/human-act";
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,11 @@ export interface TrustChoiceRow<C extends string> {
   before?: string;
   /** Said after it: "Entries a check flagged are left for their own page." */
   after?: string;
+}
+
+/** The line that says what a choice does: the host's lead-in, the spec's own words, the host's tail. */
+function consequenceOf<C extends string>(c: TrustChoiceRow<C>): string {
+  return [c.before, c.spec.hint, c.after].filter(Boolean).join(" ");
 }
 
 /** What the decision still needs, in words, or null when it can record. */
@@ -53,6 +58,7 @@ type FieldsProps<C extends string> = {
 /** The decision's fields without its footer, for a host whose act bar carries "Records as" and the button (Today). */
 export function TrustDecisionFields<C extends string>({ choices, choice, onChoice, conditions, onConditions, note, onNote, noteNeeded, error, keyHints = false, lead, extra, className }: FieldsProps<C>) {
   const id = useId();
+  const picked = choices.find((c) => c.value === choice) ?? null;
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {lead}
@@ -63,7 +69,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
         <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => onChoice(v as C)} className="flex flex-col">
           {choices.map((c, i) => {
             const on = choice === c.value;
-            const consequence = [c.before, c.spec.hint, c.spec.needs === "note" ? "A note is required." : "", c.after].filter(Boolean).join(" ");
+            const consequence = consequenceOf(c);
             // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
             return (
               <Tip key={c.value} plain text={on ? (keyHints ? `Key ${i + 1}` : undefined) : [consequence, keyHints ? `Key ${i + 1}` : ""].filter(Boolean).join(" ")}>
@@ -76,13 +82,18 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
                   </Radio.Root>
                   <span className="min-w-0">
                     <span className="block text-body">{c.spec.label}</span>
-                    {on && <span className="block text-meta text-pretty text-muted-foreground">{consequence}</span>}
                   </span>
                 </label>
               </Tip>
             );
           })}
         </RadioGroup>
+        {/* What the picked choice does, once, under the list; nothing before a pick. */}
+        {picked && (
+          <p aria-live="polite" className="px-2 text-meta text-pretty text-muted-foreground">
+            {consequenceOf(picked)}
+          </p>
+        )}
       </div>
 
       {choice && choices.find((c) => c.value === choice)?.spec.needs === "conditions" && (
@@ -96,7 +107,8 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
 
       {extra}
 
-      <ReasonField id={`${id}-note`} optional={!noteNeeded} value={note} onChange={onNote} textareaClassName="min-h-20" />
+      {/* The label never says "required" (DESIGN.md: no marker means needed); "(optional)" only once a choice that allows a blank is picked. */}
+      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? `A note is required. ${REASON_HELP}` : undefined} value={note} onChange={onNote} textareaClassName="min-h-20" />
 
       {error && <FormError>{error}</FormError>}
     </div>

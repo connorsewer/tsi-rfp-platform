@@ -5,6 +5,8 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { UserRound } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
@@ -67,7 +69,12 @@ export default async function SuggestedOwnersPage() {
         </Card>
       )}
       {uncovered.length > 0 && (
-        <Card id="unmapped-h" title="Topics with no expert" meta={countGrouped(uncovered.length, "topic")}>
+        <Card
+          id="unmapped-h"
+          title="Topics with no expert"
+          meta={countGrouped(uncovered.length, "topic")}
+          actions={<Link href="/settings/people" className={buttonVariants({ variant: "outline", size: "sm" })}>Open the expert list</Link>}
+        >
           <ul className="divide-y divide-divider text-table">
             {uncovered.map(([d, n]) => (
               <li key={d} className="flex items-baseline justify-between gap-3 px-4 py-2">
@@ -78,9 +85,6 @@ export default async function SuggestedOwnersPage() {
               </li>
             ))}
           </ul>
-          <p className="border-t border-divider px-4 py-3 text-meta text-muted-foreground">
-            Add someone for these topics to the <TextLink inline href="/settings/people" className="text-meta">expert list</TextLink> to get suggestions for them.
-          </p>
         </Card>
       )}
     </PageFrame>

@@ -6,7 +6,7 @@ import { usdFine } from "@/lib/format/money";
 import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
@@ -48,6 +48,20 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
   const [text, setText] = useState(c.text);
   // Once editing, the words are checked again when they're added; before that, the flags hold.
   const held = c.flags.length > 0 && !editing;
+  // A held answer sits in a bounded block under its blockers; it opens in place.
+  const [whole, setWhole] = useState(false);
+  const [cut, setCut] = useState(false);
+  const words = useRef<HTMLDivElement>(null);
+  const bounded = held && !whole;
+  useLayoutEffect(() => {
+    const el = words.current;
+    if (!el || !held || whole) return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [held, whole, c.text]);
 
   const [dismissing, setDismissing] = useState(false);
   // Which act is running, so its button alone shows the Spinner.
@@ -160,8 +174,15 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <div className={cn("max-w-measure font-reading text-reading text-pretty", held && "max-h-48 overflow-y-auto")}>
-          <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
+        <div className="flex flex-col gap-1.5">
+          <div ref={words} className={cn("max-w-measure font-reading text-reading text-pretty", bounded && "max-h-48 overflow-hidden")}>
+            <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
+          </div>
+          {held && (cut || whole) && (
+            <Button size="sm" variant="link" className="h-auto w-fit px-0" aria-expanded={whole} onClick={() => setWhole((w) => !w)}>
+              {whole ? "Show less" : "Show the whole answer"}
+            </Button>
+          )}
         </div>
       )}
 

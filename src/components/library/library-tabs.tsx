@@ -16,6 +16,7 @@ const TABS = [
 ] as const;
 
 /** The Library views that are not an entry's id, so `/content/<id>` is an entry. */
+// A new /content/<view> route must be added here, or its page is read as an entry (and /content/<view> would show the entry tab row).
 const NOT_ENTRY = new Set(["review", "inbox", "facts", "owners", "search", "changes", "export", "hits", "word"]);
 
 /** An entry's own page, `/content/<id>`: a page under Entries, so it keeps the row with Entries marked (rule 16). */
