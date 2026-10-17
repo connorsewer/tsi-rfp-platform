@@ -22,7 +22,8 @@ import { exhibitsOf } from "@/lib/exhibits/read";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
 
@@ -104,6 +105,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const anyExhibits = exhibits.length > 0 || exhibitsOf(db, rfp_id).length > 0;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
+  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
+  const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
+  const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
@@ -155,9 +159,23 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   </a>
                 )}
               </FileRow>
+              {frame && (
+                <FileRow
+                  name="Branded proposal"
+                  what={proposalNow ? "The whole package in the branded template." : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
+                  tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
+                  line={proposalNow ? <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink> : undefined}
+                >
+                  {word && (proposalNow || proposalEarly) && (
+                    <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      {proposalNow ? "Download .docx" : "Download as a draft"}
+                    </a>
+                  )}
+                </FileRow>
+              )}
               {(exhibits.length > 0 || anyExhibits) && (
                 <FileRow name="Exhibits" what={exhibits.length ? packageWords(exhibits) : "None tied to a question yet."}
-                  tip={exhibits.length ? undefined : "Tie an exhibit to a question on the Exhibits page and it goes out with the response."}>
+                  tip={exhibits.length ? undefined : "Tie an exhibit to a question on Submit › Exhibits and it goes out with the response."}>
                   {word && exhibits.length > 0 && (
                     <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .zip

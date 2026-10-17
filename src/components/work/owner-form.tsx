@@ -159,7 +159,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
       {controlled || bare ? null : compact ? (
         <DialogTrigger className={LINK_ALONE}>{owner_id ? "Change" : "Assign"}</DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign owner"}</DialogTrigger>
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign an owner and lead"}</DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>

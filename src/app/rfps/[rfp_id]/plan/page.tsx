@@ -384,6 +384,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 : "Not in the package"}
           </dd>
           {questionsFound && <dd className="text-meta text-muted-foreground">Found in the package, not yet confirmed</dd>}
+          <dd className="text-meta">
+            <TextLink href={`/rfps/${rfp_id}/qa`}>Buyer Q&A</TextLink>
+          </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Submission method</dt>

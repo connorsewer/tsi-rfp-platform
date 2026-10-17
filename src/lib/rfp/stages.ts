@@ -36,7 +36,13 @@ export const STAGES: Stage[] = [
       { path: "decision", label: "Decision" },
     ],
   },
-  { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, and who owns what", sub: [{ path: "plan", label: "Plan" }] },
+  { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, who owns what, and the questions to ask the buyer",
+    sub: [
+      { path: "plan", label: "Plan" },
+      // D-251: what TSI asked the buyer and what came back, beside the questions deadline the plan shows.
+      { path: "qa", label: "Buyer Q&A" },
+    ],
+  },
   {
     key: "draft",
     label: "Draft",
@@ -54,15 +60,13 @@ export const STAGES: Stage[] = [
   {
     key: "review",
     label: "Review",
-    about: "Approve answers, get experts' confirmations, check the buyer's Q&A and addenda, and sign off final QA",
+    about: "Approve answers, get experts' confirmations, and sign off final QA",
     sub: [
       // Its own view of the answers waiting for approval, so a filter change keeps Review lit.
       { path: "review/approve", label: "To approve" },
       // One row for Review.
       { path: "review", label: "Expert questions" },
       { path: "review?view=packets", label: "Reviewer packets" },
-      // D-102: what TSI asked the buyer and what came back, beside the addenda, checked at Review.
-      { path: "qa", label: "Q&A" },
       // Final QA is the last read of the whole response, so it closes Review.
       { path: "review/final-qa", label: "Final QA" },
     ],
@@ -70,10 +74,12 @@ export const STAGES: Stage[] = [
   {
     key: "submit",
     label: "Submit",
-    about: "Export, authorize and record the receipt",
+    about: "Export the files, add the exhibits, authorize and record the receipt",
     sub: [
-      { path: "submission", label: "Checklist" },
+      // D-251: every file that leaves the app is on Export; the exhibits go in with it; the checklist closes Submit.
       { path: "export", label: "Export" },
+      { path: "exhibits", label: "Exhibits" },
+      { path: "submission", label: "Checklist" },
     ],
   },
   { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief" }] },
@@ -87,7 +93,7 @@ export const OVERVIEW_PATH = "overview";
 
 /**
  * The header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
- * the buyer's Q&A. Their full views are stage views now (Triage, and Q&A under Review).
+ * the buyer's Q&A. Their full views are stage views now (Triage, and Buyer Q&A under Plan & assign).
  */
 export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "qa"].map((path) => STAGES.flatMap((s) => s.sub).find((v) => v.path === path)!);
 
@@ -98,7 +104,7 @@ export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "q
  */
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
-  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH, "exhibits"]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
+  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
   const q = new URLSearchParams(search);
   let best: { stage: Stage; sub: SubView; score: number } | null = null;
   for (const stage of STAGES) {

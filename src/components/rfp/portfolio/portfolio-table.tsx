@@ -89,7 +89,7 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
         </DropdownMenuItem>
         {acts.onOwner && (
           <DropdownMenuItem onClick={() => acts.onOwner?.(row.rfp_id)}>
-            Assign owner <DropdownMenuShortcut>A</DropdownMenuShortcut>
+            Assign an owner and lead <DropdownMenuShortcut>A</DropdownMenuShortcut>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>

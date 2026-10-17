@@ -41,7 +41,7 @@ export function PageHint({ className }: { className?: string }) {
   };
   return (
     <div role="note" className={cn("flex min-w-0 items-center gap-2.5 rounded-sm bg-blue-soft py-1.5 pr-1.5 pl-2 text-table text-foreground", className)}>
-      <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="xs" />
+      <IconTile icon={PLACE_ICONS[place]} neutral hue={PLACE_HUE[place]} size="xs" className="bg-surface" />
       <p className="min-w-0 flex-1 text-pretty">
         {hint.text}
         {hint.href && (

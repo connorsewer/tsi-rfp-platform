@@ -9,5 +9,5 @@ import { PLACE_ICONS } from "./nav";
 /** D-206 (DESIGN.md rule 1): a page title is led by its place's icon tile; inside an RFP there is none. */
 export function PlaceTile() {
   const place = placeFor(useAddress());
-  return place ? <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="md" /> : null;
+  return place ? <IconTile icon={PLACE_ICONS[place]} neutral hue={PLACE_HUE[place]} size="md" /> : null;
 }

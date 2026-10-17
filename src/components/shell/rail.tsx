@@ -125,7 +125,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                         narrow && "justify-center px-0",
                       )}
                     >
-                      <IconTile icon={Icon} hue={PLACE_HUE[item.place]} size="xs" />
+                      <IconTile icon={Icon} neutral hue={PLACE_HUE[item.place]} size="xs" />
                       {!narrow && <span className="truncate">{item.label}</span>}
                       {!narrow && showCount && (
                         <span className={cn("ml-auto text-meta tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>

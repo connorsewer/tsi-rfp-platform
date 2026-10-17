@@ -92,7 +92,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [saving, startSave] = useTransition();
-  const [downloading, startDownload] = useTransition();
+  const [continuing, startContinue] = useTransition();
   const ids = { template: useId(), signer: useId() };
   const tpl = templates.find((t) => t.id === s.template) ?? templates[0];
   const missing = new Set(dirty ? [] : unfilled.map((u) => u.field).filter((f): f is string => !!f));
@@ -195,26 +195,22 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Button
               type="button"
               variant="outline"
-              pending={downloading}
+              pending={continuing}
               onClick={() =>
-                startDownload(async () => {
+                startContinue(async () => {
                   if (dirty && !(await persist())) return;
-                  // A file, not a page: the browser saves it and the page stays.
-                  const a = document.createElement("a");
-                  a.href = `/rfps/${rfpId}/drafting/proposal/file`;
-                  a.download = "";
-                  a.click();
+                  router.push(`/rfps/${rfpId}/export`);
                 })
               }
             >
-              Download the proposal
+              Continue to Export
             </Button>
           )}
         </div>
         <div className="hidden @4xl:block">{saved}</div>
         {canDownload && (
           <>
-            <p className="text-meta text-pretty text-muted-foreground">Download saves your changes first. {fileName}</p>
+            <p className="text-meta text-pretty text-muted-foreground">Continue saves your changes first, then the file is on Export. {fileName}</p>
             {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
             <details className="group">
               <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
