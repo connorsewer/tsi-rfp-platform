@@ -137,17 +137,23 @@ export function DocumentView({
     );
   }
 
+  const countLine = (
+    <>
+      {print ? `${template} template` : total - drafted > 0 ? `${total - drafted} not drafted` : "Every answer has a draft"}
+      {!print && draftAll?.running && " · drafting the rest now"}
+    </>
+  );
   return (
     <div className="@container flex w-full min-w-0 flex-col gap-4">
       {/* D-3, D-7: the count line says the norm once ("82 not drafted"); the stage bar owns the drafted count, so no "x of y". Rows that are not drafted say nothing of it. */}
       <div className="flex flex-col gap-1">
-        <p className="text-meta text-tertiary tabular-nums">
-          {print ? `${template} template` : total - drafted > 0 ? `${total - drafted} not drafted` : "Every answer has a draft"}
-          {!print && draftAll?.running && " · drafting the rest now"}
+        {/* With the brief inline, the count leads its one counts line; the plain count shows only where the brief moves to the outline rail. */}
+        <p className={cn("text-meta text-tertiary tabular-nums", brief && !print && (outline ? "hidden @4xl:block" : "hidden"))}>
+          {countLine}
         </p>
+        {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
         {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
         {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
-        {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} className={cn(outline && "@4xl:hidden")} />}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented
