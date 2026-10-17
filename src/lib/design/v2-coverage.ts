@@ -68,6 +68,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "settings/system": "v2",
   "settings/system/activity": "v2",
   "settings/system/ask-flags": "v2",
+  "settings/system/cases": "v2",
   "settings/system/labels": "v2",
   policy: "v2",
   "r/[token]": "v2",

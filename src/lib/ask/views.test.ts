@@ -23,6 +23,7 @@ const NO_VIEW: Record<string, string> = {
   "/welcome/[token]": "an invite: the token is a credential, and Ask never reads one",
   "/r/[token]": "a review link: the token is a credential, and Ask never reads one",
   "/settings/system/labels": "labelling the sentence check: each label must be the person's own read (D-116); System's view has the counts",
+  "/settings/system/cases": "redirects to /settings/system/labels (next.config.ts), whose labelling is the person's own read",
   "/settings/system/ask-flags": "a super admin judging Ask's own flagged answers: the call is the person's own read, and the page shows other people's words by their choice",
 };
 
