@@ -18,7 +18,7 @@ import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { adminGateOn } from "@/lib/shell/admin-gate";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe, seesSuperAdminEdits } from "@/lib/shell/me";
-import { DisplayForm, ZoneForm } from "./settings-forms";
+import { ZoneForm } from "./settings-forms";
 import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -29,7 +29,7 @@ import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
 
-export const metadata = { title: "Team · Settings · Signet" };
+export const metadata = { title: "Workspace · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
@@ -47,7 +47,7 @@ function seen(at: string | null, now: Date = new Date()): string {
 }
 
 /**
- * Settings › Team (D-112). Settings opens on what an admin decides about people:
+ * Settings › Workspace (D-112, D-251: it was Team, so "People" means only the directory). Settings opens on what an admin decides about people:
  * who can sign in, what each role can change, and whether edits need the admin password.
  * A super admin manages sign-in right here (D-166): everyone with an account, and Invite.
  * People themselves are edited on People; the models, keys and spend that keep the app
@@ -80,7 +80,7 @@ export default async function SettingsPage() {
   return (
     <PageFrame width="reading">
       <SectionKeys acts={[]} />
-      <PageHeader title="Team" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
+      <PageHeader title="Workspace" meta={signedIn ? `Signed in as ${viewer.name} · ${ROLE_LABEL[viewer.role]}` : "Sign-in is off"} />
 
       <div className="flex flex-col gap-card-gap">
         {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
@@ -157,11 +157,11 @@ export default async function SettingsPage() {
                 ? "On. Those edits ask for the admin password, once per browser for 12 hours."
                 : (
                   <>
-                    Off. Anyone with the site password can make them.{" "}
+                    Off.{" "}
                     <Tip plain text={"Railway variable ADMIN_PASSWORD"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                      A super admin turns the check on
+                      Whoever runs the server turns this on
                     </span></Tip>
-                    .
+                    . Until then anyone with the site password can make them.
                   </>
                 )}
             </p>
@@ -174,10 +174,6 @@ export default async function SettingsPage() {
           description={signedIn ? "Yours follows you to any computer you sign in on." : "Yours is kept in this browser while sign-in is off."}
         >
           <ZoneForm mine={await myZoneChoice()} team={teamZone()} canSetTeam={await seesSuperAdminEdits()} />
-        </SettingsGroup>
-
-        <SettingsGroup id="display" title="Display" description="Yours only, kept in this browser.">
-          <DisplayForm />
         </SettingsGroup>
 
         {/* D-215: what Ask reads after its own instructions, in people's words. A viewer has no notes of their own and reads the team's. */}

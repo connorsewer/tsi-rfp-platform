@@ -289,7 +289,7 @@ export default async function PeoplePage() {
                 )}
                 {accounts && (
                   <TableCell hide="2xl" className="max-w-0 py-1">
-                    {/* Sign-in is managed on Settings › Team only; this says where each person stands and goes there. */}
+                    {/* Sign-in is managed on Settings › Workspace only; this says where each person stands and goes there. */}
                     {p.left && !accounts.get(p.person_id) ? (
                       <span className="text-tertiary">None</span>
                     ) : (

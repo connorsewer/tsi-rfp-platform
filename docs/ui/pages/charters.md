@@ -107,7 +107,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Title row: People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
-- **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
+- **Not here:** Sign-in, roles and the organization are Settings › Workspace ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
 - **Budget at 1280:** Two cards. Owns and Backs up are hidden while every value is 0. "Mark away" is a quiet text link or a row menu item, once per row. One primary (Add person), one secondary.
 
 ## Library
@@ -472,17 +472,16 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ## Settings and the rest
 
-### Settings: Team · `/settings`
+### Settings: Workspace · `/settings`
 - **Job:** Show who the workspace is and how sign-in and roles work.
 - **Who, how often:** A super admin, rarely.
-- **Primary act:** None; the page's controls are the personal ones (time zone and display). The press on a switch that needs a super admin says so.
+- **Primary act:** None; the one control is the personal time zone. The press on a switch that needs a super admin says so.
 - **Regions, in order:**
   - Tab row, title row with "Sign-in is off".
-  - Access card: Organization, Sign-in and Admin edits as labelled rows with the status in the band's end.
-  - Roles as a Tip beside it.
-  - Your preferences: time zone and display.
-- **Not here:** The people are on People. Policy values are Settings › Policy. Naming of this tab is an [open question](app-map.md#open-questions-for-connor).
-- **Budget at 1280:** Three cards at most, reading width 864. One explanation line per card, only while guidance is on. Rows are one pattern (label and help left, control right).
+  - Organization, Sign-in, Roles and Admin edits. Where a switch is off the line reads "Off. Whoever runs the server turns this on." and then what that means.
+  - Time zone: yours (the select stops at 16rem) and the team's.
+- **Not here:** The people are on People. Policy values are Settings › Policy. Display (row density) is in the rail footer, beside the theme menu (⌘⇧D). It was called Team until D-251, so "People" means only the directory.
+- **Budget at 1280:** Reading width 864. One explanation line per card, only while guidance is on. Rows are one pattern (label and help left, control right).
 
 ### Settings: People · `/settings/people`
 - **Job:** Same job as People, reached from Settings.
@@ -555,25 +554,15 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Flagging itself is done under an answer.
 - **Budget at 1280:** One card or one list. No sentence with nothing to press.
 
-### System: Label claim checks · `/settings/system/labels`
-- **Job:** Label claim-check pairs for the accuracy sample.
+### System: Label checks · `/settings/system/labels`
+- **Job:** Label the two samples behind the accuracy check: Jev's reads and claim-check pairs.
 - **Who, how often:** A super admin, occasionally.
-- **Primary act:** Label the next pair. When none, "Open Check accuracy" inside the card.
+- **Primary act:** Label the next read, then the next pair. When both are done, "Open Check accuracy" inside the last card.
 - **Regions, in order:**
-  - Crumb "Settings › System › Label claim checks".
-  - One card: the pair to label, or the empty sentence and its act in the body.
-- **Not here:** Accuracy results are System › Check accuracy. Reads are labelled on Label reads (or merged with it, an [open question](app-map.md#open-questions-for-connor)).
-- **Budget at 1280:** One card with a body. One primary.
-
-### System: Label reads · `/settings/system/cases`
-- **Job:** Label reads for the accuracy sample.
-- **Who, how often:** A super admin, occasionally.
-- **Primary act:** Label the next read. When none, "Open Check accuracy" inside the card.
-- **Regions, in order:**
-  - Crumb "Settings › System › Label reads".
-  - One card, as Label claim checks.
-- **Not here:** Claim-check pairs are Label claim checks.
-- **Budget at 1280:** One card with a body. One primary.
+  - Crumb "Settings › System › Label checks".
+  - Two cards, Reads and Claim checks, each with its progress meter in the band and the item or the empty sentence in the body. Y N C S U belong to the first card with something to label.
+- **Not here:** Accuracy results are System › Check accuracy. `/settings/system/cases` redirects here (Label reads, #reads).
+- **Budget at 1280:** Two cards. One primary each.
 
 ### Expert packet · `/r/[token]`
 - **Job:** Let one outside expert read one proposed answer with its sources and record what they think.

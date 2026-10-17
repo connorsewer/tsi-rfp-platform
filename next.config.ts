@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/settings/people", destination: "/people", permanent: false },
+      // D-251: Label reads and Label claim checks are one page with two cards.
+      { source: "/settings/system/cases", destination: "/settings/system/labels#reads", permanent: false },
       { source: "/settings/zoho", destination: "/settings/crm", permanent: true },
       { source: "/rfps/:rfp_id/export/zoho", destination: "/rfps/:rfp_id/export/crm", permanent: true },
     ];

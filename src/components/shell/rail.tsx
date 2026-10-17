@@ -188,7 +188,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                   <button
                     type="button"
                     onClick={onToggleDensity}
-                    aria-label={density === "compact" ? "Use comfortable rows" : "Use compact rows"}
+                    aria-label={density === "compact" ? "Row density: Compact. Switch to comfortable" : "Row density: Comfortable. Switch to compact"}
                     className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
@@ -196,7 +196,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                 {density === "compact" ? <Rows3 aria-hidden className="size-4" /> : <Rows4 aria-hidden className="size-4" />}
               </TooltipTrigger>
               <TooltipContent side="top">
-                {density === "compact" ? "Comfortable rows" : "Compact rows"} <KbdHint className="ml-1">⌘⇧D</KbdHint>
+                {density === "compact" ? "Row density: Compact. Switch to comfortable" : "Row density: Comfortable. Switch to compact"} <KbdHint className="ml-1">⌘⇧D</KbdHint>
               </TooltipContent>
             </Tooltip>
           )}

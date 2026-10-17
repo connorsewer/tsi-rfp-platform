@@ -86,11 +86,11 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 1. **RFPs** owns the portfolio table and "Add RFP".
 2. **Insights** (Leadership, Library, Team views) owns trends and KPIs. It restates no live RFP fact beyond the 30-day list.
 3. **People** owns the directory, subject areas, who owns what and away status.
-4. **Settings › Team** owns the organization, sign-in, roles and the admin-edit switch. (Time zone and display are the person's own.)
+4. **Settings › Workspace** (was Team, D-251) owns the organization, sign-in, roles, the admin-edit switch and time zone. Row density is in the rail footer.
 5. **Settings › Policy** owns policy values and their approvers.
 6. **Settings › CRM** owns the CRM import.
 7. **Settings › Agents** owns agent connection, keys and routines.
-8. **Settings › System** owns providers and spend, feature switches and health. Its sub-pages (Activity, Flagged answers, Label reads, Label claim checks) sit under one crumb "Settings › System › …".
+8. **Settings › System** owns providers and spend, feature switches and health. Its sub-pages (Activity, Flagged answers, Label checks) sit under one crumb "Settings › System › …".
 9. **Sign-in and Welcome** own getting a person into the app. Nothing else owns it.
 
 ## Open questions for Connor
@@ -101,7 +101,7 @@ Each of these is a move or a rename the cross-page review proposes. None is deci
 2. ~~**Put Exhibits under Submit (or Plan) as a view of that stage.**~~ Done (D-251). Today it is an icon tab; four places mention forms and exhibits and none owns them. (X-1, X-3)
 3. **Make Submit › Export own every file that leaves the app, the proposal Word file included.** Today the buyer's file can be downloaded from the header menu, Draft › Proposal and Submit › Export. Proposal's download would become "Continue to Export". (X-3)
 4. **Order Submit's tabs Export, then Checklist.** The checklist already tells the person to export first. (X-3)
-5. **Rename Settings › Team to "Workspace".** It would hold organization, sign-in and roles, so "People" means only the directory; time zone and display would move to the person's own preferences. (X-10, S-7)
+5. ~~Rename Settings › Team to "Workspace".~~ Done (D-251): time zone stays; Display is in the rail footer.
 6. **Turn Draft › Facts registry into a link or filter into Library › Facts.** Today the two are the same table with different chrome. (X-2)
 7. **Decide what Draft's Proposed changes is.** Decide whether it is a Draft view with its own tab, or whether its route redirects to Answers; today it has no tab and often shows only "Nothing is waiting". (D-1)
 8. **Give Draft an answer a tab, or file it under Entries.** Today the Entries tab lights while on it, and no tab reaches it. (L-11, X-10)

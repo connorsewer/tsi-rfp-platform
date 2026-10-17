@@ -45,6 +45,7 @@ export function LabelCase({
   item,
   line,
   canUndo,
+  keys = true,
   label,
   undo,
 }: {
@@ -52,6 +53,8 @@ export function LabelCase({
   /** What the line does, in words: "Marks a draft as committing TSI". */
   line: string;
   canUndo: boolean;
+  /** Y N S U label from the keyboard. One form on a page owns them; a second sits beside it with them off. */
+  keys?: boolean;
   label: (fd: FormData) => Promise<Result>;
   undo: () => Promise<Result>;
 }) {
@@ -82,8 +85,8 @@ export function LabelCase({
 
   useKeys(
     [
-      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Yes, no, skip (Y N S)" : undefined, run: () => pick(c.value) })),
-      { keys: "u", label: "Undo the last label", run: back, enabled: canUndo },
+      ...CHOICES.map((c, i) => ({ keys: c.key, label: i === 0 ? "Yes, no, skip (Y N S)" : undefined, run: () => pick(c.value), enabled: keys })),
+      { keys: "u", label: "Undo the last label", run: back, enabled: keys && canUndo },
     ],
     { layer: "page", group: "Label reads" },
   );

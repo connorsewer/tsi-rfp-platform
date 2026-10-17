@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
- * D-089. Settings › Team (only there), one cell per person. Nobody signs in until a super admin makes them a
+ * D-089. Settings › Workspace (only there), one cell per person. Nobody signs in until a super admin makes them a
  * link here; the cell then says their role, and its menu changes it, signs them out, or turns
  * sign-in off for them. Nothing is emailed: the link is copied and sent by hand, once.
  */
