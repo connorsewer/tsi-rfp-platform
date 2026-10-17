@@ -164,14 +164,20 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   name="Branded proposal"
                   what={proposalNow ? "The whole package in the branded template." : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
                   tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
-                  line={<TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>}
+                  line={
+                    proposalNow ? (
+                      <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
+                    ) : (
+                      !closed && <TextLink href={`/rfps/${rfp_id}/plan`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
+                    )
+                  }
                 >
                   {word && (proposalNow || proposalEarly) && (
                     <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       {proposalNow ? "Download branded .docx" : "Download as a draft"}
                     </a>
                   )}
-                  {word && !proposalNow && !proposalEarly && (
+                  {word && !closed && !proposalNow && !proposalEarly && (
                     <button type="button" disabled id="export-proposal" className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download branded .docx
                     </button>
