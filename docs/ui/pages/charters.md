@@ -13,7 +13,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Top bar
 - **Job:** Say where the person is and give the two ways to go anywhere: search and Ask.
-- **Regions, in order:** breadcrumb (place › record › view), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
+- **Regions, in order:** breadcrumb (place › record, drawn on landing pages too), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
 - **Not here:** Page acts (they are in the page's title row); counts.
 - **Budget:** Three controls at the end. A new control replaces one or moves into a menu.
 
@@ -104,7 +104,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and a super admin, now and then.
 - **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
 - **Regions, in order:**
-  - Crumb "People" in the top bar. Title row: tile, People, count line.
+  - Title row: tile, People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
 - **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.

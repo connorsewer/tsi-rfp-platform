@@ -95,11 +95,8 @@ export function Breadcrumb() {
     if (!crumbs.length) crumbs.push({ label: "Today", href: "/today", last: false });
     crumbs.push({ label: named, href: pathname, last: true });
   }
-  // A one-level page's crumb only repeats its title. A lone crumb above the page
-  // (an intake item) stays as the way back.
-  // Rule 20: the exception is a place with tabs; its H1 names the tab, so the crumb names the place.
-  const tabbedPlace = ["content", "insights", "settings", "policy", "people"].includes(segments[0]);
-  if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last && !tabbedPlace)) return null;
+  // X-10 (rule 16): the crumb is always Place › (record) and is drawn on landing pages too; the view lives in the tab and title.
+  if (crumbs.length === 0) return null;
   // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.
   // When the page's own segment has no crumb (an intake item), the last crumb is the level above
   // and stays on phones as the back link.
