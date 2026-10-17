@@ -1,10 +1,9 @@
 import { Avatar } from "@/components/tsi/avatar";
 import { Card } from "@/components/tsi/card";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
-import { OutsideWords } from "@/components/tsi/outside-words";
-import type { OverviewBrief, OverviewVerdict } from "@/lib/rfp/overview";
+import { TextLink } from "@/components/tsi/text-link";
+import type { OverviewAnalysis, OverviewBrief, OverviewVerdict } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
-import { ScopeCite } from "./scope-cite";
 import { SystemMark } from "./system-mark";
 
 /**
@@ -13,11 +12,12 @@ import { SystemMark } from "./system-mark";
  * their avatar. The system's suggestion and read sit below it in their own well, marked as the system's
  * and dashed while nobody has decided, so the page never passes them off as anyone's decision.
  */
-export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed: boolean }) {
+export function Decision({ verdict, closed, name, brief, analysis, rfpId }: { verdict: OverviewVerdict; closed: boolean; name: string; brief: OverviewBrief; analysis: OverviewAnalysis | null; rfpId: string }) {
   const system = verdict.system;
   return (
     // A card with no band: the decision word is its headline.
     <Card attrs={{ "aria-labelledby": "ov-decision" }} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
+      <BriefLine name={name} brief={brief} />
       <div className="flex flex-col gap-1">
         <h2 id="ov-decision" className="text-meta text-muted-foreground">
           {closed ? "Outcome" : "Decision"}
@@ -47,51 +47,55 @@ export function Decision({ verdict, closed }: { verdict: OverviewVerdict; closed
           {verdict.read && <p className="max-w-measure text-table text-pretty text-muted-foreground">{verdict.read}</p>}
         </div>
       )}
+      {analysis && <AnalysisLine analysis={analysis} rfpId={rfpId} />}
     </Card>
   );
 }
 
 /**
- * D-193 section 1: what this opportunity is. The buyer's own scope sentence, marked as theirs, and
- * the facts people quote. Rule 6, one fact one place: Due and a sister company's name are the
- * header's, so neither is repeated here.
+ * D-251 Q1: the analysis is Decision's, so here it is one line with the way there: the eligibility
+ * read, the risk level, "Open Decision". Nothing is shown that Decision does not show in full.
  */
-export function Brief({ brief, entity }: { brief: OverviewBrief; entity?: string | null }) {
-  const submitBy = brief.facts.some((f) => f.label === "Submit by");
-  const facts = brief.facts.filter((f) => f.label !== "Due");
-  const kind = brief.kind
-    .split(" · ")
-    .filter((k) => k !== entity)
-    .join(" · ");
+function AnalysisLine({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpId: string }) {
+  const eligibility = analysis.dimensions.find((d) => d.key === "eligibility")?.level;
+  const risk = analysis.dimensions.find((d) => d.key === "risk")?.level;
+  const parts = [eligibility, risk && `Risk ${risk.toLowerCase()}`, analysis.stale && "Fields or gates changed since"].filter((p): p is string => !!p);
   return (
-    <Card id="ov-brief" title="The brief" meta={brief.crm && <>CRM {brief.crm}</>} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
-      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-table text-muted-foreground">
-        <span className="text-body font-semibold text-foreground">{brief.issuer}</span>
-        {kind && <span>{kind}</span>}
-      </p>
-      {brief.scope && (
-        <OutsideWords from="the buyer’s" className="max-w-measure">
-          <span className="font-reading text-reading text-foreground">{brief.scope.text}</span>
-          {brief.scope.ev && (
-            <>
-              {" "}
-              <ScopeCite ev={brief.scope.ev} file={brief.scope.file} locator={brief.scope.locator} />
-            </>
-          )}
-        </OutsideWords>
-      )}
-      {facts.length > 0 && (
-        <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-t border-divider pt-4 @2xl:grid-cols-4">
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-divider pt-3 text-table text-muted-foreground">
+      <SystemMark />
+      {parts.map((p) => (
+        <span key={p} className="after:ml-2 after:content-['·']">
+          {p}
+        </span>
+      ))}
+      <TextLink href={`/rfps/${rfpId}/decision`} inline>
+        Open Decision
+      </TextLink>
+    </p>
+  );
+}
+
+/**
+ * D-251 Q1: the brief is one line, led by the RFP's full name (the header cuts it to one line).
+ * Rule 6, one fact one place: Due, the sister company and the type are the header's, so none is
+ * repeated; the issuer shows only when the name does not already say it.
+ */
+function BriefLine({ name, brief }: { name: string; brief: OverviewBrief }) {
+  const facts = brief.facts.filter((f) => f.label !== "Due");
+  const issuer = brief.issuer && !name.toLowerCase().includes(brief.issuer.toLowerCase()) ? brief.issuer : null;
+  return (
+    <div id="ov-brief" className="flex flex-col gap-0.5">
+      <p className="text-body font-semibold text-pretty">{name}</p>
+      {(issuer || facts.length > 0) && (
+        <p className="flex flex-wrap gap-x-3 text-table text-muted-foreground">
+          {issuer && <span>{issuer}</span>}
           {facts.map((f) => (
-            <div key={f.label} className="flex min-w-0 flex-col">
-              <dt className="text-meta text-muted-foreground">{f.label}</dt>
-              <dd className="line-clamp-2 text-body font-semibold text-pretty tabular-nums">{f.value}</dd>
-              {f.sub && <dd className="truncate text-meta text-muted-foreground tabular-nums">{f.sub}</dd>}
-            </div>
+            <span key={f.label} className="tabular-nums">
+              {f.label} <span className="text-foreground">{f.value}</span>
+            </span>
           ))}
-        </dl>
+        </p>
       )}
-      {!submitBy && <p className="text-table text-muted-foreground">How to submit isn’t in the package yet</p>}
-    </Card>
+    </div>
   );
 }

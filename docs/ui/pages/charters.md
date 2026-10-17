@@ -219,11 +219,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
 - **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
-  - Decision: the recorded decision as the one figure, with who and when; the system's read in its well beneath, as a suggestion.
-  - Where it stands: five KPIs on one figure size, one computed run count.
-  - How far along: the run chart, drawn once a plan exists.
+  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; the system's read in its well beneath, as a suggestion; last, one line for the analysis ("0 of 33 gates pass · Risk high · Open Decision"). No separate Brief or Analysis card.
+  - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
+  - How far along: the run chart, held (the sentence only) until a drafted or approved line has two points.
   - Side column: Your move (one card), Recent activity (five lines).
-  - One line for the analysis ("0 of 33 gates pass · Risk high · Open Decision") and the brief (buyer, submit-by) as one line in the Decision card.
 - **Not here:** The analysis is owned by Decision. Tier, deadline and owner are the header's. Next up restates Today and is not drawn ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your move). No section that restates a header fact.
 

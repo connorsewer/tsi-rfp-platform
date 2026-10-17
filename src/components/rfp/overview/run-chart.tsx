@@ -20,7 +20,8 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
   const points = (line: Array<[number, number]>) => line.map(([d, n]) => `${x(d)},${y(n)}`).join(" ");
   const labelled: Array<{ at: number; label: string }> = [];
   for (const t of [...run.ticks].sort((a, b) => a.at - b.at)) if (!labelled.length || x(t.at) - x(labelled.at(-1)!.at) >= LABEL_ROOM) labelled.push(t);
-  const lines = run.total > 0 && (run.drafted.length > 0 || run.approved.length > 0 || run.pace);
+  // Held until a line has two points: a lone pace diagonal and a Today mark at the edge say less than the sentence.
+  const lines = run.total > 0 && (run.drafted.length > 1 || run.approved.length > 1);
   const sentence = (
     <p className="text-body text-pretty">
       <span className="font-semibold">{run.lead}</span>
@@ -28,7 +29,7 @@ export function RunChartView({ run, closed }: { run: RunChart; closed: boolean }
     </p>
   );
 
-  // Change 9: a chart needs two points. Before a plan or any answer, only the sentence says where it stands.
+  // Change 9: a chart needs two points. Before a drafted or approved line has them, only the sentence says where it stands.
   const title = closed ? "How it ran" : "How far along";
   if (!lines)
     return (
