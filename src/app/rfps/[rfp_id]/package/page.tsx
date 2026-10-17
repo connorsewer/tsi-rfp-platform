@@ -53,8 +53,7 @@ function fileList(files: { original_filename: string; note: string | null }[]): 
 
 
 /**
- * docs/ui/pages/package.md Files. Completeness and the attestation on the left,
- * the file table on the right; a file's text opens in the evidence panel.
+ * docs/ui/pages/package.md Files. The file table first, then the checks and the attestation; a file's text opens in the evidence panel.
  */
 export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
   await showViewerTimes();
@@ -84,139 +83,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const showSize = items.some((i) => i.size_bytes !== null);
   return (
     <div className="@container">
-      <div className="grid items-start gap-card-gap @4xl:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex min-w-0 flex-col gap-card-gap">
-          <Card id="complete-h" title="Triage checks" bodyClassName="flex flex-col gap-3 p-4">
-            {pillAgrees && (
-              <div className="flex flex-wrap items-center gap-2">
-                <StatePill state={state} done={state === "complete_attested"} />
-              </div>
-            )}
-            {attestedBy ? (
-              <div className="flex flex-col gap-0.5 text-table">
-                <p>
-                  Attested by <b className="font-semibold">{actorName(attestedBy.by, roster)}</b> on {formatDateTime(attestedBy.at)}
-                  {filesSinceAttest > 0 && `, before ${filesSinceAttest === 1 ? "one file" : `${filesSinceAttest} files`} arrived`}
-                </p>
-                {checklist && (
-                  <>
-                    {defaults.portal && (checklist.portal_name || checklist.portal_url) && (
-                      <p className="text-muted-foreground">
-                        Portal:{" "}
-                        {checklist.portal_url ? (
-                          <TextLink inline href={checklist.portal_url} target="_blank" rel="noopener noreferrer">
-                            {checklist.portal_name || checklist.portal_url}
-                          </TextLink>
-                        ) : (
-                          checklist.portal_name
-                        )}
-                      </p>
-                    )}
-                    {checklist.known_gaps.length > 0 && <p className="text-muted-foreground">Known gaps: {checklist.known_gaps.join("; ")}</p>}
-                    {checklist.access_blockers.length > 0 && <p className="text-muted-foreground">Access blockers: {checklist.access_blockers.join("; ")}</p>}
-                    {checklist.known_gaps.length === 0 && checklist.access_blockers.length === 0 && <p className="text-muted-foreground">No gaps or access blockers recorded.</p>}
-                  </>
-                )}
-              </div>
-            ) : (
-              <p className="text-table text-pretty text-muted-foreground">
-                Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
-              </p>
-            )}
-            {!canEdit ? (
-              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
-            ) : items.length === 0 ? (
-              // Nothing to check until the files are in; a line, never a disabled button.
-              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
-            ) : (
-              <div>
-                <AttestSheet
-                  key={gap ?? "attest"}
-                  rfpId={rfp_id}
-                  actorId={signed.actorId}
-                  defaults={defaults}
-                  gap={gap}
-                  submit={attest}
-                  defaultOpen={attestOpen}
-                  primary={!attestedBy || filesSinceAttest > 0}
-                  title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
-                  description={
-                    !attestedBy
-                      ? defaults.portal
-                        ? "The portal, its downloadable files, and any gaps or blockers."
-                        : "The downloadable files, and any gaps or blockers."
-                      : gap
-                        ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
-                        : filesSinceAttest > 0
-                          ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
-                          : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
-                  }
-                />
-              </div>
-            )}
-          </Card>
-
-          {(missing.open.length > 0 || missing.handled.length > 0) && (
-            <Card id="missing-h" title="Suspected missing" meta={missing.open.length} bodyClassName="flex flex-col gap-2 p-4">
-              {missing.open.length === 0 && <p className="text-table text-muted-foreground">Every item is handled.</p>}
-              <ul className="flex flex-col gap-1.5 text-table">
-                {missing.open.map((name) => {
-                  const plain = plainMissing(name);
-                  const said = plain?.line ?? name;
-                  const noted = !!checklist?.known_gaps.some((g) => [name, said].some((n) => g.toLowerCase().includes(n.toLowerCase())));
-                  return (
-                    <li key={name} className="flex items-start gap-2 text-pretty">
-                      <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-tertiary" />
-                      <span className="min-w-0 flex-1">
-                        {said}
-                        {plain && (
-                          <span className="block text-meta text-muted-foreground">
-                            {plain.look}{" "}
-                            <details className="inline">
-                              <summary className={cn(LINK_INLINE, "inline cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>Details</summary>
-                              <span className="block">The reader noted: {name}</span>
-                            </details>
-                          </span>
-                        )}
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta">
-                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={said} asLink {...addProps} />
-                          {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(said)}`}>Note as a gap</TextLink>}
-                          {canEdit && <MissingHandled rfpId={rfp_id} item={name} handle={handleMissingAction} />}
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {missing.handled.length > 0 && (
-                <details className="group/handled text-meta">
-                  <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">
-                    <span className="group-open/handled:hidden">Show {missing.handled.length} handled</span>
-                    <span className="hidden group-open/handled:inline">Hide handled</span>
-                  </summary>
-                  <ul className="mt-2 flex flex-col gap-1.5">
-                    {missing.handled.map((h) => (
-                      <li key={h.item} className="text-pretty text-muted-foreground">
-                        <span className="text-table">{plainMissing(h.item)?.line ?? h.item}</span>
-                        <span className="block">
-                          Handled by {actorName(h.by, roster)}, {formatDateTime(h.at)}
-                          {h.note ? `: ${h.note}` : "."}{" "}
-                          {canEdit && <MissingUndo rfpId={rfp_id} item={h.item} reopen={reopenMissingAction} />}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </Card>
-          )}
-        </aside>
-
+      <div className="grid items-start gap-card-gap @4xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card
             id="files-h"
-            className="order-first @4xl:order-none"
             title="Files"
-            meta={items.length}
+            // The count rides with the title, so a narrow band wraps the acts under both.
+            lead={<span className="text-meta font-normal text-muted-foreground tabular-nums">{items.length}</span>}
             actions={
               <>
                 {canEdit && items.length > 0 && <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} {...addProps} />}
@@ -385,6 +257,133 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             </Table>
           )}
         </Card>
+        <aside className="flex min-w-0 flex-col gap-card-gap">
+          <Card id="complete-h" title="Triage checks" bodyClassName="flex flex-col gap-3 p-4">
+            {pillAgrees && (
+              <div className="flex flex-wrap items-center gap-2">
+                <StatePill state={state} done={state === "complete_attested"}>{state === "complete_attested" ? "Attested" : undefined}</StatePill>
+              </div>
+            )}
+            {attestedBy ? (
+              <div className="flex flex-col gap-0.5 text-table">
+                <p>
+                  Attested by <b className="font-semibold">{actorName(attestedBy.by, roster)}</b> on {formatDateTime(attestedBy.at)}
+                  {filesSinceAttest > 0 && `, before ${filesSinceAttest === 1 ? "one file" : `${filesSinceAttest} files`} arrived`}
+                </p>
+                {checklist && (
+                  <>
+                    {defaults.portal && (checklist.portal_name || checklist.portal_url) && (
+                      <p className="text-muted-foreground">
+                        Portal:{" "}
+                        {checklist.portal_url ? (
+                          <TextLink inline href={checklist.portal_url} target="_blank" rel="noopener noreferrer">
+                            {checklist.portal_name || checklist.portal_url}
+                          </TextLink>
+                        ) : (
+                          checklist.portal_name
+                        )}
+                      </p>
+                    )}
+                    {checklist.known_gaps.length > 0 && <p className="text-muted-foreground">Known gaps: {checklist.known_gaps.join("; ")}</p>}
+                    {checklist.access_blockers.length > 0 && <p className="text-muted-foreground">Access blockers: {checklist.access_blockers.join("; ")}</p>}
+                    {checklist.known_gaps.length === 0 && checklist.access_blockers.length === 0 && <p className="text-muted-foreground">No gaps or access blockers recorded.</p>}
+                  </>
+                )}
+              </div>
+            ) : (
+              <p className="text-table text-pretty text-muted-foreground">
+                Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
+              </p>
+            )}
+            {!canEdit ? (
+              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
+            ) : items.length === 0 ? (
+              // Nothing to check until the files are in; a line, never a disabled button.
+              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
+            ) : (
+              <div>
+                <AttestSheet
+                  key={gap ?? "attest"}
+                  rfpId={rfp_id}
+                  actorId={signed.actorId}
+                  defaults={defaults}
+                  gap={gap}
+                  submit={attest}
+                  defaultOpen={attestOpen}
+                  primary={!attestedBy || filesSinceAttest > 0}
+                  title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
+                  description={
+                    !attestedBy
+                      ? defaults.portal
+                        ? "The portal, its downloadable files, and any gaps or blockers."
+                        : "The downloadable files, and any gaps or blockers."
+                      : gap
+                        ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
+                        : filesSinceAttest > 0
+                          ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
+                          : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
+                  }
+                />
+              </div>
+            )}
+          </Card>
+
+          {(missing.open.length > 0 || missing.handled.length > 0) && (
+            <Card id="missing-h" title="Suspected missing" meta={missing.open.length} bodyClassName="flex flex-col gap-2 p-4">
+              {missing.open.length === 0 && <p className="text-table text-muted-foreground">Every item is handled.</p>}
+              <ul className="flex flex-col gap-1.5 text-table">
+                {missing.open.map((name) => {
+                  const plain = plainMissing(name);
+                  const said = plain?.line ?? name;
+                  const noted = !!checklist?.known_gaps.some((g) => [name, said].some((n) => g.toLowerCase().includes(n.toLowerCase())));
+                  return (
+                    <li key={name} className="flex items-start gap-2 text-pretty">
+                      <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-tertiary" />
+                      <span className="min-w-0 flex-1">
+                        {said}
+                        {plain && (
+                          <span className="block text-meta text-muted-foreground">
+                            {plain.look}{" "}
+                            <details className="inline">
+                              <summary className={cn(LINK_INLINE, "inline cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>Details</summary>
+                              <span className="block">The reader noted: {name}</span>
+                            </details>
+                          </span>
+                        )}
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta">
+                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={said} asLink {...addProps} />
+                          {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(said)}`}>Note as a gap</TextLink>}
+                          {canEdit && <MissingHandled rfpId={rfp_id} item={name} handle={handleMissingAction} />}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {missing.handled.length > 0 && (
+                <details className="group/handled text-meta">
+                  <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">
+                    <span className="group-open/handled:hidden">Show {missing.handled.length} handled</span>
+                    <span className="hidden group-open/handled:inline">Hide handled</span>
+                  </summary>
+                  <ul className="mt-2 flex flex-col gap-1.5">
+                    {missing.handled.map((h) => (
+                      <li key={h.item} className="text-pretty text-muted-foreground">
+                        <span className="text-table">{plainMissing(h.item)?.line ?? h.item}</span>
+                        <span className="block">
+                          Handled by {actorName(h.by, roster)}, {formatDateTime(h.at)}
+                          {h.note ? `: ${h.note}` : "."}{" "}
+                          {canEdit && <MissingUndo rfpId={rfp_id} item={h.item} reopen={reopenMissingAction} />}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </Card>
+          )}
+        </aside>
+
       </div>
     </div>
   );

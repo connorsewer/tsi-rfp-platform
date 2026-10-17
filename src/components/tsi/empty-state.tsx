@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { TileHue } from "@/lib/design/identity";
 import { cn } from "@/lib/utils";
+import { Card } from "./card";
 import { IconTile } from "./icon-tile";
 
 /**
@@ -76,5 +77,18 @@ export function EmptyState(props: EmptyStateProps) {
         {action}
       </div>
     </div>
+  );
+}
+
+/**
+ * A page whose one section has nothing in it (rule 14): the section's banded card, the sentence and its
+ * act in the body. The sub-pages under System draw their empty and refused states with this, so none
+ * is a bare line under the title.
+ */
+export function EmptyCard({ band, id, icon, title, body, action }: { band: React.ReactNode; id: string } & Pick<Extract<EmptyStateProps, { icon: LucideIcon }>, "icon" | "title" | "body" | "action">) {
+  return (
+    <Card id={id} title={band} bodyClassName="px-4">
+      <EmptyState icon={icon} title={title} body={body} action={action} />
+    </Card>
   );
 }

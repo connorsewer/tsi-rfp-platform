@@ -103,19 +103,23 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-table font-semibold">What the agent may do</legend>
-        <p className="text-table">
-          Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
-        </p>
-        {!canGrant && <p className="text-meta text-muted-foreground">Your key reads only. A super admin can give an agent more.</p>}
-        {canGrant && LANE_CHOICES.map((c) => (
-          <label key={c.lane} className="flex items-start gap-2 text-table">
-            <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className={`mt-0.5 ${CHECKBOX}`} />
-            <span>
-              {c.label} <span className="text-muted-foreground">· {c.hint}</span>
-            </span>
-          </label>
-        ))}
-        <p className="text-meta text-muted-foreground">No key can approve, decide, promote, send or submit. An agent asks, and a person does it in Today.</p>
+        {canGrant && (
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <label className="flex items-center gap-2 text-table text-muted-foreground">
+              <input type="checkbox" checked disabled className={CHECKBOX} />
+              Read
+            </label>
+            {LANE_CHOICES.map((c) => (
+              <Tip key={c.lane} plain text={c.hint}>
+                <label className="flex items-center gap-2 text-table">
+                  <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className={CHECKBOX} />
+                  {c.label}
+                </label>
+              </Tip>
+            ))}
+          </div>
+        )}
+        <p className="text-meta text-pretty text-muted-foreground">{canGrant ? "Reading is always on." : "Reads only."} Buyer text it reads is marked as untrusted. A person approves, sends and submits in Today.{!canGrant && " A super admin can give an agent more."}</p>
       </fieldset>
       {error && (
         <FormError>
@@ -351,18 +355,11 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
   );
 }
 
-/** `code` keeps a command on one line and cuts it with an ellipsis; Copy still copies the whole string. */
-export function CopyText({ text, code = false }: { text: string; code?: boolean }) {
+/** A command or address in mono, wrapped (never cut); Copy copies the whole string. */
+export function CopyText({ text }: { text: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <code
-        title={code ? text : undefined}
-        className={
-          code
-            ? "block min-w-0 flex-1 truncate rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta"
-            : "min-w-0 flex-1 rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta break-all"
-        }
-      >
+    <div className="flex items-start gap-2">
+      <code className="min-w-0 flex-1 rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta break-all">
         {text}
       </code>
       <Button

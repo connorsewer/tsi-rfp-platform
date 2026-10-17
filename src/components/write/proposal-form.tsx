@@ -8,10 +8,11 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Optional } from "@/components/tsi/form-field";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { asClause } from "@/lib/export/proposal/clause";
 
 /**
@@ -53,7 +54,7 @@ export interface ProposalFormProps {
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
 
-function Text({ k, label, hint, preview, fields, set, missing, area, rows, list }: { k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
+function Text({ k, label, hint, preview, fields, set, missing, area, rows, list, optional }: { optional?: boolean; k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
   const hintId = useId();
   const common = {
     id: FIELD_ID(k),
@@ -67,6 +68,7 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows, list 
     <div className="flex flex-col gap-1.5">
       <label htmlFor={common.id} className="text-table">
         {label}
+        {optional && <> <Optional /></>}
       </label>
       {area ? <Textarea {...common} rows={rows} onChange={(e) => set(k, e.target.value)} /> : <Input {...common} list={list} autoComplete={list ? "off" : undefined} onChange={(e) => set(k, e.target.value)} />}
       {hint && (
@@ -136,6 +138,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     return r.ok;
   };
 
+  const saved =
+    message &&
+    (message.ok ? (
+      <p role="status" className="text-table">
+        {message.message}
+      </p>
+    ) : (
+      <FormError>{message.message}</FormError>
+    ));
+
   const rail = (
     <>
       <RailBlock id="proposal-what" label="In the proposal">
@@ -151,6 +163,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           <p className="text-table text-muted-foreground">Save to check again.</p>
         ) : unfilled.length === 0 ? (
           <p className="text-table">Every placeholder is filled.</p>
+        ) : unfilled.length > 8 ? (
+          <p className="text-table text-pretty">
+            {unfilled.length} fields still to fill.{" "}
+            {unfilled.find((u) => u.field) && <a href={`#${FIELD_ID(unfilled.find((u) => u.field)!.field!)}`} className={LINK_ALONE}>Go to the first</a>}
+          </p>
         ) : (
           <ul className="flex flex-col gap-1">
             {unfilled.map((u) => (
@@ -168,32 +185,44 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         )}
         <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
       </RailBlock>
-      {canDownload && (
-        <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
-          <Button
-            type="button"
-            pending={downloading}
-            onClick={() =>
-              startDownload(async () => {
-                if (dirty && !(await persist())) return;
-                // A file, not a page: the browser saves it and the page stays.
-                const a = document.createElement("a");
-                a.href = `/rfps/${rfpId}/drafting/proposal/file`;
-                a.download = "";
-                a.click();
-              })
-            }
-          >
-            Download the proposal
+      <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Below 56rem Save sits at the end of the form instead, so the page keeps one primary and one save line. */}
+          <Button type="submit" pending={saving} className="hidden @4xl:inline-flex">
+            Save
           </Button>
-          <p className="text-meta text-pretty text-muted-foreground">{fileName}</p>
-          {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
-          <details className="group">
-            <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
-            <p className="pt-1 text-meta text-pretty text-muted-foreground">Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.</p>
-          </details>
+          {canDownload && (
+            <Button
+              type="button"
+              variant="outline"
+              pending={downloading}
+              onClick={() =>
+                startDownload(async () => {
+                  if (dirty && !(await persist())) return;
+                  // A file, not a page: the browser saves it and the page stays.
+                  const a = document.createElement("a");
+                  a.href = `/rfps/${rfpId}/drafting/proposal/file`;
+                  a.download = "";
+                  a.click();
+                })
+              }
+            >
+              Download the proposal
+            </Button>
+          )}
         </div>
-      )}
+        <div className="hidden @4xl:block">{saved}</div>
+        {canDownload && (
+          <>
+            <p className="text-meta text-pretty text-muted-foreground">Download saves your changes first. {fileName}</p>
+            {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
+            <details className="group">
+              <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
+              <p className="pt-1 text-meta text-pretty text-muted-foreground">Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.</p>
+            </details>
+          </>
+        )}
+      </div>
     </>
   );
 
@@ -279,12 +308,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           <Section n={3} id="proposal-letter" title="Letter">
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="buyer_name" label="To" hint="The contact the RFP names, else the CRM's RFP contact. A CRM “Generic Contact” is left blank." {...field} />
-              <Text k="buyer_title" label="Their title" hint="Left out when blank." {...field} />
+              <Text k="buyer_title" label="Their title" optional {...field} />
             </div>
             <Text k="buyer_org" label="Organization" {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="buyer_address" label="Street address" hint="Left out when blank." {...field} />
-              <Text k="buyer_city" label="City, state and ZIP" hint="Left out when blank." {...field} />
+              <Text k="buyer_address" label="Street address" optional {...field} />
+              <Text k="buyer_city" label="City, state and ZIP" optional {...field} />
             </div>
             <Text k="salutation" label="Dear" hint="“Ms. Rivera”." {...field} />
             <Text
@@ -338,6 +367,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text
               k="summary"
               label="Executive summary"
+              optional
               hint={
                 <>
                   {summaryFrom ? (
@@ -362,19 +392,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="closing_line" label="Closing line" hint="One line that points to the next step." area rows={2} {...field} />
           </Section>
         </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-4">
-          <Button type="submit" variant="outline" pending={saving}>
+        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
+        <div className="flex flex-wrap items-center gap-3 @4xl:hidden">
+          <Button type="submit" pending={saving}>
             Save
           </Button>
-          {message && (
-            message.ok ? (
-              <p role="status" className="text-table">
-                {message.message}
-              </p>
-            ) : (
-              <FormError>{message.message}</FormError>
-            )
-          )}
+          {saved}
         </div>
       </StageColumns>
     </form>

@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { isErased } from "@/lib/shell/people";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
 import { Tip } from "@/components/tsi/tip";
 
@@ -253,7 +253,7 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
 
 /** New subject area under a library topic, with its owner and an optional backup. */
 /** `uncovered` topics (nobody covers them yet) lead the topic list, marked. */
-export function AddAreaButton({ domains, lines, people, act, domain: fixed, uncovered = [] }: { domains: string[]; lines: string[]; people: PersonChoice[]; act: Act; domain?: string; uncovered?: string[] }) {
+export function AddAreaButton({ domains, lines, people, act, domain: fixed, uncovered = [], label: text }: { domains: string[]; lines: string[]; people: PersonChoice[]; act: Act; domain?: string; uncovered?: string[]; label?: string }) {
   const [open, setOpen] = useState(false);
   const [v, setV] = useState({ domain: fixed ?? "", subject: "", line_of_business: "", owner_id: "", backup_id: "" });
   const { pending, run } = useAct();
@@ -270,7 +270,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, unco
     <>
       <Button type="button" size={fixed ? "xs" : "sm"} variant="ghost" className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
         <Plus aria-hidden />
-        {fixed ? "Add area" : "Add subject area"}
+        {text ?? (fixed ? "Add area" : "Add subject area")}
         {fixed && <span className="sr-only"> under {label(fixed)}</span>}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -363,7 +363,7 @@ export function PersonDialog({
           Add person
         </Button>
       ) : (
-        <button type="button" onClick={show} className="truncate rounded-sm text-left hover:underline focus-visible:focus-ring" aria-label={`Edit ${p.name}`}>
+        <button type="button" onClick={show} className={cn(LINK_ALONE, "truncate text-left")} aria-label={`Edit ${p.name}`}>
           {p.name}
         </button>
       )}

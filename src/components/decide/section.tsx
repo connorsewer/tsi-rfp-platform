@@ -53,7 +53,7 @@ export function Lines({ lines, empty, max = 8 }: { lines: FactorLine[]; empty: s
     <ul className="flex flex-col gap-1.5 text-table">
       {lines.slice(0, max).map((l, i) => (
         <li key={i} className="text-pretty">
-          <span className="text-muted-foreground">{l.kind}:</span> {l.text}
+          {l.kind && <span className="text-muted-foreground">{l.kind}: </span>}{l.text}
           {l.cites.map((c) => (
             <TextLink
               inline

@@ -299,6 +299,7 @@ export function LibraryUsedView({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
   const [sheet, setSheetOpen] = useState(false);
+  const [tried, setTried] = useState(false);
   // A fresh sheet each time it opens, so the note starts from the current selection.
   const [opened, setOpened] = useState(0);
   const setSheet = (v: boolean) => {
@@ -322,6 +323,8 @@ export function LibraryUsedView({
   const trusts = [...new Set(rows.map((r) => r.trust_status))];
   // Rule 7: the trust most entries share reads as a quiet word; only the ones that differ keep their chip.
   const usualTrust = usualOf(rows.map((r) => r.trust_status));
+  // Not-approved entries by trust word, most first, so "6 unreviewed" says what "6 not approved" hid.
+  const byTrust = [...rows.filter((r) => !APPROVED_TRUST.includes(r.trust_status as never)).reduce((m, r) => m.set(trustWord(r.trust_status).toLowerCase(), (m.get(trustWord(r.trust_status).toLowerCase()) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const topics = [...new Set(rows.flatMap((r) => r.domain_tags))].sort();
 
   const toggle = (id: string) =>
@@ -385,18 +388,19 @@ export function LibraryUsedView({
   const anyOwner = rows.some((r) => r.owner);
   const anyReviewed = rows.some((r) => r.last_reviewed_at);
   const cols = 4 + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
-  const nobody = [!anyOwner && "has an owner", !anyReviewed && "has been reviewed"].filter(Boolean).join(" or ");
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className="text-table text-muted-foreground">
-          {rows.length} {rows.length === 1 ? "entry" : "entries"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
+          {rows.length} cited by {answers} {answers === 1 ? "answer" : "answers"}
+          {approved > 0 && ` · ${approved} approved`}
+          {byTrust.map(([w, n]) => ` · ${n} ${w}`).join("")}
           {changed > 0 && ` · ${changed} changed since cited`}
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
           {allApproved && ". Every cited entry is approved."}
-          {nobody && `. None of them ${nobody} yet.`}
+          {!anyOwner && " · none has an owner"}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
@@ -412,18 +416,26 @@ export function LibraryUsedView({
               className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>
-          <div className="ml-auto">
-            {!allApproved &&
-              (chosen.length ? (
+          <div className="ml-auto flex items-center gap-2">
+            {!allApproved && (
+              <>
+                {tried && !chosen.length && <FormError inline className="text-meta">Select entries to send.</FormError>}
+                {/* Rule 9: never disabled; pressed with nothing picked, it says so and moves to the first box. */}
                 <Tip text="Send for review · S">
-                  <Button type="button" onClick={() => setSheet(true)}>
-                    Send {chosen.length} for review
+                  <Button
+                    type="button"
+                    variant={chosen.length ? "default" : "outline"}
+                    onClick={() => {
+                      if (chosen.length) return setSheet(true);
+                      setTried(true);
+                      document.querySelector<HTMLElement>('[data-row] [role="checkbox"]')?.focus();
+                    }}
+                  >
+                    {chosen.length ? `Send ${chosen.length} for review` : "Send for review"}
                   </Button>
                 </Tip>
-              ) : (
-                // Rule 11: ⇧X is named in the header checkbox's tooltip, X in ?; no key sentence.
-                <span className="text-meta text-tertiary">Select entries to send</span>
-              ))}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -436,8 +448,8 @@ export function LibraryUsedView({
               </Tip>
             </TableHead>
             <TableHead className="w-auto">Entry</TableHead>
-            <TableHead className="w-[190px]">Trust</TableHead>
-            <TableHead hide="3xl" className="w-[120px]">
+            <TableHead hide="xl" className="w-[190px]">Trust</TableHead>
+            <TableHead className="w-[120px] @max-xl:w-[84px]">
               Cited by
             </TableHead>
             {anyOwner && (
@@ -485,8 +497,30 @@ export function LibraryUsedView({
                     {label(r.content_type)} · version {r.version}
                     {r.usage_count ? ` · used in ${count(r.usage_count, "RFP")}` : ""}
                   </span>
+                  {/* Below xl the Trust column is gone; the verdict reads under the title instead. */}
+                  <span className="mt-0.5 block @xl:hidden">
+                  <TableNorm usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
+                      <GovernanceChip {...encode("trust", r.trust_status)} />
+                    </TableNorm>
+                    {r.changed_since_cited && (
+                      <span className="mt-0.5 flex items-center gap-1 text-meta text-gov-unverified">
+                        <RotateCcw aria-hidden className="size-3" />
+                        Changed since cited
+                      </span>
+                    )}
+                    {r.losses_only && (
+                      <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
+                        In {r.losses_only} lost bids, no wins
+                      </span></Tip>
+                    )}
+                    {r.review && (
+                      <span className="mt-0.5 block">
+                        <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at, zone)}` : "Review requested"}</StatePill>
+                      </span>
+                    )}
+                                  </span>
                 </TableCell>
-                <TableCell top className="max-w-0">
+                <TableCell top hide="xl" className="max-w-0">
                   <TableNorm usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
                     <GovernanceChip {...encode("trust", r.trust_status)} />
                   </TableNorm>
@@ -506,8 +540,8 @@ export function LibraryUsedView({
                       <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at, zone)}` : "Review requested"}</StatePill>
                     </span>
                   )}
-                </TableCell>
-                <TableCell top hide="3xl" className="max-w-0">
+                                </TableCell>
+                <TableCell top className="max-w-0">
                   <span className="flex flex-wrap gap-x-2 tabular-nums">
                     {r.cited_by.map((c) => (
                       <TextLink inline key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>

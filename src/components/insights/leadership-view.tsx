@@ -83,7 +83,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
       </Tiles>
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Where the open RFPs are" note="Count and estimated value by stage" empty={d.active.count === 0 && "No RFP open"}>
+        <ChartCard title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
           <StageChart stages={d.stages} />
         </ChartCard>
         <ChartCard
@@ -105,7 +105,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <ChartCard title="From received to won" note="Every RFP in the app, and the share that reaches each step">
+          <ChartCard title="From received to won">
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
           <ChartCard title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
@@ -114,7 +114,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         </div>
       )}
 
-      <ChartCard title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard title="Due in the next 30 days" note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} />
       </ChartCard>
     </div>
@@ -126,15 +126,15 @@ function DueTable({ rows }: { rows: DueRow[] }) {
     <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Due in the next 30 days">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-[34%]">RFP</TableHead>
-          <TableHead className="w-[20%]">Due</TableHead>
+          <TableHead>RFP</TableHead>
+          <TableHead className="w-[8.5rem]">Due</TableHead>
           <TableHead hide="2xl" className="w-[16%]">
             State
           </TableHead>
           <TableHead hide="xl" className="w-[18%]">
             Answers approved
           </TableHead>
-          <TableHead className="w-[12%]">Schedule</TableHead>
+          <TableHead className="w-[6.5rem]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -168,12 +168,12 @@ function DueTable({ rows }: { rows: DueRow[] }) {
               </TableCell>
               <TableCell>
                 {late || (schedule && schedule !== "green") ? (
-                  <Tip plain text={late || !schedule ? "The deadline has passed." : RISK_EXPLAIN[schedule]}><span className="inline-flex items-center gap-1 text-meta">
+                  <Tip plain text={late || !schedule ? "The deadline has passed." : RISK_EXPLAIN[schedule]}><span className="inline-flex items-center gap-1 text-meta whitespace-nowrap">
                     <ClockAlert aria-hidden className="size-3 shrink-0" />
                     {late || !schedule ? "Overdue" : SCHEDULE_WORD[schedule]}
                   </span></Tip>
                 ) : schedule ? (
-                  <Tip plain text={RISK_EXPLAIN[schedule]}><span className="text-meta text-muted-foreground">
+                  <Tip plain text={RISK_EXPLAIN[schedule]}><span className="text-meta whitespace-nowrap text-muted-foreground">
                     {SCHEDULE_WORD[schedule]}
                   </span></Tip>
                 ) : null}

@@ -28,7 +28,8 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
     <span className="inline-flex flex-wrap items-center gap-3">
       <Button
         type="button"
-        variant="outline"
+        variant="link"
+        className="h-auto px-0"
         pending={pending}
         onClick={() =>
           start(async () => {

@@ -531,6 +531,25 @@ const RequiredFormsSortSchema = z.object({
 });
 export const RequiredFormsSortOutput = taskOutput(RequiredFormsSortSchema);
 
+// AI-TASK-039 destination_reader (D-248)
+const DestinationReadSchema = z.object({
+  places: z
+    .array(
+      z.object({
+        /** The instruction's id as given ("I3"). */
+        instruction: z.string().max(12),
+        /** The instruction's own words that say where the answers go, copied exactly. */
+        quote: z.string().max(300),
+        /** The headings and questions it names, by id ("R4"); a heading stands for the questions under it. */
+        rows: z.array(z.string().max(12)).max(200),
+        /** Where they go: our Word response, the buyer's spreadsheet, a form the buyer supplies, or the buyer's portal. */
+        goes: z.enum(["word", "spreadsheet", "buyer_form", "portal"]),
+      }),
+    )
+    .max(60),
+});
+export const DestinationReadOutput = taskOutput(DestinationReadSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -555,4 +574,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-036": RequirementClassificationOutput,
   "AI-TASK-037": QuestionCheckOutput,
   "AI-TASK-038": PictureReadOutput,
+  "AI-TASK-039": DestinationReadOutput,
 } as const;

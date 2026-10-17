@@ -6,7 +6,7 @@ import { usdFine } from "@/lib/format/money";
 import { Building2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { encodeFlag } from "@/components/tsi/governance-map";
@@ -18,6 +18,7 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 import { Card } from "@/components/tsi/card";
+import { cn } from "@/lib/utils";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
@@ -47,6 +48,20 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
   const [text, setText] = useState(c.text);
   // Once editing, the words are checked again when they're added; before that, the flags hold.
   const held = c.flags.length > 0 && !editing;
+  // A held answer sits in a bounded block under its blockers; it opens in place.
+  const [whole, setWhole] = useState(false);
+  const [cut, setCut] = useState(false);
+  const words = useRef<HTMLDivElement>(null);
+  const bounded = held && !whole;
+  useLayoutEffect(() => {
+    const el = words.current;
+    if (!el || !held || whole) return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [held, whole, c.text]);
 
   const [dismissing, setDismissing] = useState(false);
   // Which act is running, so its button alone shows the Spinner.
@@ -101,6 +116,26 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
         </p>
       </div>
 
+      {c.flags.length > 0 && (
+        <div className="flex flex-col gap-1.5 rounded-sm bg-surface-hover px-3 py-2 text-table">
+          {/* Plain words, and one style for every claim that holds the answer back. */}
+          <p>
+            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
+          </p>
+          <ul className="@container flex flex-col gap-1.5">
+            {c.flags.map((f, i) => (
+              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
+              <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
+                <span className="justify-self-start">
+                  <GovernanceChip {...encodeFlag(f)} />
+                </span>
+                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {c.kind === "revise" && c.match && !editing && (
         <div className="flex flex-col gap-1 rounded-sm bg-surface-hover px-3 py-2 text-meta text-muted-foreground">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -139,28 +174,15 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <div className="max-w-measure font-reading text-reading text-pretty">
-          <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
-        </div>
-      )}
-
-      {c.flags.length > 0 && (
-        <div className="flex flex-col gap-1.5 text-table">
-          {/* Plain words, and one style for every claim that holds the answer back. */}
-          <p>
-            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
-          </p>
-          <ul className="@container flex flex-col gap-1.5">
-            {c.flags.map((f, i) => (
-              // The reviewer packet's chip and column, so a check reads the same everywhere and every sentence starts at one edge.
-              <li key={i} className="grid items-baseline gap-x-3 gap-y-1 @md:grid-cols-[9.5rem_minmax(0,1fr)]">
-                <span className="justify-self-start">
-                  <GovernanceChip {...encodeFlag(f)} />
-                </span>
-                <span className="min-w-0 text-pretty">{flagSentence(f)}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-1.5">
+          <div ref={words} className={cn("max-w-measure font-reading text-reading text-pretty", bounded && "max-h-48 overflow-hidden")}>
+            <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
+          </div>
+          {held && (cut || whole) && (
+            <Button size="sm" variant="link" className="h-auto w-fit px-0" aria-expanded={whole} onClick={() => setWhole((w) => !w)}>
+              {whole ? "Show less" : "Show the whole answer"}
+            </Button>
+          )}
         </div>
       )}
 

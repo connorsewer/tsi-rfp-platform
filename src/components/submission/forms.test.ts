@@ -17,7 +17,8 @@ describe("AuthorizationForm", () => {
 
   it("doesn't preselect the method, even when the package names one", () => {
     expect(checked(html)).toHaveLength(0);
-    expect(html).toContain("suggested");
+    // One select (S-2): nothing chosen, the placeholder shows; the package's own method is tagged inside the list.
+    expect(html).toContain("Choose how it is submitted");
   });
 
   it("puts the unmet items and the checksum on top, with no resting missing line", () => {
@@ -28,12 +29,11 @@ describe("AuthorizationForm", () => {
     expect(html).toContain("Records as");
   });
 
-  it("names the count and links to Readiness when the page already lists the items", () => {
+  it("leaves the count to the page when it already lists the items (one fact, one place)", () => {
     const linked = renderToStaticMarkup(
       createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
     );
-    expect(linked).toContain("1 blocking item is not met");
-    expect(linked).toContain('href="#s-ready"');
+    expect(linked).not.toContain("blocking item is not met");
     expect(linked).not.toContain("82 of 83 open.");
   });
 

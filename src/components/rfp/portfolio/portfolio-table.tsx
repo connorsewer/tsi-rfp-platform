@@ -215,6 +215,9 @@ function useColumns(nowIso: string, acts: RowActs) {
         header: "Next action",
         cell: (c) => {
           const r = c.row.original;
+          // Its own reason only (rule 6): a due word the Deadline cell already says is not said twice.
+          const due = r.next_action_due_at ? dueInLabel(r.next_action_due_at, now) : null;
+          const deadlineSaysIt = due !== null && r.submission_deadline !== null && due === dueInLabel(r.submission_deadline, now, r.submission_timezone);
           return (
             <>
               {r.next_action && r.next_action_href ? (
@@ -233,7 +236,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                   {r.blocker}
                 </span>
               ) : (
-                r.next_action_due_at && <Second>{dueInLabel(r.next_action_due_at, now)}</Second>
+                due && !deadlineSaysIt && <Second>{due}</Second>
               )}
             </>
           );
@@ -319,32 +322,21 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
   return (
     <ul aria-label="RFPs in priority order" className="flex flex-col border-t border-border">
       {rows.map((r) => {
-        const meta = PRIORITY_LEVELS.find((l) => l.level === r.priority);
         return (
           <li key={r.rfp_id}>
             <Link
               href={`/rfps/${r.rfp_id}`}
               className="flex flex-col gap-1 border-b border-border py-3 text-table outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2"
             >
-              <span className="flex items-baseline gap-2">
-                <span className="min-w-0 flex-1 truncate">{r.short_name}</span>
-                {/* X-15: the phone says the schedule in the desktop Stage column's word, not the priority word that column set hides at 1280. */}
-                {r.schedule && (
-                  <Tip plain text={RISK_EXPLAIN[r.schedule]}>
-                    <span className="flex shrink-0 items-center gap-1 text-meta text-muted-foreground">
-                      {r.schedule === "green" ? <Clock aria-hidden className="size-3 shrink-0" /> : <ClockAlert aria-hidden className="size-3 shrink-0" />}
-                      {SCHEDULE_WORD[r.schedule]}
-                      {meta && <span className="sr-only">. Priority: {meta.label}</span>}
-                    </span>
-                  </Tip>
-                )}
-              </span>
+              <span className="truncate">{r.short_name}</span>
               <span className="truncate text-meta text-muted-foreground">
                 {r.issuer_name}
                 {r.submission_deadline ? ` · ${dueInLabel(r.submission_deadline, now, r.submission_timezone)}` : ""}
               </span>
               <span className="flex min-w-0 items-center gap-2">
                 <LifecyclePill state={r.lifecycle_state} className="shrink-0" />
+                {/* The same schedule word the desktop Stage cell carries; priority is in the row order at both widths. */}
+                {r.schedule && <span className="shrink-0 text-meta text-muted-foreground">{SCHEDULE_WORD[r.schedule]}</span>}
                 <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
               </span>
             </Link>

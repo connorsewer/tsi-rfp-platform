@@ -17,6 +17,7 @@ import { compliancePlacementTask } from "./compliance-placement";
 import { helpAnswererTask } from "./help-answerer";
 import { addendumAnswerReaderTask } from "./addendum-answer-reader";
 import { requiredFormsReaderTask } from "./required-forms-reader";
+import { destinationReaderTask } from "./destination-reader";
 import { draftingConsistencyEditorTask } from "./drafting-consistency-editor";
 import { requirementClassifierTask } from "./requirement-classifier";
 import { questionCheckerTask } from "./question-checker";
@@ -45,6 +46,7 @@ export {
   helpAnswererTask,
   addendumAnswerReaderTask,
   requiredFormsReaderTask,
+  destinationReaderTask,
   draftingConsistencyEditorTask,
 };
 
@@ -92,4 +94,5 @@ export const TASKS = {
   "AI-TASK-034": draftingConsistencyEditorTask,
   "AI-TASK-036": requirementClassifierTask,
   "AI-TASK-037": questionCheckerTask,
+  "AI-TASK-039": destinationReaderTask,
 } as const;

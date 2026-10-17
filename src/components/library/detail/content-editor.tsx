@@ -21,6 +21,7 @@ import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_INLINE } from "@/components/tsi/text-link";
+import { Card } from "@/components/tsi/card";
 
 
 /** The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -56,6 +57,7 @@ export function ContentEditor({
   wordHref,
   review,
   actions,
+  card,
   children,
 }: {
   title: string;
@@ -75,6 +77,8 @@ export function ContentEditor({
   review?: { people: ReviewPeople; create: CreateReviewLink; owner?: { id: string; name: string } | null };
   /** The entry's own acts (Record decision) end the same row. */
   actions?: React.ReactNode;
+  /** The Answer card this editor is: its band carries the acts. */
+  card: { id: string; title: string; bodyClassName?: string };
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -147,83 +151,77 @@ export function ContentEditor({
   const latest = history.at(-1);
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
 
-  return (
-    <div className="flex flex-col gap-3">
-      {dialog}
-      {(editable || history.length > 1 || copy || actions) && !editing && (
-        // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
-          {editable && (
-            // Rule 10: one secondary per region (Copy answer); Edit is ghost, the rest wait in More.
-            <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open}>
-              <Pencil aria-hidden />
-              Edit
-            </Button></Tip>
-          )}
-          {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
-          <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2 pl-2 max-sm:ml-0 max-sm:pl-0">
-            {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
-            {history.length > 1 && (
-              <span className="flex flex-wrap items-baseline gap-x-3">
-                <span className="tabular-nums">
-                  Version {version}
-                  {byline ? ` · ${byline}` : ""}
-                </span>
-                <button
-                  type="button"
-                  aria-expanded={showHistory}
-                  onClick={() => setShowHistory((v) => !v)}
-                  className={LINK_INLINE}
-                >
-                  {showHistory ? "Hide history" : `History (${history.length})`}
-                </button>
-              </span>
-            )}
-            {actions && <span className="flex items-center gap-2">{actions}</span>}
-            {/* Rule 10: Send for review and the Word copy wait in More, not beside the entry's decision. */}
-            {(review || (editable && wordHref)) && (
-              <DropdownMenu>
-                <Tip text="More">
-                  <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
-                    <Ellipsis aria-hidden />
-                  </DropdownMenuTrigger>
-                </Tip>
-                <DropdownMenuContent align="end" className="w-auto min-w-44">
-                  {review?.owner && (
-                    <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
-                      <UserCheck aria-hidden />
-                      Have {review.owner.name} confirm…
-                    </DropdownMenuItem>
-                  )}
-                  {review && (
-                    <DropdownMenuItem onClick={() => (setAskOwner(false), setReviewing(true))}>
-                      <Send aria-hidden />
-                      Send for review…
-                    </DropdownMenuItem>
-                  )}
-                  {editable && wordHref && (
-                    <DropdownMenuItem render={<a href={wordHref} download />}>
-                      <FileDown aria-hidden />
-                      Download a Word copy to edit
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+  // The acts end the Answer card's band (rule 10: Edit ghost, Copy answer secondary, the decision primary, the rest in More).
+  const bar = (editable || copy || actions || review || (editable && wordHref)) && !editing && (
+    <>
+      {editable && (
+        <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open}>
+          <Pencil aria-hidden />
+          Edit
+        </Button></Tip>
+      )}
+      {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
+      {actions && <span className="flex items-center gap-2">{actions}</span>}
+      {/* Rule 10: Send for review and the Word copy wait in More, not beside the entry's decision. */}
+      {(review || (editable && wordHref)) && (
+        <DropdownMenu>
+          <Tip text="More">
+            <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
+              <Ellipsis aria-hidden />
+            </DropdownMenuTrigger>
+          </Tip>
+          <DropdownMenuContent align="end" className="w-auto min-w-44">
+            {review?.owner && (
+              <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
+                <UserCheck aria-hidden />
+                Have {review.owner.name} confirm…
+              </DropdownMenuItem>
             )}
             {review && (
-              <ReviewSheet
-                // A fresh form for each way in, so the owner's preset never lingers in the plain one.
-                key={askOwner ? "owner" : "any"}
-                open={reviewing}
-                onOpenChange={setReviewing}
-                version={version}
-                people={review.people}
-                create={review.create}
-                owner={askOwner ? review.owner : null}
-              />
+              <DropdownMenuItem onClick={() => (setAskOwner(false), setReviewing(true))}>
+                <Send aria-hidden />
+                Send for review…
+              </DropdownMenuItem>
             )}
+            {editable && wordHref && (
+              <DropdownMenuItem render={<a href={wordHref} download />}>
+                <FileDown aria-hidden />
+                Download a Word copy to edit
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </>
+  );
+
+  return (
+    <Card id={card.id} title={card.title} actions={bar || undefined} bodyClassName={card.bodyClassName}>
+    <div className="flex flex-col gap-3">
+      {dialog}
+      {review && (
+        <ReviewSheet
+          // A fresh form for each way in, so the owner's preset never lingers in the plain one.
+          key={askOwner ? "owner" : "any"}
+          open={reviewing}
+          onOpenChange={setReviewing}
+          version={version}
+          people={review.people}
+          create={review.create}
+          owner={askOwner ? review.owner : null}
+        />
+      )}
+      {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
+      {history.length > 1 && !editing && (
+        <p className="flex flex-wrap items-baseline gap-x-3 text-table text-muted-foreground">
+          <span className="tabular-nums">
+            Version {version}
+            {byline ? ` · ${byline}` : ""}
           </span>
-        </div>
+          <button type="button" aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)} className={LINK_INLINE}>
+            {showHistory ? "Hide history" : `History (${history.length})`}
+          </button>
+        </p>
       )}
 
       {showHistory && !editing && <History lines={history} current={version} onRestore={editable ? restore : undefined} />}
@@ -297,6 +295,7 @@ export function ContentEditor({
         children
       )}
     </div>
+    </Card>
   );
 }
 

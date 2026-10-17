@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
 import { PREF_COOKIES, setPref, type Density } from "@/components/shell/prefs";
 import { submitOnModEnter } from "@/components/tsi/human-act";
+import { SettingRow } from "@/components/tsi/setting-row";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
@@ -249,12 +250,11 @@ export function DisplayForm() {
 
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="text-table">
-        Row density
-      </span>
-      <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
-    </div>
+    <ul>
+      <SettingRow label="Row density">
+        <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
+      </SettingRow>
+    </ul>
   );
 }
 
@@ -274,11 +274,8 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
     });
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor="my_zone" className="text-table">
-          Your time zone
-        </label>
+    <ul>
+      <SettingRow label="Your time zone" htmlFor="my_zone">
         <Select
           name="my_zone"
           value={mine ?? "team"}
@@ -286,7 +283,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
           items={[{ value: "team", label: `The team's (${teamLabel})` }, ...ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))]}
           onValueChange={(v) => v && v !== (mine ?? "team") && save(saveMyZoneAction, v)}
         >
-          <SelectTrigger id="my_zone" className="w-56">
+          <SelectTrigger id="my_zone" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -298,12 +295,8 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
             ))}
           </SelectContent>
         </Select>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor="team_zone" className="text-table">
-          The team&rsquo;s time zone
-          <span className="block text-meta text-muted-foreground">For anyone who hasn&rsquo;t picked their own, and when &ldquo;today&rdquo; turns over.</span>
-        </label>
+      </SettingRow>
+      <SettingRow label={<>The team&rsquo;s time zone</>} htmlFor={canSetTeam ? "team_zone" : undefined} help="For anyone who hasn&rsquo;t picked their own, and when &ldquo;today&rdquo; turns over.">
         {canSetTeam ? (
           <Select
             name="team_zone"
@@ -312,7 +305,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
             items={ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))}
             onValueChange={(v) => v && v !== team && save(withAdmin(saveTeamZoneAction), v)}
           >
-            <SelectTrigger id="team_zone" className="w-56">
+            <SelectTrigger id="team_zone" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -324,9 +317,9 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
             </SelectContent>
           </Select>
         ) : (
-          <span className="text-table text-muted-foreground">{teamLabel}. A super admin changes it.</span>
+          <span>{teamLabel}. A super admin changes it.</span>
         )}
-      </div>
-    </div>
+      </SettingRow>
+    </ul>
   );
 }

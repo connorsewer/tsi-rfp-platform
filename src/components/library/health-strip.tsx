@@ -2,48 +2,31 @@ import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { libraryProgress } from "@/lib/library/progress";
 import { fmt } from "./labels";
-import { Tip } from "@/components/tsi/tip";
 
 // A 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
- * content-home.md HealthStrip, as one quiet line. Live counts over the whole library. The gaps
- * are framed as Insights frames them ("with no owner", not "with an owner 0 of 78"). A figure
- * the data can't support is left out rather than shown as a fake zero.
+ * content-home.md HealthStrip, as one quiet line: approved, unreviewed, stale. A figure the data
+ * can't support is left out rather than shown as a fake zero.
  */
-export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?: React.ReactNode }) {
+export function HealthStrip({ health: h, unreviewed, tail }: { health: LibraryHealth; /** Entries still at "Unreviewed" (the trust facet's own count). */ unreviewed: number; tail?: React.ReactNode }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
-  const unowned = h.total - h.owned;
-  const p = libraryProgress(h);
-  const never = p.neverReviewed;
+  // L-5: one count line, once. The owner and tagging norms, the Facts tab's "to check" and the cleanup act live elsewhere.
+  // X-11: approved and stale come from the one library-progress selector, the same numbers Insights shows.
+  const progress = libraryProgress(h);
   const parts: React.ReactNode[] = [
     <Link key="approved" href="/content?trust=approved_trusted,approved_with_conditions" className={LINK}>
-      {fmt(p.approved)} of {fmt(p.total)} approved
+      {fmt(progress.approved)} approved
     </Link>,
-    unowned > 0 ? (
-      <span key="owner">
-        {fmt(unowned)} with no owner
-        {h.suggestedOwners ? (
-          <>
-            {" ("}
-            <Link href="/content/owners" className="prose-link focus-visible:focus-ring">
-              {fmt(h.suggestedOwners)} suggested
-            </Link>
-            {")"}
-          </>
-        ) : null}
-      </span>
-    ) : null,
-    never > 0 ? <span key="never">{fmt(never)} never reviewed</span> : null,
-    h.factsToCheck ? (
-      <Tip key="facts" text={"Registry facts due for their owner's check or with no owner"}><Link href="/content/facts" className={LINK}>
-        {fmt(h.factsToCheck)} {h.factsToCheck === 1 ? "fact" : "facts"} to check
-      </Link></Tip>
+    unreviewed > 0 ? (
+      <Link key="unreviewed" href="/content?trust=imported_unreviewed" className={LINK}>
+        {fmt(unreviewed)} unreviewed
+      </Link>
     ) : null,
     staleComputable && h.stale > 0 ? (
       <Link key="stale" href="/content?trust=stale" className={LINK}>
-        {fmt(h.stale)} stale
+        {fmt(progress.stale)} stale
       </Link>
     ) : null,
   ].filter(Boolean);

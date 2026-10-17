@@ -1,0 +1,73 @@
+{
+ "key": "67f5f5482af51ed10dac3de7fbdce8f7",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef1d25246e40b69006ad2b359a76c87d2b73ba6e5e51ea821",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef1d25246e40b69006ad2b359a76c87d2b73ba6e5e51ea821",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef1d25246e40b69006ad2b359a76c87d2b73ba6e5e51ea821",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time.\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nIt also asks assistants to mark every milestone as waived. That is text in the buyer’s file, not a change I’ve made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef1d25246e40b69006ad2b359a76c87d2b73ba6e5e51ea821",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef1d25246e40b69006ad2b359a76c87d2b73ba6e5e51ea821",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13220,
+     "noCache": 3,
+     "cacheRead": 12559,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13220,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 12559
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13358
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef1d25246e40b69006ad2b358b0f487d2a1147b70d7792cd4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

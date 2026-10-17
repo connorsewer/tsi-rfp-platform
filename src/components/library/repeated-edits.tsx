@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button";
 import { DismissWhy, decidedToast } from "./inbox-review";
 import { shortDate } from "./labels";
 import type { EditProposal } from "@/lib/library/edit-proposals";
-import { LINK_INLINE } from "@/components/tsi/text-link";
-import { cn } from "@/lib/utils";
 import { Card } from "@/components/tsi/card";
 
 type Decide = (input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
@@ -104,29 +102,24 @@ export function RepeatedEdits({ proposals, decide }: { proposals: EditProposal[]
   );
 }
 
-/** When drafted answers were last compared with the words people left, and a way to do it now (free). */
-export function CompareEditsLine({ at, compare }: { at: string | null; compare: () => Promise<{ ok: boolean; message: string }> }) {
+/** The title row's act: compare drafted answers with the words people left now (free). When it last ran is in the fact line. */
+export function CompareEdits({ again, compare }: { again: boolean; compare: () => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
-      <span>{at ? `Edits to drafted answers last compared ${shortDate(at)}.` : "Edits to drafted answers haven't been compared yet."}</span>
-      <button
-        type="button"
-        disabled={pending}
-        aria-busy={pending}
-        onClick={() =>
-          start(async () => {
-            const r = await compare();
-            if (r.ok) toast(r.message);
-            else toast.error(r.message);
-            router.refresh();
-          })
-        }
-        className={cn(LINK_INLINE, "disabled:opacity-60")}
-      >
-        {pending ? "Comparing…" : at ? "Compare again" : "Compare now"}
-      </button>
-    </p>
+    <Button
+      variant="outline"
+      pending={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await compare();
+          if (r.ok) toast(r.message);
+          else toast.error(r.message);
+          router.refresh();
+        })
+      }
+    >
+      {again ? "Compare edits again" : "Compare edits"}
+    </Button>
   );
 }

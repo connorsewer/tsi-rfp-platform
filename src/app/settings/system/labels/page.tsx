@@ -1,8 +1,7 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Meter } from "@/components/tsi/meter";
-import { Card } from "@/components/tsi/card";
-import { EmptyState } from "@/components/tsi/empty-state";
+import { EmptyCard } from "@/components/tsi/empty-state";
 import { Tags } from "lucide-react";
 import { LabelPair } from "@/components/evals/label-pair";
 import { getDb } from "@/lib/domain/db";
@@ -40,9 +39,7 @@ export default async function LabelPairsPage() {
         />
       ) : (
         // Nothing left to label: the card's body says so, with the way back to Check accuracy as its act.
-        <Card id="label-h" title="Pairs to label" bodyClassName="px-4">
-          <EmptyState icon={Tags} title={progress.total ? "Every pair is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
-        </Card>
+        <EmptyCard id="label-h" band="Pairs to label" icon={Tags} title={progress.total ? "Every pair is labeled." : "Nothing to label yet."} action={<TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>} />
       )}
     </PageFrame>
   );

@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChecklistCard } from "@/components/today/checklist-card";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
 /** One check as the page reads it: plain data, names and dates already in words. */
@@ -32,6 +34,7 @@ export function StageChecks({
   ask_method,
   confirm,
   setMethod,
+  quiet = false,
 }: {
   rfpId: string;
   stage: "draft" | "review" | "submit";
@@ -42,6 +45,8 @@ export function StageChecks({
   ask_method?: boolean;
   confirm: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
   setMethod: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
+  /** The card sits in a section card of its own that carries the title; each Done is a quiet link (rule 7). */
+  quiet?: boolean;
 }) {
   const method = ask_method ? [{ key: "submission_method", label: "How is this submitted?", done: false, detail: "The portal checks only apply to a portal.", act: <MethodPick rfpId={rfpId} setMethod={setMethod} /> }] : [];
   // Change 16: the card sits inside a Section or a queue row, so it brings no rule and no inset of its own;
@@ -50,20 +55,21 @@ export function StageChecks({
     <div className="@container [&>section]:border-b-0 [&>section]:px-0 [&>section]:py-0">
       <ChecklistCard
         title={title}
+        bare={quiet}
         note={note}
         steps={[...method, ...checks.map((c) => ({
           key: c.key,
           label: c.label,
           done: c.done || c.not_applicable,
           detail: c.not_applicable ? "Not applicable: no portal" : c.done ? [c.who, c.note].filter(Boolean).join(" · ") || undefined : undefined,
-          act: <CheckDone rfpId={rfpId} stage={stage} check={c} confirm={confirm} />,
+          act: <CheckDone rfpId={rfpId} stage={stage} check={c} confirm={confirm} quiet={quiet} />,
         }))]}
       />
     </div>
   );
 }
 
-function CheckDone({ rfpId, stage, check, confirm }: { rfpId: string; stage: string; check: StageCheckView; confirm: (rfp_id: string, formData: FormData) => Promise<PackageActionResult> }) {
+function CheckDone({ rfpId, stage, check, confirm, quiet }: { rfpId: string; stage: string; check: StageCheckView; confirm: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>; quiet: boolean }) {
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -94,9 +100,15 @@ function CheckDone({ rfpId, stage, check, confirm }: { rfpId: string; stage: str
         placeholder="What you found (optional)"
         className="h-control w-full min-w-0 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground placeholder:text-tertiary focus-visible:focus-ring @md:w-56"
       />
-      <Button type="submit" size="sm" variant="outline" pending={pending}>
-        Done
-      </Button>
+      {quiet ? (
+        <button type="submit" disabled={pending} className={cn(LINK_ALONE, "shrink-0 disabled:opacity-60")}>
+          Done
+        </button>
+      ) : (
+        <Button type="submit" size="sm" variant="outline" pending={pending}>
+          Done
+        </Button>
+      )}
     </form>
   );
 }
