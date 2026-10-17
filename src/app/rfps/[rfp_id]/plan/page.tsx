@@ -583,7 +583,7 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
                     label={
                       // At phone width the short words keep all three actions on one row.
                       a.place.value === "upload" ? (
-                        <><span className="sm:hidden">To appendices</span><span className="hidden sm:inline">Put in appendices</span></>
+                        <><span className="sm:hidden">Appendix</span><span className="hidden sm:inline">Put in appendices</span></>
                       ) : (
                         <><span className="sm:hidden">Upload</span><span className="hidden sm:inline">Upload separately</span></>
                       )
