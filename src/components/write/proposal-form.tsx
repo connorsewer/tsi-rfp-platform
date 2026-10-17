@@ -187,7 +187,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
       </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" pending={saving}>
+          {/* Below 56rem Save sits at the end of the form instead, so the page keeps one primary and one save line. */}
+          <Button type="submit" pending={saving} className="hidden @4xl:inline-flex">
             Save
           </Button>
           {canDownload && (
@@ -210,7 +211,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             </Button>
           )}
         </div>
-        {saved}
+        <div className="hidden @4xl:block">{saved}</div>
         {canDownload && (
           <>
             <p className="text-meta text-pretty text-muted-foreground">Download saves your changes first. {fileName}</p>
