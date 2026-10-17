@@ -230,12 +230,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Files and checks · `/rfps/[rfp_id]/package`
 - **Job:** Show the buyer's files and let a person attest the triage checks.
 - **Who, how often:** The triager, once per RFP and again when files change.
-- **Primary act:** Confirm checks (or "Confirm checks again"). If a check is open the press says which.
+- **Primary act:** Confirm Triage checks (or "Confirm Triage checks again"). If a check is open the press says which.
 - **Regions, in order:**
   - Files card first: a table of the files, Add files, Read the RFP again.
-  - Checks card: the triage checks and the attestation, with one word for the state ("Attested").
+  - Triage checks card: the triage checks and the attestation, with one word for the state ("Attested").
 - **Not here:** Requirements and fields have their own tabs. The count of files is not in the header. Exhibits (TSI's own files) are on Exhibits.
-- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm checks), one secondary (Add files). Read the RFP again lives here and at the end of the Requirements toolbar, where a wrong read is noticed.
+- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm Triage checks), one secondary (Add files). Read the RFP again lives here and at the end of the Requirements toolbar, where a wrong read is noticed.
 
 ### Requirements · `/rfps/[rfp_id]/requirements`
 - **Job:** Scan and triage the extracted requirements, with kind and gate per row.
@@ -264,7 +264,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
 - **Regions, in order:**
-  - Side rail first: "Decision: Pursue" with name and date, the system's read below it in its well, then "For leadership".
+  - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then "For leadership". With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier, Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
@@ -287,10 +287,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** The lead, once per RFP and when people change.
 - **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
 - **Regions, in order:**
-  - Who's on it: owner, lead and writer as one line when unset, a people table once set.
-  - Project plan: milestones and tasks, "Draft the plan again", with a link in the card's More menu to Decision's tier act.
+  - Who's on it: owner, lead and writer as one line with "Assign an owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
+  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), the clarifying-question deadline and submission method. Change the tier stays a link in the card until it moves to a More menu.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
+  - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
 - **Not here:** Deadline, client and tier are the header's. Exhibits are on Exhibits. Buyer Q&A is on Review (an open question in the [app-map](app-map.md#open-questions-for-connor)).
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.

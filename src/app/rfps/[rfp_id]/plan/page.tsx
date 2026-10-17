@@ -11,19 +11,18 @@ import { AddTask, MilestoneRow, TaskRow } from "@/components/decide/plan-rows";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
 import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
-import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
+import { formatDeadlineTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { PageFrame } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
-import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { StatePill } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { canRemoveTask } from "@/lib/decide/task-status";
 import { getDb } from "@/lib/domain/db";
 import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
-import { TIER_DELIVERABLES } from "@/lib/decide/tier";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
@@ -58,7 +57,6 @@ import {
   submitTierAndPlan,
   submitTier,
 } from "./actions";
-import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -73,7 +71,7 @@ export const dynamic = "force-dynamic";
  * keeps the task and its status: the owner picker moves under the task's name (plan-rows.tsx) and
  * the due date into the row's edit form.
  */
-const DROP: Record<string, TableHide> = { Type: "3xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
+const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
 /** Fixed widths, so the owner and status pickers truncate inside their columns and the task name keeps the rest. */
 const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-32 @3xl:w-36" };
 
@@ -104,8 +102,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     tierRec,
     suggested,
     planned,
-    shownTier,
-    deadlineSource,
     deadlineMs,
     lastDay,
     canEdit: roleEdits,
@@ -192,7 +188,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 cells={{
                   middle: (
                     <>
-                      <TableCell hide="3xl" className="whitespace-nowrap">
+                      <TableCell hide="5xl" className="whitespace-nowrap">
                         {label(t.task_type)}
                       </TableCell>
                       <TableCell hide="xl" className="py-0">
@@ -227,6 +223,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       )}
     </Card>
   );
+
+  // Drawn only once extraction names a form; until then one sentence says where they go.
+  const showForms = forms.count > 0 || forms.requirements.length > 0;
 
   return (
     <PageFrame className="gap-card-gap">
@@ -322,7 +321,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         bodyClassName="flex flex-col gap-4 p-4"
         meta={
           milestones.length
-            ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline${planned ? ` for ${label(planned).toLowerCase()}` : ""}`
+            ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
             : pursued
               ? "Back-planned from the deadline for the suggested tier"
               : "Drafted for the suggested tier once the RFP is pursued"
@@ -371,17 +370,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </div>
         </details>
       )}
-      <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
-        <div>
-          <dt className="text-meta text-muted-foreground">Client</dt>
-          <dd>{rfp.issuer_name}</dd>
-        </div>
-        <div>
-          <dt className="text-meta text-muted-foreground">Due date</dt>
-          <dd className="font-semibold tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
-          {/* A closed RFP is past counting down. */}
-          {!closed && <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>}
-        </div>
+      {/* Client, deadline and tier are the header's; only what the plan itself rests on is here. */}
+      <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
           <dd className={cn(!rfp.questions_deadline && !questionsFound && "text-muted-foreground")}>
@@ -396,15 +386,12 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           {questionsFound && <dd className="text-meta text-muted-foreground">Found in the package, not yet confirmed</dd>}
         </div>
         <div>
-          <dt className="text-meta text-muted-foreground">Submission method and tier</dt>
-          <dd className="flex flex-wrap items-center gap-1.5">
+          <dt className="text-meta text-muted-foreground">Submission method</dt>
+          <dd>
             <Tip plain text={methodFound ? "Found in the package, not yet confirmed" : undefined}><span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")}>
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
             </span></Tip>
-            {shownTier ? <Tag>{label(shownTier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
-            {!tier && shownTier && <SuggestedTag />}
           </dd>
-          {shownTier && <dd className="text-meta text-muted-foreground">{TIER_DELIVERABLES[shownTier].length} deliverables at this tier</dd>}
         </div>
       </dl>
 
@@ -446,12 +433,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
           {tasksSection}
 
-          <div className="grid items-start gap-card-gap @4xl:grid-cols-2">
-          <Card id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} bodyClassName="flex flex-col gap-3 p-4">
-            {forms.count === 0 && !forms.requirements.length ? (
-              <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
-            ) : (
-              <>
+          <div className={cn("grid items-start gap-card-gap", showForms && "@4xl:grid-cols-2")}>
+          {showForms && <Card id="forms-h" title="Forms and exhibits" meta={forms.count || undefined} bodyClassName="flex flex-col gap-3 p-4">
+            <>
                 {/* D-167, D-246: rows sorted under older rules get read again on request. */}
                 {forms.stale > 0 && canEdit && (
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -521,10 +505,14 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   </details>
                 )}
               </>
-            )}
-          </Card>
+          </Card>}
+          {!showForms && (
+            <p className="text-table text-pretty text-muted-foreground @4xl:order-last">
+              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
+            </p>
+          )}
 
-          <Card id="timeline-h" title="Timeline" meta={milestones.length} bodyClassName="px-4 py-2">
+          <Card id="timeline-h" title="Milestones" meta={milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
                 <MilestoneRow
