@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingRow } from "@/components/tsi/setting-row";
 import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -31,25 +32,14 @@ export interface Rosterable {
   email: string | null;
 }
 
-const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b border-border py-1.5 text-table";
-
 export function TeamSignIn({ rows, roster, selfId, acts }: { rows: TeamRow[]; roster: Rosterable[]; selfId: string; acts: SignInActs }) {
   return (
     <div className="flex flex-col gap-3">
       <ul>
         {rows.map((r) => (
-          <li key={r.personId} className={ROW}>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate">{r.name}</span>
-              <span className="truncate text-meta text-muted-foreground">
-                {r.email ?? "No email"} · {r.seen}
-              </span>
-            </span>
-            {/* A set width, as in People's column: the menu's label truncates against it, not against itself. */}
-            <span className="w-44 max-w-[45%] shrink-0 text-right">
-              <SignInCell personId={r.personId} name={r.name} email={r.email} account={r.account} isSelf={r.personId === selfId} acts={acts} />
-            </span>
-          </li>
+          <SettingRow key={r.personId} label={r.name} help={`${r.email ?? "No email"} · ${r.seen}`}>
+            <SignInCell personId={r.personId} name={r.name} email={r.email} account={r.account} isSelf={r.personId === selfId} acts={acts} />
+          </SettingRow>
         ))}
       </ul>
       <div>

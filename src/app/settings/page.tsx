@@ -2,7 +2,8 @@ import Image from "next/image";
 import { TsiSymbol } from "@/components/brand/tsi-logo";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
-import { SettingsGroup, SettingsRow } from "@/components/tsi/settings-group";
+import { SettingsGroup } from "@/components/tsi/settings-group";
+import { SettingRow } from "@/components/tsi/setting-row";
 import { TeamSignIn, type TeamRow } from "@/components/people/team-sign-in";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { changePasswordAction } from "./password-actions";
@@ -44,8 +45,6 @@ function seen(at: string | null, now: Date = new Date()): string {
   if (day === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Last signed in yesterday";
   return `Last signed in ${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone })}`;
 }
-
-const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b border-border py-1.5 text-table";
 
 /**
  * Settings › Team (D-112). Settings opens on what an admin decides about people:
@@ -111,16 +110,14 @@ export default async function SettingsPage() {
           ) : signedIn ? (
             <ul>
               {ACCOUNT_ROLE.map((r) => (
-                <li key={r} className={ROW}>
-                  <span>{ROLE_LABEL[r]}s</span>
-                  <span className="text-muted-foreground tabular-nums">{byRole(r)}</span>
-                </li>
+                <SettingRow key={r} label={`${ROLE_LABEL[r]}s`}>
+                  <span className="tabular-nums">{byRole(r)}</span>
+                </SettingRow>
               ))}
               {invited > 0 && (
-                <li className={ROW}>
-                  <span>Invites waiting</span>
-                  <span className="text-muted-foreground tabular-nums">{invited}</span>
-                </li>
+                <SettingRow label="Invites waiting">
+                  <span className="tabular-nums">{invited}</span>
+                </SettingRow>
               )}
               {/* Sign-in is managed here only, by a super admin. */}
               <li className="pt-3 text-table text-muted-foreground">A super admin invites people and sets roles here.</li>
@@ -130,7 +127,7 @@ export default async function SettingsPage() {
               {/* The variable is for whoever runs the server; it sits in the tooltip. */}
               Off.{" "}
               <Tip plain text={"Railway variable SIGN_IN=on"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                Connor turns this on
+                Whoever runs the server turns this on
               </span></Tip>
               . The first person to sign in with the admin password becomes the super admin and invites the rest here.
             </p>
@@ -146,9 +143,9 @@ export default async function SettingsPage() {
         <SettingsGroup id="roles" title="Roles" description="What each role can change once sign-in is on. Nobody's role changes what they can see.">
           <ul>
             {ACCOUNT_ROLE.map((r) => (
-              <SettingsRow key={r} label={ROLE_LABEL[r]}>
+              <SettingRow key={r} label={ROLE_LABEL[r]}>
                 {ROLE_HINT[r]}
-              </SettingsRow>
+              </SettingRow>
             ))}
           </ul>
         </SettingsGroup>
@@ -162,7 +159,7 @@ export default async function SettingsPage() {
                   <>
                     Off. Anyone with the site password can make them.{" "}
                     <Tip plain text={"Railway variable ADMIN_PASSWORD"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                      Connor turns the check on
+                      A super admin turns the check on
                     </span></Tip>
                     .
                   </>

@@ -555,7 +555,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Flagging itself is done under an answer.
 - **Budget at 1280:** One card or one list. No sentence with nothing to press.
 
-### System: Label claim checks · `/settings/system/cases`
+### System: Label claim checks · `/settings/system/labels`
 - **Job:** Label claim-check pairs for the accuracy sample.
 - **Who, how often:** A super admin, occasionally.
 - **Primary act:** Label the next pair. When none, "Open Check accuracy" inside the card.
@@ -565,7 +565,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Accuracy results are System › Check accuracy. Reads are labelled on Label reads (or merged with it, an [open question](app-map.md#open-questions-for-connor)).
 - **Budget at 1280:** One card with a body. One primary.
 
-### System: Label reads · `/settings/system/labels`
+### System: Label reads · `/settings/system/cases`
 - **Job:** Label reads for the accuracy sample.
 - **Who, how often:** A super admin, occasionally.
 - **Primary act:** Label the next read. When none, "Open Check accuracy" inside the card.

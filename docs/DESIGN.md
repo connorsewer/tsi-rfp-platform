@@ -398,6 +398,10 @@ Hue, icon shape and words each carry the verdict alone, so the chip reads in gra
 - **Roll-up** on a row shows counts in fixed order (blocked, contradicts, unverified, supports), omits zeros, and spells the counts out in its accessible name. Its blocked count is the filled slab, as the chip is (rule 12).
 - Labels are words a person says: "Unreviewed", not `imported_unreviewed`; "Not in registry", not `amber`.
 
+### Setting row
+
+`SettingRow` (`src/components/tsi/setting-row.tsx`) is every row of a setting, on Team, Agents and System: the label (a fixed 220 px column) with one line of help under it, the control or value left-aligned beside it, taking the rest of the width, `divider` between rows, one row height. Below `@md` the value stacks under the label, left-aligned. A long value wraps in its column, never clips. A page does not draw its own label-and-value row. A page whose one section is empty or refused draws `EmptyCard` (`empty-state.tsx`): the section's band, the sentence and its act in the body.
+
 ### Confidence meter
 
 Confidence is a quantity, not a verdict. Three neutral bars (filled `gray-700`), the band word and the number: "▮▮▯ Medium 0.72". Bands come from `src/lib/draft/confidence.ts`. It never uses governance hues.
