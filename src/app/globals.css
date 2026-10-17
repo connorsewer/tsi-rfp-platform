@@ -547,7 +547,7 @@
   .choice-ring {
     appearance: none;
     border-radius: 9999px;
-    /* At least the native ring's contrast (about 4.5:1 on the card) in light; gray-500 is redefined for dark, so the empty ring reads there too. */
+    /* Every radio edge (this ring, ui/radio-group, the trust form) is gray-500: about 4.5:1 on the card in light, redefined for dark. */
     border: 1px solid var(--gray-500);
     background: var(--surface);
   }
