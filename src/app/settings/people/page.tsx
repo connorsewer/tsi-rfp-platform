@@ -95,7 +95,7 @@ export default async function PeoplePage() {
 
   if (people.length === 0) {
     return (
-      <PageFrame width="reading">
+      <PageFrame width="full">
         <PageHeader title="People" />
         <EmptyState
           icon={Users}
@@ -108,7 +108,7 @@ export default async function PeoplePage() {
   }
 
   return (
-    <PageFrame width="reading">
+    <PageFrame width="full">
       <PageHeader
         title="People"
         meta={
@@ -131,7 +131,7 @@ export default async function PeoplePage() {
         id="areas-h"
         title="Subject areas"
         meta={areas.length || undefined}
-        actions={edits && areas.length > 0 && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
+        actions={edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
       >
         {/* The gap named once; the add form lists the uncovered topics first. With no areas at all the body says so and the band keeps the add. */}
         {areas.length === 0 && (
@@ -139,13 +139,12 @@ export default async function PeoplePage() {
             icon={Network}
             className="px-4"
             title={bare.length > 0 ? `${bare.length} library ${bare.length === 1 ? "topic has" : "topics have"} no area yet.` : "No subject areas yet."}
-            action={edits ? <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} label="Assign them" /> : undefined}
           />
         )}
         {bare.length > 0 && areas.length > 0 && (
           <p className="flex flex-wrap items-center gap-x-2 px-4 py-2 text-table text-muted-foreground">
             {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} no area yet.
-            {edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} label="Assign them" />}
+            {edits && <AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} label="Add a subject area" />}
           </p>
         )}
         {areas.length > 0 && (

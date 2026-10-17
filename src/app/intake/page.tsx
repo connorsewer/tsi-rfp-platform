@@ -37,7 +37,8 @@ export default async function IntakePage() {
   const oldest = open.reduce<(typeof open)[number] | null>((a, r) => (!a || r.received < a.received ? r : a), null);
   // One source for every row: said once in the count line, and the Source column drops.
   const channels = new Set(rows.map((r) => r.channel));
-  const sharedSource = rows.length > 0 && channels.size === 1 ? label([...channels][0]) : null;
+  // Only the shared mailbox is said in the count line; any other single channel keeps its column.
+  const sharedSource = rows.length > 0 && channels.size === 1 && channels.has("shared_mailbox") ? label("shared_mailbox") : null;
   const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
@@ -67,7 +68,7 @@ export default async function IntakePage() {
                 perItemUsd={perItemUsd}
               />
               <NewIntakeDialog />
-              <DecideOldest oldestId={oldest?.id ?? null} />
+              <DecideOldest oldestId={oldest?.id ?? null} waiting={open.length} />
             </>
           )
         }

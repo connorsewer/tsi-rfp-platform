@@ -42,8 +42,8 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
                 // On a narrow card the share drops to a second line instead of crowding the bar.
                 <span className="flex items-baseline justify-end gap-1 whitespace-nowrap">
                   <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
-                  {s.valued > 0 && <span className="@max-md:hidden">· {usdCompact(s.value_usd)}</span>}
-                  {share && <span className="text-tertiary @max-md:hidden">· {share}</span>}
+                  {s.valued > 0 && <span className="@max-sm:hidden">· {usdCompact(s.value_usd)}</span>}
+                  {share && <span className="text-tertiary @max-sm:hidden">· {share}</span>}
                 </span>
               }
             />

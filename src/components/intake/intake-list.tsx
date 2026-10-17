@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
+import { FitCell } from "@/components/radar/fit-line";
+import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { label } from "@/components/rfp/labels";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -58,8 +60,6 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
     .filter((r) => show === "all" || r.open || r.id === selectedId)
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
-  // Rule 7: bold and a dot mark the rows that differ. While every shown row waits on a person, none is marked.
-  const marks = shown.some((r) => !r.mine);
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
   // The RFPs pattern. Say what was searched and where, and offer the way out.
   const noMatch = needle ? (
@@ -151,8 +151,8 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                   )}
                 >
                   <span className="flex items-center gap-1.5">
-                    {marks && r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className={cn("min-w-0 flex-1 truncate", marks && r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
+                    {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")} title={r.subject}>{r.subject}</span>
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground" title={r.sender ?? undefined}>
@@ -205,7 +205,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
               </TableHead>
             )}
             {/* One word and "suggested", only for a row the classifier has read; the unread norm is said in the count line. */}
-            <TableHead className="w-[200px]">System read</TableHead>
+            <TableHead className="w-[220px]">System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
                 State
@@ -220,8 +220,8 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
-                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", marks && r.mine && "font-semibold")}>
-                  {marks && r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
+                  {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}
@@ -240,6 +240,9 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
               )}
               <TableCell top className="max-w-0">
                 {(r.failed || r.classification !== "unclassified") && <ClassificationChip classification={r.classification} unavailable={r.failed} />}
+                {/* A small muted cue under the word: how sure, and how past bids like this went. */}
+                {!r.failed && r.classification !== "unclassified" && <ConfidenceMeter value={r.confidence} score={false} className="mt-0.5 flex" />}
+                <FitCell fit={r.fit} className="mt-0.5" />
               </TableCell>
               {show === "all" && (
                 <TableCell top hide="5xl" className="max-w-0">

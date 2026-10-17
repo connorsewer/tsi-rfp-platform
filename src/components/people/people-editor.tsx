@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { isErased } from "@/lib/shell/people";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
 import { Tip } from "@/components/tsi/tip";
 
@@ -363,7 +363,7 @@ export function PersonDialog({
           Add person
         </Button>
       ) : (
-        <button type="button" onClick={show} className="truncate rounded-sm text-left hover:underline focus-visible:focus-ring" aria-label={`Edit ${p.name}`}>
+        <button type="button" onClick={show} className={cn(LINK_ALONE, "truncate text-left")} aria-label={`Edit ${p.name}`}>
           {p.name}
         </button>
       )}
