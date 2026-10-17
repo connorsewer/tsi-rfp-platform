@@ -45,7 +45,7 @@ export function WhoIsOnIt({
       >
       <div className="@container">
       {ownerId || leadId || writerIds.length ? (
-        <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-3">
+        <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
           <div>
             <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
             <dd className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</dd>
@@ -58,11 +58,17 @@ export function WhoIsOnIt({
             <dt className="text-meta text-muted-foreground">Writer</dt>
             <dd className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</dd>
           </div>
+          {load.unowned > 0 && (
+            <div>
+              <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
+              <dd className="font-semibold tabular-nums">{load.unowned}</dd>
+            </div>
+          )}
         </dl>
       ) : (
         // Nothing set: one line with the act, not three Unassigned fields. Changing them later is the header's More menu.
         <p className="p-4 text-table text-muted-foreground">
-          No owner, lead or writer yet.{canChange && (
+          No owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && (
             <>
               {" "}
               <TextLink inline href="?assign=1" scroll={false}>

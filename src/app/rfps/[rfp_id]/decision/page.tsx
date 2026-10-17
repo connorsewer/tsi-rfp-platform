@@ -194,7 +194,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const gateLines = [...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
   const attrLines = [...factorLines("Factor", attr.positive_factors), ...factorLines("Concern", attr.concerns)];
   const feasLines = factorLines("Factor", feas.factors);
-  const riskLines = factorLines("Risk", risk.risks);
+  const riskLines = factorLines("", risk.risks);
   const sla = policy.decision.decision_sla_hours;
   const tierSuggested = tierRec?.recommendation.recommended_tier ?? pkg.recommended_support_tier;
   const planDrafted = canAssignTier && planFor(db, rfp_id).milestones.length > 0;
@@ -226,8 +226,19 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </RailBlock>
   );
 
+  // The system's read is a flush row like Fit and risk's (muted label, value, confidence), never a box in the card.
+  const suggestion = (
+    <RailBlock id="rec-h" label="Suggested">
+      <p className="text-table font-semibold">{label(pkg.recommended_decision)}</p>
+      <ConfidenceMeter value={pkg.recommendation_confidence} showName />
+    </RailBlock>
+  );
+
   const rail = (
     <>
+      {/* With no decision yet the rail leads with the suggestion and the form that records it; no "not recorded" line. */}
+      {!final && suggestion}
+      {(final || !!pkg.decision_due_at) && (
       <RailBlock id="verdict-h" label="Decision">
         {final ? (
           <>
@@ -264,7 +275,6 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </>
         ) : (
           <>
-            <p className="text-title-sm font-semibold text-muted-foreground">Not yet recorded</p>
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
@@ -274,12 +284,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </>
         )}
       </RailBlock>
-
-      {/* The system's read sits under the person's decision, in its own well: a suggestion never leads. */}
-      <RailBlock id="rec-h" label="Suggested" className="rounded-sm border border-dashed border-border bg-surface-subtle p-3 first:p-3">
-        <p className="text-table font-semibold">{label(pkg.recommended_decision)}</p>
-        <ConfidenceMeter value={pkg.recommendation_confidence} showName />
-      </RailBlock>
+      )}
+      {final && suggestion}
 
       {/* While the decision is open, its form follows the Decision block and the leadership link waits at the end. */}
       {!canDecide && leadership}

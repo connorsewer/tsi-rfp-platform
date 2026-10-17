@@ -342,7 +342,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               busyLabel={tier || suggested ? "Back-planning from the deadline" : "Suggesting a tier and back-planning"}
               running={planRunning}
               variant={milestones.length ? "outline" : "default"}
-              tip={milestones.length ? "Replaces the current plan" : undefined}
+              hint={milestones.length ? "Replaces the current plan" : undefined}
             />
           )
         }

@@ -64,18 +64,12 @@ export function KickoffAnswers({
 
   if (mode === "read") {
     const retired = recorded?.retired ?? [];
-    const suggested = suggestions.filter((x) => x?.text).length;
     return (
       <>
-        {!recorded ? (
-          // Nothing recorded: a count line, and the answer fields open with the suggestions already in them.
-          <p className="text-table text-muted-foreground">
-            {questions.length} questions{suggested > 0 ? `, ${suggested} with a suggestion` : ""}
-          </p>
-        ) : (
+        {/* The questions always show, so a viewer reads what is asked; only the answer form folds until a writer opens it. */}
         <ol className="flex max-w-[80ch] list-decimal flex-col gap-2 pl-5 text-table marker:text-tertiary">
           {questions.map((q, i) => {
-            const answer = recorded.answers[i]?.trim();
+            const answer = recorded?.answers[i]?.trim();
             return (
               <li key={q.id} className="text-pretty">
                 <span className={answer ? "font-semibold" : undefined}>{q.text}</span>
@@ -88,7 +82,6 @@ export function KickoffAnswers({
             );
           })}
         </ol>
-        )}
         {retired.length > 0 && (
           <section aria-labelledby={`${ids}-retired`} className="flex max-w-[80ch] flex-col gap-2">
             <h3 id={`${ids}-retired`} className="text-meta text-muted-foreground">
@@ -117,7 +110,7 @@ export function KickoffAnswers({
                 setMode("answers");
               }}
             >
-              {recorded ? "Edit the answers" : "Record the answers"}
+              {recorded ? "Edit the answers" : `Answer the ${questions.length} kick-off questions`}
             </Button>
           )}
           {editQuestions && (

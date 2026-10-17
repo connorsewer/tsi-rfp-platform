@@ -138,7 +138,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <p className={changes.since_inventory.length > 0 ? "text-muted-foreground" : undefined}>
                     {actorName(attestedBy.by, roster)} attested the package on {formatDateTime(attestedBy.at)}, before{" "}
                     {changes.since_attestation.length === 1 ? "one file" : `${changes.since_attestation.length} files`} arrived
-                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the checks again once you&rsquo;ve checked{" "}
+                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the Triage checks again once you&rsquo;ve checked{" "}
                     {changes.since_attestation.length === 1 ? "it" : "them"}.
                   </p>
                 )}
@@ -258,7 +258,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           )}
         </Card>
         <aside className="flex min-w-0 flex-col gap-card-gap">
-          <Card id="complete-h" title="Checks" bodyClassName="flex flex-col gap-3 p-4">
+          <Card id="complete-h" title="Triage checks" bodyClassName="flex flex-col gap-3 p-4">
             {pillAgrees && (
               <div className="flex flex-wrap items-center gap-2">
                 <StatePill state={state} done={state === "complete_attested"}>{state === "complete_attested" ? "Attested" : undefined}</StatePill>
@@ -296,10 +296,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </p>
             )}
             {!canEdit ? (
-              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the checks" />
+              <WhoCan action="app/rfps/[rfp_id]/package/actions.ts confirmChecks" act="confirm the Triage checks" />
             ) : items.length === 0 ? (
               // Nothing to check until the files are in; a line, never a disabled button.
-              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the checks here.</p>
+              <p className="text-table text-muted-foreground">Add the RFP&rsquo;s files first, then confirm the Triage checks here.</p>
             ) : (
               <div>
                 <AttestSheet
@@ -311,7 +311,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   submit={attest}
                   defaultOpen={attestOpen}
                   primary={!attestedBy || filesSinceAttest > 0}
-                  title={attestedBy ? "Confirm checks again" : "Confirm checks"}
+                  title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
                   description={
                     !attestedBy
                       ? defaults.portal
