@@ -8,16 +8,13 @@ import type { CleanupStatus } from "@/lib/library/cleanup-run";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, shortDate } from "./labels";
 import { FormError } from "@/components/tsi/form-error";
-import { LINK_ALONE } from "@/components/tsi/text-link";
-import { cn } from "@/lib/utils";
 
-// A 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
-const LINK = cn(LINK_ALONE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60");
+/** The Add menu sends this to open the cleanup confirm (its estimate shows first). */
+export const CLEANUP_EVENT = "library:cleanup-confirm";
 
 /**
- * D-070. The end of the health line: what the AI passes have read at
- * the current words and what changed since, with a capped Run that shows its estimate first. It
- * renders into the line's flex row; the last-run note and the confirm take their own rows.
+ * D-070. The AI cleanup's run, under the count line: a run going, a failure, and the confirm with its estimate
+ * and cap. The act itself is the Add menu's "Tag N entries" (L-5).
  */
 /** A viewer sees the counts and the last run; `run` is passed only to someone whose press works. */
 export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: () => Promise<{ ok: boolean; message: string }> }) {
@@ -34,35 +31,21 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: (
   }, [running, router]);
 
   const waiting = s.changed + s.untagged;
-  // The line shows only when there is something to run, a run going, or a failure to see.
-  const facts = [
-    s.changed ? `${fmt(s.changed)} changed since tagged` : null,
-    s.untagged ? `${fmt(s.untagged)} never tagged` : null,
-    s.reread ? `${countGrouped(s.reread, "date flag")} to read again` : null,
-  ].filter(Boolean);
-  const work = waiting + s.reread > 0;
-  if (!work && !running && s.job?.status !== "failed") return null;
+  // L-5: the act is the Add menu's "Tag N entries" (it sends CLEANUP_EVENT); this line shows only a run going, its confirm, and the last result.
+  useEffect(() => {
+    const open = () => setConfirming(true);
+    window.addEventListener(CLEANUP_EVENT, open);
+    return () => window.removeEventListener(CLEANUP_EVENT, open);
+  }, []);
+  if (!running && !confirming && s.job?.status !== "failed") return null;
 
   return (
     <>
-      {/* A separate dot, like the health line's own, so a wrapped line ends with it rather than starting with it. */}
-      <span aria-hidden>·</span>
-      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-        <span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
-        {running ? (
-          <span role="status" className="text-activity">
-            Running: {s.job?.message || "starting"}
-          </span>
-        ) : (
-          work &&
-          run &&
-          !confirming && (
-            <button type="button" onClick={() => setConfirming(true)} className={LINK}>
-              Run cleanup
-            </button>
-          )
-        )}
-      </span>
+      {running && (
+        <span role="status" className="basis-full text-activity">
+          AI cleanup running: {s.job?.message || "starting"}
+        </span>
+      )}
       {!running && s.job && !confirming && (
         s.job.status === "failed" ? (
           <FormError quiet className="basis-full text-meta">
