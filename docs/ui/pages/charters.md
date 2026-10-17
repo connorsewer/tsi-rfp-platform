@@ -264,7 +264,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
 - **Regions, in order:**
-  - Side rail first: "Decision: Pursue" with name and date, then "Suggested" as a flush divider row (value and confidence, no box), then "For leadership". With no decision yet the rail leads with "Suggested" and the one form to record it, with no "not recorded" line.
+  - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then "For leadership". With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier, Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
