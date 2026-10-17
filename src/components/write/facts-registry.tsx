@@ -205,7 +205,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                 Source
               </TableHead>
               {/* The verdict is the last thing a narrow pane drops. */}
-              <TableHead className="w-[150px] @max-2xl:w-36">
+              <TableHead className="w-[176px]">
                 Proof
               </TableHead>
               {owners && (
@@ -248,9 +248,17 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                       {r.value_text}
                     </span>
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
-                    <span className="hidden truncate text-meta text-muted-foreground @max-4xl:block" title={r.note || undefined}>
-                      {sourceWord(r.source)}
-                      {r.note && !r.supersedes && !r.superseded_by ? ` · ${r.note}` : ""}
+                    <span className="hidden items-baseline gap-2 text-meta text-muted-foreground @max-4xl:flex">
+                      <span className="min-w-0 truncate" title={r.note || undefined}>
+                        {sourceWord(r.source)}
+                        {r.note && !r.supersedes && !r.superseded_by ? ` · ${r.note}` : ""}
+                      </span>
+                      {/* The Value column (and its mark) steps aside below 2xl, so the mark rides on this line. */}
+                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                        <span className="shrink-0 @2xl:hidden">
+                          <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
+                        </span>
+                      )}
                     </span>
                   </TableRowHead>
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>

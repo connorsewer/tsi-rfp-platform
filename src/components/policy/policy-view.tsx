@@ -148,8 +148,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
             <TableHead className="w-auto">Value</TableHead>
             {/* Who can act is the last thing a narrow pane drops. */}
             <TableHead className="w-[260px] @max-2xl:w-[30%]">
-              <span className="@max-2xl:hidden">Needs approval from</span>
-              <span className="hidden @max-2xl:inline">Approver</span>
+              Approver
             </TableHead>
             <TableHead hide="4xl" className="w-[210px]">
               Used on

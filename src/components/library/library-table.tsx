@@ -19,9 +19,10 @@ import { Tip } from "@/components/tsi/tip";
 /** Past this many rows the body renders only what's on screen (components.md: virtualize past about 200). */
 const VIRTUALIZE_AFTER = 200;
 
-export const OPTIONAL_COLUMNS = ["owner", "lastUsed", "lastReviewed", "origin", "type", "length"] as const;
+export const OPTIONAL_COLUMNS = ["lob", "owner", "lastUsed", "lastReviewed", "origin", "type", "length"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
 export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
+  lob: "Line of business",
   owner: "Owner",
   lastUsed: "Last used",
   lastReviewed: "Last reviewed",
@@ -218,6 +219,8 @@ export interface LibraryTableProps {
    * squeezed between a match column and the fixed ones. The page hides those columns.
    */
   stacked?: boolean;
+  /** Line of business drops on a narrow pane; ticked in Columns it stays down to the stacked layout. */
+  pinLob?: boolean;
   /** The page's scroll container: `<main>` in the shell. */
   scrollerId?: string;
   /** D-048: entries picked for a bulk change. The checkbox column shows when this is passed. */
@@ -237,7 +240,7 @@ const HEADER_H = 30;
  * is sticky to it and the whole page scrolls like the prototype.
  */
 export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(function LibraryTable(
-  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, stacked, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
+  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, stacked, pinLob, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
   ref,
 ) {
   const columns = useColumns(roster, words);
@@ -323,7 +326,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
             {group.headers.map((header) => {
               const c = COL[header.column.id];
               return (
-                <TableHead key={header.id} hide={c?.hide} numeric={c?.numeric} className={c?.w}>
+                <TableHead key={header.id} hide={header.column.id === "lob" && pinLob ? "xl" : c?.hide} numeric={c?.numeric} className={c?.w}>
                   <table.FlexRender header={header} />
                 </TableHead>
               );
@@ -385,7 +388,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                 return (
                   <TableCell
                     key={cell.id}
-                    hide={c?.hide}
+                    hide={cell.column.id === "lob" && pinLob ? "xl" : c?.hide}
                     numeric={c?.numeric}
                     title={cellTip(cell.column.id, row.original, names)}
                     className={cn("max-w-0 truncate py-0 whitespace-nowrap", c?.td, stacked && cell.column.id === "title" && "h-auto py-2 whitespace-normal")}

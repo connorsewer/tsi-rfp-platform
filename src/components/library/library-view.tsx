@@ -276,12 +276,14 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
     // beside them; otherwise the tagging pass's summary line shows, once it has run.
     const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
+    // Line of business is always a column (it drops on a narrow pane); a tick in Columns keeps it.
+    v.lob = !hitMap;
     return v;
   }, [p.cols, hitMap, hasSummaries]);
   const toggleColumn = (c: OptionalColumn, on: boolean) => void setP({ cols: on ? [...new Set([...p.cols, c])] : p.cols.filter((x) => x !== c) });
   const onVisibleChange = useCallback(
-    (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => next[c]) }),
-    [setP],
+    (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => (c === "lob" ? p.cols.includes(c) : next[c])) }),
+    [setP, p.cols],
   );
 
   const exportHref = useMemo(() => {
@@ -496,6 +498,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             ) : (
               <LibraryTable
                 ref={tableRef}
+                pinLob={p.cols.includes("lob")}
                 rows={view}
                 selectedId={selectedId}
                 visible={visible}
