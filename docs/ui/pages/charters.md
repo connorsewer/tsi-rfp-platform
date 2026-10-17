@@ -53,13 +53,13 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Intake · `/intake`
 - **Job:** Triage incoming notices so none wait undecided.
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
-- **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary.
+- **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu, New intake.
+  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
-- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark only the rows that differ. System read is one word plus "suggested" and nothing else in the cell. One primary and one secondary in the title row, even at 400.
+- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
 - **Job:** Decide what happens to one notice and record who decided and why.
@@ -102,7 +102,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### People · `/people`
 - **Job:** Say who is on the team and which subject areas they own, so work can be routed.
 - **Who, how often:** Nikki and a super admin, now and then.
-- **Primary act:** Add person. If topics are unassigned, the line "13 library topics have no area yet. Assign them" sits inside the Subject areas card as its one act.
+- **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
 - **Regions, in order:**
   - Title row: tile, People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.

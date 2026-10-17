@@ -216,7 +216,8 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           {/* On a phone it sits beside the search as an icon, not alone on a row. */}
           <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length} aria-label="Export CSV">
             <Download aria-hidden />
-            <span className="@max-2xl:sr-only">Export CSV</span>
+            <span className="@max-2xl:hidden">Export CSV</span>
+            <span className="@2xl:hidden">Export</span>
           </Button>
         </span>
       </div>
