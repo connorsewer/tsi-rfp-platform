@@ -668,7 +668,7 @@ export default async function SystemSettingsPage() {
             </SettingRow>
           )}
           <SettingRow label={<TextLink href="/settings/system/labels">Label checks</TextLink>}>
-            {cases.left + labels.left > 0 ? [cases.left > 0 && count(cases.left, "read"), labels.left > 0 && count(labels.left, "claim check")].filter(Boolean).join(" and ") + " to label" : "None waiting"}
+            {cases.left + labels.left > 0 ? [cases.left > 0 && count(cases.left, "read"), labels.left > 0 && count(labels.left, "claim check")].filter(Boolean).join(" · ") + " waiting" : "None waiting"}
           </SettingRow>
           {isSuperAdmin && (
             <SettingRow label={<TextLink href="/settings/system/activity">Activity</TextLink>}>Every event, across RFPs</SettingRow>

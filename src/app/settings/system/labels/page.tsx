@@ -50,7 +50,7 @@ export default async function LabelChecksPage() {
           {item ? (
             <div className="py-4"><LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} /></div>
           ) : (
-            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} />
+            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} body={reads.total ? undefined : "Reads arrive as the app uses Jev, mostly ones near a policy line, so there is nothing to start here."} action={reads.total ? undefined : <TextLink href="#claim-checks">Go to Claim checks</TextLink>} />
           )}
         </Card>
         <Card id="claims-h" title="Claim checks" meta={meter(pairsDone, pairs.total, "Pairs labeled")} attrs={{ id: "claim-checks" }} className="scroll-mt-4" bodyClassName="px-4">
