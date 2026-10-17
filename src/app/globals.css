@@ -547,7 +547,8 @@
   .choice-ring {
     appearance: none;
     border-radius: 9999px;
-    border: 1px solid var(--input);
+    /* At least the native ring's contrast (about 4.5:1 on the card) in light; gray-500 is redefined for dark, so the empty ring reads there too. */
+    border: 1px solid var(--gray-500);
     background: var(--surface);
   }
   .choice-ring:checked {
