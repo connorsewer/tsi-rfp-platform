@@ -122,3 +122,26 @@ export function LabelCase({
     </form>
   );
 }
+
+/**
+ * After the last read is labeled the form is gone, but its label can still be undone: this link, and U.
+ * The pair card beside it turns its own U off while this is mounted (LabelPair `undoKey`).
+ */
+export function UndoLastRead({ undo }: { undo: () => Promise<Result> }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const back = () =>
+    start(async () => {
+      const r = await undo();
+      if (!r.ok) toast.error(r.message);
+      else router.refresh();
+    });
+  useKeys([{ keys: "u", label: "Undo the last read label", run: back, enabled: !pending }], { layer: "page", group: "Label reads" });
+  return (
+    <Tip text="Undo · U">
+      <Button type="button" variant="link" size="xs" pending={pending} onClick={back} className="h-auto px-0 text-table font-normal">
+        Undo the last read
+      </Button>
+    </Tip>
+  );
+}

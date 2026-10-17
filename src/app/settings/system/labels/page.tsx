@@ -5,7 +5,7 @@ import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tags } from "lucide-react";
 import { LabelPair } from "@/components/evals/label-pair";
-import { LabelCase } from "@/components/evals/label-case";
+import { LabelCase, UndoLastRead } from "@/components/evals/label-case";
 import { getDb } from "@/lib/domain/db";
 import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
 import { caseProgress, lastLabeledCase, nextCase } from "@/lib/evals/jev-cases";
@@ -41,6 +41,8 @@ export default async function LabelChecksPage() {
   const meter = (value: number, max: number, label: string) => (max > 0 ? <Meter value={value} max={max} label={label} valueText={`${value} of ${max} done`} barClassName="w-24" /> : undefined);
   // Nothing to label in either card: the last one carries the way back to Check accuracy.
   const allDone = !item && !pair;
+  // The last read was just labeled: its card keeps an undo (link and U), so the pair card must not take U.
+  const readsUndo = !item && !!lastLabeledCase(db);
   const back = <TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>;
   return (
     <PageFrame width="reading">
@@ -50,7 +52,7 @@ export default async function LabelChecksPage() {
           {item ? (
             <div className="py-4"><LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} /></div>
           ) : (
-            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} body={reads.total ? undefined : "Reads arrive as the app uses Jev, mostly ones near a policy line, so there is nothing to start here."} action={reads.total ? undefined : <TextLink href="#claim-checks">Go to Claim checks</TextLink>} />
+            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} body={reads.total ? undefined : "Reads arrive as the app uses Jev, mostly ones near a policy line, so there is nothing to start here."} action={readsUndo ? <UndoLastRead undo={undoCaseAction} /> : reads.total ? undefined : <TextLink href="#claim-checks">Go to Claim checks</TextLink>} />
           )}
         </Card>
         <Card id="claims-h" title="Claim checks" meta={meter(pairsDone, pairs.total, "Pairs labeled")} attrs={{ id: "claim-checks" }} className="scroll-mt-4" bodyClassName="px-4">
@@ -60,6 +62,7 @@ export default async function LabelChecksPage() {
               pair={{ id: pair.pair_id, claim: pair.claim, passage: pair.passage, source: pair.source }}
               canUndo={!!lastLabeled(db)}
               keys={!item}
+              undoKey={!readsUndo}
               label={labelPairAction}
               undo={undoLabelAction}
             /></div>
