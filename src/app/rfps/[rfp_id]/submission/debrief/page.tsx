@@ -76,7 +76,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   // lifts the layout's record frame: its forms and "Only … can" lines stay.
   return (
     <RecordFrame closed={false}>
-    <div className="@container flex w-full max-w-split flex-col gap-card-gap">
+    <div className="@container grid w-full items-start @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:gap-card-gap">
+    {/* Same columns as Submit's Checklist (its main column and the 20rem rail's room), so the cards keep one width across the stage. */}
+    <div className="flex min-w-0 flex-col gap-card-gap">
       {/* No intro paragraph and no heading: the tab says Debrief (rule 15). The marked count sits on the answers section. */}
       {canEdit && receipt && leftToFill && (
         <ReadNotes
@@ -92,8 +94,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         <Section
           n={outcomeOnly ? undefined : 1}
           id="d-outcome"
-          // A view with one section has no heading; with the notes and answers it is Section 1.
-          title={outcomeOnly ? undefined : "Outcome"}
+          // Rule 14: the card keeps its band. Alone it is unnumbered; with the notes and answers it is Section 1.
+          title="Outcome"
           label="Outcome"
           ev={ev("outcome.recorded")}
           aside={outcome?.final_outcome ? <StatePill done>{label(outcome.final_outcome)}</StatePill> : null}
@@ -157,7 +159,9 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 icon={Trophy}
                 className="py-0"
                 title="No outcome yet. It's recorded here once the receipt is in."
-                action={<TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt</TextLink>}
+                action={
+                  <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
+                }
               />
             )
           )}
@@ -287,6 +291,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         </>
         )}
       </div>
+    </div>
     </div>
     </RecordFrame>
   );

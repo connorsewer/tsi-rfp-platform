@@ -416,7 +416,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Receipt.
   - Side card: the blocker count once.
 - **Not here:** Files that go out are Export. The compliance matrix is stated once. Final QA is on Review.
-- **Budget at 1280:** Three cards in the main column and one side card. One primary on the page. No per-row Blocking chip when most rows block.
+- **Budget at 1280:** Four cards in the main column (Readiness, Submit checks, Authorize, Receipt) and one side card. One primary on the page. No per-row Blocking chip when most rows block.
 
 ### Export · `/rfps/[rfp_id]/export`
 - **Job:** Hand over each file the RFP can produce and say how ready the answers are.

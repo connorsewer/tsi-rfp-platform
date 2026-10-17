@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
@@ -8,7 +7,6 @@ import { AuthorizationForm, NoArtifactsForm, ReceiptForm } from "@/components/su
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { buttonVariants } from "@/components/ui/button";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { getDb } from "@/lib/domain/db";
@@ -89,19 +87,82 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
     : {
         start_final_qa: { label: "Start final QA", href: finalQaHref },
         sign_off_final_qa: { label: "Sign off final QA", href: finalQaHref },
-        clear_blocking: { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" },
-        authorize: { label: "Authorize the submission", href: "#s-authorize" },
+        clear_blocking: { label: "See what blocks it", href: "#s-ready" },
+        authorize: { label: "Authorize submission", href: "#s-authorize" },
         record_receipt: { label: "Record receipt", href: "#s-receipt" },
         record_outcome: { label: "Record outcome", href: debriefHref },
       }[page.next];
 
-  const records: Array<[string, string | null]> = [
-    ["Final QA", qa.state === "signed_off" ? `Signed off by ${who(qa.signed_off_by)}` : qa.state === "in_qa" ? "In final QA" : null],
-    ["Authorized", authorization ? `${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}` : null],
-    ["Receipt", receipt ? `${label(receipt.confirmation_type)}, ${formatDateTime(receipt.submitted_at)}` : null],
-    ["Outcome", outcome ? label(outcome.final_outcome) : null],
-  ];
+  // Rule 7: a met row is folded into the count; an open row says its own state only when it is not a blocker.
+  const open = (item: (typeof checklist)[number]) => !item.ok || !!item.vacuous;
+  const blockingCount = unmet.length;
+  const foldedRows = closed ? [] : checklist.filter((i) => !open(i));
+  const shownRows = closed ? checklist : checklist.filter(open);
+  const authorizeN = canWrite && submitCard && !authorization ? 3 : 2;
+  const row = (item: (typeof checklist)[number]) => {
+    const isOpen = open(item);
+    const blocking = item.blocking && !item.ok && !item.unchecked;
+    return (
+      <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
+        <span aria-hidden className={cn("self-start pt-0.5", !isOpen ? "text-tertiary" : "text-foreground")}>
+          {!isOpen ? <Check className="size-3.5" /> : blocking ? <Circle className="size-3.5" strokeWidth={2.5} /> : <Minus className="size-3.5" />}
+        </span>
+        <span className="min-w-0">
+          <span className={cn(isOpen && "font-semibold")}>{item.label}</span>
+          <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
+          {isOpen && !(blocking && !closed) && (
+            <span aria-hidden className="ml-2 text-meta text-muted-foreground">
+              {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
+            </span>
+          )}
+          {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
+          {item.key === "compliance_matrix" && !item.ok ? (
+            <span className="block text-pretty text-muted-foreground">
+              {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
+              {!closed && <TextLink href="#s-matrix">See the matrix</TextLink>}
+            </span>
+          ) : (
+            <span className="block text-pretty text-muted-foreground">
+              {item.key === "authorization" && authorization
+                ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
+                : item.key === "final_qa" && qa.state === "signed_off"
+                  ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
+                  : item.key === "final_qa" && qa.state === "in_qa"
+                    ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
+                    : item.key === "receipt" && receipt
+                      ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
+                      : item.confirmed
+                        ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
+                        : item.detail}
+            </span>
+          )}
+          {!closed && item.key === "final_qa" && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={finalQaHref}>Review › Final QA</TextLink>
+            </span>
+          )}
+          {!closed && item.key === "open_gates" && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
+            </span>
+          )}
+          {!closed && item.key === "package_files" && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
+            </span>
+          )}
+          {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
+          {canWrite && item.key === "submit_checks" && !item.ok && submitCard && !authorization && (
+            <span className="mt-1 block">
+              <TextLink href="#s-checks">Confirm them under Submit checks</TextLink>
+            </span>
+          )}
+        </span>
+      </li>
+    );
+  };
 
+  // Rule 6: the rail holds the verdict once. What is on the record is the Authorization and Receipt rows' and cards' own.
   const rail = (
     <>
       {/* A closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
@@ -111,33 +172,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </RailBlock>
       ) : (
         <RailBlock id="ready-h" label="Before you submit">
-          <p className={cn("text-title-sm font-semibold", unmet.length > 0 && "text-foreground")}>
+          <p className="text-title-sm font-semibold">
             {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
           </p>
           <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
         </RailBlock>
       )}
-      <RailBlock id="records-h" label="On the record">
-        <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
-          {records.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className={cn("min-w-0 text-pretty", !v && "text-tertiary")}>{v ?? (closed ? "None" : "Not yet")}</dd>
-            </div>
-          ))}
-        </dl>
-      </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
-        {next && canWrite && (
-          <Link href={next.href} className={buttonVariants({ variant: "default" })}>
-            {next.label}
-          </Link>
-        )}
-        {canWrite && next?.href === "#s-ready" && (
-          <a href="#s-authorize" className={buttonVariants({ variant: "secondary" })}>
-            Authorize the submission
-          </a>
-        )}
+        {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
+        {next && canWrite && <TextLink href={next.href}>{next.label}</TextLink>}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -152,67 +195,33 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       />
       <StageColumns rail={rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
-        <Section n={1} id="s-ready" title="Readiness" aside={<span className="text-meta text-muted-foreground tabular-nums">{checklist.length} checks</span>}>
-          <ul className="flex flex-col">
-            {checklist.map((item) => {
-              const open = !item.ok || !!item.vacuous;
-              const blocking = item.blocking && !item.ok && !item.unchecked;
-              return (
-                <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
-                  <span aria-hidden className={cn("self-start pt-0.5", !open ? "text-tertiary" : "text-foreground")}>
-                    {!open ? <Check className="size-3.5" /> : blocking ? <Circle className="size-3.5" strokeWidth={2.5} /> : <Minus className="size-3.5" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={cn(open && "font-semibold")}>{item.label}</span>
-                    <span className="sr-only">: {!open ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
-                    {open && (
-                      <span aria-hidden className="ml-2 text-meta text-muted-foreground">
-                        {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : item.blocking && !item.vacuous ? "Blocking" : "Not yet"}
-                      </span>
-                    )}
-                    <span className="block text-pretty text-muted-foreground">
-                      {item.key === "authorization" && authorization
-                        ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
-                        : item.key === "final_qa" && qa.state === "signed_off"
-                          ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
-                          : item.key === "final_qa" && qa.state === "in_qa"
-                            ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
-                            : item.key === "receipt" && receipt
-                              ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
-                              : item.confirmed
-                                ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
-                                : item.detail}
-                    </span>
-                    {!closed && item.key === "final_qa" && !item.ok && (
-                      <span className="mt-1 block">
-                        <TextLink href={finalQaHref}>Review › Final QA</TextLink>
-                      </span>
-                    )}
-                    {!closed && item.key === "open_gates" && !item.ok && (
-                      <span className="mt-1 block">
-                        <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
-                      </span>
-                    )}
-                    {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
-                    {canWrite && item.key === "submit_checks" && submitCard && !authorization && (
-                      <span className="mt-2 block">
-                        <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} />
-                      </span>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} placements={placements} suggest={suggestPlacementsAction} />
-          {!closed && checklist.find((i) => i.key === "package_files" && !i.ok) && (
-            <Quiet>
-              Export the files first on <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>, so the authorization covers them.
-            </Quiet>
+        <Section
+          n={1}
+          id="s-ready"
+          title="Readiness"
+          aside={
+            <span className="text-meta text-muted-foreground tabular-nums">
+              {checklist.length} checks{!closed && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
+            </span>
+          }
+        >
+          <ul className="flex flex-col">{shownRows.map(row)}</ul>
+          {foldedRows.length > 0 && (
+            <details className="group/met border-t border-border pt-2">
+              <summary className={cn(LINK_ALONE, "w-fit cursor-pointer text-table select-none group-open/met:mb-1")}>{foldedRows.length} met</summary>
+              <ul className="flex flex-col">{foldedRows.map(row)}</ul>
+            </details>
           )}
+          <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} placements={placements} suggest={suggestPlacementsAction} />
         </Section>
 
-        <Section n={2} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>
+        {canWrite && submitCard && !authorization && (
+          <Section n={2} id="s-checks" title="Submit checks">
+            <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} quiet />
+          </Section>
+        )}
+
+        <Section n={authorizeN} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>
           {authorization && (
             <Facts
               rows={[
@@ -228,14 +237,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!authorization} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
           )}
         </Section>
 
-        <Section n={3} id="s-receipt" title="Receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
+        <Section n={authorizeN + 1} id="s-receipt" title="Receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
           {receipt && (
             <Facts
               rows={[
