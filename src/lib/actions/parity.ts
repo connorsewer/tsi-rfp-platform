@@ -101,6 +101,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/agents/actions.ts updateKeyAction": OPERATOR,
   "app/settings/crm/actions.ts runCrmWrite": OPERATOR,
   "app/settings/crm/actions.ts setCrmWriteAction": OPERATOR,
+  "app/settings/crm/actions.ts setCrmOwnedWritesAction": OPERATOR,
   "app/settings/system/backup-actions.ts backupNowAction": OPERATOR,
   "app/settings/system/backup-actions.ts checkBackupAction": OPERATOR,
   "app/settings/password-actions.ts changePasswordAction": "a person's own password, never Ask's (G-07a)",
