@@ -94,6 +94,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
         <div className="flex max-w-measure flex-col gap-6">
           <div className="flex flex-col gap-2">
             <PageHeader
+              small
               title={row.subject_line ?? "No subject"}
               meta={
                 <>

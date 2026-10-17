@@ -20,7 +20,7 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 }
 
 /**
- * The page's name at 24 px led by its place's icon tile (D-206), one line of facts under it, its actions
+ * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its actions
  * on the right, the place's guidance strip while the person's guidance runs and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
  * reader needs sits beside the control it governs.
  */
@@ -28,27 +28,43 @@ export function PageHeader({
   title,
   meta,
   actions,
+  primary,
   nav,
+  tile = false,
+  small = false,
   className,
 }: {
   title: React.ReactNode;
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
   actions?: React.ReactNode;
+  /** The one primary act. Wide, it ends the actions; narrow, it stays beside the title while `actions` wrap under it. */
+  primary?: React.ReactNode;
   nav?: React.ReactNode;
+  /** Off by default: the breadcrumb carries the place's icon on every page (DESIGN.md rules 1 and 16). */
+  tile?: boolean;
+  /** A detail page's title at `title-sm`, as its charter says (an intake item), not the 24 px page title. */
+  small?: boolean;
   className?: string;
 }) {
   return (
     <header className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <PlaceTile />
+        <div className={cn("flex min-w-0 items-center gap-3", primary && "@max-md:grow @max-md:basis-0")}>
+          {tile && <PlaceTile />}
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h1 className="text-page-title font-semibold text-balance">{title}</h1>
+            <h1 className={cn("font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
             {meta && <p className="text-table text-muted-foreground tabular-nums">{meta}</p>}
           </div>
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {primary ? (
+          <>
+            <div className="order-3 shrink-0">{primary}</div>
+            {actions && <div className="order-2 flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{actions}</div>}
+          </>
+        ) : (
+          actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
       </div>
       <Suspense fallback={null}>
         <PageHint />

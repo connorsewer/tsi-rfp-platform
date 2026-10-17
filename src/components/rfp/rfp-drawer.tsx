@@ -54,7 +54,6 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
   const trigger = useRef<HTMLButtonElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const { requirements: r } = brief;
-  const summary = [count(brief.files.length, "file"), r.total > 0 && count(r.total, "requirement")].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -67,8 +66,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
-        <span className="text-muted-foreground @max-3xl:hidden">{summary}</span>
-        {/* D-198 (DESIGN.md rule 3): no dot or count here; the stage bar's line is the one "your move", and the drawer lists what needs you. */}
+        {/* D-198 (DESIGN.md rules 2 and 3): no count, dot or file tally here (E-15); the stage bar's line is the one "your move", and the drawer lists what needs you. */}
       </button></Tip>
       <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
         <SheetContent

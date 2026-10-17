@@ -13,7 +13,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Top bar
 - **Job:** Say where the person is and give the two ways to go anywhere: search and Ask.
-- **Regions, in order:** breadcrumb (place › record › view), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
+- **Regions, in order:** breadcrumb (place › record, drawn on landing pages too), then at the inline end Search (⌘K), Feedback, Ask Signet (⌘J). Nothing else.
 - **Not here:** Page acts (they are in the page's title row); counts.
 - **Budget:** Three controls at the end. A new control replaces one or moves into a menu.
 
@@ -55,7 +55,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: tile, Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -81,7 +81,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone, daily; leadership for a quick read of the pipeline.
 - **Primary act:** Open an RFP. "Add RFP" is the primary only because this place's main creating job is adding; if input is missing the press names it.
 - **Regions, in order:**
-  - Title row: tile, RFPs, count line ("3 RFPs · 2 in Triage"), Add RFP.
+  - Title row: RFPs, count line ("3 RFPs · 2 in Triage"), Add RFP.
   - Toolbar on one row: views, search, Columns, Export CSV.
   - Full-bleed table: Name and issuer, Stage with schedule word, Deadline, Next action, row menu.
 - **Not here:** Tier, owner and decision are the RFP header's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)); the table links to them. Trends are Insights'.
@@ -104,7 +104,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and a super admin, now and then.
 - **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
 - **Regions, in order:**
-  - Title row: tile, People, count line.
+  - Title row: People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
   - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
 - **Not here:** Sign-in, roles and the organization are Settings › Team ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
@@ -152,7 +152,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and reviewers, daily until the first top-100 pass is done.
 - **Primary act:** Record trust decision. If no choice is made the press names it and focuses the choices. After recording it opens the next entry.
 - **Regions, in order:**
-  - Title row: tile, To review, "76 waiting". The title says that the rail badge counts what is the person's and this count is the whole queue.
+  - Title row: To review, "76 waiting". The title says that the rail badge counts what is the person's and this count is the whole queue.
   - List column: one filter select naming the current choice and its count, then two-line rows.
   - Detail: state pill and "1 of 76", title, meta, Answer card (Edit and More at the band's end), Trust decision card.
 - **Not here:** The entry's tags, owner and recheck are on the entry. Answers proposed from RFPs are on From RFPs.
@@ -173,7 +173,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and writers, when an answer cites a number.
 - **Primary act:** Check a fact that needs verification (opens it). Nothing is pressed if every fact is verified.
 - **Regions, in order:**
-  - Title row: tile, Facts, "23 facts · 21 verified · 2 need verification".
+  - Title row: Facts, "23 facts · 21 verified · 2 need verification".
   - Toolbar on one row: Proof select, search.
   - Full-bleed table: Fact, Value (with its unit), Source, Proof.
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
@@ -195,7 +195,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Writers, occasionally outside an RFP.
 - **Primary act:** Draft answer (the box's button, not named "Ask"). If the box is empty the press says what to type.
 - **Regions, in order:**
-  - Title row: tile, Draft an answer, no tab lit but Entries' sibling.
+  - Title row: Draft an answer, no tab lit but Entries' sibling.
   - Question box and its one button.
   - The drafted answer with its cited entries, once there is one; before that, "Questions buyers often ask" as pressable rows.
 - **Not here:** Ask (the dock) is a different feature; the button does not use its name. Answers for an RFP are drafted on the RFP's Draft › Answers.

@@ -64,8 +64,28 @@ export function SubNav({
     const left = tab.offsetLeft - nav.offsetLeft;
     if (left < nav.scrollLeft || left + tab.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = left - (nav.clientWidth - tab.offsetWidth) / 2;
   }, [activeHref]);
+  // D-13: while a tab is out of view the row fades at that edge, so a cut label reads as scrolled, not broken.
+  const [fade, setFade] = useState({ start: false, end: false });
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    if (!nav || !tabs) return;
+    const check = () => {
+      const start = nav.scrollLeft > 1;
+      const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(nav);
+    nav.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      nav.removeEventListener("scroll", check);
+    };
+  }, [tabs, activeHref]);
+  const mask = fade.end && !fade.start ? "[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]" : fade.start && !fade.end ? "[mask-image:linear-gradient(to_left,black_calc(100%-24px),transparent)]" : fade.start && fade.end ? "[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]" : "";
   return (
-    <nav ref={ref} aria-label={label} className={cn(tabs ? cn(TABS, rule && RULE) : TRACK, className)}>
+    <nav ref={ref} aria-label={label} className={cn(tabs ? cn(TABS, rule && RULE, mask) : TRACK, className)}>
       {items.map((it) => (
         <Link
           key={it.href}

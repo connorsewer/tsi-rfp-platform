@@ -31,6 +31,10 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   // The views beside the stages: Overview (D-193) and Activity.
   if (!stage && !sub) return [{ label: SEGMENT_LABELS[rest[0]] ?? "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
+  // The summary is a page of its own under Decision: Decision stays the way back, the summary names the page.
+  if (stage && sub && rest.join("/") === "decision/summary") {
+    return [{ label: stage.label, href: `${rfpHref}/${stage.sub[0].path}`, last: false }, { label: sub.label, href: `${rfpHref}/${sub.path}`, last: false }, { label: "Go/no-go summary", href: here, last: true }];
+  }
   const showSub = sub && (!stage || stage.sub.length > 1);
   const head = stage ? { label: stage.label, href: `${rfpHref}/${stage.sub[0].path}` } : { label: "The RFP", href: `${rfpHref}/${sub!.path}` };
   return showSub ? [{ ...head, last: false }, { label: sub!.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
@@ -91,11 +95,8 @@ export function Breadcrumb() {
     if (!crumbs.length) crumbs.push({ label: "Today", href: "/today", last: false });
     crumbs.push({ label: named, href: pathname, last: true });
   }
-  // A one-level page's crumb only repeats its title. A lone crumb above the page
-  // (an intake item) stays as the way back.
-  // Rule 20: the exception is a place with tabs; its H1 names the tab, so the crumb names the place.
-  const tabbedPlace = ["content", "insights", "settings", "policy"].includes(segments[0]);
-  if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last && !tabbedPlace)) return null;
+  // X-10 (rule 16): the crumb is always Place › (record) and is drawn on landing pages too; the view lives in the tab and title.
+  if (crumbs.length === 0) return null;
   // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.
   // When the page's own segment has no crumb (an intake item), the last crumb is the level above
   // and stays on phones as the back link.
@@ -105,7 +106,7 @@ export function Breadcrumb() {
   const place = placeFor(`/${segments[0] ?? ""}`);
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
-      {place && <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="xs" className="mr-1 max-sm:hidden" />}
+      {place && <IconTile icon={PLACE_ICONS[place]} hue={PLACE_HUE[place]} size="xs" className="mr-1" />}
       {parent && (
         <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="-ml-1 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
           <ChevronLeft aria-hidden className="size-4" />
