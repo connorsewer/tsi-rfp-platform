@@ -7,6 +7,8 @@ describe("isStaleBuild", () => {
     expect(isStaleBuild({ name: "Error", message: 'Server Action "7fc6279063" was not found on the server. \nRead more: https://nextjs.org/docs/messages/failed-to-find-server-action' })).toBe(true);
     expect(isStaleBuild({ name: "ChunkLoadError", message: "Loading chunk 123 failed." })).toBe(true);
     expect(isStaleBuild({ name: "Error", message: "Loading CSS chunk app/layout failed" })).toBe(true);
+    // A server action answered by a deploy mid-swap (Requirements page, 2026-10-16).
+    expect(isStaleBuild({ name: "Error", message: "An unexpected response was received from the server." })).toBe(true);
   });
   it("leaves every other error alone", () => {
     expect(isStaleBuild({ name: "TypeError", message: "Cannot read properties of undefined" })).toBe(false);

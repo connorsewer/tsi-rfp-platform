@@ -21,7 +21,9 @@ RUN cd node_modules/tesseract.js-core && rm -f *.wasm.js tesseract-core.js tesse
 RUN node -e "require('sharp')"
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build && rm -rf .next/cache
+# The app runs as node (start-hosted.sh) and Next writes its prerender cache under .next/server
+# at runtime, so node owns .next. Done in the build layer, the run stage copies it as is.
+RUN npm run build && rm -rf .next/cache && chown -R node:node .next
 
 # Run stage: the same Node image without the toolchain. It keeps node_modules (tsx included),
 # src, scripts and drizzle, because data scripts run in the container with

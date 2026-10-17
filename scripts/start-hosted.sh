@@ -23,9 +23,10 @@ if [ "$(id -u)" = 0 ]; then
     exit 1
   fi
   mkdir -p .next/cache
-  # find lists data itself too: the mount point is root's on a new volume.
-  if ! find data .next/cache ! -user node -exec chown -h node:node {} +; then
-    echo "Could not hand /app/data to the node user, so the site did not start. Check the volume is mounted read-write." >&2
+  # find lists data itself too: the mount point is root's on a new volume. .next is node's from
+  # the image already (Next writes .next/server/route-cache at runtime); find only hands over strays.
+  if ! find data .next ! -user node -exec chown -h node:node {} +; then
+    echo "Could not hand /app/data or .next to the node user, so the site did not start. Check the volume is mounted read-write." >&2
     exit 1
   fi
   if ! HOME=/home/node setpriv --reuid=node --regid=node --init-groups --inh-caps=-all --no-new-privs test -w data -a -w "$(dirname "$DATABASE_PATH")"; then
