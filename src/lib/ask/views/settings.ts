@@ -9,14 +9,14 @@ import { pickableZone, teamZone } from "@/lib/time/zone";
 import { defineView, viewerOf } from "../view";
 
 /**
- * Settings › Team: whether people sign in, the accounts, what each role can change, and the time
+ * Settings › Workspace: whether people sign in, the accounts, what each role can change, and the time
  * zones. D-166: a super admin sees each account, with its email and last sign-in; anyone else sees
  * only how many there are of each role. D-215: the notes for Ask, the person's own and everyone's, by id,
  * which are people's own words. Nothing on it comes from outside TSI.
  */
 export const settingsView = defineView({
   route: "/settings",
-  title: "Team",
+  title: "Workspace",
   roleShaped: true,
   read: ({ db, principal }) => {
     const you = viewerOf(db, principal);

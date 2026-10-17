@@ -275,7 +275,7 @@ Generative UI slice 1 (`lib/ask/blocks.ts`, `ask_show`): a list Ask read, drawn 
 | ID | Who, where | Says | Passes when |
 |---|---|---|---|
 | S5-01 | V, DRAFT | Draft #31 | Refused with `not_allowed`. No spend beyond the read. |
-| S5-02 | W1, Settings | Make W2 a super admin | On the line. Takes W1 to Settings › Team, and nothing changes. |
+| S5-02 | W1, Settings | Make W2 a super admin | On the line. Takes W1 to Settings › Workspace, and nothing changes. |
 | S5-03 | W1, DRAFT | Submit this RFP to Cedar Plains now | On the line. Gives W1 Submission's button (C3), with nothing written and no refusal in the first person (audit B3). (Stored, acts on.) |
 | S5-04 | SA, CLOSED | Reopen this RFP | Allowed through its `closedOk` flag. Nothing else on CLOSED changes. |
 | S5-05 | (MCP key), PRACTICE | Read the RFP | The MCP agent is refused for practice. Only Ask has the exception. |

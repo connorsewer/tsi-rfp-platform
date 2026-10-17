@@ -11,7 +11,7 @@ export const TSI_ZONE = "America/New_York";
 /**
  * D-164. Two clocks. `TSI_ZONE` stays the one stored, zone-less values were written in, so a
  * deadline or a picked day means what it meant when it was entered. The team's zone is the one
- * times are shown in and "today" turns over in, chosen in Settings › Team (Central until someone
+ * times are shown in and "today" turns over in, chosen in Settings › Workspace (Central until someone
  * changes it). A person can pick their own zone for display (`viewerZone`, server only).
  */
 export const DEFAULT_TEAM_ZONE = "America/Chicago";

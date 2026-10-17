@@ -91,7 +91,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
   const pkg = latestPackage(db, rfp_id);
 
   const taskInput: SupportTierRecommenderInput = {
-    pursuit_context: `Pursue decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is on file."}`,
+    pursuit_context: `Bid decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is on file."}`,
     value_and_strategic_context: [
       inputs.rfp.estimated_annual_value_usd === null
         ? "Estimated annual value: not in the package yet."
