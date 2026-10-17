@@ -54,7 +54,7 @@ function FileLine({ event, counts, inline }: { event: ExportEventRow; counts: st
 }
 
 /** One file: its name and what it holds on the left, its buttons on the right. */
-function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; what: React.ReactNode; tip?: string; line?: React.ReactNode; children: React.ReactNode }) {
+function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; what: React.ReactNode; tip?: string; line?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
       <span className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
@@ -96,7 +96,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount } = page;
+  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount, places } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-238: the exhibits tied to a requirement go out with the response; the files that aren't pictures go beside the Word document.
@@ -118,6 +118,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
             </p>
             {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
+            {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
+            {!closed && places.toConfirm > 0 && (
+              <p className="text-table text-pretty text-muted-foreground">
+                {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
+                <TextLink href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+              </p>
+            )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
             {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft the ${undrafted.toLocaleString()} still open` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
@@ -145,7 +152,12 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <ul className="flex flex-col">
               <FileRow
                 name="Word document"
-                what={open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
+                what={
+                  <>
+                    {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
+                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} a person sent somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
+                  </>
+                }
                 tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
                 line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
               >
@@ -161,6 +173,38 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   {word && exhibits.length > 0 && (
                     <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .zip
+                    </a>
+                  )}
+                </FileRow>
+              )}
+              {/* D-250: exhibits the buyer collects as uploads go to them apart, so they aren't Word appendices. */}
+              {places.uploads.length > 0 && (
+                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it isn't" : "they aren't"} in the Word appendices.`} />
+              )}
+              {places.portal.length > 0 && (
+                <FileRow name="Portal answers" what={`${countLocale(places.portal.length, "answer")} as plain text to copy into the buyer’s portal.`} tip="Each answer with its length against any limit.">
+                  {word && (
+                    <a id="export-portal" href={`/rfps/${rfp_id}/export/portal`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Download .docx
+                    </a>
+                  )}
+                </FileRow>
+              )}
+              {places.viaWord.length > 0 && questionnaires.length > 0 && (
+                <FileRow
+                  name="Word, then the buyer&rsquo;s spreadsheet"
+                  what={<>{countLocale(places.viaWord.length, "answer")} {places.viaWord.length === 1 ? "is" : "are"} worked in Word first:</>}
+                  line={
+                    <ol className="text-meta list-decimal pl-5 text-pretty text-muted-foreground">
+                      <li>Download {places.viaWord.length === 1 ? "its" : "their"} working copy, which names each answer&rsquo;s sheet and cell.</li>
+                      <li>Upload the edited copy under For editing and accept the changes.</li>
+                      <li>Download the spreadsheet below.</li>
+                    </ol>
+                  }
+                >
+                  {word && (
+                    <a id="export-via-word" href={`/rfps/${rfp_id}/export/word?place=spreadsheet_via_word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Download working copy
                     </a>
                   )}
                 </FileRow>

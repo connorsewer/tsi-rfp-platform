@@ -15,13 +15,14 @@ import { resolveThread } from "@/lib/comments/comments";
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { touchedFacts } from "@/lib/facts/fact-home";
 import { touchedEntries } from "@/lib/library/change-home";
-import { restoreVersion } from "@/lib/review/states";
+import { approveResponse, restoreVersion } from "@/lib/review/states";
+import { checkedVersions } from "@/lib/governance/run";
 import { actorName } from "@/lib/shell/people";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
-import { checkInBackground, isChecking } from "./check-answer";
+import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
 import { draftResponse } from "./draft";
 import { applyDraftingNotes, setDraftingNotes } from "./notes";
@@ -332,6 +333,54 @@ export const DRAFTING_ACTIONS = {
       const touched = touchedEntries(db, input.change_id, who);
       const facts = touchedFacts(db, input.change_id, who);
       return { ok: result.ok, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
+    },
+  }),
+
+  /**
+   * D-250: "Accept and approve", one press, for a change to an answer that was approved (an edited Word copy, say), so
+   * approved words aren't approved twice. It accepts the change, waits while the checks read the new version, and approves
+   * it under the person's name only where Approve would: never over a blocked claim, and not over a contradicted one,
+   * which needs the person's reason on Review. Whatever stops the approval, the change stays accepted.
+   */
+  change_accept_approve: defineAction({
+    name: "change_accept_approve",
+    title: "Accept a change and approve it",
+    describe: "Accepts one proposed change to an approved answer and approves the new version under the person's name once the checks pass.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, change_id: z.string().min(1).describe("The proposed change's id, from the changes page."), seen_version: z.number().int().nonnegative().nullish().describe("The version the person saw the proposal against, or null when not known.") }),
+    // The press is the person's approval; the card asks nothing more, as a contradicted claim sends it to Review for the reason.
+    person: [],
+    preview: (i, { db }) => P.acceptApprovePreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: async (i, { db, principal, gateway }) => {
+      // A page's press reads the same refusals as the card: only a pending change to an approved answer.
+      const held = P.acceptApprovePreview(db, i);
+      if (!("says" in held)) return { ok: false, message: held.message };
+      const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
+      const result = decideProposed(db, { change_id: i.change_id, decision: "accepted", ...(i.seen_version != null ? { seen_version: i.seen_version } : {}), rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
+      if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
+      // Writer view W2: where the change lives in the library is asked here as after a plain Accept.
+      const touched = touchedEntries(db, i.change_id, who);
+      const facts = touchedFacts(db, i.change_id, who);
+      const said = (message: string) => ({ ok: true, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) });
+      const latest = currentResponse(db, result.target.target_id);
+      if (!latest) return said(result.message);
+      // The checks read the new words before anything is approved; the press waits for them.
+      try {
+        await checkAnswer(db, await gatewayOf(gateway), latest.response_item_id, principal.correlation_id);
+      } catch (err) {
+        checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);
+        return said(`Accepted as version ${latest.version}. The checks didn't finish (${plainError(err)}), so approve it on Review once they have.`);
+      }
+      const checked = currentResponse(db, result.target.target_id);
+      if (!checked || checked.response_item_id !== latest.response_item_id) return said(`Accepted as version ${latest.version}. A newer version was saved since, so approve that one on Review.`);
+      if (!checkedVersions(db, [checked.response_item_id]).has(checked.response_item_id)) return said(`Accepted as version ${checked.version}. The checks haven't finished reading it, so approve it on Review once they have.`);
+      if (checked.governance_flags.some((f) => f.verdict === "red")) return said(`Accepted as version ${checked.version}. A check flagged a claim in it, so approve it on Review with your reason.`);
+      const r = approveResponse(db, { response_item_id: checked.response_item_id, actor_id: principal.actor_id });
+      return said(r.ok ? `Accepted and approved version ${checked.version}.` : `Accepted as version ${checked.version}, not approved: ${r.error}`);
     },
   }),
 

@@ -663,6 +663,8 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   sorted_ai_run_id: text(),
   /** D-222: the RFP's own exhibit attached for it, when it came from Exhibits rather than the library. */
   exhibit_id: text(),
+  /** D-250: where a person said it goes out: a Word appendix, or a file we upload. Null takes the suggestion (exhibit-place.ts). */
+  goes_in: text({ enum: E.EXHIBIT_PLACE }),
 });
 
 export const requirement_gates = sqliteTable(

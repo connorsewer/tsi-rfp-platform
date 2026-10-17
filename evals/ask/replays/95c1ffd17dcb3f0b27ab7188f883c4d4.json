@@ -1,0 +1,73 @@
+{
+ "key": "95c1ffd17dcb3f0b27ab7188f883c4d4",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_078ba93010499b48006ad2d1d877e087d284ca06eb268d7222",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078ba93010499b48006ad2d1d877e087d284ca06eb268d7222",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_078ba93010499b48006ad2d1d877e087d284ca06eb268d7222",
+   "delta": "Cedar Plains is **not ready to submit**. The Checklist has five blocking items: 16 of 20 answers are unapproved, Final QA is not signed off, forms and exhibits need checking, and the pricing and signed submission forms are missing from the package. Nothing has been exported. [[/rfps/⟨id:1⟩/submission]]\n\nOnce those are cleared, you authorize the submission and record its receipt on **Checklist**; a person sends the bid to Cedar Plains. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_078ba93010499b48006ad2d1d877e087d284ca06eb268d7222",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078ba93010499b48006ad2d1d877e087d284ca06eb268d7222",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14823,
+     "noCache": 3,
+     "cacheRead": 14658,
+     "cacheWrite": 162
+    },
+    "outputTokens": {
+     "total": 158,
+     "text": 158,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14823,
+     "input_tokens_details": {
+      "cache_write_tokens": 162,
+      "cached_tokens": 14658
+     },
+     "output_tokens": 158,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14981
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_078ba93010499b48006ad2d1d77e5087d2a3c7c8c066b9ae31",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

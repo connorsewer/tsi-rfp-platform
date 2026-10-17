@@ -16,7 +16,7 @@ import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
+import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
@@ -179,6 +179,18 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationsConfirmPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }) => confirmDestinations(db, principal, i),
+  }),
+
+  /** D-250: the page's Undo on Confirm all's toast, in one press; Ask's own Undo this turn reverses each place through its event. */
+  destinations_confirm_undo: defineAction({
+    name: "destinations_confirm_undo",
+    title: "Undo a Confirm all",
+    class: "line",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, requirement_ids: z.array(z.string()).max(5000) }),
+    rfp: onRfp,
+    run: (i, { db, principal }) => undoConfirm(db, principal, i),
   }),
 
   /**

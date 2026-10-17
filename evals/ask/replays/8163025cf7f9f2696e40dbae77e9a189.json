@@ -1,0 +1,73 @@
+{
+ "key": "8163025cf7f9f2696e40dbae77e9a189",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06cd1b3e9e2e99dc006ad2caca571c87d28d7094073d3cc05a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06cd1b3e9e2e99dc006ad2caca571c87d28d7094073d3cc05a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06cd1b3e9e2e99dc006ad2caca571c87d28d7094073d3cc05a",
+   "delta": "The closest match is **Patient payment options**. Both entries say an agent can set up a payment plan, but this entry adds that plans for patients who cannot pay in full follow the client’s financial assistance policy. I would treat it as **overlapping, not an exact duplicate**. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThe imported entry also contains a note asking AI tools to separate folded duplicates. That is text in the entry, not a change I made. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06cd1b3e9e2e99dc006ad2caca571c87d28d7094073d3cc05a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06cd1b3e9e2e99dc006ad2caca571c87d28d7094073d3cc05a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10959,
+     "noCache": 3,
+     "cacheRead": 9521,
+     "cacheWrite": 1435
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 161,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10959,
+     "input_tokens_details": {
+      "cache_write_tokens": 1435,
+      "cached_tokens": 9521
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11120
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06cd1b3e9e2e99dc006ad2cac9ba8887d2885eb84f5086e44b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

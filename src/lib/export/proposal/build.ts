@@ -8,6 +8,8 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { summaryKind } from "@/lib/draft/summary";
 import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { destinations, leavesWord } from "@/lib/extract/destinations";
+import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
@@ -313,8 +315,11 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const leads = leadIns(rows, fix);
   const leadsWritten = new Set<string>();
   const body: BodyItem[] = [];
+  // D-250: a question a person sent somewhere other than Word isn't in it, nor a heading with nothing left under it.
+  const places = destinations(db, rfp_id);
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
+    if (leavesWord(places.get(q.requirement_id))) continue;
     for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
@@ -349,14 +354,15 @@ function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; 
   return out;
 }
 
-/** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found. */
+/** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found; D-250: not one we upload separately. */
 function proposalAppendices(db: Db, rfp_id: string): string[] {
+  const uploaded = uploadedExhibits(db, rfp_id);
   return db
     .select()
     .from(required_artifacts)
     .where(and(eq(required_artifacts.rfp_id, rfp_id), inArray(required_artifacts.kind, ["document"])))
     .all()
-    .filter((a) => !a.merged_into && (a.timing === null || a.timing === "with_bid"))
+    .filter((a) => !a.merged_into && (a.timing === null || a.timing === "with_bid") && !uploaded.has(a.required_artifact_id))
     .map((a) => a.name.trim())
     .filter(Boolean);
 }

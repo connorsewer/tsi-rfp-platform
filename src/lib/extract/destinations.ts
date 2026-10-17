@@ -164,6 +164,13 @@ export function destinations(db: Db, rfp_id: string, roster?: Map<string, string
 /** Whether a question's answer goes in the buyer's spreadsheet, filled in place or after Word. */
 export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsheet" || d?.value === "spreadsheet_via_word";
 
+/**
+ * D-250: whether the Word documents for the buyer leave a question out, its answer going somewhere else.
+ * Only where a person (on the row or its heading) set a place other than Word, never on a suggestion alone,
+ * the rule the spreadsheet fill already follows. A File upload question stays in, as before.
+ */
+export const leavesWord = (d: Destination | undefined) => !!d && (d.from === "own" || d.from === "section") && d.value !== "word";
+
 export interface DestinationResult {
   ok: boolean;
   message: string;
@@ -173,7 +180,7 @@ export interface DestinationResult {
   placed?: string[];
 }
 
-function write(db: Db, principal: Principal, r: Row, after: AnswerDestination | null, how: "confirmed" | "changed" | "cleared") {
+function write(db: Db, principal: Principal, r: Row, after: AnswerDestination | null, how: "confirmed" | "changed" | "cleared" | "undone") {
   const at = new Date().toISOString();
   db.update(requirements)
     .set({ destination: after, destination_by: after ? principal.actor_id : null, destination_at: after ? at : null })
@@ -253,6 +260,38 @@ export function confirmDestinations(db: Db, principal: Principal, input: { rfp_i
   // The page's count leaves out Word suggestions, so a confirm of the whole RFP names no number to differ from it.
   const message = input.requirement_ids?.length ? `Confirmed where ${count(n, "answer goes", "answers go")}.` : "Confirmed where every answer goes.";
   return { ok: true, message, set: placed.length, placed };
+}
+
+/**
+ * D-250: the page's Undo of a Confirm all, in one press. Each row the confirm stored goes back to what it was, but only
+ * while its last change is still that confirm: a row someone placed since keeps the place they gave it.
+ */
+export function undoConfirm(db: Db, principal: Principal, input: { rfp_id: string; requirement_ids: string[] }): DestinationResult {
+  const ids = [...new Set(input.requirement_ids)];
+  if (!ids.length) return { ok: false, message: "Nothing to undo." };
+  let back = 0;
+  let kept = 0;
+  db.transaction(() => {
+    for (const id of ids) {
+      const r = rowOn(db, input.rfp_id, id);
+      if (!r) continue;
+      const last = db
+        .select()
+        .from(workflow_events)
+        .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_type, "requirement.destination_set"), eq(workflow_events.related_object_id, id)))
+        .orderBy(sql`${workflow_events.sequence} desc`)
+        .get();
+      const m = (last?.metadata ?? {}) as { how?: string; after?: AnswerDestination | null; before?: AnswerDestination | null };
+      if (m.how !== "confirmed" || (m.after ?? null) !== (r.destination ?? null)) {
+        kept++;
+        continue;
+      }
+      write(db, principal, r, m.before ?? null, "undone");
+      back++;
+    }
+  });
+  if (!back) return { ok: false, message: "Each of those places was changed since, so they stay as they are now." };
+  return { ok: true, message: kept ? `Back to the suggestions, except ${count(kept, "place")} changed since.` : "Back to the suggestions." };
 }
 
 /** How many headings and questions still go where the app suggests, nobody having confirmed it. */

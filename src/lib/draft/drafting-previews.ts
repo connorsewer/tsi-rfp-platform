@@ -5,7 +5,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import type { Via } from "@/lib/domain/enums";
 import { currentResponse } from "@/lib/domain/latest-version";
-import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { isJobLive } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
@@ -240,5 +240,25 @@ export function checksPreview(db: Db, i: { rfp_id: string; requirement_id: strin
     says: `Run the checks on version ${a.version} of ${named(q)}: each sentence against its sources, then the numbers and promises`,
     shows: { question: named(q), version: a.version },
     versions: { [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags) },
+  };
+}
+
+/**
+ * D-250: Accept and approve, on the person's card. Only a pending change to an answer whose newest version is approved: one
+ * to words still being drafted is accepted on its own and approved on Review, as before.
+ */
+export function acceptApprovePreview(db: Db, i: { rfp_id: string; change_id: string }): ActionPreview | ActionRefusal {
+  const c = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
+  if (!c || c.rfp_id !== i.rfp_id || c.target_type !== "response_item") return refuse("invalid_input", "That change isn't on this RFP's answers.");
+  if (c.decision !== "pending") return refuse("invalid_input", `That change was already ${c.decision}.`);
+  const q = db.select().from(requirements).where(eq(requirements.requirement_id, c.target_id)).get();
+  const a = currentResponse(db, c.target_id);
+  if (!q || !a) return refuse("invalid_input", "That answer is no longer on the RFP.");
+  if (a.status !== "approved") return refuse("invalid_input", "That answer isn't approved, so accept the change on its own and approve it on Review.");
+  const name = q.source_label ?? `question ${q.ordinal + 1}`;
+  return {
+    says: `Accept the change to ${name} and approve the new version under your name once the checks pass`,
+    shows: { question: name, version: a.version },
+    versions: { [`proposed_changes:${c.proposed_change_id}`]: digest(c.decision, c.edited_text ?? c.proposed_text), [`response_items:${a.response_item_id}`]: digest(a.status, a.version) },
   };
 }

@@ -3,7 +3,8 @@ import { defineAction } from "@/lib/actions/define";
 import { gateway } from "@/lib/ai-gateway/index";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { continueChain, startStep } from "@/lib/chain/steps";
-import { MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
+import { EXHIBIT_PLACE, MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
+import { setExhibitPlace } from "@/lib/exhibits/exhibit-place";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { editForm, FORM_CONDITION_MAX, FORM_NAME_MAX, unmergeForm } from "@/lib/extract/form-edit";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
@@ -79,6 +80,24 @@ export const PLAN_ACTIONS = {
     lasting: "The document stays where it is moved: no later sort moves it back.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-250: whether an exhibit goes in the Word appendices or is a file uploaded to the buyer separately. */
+  exhibit_place_set: defineAction({
+    name: "exhibit_place_set",
+    title: "Set where an exhibit goes out",
+    describe: "Sets whether one exhibit goes in the Word response's appendices or is a file uploaded to the buyer separately.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      required_artifact_id: z.string().min(1).describe("The exhibit's id, from Plan & assign."),
+      goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("appendix for a Word appendix, upload for a file we upload, or null for the suggested place."),
+    }),
+    preview: (i, { db }) => P.exhibitPlacePreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setExhibitPlace(db, principal, i),
   }),
 
   /** D-210: a writer corrects a form's name, when it is due, or its case; no later sort changes it back. */

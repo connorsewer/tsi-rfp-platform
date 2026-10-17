@@ -1,0 +1,73 @@
+{
+ "key": "aff6c0eb5d0c0fb7e548be8e33b75041",
+ "pages": "7b889054d79ff3c0",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e4efec9ffe52fe006ad2cf37198087d2ba22da85f99e2989",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e4efec9ffe52fe006ad2cf37198087d2ba22da85f99e2989",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e4efec9ffe52fe006ad2cf37198087d2ba22da85f99e2989",
+   "delta": "Team shows **America/Chicago** as the team time zone; it does not show a personal time-zone setting for you. [[/settings]]\n\nIf you mean this RFP’s submission time zone, it is also America/Chicago. A super admin changes RFP details on **The RFP**. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e4efec9ffe52fe006ad2cf37198087d2ba22da85f99e2989",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e4efec9ffe52fe006ad2cf37198087d2ba22da85f99e2989",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14054,
+     "noCache": 3,
+     "cacheRead": 13636,
+     "cacheWrite": 415
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14054,
+     "input_tokens_details": {
+      "cache_write_tokens": 415,
+      "cached_tokens": 13636
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14151
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e4efec9ffe52fe006ad2cf367f3087d2a4552c9746fbf2a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

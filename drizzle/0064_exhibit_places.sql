@@ -1,0 +1,1 @@
+ALTER TABLE `required_artifacts` ADD `goes_in` text;
