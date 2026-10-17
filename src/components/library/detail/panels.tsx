@@ -761,7 +761,7 @@ export function SideFacts({
           {(restricted || oneClient) && (
             <>
               <dt className="sr-only">Marks on this entry</dt>
-              <dd className="col-start-2 flex flex-wrap gap-x-3">
+              <dd className="col-start-2 flex flex-wrap gap-x-3 gap-y-2">
                 {restricted}
                 {oneClient}
               </dd>
