@@ -1,7 +1,7 @@
 "use client";
 
 import { Card } from "@/components/tsi/card";
-import { StageActions } from "@/components/rfp/stage-actions";
+import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -724,6 +724,7 @@ export function SmeQuestions({
   expert?: ExpertChange;
   /** D-210: rewords the question before it is answered. Left out, the words read only. */
   reword?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** The list's act (Ask an expert), at the inline end of its toolbar. */
   toolbar: React.ReactNode;
 }) {
   const zone = useZone();
@@ -850,37 +851,46 @@ export function SmeQuestions({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <StageActions>{toolbar}</StageActions>
       {rows.length === 0 && !canWrite ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
           No expert questions on this RFP.
         </p>
       ) : rows.length === 0 ? (
-        <p className="px-6 py-8 text-body text-muted-foreground">
-          No expert questions on this RFP. Draft one from an answer&rsquo;s open
-          questions in{" "}
-          <TextLink inline href={`/rfps/${rfpId}/drafting`}>
-            Answers
-          </TextLink>
-          .
-        </p>
+        <div className="flex flex-col items-start gap-3 px-6 py-8">
+          <p className="text-body text-muted-foreground">
+            No expert questions on this RFP. Draft one from an answer&rsquo;s open
+            questions in{" "}
+            <TextLink inline href={`/rfps/${rfpId}/drafting`}>
+              Answers
+            </TextLink>
+            {toolbar ? ", or ask one here." : "."}
+          </p>
+          {toolbar}
+        </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
           <div className="flex min-h-0 shrink-0 flex-col border-border @4xl:w-[360px] @4xl:border-r">
-            {/* Rule 7: a filter that counts the same rows as All, or no rows, is not drawn; with none left there is no track. */}
-            {tracks.length > 1 && (
-              <div className="shrink-0 px-3 py-2">
-                <Segmented
-                  label="Status"
-                  value={p.status}
-                  onValueChange={(status) => void setP({ status, q: null })}
-                  options={tracks.map((f) => ({
-                    value: f.key,
-                    label: f.label,
-                    count: counts[f.key],
-                  }))}
-                />
-              </div>
+            {/* Rule 16: the list's own toolbar, its status track then Ask an expert at the inline end. Rule 7: a filter that
+                counts the same rows as All, or no rows, is not drawn; with none left there is no track. */}
+            {(tracks.length > 1 || toolbar) && (
+              <ListToolbar
+                className="shrink-0 px-3 py-2"
+                filters={
+                  tracks.length > 1 && (
+                    <Segmented
+                      label="Status"
+                      value={p.status}
+                      onValueChange={(status) => void setP({ status, q: null })}
+                      options={tracks.map((f) => ({
+                        value: f.key,
+                        label: f.label,
+                        count: counts[f.key],
+                      }))}
+                    />
+                  )
+                }
+                acts={toolbar}
+              />
             )}
             <ul
               aria-label="Expert questions"

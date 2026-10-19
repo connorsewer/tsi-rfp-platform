@@ -1,6 +1,6 @@
 "use client";
 
-import { ListChecks, Paperclip } from "lucide-react";
+import { Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useMemo, useRef, useState, useTransition } from "react";
@@ -31,7 +31,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRo
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
-import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
+import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
@@ -305,6 +305,8 @@ export function RequirementsView({
     const u = usualOf(open.map((r) => r.gate!.classification));
     return { classification: u, n: open.filter((r) => r.gate!.classification === u).length, of: open.length };
   }, [data.rows]);
+  const suggests = usualGate.classification && usualGate.of > 1 && usualGate.n > 1 ? `${usualGate.n} suggest ${encode("gate_classification", usualGate.classification).label.toLowerCase()}` : null;
+  const tipWords = [suggests && `${suggests}.`, f.questions > 0 && coverageWords(data.coverage)].filter(Boolean).join(" ");
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind),
@@ -315,8 +317,10 @@ export function RequirementsView({
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-7">
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-table text-muted-foreground tabular-nums">
-          <span>
+        {/* Rule 16: one count line. In a narrow pane it keeps the counts a reader acts on and folds the rest (the suggestion
+            most open gates carry and the library coverage) into an info tip; Check library coverage moves to the toolbar's More. */}
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-table text-muted-foreground tabular-nums @max-3xl/page:flex-nowrap">
+          <span className="min-w-0">
             {/* Counts a reader acts on, in plain words. */}
             {f.requirements} requirements · {f.questions} to answer ·{" "}
             {/* What a gate is sits on the count itself rather than a paragraph under it. */}
@@ -328,18 +332,27 @@ export function RequirementsView({
                 A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
               </TooltipContent>
             </Tooltip>
-            {usualGate.classification && usualGate.of > 1 && usualGate.n > 1 && <> · {usualGate.n} suggest {encode("gate_classification", usualGate.classification).label.toLowerCase()}</>}
+            {suggests && <span className="@max-3xl/page:hidden"> · {suggests}</span>}
           </span>
-          {/* On a narrow page the coverage sentence takes its own line, so no line ends on a lone dot. */}
           {f.questions > 0 && (
             <>
-              <span aria-hidden className="@max-2xl/page:hidden">
+              <span aria-hidden className="@max-3xl/page:hidden">
                 ·
               </span>
-              <span className="flex flex-wrap items-center gap-x-1 @max-2xl/page:basis-full">
+              <span className="flex flex-wrap items-center gap-x-1 @max-3xl/page:hidden">
                 <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />
               </span>
             </>
+          )}
+          {(suggests || f.questions > 0) && (
+            <Tooltip>
+              <TooltipTrigger aria-label={`About these counts. ${tipWords}`} className="hidden size-6 shrink-0 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring @max-3xl/page:grid">
+                <Info aria-hidden className="size-3.5" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-sm text-meta">
+                {tipWords}
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
         {/* One line per file, with who confirmed its list; its "to confirm kind" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
@@ -384,10 +397,12 @@ export function RequirementsView({
           acts={
             p.filter !== "artifacts" && edit && (
               <>
+                {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
+                <RequirementDialog rfpId={rfpId} save={edit.add} />
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
                 {edit.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />
-                <RequirementDialog rfpId={rfpId} save={edit.add} />
+                {f.questions > 0 && <CheckCoverageInMore rfpId={rfpId} coverage={data.coverage} read={readCoverage} />}
               </>
             )
           }

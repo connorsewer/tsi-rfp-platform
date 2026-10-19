@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
-import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts } from "./stages";
 import { Tip } from "@/components/tsi/tip";
@@ -119,9 +118,15 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       nav.removeEventListener("scroll", check);
     };
   }, [level, pathname]);
-  // E-4 (rule 3): the line is hidden on the page whose act it names. Overview draws it as its Your move card and
-  // Plan & assign's own button is the same act.
-  const showStatus = status && !onOverview && activeSub?.path !== "plan";
+  // Rule 3: the move is hidden on the page whose act it names (Overview draws it as its Your move card, Plan & assign's own
+  // button is the same act). Hidden, it keeps its room, so the frame stands still from one view of a stage to the next.
+  const moveHidden = onOverview || activeSub?.path === "plan";
+  const move = (className?: string) =>
+    status ? (
+      <div data-move aria-hidden={moveHidden || undefined} className={cn("flex min-w-0 empty:hidden", moveHidden && "invisible", className)}>
+        {status}
+      </div>
+    ) : null;
   const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
@@ -205,17 +210,17 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
             />
           )}
         </nav>
-        {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
-        {showStatus && <div className={cn("flex", ownLine ? "min-w-0 basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}>{status}</div>}
+        {/* A page with no views row (Overview, Activity, Debrief): the move sits right of the stages where both fit, else on its own line, left-aligned. */}
+        {!views && move(ownLine ? "basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}
       </div>
-      {/* A stage's views always sit in one place, on their own row under the stages. */}
+      {/* A stage's views always sit in one place, on their own row under the stages. From @4xl the move sits at that row's
+          inline end; narrower, on its own line above the tabs. No act shares the row: a view's acts are in its own toolbar. */}
       {views && (
-        // In a narrow pane the stage's act takes its own line above the tabs, so it never covers one, and the active tab's underline stays on the row's edge.
-        <div className="flex min-w-0 items-center border-b border-border px-4 @max-xl:flex-wrap @xl:px-rfp">
+        <div className="grid min-w-0 border-b border-border px-4 @xl:px-rfp @4xl:grid-cols-[minmax(0,max-content)_minmax(12rem,1fr)] @4xl:gap-x-4">
           <SubNav
             label={views.label}
             rule={false}
-            className="w-auto"
+            className="row-start-2 w-auto @4xl:col-start-1 @4xl:row-start-1"
             items={views.items.map((v) => {
               const key = SUB_COUNT[v.path];
               const show = key && (key !== "fieldsMissing" || counts[key] > 0);
@@ -239,7 +244,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               };
             })}
           />
-          <div id={STAGE_ACTIONS_ID} className="ml-auto flex shrink-0 items-center gap-2 pl-3 empty:hidden @max-xl:order-first @max-xl:w-full @max-xl:justify-end @max-xl:pt-2 @max-xl:pl-0" />
+          {move("row-start-1 pt-2 @4xl:col-start-2 @4xl:items-center @4xl:justify-end @4xl:pt-0 [&>p]:mb-0")}
         </div>
       )}
     </>
