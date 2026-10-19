@@ -1,7 +1,7 @@
 import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -25,6 +25,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { lastAppEdits, trueAsOf } from "./shipped";
+import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
@@ -40,6 +41,9 @@ import { peopleNames } from "@/lib/people/roster";
  * on an approved entry send it back to review, the same as any edit.
  * D-156: a third source is a shipped proposal's rewording of an entry, sent after the entry was
  * last true (D-152), offered as that entry's next version.
+ * D-254: a proposal a person added from the Library also offers the answers the Library has
+ * nothing like, matched as an approved answer is. The past-year import's unmatched pieces are not
+ * offered: most are the buyer's words or written for one bid.
  */
 
 export type CandidateSource = "approved_answer" | "sme_answer" | "shipped_answer";
@@ -67,6 +71,8 @@ export interface InboxCandidate {
   rfp_id: string | null;
   /** For a shipped proposal, the buyer it went to. */
   rfp_name: string;
+  /** D-254: the bid of a proposal a person added from the Library, so its answers sit together. */
+  bid: string | null;
   requirement_id: string | null;
   label: string | null;
   question: string;
@@ -177,6 +183,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       source: "approved_answer" as const,
       rfp_id: rfp.rfp_id,
       rfp_name: rfp.rfp_name,
+      bid: null,
       requirement_id: q.requirement_id,
       label: q.source_label ?? `#${q.ordinal + 1}`,
       question: q.requirement_text,
@@ -211,6 +218,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       source: "sme_answer" as const,
       rfp_id: rfp.rfp_id,
       rfp_name: rfp.rfp_name,
+      bid: null,
       requirement_id: s.requirement_id,
       label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
       question: q?.requirement_text ?? s.subject,
@@ -254,6 +262,7 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         source: "shipped_answer" as const,
         rfp_id: s.rfp_id,
         rfp_name: s.buyer,
+        bid: isAddedBid(s.bid_key) ? s.bid_key : null,
         requirement_id: null,
         label: s.section || null,
         question: s.question,
@@ -266,6 +275,39 @@ function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; matc
         stored: [],
       },
       match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 },
+    }));
+}
+
+/** Shorter than this, an unmatched piece is a label or a one-word reply, not an answer worth an entry. */
+const ADDED_MIN_CHARS = 40;
+
+/**
+ * D-254. Answers in a proposal a person added that no entry shares wording with (D-152's "new").
+ * Each is matched the way an approved answer is, so a paraphrase still reads as an entry's next version.
+ */
+function addedNewAnswers(db: Db, decided: Set<string>): Raw[] {
+  return db
+    .select()
+    .from(shipped_answers)
+    .where(and(eq(shipped_answers.match, "new"), like(shipped_answers.bid_key, `${ADDED_BID_PREFIX}%`)))
+    .all()
+    .filter((s) => !decided.has(`shipped_answer:${s.shipped_answer_id}`) && plainText(s.answer_text).trim().length >= ADDED_MIN_CHARS)
+    .map((s) => ({
+      id: `shipped_answer:${s.shipped_answer_id}`,
+      source: "shipped_answer" as const,
+      rfp_id: s.rfp_id,
+      rfp_name: s.buyer,
+      bid: s.bid_key,
+      requirement_id: null,
+      label: s.section || null,
+      question: s.question,
+      text: withoutFigures(s.answer_text),
+      by: null,
+      at: s.shipped_on,
+      lob: s.line_of_business ?? "OTHER",
+      cited: [],
+      issuer: s.buyer,
+      stored: [],
     }));
 }
 
@@ -331,7 +373,7 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
-const pick = ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob });
+const pick = ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, bid, requirement_id, label, question, text, by, at, lob });
 
 /** One answer as the Inbox offers it: the next version of its closest entry, or a new entry. */
 function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string | undefined): InboxCandidate {
@@ -363,7 +405,7 @@ export function libraryInbox(db: Db): Inbox {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
-  const raws = [...answers, ...smeAnswers(db, approvedReqs)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  const raws = [...answers, ...smeAnswers(db, approvedReqs), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
   let in_library = 0;
   let unread = 0;
   const open: InboxCandidate[] = [];
@@ -375,6 +417,8 @@ export function libraryInbox(db: Db): Inbox {
       in_library++;
       continue;
     }
+    // An added proposal's answer at the fold line is already an entry's words; it isn't offered.
+    if (match && match.similarity >= FOLD_LEXICAL && raw.source === "shipped_answer") continue;
     if (match?.same === null) unread++;
     open.push(asCandidate(raw, match, certifications));
   }
@@ -407,7 +451,7 @@ export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<
 function inboxReadTodo(db: Db) {
   const decided = decidedIds(db);
   const answers = approvedAnswers(db);
-  const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!)))].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!))), ...addedNewAnswers(db, decided)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
   const closest = closestFor(db);
   return raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
 }
@@ -521,6 +565,7 @@ export function decideCandidate(
       candidate: c.id,
     });
     if (!r.ok) return r;
+    if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
     return {
       ok: true,
       message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It's back in To review until someone approves these words." : ""}`,
@@ -541,5 +586,11 @@ export function decideCandidate(
     candidate: c.id,
   });
   if (!r.ok) return r;
+  if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
   return { ok: true, message: "Added to the library. It's unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+}
+
+/** A shipped piece a person took into an entry is now that entry's words, so its bid counts toward the entry's bids sent (D-152). */
+function nowTheEntrys(db: Db, shipped_answer_id: string, content_item_id: string) {
+  db.update(shipped_answers).set({ content_item_id, match: "same" }).where(eq(shipped_answers.shipped_answer_id, shipped_answer_id)).run();
 }

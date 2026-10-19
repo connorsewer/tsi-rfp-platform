@@ -9,9 +9,10 @@
  */
 
 import { RETIRED_TRUST } from "./cleanup";
+import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
 
-export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
+export const FACET_KEYS = ["list", "shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -39,6 +40,8 @@ export interface LibraryRow {
   cleanup: string[];
   /** On Responsive's used-three-times list (D-039). */
   heavy: boolean;
+  /** The one cleanup list the entry is on, from its open flags (cleanup-lists.ts); load.ts sets it. */
+  list?: string | null;
 }
 
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;
@@ -61,6 +64,9 @@ export const EXPIRING_DAYS = 30;
 
 function facetValues(row: LibraryRow, key: FacetKey): string[] {
   switch (key) {
+    case "list":
+      // An entry on no list has no value here.
+      return row.list ? [row.list] : [];
     case "shelf":
       return [row.shelf];
     case "trust":
@@ -117,7 +123,8 @@ export function isRetired(row: Pick<LibraryRow, "trust" | "cleanup">): boolean {
 function shown(row: LibraryRow, filters: LibraryFilters, except?: FacetKey): boolean {
   if (filters.all || !isRetired(row)) return true;
   const trustOk = !RETIRED.has(row.trust) || except === "trust" || !!filters.trust?.includes(row.trust);
-  const foldOk = !row.cleanup.includes("folded") || except === "cleanup" || !!filters.cleanup?.includes("folded");
+  // A cleanup list that works folded copies asks for them too, and counts them only then, so a count matches its list.
+  const foldOk = !row.cleanup.includes("folded") || except === "cleanup" || (except === "list" && listsTakeFolded(row.list ? [row.list] : [])) || !!filters.cleanup?.includes("folded") || listsTakeFolded(filters.list);
   return trustOk && foldOk;
 }
 

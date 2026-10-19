@@ -205,6 +205,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             item={item}
             roster={roster}
             refine={detail.refine}
+            cleanup={page.cleanup}
             cadence={cadence}
             alsoReview={alsoReview}
             restricted={

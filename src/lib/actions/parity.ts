@@ -24,6 +24,7 @@ const FILE = (act: string) => `the page's own file picker; Ask takes a file the 
 export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/[id]/actions.ts findEntries": READ,
   "app/content/actions.ts addDocument": FILE("library_add_document"),
+  "app/content/actions.ts addProposal": FILE("library_add_proposal"),
   "app/content/actions.ts suggestedEntriesFor": READ,
   "app/content/actions.ts uploadLibraryCopy": FILE("library_upload_copy"),
   "app/content/bulk-actions.ts replacePreview": PREVIEW,

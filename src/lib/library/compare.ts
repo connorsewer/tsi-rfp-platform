@@ -151,6 +151,14 @@ function keptApart(db: Db, a: string, b: string) {
   }
 }
 
+/** What paired the two: the refine pass's fold or conflict mark, else one answer family (D-048). */
+function pairKind(db: Db, c: Comparison): "conflict" | "folded" | "variant" | null {
+  if (c.relation.kind === "conflict" || c.relation.kind === "folded") return c.relation.kind;
+  const main = (id: string) => (db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, id)).get()?.metadata as { family?: { main_id?: string } } | undefined)?.family?.main_id;
+  const a = main(c.a.id);
+  return a && a === main(c.b.id) ? "variant" : null;
+}
+
 /** Settles a pair. `a` is the entry the page was opened from; merge writes the merged words to it. */
 export async function resolvePair(db: Db, input: { a: string; b: string; act: PairAct; actor_id: string; merged_text?: string; base_version?: number }): Promise<ActResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
@@ -168,6 +176,7 @@ export async function resolvePair(db: Db, input: { a: string; b: string; act: Pa
       break;
     }
     case "keep_both": {
+      const relation = pairKind(db, c);
       keptApart(db, c.a.id, c.b.id);
       recordEvent(db, {
         correlation_id: randomUUID(),
@@ -177,7 +186,8 @@ export async function resolvePair(db: Db, input: { a: string; b: string; act: Pa
         related_object_type: "content_item",
         related_object_id: c.a.id,
         reason: "Compared side by side: both answers stay, and they are no longer paired as duplicates or conflicts.",
-        metadata: { kept_separate_from: [c.b.id] },
+        // Which cleanup flag the pair settled, for the entry's cleanup record.
+        metadata: { kept_separate_from: [c.b.id], ...(relation ? { relation } : {}) },
       });
       result = { ok: true, message: "Kept both. The cleanup pass won't pair them again." };
       break;

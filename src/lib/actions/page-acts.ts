@@ -21,7 +21,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps": ["person_add", "rfp_assign_owner", "rfp_create", "rfp_set_next_step"],
   "/rfps/[rfp_id]/**": ["chain_step_dismiss", "chain_step_retry", "crm_create_record", "crm_match_decide", "person_add", "rfp_assign_owner", "rfp_close", "rfp_reopen", "rfp_save_details"],
   "/rfps/[rfp_id]/exhibits": ["exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version"],
-  "/rfps/[rfp_id]/decision": ["bid_decision_record", "bid_decision_revise", "decision_note_add", "decision_package_run", "pre_decision_authorize", "tier_recommend"],
+  "/rfps/[rfp_id]/decision": ["bid_decision_record", "bid_decision_revise", "decision_note_add", "decision_package_run", "plan_set_tier", "pre_decision_authorize", "tier_recommend"],
   "/rfps/[rfp_id]/decision/summary": ["go_no_go_link", "go_no_go_make", "go_no_go_note", "go_no_go_unlink"],
   "/rfps/[rfp_id]/drafting": ["answer_approve", "answer_approve_clean", "answer_copy_same", "answer_draft", "answer_figure_insert", "answer_figure_move", "answer_figure_remove", "answer_restore", "answer_restore_version", "answer_reuse_last_time", "answer_run_checks", "answer_send_back", "buyer_question_add", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "draft_all_stop", "drafting_check_consistency", "drafting_notes_apply", "drafting_notes_save", "exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "library_inbox_decide", "owner_assign", "person_set_away", "requirement_unlink_same", "review_link_create", "sme_question_draft", "sme_question_send"],
   "/rfps/[rfp_id]/drafting/changes": ["change_accept_approve", "fact_place_change", "library_place_change"],
@@ -58,6 +58,7 @@ export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // D-218: a file attached in Ask, placed where the page's own upload places one. A message that carries
   // files offers these on every page (act-find.ts' `actsInHistory`).
   library_add_document: ["/content"],
+  library_add_proposal: ["/content", "/content/inbox"],
   package_add_files: ["/rfps/[rfp_id]/package"],
   library_upload_copy: ["/content"],
   rfp_upload_edited_copy: ["/rfps/[rfp_id]/export", "/rfps/[rfp_id]/drafting/document"],

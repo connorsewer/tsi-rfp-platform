@@ -352,7 +352,8 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
       questions: i.questions,
       mandatory: i.mandatory,
       deadline,
-      days_left: deadline ? Math.ceil((Date.parse(deadline) - i.now.getTime()) / DAY) : null,
+      // + 0: within a day past the deadline Math.ceil gives -0, which a frozen version's JSON reads back as 0.
+      days_left: deadline ? Math.ceil((Date.parse(deadline) - i.now.getTime()) / DAY) + 0 : null,
       tier: i.tier,
     },
     open: {

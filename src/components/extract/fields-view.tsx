@@ -123,9 +123,11 @@ export function FieldsView({
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
           {toolbar}
-          {/* The act for the fields the package doesn't state; the count itself stays in the tab badge. */}
+          {/* The act for the fields the package doesn't state; the count itself stays in the tab badge. With no
+              batch confirm, it is the page's one primary while any field is missing (rule 10); each field is
+              confirmed in its own row. */}
           {missing > 0 && !missingOpen && (
-            <Button variant="outline" onClick={() => setShowMissing(true)}>
+            <Button onClick={() => setShowMissing(true)}>
               Fill the missing ones
             </Button>
           )}

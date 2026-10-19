@@ -125,6 +125,17 @@ An act only a person may take, on DESIGN.md's form with their rationale. The lis
 TSI's reusable answers and passages, shared across RFPs, each with a trust status.
 _Avoid_: content library, knowledge base
 
+**To review**:
+The Library's review queue and its one count: every entry in review or stale, then every usable answer nobody has reviewed yet ("76 to review"). Today's top-100 row, the To review tab, the To review page and Entries' count line show the same number (`libraryReviewProgress`). Entries' count line breaks the library down by trust state in the same words: approved, unreviewed, stale.
+_Avoid_: waiting (for a library count), pending, in the queue
+
+**In review**:
+The trust state of an entry sent back for another look (`review_needed`), counted as "3 in review". Every entry in review is also to review.
+_Avoid_: waiting, sent back (as a count)
+**Cleanup list**:
+One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
+_Avoid_: cleanup owner, assigned to (for a cleanup list)
+
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
 

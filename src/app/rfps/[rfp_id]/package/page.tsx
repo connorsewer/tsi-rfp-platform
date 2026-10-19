@@ -312,6 +312,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   defaultOpen={attestOpen}
                   primary={!attestedBy || filesSinceAttest > 0}
                   title={attestedBy ? "Confirm Triage checks again" : "Confirm Triage checks"}
+                  label={attestedBy ? "Confirm checks again" : "Confirm checks"}
                   description={
                     !attestedBy
                       ? defaults.portal

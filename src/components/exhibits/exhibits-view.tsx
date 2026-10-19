@@ -79,17 +79,20 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
           <EmptyState
             icon={Paperclip}
             title="No exhibits yet. TSI's own files for this response land here, each tied to the requirement it answers."
+            // While the RFP has no exhibits, Upload files is the page's primary (rule 10); once there are some it is the toolbar's secondary.
             action={
               canWrite && (
-                <span className="flex flex-wrap items-center gap-3">
-                  <Button variant="outline" onClick={() => setUp(true)}>
-                    <Upload aria-hidden />
-                    Upload files
-                  </Button>
-                  <button type="button" onClick={() => setLib(true)} className={cn(LINK_ALONE, "text-table")}>
-                    Add from the library
-                  </button>
-                </span>
+                <Button onClick={() => setUp(true)}>
+                  <Upload aria-hidden />
+                  Upload files
+                </Button>
+              )
+            }
+            secondary={
+              canWrite && (
+                <button type="button" onClick={() => setLib(true)} className={cn(LINK_ALONE, "text-table")}>
+                  Add from the library
+                </button>
               )
             }
           />

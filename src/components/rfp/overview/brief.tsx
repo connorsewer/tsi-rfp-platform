@@ -1,6 +1,5 @@
 import { Avatar } from "@/components/tsi/avatar";
 import { Card } from "@/components/tsi/card";
-import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
@@ -12,11 +11,30 @@ import { SystemMark } from "./system-mark";
 /**
  * D-193 section 1, D-206: where TSI stands, as the main column's first card. The one figure-size word
  * on the page is the person's decision (or the outcome once closed, or "Not yet recorded"), signed with
- * their avatar. The system's suggestion and read sit below it in their own well, marked as the system's
- * and dashed while nobody has decided, so the page never passes them off as anyone's decision.
+ * their avatar. The system's read is Decision's (app-map, rule 6): while nobody has decided, its word
+ * leads the one analysis line as "Suggested", and that line is the way to Decision.
  */
-export function Decision({ verdict, closed, name, brief, analysis, rfpId }: { verdict: OverviewVerdict; closed: boolean; name: string; brief: OverviewBrief; analysis: OverviewAnalysis | null; rfpId: string }) {
-  const system = verdict.system;
+export function Decision({
+  verdict,
+  closed,
+  name,
+  brief,
+  analysis,
+  suggested,
+  gatesTile,
+  rfpId,
+}: {
+  verdict: OverviewVerdict;
+  closed: boolean;
+  name: string;
+  brief: OverviewBrief;
+  analysis: OverviewAnalysis | null;
+  /** The system's pursue word while nobody has decided; null once a person has. */
+  suggested: string | null;
+  /** "Where it stands" draws the gates count, so the line leaves it out (rule 6). */
+  gatesTile: boolean;
+  rfpId: string;
+}) {
   return (
     // A card with no band: the decision word is its headline.
     <Card attrs={{ "aria-labelledby": "ov-decision" }} bodyClassName="flex flex-col gap-4 p-5 @xl:p-6">
@@ -35,38 +53,25 @@ export function Decision({ verdict, closed, name, brief, analysis, rfpId }: { ve
           )}
         </div>
       </div>
-      {(system || verdict.read) && (
-        <div className="flex flex-col gap-2 rounded-sm border border-divider bg-surface-subtle px-4 py-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="flex items-center gap-2">
-              <SystemMark />
-              <span className="text-meta text-muted-foreground">The system’s read</span>
-            </span>
-            {/* DESIGN.md: an undecided suggestion keeps the dashed edge until a person decides. */}
-            {system?.pending && <span className="inline-flex h-5 items-center rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-label-xs font-medium text-muted-foreground">Suggested</span>}
-            {system && <ConfidenceMeter value={system.confidence} showName className="ml-auto" />}
-          </div>
-          {system && <p className={cn("text-pretty", system.pending ? "text-body" : "text-table")}>{system.says}</p>}
-          {verdict.read && <p className="max-w-measure text-table text-pretty text-muted-foreground">{verdict.read}</p>}
-        </div>
-      )}
-      {analysis && <AnalysisLine analysis={analysis} rfpId={rfpId} />}
+      {analysis && <AnalysisLine analysis={analysis} suggested={suggested} gatesTile={gatesTile} rfpId={rfpId} />}
     </Card>
   );
 }
 
 /**
- * D-251 Q1: the analysis is Decision's, so here it is one line with the way there: the eligibility
- * read, the risk level, "Open Decision". Nothing is shown that Decision does not show in full.
+ * D-251 Q1: the analysis is Decision's, so here it is one line with the way there: the system's
+ * suggestion while undecided, the eligibility read, the risk level, "Open Decision". Nothing is shown
+ * that Decision does not show in full. The tier is the header's and the gates count is the "Gates
+ * decided" tile's, so neither is repeated here (rule 6); with no gates on record the package's
+ * eligibility word stands in.
  */
-function AnalysisLine({ analysis, rfpId }: { analysis: OverviewAnalysis; rfpId: string }) {
-  const eligibility = analysis.dimensions.find((d) => d.key === "eligibility")?.level;
+function AnalysisLine({ analysis, suggested, gatesTile, rfpId }: { analysis: OverviewAnalysis; suggested: string | null; gatesTile: boolean; rfpId: string }) {
+  const eligibility = gatesTile ? null : analysis.dimensions.find((d) => d.key === "eligibility")?.level;
   const risk = analysis.dimensions.find((d) => d.key === "risk")?.level;
-  const tier = analysis.tier ? (analysis.tier.assigned ? `Support tier ${analysis.tier.assigned}` : "Support tier not assigned") : null;
   const items: React.ReactNode[] = [
+    suggested && `Suggested: ${suggested}`,
     eligibility,
     risk && `Risk ${risk.toLowerCase()}`,
-    tier,
     analysis.stale && (analysis.made_at ? `Changed since the ${monthDay(analysis.made_at)} package` : "Changed since the package"),
     <TextLink key="open" href={`/rfps/${rfpId}/decision`} inline>
       Open Decision

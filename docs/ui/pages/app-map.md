@@ -14,8 +14,12 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Stage progress and the one "Waiting on you" line | Stage bar | Overview may show the move as a card (rule 3). No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
-| Library review progress (reviewed, waiting, stale) | One shared count, drawn by Library › To review | Today and the Library tabs call the same count. Same numbers, same words. |
-| A person's queue | Today | The rail's badge counts the same queue. |
+| Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
+| A person's queue | Today | The rail's badge counts the same queue. Overview links to it; it never lists the rows. |
+| Drafted count | Stage bar | Other Draft pages say what is left ("82 not written"), never "x of y" again. |
+| AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
+| Support tier | Decision (the act), RFP header (the value) | Plan's "Confirm tier and plan" step, only until the plan is confirmed. |
+| Overdue mark | Today's rule (DESIGN rule 3) | One component everywhere: the filled chip for the person's own work, the 600 word otherwise. |
 | The always-human form (rationale, "Records as", the primary button) | The owning page for each act, one layout | Today and the Library embed the owner's form. |
 
 ## Journey A: the day
@@ -26,12 +30,13 @@ Nikki and the writers. The job is to see what needs me and clear it without losi
 2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review) owns the act and its evidence. Today only points in.
 3. **Rail "Your RFPs"** is links only.
 4. **Rail footer** owns "Hide guidance" and density. Settings does not repeat them.
+5. **[Feedback](charters.md#feedback--feedback)** (`/feedback`) owns what a person sent and everyone's feedback. It is reached from the top bar's Feedback button; nothing else owns it, and it is not a rail place.
 
 ## Journey B: intake to triage
 
 A notice arrives and someone decides whether it is an RFP.
 
-1. **[Intake](charters.md#intake--intake)** owns what arrived and what the system read of it, shown as a suggestion. Its primary act is deciding the oldest waiting item. Adding an item by hand is a secondary act.
+1. **[Intake](charters.md#intake--intake)** owns what arrived and what the system read of it, shown as a suggestion. Its primary act is deciding the oldest waiting item. Adding an item by hand is a secondary act. The waiting queue is oldest first, in the same order on Today, Intake and Intake item.
 2. **[Intake item](charters.md#intake-item--intakeintake_event_id)** owns the intake outcome form (convert, add to an RFP, route, park, close) and the source file. This is the only intake form. Today embeds it.
 3. **Convert** creates the RFP and lands on its Overview.
 4. **Intake settings** (mailbox, portal watch) are reached from the Mailbox menu on Intake. Their configuration lives in Settings › System.
@@ -42,24 +47,24 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 
 1. **Header (every page)** shows name, tier, line of business, deadline, owner and decision word as values. No counts, no acts.
 2. **Stage bar (every page)** owns stage progress and the one "Waiting on you" line. The viewed stage and the current stage are shown differently.
-3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis with a link to Decision. It acts on nothing.
+3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis ("gates decided · risk · Open Decision") with a link to Decision. It takes no act of its own: its Your move card renders the stage bar's move with the owning page's button, and that is the only act on the page. It does not hold the tier (the header's), the system's read (Decision's) or the person's queue (Today's; Overview links to it).
 4. **Triage › Files and checks** owns the buyer's files, "Read the RFP again" (only here) and the triage attestation.
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
 6. **Triage › Fields** owns the extracted fields and their confirmation, including "fill the missing ones".
 7. **Triage › Decision** owns the decision package (summary, deadline and SLA, gates, attractiveness, delivery, risk, contract terms, the tier act and the SLA, missing info), the pursue decision act, and the go/no-go summary page behind it. Audit trail is a link to Activity.
-8. **Plan & assign** owns owner, lead, writers and question assignment (one act name: "Assign an owner and lead"), the project plan, the kick-off answers and the milestones. It does not restate the deadline, client or tier; those stay with the header.
+8. **Plan & assign** owns owner, lead, writers and question assignment (one act name: "Assign an owner and lead"), the project plan, the kick-off answers and the milestones. It does not restate the deadline, client or tier; those stay with the header. Before the plan is confirmed, Plan's "Confirm tier and plan" step confirms the tier with the plan (Export's Branded proposal row links there); after that the tier is the header's value and changing it is Decision's (Support tier).
 9. **Draft › Answers** owns each answer's draft, writer and drafting notes, and the "Draft all" batch. Draft › Document shows the same Draft all component; it is one act. "Ask the buyer" on an answer is a link to buyer Q&A.
 10. **Draft › Document** owns the read-through of the whole response as the buyer will see it. It links to Overview for the brief.
 11. **Draft › Library used** owns per-RFP citation trust (the same trust words as the Library) and sending cited entries for review.
-12. **Draft › Facts registry** owns the registry facts this RFP's answers use and the conflicts among them. The registry of company facts itself is owned by Library › Facts (see open questions).
+12. **Draft › Facts registry** is Library › Facts' table with the "Used in this RFP" preset: it shows the facts this RFP's answers use and the conflicts among them. Library › Facts owns the facts.
 13. **Draft › Proposal** owns the cover, letter, contact and executive-summary fields. It says what is still missing as a count with a jump link, not as a second list.
-14. **Draft › Proposed changes** owns every change still waiting on this RFP's answers (from drafting notes, the consistency pass or a Word copy).
+14. **Draft › Proposed changes** owns every change still waiting on this RFP's answers (from drafting notes, the consistency pass or a Word copy). It has no tab of its own: counts on Answers, Overview and Ask link to it, and when nothing waits it shows one line under the Answers tab (whether it redirects instead is open question 7).
 15. **Review › To approve** owns answer approval.
-16. **Review › Expert questions** owns expert questions, the reviewer packets sent and recording the expert's answer. The expert's own page is the packet at `/r/[token]`.
+16. **Review › Expert questions** owns expert questions, recording the expert's answer and, in its Reviewer packets view (`?view=packets`), the packets sent. The expert's own page is the packet at `/r/[token]`.
 17. **Plan & assign › Buyer Q&A** (D-251, moved from Review) owns the questions to ask the buyer and the questions deadline.
 18. **Review › Final QA** owns the last whole-response read and its sign-off.
 19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the compliance matrix.
-20. **Submit › Export** owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
+20. **Submit › Export** (Submit's tabs run Export, Exhibits, Checklist) owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
 21. **Submit › Exhibits** (D-251) owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
 22. **Debrief** owns the outcome and the debrief marks. If no receipt is on the record it points to the Submit checklist.
 23. **Activity** owns the full event record, filters and AI runs. Overview shows five lines of it.
@@ -73,7 +78,7 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 5. **Library › From RFPs** owns answers proposed back from RFPs and the Word copies of the library (`content/changes/[import_id]`).
 6. **Library › Facts** owns the registry of company facts, their source and their proof.
 7. **Library › Owners** owns topics with no expert. The expert list is owned by People.
-8. **Library › Draft an answer** (`/content/search`) owns ad-hoc drafting from the library. It is reached from Entries.
+8. **Library › Draft an answer** (`/content/search`) owns ad-hoc drafting from the library. It is reached from Entries' header, and Entries' tab stays lit on it.
 
 ## Journey E: the expert
 
@@ -99,10 +104,11 @@ Each of these is a move or a rename the cross-page review proposes. None is deci
 
 1. ~~**Move buyer Q&A to Plan & assign (or Draft).**~~ Done (D-251). Today it is under Review, but the questions deadline is a planning fact and "Ask the buyer" on Draft already links to it. (X-3, D-11)
 2. ~~**Put Exhibits under Submit (or Plan) as a view of that stage.**~~ Done (D-251). Today it is an icon tab; four places mention forms and exhibits and none owns them. (X-1, X-3)
-3. **Make Submit › Export own every file that leaves the app, the proposal Word file included.** Today the buyer's file can be downloaded from the header menu, Draft › Proposal and Submit › Export. Proposal's download would become "Continue to Export". (X-3)
-4. **Order Submit's tabs Export, then Checklist.** The checklist already tells the person to export first. (X-3)
+3. ~~**Make Submit › Export own every file that leaves the app, the proposal Word file included.** Today the buyer's file can be downloaded from the header menu, Draft › Proposal and Submit › Export. Proposal's download would become "Continue to Export".~~ Done (D-251). (X-3)
+4. ~~**Order Submit's tabs Export, then Checklist.**~~ Done: Export, Exhibits, Checklist. (X-3)
 5. ~~Rename Settings › Team to "Workspace".~~ Done (D-251): time zone stays; Display is in the rail footer.
-6. **Turn Draft › Facts registry into a link or filter into Library › Facts.** Today the two are the same table with different chrome. (X-2)
+6. ~~**Turn Draft › Facts registry into a link or filter into Library › Facts.**~~ Done (D-251): one table, "Used in this RFP" preset. (X-2)
 7. **Decide what Draft's Proposed changes is.** Decide whether it is a Draft view with its own tab, or whether its route redirects to Answers; today it has no tab and often shows only "Nothing is waiting". (D-1)
-8. **Give Draft an answer a tab, or file it under Entries.** Today the Entries tab lights while on it, and no tab reaches it. (L-11, X-10)
-9. **Where the stage bar shows the viewed stage versus the current stage.** Review and Debrief highlight two stages at once; the review proposes an underline for the viewed stage and the blue disc for the current one. (D-2, S-10)
+8. ~~**Give Draft an answer a tab, or file it under Entries.**~~ Done: a button in Entries' header, Entries lit. (L-11, X-10)
+9. ~~**Where the stage bar shows the viewed stage versus the current stage.**~~ Done: the blue disc marks the current stage and an underline the viewed one. (D-2, S-10)
+10. ~~**May an expert approve an answer past a blocked claim?**~~ Done (D-253): no. With a blocked claim, the packet drops "Approve as written" for one line naming who clears it, and the server refuses the approve. (S-1)

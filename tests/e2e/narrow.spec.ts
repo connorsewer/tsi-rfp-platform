@@ -198,3 +198,44 @@ test("the stage bar keeps the labels that say where you are", async ({ browser }
   }
   await phone.close();
 });
+
+// Rule 3 and the RFP frame: the move is hidden on the page it names but keeps its room, so the frame stands still from
+// one view of a stage to the next. Rule 16: a view's act sits in its own toolbar, never on a row above the stage's tabs.
+test("the RFP frame holds still across a stage's views", async ({ browser }) => {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
+    await context.addCookies([{ name: "tsi_rail", value: "expanded", url: E2E.baseURL }]);
+    const page = await context.newPage();
+    for (const [stage, views] of [
+      ["Plan & assign", ["plan", "qa"]],
+      ["Review", ["review/approve", "review", "review/final-qa"]],
+    ] as const) {
+      const tops: Array<[string, number]> = [];
+      for (const view of views) {
+        await open(page, `/rfps/${SGI}/${view}`);
+        const box = await page.getByRole("navigation", { name: `${stage} views` }).boundingBox();
+        tops.push([view, Math.round(box!.y)]);
+      }
+      expect(new Set(tops.map(([, y]) => y)).size, `${stage}'s tab row at ${viewport.width}: ${JSON.stringify(tops)}`).toBe(1);
+    }
+
+    await open(page, `/rfps/${SGI}/review`);
+    const [stages, tabs] = await Promise.all([page.getByRole("navigation", { name: "Stages" }).boundingBox(), page.getByRole("navigation", { name: "Review views" }).boundingBox()]);
+    // Nothing a person presses sits between the stages and the stage's tabs, and the tabs' own row holds only tabs.
+    const between = await page.evaluate(
+      ([top, bottom]) =>
+        [...document.querySelectorAll<HTMLElement>("#main button, #main a, #main input")]
+          .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("nav"))
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > top + 1 && r.top < bottom - 1 && !/waiting on you/i.test(el.closest("[data-move]")?.textContent ?? "");
+          })
+          .map((el) => el.textContent?.trim() || el.getAttribute("aria-label") || el.tagName),
+      [stages!.y + stages!.height, tabs!.y + tabs!.height] as const,
+    );
+    expect(between, `acts on the stage bar's rows at ${viewport.width}`).toEqual([]);
+    const ask = page.getByRole("button", { name: "Ask an expert" });
+    if (await ask.count()) expect((await ask.boundingBox())!.y, "Ask an expert sits under the tabs, in the list's toolbar").toBeGreaterThanOrEqual(tabs!.y + tabs!.height);
+    await context.close();
+  }
+});

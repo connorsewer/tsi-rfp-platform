@@ -6,12 +6,16 @@ import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, use
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
+import { useAddActs, type AddActsProps } from "./add-menu";
+import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
+import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
+import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
 import { cn } from "@/lib/utils";
@@ -25,7 +29,6 @@ import { ColumnsMenu, SortMenu } from "./table-menus";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
-import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
@@ -35,6 +38,7 @@ const SNIPPET_BATCH = 200;
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
   q: parseAsString.withDefault(""),
+  list: list,
   shelf: list,
   trust: list,
   cleanup: list,
@@ -53,19 +57,24 @@ const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "n
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
+  /** The library's one review count (`libraryReviewProgress`), for the count line. */
+  progress: LibraryReviewProgress;
   roster: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** The Add menu, rendered by the page with its server actions bound. */
-  newEntry?: React.ReactNode;
+  /** A writer's adding acts, with the page's server actions bound; they go in the header's More menu. */
+  adds?: AddActsProps | null;
+  /** The oldest Word upload with changes waiting, offered from the More menu. */
+  pendingChanges?: { href: string; count: number } | null;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup }: LibraryViewProps) {
   const router = useRouter();
+  const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -122,8 +131,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const searching = !!p.q && search?.q !== p.q && !failed;
 
   const filters: LibraryFilters = useMemo(
-    () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
+    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
@@ -163,7 +172,9 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
+  // A cleanup list on its own: its empty state says the list is done, not that filters missed.
+  const onlyList = p.list.length > 0 && !p.q && !p.queue && FACET_KEYS.every((k) => k === "list" || !filters[k]?.length);
+  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -297,8 +308,6 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  // Entries written here, or added from an approved RFP answer or an expert reply, weren't imported.
-  const unreviewed = useMemo(() => rows.filter((r) => r.trust === "imported_unreviewed" && !isRetired(r)).length, [rows]);
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
   const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
@@ -333,24 +342,39 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             <>
               {countGrouped(total, "entry", "entries")}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
+              {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
+              {pendingChanges && (
+                <>
+                  {" · "}
+                  <TextLink inline href={pendingChanges.href}>
+                    {pendingChanges.count} {pendingChanges.count === 1 ? "change" : "changes"} from Word to review
+                  </TextLink>
+                </>
+              )}
             </>
           }
-          actions={
+          // Rule 10 and the Entries charter: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251), and adding and export are the More menu's.
+          secondary={
+            adds && (
+              <>
+                {addActs.dialogs}
+                <DraftAnswerLink />
+              </>
+            )
+          }
+          more={
             <>
-              {newEntry}
-              {/* With the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <DropdownMenu>
-                <Tip text={"Export"}><DropdownMenuTrigger className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
-                  <FileOutput aria-hidden className="size-3.5" />
-                  <span className="@max-3xl:sr-only">Export</span>
-                  <ChevronDown aria-hidden className="text-muted-foreground" />
-                </DropdownMenuTrigger></Tip>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
-                  {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
-                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown, whole library</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {addActs.items}
+              {adds && <DropdownMenuSeparator />}
+              <DropdownMenuItem render={<a href={exportHref} download />}>
+                <FileOutput aria-hidden />
+                Export CSV, this view
+              </DropdownMenuItem>
+              {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
+              <DropdownMenuItem render={<a href="/content/export/markdown" download />}>
+                <FileOutput aria-hidden />
+                Export Markdown, whole library
+              </DropdownMenuItem>
             </>
           }
         />
@@ -359,7 +383,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
           <>
             {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
             <div className="-mt-1">
-              <HealthStrip health={health} unreviewed={unreviewed} tail={cleanup} />
+              <HealthStrip health={health} progress={progress} tail={cleanup} />
             </div>
           </>
         )}
@@ -367,7 +391,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
+          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
@@ -426,7 +450,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              <span aria-live="polite" className="truncate" title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              <span aria-live="polite" className={cn("truncate", p.list.length > 0 && "shrink-0")} title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -442,6 +466,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               )}
+              {/* A shared cleanup link says whose list it opens, whole: with it, the search box gives up the room. */}
+              {p.list.length > 0 && !failed && <span className="-ml-1 shrink-0">· {cleanupListWords(p.list)}</span>}
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
@@ -479,12 +505,18 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-4 py-6"
-                title={hitMap ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No entries match these filters."}
+                title={
+                  hitMap
+                    ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.`
+                    : onlyList
+                      ? `Nothing on ${cleanupListWords(p.list)}.`
+                      : "No entries match these filters."
+                }
                 action={
                   <span className="flex gap-3">
                     {anyFilter && (
                       <button type="button" onClick={clearFilters} className={LINK_ALONE}>
-                        Clear filters
+                        {onlyList ? "Show all entries" : "Clear filters"}
                       </button>
                     )}
                     {hitMap && (
