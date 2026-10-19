@@ -499,7 +499,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: Group, Approver, search.
   - Full-bleed table grouped by 11 group rows: Setting, Value, Approver, Used on.
 - **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …".
-- **Budget at 1280:** Four columns. One line per row. Groups collapsed except the first (a filter, find or link opens what it names); a chevron only on rows that expand.
+- **Budget at 1280:** Four columns. One line per row. The page opens on the values a person came for: the group holding the first pending value is open (or the largest group when nothing is pending), not the first by order; the open set is kept in the URL, and "Expand all" sits at the toolbar's end. A filter, Find or the pending link opens what it names. A chevron only on rows that expand. (2026-10-19 check-in L-1; the table follows this in its next change.)
 
 ### Settings: CRM · `/settings/crm`
 - **Job:** Import the CRM's RFP export.
@@ -574,7 +574,20 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - The proposed answer with numbered sources.
   - The reply form.
 - **Not here:** Nothing about the RFP beyond this question. Recording the answer is Nikki's, on Review › Expert questions ([app-map](app-map.md#journey-e-the-expert)).
+- **Open:** whether "Approve as written" may sit beside a claim our checks blocked is Connor's call ([open question 10](app-map.md#open-questions-for-connor)). Until he decides, the packet keeps today's buttons; the flagged claims are to be marked where they sit in the answer, with "Records as" above the buttons.
 - **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 20).
+
+### Feedback · `/feedback`
+- **Job:** Show a person what they sent and what came back; for whoever answers feedback, everyone's notes and the answer form.
+- **Who, how often:** Anyone after sending a note, now and then; the answerer (a super admin) weekly.
+- **Primary act:** None for the sender (the act is the top bar's Feedback button). For the answerer, Answer on a note.
+- **Regions, in order:**
+  - Crumb: the Feedback button's icon and "Feedback". Title "Feedback", facts line with what the view counts ("2 sent by you").
+  - Mine and Everyone's (the answerer only) as underline tabs: they change whose notes the page is about.
+  - Notes as cards, newest first: kind or sender, state, sent time, where it was sent from (a link), the note and any answer.
+  - Empty: one sentence and a "Send feedback" button that opens the same dialog as the top bar, at body measure.
+- **Not here:** Not a rail place; it is reached from the top bar's Feedback button and the notes' replies ([app-map](app-map.md#journey-a-the-day)). Ask's flagged answers are System › Flagged answers.
+- **Budget at 1280:** Reading width 864. One count line. One button per note at most.
 
 ### Welcome · `/welcome/[token]`
 - **Job:** Let a person who was invited set their password and arrive in the app.
