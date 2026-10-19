@@ -33,8 +33,10 @@ export function topicLabel(value: string): string {
   return value === NONE ? "No topic" : (TOPIC[value] ?? label(value));
 }
 
+/** The OTHER line of business is TSI as a company (Nikki, 19 Oct), so the library calls it Company-wide. An RFP's own line of business keeps "Other" (rfp/labels.ts). */
 export function lobLabel(value: string): string {
-  return value === NONE ? "No LOB" : label(value);
+  if (value === NONE) return "No LOB";
+  return value === "OTHER" ? "Company-wide" : label(value);
 }
 
 export function originLabel(value: string): string {

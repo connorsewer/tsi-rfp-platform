@@ -12,6 +12,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
+import { lobLabel } from "@/lib/library/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
@@ -157,7 +158,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
 }
 
 const date = (iso: string | null) => (iso ? monthDayYear(iso) : null);
-const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(label).join(", "));
+const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(lobLabel).join(", "));
 const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`);
 
 function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: string) => void }) {
