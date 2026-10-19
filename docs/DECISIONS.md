@@ -1377,3 +1377,14 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate because Nikki Parker recorded the same words as not a gate on FAU Custodial, Oct 14."; "Marked an instruction because Nikki Parker marked the same words that way on …"). A carried kind is the row's first kind, as the reader's would be, not a change to one a person saw, so it takes no toast; a person changes it with Mark as, and Ask's opened row carries the same lines when there are any.
 - No migration, no new event type, no prompt change.
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
+
+## D-253 · 2026-10-19 · Cohesion check-in picks: one library count, one primary per view, a fixed RFP frame, facts drawn by their owner
+Connor approved the six picks from the 10-19 design-cohesion check-in ("All approved!", 2026-10-19).
+- **Library review count.** One selector, `libraryReviewProgress()`, feeds Today's top-100 row, the To review tab and page, and Entries' count line, in fixed words: "to review" (the queue), "in review" (sent back), "unreviewed", "stale", "approved". "Waiting" is never a library count. The rail's Library badge keeps counting From RFPs (D-171).
+- **One primary per view.** `PageHeader` takes `primary`, `secondary` and `more` (one `MoreMenu`); `EmptyState` takes one act and one secondary. DESIGN rule 10 names which state of each view carries the ink primary.
+- **RFP frame and toolbar.** "Waiting on you" sits in the stage bar's right slot when wide, and its row keeps its height when hidden narrow, so views of one stage don't jump. The stage tab row has no act slot; a view's acts are in its own ListToolbar, which wraps to at most two rows on a phone with the rest in More.
+- **Fact owners.** Overview drops the tier, the system's read well and Next up; Plan drops the tier line and "Change the tier", which moves to Decision's Support tier card (D-220's rule unchanged); Proposal says what is left ("82 not written"); Decision's tier time comes from the tier's workflow event, as Activity shows it.
+- **Charters for the gaps.** Feedback gets a charter and an app-map line; Policy opens the group holding the first pending value; the app-map takes the check-in's corrections. Whether an expert may approve past a blocked claim stays Connor's call (app-map open question 10).
+- **Shot fixture.** `scripts/design-shots.ts --db` fails when a page load writes rows it doesn't expect, so a check-in's shots show one state.
+- No migration, no schema or enum change.
+

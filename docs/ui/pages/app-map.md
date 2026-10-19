@@ -14,7 +14,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Stage progress and the one "Waiting on you" line | Stage bar | Overview may show the move as a card (rule 3). No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
-| Library review progress (reviewed, waiting, to review, stale) | One shared count, drawn by Library › To review (`libraryReviewProgress()`) | Today's row, the To review tab, Entries' count line and the rail's Library badge call the same count, in the same words ([GLOSSARY](../../GLOSSARY.md)). The badge counts "waiting". |
+| Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
 | A person's queue | Today | The rail's badge counts the same queue. Overview links to it; it never lists the rows. |
 | Drafted count | Stage bar | Other Draft pages say what is left ("82 not written"), never "x of y" again. |
 | AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
