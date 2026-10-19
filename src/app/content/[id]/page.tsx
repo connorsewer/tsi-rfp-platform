@@ -131,11 +131,10 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
   // One line of facts, each only when it says something.
   // Owner, type, topics, line of business, use and "also review" live in the side column (L-4), so the
-  // line keeps what the side column doesn't lead with: how it did and when it was checked.
+  // line keeps what the side column doesn't lead with: how it did. When it was checked is under Dates (D-257).
   const facts = [
     outcomes ? outcomeFact(outcomes) : null,
     shipped ? shippedFact(shipped) : null,
-    item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}` : null,
   ].filter(Boolean);
 
   return (
@@ -208,7 +207,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             refine={detail.refine}
             cleanup={page.cleanup}
             use={page.use}
-            shippedLast={shipped?.last_shipped ?? null}
+            dates={page.dates}
             cadence={cadence}
             alsoReview={alsoReview}
             restricted={
