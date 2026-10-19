@@ -60,7 +60,7 @@ export function EntryTags({
     {
       field: "lob",
       k: "Line of business",
-      // D-206: each line of business but Other is its identity tag, in the hue the RFP header and the table give it.
+      // D-206: each line of business but Company-wide is its identity tag, in the hue the RFP header and the table give it.
       shown: lobs.length ? (
         <span className="inline-flex flex-wrap gap-1">
           {lobs.map((v) => (

@@ -52,7 +52,8 @@ const OVERRIDES: Record<string, string> = {
   TSI_CANADA: "TSI Canada",
   VETVANTAGE: "VetVantage",
   ARM: "ARM",
-  OTHER: "Other",
+  // The OTHER line of business is TSI as a company (Nikki, 19 Oct): the label says so, the stored value stays.
+  OTHER: "Company-wide",
   openai: "OpenAI",
   anthropic: "Anthropic",
   azure: "Azure OpenAI",
