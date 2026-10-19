@@ -289,7 +289,7 @@ describe("openActs", () => {
     // A read item still waits on a person, so the classified one counts too.
     expect(by("classify_intake").title).toBe("Decide 3 intake items");
     expect(by("library_review").title).toBe("Continue the top-100 review");
-    expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
+    expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 to review");
     expect(by("review_answers").href).toMatch(/\/drafting\?filter=review$/);
     expect(by("recheck_override").href).toMatch(/\/drafting\?requirement=/);
   });
@@ -301,7 +301,7 @@ describe("openActs", () => {
       { title: "Folded", content_type: "atomic_answer", content_text_or_reference: "y", content_hash: "y1", origin: "responsive_export", usage_count: 998, metadata: { refine: { duplicate_of: "z" } } },
     ]).run();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "library_review")!;
-    expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
+    expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 to review");
   });
 
   it("offers an owner the unreviewed entries TSI already sent in bids (D-155)", () => {

@@ -8,6 +8,7 @@ import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { librarySearch } from "@/lib/library/search";
+import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 
@@ -33,6 +34,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
     <LibraryView
       rows={rows}
       health={libraryHealth(db, now)}
+      progress={libraryReviewProgress(db)}
       roster={roster}
       nowIso={now.toISOString()}
       initialSearch={q ? librarySearch(db, q) : null}
