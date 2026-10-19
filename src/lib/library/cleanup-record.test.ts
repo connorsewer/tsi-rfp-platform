@@ -9,6 +9,8 @@ import { contentHash } from "@/lib/retrieve/import";
 import { refineLibrary, type RefineDeps } from "@/lib/retrieve/refine";
 import { entryCleanup, openCleanupFlags } from "./cleanup-record";
 import { resolvePair } from "./compare";
+import { filterRows } from "./facets";
+import { loadLibraryRows } from "./load";
 import { setOneClient } from "./one-client";
 
 const contradicts: RefineDeps = {
@@ -102,5 +104,13 @@ describe("an entry's cleanup record", () => {
     const meta = { family: { main_id: main, size: 2, probability: 0.9, at: "2026-10-01T00:00:00.000Z" } };
     expect(openCleanupFlags({ metadata: meta, last_reviewed_at: null })).toEqual(["variant"]);
     expect(openCleanupFlags({ metadata: { ...meta, refine_keep_separate: [main] }, last_reviewed_at: null })).toEqual([]);
+  });
+
+  it("leaves a settled flag out of the Library's cleanup filter, so a filter never opens an entry it has settled", () => {
+    const db = openDb(":memory:");
+    const marked = add(db, "Reference: City of X", "TSI has served the City of X since 2019.", { enrichment: { client_specific: true } });
+    add(db, "Bylaw debts", "We collect bylaw debts for [ClientName].", { enrichment: { client_specific: true } });
+    setOneClient(db, { content_item_id: marked, one_client: true, actor_id: "joanna.writer" });
+    expect(filterRows(loadLibraryRows(db), { cleanup: ["one_client"] }, new Date()).map((r) => r.title)).toEqual(["Bylaw debts"]);
   });
 });

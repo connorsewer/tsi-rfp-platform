@@ -77,7 +77,7 @@ describe("cleanup lists", () => {
     ]);
   });
 
-  it("takes an entry off the list once a person's word settles its flag, though the flag stays", () => {
+  it("takes an entry off the list once a person's word settles its flag", () => {
     const db = openDb(":memory:");
     const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export", usage_count: 3 };
     db.insert(S.content_items)
@@ -91,8 +91,8 @@ describe("cleanup lists", () => {
     const rows = loadLibraryRows(db);
     const by = (t: string) => rows.find((r) => r.title === t)!;
     expect(by("Read as one client").list).toBe("joanna");
-    expect(by("Marked one client")).toMatchObject({ cleanup: ["one_client"], list: null });
+    expect(by("Marked one client")).toMatchObject({ cleanup: [], list: null });
     expect(by("Version").list).toBe("neil");
-    expect(by("Version kept apart")).toMatchObject({ cleanup: ["variant"], list: null });
+    expect(by("Version kept apart")).toMatchObject({ cleanup: [], list: null });
   });
 });
