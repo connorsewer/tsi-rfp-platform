@@ -255,6 +255,10 @@ function withImages(text: string, item: Item): React.ReactNode[] {
 }
 
 /** Rendered only when there are sources; the page says "no sources" in its one empty line. */
+/** Who recorded the citation, in words: a draft or an accepted change writes these, not a person (names in UI, never ids). */
+const CAPTURED_BY: Record<string, string> = { "draft.draftResponse": "A draft", "changes.decideProposed": "An accepted change" };
+const capturedBy = (id: string) => CAPTURED_BY[id] ?? actorName(id);
+
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   return (
     <ul className="divide-y divide-divider">
@@ -265,7 +269,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
               <span className="text-foreground">{label(s.locator_type)}</span>
               <span className="font-mono text-meta text-muted-foreground">{s.locator_value}</span>
               <span className="ml-auto text-meta text-tertiary">
-                {actorName(s.captured_by)} · {shortDate(s.captured_at)}
+                {capturedBy(s.captured_by)} · {shortDate(s.captured_at)}
               </span>
             </div>
             {s.evidence_text && <p className="mt-1 line-clamp-3 text-table text-muted-foreground">{s.evidence_text}</p>}
@@ -674,6 +678,7 @@ export function SideFacts({
   restricted,
   oneClient,
   use,
+  shippedLast,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -695,6 +700,8 @@ export function SideFacts({
   oneClient?: React.ReactNode;
   /** D-256: Responsive's count plus each bid sent since. Without it, Responsive's count alone. */
   use?: Used;
+  /** The header's "Sent in N bids, last …" date, so the same last use isn't said twice. */
+  shippedLast?: string | null;
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
@@ -755,7 +762,7 @@ export function SideFacts({
                     <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
-            {used && counted.last ? `, last ${shortDate(counted.last)}` : ""}
+            {used && counted.last && counted.last.slice(0, 10) !== shippedLast?.slice(0, 10) ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}

@@ -32,11 +32,14 @@ export function usedOf(item: { usage_count: number | null; last_used_at: string 
   return { total: responsive + n, responsive, sent: n, last };
 }
 
-/** "61 times (58 in Responsive, 3 bids sent in Signet)"; a part that is zero is left out. */
+/**
+ * "61 times (58 in Responsive, 3 bids sent since July)"; a part that is zero is left out. "Since July"
+ * rather than "in Signet": an added proposal went out by email or portal, and only its copy is here.
+ */
 export function usedWords(u: Used, origin: string): string | null {
   if (!u.total) return null;
   const times = countGrouped(u.total, "time");
-  const sent = `${countGrouped(u.sent, "bid")} sent in Signet`;
+  const sent = `${countGrouped(u.sent, "bid")} sent since July`;
   if (u.sent && u.responsive) return `${times} (${groupedNumber(u.responsive)} in Responsive, ${sent})`;
   if (u.sent) return `${times} (${sent})`;
   return `${times}${origin === "responsive_export" ? " in Responsive" : ""}`;

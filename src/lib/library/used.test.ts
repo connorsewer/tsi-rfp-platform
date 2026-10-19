@@ -41,8 +41,8 @@ describe("Used (D-256)", () => {
   it("adds each bid sent since July to Responsive's count, and says where each part came from", () => {
     const u = usedOf({ usage_count: 58, last_used_at: "2026-05-10T00:00:00Z" }, { bids: 3, last: "2026-09-15" });
     expect(u).toEqual({ total: 61, responsive: 58, sent: 3, last: "2026-09-15" });
-    expect(usedWords(u, "responsive_export")).toBe("61 times (58 in Responsive, 3 bids sent in Signet)");
-    expect(usedWords(usedOf({ usage_count: null, last_used_at: null }, { bids: 1, last: "2026-09-15" }), "uploaded")).toBe("1 time (1 bid sent in Signet)");
+    expect(usedWords(u, "responsive_export")).toBe("61 times (58 in Responsive, 3 bids sent since July)");
+    expect(usedWords(usedOf({ usage_count: null, last_used_at: null }, { bids: 1, last: "2026-09-15" }), "uploaded")).toBe("1 time (1 bid sent since July)");
     expect(usedWords(usedOf({ usage_count: 1200, last_used_at: null }, undefined), "responsive_export")).toBe("1,200 times in Responsive");
     expect(usedWords(usedOf({ usage_count: 0, last_used_at: null }, undefined), "responsive_export")).toBeNull();
     // Responsive's date stands when it is the later one.

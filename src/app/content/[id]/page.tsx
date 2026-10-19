@@ -100,9 +100,9 @@ function outcomeFact(s: OutcomeSignal): string | null {
   return parts.length ? parts.join(", ") : null;
 }
 
-/** D-156: the bids it went out in (D-152), e.g. "Sent in 6 bids, 2 won, last Aug 2026". */
+/** D-156: the bids it went out in (D-152), e.g. "Sent in 6 bids, 2 won, last Aug 4". The same date form as Used (D-256). */
 function shippedFact(e: ShippedEvidence): string {
-  const last = e.last_shipped ? new Date(e.last_shipped).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : null;
+  const last = shortDate(e.last_shipped);
   return [`Sent in ${e.bids} ${e.bids === 1 ? "bid" : "bids"}`, e.won ? `${e.won} won` : null, last ? `last ${last}` : null].filter(Boolean).join(", ");
 }
 
@@ -208,6 +208,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             refine={detail.refine}
             cleanup={page.cleanup}
             use={page.use}
+            shippedLast={shipped?.last_shipped ?? null}
             cadence={cadence}
             alsoReview={alsoReview}
             restricted={

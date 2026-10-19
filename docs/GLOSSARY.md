@@ -130,7 +130,7 @@ One person's share of the library cleanup: the entries whose open cleanup flags 
 _Avoid_: cleanup owner, assigned to (for a cleanup list)
 
 **Used**:
-How many times a library entry has gone out to a buyer: Responsive's count up to July 2026, plus each bid sent since (an RFP sent from Signet that cited it in an approved answer, or an added proposal that repeats it), each bid once. Every Most used sort and count reads this one number (D-256, `src/lib/library/used.ts`). A draft that only looked at an entry is not a use.
+How many times a library entry has gone out to a buyer: Responsive's count up to July 2026, plus each bid sent since (an RFP sent from Signet that cited it in an approved answer, or an added proposal that repeats it), each bid once. Shown as "61 times (58 in Responsive, 3 bids sent since July)". Every Most used sort and count reads this one number (D-256, `src/lib/library/used.ts`). A draft that only looked at an entry is not a use.
 _Avoid_: usage count (for the Responsive figure alone), used in this tool
 
 **Fact**:
