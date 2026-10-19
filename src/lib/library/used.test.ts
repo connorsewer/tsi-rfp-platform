@@ -79,6 +79,16 @@ describe("Used (D-256)", () => {
     expect(hit.usage_count).toBe(60);
   });
 
+  it("counts a bid sent from Signet and then added as a proposal once", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES, 58);
+    rfp(db, "Denver Health", "submitted", "2026-09-15", [lic.content_item_id]);
+    // The same buyer within 120 days: matchBid takes it for the Signet bid.
+    importShipped(db, [piece("Denver Health", LICENSES, "2026-09-20")]);
+    expect(sentSince(db).get(lic.content_item_id)).toEqual({ bids: 1, last: "2026-09-20" });
+    expect(usedOf(lic, sentSince(db).get(lic.content_item_id)).total).toBe(59);
+  });
+
   it("clears No recorded use once an entry goes out in a bid", () => {
     const db = openDb(":memory:");
     const lic = entry(db, "Licenses", LICENSES, 0);
