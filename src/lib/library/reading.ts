@@ -18,7 +18,11 @@ export const OPENING_READ = 400;
 export function titleParts(title: string): { prefix: string | null; question: string } {
   const t = title.replace(/\s+/g, " ").trim();
   const dashed = /^([A-Za-z][A-Za-z /&]{1,24}?)\s+-\s+(.+)$/.exec(t);
-  if (dashed && !dashed[1].includes(".")) return { prefix: prefixWords(dashed[1].trim()), question: dashed[2] };
+  if (dashed && !dashed[1].includes(".")) {
+    const prefix = prefixWords(dashed[1].trim());
+    // "General" is on most imported titles and says nothing; it comes off the question but isn't shown.
+    return { prefix: prefix === "General" ? null : prefix, question: dashed[2] };
+  }
   const arm = /^ARM\s+(?!-)(.+)$/.exec(t);
   if (arm) return { prefix: "ARM", question: arm[1] };
   return { prefix: null, question: t };
@@ -39,10 +43,10 @@ function prefixWords(p: string): string {
  * marks come off as a search snippet's do (no **bold** stars, bullets or placed graphics); the load
  * reads only the body's first OPENING_READ characters, so a graphic's line cut short there goes too.
  */
-export function openingOf(text: string | null | undefined): string | null {
+export function openingOf(text: string | null | undefined, title?: string): string | null {
   if (!text) return null;
   // A graphic is its own line (D-233); one the 400-character read cut short has no closing brackets.
-  const flat = snippetText(text.replace(/\[\[figure:[^\]\n]*(?:\]\])?/g, " "));
+  const flat = snippetText(withHeading(text.replace(/\[\[figure:[^\]\n]*(?:\]\])?/g, " "), title));
   if (!flat) return null;
   if (flat.length <= OPENING_MAX) return flat;
   const cut = flat.slice(0, OPENING_MAX);
@@ -50,7 +54,30 @@ export function openingOf(text: string | null | undefined): string | null {
   return `${(space > OPENING_MAX * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.–-]+$/, "")}…`;
 }
 
+const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * Many answers open with a short heading line ("Payment Collection and Processing"). One that
+ * repeats the question goes; another keeps its own sentence, so it doesn't run into the answer.
+ */
+function withHeading(text: string, title?: string): string {
+  const lines = text.split("\n");
+  const at = lines.findIndex((l) => l.trim());
+  if (at < 0) return text;
+  const head = snippetText(lines[at]);
+  const rest = lines.slice(at + 1).join("\n");
+  // A heading is short words alone on their line: no sentence end, no label with a value ("Address: 500 …"), no figures.
+  if (!rest.trim() || head.length > 70 || head.split(" ").length > 9 || /[.!?:;]|\d/.test(head)) return text;
+  const h = words(head);
+  const q = title ? words(titleParts(title).question) : "";
+  if (h && q && (q.includes(h) || h.includes(q))) return rest;
+  return `${head}.\n${rest}`;
+}
+
 export type TrustGroup = "approved" | "review" | "unreviewed" | "stale" | "reference" | "retired";
+
+/** Usage sorts and search read best flat, in their own order (study recommendation C). */
+export const groupsUnder = (sort: string, searching: boolean): boolean => !searching && sort !== "used" && sort !== "recent";
 
 /** The order groups read in: what can be used first, then what is on its way, then the rest. */
 export const TRUST_GROUPS: readonly TrustGroup[] = ["approved", "review", "unreviewed", "stale", "reference", "retired"];

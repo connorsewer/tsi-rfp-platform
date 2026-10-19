@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
@@ -22,9 +23,10 @@ import { fmt, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
-import { ColumnsMenu, LayoutMenu, SortMenu } from "./table-menus";
+import { ColumnsMenu, LIBRARY_LAYOUTS, LayoutMenu, SortMenu, type LibraryLayout } from "./table-menus";
+import { PREF_COOKIES, setPref } from "@/lib/shell/prefs";
 import { ReadingList } from "./reading-list";
-import { groupByTrust } from "@/lib/library/reading";
+import { groupByTrust, groupsUnder } from "@/lib/library/reading";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
@@ -51,8 +53,8 @@ const PARAMS = {
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
   all: parseAsStringLiteral(["1"] as const),
-  // D-258: the reading list is the default; `view=table` is the table.
-  view: parseAsStringLiteral(["table"] as const),
+  // D-258: the reading list or the table; with no `view`, the one this person last chose (a cookie).
+  view: parseAsStringLiteral(LIBRARY_LAYOUTS),
 };
 
 const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
@@ -67,10 +69,12 @@ export interface LibraryViewProps {
   newEntry?: React.ReactNode;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
+  /** D-258: the layout this person last chose (cookie), for the first paint. */
+  initialLayout?: LibraryLayout;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup, initialLayout = "list" }: LibraryViewProps) {
   const router = useRouter();
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
@@ -136,9 +140,16 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
   const baseSort = defaultSort(p.queue);
-  const asTable = p.view === "table";
-  // Search results read by match; the reading list otherwise sits under trust headings.
-  const grouped = !asTable && !(search && p.q);
+  const [chosen, setChosen] = useState<LibraryLayout>(initialLayout);
+  const layout = p.view ?? chosen;
+  const asTable = layout === "table";
+  const chooseLayout = (next: LibraryLayout) => {
+    setChosen(next);
+    setPref(PREF_COOKIES.libraryLayout, next);
+    void setP({ view: null });
+  };
+  // Trust headings only where they help: not while searching, and not under the usage sorts.
+  const grouped = !asTable && groupsUnder(p.sort ?? (p.q ? "match" : baseSort), !!(search && p.q));
   const sort = p.sort ?? (hitMap ? "match" : baseSort);
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
@@ -438,11 +449,16 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
             <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+              {/* The reading list has no header row, so its pick-all box starts the toolbar (the table keeps its own). */}
+              {canWrite && !asTable && view.length > 0 && (
+                <Tip text={`Pick all ${fmt(view.length)} shown (Shift X)`}>
+                  <Checkbox aria-label={`Pick all ${fmt(view.length)} entries shown`} checked={false} onCheckedChange={() => pickAll()} className="size-3.5 shrink-0 cursor-pointer after:hidden [&_svg]:size-3 @max-xl:hidden" />
+                </Tip>
+              )}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              // In the reading list the Matches heading carries the count, so the toolbar only announces it.
-              <span aria-live="polite" className={cn("truncate", (p.list.length > 0 || hitMap) && "shrink-0", hitMap && !asTable && !failed && "sr-only")} title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              <span aria-live="polite" className={cn("truncate", (p.list.length > 0 || hitMap) && "shrink-0")} title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -484,7 +500,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               <span className="ml-auto" />
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
-              <LayoutMenu value={asTable ? "table" : "list"} onChange={(v) => void setP({ view: v === "table" ? "table" : null })} />
+              <LayoutMenu value={layout} onChange={chooseLayout} />
               {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
               {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
               {canWrite && view.length > 0 && (
@@ -532,9 +548,9 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
                 roster={roster}
                 words={words}
                 grouped={grouped}
+                previewing={!!selectedId}
                 picked={canWrite ? picked : undefined}
                 onPick={canWrite ? pick : undefined}
-                onPickAll={canWrite ? pickAll : undefined}
                 onRangeChange={onRangeChange}
               />
             ) : (

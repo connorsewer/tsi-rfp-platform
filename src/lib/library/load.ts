@@ -93,7 +93,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
       return {
         ...r,
-        opening: openingOf(r.opening),
+        opening: openingOf(r.opening, r.title),
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),

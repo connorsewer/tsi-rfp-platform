@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { OPENING_MAX, groupByTrust, openingOf, titleParts, trustGroup } from "./reading";
+import { OPENING_MAX, groupByTrust, groupsUnder, openingOf, titleParts, trustGroup } from "./reading";
 
 describe("titleParts", () => {
   it("splits a Responsive area prefix off the question", () => {
-    expect(titleParts("General - Debt Collection State Licenses")).toEqual({ prefix: "General", question: "Debt Collection State Licenses" });
-    expect(titleParts("GENERAL - Business Continuity")).toEqual({ prefix: "General", question: "Business Continuity" });
+    // "General" comes off but isn't shown: it is on most imported titles and says nothing.
+    expect(titleParts("General - Debt Collection State Licenses")).toEqual({ prefix: null, question: "Debt Collection State Licenses" });
+    expect(titleParts("GENERAL - Business Continuity")).toEqual({ prefix: null, question: "Business Continuity" });
     expect(titleParts("TSI CANADA - Describe, in detail, the extent")).toEqual({ prefix: "TSI Canada", question: "Describe, in detail, the extent" });
     expect(titleParts("Higher Education - The Agency will utilize")).toEqual({ prefix: "Higher Education", question: "The Agency will utilize" });
     expect(titleParts("ARM Describe security and confidentiality")).toEqual({ prefix: "ARM", question: "Describe security and confidentiality" });
@@ -26,10 +27,18 @@ describe("openingOf", () => {
   });
 
   it("takes the formatting marks and placed graphics off", () => {
-    expect(openingOf("**Payment options**\n• Mail\n• Phone\n\n[[figure:ex-1]]\n\n1. Online *portal*")).toBe("Payment options Mail Phone Online portal");
+    expect(openingOf("**Payment options**\n• Mail\n• Phone\n\n[[figure:ex-1]]\n\n1. Online *portal*")).toBe("Payment options. Mail Phone Online portal");
     // The load reads the first 400 characters, which can end inside a graphic's line.
     expect(openingOf("TSI accepts payments by mail.\n[[figure:ex_12")).toBe("TSI accepts payments by mail.");
     expect(openingOf("[[figure:ex-1]]")).toBeNull();
+  });
+
+  it("drops a heading line that repeats the question, and ends any other with a full stop", () => {
+    expect(openingOf("Supplier Diversity\nAs required by contract, TSI makes good-faith efforts.", "General - Supplier Diversity")).toBe("As required by contract, TSI makes good-faith efforts.");
+    expect(openingOf("Payment Collection and Processing\nTSI accepts payments by mail.", "Please provide a list of payment options")).toBe("Payment Collection and Processing. TSI accepts payments by mail.");
+    // A first line that is a sentence, or the whole answer, stays as written.
+    expect(openingOf("TSI accepts payments.\nBy mail or phone.", "Payments")).toBe("TSI accepts payments. By mail or phone.");
+    expect(openingOf("Supplier Diversity", "Supplier Diversity")).toBe("Supplier Diversity");
   });
 
   it("cuts a long answer at a word, with an ellipsis", () => {
@@ -62,5 +71,15 @@ describe("groupByTrust", () => {
     expect(trustGroup("archived")).toBe("retired");
     expect(trustGroup("opportunity_specific")).toBe("reference");
     expect(trustGroup("something_new")).toBe("unreviewed");
+  });
+});
+
+describe("groupsUnder", () => {
+  it("groups by trust only where the sort isn't about use, and never while searching", () => {
+    expect(groupsUnder("priority", false)).toBe(true);
+    expect(groupsUnder("title", false)).toBe(true);
+    expect(groupsUnder("used", false)).toBe(false);
+    expect(groupsUnder("recent", false)).toBe(false);
+    expect(groupsUnder("priority", true)).toBe(false);
   });
 });

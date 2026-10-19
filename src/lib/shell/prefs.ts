@@ -5,6 +5,8 @@ export const PREF_COOKIES = {
   evidenceWidth: "tsi_ev_width",
   /** D-164. The time zone picked in this browser while sign-in is off. */
   zone: "tsi_zone",
+  /** D-258. Library › Entries as the reading list or the table, kept per browser. */
+  libraryLayout: "tsi_library_view",
   /** A super admin looking at the app as a writer does (view-as.ts). Read only for a super admin; it never changes what they may record. */
   viewAs: "tsi_view_as",
 } as const;
