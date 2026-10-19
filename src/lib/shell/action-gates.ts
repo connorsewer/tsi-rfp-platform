@@ -39,6 +39,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     acceptEverySuggestedOwner: ["writer"],
     acceptSuggestedOwners: ["writer"],
     addDocument: ["writer"],
+    addProposal: ["writer"],
     compareEdits: ["writer"],
     confirmCarried: ["writer"],
     createEntry: ["writer"],
@@ -101,6 +102,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     approvePolicyAction: ["superAdmin"],
     changePolicyAction: ["superAdmin"],
     resetPolicyAction: ["superAdmin"],
+    retentionPreviewAction: ["superAdmin"],
   },
   "app/r/[token]/actions.ts": {
     recordExpertAnswerAction: [],

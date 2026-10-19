@@ -20,7 +20,7 @@ import { byRisk, hasNewText, type RiskInput } from "@/lib/review/risk-order";
 import { checkedVersions } from "@/lib/governance/run";
 import { checkingIds } from "@/lib/draft/check-answer";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
-import { REVIEWED } from "./acts";
+import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
 

@@ -11,21 +11,19 @@ Everyone. The shell leads to no act itself; it gets people to the queue (Today),
 ## Layout
 
 ```
-┌ rail 224 ─────────┬ top bar 44 ────────────────────────────────────────────────────────────┐
-│ [TSI] RFX         │ RFPs › SGI RFP 26-26 › Write                  [⌕ Search RFPs, answers, acts ⌘K] │
-│ ▣ Today        8  ├──────────────────────────────────────────────────────────┬ evidence 400 ┤
-│ ◫ RFPs         3  │ (RFP routes only) RfpHeader: name · state · tier          │ Evidence  ⌘\ │
-│ ⊡ Intake       4  │   Due Oct 22, 2:00 PM CST · 30 days  Owner  Decision  $   │ tabs         │
-│ Library           │   Package  Decide  [Write 1 of 83]  Submit  Activity  [sub]│ body         │
-│  ▥ Library        │──────────────────────────────────────────────────────────│              │
-│  ◌ Review    122  │ page                                                      │ actions      │
-│  ⊡ Inbox       0  │                                                           │              │
-│ Admin             │                                                           │              │
-│  ⚙ Settings       │                                                           │              │
-│  ⚖ Policy         │                                                           │              │
-│ ───────────────── │                                                           │              │
-│ NP Nikki Parker [ │                                                           │              │
-└───────────────────┴───────────────────────────────────────────────────────────┴──────────────┘
+┌ rail ─────────────┬ top bar ───────────────────────────────────────────────────────────────┐
+│ [TSI] Signet      │ RFPs › SGI RFP 26-26        Search ⌘K · Feedback · Ask Signet ⌘J        │
+│ ▣ Today        8  ├────────────────────────────────────────────────────────────────────────┤
+│ ◫ RFPs         3  │ (RFP routes only) RfpHeader: name · tier · More · Export                │
+│ ⊡ Intake       4  │   Due Oct 22, 2:00 PM UTC−6 · 3 days · Owner · Decision · The RFP       │
+│ ▥ Library      1  │   Overview  ①Triage ②Plan & assign ③Draft 1 of 83 ④Review ⑤Submit ⑥Debrief  Activity │
+│ ◎ People          │   Answers  Document  Library used  …        Waiting on you: Assign an owner and lead │
+│ ◔ Insights        │────────────────────────────────────────────────────────────────────────│
+│ ⚙ Settings        │ page                                                                    │
+│ Your RFPs …       │                                                                         │
+│ ───────────────── │                                                                         │
+│ NP Nikki Parker   │                                                                         │
+└───────────────────┴────────────────────────────────────────────────────────────────────────┘
 ```
 
 Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. RFP header and stage bar: only under `/rfps/[id]/*`. Page slot. Evidence panel: optional, resizable 320 to 560 px, opened by `?ev=`.
@@ -35,7 +33,7 @@ Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. 
 | Region | Element | Component | Source | Data | Notes |
 |---|---|---|---|---|---|
 | Rail | Logo | `next/image` | `public/brand/` (add `tsi-primary-black.png`, height 18, width computed) | | Set one dimension only (CLAUDE.md rule) |
-| Rail | Nav items with counts | `AppShell` on shadcn `sidebar` | shadcn base-nova | Today = count of open acts for the actor (same query as today.md); RFPs = active `rfp_opportunities`; Intake = `intake_events.state = received`; Review = `content_items.trust_status = review_needed`; Inbox = 0 until proposals exist | Count is bold when it's the viewer's work |
+| Rail | Places with counts (`NAV_PLACES`, `lib/shell/nav.ts`) | `AppShell` on shadcn `sidebar` | shadcn base-nova | Today = the actor's open acts (Today's Needs me); RFPs = active `rfp_opportunities`; Intake = `intake_events.state = received`; Library = what waits under Library › From RFPs (D-171); People, Insights and Settings carry no count. Policy is a Settings tab | Count is bold when it's the viewer's work |
 | Rail | Your RFPs (sidebar v2) | `RailRow` in `components/shell/rail.tsx` | custom | `railRfps` (`lib/shell/rail-rfps.ts`) on `ShellState`: live RFPs the person leads, owns or writes on, or has an open act of their own on (Today's `mine`); at most 5. A super admin's group is "Live RFPs": the 5 live RFPs that need them most (Connor, 2026-10-12) | Sorted by the earliest act group of the person's (overdue, due today, this week, later, anytime; `waiting` doesn't count), then their other RFPs, then deadline, then name. Each row: short name and the deadline in Today's due words. Links to `/rfps/<id>`. On that RFP's pages the row is the one `aria-current` and the RFPs place isn't. A practice RFP shows only to its maker while live; sent and closed bids never show |
 | Rail | Conversations (sidebar v2) | `RailRow` | custom | `conversationsFor(…, 4, { pinnedFirst: true })` on `ShellState`, owner only | Pinned first, then newest. A row opens the conversation in the dock with `?ask=<id>` and the page stays put (C3). Not read or rendered while Ask is off |
 | Rail | Row dot | `span[data-waiting]` | custom | an overdue or due-today act of the person's on the RFP; `waitingConversations` for a conversation (Needs you, or a card nobody pressed) | The rail's one marker, `activity` blue, hidden from the accessibility tree; the row's name says ", something is waiting for you" (the Ask button's words). A running turn shows nothing here |
@@ -45,8 +43,8 @@ Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. 
 | Top bar | Demo data marker | `tag` | custom | env or setting | Only when the db is the demo db; right of the palette. Model spend leaves the top bar (goes to Settings and RfpHeader) |
 | RFP | RfpHeader | custom | | `rfp_opportunities` (name, lifecycle_state, support_tier, submission_deadline + timezone, owner, lead), latest `bid_decisions` (decision + recommendation), `costForRfp()` | One line of facts, 12 px. Owner "Unassigned" is plain text plus an "Assign" link, never amber. "Decision Pursue, Nikki Parker (suggested: needs diligence)" keeps both on screen |
 | RFP | Assign owner | `combobox` in `popover` | shadcn | `people` | Existing `components/work/owner-form.tsx` action; this is an always-human act only when it changes the accountable owner, so it records actor and time |
-| RFP | StageBar | `tabs` variant line, links | shadcn | route segment | Wave 1 mapping in IA.md; stage label carries progress: "Write 1 of 83 approved", "Package ✓" when attested and extracted, "Decide ✓" when a bid decision and tier exist |
-| RFP | SubNav | `SubNav` on `toggle-group` | custom | route segment | Right side of the stage bar row. Package: Files, Fields, Requirements. Decide: Decision, Plan. Write: Answers, SME questions, Library used, Facts registry. Submit: Export, Checklist |
+| RFP | StageBar | numbered stepper, links | custom | `src/lib/rfp/stages.ts` | Overview, then Triage, Plan & assign, Draft, Review, Submit, Debrief, then Activity (DESIGN rule 4). The drafted count rides on Draft ("1 of 83 drafted"). The current stage is a blue disc, the viewed one underlined. The one "Waiting on you" move sits at the end of the views row from @4xl and on its own line narrower; on the page it names it is invisible, its room kept (rule 3) |
+| RFP | SubNav | `SubNav`, underline tabs | custom | `stages.ts` `sub` | Its own row under the stages, tabs only, no actions slot; a view's acts live in that view's ListToolbar. Triage: Files and checks, Requirements, Fields, Decision. Plan & assign: Plan, Buyer Q&A. Draft: Answers, Document, Library used, Facts registry, Proposal. Review: To approve, Expert questions, Reviewer packets, Final QA. Submit: Export, Exhibits, Checklist |
 | Panel | EvidencePanel | custom on `resizable` | custom | `?ev=kind:id[:locator]` via nuqs | Kinds: `chunk` (document_chunks + package_items, page/cell locator highlighted), `item` (content_items, LibraryCard), `fact` (facts_registry), `run` (ai_runs provenance: model, tier, prompt version, tokens, cost), `event` (workflow_events row) |
 | Global | Toaster | `sonner` | shadcn | | Bottom right, 4 s, Undo action where the server action supports it |
 | Global | JobTray | `JobStatus` + `popover` | custom | `jobs` where status in (queued, running) | Top bar right; appears only while a job runs |
@@ -81,7 +79,7 @@ Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. 
 The shell renders the actor on every page (rail footer) so every "Records as" line has a visible source. The owner assignment in RfpHeader records actor and time. The shell never renders a primary act itself.
 
 ## Copy
-Rail labels: Today, RFPs, Intake, Library, Review, Inbox, Settings, Policy. Palette placeholder: "Search RFPs, answers, acts". Evidence panel empty: "Select a citation, a claim or a source to see its evidence here."
+Rail labels: Today, RFPs, Intake, Library, People, Insights, Settings. Palette placeholder: "Search RFPs, answers, acts". Evidence panel empty: "Select a citation, a claim or a source to see its evidence here."
 
 ## Open questions
 - Theme toggle placement waits for dark mode (Wave 2).

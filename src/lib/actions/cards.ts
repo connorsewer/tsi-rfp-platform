@@ -656,6 +656,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
   library_add_document: () => "/content",
+  library_add_proposal: () => "/content/inbox",
   package_add_files: (r) => r && `/rfps/${r}/package`,
   library_upload_copy: () => "/content",
   rfp_upload_edited_copy: (r) => r && `/rfps/${r}/export`,

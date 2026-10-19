@@ -377,7 +377,7 @@ export default async function SystemSettingsPage() {
       </Card>
 
       <Card as="div" title="Features">
-        {trace && (
+        {trace ? (
           <SettingsGroup
             id="ask"
             title="Ask"
@@ -390,6 +390,11 @@ export default async function SystemSettingsPage() {
                 {flagged > 0 ? `Look at ${flagged} flagged ${flagged === 1 ? "answer" : "answers"}` : "Flagged answers"}
               </Link>
             </div>
+          </SettingsGroup>
+        ) : (
+          // D-255: everyone sees what Ask may do; the trace of each turn stays a super admin's to read.
+          <SettingsGroup id="ask" title="Ask" summary={ASK_MODE[ask.mode]} description={askModeLine(ask)}>
+            <p className="text-table text-pretty text-muted-foreground">A super admin can read each turn Ask ran and the answers people flagged.</p>
           </SettingsGroup>
         )}
 

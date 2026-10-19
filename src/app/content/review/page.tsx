@@ -10,6 +10,8 @@ import { getDb } from "@/lib/domain/db";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { REVIEW_VIEWS, REVIEW_VIEW_LABELS } from "@/lib/library/review-queue";
+import { REVIEW_COUNT_WORDS, reviewCount } from "@/lib/library/progress";
+import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { REVIEW_WINDOW as WINDOW, reviewPage } from "@/lib/library/review-page";
 import type { ShippedEvidence } from "@/lib/library/shipped";
 import { me } from "@/lib/shell/me";
@@ -47,6 +49,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   // Rule 7: a view that only repeats All ("Most used" is a sort) or holds nothing is not offered, unless it is the one open.
   const shownViews = REVIEW_VIEWS.filter((v) => v === view || v === "all" || (queue.counts[v] > 0 && !(v === "used" && queue.counts.used >= queue.counts.all)));
   const href = (id: string) => `/content/review?${scope(view, id)}`;
+  // The one library review count, the same number as the tab; an owner's batch counts only theirs.
+  const total = owner ? queue.counts.all : libraryReviewProgress(db).toReview;
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
@@ -82,16 +86,16 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               {view === "sent" ? (
                 <>
                   {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
-                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
+                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
                 </>
               ) : view === "used" ? (
                 <>
-                  {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used waiting · `}
-                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
+                  {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used ${REVIEW_COUNT_WORDS.toReview} · `}
+                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
                 </>
               ) : (
                 <>
-                  {queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
+                  {total ? reviewCount(total, "toReview") : "Nothing to review"}
                 </>
               )}
               {owner && (

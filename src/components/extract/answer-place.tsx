@@ -8,7 +8,8 @@ import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions"
 import { useUndo } from "@/components/shell/undo";
 import { useZone } from "@/components/shell/zone";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToolbarAct } from "@/components/tsi/list-toolbar";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { DESTINATION_WORDS } from "@/lib/extract/destination-words";
 import type { RequirementView } from "@/lib/extract/requirements-view";
@@ -141,29 +142,45 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
 export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, confirm, place, read, unread, unconfirm }: { rfpId: string; waiting: number; suggested: number; said: number; instructions: number; confirm: Act; place: Act; read?: Act; unread?: Act; unconfirm?: Act }) {
   const { pending, run } = useRun(rfpId, place, unread, unconfirm);
   const canRead = !!read && instructions > 0;
+  const name = waiting ? `Goes in: ${waiting} to confirm` : "Goes in";
+  const body = (
+    <>
+      {/* A plain paragraph: the menu's group label needs a group around it. */}
+      <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">
+        {waiting ? (
+          <>
+            {count(waiting, "answer", "answers")} would go somewhere other than our Word response.{" "}
+            {said ? "Signet suggested each from what the RFP\u2019s instructions say, or else from its file, answer cell and answer type." : "Signet suggested each from its file, answer cell and answer type."} A heading&rsquo;s place covers the questions under it.
+            {suggested > waiting && ` Confirm all includes the ${suggested - waiting} going in Word.`}
+          </>
+        ) : (
+          "Every answer goes in our Word response, or where a person set it. Signet can read the RFP\u2019s instructions for anything they send elsewhere."
+        )}
+      </p>
+      <DropdownMenuSeparator />
+      {waiting > 0 && <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>}
+      {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Check the instructions for where answers go</DropdownMenuItem>}
+    </>
+  );
+  // In a list toolbar, below a tablet's width the same choices wait in More, one level in.
+  const inMore = useToolbarAct(
+    () => (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger className="tabular-nums">{name}</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="w-72">{body}</DropdownMenuSubContent>
+      </DropdownMenuSub>
+    ),
+    !!waiting || canRead,
+  );
   if (!waiting && !canRead) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0 tabular-nums")}>
-        {waiting ? `Goes in: ${waiting} to confirm` : "Goes in"}
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "shrink-0 tabular-nums", inMore)}>
+        {name}
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
-        {/* A plain paragraph: the menu's group label needs a group around it. */}
-        <p className="px-1.5 py-1 text-meta text-pretty text-muted-foreground">
-          {waiting ? (
-            <>
-              {count(waiting, "answer", "answers")} would go somewhere other than our Word response.{" "}
-              {said ? "Signet suggested each from what the RFP\u2019s instructions say, or else from its file, answer cell and answer type." : "Signet suggested each from its file, answer cell and answer type."} A heading&rsquo;s place covers the questions under it.
-              {suggested > waiting && ` Confirm all includes the ${suggested - waiting} going in Word.`}
-            </>
-          ) : (
-            "Every answer goes in our Word response, or where a person set it. Signet can read the RFP\u2019s instructions for anything they send elsewhere."
-          )}
-        </p>
-        <DropdownMenuSeparator />
-        {waiting > 0 && <DropdownMenuItem onClick={() => run(confirm, { requirement_ids: "" })}>Confirm all as suggested ({suggested})</DropdownMenuItem>}
-        {canRead && <DropdownMenuItem onClick={() => run(read!, {}, "Reading the RFP\u2019s instructions")}>Check the instructions for where answers go</DropdownMenuItem>}
+        {body}
       </DropdownMenuContent>
     </DropdownMenu>
   );

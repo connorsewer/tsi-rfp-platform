@@ -1,0 +1,142 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import JSZip from "jszip";
+import { afterAll, describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { decideCandidate, libraryInbox } from "./inbox";
+import { addedBidKey, addSubmittedProposal, isAddedBid } from "./proposal-upload";
+import { importShipped, shippedEvidence } from "./shipped";
+
+const LICENSES =
+  "TSI maintains collection agency licenses and registrations in every state that requires them, tracked by a dedicated licensing team that renews each one before it lapses and reports status to compliance every month.";
+const SECURITY =
+  "Client data is encrypted at rest and in transit, access is granted by role and reviewed every quarter, and the security team monitors the environment around the clock with alerts routed to an on call analyst.";
+const SECURITY_NOW =
+  "Client data is encrypted at rest and in transit, access is granted by role and reviewed every quarter, and since this spring a managed detection partner watches the environment with alerts sent to our own analysts within minutes.";
+const NEW_ANSWER =
+  "Our hospital billing pods pair a certified coder with two patient advocates, so each family hears from the same three people from the first statement to the final payment plan.";
+const PRICE = "The fee is 18 percent of every dollar recovered, billed monthly in arrears.";
+
+const p = (text: string, style?: string) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}<w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+
+async function proposal(body: string[], saved = "2026-10-02T15:00:00Z"): Promise<Buffer> {
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`);
+  zip.file("word/document.xml", `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>${body.join("")}</w:body></w:document>`);
+  zip.file("docProps/core.xml", `<?xml version="1.0"?><cp:coreProperties xmlns:cp="c" xmlns:dcterms="d"><dcterms:modified>${saved}</dcterms:modified></cp:coreProperties>`);
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+const RESPONSE = [
+  p("SECTION 2 – COMPANY", "Heading1"),
+  p("Describe your licensing.", "TSIQuestionNumber"),
+  p(LICENSES),
+  p("Describe your security controls.", "TSIQuestionNumber"),
+  p(SECURITY_NOW),
+  p("Describe your hospital billing team.", "TSIQuestionNumber"),
+  p(NEW_ANSWER),
+  p("SECTION 3 – PRICING", "Heading1"),
+  p("State your contingency fee.", "TSIQuestionNumber"),
+  p(PRICE),
+];
+
+function entry(db: Db, title: string, body: string, updated = "2026-03-01") {
+  return db
+    .insert(S.content_items)
+    .values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: `h-${title}`, origin: "responsive_export", origin_ref: `R-${title}`, metadata: { responsive_updated: updated } })
+    .returning()
+    .get();
+}
+
+function library() {
+  const db = openDb(":memory:");
+  const lic = entry(db, "Licenses", LICENSES);
+  const sec = entry(db, "Security", SECURITY);
+  return { db, lic, sec };
+}
+
+const NOW = new Date("2026-10-19T17:00:00Z");
+const store = fs.mkdtempSync(path.join(os.tmpdir(), "proposals-"));
+afterAll(() => fs.rmSync(store, { recursive: true, force: true }));
+const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string } = {}) =>
+  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW);
+
+describe("adding a submitted proposal (D-254)", () => {
+  it("matches each answer to the library, leaves pricing out, and records who added it", async () => {
+    const { db, lic, sec } = library();
+    const r = await add(db, await proposal(RESPONSE));
+    if (!r.ok) throw new Error(r.message);
+    expect(r.report).toMatchObject({ pieces: 3, added: 3, by_match: { same: 1, newer: 1, older: 0, new: 1 } });
+    expect(r.message).toContain("1 repeats a library entry and counts toward its bids sent");
+    expect(r.message).toContain("From RFPs");
+
+    const rows = db.select().from(S.shipped_answers).all();
+    expect(rows.every((x) => x.bid_key === addedBidKey("Denver Health", "2026-10-01") && x.shipped_on === "2026-10-01")).toBe(true);
+    expect(rows.some((x) => x.answer_text.includes("18 percent"))).toBe(false);
+    expect(shippedEvidence(db).get(lic.content_item_id)?.bids).toBe(1);
+
+    const event = db.select().from(S.workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!;
+    expect(event).toMatchObject({ actor_type: "user", actor_id: "nikki.parker" });
+    expect(event.metadata).toMatchObject({ bid_key: addedBidKey("Denver Health", "2026-10-01"), pricing_left_out: 1 });
+    // The Word file is kept as it came, once, by its content.
+    const kept = (event.metadata as { checksum: string }).checksum;
+    expect(fs.existsSync(path.join(store, `${kept}.docx`))).toBe(true);
+
+    // The newer wording offers the entry's next version; the new answer offers an entry. Both sit under the proposal.
+    const open = libraryInbox(db).open.filter((c) => c.bid);
+    expect(open.map((c) => [c.kind, c.question]).sort()).toEqual([
+      ["create", "Describe your hospital billing team."],
+      ["revise", "Describe your security controls."],
+    ]);
+    expect(open.find((c) => c.kind === "revise")!.match!.content_item_id).toBe(sec.content_item_id);
+    // Nothing on the shelves changed.
+    expect(db.select().from(S.content_items).all()).toHaveLength(2);
+  });
+
+  it("adds nothing when the same file is added again, under any buyer or day", async () => {
+    const { db } = library();
+    const file = await proposal(RESPONSE);
+    await add(db, file);
+    for (const again of [await add(db, file), await add(db, file, { buyer: "Denver Health Hospital", sent_on: "2026-10-02" })])
+      expect(again).toMatchObject({ ok: false, message: "This file was already added as the proposal to Denver Health, sent 2026-10-01. Nothing was added again." });
+    expect(db.select().from(S.shipped_answers).all()).toHaveLength(3);
+  });
+
+  it("takes the date from the file when none is given", async () => {
+    const { db } = library();
+    const r = await add(db, await proposal(RESPONSE), { sent_on: null });
+    expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-02"));
+  });
+
+  it("says what is wrong instead of adding", async () => {
+    const { db } = library();
+    const file = await proposal(RESPONSE);
+    expect(await add(db, file, { file_name: "TSI Response.pdf" })).toMatchObject({ ok: false, message: expect.stringContaining(".docx") });
+    expect(await add(db, file, { buyer: "  " })).toMatchObject({ ok: false, message: "Say which buyer it went to." });
+    expect(await add(db, file, { sent_on: "2026-11-30" })).toMatchObject({ ok: false, message: "The date it was sent can't be in the future." });
+    expect(await add(db, Buffer.from("not a zip"))).toMatchObject({ ok: false });
+    expect(await add(db, await proposal([p("Just a title page.")]))).toMatchObject({ ok: false, message: expect.stringContaining("No answers") });
+    expect(db.select().from(S.shipped_answers).all()).toHaveLength(0);
+  });
+
+  it("an answer taken into a new entry counts that bid toward it", async () => {
+    const { db } = library();
+    await add(db, await proposal(RESPONSE));
+    const c = libraryInbox(db).open.find((x) => x.kind === "create" && x.bid)!;
+    const r = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    expect(shippedEvidence(db).get(r.content_item_id!)?.bids).toBe(1);
+    expect(libraryInbox(db).open.some((x) => x.id === c.id)).toBe(false);
+  });
+
+  it("never offers the past-year import's unmatched pieces as new entries", () => {
+    const { db } = library();
+    importShipped(db, [
+      { bid_key: "Government/Shelbyville", buyer: "Shelbyville", entity: "TSI", line_of_business: null, shipped_on: "2026-08-01", kind: "question", question: "Team?", section: "", answer: NEW_ANSWER, file: "x.docx", ordinal: 1 },
+    ]);
+    expect(isAddedBid("Government/Shelbyville")).toBe(false);
+    expect(libraryInbox(db).open).toHaveLength(0);
+  });
+});

@@ -152,7 +152,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     <>
       <RailBlock id="proposal-what" label="In the proposal">
         <p className="text-title-sm font-semibold tabular-nums">
-          {counts.answered.toLocaleString()} of {counts.questions.toLocaleString()} answers written
+          {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
+          {counts.answered < counts.questions ? `${(counts.questions - counts.answered).toLocaleString()} not written` : counts.questions > 0 ? "Every answer written" : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}

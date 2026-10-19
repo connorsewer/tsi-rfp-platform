@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useToolbarAct } from "@/components/tsi/list-toolbar";
+import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
@@ -29,17 +32,20 @@ export function ReadTheRfpAgain({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const ask = () => {
+    setError(null);
+    setOpen(true);
+  };
+  // In a list toolbar, below a tablet's width it waits in More.
+  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>);
   return (
     <>
       <Button
         type="button"
         size="sm"
         variant={variant}
-        className={variant === "ghost" ? "text-muted-foreground" : undefined}
-        onClick={() => {
-          setError(null);
-          setOpen(true);
-        }}
+        className={cn(variant === "ghost" && "text-muted-foreground", inMore)}
+        onClick={ask}
       >
         Read the RFP again
       </Button>

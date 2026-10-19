@@ -78,6 +78,7 @@ export function ChainLine({
     </span>
   );
   let body: React.ReactNode = null;
+  let here = false;
   if (working) {
     body = (
       <>
@@ -104,7 +105,9 @@ export function ChainLine({
         {fix}
       </>
     );
-  } else if (status.waiting && !names(status.waiting.href, pathname)) {
+  } else if (status.waiting) {
+    // Rule 3: on the page it names the line is hidden but keeps its room, so the frame doesn't move between a stage's views.
+    here = names(status.waiting.href, pathname);
     body = (
       <span className="truncate" title={`Waiting on you: ${status.waiting.title}`}>
         <span className="text-muted-foreground">Waiting on you: </span>
@@ -116,7 +119,7 @@ export function ChainLine({
   }
   if (!body) return null;
   return (
-    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[80ch] min-w-0 items-center gap-1.5 text-meta">
+    <p role="status" aria-live="polite" aria-hidden={here || undefined} className={cn("mb-2.5 flex max-w-[80ch] min-w-0 items-center gap-1.5 text-meta", here && "invisible")}>
       {body}
     </p>
   );

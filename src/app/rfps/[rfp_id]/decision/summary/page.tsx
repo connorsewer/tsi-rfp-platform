@@ -54,7 +54,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
           {canMakeGoNoGo(db, rfp_id) ? (
             canMake ? (
               <div>
-                <MakeSummaryButton make={make} label="Make summary" />
+                <MakeSummaryButton make={make} label="Make summary" primary />
               </div>
             ) : (
               <Quiet>No summary has been made yet. A writer can make one.</Quiet>

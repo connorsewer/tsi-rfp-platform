@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, Info, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -23,7 +23,10 @@ import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+
+const RECORD_RULE = "Nothing here is edited or removed";
 
 // Days on the viewer's clock (D-164), so an evening event groups under the same day in every browser.
 const dayKey = (iso: string, zone: string) => dayInZone(new Date(iso), zone);
@@ -139,34 +142,49 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   }
 
   const cols = ai ? 9 : 5;
+  const trust = `${standIn > 0 ? `${standIn} read without the fact checker. ` : ""}${RECORD_RULE}.`;
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
-        {/* Design audit (plain Tip list): the rule that makes the record worth trusting is said on the page, not on hover. */}
-        <p className="text-table text-muted-foreground tabular-nums">
-          <span className="text-foreground">
-            {rows.length} {rows.length === 1 ? "event" : "events"}
-          </span>{" "}
-          ·{" "}
-          {work.length > 0 ? (
-            <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_ALONE, "inline")}>
-              {runs} AI {runs === 1 ? "run" : "runs"}
-            </button>
-          ) : (
-            <>
-              {runs} AI {runs === 1 ? "run" : "runs"}
-            </>
-          )}{" "}
-          · {usd(spend)} spent
-          {failed > 0 && (
-            <>
-              {" · "}
-              <FormError inline quiet>
-                {failed} failed
-              </FormError>
-            </>
-          )}
-          {standIn > 0 && ` · ${standIn} read without the fact checker`} · Nothing here is edited or removed
+        {/* The rule that makes the record worth trusting is said on the page, not on hover; in a narrow pane, where the count
+            line must stay one line (rule 16), it and the fact-checker note fold into an info tip at its end. */}
+        <p className="flex min-w-0 items-center gap-x-1 text-table text-muted-foreground tabular-nums">
+          <span className="min-w-0">
+            <span className="text-foreground">
+              {rows.length} {rows.length === 1 ? "event" : "events"}
+            </span>
+            {filtered && <> · {shown.length} shown</>}{" "}
+            ·{" "}
+            {work.length > 0 ? (
+              <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_ALONE, "inline")}>
+                {runs} AI {runs === 1 ? "run" : "runs"}
+              </button>
+            ) : (
+              <>
+                {runs} AI {runs === 1 ? "run" : "runs"}
+              </>
+            )}{" "}
+            · {usd(spend)} spent
+            {failed > 0 && (
+              <>
+                {" · "}
+                <FormError inline quiet>
+                  {failed} failed
+                </FormError>
+              </>
+            )}
+            <span className="@max-2xl:hidden">
+              {standIn > 0 && ` · ${standIn} read without the fact checker`} · {RECORD_RULE}
+            </span>
+          </span>
+          <Tooltip>
+            <TooltipTrigger aria-label={`About this record. ${trust}`} className="hidden size-6 shrink-0 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring @max-2xl:grid">
+              <Info aria-hidden className="size-3.5" />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-sm text-meta">
+              {trust}
+            </TooltipContent>
+          </Tooltip>
         </p>
         {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}
@@ -189,10 +207,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           }
           find={<FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find an event" />}
           acts={
-            <>
-              {filtered && <span className="shrink-0 text-meta whitespace-nowrap text-muted-foreground tabular-nums">{shown.length} shown</span>}
-              <TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />
-            </>
+<TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />
           }
         />
       </div>

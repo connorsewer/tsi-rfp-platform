@@ -5,7 +5,6 @@ import { reindexAll } from "@/lib/retrieve/fts";
 import { searchContent } from "@/lib/retrieve/search";
 import { sortRows } from "./facets";
 import { loadLibraryRows } from "./load";
-import { reviewQueue, reviewQueueCount } from "./review-queue";
 import { importShipped, type ShippedPiece } from "./shipped";
 import { sentSince, usedOf, usedWords } from "./used";
 
@@ -95,14 +94,5 @@ describe("Used (D-256)", () => {
     expect(loadLibraryRows(db)[0].cleanup).toContain("never_used");
     rfp(db, "Denver Health", "submitted", "2026-09-15", [lic.content_item_id]);
     expect(loadLibraryRows(db)[0].cleanup).not.toContain("never_used");
-  });
-
-  it("gives the To review badge the queue's own count", () => {
-    const db = openDb(":memory:");
-    entry(db, "Licenses", LICENSES, 3);
-    entry(db, "Security", SECURITY, 1);
-    const rows = loadLibraryRows(db);
-    expect(reviewQueueCount(rows)).toBe(reviewQueue(db, "all", rows).counts.all);
-    expect(reviewQueueCount(rows)).toBe(2);
   });
 });

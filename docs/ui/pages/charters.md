@@ -122,7 +122,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Facet sidebar (Cleanup list first, so a person's own cleanup is one tick; then Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
   - Full-bleed table: Title, Trust, Topic, Line of business, Used.
   - Preview (a row picked): trust, the entry's facts, its Library cleanup flags (open, or settled with who and when), then the answer.
-- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" is in the Add menu. "Draft an answer" is a button beside Add (D-251), not a tab.
+- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" and "Add a submitted proposal" are in the Add menu; what a proposal offers is decided on From RFPs. "Draft an answer" is a button beside Add (D-251), not a tab.
 - **Budget at 1280:** One facts line and one count line above the toolbar, never "78" more than once. Five columns; Topic and Line of business drop before Title truncates. Trust is a quiet word for the majority, a chip for exceptions.
 
 ### Library entry · `/content/[id]`
@@ -160,12 +160,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
 ### Library: From RFPs · `/content/inbox`
-- **Job:** Decide whether answers written in an RFP join the library.
-- **Who, how often:** Nikki, after an RFP is submitted.
+- **Job:** Decide whether answers written in an RFP, or in a proposal added from the Library (D-254), join the library.
+- **Who, how often:** Nikki, after an RFP is submitted; the person who added a proposal, after adding it.
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
   - Title row: From RFPs, "1 answer to decide", "Compare edits" as the title row's act, and when edits were last compared in the facts line.
-  - One card per RFP: band with the RFP name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - One card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
 - **Not here:** The trust decision on an entry already in the library is To review. The explainer for the page is one line, or a Tip.
 - **Budget at 1280:** One card per RFP, content width equal to the other tabs. Blockers above the answer, not under it. One secondary and one ghost act per card; no loose line under the card.
 
@@ -220,22 +220,22 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
 - **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
-  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; the system's read in its well beneath, as a suggestion; last, one line for the analysis ("0 of 33 gates pass · Risk high · Support tier White glove · Changed since the Sep 21 package · Open Decision", the one link). No separate Brief or Analysis card.
+  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
   - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
   - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
-  - Side column: Your move (one card), Recent activity (five lines).
-- **Not here:** The analysis is owned by Decision. Tier, deadline and owner are the header's. Next up restates Today and is not drawn ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
+  - Side column: Your move (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).
+- **Not here:** The analysis and the system's read in full are owned by Decision. Tier, deadline and owner are the header's. The gates count is the "Gates decided" tile's, so the analysis line does not repeat it. The person's queue is Today's: no Next up card ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)).
 - **Budget at 1280:** At most five cards in all, the main column no longer than about 1,000 px. One primary (Your move). No section that restates a header fact.
 
 ### Files and checks · `/rfps/[rfp_id]/package`
 - **Job:** Show the buyer's files and let a person attest the triage checks.
 - **Who, how often:** The triager, once per RFP and again when files change.
-- **Primary act:** Confirm Triage checks (or "Confirm Triage checks again"). If a check is open the press says which.
+- **Primary act:** Confirm checks, until attested and again when files arrive after it; once attested, "Confirm checks again" is a secondary. If a check is open the press says which.
 - **Regions, in order:**
   - Files card first: a table of the files, Add files, Read the RFP again.
   - Triage checks card: the triage checks and the attestation, with one word for the state ("Attested").
 - **Not here:** Requirements and fields have their own tabs. The count of files is not in the header. Exhibits (TSI's own files) are on Exhibits.
-- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm Triage checks), one secondary (Add files). Read the RFP again lives here and at the end of the Requirements toolbar, where a wrong read is noticed.
+- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm checks, while it is the act), one secondary (Add files). Read the RFP again lives here and at the end of the Requirements toolbar, where a wrong read is noticed.
 
 ### Requirements · `/rfps/[rfp_id]/requirements`
 - **Job:** Scan and triage the extracted requirements, with kind and gate per row.
@@ -266,7 +266,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then "For leadership". With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
   - Package line: version, date, Show the run, Generate a new version.
-  - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier, Missing info.
+  - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier (the assigned tier with who and when, the time from its workflow event as Activity shows it, and "Change the tier"), Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
 - **Budget at 1280:** At most seven cards, each with one band shape (title plus rating word). One primary in the rail, one secondary. The rail sticks while scrolling. "Over the suggestion" is the phrase everywhere.
 
@@ -288,12 +288,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
 - **Regions, in order:**
   - Who's on it: owner, lead and writer as one line with "Assign an owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
-  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), the clarifying-question deadline and submission method. Change the tier stays a link in the card until it moves to a More menu.
+  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), the clarifying-question deadline and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
-- **Not here:** Deadline, client and tier are the header's. Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
+- **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record." Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.
 
 ### Answers · `/rfps/[rfp_id]/drafting`
@@ -499,8 +499,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Settings tab row, title row: "67 values · 63 pending approval" with pending as a toolbar filter.
   - Toolbar on one row: Group, Approver, search.
   - Full-bleed table grouped by 11 group rows: Setting, Value, Approver, Used on.
-- **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …".
-- **Budget at 1280:** Four columns. One line per row. Groups collapsed except the first (a filter, find or link opens what it names); a chevron only on rows that expand.
+- **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …". Approving or changing a Retention value warns first what the nightly cleanup would delete, and how many (D-255).
+- **Budget at 1280:** Four columns. One line per row. The page opens on the values a person came for: the group holding the first pending value is open (or the largest group when nothing is pending), not the first by order; the open set is kept in the URL, and "Expand all" sits at the toolbar's end. A filter, Find or the pending link opens what it names. A chevron only on rows that expand. (2026-10-19 check-in L-1; the table follows this in its next change.)
 
 ### Settings: CRM · `/settings/crm`
 - **Job:** Import the CRM's RFP export.
@@ -519,7 +519,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Connect an agent, with the command as wrapped text or a Copy button.
   - New key: three fields, one sentence on what the agent may do, Make key.
   - Agent keys, with the empty sentence and "Make key" inside.
-  - Routines, drawn once a live key exists.
+  - Routines, drawn once a live key exists. Read-only, with "A super admin changes these.", for anyone else (D-255).
 - **Not here:** Spend and providers are System. People's sign-in is Team.
 - **Budget at 1280:** Four cards at the Settings width. One primary.
 
@@ -530,6 +530,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row with the spend meter, once.
   - Models and spend, Features, Health: three groups of collapsed rows, summaries under the label at narrow widths.
+  - Features › Ask shows everyone what Ask may do; its trace and flagged answers are a super admin's (D-255).
   - Review: links to Activity, Flagged answers and the label pages with their counts.
 - **Not here:** Spend is not repeated in a row. People and policy are their own pages.
 - **Budget at 1280:** Three groups, each a card; a summary per row, no engine ids in a closed row.
@@ -575,7 +576,20 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - The proposed answer with numbered sources.
   - The reply form.
 - **Not here:** Nothing about the RFP beyond this question. Recording the answer is Nikki's, on Review › Expert questions ([app-map](app-map.md#journey-e-the-expert)).
+- **Blocked claims (D-253):** while our checks block a claim in the answer, the packet offers no "Approve as written"; one line names the person who sent the link as the one who clears it in Signet, and "Tell us what to change" opens the other outcomes, with no approve outcome: "Say what to change", "We can't support or deliver this" and another subject area. A contradicted claim keeps Approve, which then says "The claim is right". Still to do: mark the flagged claims where they sit in the answer, with "Records as" above the buttons.
 - **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 20).
+
+### Feedback · `/feedback`
+- **Job:** Show a person what they sent and what came back; for whoever answers feedback, everyone's notes and the answer form.
+- **Who, how often:** Anyone after sending a note, now and then; the answerer (a super admin) weekly.
+- **Primary act:** None for the sender (the act is the top bar's Feedback button). For the answerer, Answer on a note.
+- **Regions, in order:**
+  - Crumb: the Feedback button's icon and "Feedback". Title "Feedback", facts line with what the view counts ("2 sent by you").
+  - Mine and Everyone's (the answerer only) as underline tabs: they change whose notes the page is about.
+  - Notes as cards, newest first: kind or sender, state, sent time, where it was sent from (a link), the note and any answer.
+  - Empty: one sentence and a "Send feedback" button that opens the same dialog as the top bar, at body measure.
+- **Not here:** Not a rail place; it is reached from the top bar's Feedback button and the notes' replies ([app-map](app-map.md#journey-a-the-day)). Ask's flagged answers are System › Flagged answers.
+- **Budget at 1280:** Reading width 864. One count line. One button per note at most.
 
 ### Welcome · `/welcome/[token]`
 - **Job:** Let a person who was invited set their password and arrive in the app.

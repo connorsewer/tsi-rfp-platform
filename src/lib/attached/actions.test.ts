@@ -11,7 +11,7 @@ import { isActionRefusal } from "@/lib/actions/refusal";
 import { REFUSALS, sentence } from "@/lib/actions/refusals";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { NO_MARKERS } from "@/lib/export/upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "@/lib/export/word";
 import { contentHash } from "@/lib/library/edit";
@@ -23,12 +23,17 @@ import { storeAskFile } from "./files";
 // D-218: a file attached in Ask reaches the library, an RFP, Intake or a person's page only through a card
 // its own person presses, held to that page's limits when the card is made and again at the press.
 
-const temp = vi.hoisted(() => ({ library: "", chain: [] as unknown[][], classified: [] as string[][] }));
+const temp = vi.hoisted(() => ({ library: "", proposals: "", chain: [] as unknown[][], classified: [] as string[][] }));
 
 // The library's own upload, writing into a folder this test owns rather than data/library.
 vi.mock("@/lib/library/document-upload", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/library/document-upload")>();
   return { ...real, addLibraryDocument: (db: Db, input: Parameters<typeof real.addLibraryDocument>[1], now?: Date) => real.addLibraryDocument(db, { ...input, storeDir: temp.library }, now) };
+});
+// D-254: an added proposal's Word file is kept in a folder this test owns too.
+vi.mock("@/lib/library/proposal-upload", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/library/proposal-upload")>();
+  return { ...real, addSubmittedProposal: (db: Db, input: Parameters<typeof real.addSubmittedProposal>[1], now?: Date) => real.addSubmittedProposal(db, { ...input, storeDir: temp.proposals }, now) };
 });
 // The inventory starts again after files are added, as the page starts it; here it only says it did.
 vi.mock("@/lib/chain/steps", async (importOriginal) => ({
@@ -47,6 +52,7 @@ vi.mock("@/lib/intake/auto-classify", async (importOriginal) => ({
 
 const LIBRARY = REGISTRY.library_add_document as unknown as ActionDef;
 const LIBRARY_COPY = REGISTRY.library_upload_copy as unknown as ActionDef;
+const PROPOSAL = REGISTRY.library_add_proposal as unknown as ActionDef;
 const RFP_COPY = REGISTRY.rfp_upload_edited_copy as unknown as ActionDef;
 const EMAILS = REGISTRY.intake_import_emails as unknown as ActionDef;
 const PERSON_FILE = REGISTRY.person_add_file as unknown as ActionDef;
@@ -90,8 +96,12 @@ let keptBefore = new Set<string>();
 
 beforeAll(() => {
   temp.library = fs.mkdtempSync(path.join(os.tmpdir(), "ask-library-"));
+  temp.proposals = fs.mkdtempSync(path.join(os.tmpdir(), "ask-proposals-"));
 });
-afterAll(() => fs.rmSync(temp.library, { recursive: true, force: true }));
+afterAll(() => {
+  fs.rmSync(temp.library, { recursive: true, force: true });
+  fs.rmSync(temp.proposals, { recursive: true, force: true });
+});
 
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
@@ -227,6 +237,40 @@ async function plainDocx(): Promise<Buffer> {
   zip.file("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Retyped answers.</w:t></w:r></w:p></w:body></w:document>');
   return zip.generateAsync({ type: "nodebuffer" });
 }
+
+describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
+  async function response() {
+    const zip = new JSZip();
+    const q = (text: string) => `<w:p><w:pPr><w:pStyle w:val="TSIQuestionNumber"/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    const a = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    zip.file("[Content_Types].xml", `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`);
+    zip.file("word/document.xml", `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>${q("Describe your call centers.")}${a("Three US call centers staffed by trained agents answer patient calls from eight to eight.")}${q("State your pricing.")}${a("Pricing is 18 percent.")}</w:body></w:document>`);
+    return zip.generateAsync({ type: "nodebuffer" });
+  }
+
+  it("goes on a card that names the buyer, the day and the answers in it, and the press keeps them for From RFPs without touching an entry", async () => {
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.docx", await response());
+    const input = { file_id, buyer: "Denver Health", sent_on: "2026-10-01" };
+    const card = await mintCard(db, PROPOSAL, WENDY, input);
+    expect(card).toMatchObject({ ok: true, says: expect.stringMatching(/^Add "TSI Response to Denver Health\.docx" \(\d+ KB\) as the proposal sent to "Denver Health" on 2026-10-01: 1 answer matched against the library\./), from: "ask_file" });
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+
+    const ran = await runAction(PROPOSAL, WENDY, input, { db });
+    expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
+    expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
+    expect(db.select().from(content_items).all()).toEqual([]);
+    // The Word file is kept, as the Library's own upload keeps it.
+    const kept = (db.select().from(workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!.metadata as { checksum: string }).checksum;
+    expect(fs.existsSync(path.join(temp.proposals, `${kept}.docx`))).toBe(true);
+  });
+
+  it("is refused for a file that isn't a Word response, and for another person's file, before anything is kept", async () => {
+    expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toMatch(/\.docx/);
+    const theirs = attach("will.two", "theirs.docx", await response());
+    for (const r of [await mintCard(db, PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }), await runAction(PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }, { db })]) expect(said(r)).toBe(missing);
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+  });
+});
 
 describe("uploading the library's edited copy (library_upload_copy)", () => {
   async function editedCopy() {

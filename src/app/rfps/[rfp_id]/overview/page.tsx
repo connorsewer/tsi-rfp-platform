@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation";
 import { Decision } from "@/components/rfp/overview/brief";
 import { Measures } from "@/components/rfp/overview/measures";
-import { NextUp, RecentActivity, YourMove, yourMove } from "@/components/rfp/overview/next-done";
+import { RecentActivity, YourMove, yourMove } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
 import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
+import { latestPackage } from "@/lib/decide/context";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
+import { labelInSentence } from "@/lib/rfp/state-words";
 import { myActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
@@ -21,12 +23,14 @@ const settle = (i: number) => ({ className: SETTLE, style: { animationDelay: `${
 
 /**
  * docs/ui/pages/overview.md (D-193). The RFP for someone walking in cold: what it is and where TSI
- * stands, the numbers people quote, how far along it is, one line of the system's analysis with the way to Decision, what it noticed, and what's next. A read of stored records: no model call, and
- * every link goes to the page that owns the thing.
+ * stands, the numbers people quote, how far along it is, one line of the system's analysis with the
+ * way to Decision, and what it noticed. A read of stored records: no model call, and every link goes
+ * to the page that owns the thing. The person's queue is Today's, so this page names only their move
+ * and how many more of theirs wait there.
  *
  * D-206: two columns from @4xl. The main column holds the decision, where it stands, the
  * run and what the system noticed; the 330 px side column holds the person's move (with
- * its button, DESIGN.md rule 3), what's next and the recent activity. Below @4xl they stack, side first.
+ * its button, DESIGN.md rule 3) and the recent activity. Below @4xl they stack, side first.
  */
 export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]/overview">) {
   await showViewerTimes();
@@ -34,9 +38,14 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const db = getDb();
   const frame = rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
-  const ov = rfpOverview(db, rfp_id, { frame, yours: await myActs() });
+  const acts = await myActs();
+  const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
+  // The rest of the person's queue on this RFP is Today's: Your move counts it and links there.
+  const more = move ? acts.filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && a.id !== move.id).length : 0;
+  // The system's word, only while nobody has decided; once someone has, the header's "over the suggestion" says it.
+  const suggested = ov.verdict.system?.pending ? labelInSentence(latestPackage(db, rfp_id)?.recommended_decision) : null;
   // While the chart is held its sentence is a footer under "Where it stands", not a card of its own.
   const hasMeasures = ov.measures.some((m) => ov.closed || m.key !== "days");
   const runFooter = !!ov.run && runHeld(ov.run) && hasMeasures;
@@ -47,11 +56,11 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
         {/* Stacked, the person's move leads the page; side by side it heads the side column instead. */}
         {move && (
           <div {...settle(i++)} className={cn(SETTLE, "@4xl/ov:hidden")}>
-            <YourMove move={move} id="ov-move-stacked" />
+            <YourMove move={move} more={more} id="ov-move-stacked" />
           </div>
         )}
         <div {...settle(i++)}>
-          <Decision verdict={ov.verdict} closed={ov.closed} name={ov.name} brief={ov.brief} analysis={ov.analysis} rfpId={rfp_id} />
+          <Decision verdict={ov.verdict} closed={ov.closed} name={ov.name} brief={ov.brief} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} rfpId={rfp_id} />
         </div>
         {ov.measures.length > 0 && (
           <div {...settle(i++)}>
@@ -72,10 +81,9 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       <div className="@container flex min-w-0 flex-col gap-card-gap empty:hidden">
         {move && (
           <div {...settle(i++)} className={cn(SETTLE, "hidden @4xl/ov:block")}>
-            <YourMove move={move} />
+            <YourMove move={move} more={more} />
           </div>
         )}
-        <NextUp next={ov.next} rfpId={rfp_id} skip={move?.id} />
         <RecentActivity done={ov.done} rfpId={rfp_id} />
       </div>
     </PageFrame>

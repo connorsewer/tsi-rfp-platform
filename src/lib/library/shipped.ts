@@ -216,7 +216,11 @@ export interface ShippedImportReport {
  * Writes shipped pieces to `shipped_answers`, matched to their bid and to the Library. Safe to rerun:
  * a piece is keyed by its bid, kind, question and answer, so a rerun refreshes the matches in place.
  */
-export function importShipped(db: Db, pieces: readonly ShippedPiece[], actor_id = "retrieve.importShipped"): ShippedImportReport {
+export function importShipped(
+  db: Db,
+  pieces: readonly ShippedPiece[],
+  by: { actor_type: "system" | "user"; actor_id: string; metadata?: Record<string, unknown> } = { actor_type: "system", actor_id: "retrieve.importShipped" },
+): ShippedImportReport {
   const entries = db
     .select({ content_item_id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, type: content_items.content_type, trust: content_items.trust_status, created_at: content_items.created_at, metadata: content_items.metadata })
     .from(content_items)
@@ -272,7 +276,7 @@ export function importShipped(db: Db, pieces: readonly ShippedPiece[], actor_id 
     report.bids = bidRfp.size;
     report.bids_matched = [...bidRfp.values()].filter(Boolean).length;
     report.entries_with_newer = newer.size;
-    recordEvent(tx, { correlation_id: randomUUID(), event_type: "content.shipped_imported", actor_type: "system", actor_id, metadata: { ...report } });
+    recordEvent(tx, { correlation_id: randomUUID(), event_type: "content.shipped_imported", actor_type: by.actor_type, actor_id: by.actor_id, metadata: { ...report, ...by.metadata } });
   });
   return report;
 }

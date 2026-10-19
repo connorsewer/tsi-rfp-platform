@@ -24,6 +24,7 @@ const FILE = (act: string) => `the page's own file picker; Ask takes a file the 
 export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/[id]/actions.ts findEntries": READ,
   "app/content/actions.ts addDocument": FILE("library_add_document"),
+  "app/content/actions.ts addProposal": FILE("library_add_proposal"),
   "app/content/actions.ts suggestedEntriesFor": READ,
   "app/content/actions.ts uploadLibraryCopy": FILE("library_upload_copy"),
   "app/content/bulk-actions.ts replacePreview": PREVIEW,
@@ -46,6 +47,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,
+  "app/policy/actions.ts retentionPreviewAction": PREVIEW,
   "app/r/[token]/actions.ts recordExpertAnswerAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,

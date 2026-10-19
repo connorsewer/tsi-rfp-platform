@@ -11,7 +11,7 @@ import { openActs } from "@/lib/today/acts";
 import { eq } from "drizzle-orm";
 import { intakeDetailPage } from "@/lib/intake/detail-page";
 import { createIntakeEvent, intakeDetail, reviewIntake, stagedFile } from "@/lib/intake/intake";
-import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, state } from "./purge";
+import { maybeQueuePurge, noteFailedPurge, purge, purgeDue, purgeOn, retentionCategory, state, wouldRemove } from "./purge";
 import { retentionNotice } from "./notice";
 
 const NOW = new Date("2026-10-09T10:00:00.000Z");
@@ -60,6 +60,24 @@ afterEach(() => {
 });
 
 describe("the retention purge", () => {
+  it("counts what a value would delete before anyone approves it, and deletes nothing (D-255)", () => {
+    const { db, dataDir } = seed();
+    expect(retentionCategory("retention.review_links_days")).toBe("review_links");
+    expect(retentionCategory("decision.decision_sla_hours")).toBeNull();
+    expect(wouldRemove(db, "review_links", 30, { now: NOW, dataDir })).toBe(1);
+    // A shorter keep reaches the link that expired 5 days ago too.
+    expect(wouldRemove(db, "review_links", 3, { now: NOW, dataDir })).toBe(2);
+    expect(wouldRemove(db, "export_files", 180, { now: NOW, dataDir })).toBe(1);
+    expect(db.select().from(S.review_requests).all()).toHaveLength(3);
+    expect(fs.readdirSync(path.join(dataDir, "exports", "r1"))).toHaveLength(2);
+  });
+
+  it("is off on a server that says RETENTION=off", () => {
+    expect(purgeOn()).toBe(true);
+    vi.stubEnv("RETENTION", "off");
+    expect(purgeOn()).toBe(false);
+  });
+
   it("only counts while every value is pending approval", () => {
     const { db, dataDir } = seed();
     const r = purge(db, { now: NOW, dataDir });
