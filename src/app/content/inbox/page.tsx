@@ -66,7 +66,7 @@ export default async function LibraryInboxPage() {
             {swept_at ? `Edits to drafted answers compared ${shortDate(swept_at)}` : "Edits to drafted answers not compared yet"}
           </>
         }
-        actions={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
+        secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
       <OthersApprovals batches={batches} summaries={batches.map((b) => batchSummary(b.items))} confirm={confirmCarried} />
       {waiting && !canWrite ? (

@@ -3,7 +3,14 @@
  * UI work tool, not part of the app. Run it against the built app on the UI fixture:
  *
  *   npm run build && scripts/fixture-server.sh 3300 /tmp/fixture.sqlite      # in another shell
- *   npx tsx scripts/design-shots.ts --out <dir> [--wave 1 | --pages /today,/rfps] [--base http://127.0.0.1:3300]
+ *   npx tsx scripts/design-shots.ts --out <dir> --db /tmp/fixture.sqlite [--wave 1 | --pages /today,/rfps] [--base http://127.0.0.1:3300]
+ *
+ * One state for every shot. `--db` names the server's database (read only here). Before the first
+ * shot the shooter counts every table's rows, and after each page it counts again; if a page load
+ * wrote a row it didn't expect (a workflow event, an AI run, a draft, a decision), the run fails
+ * naming the table, how many rows were added and the page they first showed after, so the shots
+ * can't be trusted as one state. The page loads known to write in the background are named in
+ * `KNOWN_WRITES` and reported, not failed.
  *
  * `--wave` shoots the pages src/lib/design/v2-coverage.ts gives that wave (`--wave v2` the ones done);
  * with neither flag it shoots every page. A page with an id in its path other than the fixture's RFP
@@ -23,6 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import Database from "better-sqlite3";
 import { PAGE_COVERAGE } from "@/lib/design/v2-coverage";
 
 // The fixture's Saskatchewan RFP (seed-ui-fixture.ts), the same one tests/e2e opens.
@@ -39,6 +47,50 @@ if (!out) {
   process.exit(1);
 }
 const base = arg("base") ?? "http://127.0.0.1:3300";
+const dbPath = arg("db") ?? process.env.DATABASE_PATH;
+if (!dbPath || !fs.existsSync(dbPath)) {
+  console.error(`Name the server's database: --db <path> (the one given to scripts/fixture-server.sh)${dbPath ? `; ${dbPath} doesn't exist` : ""}.`);
+  process.exit(1);
+}
+
+/**
+ * Rows a page load writes on purpose, in the background, with what writes them. They're left out
+ * of the count and reported, so a shoot isn't failed for them. Anything else a page adds fails it.
+ */
+const KNOWN_WRITES: Record<string, { why: string; where?: string }> = {
+  // Library › Facts and Draft › Facts registry bring the answers' fact links up to date, model-free, at most once a minute (lib/library/fact-links.ts maybeRefreshFactLinks).
+  fact_links: { why: "fact links refreshed by Library › Facts or Draft › Facts registry" },
+  // Draft looks for reworded questions in the background (D-124, lib/write/reworded.ts maybeLinkReworded): one job row, and a judge run per pair (it fails with no model key).
+  jobs: { why: "the reworded-questions pass Draft starts", where: "kind = 'reworded_questions'" },
+  ai_runs: { why: "the judge's reads for the reworded-questions pass", where: "kind = 'judge' and correlation_id like 'reworded-%'" },
+  // The gateway's settings and the background health record (a failed reworded pass, the reminder check's tick).
+  settings: { why: "AI gateway settings and background health", where: "key like 'ai_gateway.%' or key = 'background_health'" },
+};
+
+type Counts = Map<string, { rows: number; known: number }>;
+const fixture = new Database(dbPath, { readonly: true, fileMustExist: true });
+const tables = (fixture.prepare(`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and sql not like 'CREATE VIRTUAL%' order by name`).all() as Array<{ name: string }>).map((t) => t.name);
+function countRows(): Counts {
+  const out: Counts = new Map();
+  for (const t of tables) {
+    const known = KNOWN_WRITES[t];
+    const all = (fixture.prepare(`select count(*) as n from "${t}"`).get() as { n: number }).n;
+    const ok = known ? (known.where ? (fixture.prepare(`select count(*) as n from "${t}" where ${known.where}`).get() as { n: number }).n : all) : 0;
+    out.set(t, { rows: all - ok, known: ok });
+  }
+  return out;
+}
+/** Tables whose rows moved since `before`, unexpected ones and known ones apart. */
+function moved(before: Counts, after: Counts) {
+  const unexpected: Array<{ table: string; from: number; to: number }> = [];
+  const known: Array<{ table: string; from: number; to: number }> = [];
+  for (const [t, a] of after) {
+    const b = before.get(t) ?? { rows: 0, known: 0 };
+    if (a.rows !== b.rows) unexpected.push({ table: t, from: b.rows, to: a.rows });
+    if (a.known !== b.known) known.push({ table: t, from: b.known, to: a.known });
+  }
+  return { unexpected, known };
+}
 const wave = arg("wave");
 
 function pagesFromCoverage(): string[] {
@@ -72,6 +124,17 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
     }
     await claim.close();
   }
+  // Counted after the sign-in claim above, which is the shooter's own write.
+  const start = countRows();
+  let last = start;
+  const firstSeen = new Map<string, string>();
+  /** Counts again after a page, and notes the first page each table moved after. */
+  const seen = (label: string) => {
+    const now = countRows();
+    const step = moved(last, now);
+    for (const m of [...step.unexpected, ...step.known]) if (!firstSeen.has(m.table)) firstSeen.set(m.table, label);
+    last = now;
+  };
   for (const theme of ["light", "dark"] as const) {
     for (const width of [1280, 400]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 2 });
@@ -81,6 +144,7 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
         const response = await page.goto(base + url, { waitUntil: "load" }).catch(() => null);
         if (!response || response.status() >= 400) {
           console.log(`skipped ${url} (${response?.status() ?? "no answer"})`);
+          seen(`${url} (${width} ${theme})`);
           continue;
         }
         await page.evaluate(() => document.fonts.ready);
@@ -90,6 +154,7 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
         if (landed !== url.split("?")[0]) {
           if (SIGNED_OUT.test(url)) {
             console.log(`skipped ${url} (redirected to ${landed}: is the server running with SIGN_IN=on?)`);
+            seen(`${url} (${width} ${theme})`);
             continue;
           }
           console.log(`note: ${url} landed on ${landed}`);
@@ -108,10 +173,22 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
         // fullPage: a page that scrolls the window (the expert packet, sign-in) is shot whole, not cut at the viewport (P-14).
         await page.screenshot({ path: path.join(out, `${name(url)}-${width}-${theme}.png`), fullPage: true });
         await page.setViewportSize({ width, height: 900 });
+        seen(`${url} (${width} ${theme})`);
       }
       await context.close();
     }
   }
   await browser.close();
+  // A background write can land after the last page; give it a moment before the last count.
+  await new Promise((r) => setTimeout(r, 2_000));
+  const { unexpected, known } = moved(start, countRows());
+  fixture.close();
+  for (const k of known) console.log(`note: ${k.table} ${k.to - k.from >= 0 ? "+" : ""}${k.to - k.from} (${k.from} → ${k.to}): ${KNOWN_WRITES[k.table].why}; first after ${firstSeen.get(k.table) ?? "the last page"}`);
   console.log(`${pages.length} pages, 4 shots each, in ${out}`);
+  if (unexpected.length) {
+    console.error(`\nFAILED: the database changed while the shots were taken, so they don't show one state.`);
+    for (const u of unexpected) console.error(`  ${u.table}: ${u.to - u.from >= 0 ? "+" : ""}${u.to - u.from} rows (${u.from} → ${u.to}), first after ${firstSeen.get(u.table) ?? "the last page"}`);
+    console.error(`Find what wrote them before trusting these shots. A page load that writes on purpose goes in KNOWN_WRITES with what writes it.`);
+    process.exit(1);
+  }
 })();

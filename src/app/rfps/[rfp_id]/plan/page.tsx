@@ -349,28 +349,20 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           )
         }
       >
-      {/* Once there is nothing to confirm, where the tier and plan stand is one line here, not a card of its own. */}
+      {/* Once there is nothing to confirm, where the plan stands is one line here. The tier is the header's, and changing it is Decision's (Support tier). */}
       {milestones.length > 0 && !canConfirm && (
         <p className="text-table text-pretty text-muted-foreground">
-          {approved && history[0]
-            ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
-            : approved
-              ? tier
-                ? "Confirmed. The plan is the plan of record."
-                : "The plan is the plan of record."
-              : "The tier and plan are confirmed once the RFP is pursued."}
+          {approved ? "The plan is the plan of record." : "The tier and plan are confirmed once the RFP is pursued."}
+          {/* The first tier is set here; changing one on record is Decision's (D-220) until the package goes out, so the act's route points there from here. */}
+          {approved && tier && canSetTier && (
+            <>
+              {" "}
+              <TextLink inline href={`/rfps/${rfp_id}/decision#s-tier`}>
+                Change the tier on Decision
+              </TextLink>
+            </>
+          )}
         </p>
-      )}
-      {canSetTier && tier && canEdit && (
-        <details className="group/tier">
-          <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-            <span className="prose-link group-open/tier:hidden">Change the tier</span>
-            <span className="prose-link hidden group-open/tier:inline">Keep the tier</span>
-          </summary>
-          <div className="mt-3 max-w-measure">
-            <SetTierForm rfpId={rfp_id} actorName={signed.name} recommendedTier={suggested} currentTier={tier} toDrafting={false} submit={submitTier} />
-          </div>
-        </details>
       )}
       {/* Client, deadline and tier are the header's; only what the plan itself rests on is here. */}
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2">

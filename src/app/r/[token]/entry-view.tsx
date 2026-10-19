@@ -507,6 +507,8 @@ export function ReviewEntry({
             flagged={answer.flags.some(
               (f) => f.verdict === "blocked" || f.verdict === "red",
             )}
+            blocked={!library && answer.flags.some((f) => f.verdict === "blocked")}
+            clearedBy={firstName(requester)}
             isLibraryItem={library}
             drafterWords={answer.untouched_ai}
             record={recordReviewAction.bind(null, token)}

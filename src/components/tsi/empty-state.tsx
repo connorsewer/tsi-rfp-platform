@@ -19,10 +19,27 @@ type Common = {
   title: React.ReactNode;
   /** Optional second half of the sentence. */
   body?: React.ReactNode;
-  /** The one act: a link or a button. */
+  /** The one act: a link or a button. Where the view has a primary act (Draft this answer, Upload files), it is that, drawn as the primary. */
   action?: React.ReactNode;
+  /**
+   * At most one more act, drawn after `action` as a secondary or a quiet link (rule 10: one primary and at
+   * most one secondary per region). There is no slot for a third; anything else goes in a More menu or a
+   * quiet link in the region it belongs to.
+   */
+  secondary?: React.ReactNode;
   className?: string;
 };
+
+/** The act, then the one secondary, on one row that wraps. */
+function Acts({ action, secondary }: { action?: React.ReactNode; secondary?: React.ReactNode }) {
+  if (!secondary) return <>{action}</>;
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {action}
+      {secondary}
+    </span>
+  );
+}
 
 export type EmptyStateProps =
   | (Common & {
@@ -44,7 +61,8 @@ export type EmptyStateProps =
     });
 
 export function EmptyState(props: EmptyStateProps) {
-  const { title, body, action, className } = props;
+  const { title, body, className } = props;
+  const action = props.action || props.secondary ? <Acts action={props.action} secondary={props.secondary} /> : null;
   const { icon, hue = "slate", as } = props;
   if (as === "h1") {
     return (
@@ -85,10 +103,10 @@ export function EmptyState(props: EmptyStateProps) {
  * act in the body. The sub-pages under System draw their empty and refused states with this, so none
  * is a bare line under the title.
  */
-export function EmptyCard({ band, id, icon, title, body, action }: { band: React.ReactNode; id: string } & Pick<Extract<EmptyStateProps, { icon: LucideIcon }>, "icon" | "title" | "body" | "action">) {
+export function EmptyCard({ band, id, icon, title, body, action, secondary }: { band: React.ReactNode; id: string } & Pick<Extract<EmptyStateProps, { icon: LucideIcon }>, "icon" | "title" | "body" | "action" | "secondary">) {
   return (
     <Card id={id} title={band} bodyClassName="px-4">
-      <EmptyState icon={icon} title={title} body={body} action={action} />
+      <EmptyState icon={icon} title={title} body={body} action={action} secondary={secondary} />
     </Card>
   );
 }

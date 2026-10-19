@@ -6,6 +6,8 @@ import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, use
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
+import { useAddActs, type AddActsProps } from "./add-menu";
+import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
@@ -13,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
+import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
 import { cn } from "@/lib/utils";
@@ -26,7 +29,6 @@ import { ColumnsMenu, SortMenu } from "./table-menus";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
-import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
@@ -55,19 +57,24 @@ const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "n
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
+  /** The library's one review count (`libraryReviewProgress`), for the count line. */
+  progress: LibraryReviewProgress;
   roster: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** The Add menu, rendered by the page with its server actions bound. */
-  newEntry?: React.ReactNode;
+  /** A writer's adding acts, with the page's server actions bound; they go in the header's More menu. */
+  adds?: AddActsProps | null;
+  /** The oldest Word upload with changes waiting, offered from the More menu. */
+  pendingChanges?: { href: string; count: number } | null;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup }: LibraryViewProps) {
   const router = useRouter();
+  const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -301,8 +308,6 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  // Entries written here, or added from an approved RFP answer or an expert reply, weren't imported.
-  const unreviewed = useMemo(() => rows.filter((r) => r.trust === "imported_unreviewed" && !isRetired(r)).length, [rows]);
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
   const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
@@ -337,24 +342,39 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             <>
               {countGrouped(total, "entry", "entries")}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
+              {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
+              {pendingChanges && (
+                <>
+                  {" · "}
+                  <TextLink inline href={pendingChanges.href}>
+                    {pendingChanges.count} {pendingChanges.count === 1 ? "change" : "changes"} from Word to review
+                  </TextLink>
+                </>
+              )}
             </>
           }
-          actions={
+          // Rule 10 and the Entries charter: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251), and adding and export are the More menu's.
+          secondary={
+            adds && (
+              <>
+                {addActs.dialogs}
+                <DraftAnswerLink />
+              </>
+            )
+          }
+          more={
             <>
-              {newEntry}
-              {/* With the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <DropdownMenu>
-                <Tip text={"Export"}><DropdownMenuTrigger className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
-                  <FileOutput aria-hidden className="size-3.5" />
-                  <span className="@max-3xl:sr-only">Export</span>
-                  <ChevronDown aria-hidden className="text-muted-foreground" />
-                </DropdownMenuTrigger></Tip>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
-                  {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
-                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown, whole library</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {addActs.items}
+              {adds && <DropdownMenuSeparator />}
+              <DropdownMenuItem render={<a href={exportHref} download />}>
+                <FileOutput aria-hidden />
+                Export CSV, this view
+              </DropdownMenuItem>
+              {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
+              <DropdownMenuItem render={<a href="/content/export/markdown" download />}>
+                <FileOutput aria-hidden />
+                Export Markdown, whole library
+              </DropdownMenuItem>
             </>
           }
         />
@@ -363,7 +383,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
           <>
             {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
             <div className="-mt-1">
-              <HealthStrip health={health} unreviewed={unreviewed} tail={cleanup} />
+              <HealthStrip health={health} progress={progress} tail={cleanup} />
             </div>
           </>
         )}
@@ -371,7 +391,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
+          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">

@@ -9,8 +9,11 @@ import { Button } from "@/components/ui/button";
 
 type Said = { ok: boolean; message: string };
 
-/** "Make summary" or "Refresh": freezes a new version. Earlier versions, and anything shared, keep theirs. */
-export function MakeSummaryButton({ make, label, hint }: { make: () => Promise<Said>; label: string; hint?: string }) {
+/**
+ * "Make summary" or "Refresh": freezes a new version. Earlier versions, and anything shared, keep theirs.
+ * Before the first version, Make summary is the page's primary (rule 10); Refresh is a secondary.
+ */
+export function MakeSummaryButton({ make, label, hint, primary = false }: { make: () => Promise<Said>; label: string; hint?: string; primary?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -18,7 +21,7 @@ export function MakeSummaryButton({ make, label, hint }: { make: () => Promise<S
     <span className="inline-flex flex-wrap items-center gap-3">
       <Button
         type="button"
-        variant="outline"
+        variant={primary ? "default" : "outline"}
         pending={pending}
         onClick={() =>
           start(async () => {

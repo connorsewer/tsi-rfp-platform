@@ -60,7 +60,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         reword={canEdit ? changeQuestionWords : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         toolbar={
-          // The act sits at the end of the stage's sub-nav row.
+          // The list's one act, at the inline end of its own toolbar (rule 16).
           canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
         }
       />
