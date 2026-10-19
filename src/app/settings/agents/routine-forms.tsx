@@ -299,12 +299,12 @@ function RoutineRow({ keyId, row, canWake, canEdit }: { keyId: string; row: Rout
 export function RoutineList({ keyId, rows, canWake, canEdit }: { keyId: string; rows: RoutineRowView[]; canWake: boolean; canEdit: boolean }) {
   return (
     <>
+      {!canEdit && <p className="text-meta text-muted-foreground">A super admin changes these.</p>}
       <ul className="flex flex-col divide-y divide-border">
         {rows.map((r) => (
           <RoutineRow key={r.playbook} keyId={keyId} row={r} canWake={canWake} canEdit={canEdit} />
         ))}
       </ul>
-      {!canEdit && <p className="text-meta text-muted-foreground">A super admin changes these.</p>}
     </>
   );
 }

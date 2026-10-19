@@ -54,10 +54,10 @@ export function askMode(acts = process.env.ASK_ACTS, ask = process.env.ASK, csp 
 
 /** The sentence Settings › System says about Ask's switches: what it does now, and what turns on the next thing. */
 export function askModeLine({ mode, marked, blocks }: AskMode): string {
-  if (mode === "off") return "Ask is off on this site. It comes on with ASK=on and CSP=enforce.";
-  const tables = blocks ? " It shows the lists it reads as tables the app draws (ASK_BLOCKS=on)." : " Its tables come on with ASK_BLOCKS=on.";
-  if (mode === "reads") return `Ask reads and answers, and changes nothing. Its changes come on with ASK_ACTS=on, once staging has run them.${tables}`;
-  return `Ask makes the changes people ask it for (ASK_ACTS=on): one Undo this turn can reverse runs, and every other goes on a card the person presses. ${
-    marked === "cards" ? "In a conversation that read text from outside TSI, every change goes on a card (ASK_ACTS_MARKED=cards)." : "In a conversation that read text from outside TSI, its changes still run, and each says so on the record."
+  if (mode === "off") return "Ask is off on this site. Whoever runs the server turns it on.";
+  const tables = blocks ? " It shows the lists it reads as tables the app draws." : " Its tables come on when whoever runs the server switches them on.";
+  if (mode === "reads") return `Ask reads and answers, and changes nothing. Its changes come on when whoever runs the server switches Ask changes on.${tables}`;
+  return `Ask makes the changes people ask it for: one Undo this turn can reverse runs, and every other goes on a card the person presses. ${
+    marked === "cards" ? "In a conversation that read text from outside TSI, every change goes on a card." : "In a conversation that read text from outside TSI, its changes still run, and each says so on the record."
   }${tables}`;
 }

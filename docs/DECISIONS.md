@@ -1389,6 +1389,6 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
   - turning on writing to the CRM, and writing Signet's own fields too (turning either off isn't asked);
   - Sign out everywhere on a person's sign-in, like Turn off already did.
 - **Agents.** Routine checkboxes, times and days read as they are, with "A super admin changes these.", for anyone who can't save them; before, they could be pressed and were refused. Routines, wake addresses (save, test, Remove) and Back up now / the restore test go through the admin password with sign-in off, like other admin acts.
-- **System › Ask.** Everyone sees what Ask may do on this site. The trace of each turn and the flagged answers stay a super admin's.
+- **System › Ask.** Everyone sees what Ask may do on this site, in plain words: no server variable names, and no staging (there is none). The trace of each turn and the flagged answers stay a super admin's.
 - No migration, no new event type, no live setting changed. Nothing here gives Ask a new act.
 - `src/lib/retention/purge.ts`, `src/app/policy/{actions,page}.tsx`, `src/components/policy/policy-decision.tsx`, `src/components/tsi/change-confirm.tsx`, `src/app/settings/{settings-forms,system/email-form,system/backup-form,crm/crm-write-form,agents/routine-forms,agents/page,system/page}.tsx`, `src/components/people/sign-in-cell.tsx`.
