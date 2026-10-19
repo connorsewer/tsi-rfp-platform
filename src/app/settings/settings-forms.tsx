@@ -61,25 +61,25 @@ export function ModelForm({
     setError(null);
   }
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!dirty) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
+    // D-255: the models are used by every AI call for everyone, so the change is read back first.
+    const changed = MODEL_TIER.filter((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
+    const named = (t: ModelTier, provider: AiProvider, id: string) => `${label(t)}: ${catalog[provider].find((m) => m.model_id === id)?.label ?? id} (${label(provider)})`;
+    const yes = await confirm.ask({
+      title: changed.length === 1 ? `Change the ${label(changed[0]).toLowerCase()} tier model?` : "Change both tier models?",
+      change: {
+        from: changed.map((t) => named(t, tiers[t].provider, tiers[t].model_id)).join("; "),
+        to: changed.map((t) => named(t, providers[t], models[t])).join("; "),
+      },
+      body: "Every AI call for everyone uses it from the next call. Work already running finishes on the old model. Cost per call can change.",
+      confirm: "Save models",
+    });
+    if (!yes) return;
     start(async () => {
-      // D-255: the models are used by every AI call for everyone, so the change is read back first.
-      const changed = MODEL_TIER.filter((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
-      const named = (t: ModelTier, provider: AiProvider, id: string) => `${label(t)}: ${catalog[provider].find((m) => m.model_id === id)?.label ?? id} (${label(provider)})`;
-      const yes = await confirm.ask({
-        title: changed.length === 1 ? `Change the ${label(changed[0]).toLowerCase()} tier model?` : "Change both tier models?",
-        change: {
-          from: changed.map((t) => named(t, tiers[t].provider, tiers[t].model_id)).join("; "),
-          to: changed.map((t) => named(t, providers[t], models[t])).join("; "),
-        },
-        body: "Every AI call for everyone uses it from the next call. Work already running finishes on the old model. Cost per call can change.",
-        confirm: "Save models",
-      });
-      if (!yes) return;
       const next = await withAdmin(saveTiers)(formData);
       if (!next.ok) {
         setError(next.message);
@@ -244,13 +244,14 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
   const router = useRouter();
   const teamLabel = zoneLabel(team);
   const confirm = useChangeConfirm();
-  const save = (act: (zone: string) => Promise<ActionResult>, zone: string, ask?: () => Promise<boolean>) =>
+  const save = async (act: (zone: string) => Promise<ActionResult>, zone: string, ask?: () => Promise<boolean>) => {
+    if (ask && !(await ask())) return;
     start(async () => {
-      if (ask && !(await ask())) return;
       const r = await act(zone);
       toast(r.message);
       if (r.ok) router.refresh();
     });
+  };
 
   return (
     <ul>

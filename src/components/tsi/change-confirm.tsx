@@ -30,11 +30,13 @@ export interface ChangeQuestion {
 /**
  * D-255. The review step before a setting that reaches everyone is saved: what changes, who it
  * reaches, and the act on its button. `ask(question)` resolves true on the act, false on the way
- * out or Esc. Render `dialog` once in the component that asks.
+ * out or Esc. Render `dialog` once in the component that asks, and ask before starting the act's
+ * transition, so its button doesn't spin while the question is open.
  */
 export function useChangeConfirm() {
   const [question, setQuestion] = useState<ChangeQuestion | null>(null);
   const settle = useRef<((yes: boolean) => void) | null>(null);
+  const keep = useRef<HTMLButtonElement>(null);
 
   const ask = useCallback((q: ChangeQuestion) => {
     settle.current?.(false);
@@ -54,7 +56,8 @@ export function useChangeConfirm() {
 
   const dialog = (
     <AlertDialog open={question !== null} onOpenChange={(open) => !open && answer(false)}>
-      <AlertDialogContent>
+      {/* The way out has the focus: Enter alone never makes the change. */}
+      <AlertDialogContent initialFocus={keep}>
         <AlertDialogHeader>
           <AlertDialogTitle>{question?.title}</AlertDialogTitle>
           <AlertDialogDescription render={<div />} className="flex flex-col gap-2">
@@ -70,7 +73,7 @@ export function useChangeConfirm() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{question?.keep ?? "Cancel"}</AlertDialogCancel>
+          <AlertDialogCancel ref={keep}>{question?.keep ?? "Cancel"}</AlertDialogCancel>
           <Button variant={question?.destructive ? "destructive" : "default"} onClick={() => answer(true)}>
             {question?.confirm}
           </Button>

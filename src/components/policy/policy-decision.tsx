@@ -75,27 +75,37 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
     }
     const today = p.count === 0 ? "None are past that today." : `Today that's ${p.count.toLocaleString("en-US")} of them.`;
     const was = row.approved ? `Deleted after ${row.value}` : "Kept: nothing is deleted while it waits for approval";
+    // The row's own note says exactly what goes and what stays.
     return confirm.ask({
       title: `Delete ${p.what} after ${n} ${n === 1 ? "day" : "days"}?`,
       change: { from: was, to: `Deleted after ${n} ${n === 1 ? "day" : "days"}` },
-      body: p.on
-        ? `From tonight, the nightly cleanup after 4 a.m. deletes them for good. ${today} Nothing it deletes can be brought back.`
-        : `The nightly cleanup is off on this server, so nothing is deleted until whoever runs the server turns it on. From then it deletes them for good. ${today}`,
+      body: (
+        <>
+          {row.note && <span className="block">{row.note}</span>}
+          <span className="mt-2 block">
+            {p.on
+              ? `From tonight, the nightly cleanup after 4 a.m. deletes them for good. ${today} Nothing it deletes can be brought back.`
+              : `The nightly cleanup is off on this server, so nothing is deleted until whoever runs the server turns it on. From then it deletes them for good. ${today}`}
+          </span>
+        </>
+      ),
       confirm: p.on ? "Approve and start deleting" : "Approve",
       keep: row.approved ? "Cancel" : "Keep it waiting",
       destructive: p.on,
     });
   };
 
-  const run = (act: () => Promise<Result>, after?: () => void, days?: unknown) =>
+  // The warning is answered before the act's transition starts, so nothing spins while it is open.
+  const run = async (act: () => Promise<Result>, after?: () => void, days?: unknown) => {
+    if (days !== undefined && !(await deletes(days))) return;
     start(async () => {
-      if (days !== undefined && !(await deletes(days))) return;
       const r = await withAdmin(act)();
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       after?.();
       router.refresh();
     });
+  };
 
   const openEditor = () => {
     const raw = row.raw;

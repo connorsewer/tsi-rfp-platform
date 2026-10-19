@@ -32,14 +32,15 @@ export function EmailForm({
   const confirm = useChangeConfirm();
   const nameOf = (id: string | null) => people.find((p) => p.id === id)?.name ?? "Nobody yet";
 
-  const run = (start: typeof startToggle, act: () => Promise<{ ok: boolean; message: string }>, ask?: () => Promise<boolean>) =>
+  const run = async (start: typeof startToggle, act: () => Promise<{ ok: boolean; message: string }>, ask?: () => Promise<boolean>) => {
+    if (ask && !(await ask())) return;
     start(async () => {
-      if (ask && !(await ask())) return;
       const r = await act();
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       router.refresh();
     });
+  };
 
   return (
     <div className="flex flex-col gap-4">
