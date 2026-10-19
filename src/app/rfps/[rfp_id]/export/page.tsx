@@ -26,6 +26,7 @@ import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { stageOfState } from "@/lib/rfp/stages";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -180,7 +181,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     proposalNow ? (
                       <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     ) : (
-                      !closed && <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
+                      // Before pursue, the step that opens the proposal is Decision's; after it, Plan's confirm card.
+                      !closed &&
+                      (stageOfState(frame.rfp.lifecycle_state) === "triage" ? (
+                        <TextLink href={`/rfps/${rfp_id}/decision`} className="w-fit text-meta">Record the pursue decision</TextLink>
+                      ) : (
+                        <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
+                      ))
                     )
                   }
                 >
