@@ -35,6 +35,7 @@ const SNIPPET_BATCH = 200;
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
   q: parseAsString.withDefault(""),
+  list: list,
   shelf: list,
   trust: list,
   cleanup: list,
@@ -122,8 +123,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const searching = !!p.q && search?.q !== p.q && !failed;
 
   const filters: LibraryFilters = useMemo(
-    () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
+    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
@@ -163,7 +164,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });

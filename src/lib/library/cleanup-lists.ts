@@ -1,0 +1,35 @@
+import type { CleanupFlag } from "./cleanup";
+
+/**
+ * Nikki's owner rule for library cleanup: each person works the entries carrying their flags.
+ * The lists run in her order, and an entry goes to the first list that holds any of its flags,
+ * so it is on exactly one. The split lives only here; the entry owner is the subject-area owner
+ * and is not touched. Flags on no list (no recorded use, not in last export, needs its pictures)
+ * wait for later.
+ */
+export interface CleanupList {
+  key: string;
+  /** Who works it, as the team says it; the Library shows it as the list's name. */
+  name: string;
+  flags: readonly CleanupFlag[];
+}
+
+export const CLEANUP_LISTS: readonly CleanupList[] = [
+  { key: "joanna", name: "Joanna", flags: ["one_client", "facts", "conflict"] },
+  { key: "neil", name: "Neil", flags: ["variant", "out_of_date", "no_answer", "folded"] },
+];
+
+/** The one list an entry with these flags is on, or null when none of its flags is on a list. */
+export function cleanupListOf(flags: readonly string[]): string | null {
+  return CLEANUP_LISTS.find((l) => l.flags.some((f) => flags.includes(f)))?.key ?? null;
+}
+
+/** "Joanna", or the key itself for a list that no longer exists (an old link). */
+export function cleanupListLabel(key: string): string {
+  return CLEANUP_LISTS.find((l) => l.key === key)?.name ?? key;
+}
+
+/** Whether any of these lists works folded copies, which the Library otherwise leaves out. */
+export function listsTakeFolded(keys: readonly string[] | undefined): boolean {
+  return !!keys?.some((k) => CLEANUP_LISTS.find((l) => l.key === k)?.flags.includes("folded"));
+}
