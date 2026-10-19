@@ -210,8 +210,9 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
             />
           )}
         </nav>
-        {/* A page with no views row (Overview, Activity, Debrief): the move sits right of the stages where both fit, else on its own line, left-aligned. */}
-        {!views && move(ownLine ? "basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}
+        {/* A page with no views row (Overview, Activity, Debrief): the move sits right of the stages where both fit, else on its own line, left-aligned.
+            Where it is hidden here (Overview) it keeps no room: with no views row there is no tab row to hold still. */}
+        {!views && !moveHidden && move(ownLine ? "basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}
       </div>
       {/* A stage's views always sit in one place, on their own row under the stages. From @4xl the move sits at that row's
           inline end; narrower, on its own line above the tabs. No act shares the row: a view's acts are in its own toolbar. */}

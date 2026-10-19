@@ -18,7 +18,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | A person's queue | Today | The rail's badge counts the same queue. Overview links to it; it never lists the rows. |
 | Drafted count | Stage bar | Other Draft pages say what is left ("82 not written"), never "x of y" again. |
 | AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
-| Support tier | Decision (the act), RFP header (the value) | Nowhere else; Plan neither shows nor changes it. |
+| Support tier | Decision (the act), RFP header (the value) | Plan's "Confirm tier and plan" step, only until the plan is confirmed. |
 | Overdue mark | Today's rule (DESIGN rule 3) | One component everywhere: the filled chip for the person's own work, the 600 word otherwise. |
 | The always-human form (rationale, "Records as", the primary button) | The owning page for each act, one layout | Today and the Library embed the owner's form. |
 
@@ -52,7 +52,7 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
 6. **Triage › Fields** owns the extracted fields and their confirmation, including "fill the missing ones".
 7. **Triage › Decision** owns the decision package (summary, deadline and SLA, gates, attractiveness, delivery, risk, contract terms, the tier act and the SLA, missing info), the pursue decision act, and the go/no-go summary page behind it. Audit trail is a link to Activity.
-8. **Plan & assign** owns owner, lead, writers and question assignment (one act name: "Assign an owner and lead"), the project plan, the kick-off answers and the milestones. It does not restate the deadline, client or tier; those stay with the header. The tier act is on Decision; Plan neither shows nor changes the tier.
+8. **Plan & assign** owns owner, lead, writers and question assignment (one act name: "Assign an owner and lead"), the project plan, the kick-off answers and the milestones. It does not restate the deadline, client or tier; those stay with the header. Before the plan is confirmed, Plan's "Confirm tier and plan" step confirms the tier with the plan (Export's Branded proposal row links there); after that the tier is the header's value and changing it is Decision's (Support tier).
 9. **Draft › Answers** owns each answer's draft, writer and drafting notes, and the "Draft all" batch. Draft › Document shows the same Draft all component; it is one act. "Ask the buyer" on an answer is a link to buyer Q&A.
 10. **Draft › Document** owns the read-through of the whole response as the buyer will see it. It links to Overview for the brief.
 11. **Draft › Library used** owns per-RFP citation trust (the same trust words as the Library) and sending cited entries for review.

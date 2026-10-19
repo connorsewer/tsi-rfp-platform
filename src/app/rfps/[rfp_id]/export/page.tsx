@@ -180,7 +180,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     proposalNow ? (
                       <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     ) : (
-                      !closed && <TextLink href={`/rfps/${rfp_id}/plan`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
+                      !closed && <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
                     )
                   }
                 >

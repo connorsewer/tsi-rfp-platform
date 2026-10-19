@@ -81,7 +81,8 @@ export function PageHeader({
         {primary ? (
           <>
             <div className="order-3 shrink-0">{primary}</div>
-            {rest && <div className="order-2 flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{rest}</div>}
+            {/* `ml-auto`: wide, the More menu and the secondary sit beside the primary at the row's end, not mid-row. */}
+            {rest && <div className="order-2 ml-auto flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{rest}</div>}
           </>
         ) : (
           rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
