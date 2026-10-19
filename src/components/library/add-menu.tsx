@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, FileCheck2, FilePlus2, FileUp, PenLine, Plus, Tags } from "lucide-react";
+import { ChevronDown, FilePlus2, FileUp, PenLine, Plus, Send, Tags } from "lucide-react";
 import { useRef, useState } from "react";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { buttonVariants } from "@/components/ui/button";
@@ -57,7 +57,7 @@ export function AddMenu({
             Add a document
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen("proposal")}>
-            <FileCheck2 aria-hidden />
+            <Send aria-hidden />
             Add a submitted proposal
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => file.current?.click()}>
