@@ -1,12 +1,11 @@
 "use client";
 
-import { BookOpen, ChevronDown, FileDiff, FileOutput, Replace, Search } from "lucide-react";
+import { BookOpen, ChevronDown, FileOutput, Replace, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
-import Link from "next/link";
 import { useAddActs, type AddActsProps } from "./add-menu";
 import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -340,6 +339,15 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             <>
               {countGrouped(total, "entry", "entries")}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
+              {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
+              {pendingChanges && (
+                <>
+                  {" · "}
+                  <TextLink inline href={pendingChanges.href}>
+                    {pendingChanges.count} {pendingChanges.count === 1 ? "change" : "changes"} from Word to review
+                  </TextLink>
+                </>
+              )}
             </>
           }
           // Rule 10 and the Entries charter: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251), and adding and export are the More menu's.
@@ -353,12 +361,6 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           }
           more={
             <>
-              {pendingChanges && (
-                <DropdownMenuItem render={<Link href={pendingChanges.href} />}>
-                  <FileDiff aria-hidden />
-                  Review {pendingChanges.count} {pendingChanges.count === 1 ? "change" : "changes"} from Word
-                </DropdownMenuItem>
-              )}
               {addActs.items}
               {adds && <DropdownMenuSeparator />}
               <DropdownMenuItem render={<a href={exportHref} download />}>
