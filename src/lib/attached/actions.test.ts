@@ -23,12 +23,17 @@ import { storeAskFile } from "./files";
 // D-218: a file attached in Ask reaches the library, an RFP, Intake or a person's page only through a card
 // its own person presses, held to that page's limits when the card is made and again at the press.
 
-const temp = vi.hoisted(() => ({ library: "", chain: [] as unknown[][], classified: [] as string[][] }));
+const temp = vi.hoisted(() => ({ library: "", proposals: "", chain: [] as unknown[][], classified: [] as string[][] }));
 
 // The library's own upload, writing into a folder this test owns rather than data/library.
 vi.mock("@/lib/library/document-upload", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/library/document-upload")>();
   return { ...real, addLibraryDocument: (db: Db, input: Parameters<typeof real.addLibraryDocument>[1], now?: Date) => real.addLibraryDocument(db, { ...input, storeDir: temp.library }, now) };
+});
+// D-254: an added proposal's Word file is kept in a folder this test owns too.
+vi.mock("@/lib/library/proposal-upload", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/library/proposal-upload")>();
+  return { ...real, addSubmittedProposal: (db: Db, input: Parameters<typeof real.addSubmittedProposal>[1], now?: Date) => real.addSubmittedProposal(db, { ...input, storeDir: temp.proposals }, now) };
 });
 // The inventory starts again after files are added, as the page starts it; here it only says it did.
 vi.mock("@/lib/chain/steps", async (importOriginal) => ({
@@ -91,8 +96,12 @@ let keptBefore = new Set<string>();
 
 beforeAll(() => {
   temp.library = fs.mkdtempSync(path.join(os.tmpdir(), "ask-library-"));
+  temp.proposals = fs.mkdtempSync(path.join(os.tmpdir(), "ask-proposals-"));
 });
-afterAll(() => fs.rmSync(temp.library, { recursive: true, force: true }));
+afterAll(() => {
+  fs.rmSync(temp.library, { recursive: true, force: true });
+  fs.rmSync(temp.proposals, { recursive: true, force: true });
+});
 
 beforeEach(() => {
   vi.stubEnv("ASK", "on");
@@ -250,10 +259,9 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
     expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
     expect(db.select().from(content_items).all()).toEqual([]);
-    // The Word file is kept where the Library's own upload keeps it; the test takes it back.
-    const kept = (db.select().from(workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!.metadata as { file_path: string }).file_path;
-    expect(fs.existsSync(kept)).toBe(true);
-    fs.rmSync(kept, { force: true });
+    // The Word file is kept, as the Library's own upload keeps it.
+    const kept = (db.select().from(workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!.metadata as { checksum: string }).checksum;
+    expect(fs.existsSync(path.join(temp.proposals, `${kept}.docx`))).toBe(true);
   });
 
   it("is refused for a file that isn't a Word response, and for another person's file, before anything is kept", async () => {
