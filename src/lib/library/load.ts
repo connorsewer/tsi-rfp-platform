@@ -2,6 +2,7 @@ import { and, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed } from "./cleanup";
+import { cleanupListOf } from "./cleanup-lists";
 import { openCleanupFlags } from "./cleanup-record";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
@@ -86,13 +87,15 @@ function readLibraryRows(db: Db): LibraryRow[] {
         heavy_use: number;
       };
       const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, ...(m.one_client ? { one_client: m.one_client } : {}), facts_check: m.facts_check, family: m.family, refine_keep_separate: m.refine_keep_separate, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
+      const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
       return {
         ...r,
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: [...openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }), ...(neverUsed(r) ? (["never_used"] as const) : [])],
+        cleanup: [...open, ...(neverUsed(r) ? (["never_used"] as const) : [])],
         heavy: !!m.heavy_use,
+        list: cleanupListOf(open),
       };
     });
 }

@@ -125,6 +125,10 @@ An act only a person may take, on DESIGN.md's form with their rationale. The lis
 TSI's reusable answers and passages, shared across RFPs, each with a trust status.
 _Avoid_: content library, knowledge base
 
+**Cleanup list**:
+One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
+_Avoid_: cleanup owner, assigned to (for a cleanup list)
+
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
 

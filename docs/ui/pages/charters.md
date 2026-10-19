@@ -119,7 +119,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
   - Count line, once ("1 approved · 72 unreviewed · 1 stale").
-  - Facet sidebar (Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
+  - Facet sidebar (Cleanup list first, so a person's own cleanup is one tick; then Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
   - Full-bleed table: Title, Trust, Topic, Line of business, Used.
   - Preview (a row picked): trust, the entry's facts, its Library cleanup flags (open, or settled with who and when), then the answer.
 - **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" is in the Add menu. "Draft an answer" is a button beside Add (D-251), not a tab.
