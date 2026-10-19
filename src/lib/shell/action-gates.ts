@@ -39,6 +39,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     acceptEverySuggestedOwner: ["writer"],
     acceptSuggestedOwners: ["writer"],
     addDocument: ["writer"],
+    addProposal: ["writer"],
     compareEdits: ["writer"],
     confirmCarried: ["writer"],
     createEntry: ["writer"],
