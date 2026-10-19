@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness } from "@/lib/domain/enums";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { brandOf, docxSavedOn, readProposalDoc, type ProposalPiece } from "@/lib/retrieve/import/proposals";
@@ -94,6 +95,20 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
   return { buyer, sent_on, bid_key: addedBidKey(buyer, sent_on), rfp };
 }
 
+/** Where an added proposal's Word file is kept, by its content hash: files are never deleted, and one file is kept once. */
+export const PROPOSAL_DIR = path.join("data", "uploads", "proposals");
+
+/** The bid a file with these bytes was already added as, whatever buyer or day it was filed under then. */
+function addedBefore(db: Db, checksum: string): { buyer: string; sent_on: string } | null {
+  const row = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "content.shipped_imported"), sql`json_extract(${workflow_events.metadata}, '$.checksum') = ${checksum}`))
+    .get();
+  const m = row?.metadata as { buyer?: string; sent_on?: string } | undefined;
+  return m?.buyer && m.sent_on ? { buyer: m.buyer, sent_on: m.sent_on } : null;
+}
+
 export interface ProposalAdded {
   ok: true;
   message: string;
@@ -107,7 +122,7 @@ export interface ProposalAdded {
  */
 export async function addSubmittedProposal(
   db: Db,
-  input: { file_name: string; buffer: Buffer; buyer: string; sent_on?: string | null; actor_id: string; via?: "ask" | null },
+  input: { file_name: string; buffer: Buffer; buyer: string; sent_on?: string | null; actor_id: string; via?: "ask" | null; storeDir?: string },
   now: Date = new Date(),
 ): Promise<ProposalAdded | { ok: false; message: string }> {
   const problem = proposalFileProblem(input.file_name, input.buffer.length);
@@ -116,6 +131,14 @@ export async function addSubmittedProposal(
   if ("error" in read) return { ok: false, message: read.error };
   const facts = proposalFacts(db, input, read, now);
   if ("error" in facts) return { ok: false, message: facts.error };
+  // The same bytes under another spelling of the buyer, or another day, would count as a second bid.
+  const checksum = createHash("sha256").update(input.buffer).digest("hex");
+  const before = addedBefore(db, checksum);
+  if (before) return { ok: false, message: `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.` };
+  const dir = input.storeDir ?? path.join(process.cwd(), PROPOSAL_DIR);
+  mkdirSync(dir, { recursive: true });
+  const kept = path.join(dir, `${checksum}.docx`);
+  if (!existsSync(kept)) writeFileSync(kept, input.buffer);
 
   const brand = brandOf(input.file_name);
   const lob: LineOfBusiness | null =
@@ -136,7 +159,16 @@ export async function addSubmittedProposal(
   const report = importShipped(db, pieces, {
     actor_type: "user",
     actor_id: input.actor_id,
-    metadata: { bid_key: facts.bid_key, file: input.file_name, pricing_left_out: read.pricing, ...(input.via ? { via: input.via } : {}) },
+    metadata: {
+      bid_key: facts.bid_key,
+      buyer: facts.buyer,
+      sent_on: facts.sent_on,
+      file: input.file_name,
+      file_path: path.relative(process.cwd(), kept),
+      checksum,
+      pricing_left_out: read.pricing,
+      ...(input.via ? { via: input.via } : {}),
+    },
   });
   return { ok: true, message: proposalLine(facts, report), bid_key: facts.bid_key, report };
 }

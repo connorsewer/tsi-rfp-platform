@@ -1,5 +1,8 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import JSZip from "jszip";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideCandidate, libraryInbox } from "./inbox";
@@ -55,8 +58,10 @@ function library() {
 }
 
 const NOW = new Date("2026-10-19T17:00:00Z");
+const store = fs.mkdtempSync(path.join(os.tmpdir(), "proposals-"));
+afterAll(() => fs.rmSync(store, { recursive: true, force: true }));
 const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string } = {}) =>
-  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", ...extra }, NOW);
+  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW);
 
 describe("adding a submitted proposal (D-254)", () => {
   it("matches each answer to the library, leaves pricing out, and records who added it", async () => {
@@ -75,6 +80,9 @@ describe("adding a submitted proposal (D-254)", () => {
     const event = db.select().from(S.workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!;
     expect(event).toMatchObject({ actor_type: "user", actor_id: "nikki.parker" });
     expect(event.metadata).toMatchObject({ bid_key: addedBidKey("Denver Health", "2026-10-01"), pricing_left_out: 1 });
+    // The Word file is kept as it came, once, by its content.
+    const kept = (event.metadata as { checksum: string }).checksum;
+    expect(fs.existsSync(path.join(store, `${kept}.docx`))).toBe(true);
 
     // The newer wording offers the entry's next version; the new answer offers an entry. Both sit under the proposal.
     const open = libraryInbox(db).open.filter((c) => c.bid);
@@ -87,12 +95,12 @@ describe("adding a submitted proposal (D-254)", () => {
     expect(db.select().from(S.content_items).all()).toHaveLength(2);
   });
 
-  it("adds nothing when the same file is added again", async () => {
+  it("adds nothing when the same file is added again, under any buyer or day", async () => {
     const { db } = library();
     const file = await proposal(RESPONSE);
     await add(db, file);
-    const again = await add(db, file);
-    expect(again).toMatchObject({ ok: true, message: "This proposal to Denver Health was already added. Nothing new was found in it." });
+    for (const again of [await add(db, file), await add(db, file, { buyer: "Denver Health Hospital", sent_on: "2026-10-02" })])
+      expect(again).toMatchObject({ ok: false, message: "This file was already added as the proposal to Denver Health, sent 2026-10-01. Nothing was added again." });
     expect(db.select().from(S.shipped_answers).all()).toHaveLength(3);
   });
 

@@ -11,7 +11,7 @@ import { isActionRefusal } from "@/lib/actions/refusal";
 import { REFUSALS, sentence } from "@/lib/actions/refusals";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
+import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { NO_MARKERS } from "@/lib/export/upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "@/lib/export/word";
 import { contentHash } from "@/lib/library/edit";
@@ -250,6 +250,10 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
     expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
     expect(db.select().from(content_items).all()).toEqual([]);
+    // The Word file is kept where the Library's own upload keeps it; the test takes it back.
+    const kept = (db.select().from(workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!.metadata as { file_path: string }).file_path;
+    expect(fs.existsSync(kept)).toBe(true);
+    fs.rmSync(kept, { force: true });
   });
 
   it("is refused for a file that isn't a Word response, and for another person's file, before anything is kept", async () => {
