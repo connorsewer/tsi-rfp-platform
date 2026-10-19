@@ -63,6 +63,13 @@ describe("cleanup lists", () => {
       { value: "joanna", count: 2 },
       { value: "neil", count: 2 },
     ]);
+    // A folded copy on Joanna's list stays hidden there, so her count leaves it out too.
+    const withFold = [...rows, row("g", ["folded", "one_client"])];
+    expect(filterRows(withFold, { list: ["joanna"] }, NOW).map((r) => r.id)).toEqual(["a", "b"]);
+    expect(facetCounts(withFold, {}, NOW).list).toEqual([
+      { value: "joanna", count: 2 },
+      { value: "neil", count: 2 },
+    ]);
     // The counts follow the other filters.
     expect(facetCounts(rows, { cleanup: ["variant"] }, NOW).list).toEqual([
       { value: "joanna", count: 1 },

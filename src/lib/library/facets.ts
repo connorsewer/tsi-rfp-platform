@@ -123,8 +123,8 @@ export function isRetired(row: Pick<LibraryRow, "trust" | "cleanup">): boolean {
 function shown(row: LibraryRow, filters: LibraryFilters, except?: FacetKey): boolean {
   if (filters.all || !isRetired(row)) return true;
   const trustOk = !RETIRED.has(row.trust) || except === "trust" || !!filters.trust?.includes(row.trust);
-  // A cleanup list that works folded copies asks for them too.
-  const foldOk = !row.cleanup.includes("folded") || except === "cleanup" || except === "list" || !!filters.cleanup?.includes("folded") || listsTakeFolded(filters.list);
+  // A cleanup list that works folded copies asks for them too, and counts them only then, so a count matches its list.
+  const foldOk = !row.cleanup.includes("folded") || except === "cleanup" || (except === "list" && listsTakeFolded(row.list ? [row.list] : [])) || !!filters.cleanup?.includes("folded") || listsTakeFolded(filters.list);
   return trustOk && foldOk;
 }
 
