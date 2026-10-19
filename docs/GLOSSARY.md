@@ -135,8 +135,8 @@ A fact's value kept for one RFP or one line of business, which outranks the regi
 A writer's ask to change a fact they don't own, waiting on its owner. The owner applies it or dismisses it.
 
 **Company-wide**:
-The line of business for a library entry or RFP about TSI as a company rather than one line, such as company info, security, compliance, references, training and bios. Stored as `OTHER`.
-_Avoid_: Other
+A library entry's line of business when it is about TSI as a company rather than one line, such as company info, security, compliance, references, training and bios. Stored as `OTHER`; an RFP with that value still reads "Other".
+_Avoid_: Other, for library entries
 
 **Variant**:
 A library entry's sibling for one line of business, made from an accepted change when the writer chose "New variant".
