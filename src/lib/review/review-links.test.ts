@@ -91,6 +91,21 @@ describe("review links (D-018)", () => {
     expect(eventsOf(db, "review_request.recorded")).toHaveLength(0);
   });
 
+  it("refuses a plain approve while our checks block a claim, and still takes what's wrong (D-253)", () => {
+    const { db, answer, make } = seed();
+    db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "blocked", claim_text: "We use MFA.", detail: "No source says so." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
+    const { token } = make();
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
+    expect(recordReview(db, { token, action: "return_for_clarification", reason: "Which MFA?", now: days(1) }).ok).toBe(true);
+  });
+
+  it("lets a plain approve stand over a contradicted claim; only blocked claims refuse it", () => {
+    const { db, answer, make } = seed();
+    db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "red", claim_text: "We use MFA.", detail: "A source says otherwise." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
+    const { token } = make();
+    expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+  });
+
   it("edit and approve writes a new answer version as the reviewer, never an approval", () => {
     const { db, dani, answer, make } = seed();
     const { token } = make();

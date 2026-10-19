@@ -574,7 +574,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - The proposed answer with numbered sources.
   - The reply form.
 - **Not here:** Nothing about the RFP beyond this question. Recording the answer is Nikki's, on Review › Expert questions ([app-map](app-map.md#journey-e-the-expert)).
-- **Open:** whether "Approve as written" may sit beside a claim our checks blocked is Connor's call ([open question 10](app-map.md#open-questions-for-connor)). Until he decides, the packet keeps today's buttons; the flagged claims are to be marked where they sit in the answer, with "Records as" above the buttons.
+- **Blocked claims (D-253):** while our checks block a claim in the answer, the packet offers no "Approve as written"; one line names the person who sent the link as the one who clears it in Signet, and "Tell us what to change" opens the other outcomes. A contradicted claim keeps Approve, which then says "The claim is right". Still to do: mark the flagged claims where they sit in the answer, with "Records as" above the buttons.
 - **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 20).
 
 ### Feedback · `/feedback`

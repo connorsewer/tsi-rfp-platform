@@ -38,6 +38,8 @@ export function ReviewLinkForm({
   domains,
   unsupportedFirst,
   flagged = false,
+  blocked = false,
+  clearedBy,
   isLibraryItem,
   drafterWords = false,
   record,
@@ -50,6 +52,10 @@ export function ReviewLinkForm({
   unsupportedFirst: boolean;
   /** A blocked or contradicted claim stands on the answer: lead with "Something's wrong", not Approve. */
   flagged?: boolean;
+  /** D-253: a claim our checks blocked stands, so "Approve as written" isn't offered; one line says who clears it. */
+  blocked?: boolean;
+  /** Who clears a blocked claim: the person who sent the link. */
+  clearedBy?: string;
   isLibraryItem: boolean;
   /** The version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
   drafterWords?: boolean;
@@ -137,7 +143,19 @@ export function ReviewLinkForm({
         submit();
       }}
     >
-      {!wrong && flagged ? (
+      {!wrong && blocked ? (
+        // D-253: no approving past a blocked claim from the packet; the requester clears it in Signet.
+        <div className="flex flex-col gap-3">
+          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
+          <p className="text-body text-pretty text-muted-foreground">
+            Our checks blocked a claim above, so it can&rsquo;t be approved as written here. {clearedBy ? `${clearedBy} clears it in Signet` : "The person who sent you this link clears it in Signet"}; tell us what to change.
+          </p>
+          <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
+            Tell us what to change
+          </Button>
+        </div>
+      ) : !wrong && flagged ? (
         // With a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
@@ -179,6 +197,7 @@ export function ReviewLinkForm({
               <span className="flex-1">{text}</span>
             </label>
           ))}
+          {!blocked && (
           <button
             type="button"
             onClick={() => {
@@ -189,6 +208,7 @@ export function ReviewLinkForm({
           >
             Back: it looks right
           </button>
+          )}
         </fieldset>
       )}
 

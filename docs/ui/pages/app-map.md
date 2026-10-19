@@ -111,4 +111,4 @@ Each of these is a move or a rename the cross-page review proposes. None is deci
 7. **Decide what Draft's Proposed changes is.** Decide whether it is a Draft view with its own tab, or whether its route redirects to Answers; today it has no tab and often shows only "Nothing is waiting". (D-1)
 8. ~~**Give Draft an answer a tab, or file it under Entries.**~~ Done: a button in Entries' header, Entries lit. (L-11, X-10)
 9. ~~**Where the stage bar shows the viewed stage versus the current stage.**~~ Done: the blue disc marks the current stage and an underline the viewed one. (D-2, S-10)
-10. **May an expert approve an answer past a blocked claim?** The packet offers "Approve as written" beside a claim our checks blocked. Either the expert may (and the claim is marked inline), or the button gives way to one line naming who can clear it. (S-1, waiting on Connor)
+10. ~~**May an expert approve an answer past a blocked claim?**~~ Done (D-253): no. With a blocked claim, the packet drops "Approve as written" for one line naming who clears it, and the server refuses the approve. (S-1)
