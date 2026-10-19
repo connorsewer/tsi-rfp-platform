@@ -76,9 +76,9 @@ export function ReviewLinkForm({
   const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
 
   const others = ACTIONS.filter((a) => a[0] !== "approve_accurate");
-  // D-253: with a blocked claim, nothing here approves; the edit is a new version the checks read again.
+  // D-253: with a blocked claim, nothing here approves; what to change rides on the send-back.
   const offered = blocked
-    ? others.filter((a) => a[0] !== "approve_with_conditions").map(([v, t]) => [v, v === "edit_and_approve" ? "Change the wording" : t] as const)
+    ? others.filter((a) => a[0] !== "approve_with_conditions" && a[0] !== "edit_and_approve").map(([v, t]) => [v, v === "return_for_clarification" ? "Say what to change" : t] as const)
     : others;
   const order = unsupportedFirst ? [ACTIONS[4], ...offered.filter((a) => a[0] !== "mark_unsupported")] : offered;
   const reasonRequired = action !== "" && action !== "approve_accurate";
@@ -125,15 +125,20 @@ export function ReviewLinkForm({
   useKeys(
     [
       { keys: "mod+enter", label: "Record your review", run: () => formRef.current?.requestSubmit() },
-      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? "Pick what's wrong (1 to 5)" : undefined, run: () => pick(value) })),
-      {
-        keys: "e",
-        label: "Edit the answer",
-        run: () => {
-          pick("edit_and_approve");
-          setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
-        },
-      },
+      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Pick what's wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
+      // D-253: no editor past a blocked claim, so no E.
+      ...(blocked
+        ? []
+        : [
+            {
+              keys: "e",
+              label: "Edit the answer",
+              run: () => {
+                pick("edit_and_approve");
+                setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
+              },
+            },
+          ]),
     ],
     { layer: "page", within: formRef, group: "Review link" },
   );

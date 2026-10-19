@@ -91,12 +91,13 @@ describe("review links (D-018)", () => {
     expect(eventsOf(db, "review_request.recorded")).toHaveLength(0);
   });
 
-  it("refuses an approve, plain or with conditions, while our checks block a claim, and still takes what's wrong (D-253)", () => {
+  it("refuses every approve outcome, edits included, while our checks block a claim, and still takes what's wrong (D-253)", () => {
     const { db, answer, make } = seed();
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "blocked", claim_text: "We use MFA.", detail: "No source says so." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();
     expect(recordReview(db, { token, action: "approve_accurate", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
     expect(recordReview(db, { token, action: "approve_with_conditions", reason: "Fine if fixed.", conditions: "Drop HITRUST.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
+    expect(recordReview(db, { token, action: "edit_and_approve", reason: "Dropped HITRUST.", edited_text: "We use MFA everywhere.", now: days(1) })).toMatchObject({ ok: false, message: expect.stringMatching(/blocked a claim/) });
     expect(recordReview(db, { token, action: "return_for_clarification", reason: "Which MFA?", now: days(1) }).ok).toBe(true);
   });
 
