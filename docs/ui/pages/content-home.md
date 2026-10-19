@@ -4,6 +4,8 @@
 
 Prototype: [`../prototypes/library.html`](../prototypes/library.html) · screenshot [`library.png`](../prototypes/library.png)
 
+**D-258 (19 Oct 2026):** the list below now opens as a reading list (the question, the answer's first two lines, one meta line and Used, grouped by trust; DESIGN.md Reading list). The table drawn here is View › Table. The facet column stays until the filters move into toolbar menus (plan: `/mnt/project-files/library-redesign/plan.md`, batch 2).
+
 ## Job
 Find any of the 3,520 items in seconds, see its trust and state at a glance, and see how healthy the library is.
 

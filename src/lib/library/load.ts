@@ -8,6 +8,7 @@ import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { OPENING_READ, openingOf } from "./reading";
 
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
@@ -16,7 +17,8 @@ const TITLE_MAX = 240;
 const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
 
 /**
- * Every library item as a lean row (no bodies). 3,520 rows is well under a megabyte, but building
+ * Every library item as a lean row: no bodies, only the answer's first words for the reading
+ * list (D-258, at most 180 characters each). 3,520 rows is about a megabyte, but building
  * them reads every entry's metadata, about 50 ms at that size; so the list is built once per
  * content fingerprint (`libraryListFingerprint`) and reused until something is written. Each
  * caller gets its own array over shared rows; nothing changes a row in place.
@@ -49,6 +51,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       length: sql<number>`length(${content_items.content_text_or_reference})`,
       storedShelf: sql<string | null>`json_extract(${content_items.metadata}, '$.shelf')`,
       summary: sql<string | null>`substr(json_extract(${content_items.metadata}, '$.enrichment.summary'), 1, 200)`,
+      opening: sql<string | null>`substr(${content_items.content_text_or_reference}, 1, ${OPENING_READ})`,
       // Only the parts of metadata the cleanup flags read, so the list payload stays lean.
       flagsJson: sql<string>`json_object(
         'refine', json_object(
@@ -90,6 +93,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
       return {
         ...r,
+        opening: openingOf(r.opening),
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),

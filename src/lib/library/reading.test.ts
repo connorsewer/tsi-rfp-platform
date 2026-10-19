@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { OPENING_MAX, groupByTrust, openingOf, titleParts, trustGroup } from "./reading";
+
+describe("titleParts", () => {
+  it("splits a Responsive area prefix off the question", () => {
+    expect(titleParts("General - Debt Collection State Licenses")).toEqual({ prefix: "General", question: "Debt Collection State Licenses" });
+    expect(titleParts("GENERAL - Business Continuity")).toEqual({ prefix: "General", question: "Business Continuity" });
+    expect(titleParts("TSI CANADA - Describe, in detail, the extent")).toEqual({ prefix: "TSI Canada", question: "Describe, in detail, the extent" });
+    expect(titleParts("Higher Education - The Agency will utilize")).toEqual({ prefix: "Higher Education", question: "The Agency will utilize" });
+    expect(titleParts("ARM Describe security and confidentiality")).toEqual({ prefix: "ARM", question: "Describe security and confidentiality" });
+  });
+
+  it("leaves a plain question whole", () => {
+    expect(titleParts("What is your company address?")).toEqual({ prefix: null, question: "What is your company address?" });
+    // A dash inside a sentence is not a prefix.
+    expect(titleParts("Describe your approach to data retention - include timelines.")).toEqual({ prefix: null, question: "Describe your approach to data retention - include timelines." });
+    expect(titleParts("Section 4.2 - Pricing")).toEqual({ prefix: null, question: "Section 4.2 - Pricing" });
+  });
+});
+
+describe("openingOf", () => {
+  it("folds line breaks and keeps a short answer whole", () => {
+    expect(openingOf("Principal Address:  500 Virginia Drive\nSuite 514")).toBe("Principal Address: 500 Virginia Drive Suite 514");
+    expect(openingOf("   ")).toBeNull();
+    expect(openingOf(null)).toBeNull();
+  });
+
+  it("cuts a long answer at a word, with an ellipsis", () => {
+    const long = "TSI protects client data with layered controls. ".repeat(10);
+    const out = openingOf(long)!;
+    expect(out.length).toBeLessThanOrEqual(OPENING_MAX + 1);
+    expect(out.endsWith("…")).toBe(true);
+    expect(out).not.toMatch(/\s…$/);
+    expect(long.replace(/\s+/g, " ")).toContain(out.slice(0, -1));
+  });
+});
+
+describe("groupByTrust", () => {
+  it("puts approved first and keeps the sort inside each group", () => {
+    const rows = [
+      { id: "a", trust: "imported_unreviewed" },
+      { id: "b", trust: "approved_trusted" },
+      { id: "c", trust: "imported_unreviewed" },
+      { id: "d", trust: "approved_with_conditions" },
+      { id: "e", trust: "review_needed" },
+    ];
+    expect(groupByTrust(rows).map((g) => [g.group, g.rows.map((r) => r.id)])).toEqual([
+      ["approved", ["b", "d"]],
+      ["review", ["e"]],
+      ["unreviewed", ["a", "c"]],
+    ]);
+  });
+
+  it("files every trust state somewhere", () => {
+    expect(trustGroup("archived")).toBe("retired");
+    expect(trustGroup("opportunity_specific")).toBe("reference");
+    expect(trustGroup("something_new")).toBe("unreviewed");
+  });
+});

@@ -1,0 +1,332 @@
+"use client";
+
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { Circle } from "lucide-react";
+import Link from "next/link";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LobTag } from "@/components/tsi/lob-tag";
+import { Tip } from "@/components/tsi/tip";
+import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
+import { TRUST_GROUP_LABELS, groupByTrust, titleParts } from "@/lib/library/reading";
+import { actorName } from "@/lib/shell/people";
+import { cn } from "@/lib/utils";
+import { Highlight } from "./highlight";
+import type { LibraryTableHandle, LibraryTableRow } from "./library-table";
+import { fmt, lobText, shortDate, topicLabel } from "./labels";
+import { TrustChip } from "./trust-chip";
+
+/** Past this many rows the list renders only what's on screen, as the table does. */
+const VIRTUALIZE_AFTER = 200;
+const ROW_ESTIMATE = 108;
+const GROUP_H = 33;
+
+/** Flags a row names in its meta line. Never used and Not in the last export are on no one's list (Nikki, 19 Oct). */
+const QUIET_FLAGS = new Set<string>(["never_used", "not_in_export"]);
+
+type Heading = { kind: "group"; label: string; count: number; key: string };
+type Item = Heading | { kind: "row"; row: LibraryTableRow; index: number };
+
+export interface ReadingListProps {
+  /** In the order they read: grouped by trust when `grouped` (the page sorts them so). */
+  rows: LibraryTableRow[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onOpen: (id: string) => void;
+  roster: Record<string, string>;
+  words: string[];
+  /** Group under trust headings (Approved, In review, Unreviewed…). Search results read by match instead. */
+  grouped: boolean;
+  scrollerId?: string;
+  picked?: ReadonlySet<string>;
+  onPick?: (id: string, index: number, range: boolean) => void;
+  onPickAll?: () => void;
+  onRangeChange?: (start: number, end: number) => void;
+}
+
+/**
+ * D-258. Entries as a reading list (DESIGN.md Workbench, Reading lists): the question in full, the
+ * answer's first words in the reading face, one meta line, and Used at the end. A click previews,
+ * the question is the link that opens the entry, the box picks. The table is one click away.
+ */
+export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(function ReadingList(
+  { rows, selectedId, onSelect, onOpen, roster, words, grouped, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
+  ref,
+) {
+  const names = useMemo(() => new Map(Object.entries(roster)), [roster]);
+  // Headings and rows in one flat run, so one virtualizer measures both. Row indexes stay the page's.
+  // Search results read by match under one heading; otherwise rows sit under their trust group.
+  const { items, rowAt } = useMemo(() => {
+    const out: Item[] = [];
+    const at: number[] = [];
+    let index = 0;
+    const groups = grouped
+      ? groupByTrust(rows).map((g) => ({ key: g.group, label: TRUST_GROUP_LABELS[g.group], rows: g.rows }))
+      : [{ key: "matches", label: "Matches", rows }];
+    for (const g of groups) {
+      out.push({ kind: "group", key: g.key, label: g.label, count: g.rows.length });
+      for (const row of g.rows) {
+        at.push(out.length);
+        out.push({ kind: "row", row, index: index++ });
+      }
+    }
+    return { items: out, rowAt: at };
+  }, [grouped, rows]);
+
+  const virtual = rows.length > VIRTUALIZE_AFTER;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const [margin, setMargin] = useState(0);
+  useEffect(() => setScroller(document.getElementById(scrollerId)), [scrollerId]);
+  useLayoutEffect(() => {
+    if (!scroller || !bodyRef.current) return;
+    const measure = () => {
+      const m = bodyRef.current!.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      setMargin((prev) => (Math.abs(prev - m) > 1 ? m : prev));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(scroller);
+    if (scroller.firstElementChild) ro.observe(scroller.firstElementChild);
+    return () => ro.disconnect();
+  }, [scroller]);
+
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scroller,
+    estimateSize: (i) => (items[i]?.kind === "group" ? GROUP_H : ROW_ESTIMATE),
+    getItemKey: (i) => {
+      const it = items[i];
+      return !it ? i : it.kind === "group" ? `g:${it.key}` : it.row.id;
+    },
+    overscan: 8,
+    // data-index is the row's place in the page's list (reveal, picking); the virtualizer counts headings too.
+    indexAttribute: "data-index-item",
+    scrollMargin: margin,
+    // The pinned heading covers the top of the list, so a revealed row lands under it.
+    scrollPaddingStart: GROUP_H,
+    enabled: virtual && !!scroller,
+  });
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      reveal(index) {
+        const at = rowAt[index];
+        if (at === undefined) return;
+        if (virtual) virtualizer.scrollToIndex(at, { align: "auto" });
+        else bodyRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: "nearest" });
+      },
+    }),
+    [virtual, virtualizer, rowAt],
+  );
+
+  const vItems = virtual ? virtualizer.getVirtualItems() : null;
+  const shown = vItems ? vItems.map((v) => v.index) : items.map((_, i) => i);
+  const rowIndexes = shown.map((i) => items[i]).filter((it): it is Extract<Item, { kind: "row" }> => it?.kind === "row").map((it) => it.index);
+  const first = rowIndexes[0] ?? 0;
+  const last = rowIndexes[rowIndexes.length - 1] ?? 0;
+  useEffect(() => onRangeChange?.(first, last), [first, last, onRangeChange]);
+  const padTop = vItems?.length ? vItems[0].start - margin : 0;
+  const padBottom = vItems?.length ? virtualizer.getTotalSize() - (vItems[vItems.length - 1].end - margin) : 0;
+
+  // A heading that scrolled away is gone from a virtual list, so there one pinned heading names the
+  // group under the top edge and stands in for the first. A whole list keeps its own sticky headings.
+  const pinned = useMemo((): Heading | null => {
+    if (!vItems?.length) return null;
+    const top = (virtualizer.scrollOffset ?? 0) - margin + GROUP_H;
+    let current: Heading | null = null;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (it.kind !== "group") continue;
+      const start = virtualizer.measurementsCache[i]?.start;
+      if (current && (start === undefined || start - margin > top)) break;
+      current = it;
+    }
+    return current;
+  }, [items, vItems, virtualizer.scrollOffset, virtualizer.measurementsCache, margin]);
+
+  const pickable = !!picked && !!onPick;
+  const quiet = pickable && picked!.size === 0;
+  const pickedHere = pickable ? rows.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
+
+  const pickAll =
+    pickable && onPickAll ? (
+      <Tip text={pickedHere === rows.length ? "Unpick all" : `Pick all ${fmt(rows.length)} shown (Shift X)`}>
+        <Checkbox
+          aria-label={pickedHere === rows.length ? "Unpick every entry shown" : `Pick all ${fmt(rows.length)} entries shown`}
+          checked={rows.length > 0 && pickedHere === rows.length}
+          indeterminate={pickedHere > 0 && pickedHere < rows.length}
+          onCheckedChange={() => onPickAll()}
+          className={cn(BOX, quiet && "opacity-0 group-hover/heading:opacity-100")}
+        />
+      </Tip>
+    ) : null;
+
+  return (
+    <div role="region" aria-label="Library entries" className="relative">
+      {pinned && <GroupHeading label={pinned.label} count={pinned.count} pickable={pickable} pick={pickAll} />}
+      <div ref={bodyRef}>
+        {padTop > 0 && <div aria-hidden style={{ height: padTop }} />}
+        {shown.map((i) => {
+          const it = items[i];
+          if (!it) return null;
+          if (it.kind === "group") {
+            // In a virtual list the pinned heading stands in for the first.
+            if (virtual && i === 0) return <div key={`g:${it.key}`} data-index-item={i} ref={virtualizer.measureElement} aria-hidden className="h-0" />;
+            return (
+              <div key={`g:${it.key}`} data-index-item={i} ref={virtual ? virtualizer.measureElement : undefined} className={cn(!virtual && "sticky top-0 z-[2]")}>
+                <GroupHeading label={it.label} count={it.count} pickable={pickable} pick={!virtual && i === 0 ? pickAll : undefined} />
+              </div>
+            );
+          }
+          return (
+            <ReadingRow
+              key={it.row.id}
+              itemIndex={i}
+              measure={virtual ? virtualizer.measureElement : undefined}
+              row={it.row}
+              index={it.index}
+              names={names}
+              words={words}
+              grouped={grouped}
+              selected={it.row.id === selectedId}
+              picked={pickable ? picked!.has(it.row.id) : undefined}
+              quiet={quiet}
+              onSelect={onSelect}
+              onOpen={onOpen}
+              onPick={onPick}
+            />
+          );
+        })}
+        {padBottom > 0 && <div aria-hidden style={{ height: padBottom }} />}
+      </div>
+    </div>
+  );
+});
+
+const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
+
+/** `pickable` keeps the box strip's width, so the heading lines up with the questions under it. */
+function GroupHeading({ label, count, pickable, pick }: { label: string; count: number; pickable: boolean; pick?: React.ReactNode }) {
+  return (
+    <div className="group/heading sticky top-0 z-[2] flex h-[33px] items-center gap-2 border-y border-border bg-surface-subtle px-6 text-table font-semibold text-muted-foreground @max-xl:px-4">
+      {pickable && <span className="-ml-3 flex w-5 shrink-0 items-center justify-center @max-xl:hidden">{pick}</span>}
+      <span role="heading" aria-level={2}>
+        {label}
+      </span>
+      <span className="font-normal text-tertiary tabular-nums">{fmt(count)}</span>
+    </div>
+  );
+}
+
+interface ReadingRowProps {
+  row: LibraryTableRow;
+  index: number;
+  itemIndex: number;
+  measure?: (el: Element | null) => void;
+  names: Map<string, string>;
+  words: string[];
+  grouped: boolean;
+  selected: boolean;
+  /** Undefined for a viewer: no box. */
+  picked?: boolean;
+  quiet: boolean;
+  onSelect: (id: string) => void;
+  onOpen: (id: string) => void;
+  onPick?: (id: string, index: number, range: boolean) => void;
+}
+
+function ReadingRow({ row, index, itemIndex, measure, names, words, grouped, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
+  const { prefix, question } = titleParts(row.title);
+  const flags = row.cleanup.filter((f) => !QUIET_FLAGS.has(f));
+  const topics = row.topic.map(topicLabel);
+  const lastUsed = shortDate(row.lastUsed);
+  // Under a trust heading the verdict is said already; ungrouped (searching), the row says it unless it is the quiet majority.
+  const showTrust = !grouped && row.trust !== "imported_unreviewed";
+  return (
+    <div
+      data-row={row.id}
+      data-index={index}
+      data-index-item={itemIndex}
+      ref={measure}
+      data-selected={selected || undefined}
+      aria-current={selected || undefined}
+      onClick={() => onSelect(row.id)}
+      onDoubleClick={() => onOpen(row.id)}
+      className={cn(
+        "group relative flex cursor-default gap-3 border-b border-border px-6 py-3.5 hover:bg-surface-hover @max-xl:px-4",
+        "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus",
+        selected && "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)] hover:bg-surface-selected",
+        !selected && picked && "bg-selection hover:bg-selection",
+      )}
+    >
+      {picked !== undefined && onPick && (
+        <span
+          className="-ml-3 flex w-5 shrink-0 cursor-pointer justify-center pt-[3px] @max-xl:hidden"
+          // The strip picks, not just the 14 px box.
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget) onPick(row.id, index, e.shiftKey);
+          }}
+          onDoubleClick={(e) => e.stopPropagation()}
+        >
+          <Checkbox
+            aria-label={`Pick ${row.title}`}
+            checked={picked}
+            onClick={(e) => {
+              e.stopPropagation();
+              onPick(row.id, index, e.shiftKey);
+            }}
+            className={cn(BOX, quiet && "opacity-0 group-hover:opacity-100")}
+          />
+        </span>
+      )}
+      <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-6 @max-xl:grid-cols-1">
+        <div className="min-w-0">
+          <Link
+            href={`/content/${row.id}`}
+            title={row.title.length > 140 ? row.title : undefined}
+            className="line-clamp-2 text-body font-medium text-pretty text-foreground outline-none hover:underline focus-visible:outline-none"
+            // The row draws the focus ring (has-[a:focus-visible]); focus selects it like a click does.
+            onFocus={() => {
+              if (!selected) onSelect(row.id);
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {prefix && <span className="font-normal text-tertiary">{prefix} · </span>}
+            <Highlight text={question} words={words} />
+          </Link>
+          {(row.snippet || row.opening) && (
+            <p className="mt-1 line-clamp-2 max-w-[96ch] font-reading text-body text-muted-foreground">
+              {row.snippet ? (
+                <>
+                  {row.near && <span className="font-sans text-meta text-tertiary">Some of the words · </span>}
+                  <Highlight text={row.snippet} words={words} />
+                </>
+              ) : (
+                row.opening
+              )}
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-meta text-tertiary">
+            {showTrust && <TrustChip status={row.trust} />}
+            {row.lob.length > 0 && <LobTag values={row.lob} text={lobText(row.lob)} />}
+            {topics.length > 0 && <span>{topics.join(", ")}</span>}
+            {flags.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <Circle aria-hidden className="size-3" />
+                {flags.length === 1 ? CLEANUP_LABELS[flags[0] as CleanupFlag] : `${fmt(flags.length)} cleanup flags`}
+              </span>
+            )}
+            {row.owner && <span>Owner {actorName(row.owner, names)}</span>}
+          </div>
+        </div>
+        <div className="flex min-w-24 flex-col items-end pt-px text-right tabular-nums @max-xl:mt-1.5 @max-xl:flex-row @max-xl:items-baseline @max-xl:gap-1.5 @max-xl:text-left">
+          <span className="text-body font-medium text-foreground">{row.used ? fmt(row.used) : <span className="text-tertiary">0</span>}</span>
+          <span className="text-meta text-tertiary">{row.used ? `used${lastUsed ? ` · last ${lastUsed}` : ""}` : "not used yet"}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

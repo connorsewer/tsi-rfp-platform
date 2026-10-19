@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Columns3 } from "lucide-react";
+import { ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,6 +33,33 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
           {options.map((o) => (
             <DropdownMenuRadioItem key={o} value={o} closeOnClick>
               {labelFor(o)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export const LIBRARY_LAYOUTS = ["list", "table"] as const;
+export type LibraryLayout = (typeof LIBRARY_LAYOUTS)[number];
+const LAYOUT_LABELS: Record<LibraryLayout, string> = { list: "Reading list", table: "Table" };
+
+/** D-258: Entries read as a list by default; the table is for comparing and bulk work. */
+export function LayoutMenu({ value, onChange }: { value: LibraryLayout; onChange: (next: LibraryLayout) => void }) {
+  const Icon = value === "table" ? Table2 : LayoutList;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={`View: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
+        <Icon aria-hidden className="text-muted-foreground" />
+        <span className="@max-xl:sr-only">{value === "table" ? "Table" : "List"}</span>
+        <ChevronDown aria-hidden className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className={CONTENT}>
+        <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as LibraryLayout)}>
+          {LIBRARY_LAYOUTS.map((o) => (
+            <DropdownMenuRadioItem key={o} value={o} closeOnClick>
+              {LAYOUT_LABELS[o]}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

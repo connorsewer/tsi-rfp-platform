@@ -22,7 +22,9 @@ import { fmt, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
-import { ColumnsMenu, SortMenu } from "./table-menus";
+import { ColumnsMenu, LayoutMenu, SortMenu } from "./table-menus";
+import { ReadingList } from "./reading-list";
+import { groupByTrust } from "@/lib/library/reading";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
@@ -49,6 +51,8 @@ const PARAMS = {
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
   all: parseAsStringLiteral(["1"] as const),
+  // D-258: the reading list is the default; `view=table` is the table.
+  view: parseAsStringLiteral(["table"] as const),
 };
 
 const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
@@ -132,12 +136,17 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
   const baseSort = defaultSort(p.queue);
+  const asTable = p.view === "table";
+  // Search results read by match; the reading list otherwise sits under trust headings.
+  const grouped = !asTable && !(search && p.q);
   const sort = p.sort ?? (hitMap ? "match" : baseSort);
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
-    return hitMap ? sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
-  }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
+    if (hitMap) return sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) }));
+    // The reading list groups by trust, so the rows run in group order (j and k, and a shift-click range, follow it).
+    return grouped ? groupByTrust(sorted).flatMap((g) => g.rows) : sorted;
+  }, [base, filters, now, sort, hitMap, baseSort, more, search?.q, grouped]);
 
   // Every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
   const [range, setRange] = useState<[number, number]>([0, 60]);
@@ -472,13 +481,16 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               <span className="ml-auto" />
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
-              <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
+              <LayoutMenu value={asTable ? "table" : "list"} onChange={(v) => void setP({ view: v === "table" ? "table" : null })} />
+              {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
               {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
               {canWrite && view.length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-xl:px-1.5">
-                  <Replace aria-hidden />
-                  <span className="@max-xl:hidden">Find and replace</span>
-                </Button>
+                <Tip text="Find and replace">
+                  <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-3xl:px-1.5">
+                    <Replace aria-hidden />
+                    <span className="@max-3xl:hidden">Find and replace</span>
+                  </Button>
+                </Tip>
               )}
             </div>
             )}
@@ -506,6 +518,21 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
                     )}
                   </span>
                 }
+              />
+            ) : !asTable ? (
+              <ReadingList
+                ref={tableRef}
+                rows={view}
+                selectedId={selectedId}
+                onSelect={select}
+                onOpen={open}
+                roster={roster}
+                words={words}
+                grouped={grouped}
+                picked={canWrite ? picked : undefined}
+                onPick={canWrite ? pick : undefined}
+                onPickAll={canWrite ? pickAll : undefined}
+                onRangeChange={onRangeChange}
               />
             ) : (
               <LibraryTable
