@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
 import { CLEANUP_FLAGS } from "./cleanup";
 import { CLEANUP_LISTS, cleanupListOf } from "./cleanup-lists";
 import { facetCounts, filterRows, parseLibraryParams, type LibraryRow } from "./facets";
+import { loadLibraryRows } from "./load";
 
 const NOW = new Date("2026-10-19T12:00:00Z");
 
@@ -23,6 +26,7 @@ const row = (id: string, cleanup: string[], trust = "imported_unreviewed"): Libr
   summary: null,
   cleanup,
   heavy: false,
+  list: cleanupListOf(cleanup),
 });
 
 describe("cleanup lists", () => {
@@ -62,5 +66,24 @@ describe("cleanup lists", () => {
       { value: "joanna", count: 1 },
       { value: "neil", count: 1 },
     ]);
+  });
+
+  it("takes an entry off the list once a person's word settles its flag, though the flag stays", () => {
+    const db = openDb(":memory:");
+    const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export", usage_count: 3 };
+    db.insert(S.content_items)
+      .values([
+        { ...base, title: "Read as one client", content_hash: "1", metadata: { enrichment: { client_specific: true, content_hash: "1" } } },
+        { ...base, title: "Marked one client", content_hash: "2", metadata: { one_client: { value: true, by: "joanna.budish", at: "2026-10-19T00:00:00Z" } } },
+        { ...base, title: "Version", content_hash: "3", metadata: { family: { probability: 0.9, main_id: "main" } } },
+        { ...base, title: "Version kept apart", content_hash: "4", metadata: { family: { probability: 0.9, main_id: "main" }, refine_keep_separate: ["main"] } },
+      ])
+      .run();
+    const rows = loadLibraryRows(db);
+    const by = (t: string) => rows.find((r) => r.title === t)!;
+    expect(by("Read as one client").list).toBe("joanna");
+    expect(by("Marked one client")).toMatchObject({ cleanup: ["one_client"], list: null });
+    expect(by("Version").list).toBe("neil");
+    expect(by("Version kept apart")).toMatchObject({ cleanup: ["variant"], list: null });
   });
 });

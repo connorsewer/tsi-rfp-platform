@@ -2,6 +2,8 @@ import { and, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, cleanupFlags, neverUsed } from "./cleanup";
+import { cleanupListOf } from "./cleanup-lists";
+import { openCleanupFlags } from "./cleanup-record";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
@@ -63,7 +65,8 @@ function readLibraryRows(db: Db): LibraryRow[] {
         'facts_check', json_object(
           'flags', json(coalesce(json_extract(${content_items.metadata}, '$.facts_check.flags'), '[]')),
           'at', json_extract(${content_items.metadata}, '$.facts_check.at')),
-        'family', json_object('probability', json_extract(${content_items.metadata}, '$.family.probability')),
+        'family', json_object('probability', json_extract(${content_items.metadata}, '$.family.probability'), 'main_id', json_extract(${content_items.metadata}, '$.family.main_id')),
+        'refine_keep_separate', json(json_extract(${content_items.metadata}, '$.refine_keep_separate')),
         'not_in_export', json_extract(${content_items.metadata}, '$.not_in_export') IS NOT NULL,
         'image_dependent', coalesce(json_extract(${content_items.metadata}, '$.image_dependent'), 0),
         'heavy_use', json_extract(${content_items.metadata}, '$.heavy_use') IS NOT NULL)`,
@@ -78,18 +81,22 @@ function readLibraryRows(db: Db): LibraryRow[] {
         one_client: Record<string, unknown> | null;
         facts_check: Record<string, unknown>;
         family: Record<string, unknown>;
+        refine_keep_separate: unknown;
         not_in_export: number;
         image_dependent: number;
         heavy_use: number;
       };
-      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, ...(m.one_client ? { one_client: m.one_client } : {}), facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, ...(m.one_client ? { one_client: m.one_client } : {}), facts_check: m.facts_check, family: m.family, ...(m.refine_keep_separate ? { refine_keep_separate: m.refine_keep_separate } : {}), ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
+      const source = { metadata, last_reviewed_at: r.lastReviewed, content_hash };
       return {
         ...r,
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: [...cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }), ...(neverUsed(r) ? (["never_used"] as const) : [])],
+        cleanup: [...cleanupFlags(source), ...(neverUsed(r) ? (["never_used"] as const) : [])],
         heavy: !!m.heavy_use,
+        // A flag a person's word settled stays on the entry but takes it off the list.
+        list: cleanupListOf(openCleanupFlags(source)),
       };
     });
 }

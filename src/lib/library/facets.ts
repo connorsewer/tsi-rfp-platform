@@ -9,7 +9,7 @@
  */
 
 import { RETIRED_TRUST } from "./cleanup";
-import { cleanupListOf, listsTakeFolded } from "./cleanup-lists";
+import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
 
 export const FACET_KEYS = ["list", "shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
@@ -40,6 +40,8 @@ export interface LibraryRow {
   cleanup: string[];
   /** On Responsive's used-three-times list (D-039). */
   heavy: boolean;
+  /** The one cleanup list the entry is on, from its open flags (cleanup-lists.ts); load.ts sets it. */
+  list?: string | null;
 }
 
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;
@@ -62,11 +64,9 @@ export const EXPIRING_DAYS = 30;
 
 function facetValues(row: LibraryRow, key: FacetKey): string[] {
   switch (key) {
-    case "list": {
-      // The one cleanup list the entry is on (cleanup-lists.ts); an entry on none has no value here.
-      const list = cleanupListOf(row.cleanup);
-      return list ? [list] : [];
-    }
+    case "list":
+      // An entry on no list has no value here.
+      return row.list ? [row.list] : [];
     case "shelf":
       return [row.shelf];
     case "trust":
