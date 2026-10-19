@@ -4,6 +4,8 @@ import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
 import { asViewer, openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
+import { loadLibraryRows } from "@/lib/library/load";
+import { reviewQueueCount } from "@/lib/library/review-queue";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -75,13 +77,8 @@ export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Dat
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
     // The same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
-    // D-049: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.
-    review: one(sql`select count(*) as n from content_items where trust_status in ('review_needed', 'stale')
-      or (trust_status = 'imported_unreviewed'
-        and content_type in ('atomic_answer', 'past_response_example')
-        and coalesce(json_extract(metadata, '$.shelf'), 'answers') = 'answers'
-        and json_extract(metadata, '$.refine.duplicate_of') is null
-        and not exists (select 1 from json_each(coalesce(json_extract(metadata, '$.refine.quality'), '[]')) where value in ('empty', 'pointer_only')))`),
+    // D-049: what the review page holds, counted by the queue itself (D-256), so the badge and the page agree.
+    review: reviewQueueCount(loadLibraryRows(db)),
     // D-028: approved and expert answers waiting to be offered to the library.
     inbox: inboxCount(db),
   };

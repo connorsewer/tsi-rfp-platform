@@ -1377,3 +1377,18 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate because Nikki Parker recorded the same words as not a gate on FAU Custodial, Oct 14."; "Marked an instruction because Nikki Parker marked the same words that way on …"). A carried kind is the row's first kind, as the reader's would be, not a change to one a person saw, so it takes no toast; a person changes it with Mark as, and Ask's opened row carries the same lines when there are any.
 - No migration, no new event type, no prompt change.
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
+
+## D-256 · 2026-10-19 · Used counts each bid sent since Responsive, and every Library number sorts on it
+- **Why.** Connor asked (19 Oct) that every number the Library tracks be live and accurate. Used was `content_items.usage_count`, written only by the Responsive import, so it stopped moving in July 2026. Most used (the Library's default sort), the order of each cleanup list, the review queue's Most used view, Today's top-100 review, Insights' Most used answers and drafting's usage prior all stayed at July. The audit is `library-demo/library-numbers-audit.md` in the project files.
+- **The number.** Used is Responsive's count plus each bid sent after `RESPONSIVE_FROZEN_ON`, the same bids "Sent in N bids" counts (`bidsByEntry`, D-152). That is an RFP sent from Signet with an approved or final answer citing the entry, or an added proposal that repeats or rewords it. A bid counts once however many answers cite the entry. Unsent and practice RFPs, unapproved answers, redrafts and drafts that only looked at the entry never add. A bid before July is left out because Responsive already counted it. Last used is the later of Responsive's date and the last bid sent.
+- **Read, not written.** `library/used.ts` computes it from `shipped_answers`, `response_items` and `rfp_opportunities` on each read, cached until the next write like the Library list. No migration, and `usage_count` keeps Responsive's figure.
+- **Who reads it.**
+  - The Library list, its Most used and Recently used sorts, the cleanup lists and "No recorded use", which a bid sent now clears.
+  - The review queue and the rail's To review badge, which now counts with the queue's own function.
+  - Today's top-100 review and its items, from the queue's own most-used pool.
+  - Insights' Most used answers, Compare, the evidence panel, the Markdown export and Ask's review view.
+  - Search and drafting's usage prior and recent-use standing.
+  - The entry page says it in one line, for example "61 times (58 in Responsive, 3 bids sent in Signet)".
+- **Named for what they hold.** On the entry page, the Evidence card is "Cited in drafts" and Used in this tool is "Drafts that looked at it". Neither is Used. The cleanup flag Not in last export is "Not in final Responsive export", since no export will set or clear it again. The Library header's "last import" counts added proposals and leaves out refine and tagging runs. Insights shows Review overdue whenever an approved entry has a recheck date, stored or from the policy cadence, the same dates it counts.
+- No Ask way by design: nothing here is a writer action.
+- `src/lib/library/{used,used-count,shipped,load,review-queue,cleanup-record,entry-page,compare,markdown-export}.ts`, `src/lib/retrieve/search.ts`, `src/lib/today/{acts,detail}.ts`, `src/lib/shell/counts.ts`, `src/lib/insights/library.ts`, `src/lib/evidence/load.ts`, `src/app/content/{[id],review}/page.tsx`.

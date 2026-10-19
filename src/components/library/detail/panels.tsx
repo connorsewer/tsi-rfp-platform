@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { ReqLabel } from "@/components/tsi/req-label";
+import { usedOf, usedWords, type Used } from "@/lib/library/used-count";
 
 export { TrustChip };
 
@@ -276,8 +277,8 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
 }
 
 /**
- * The RFPs in this tool that drew on the entry. Use before this tool (the Responsive count) is
- * said once, in the header and the side column.
+ * The drafts that looked at the entry, cited or not. Used (D-256: Responsive's count plus each
+ * bid sent since) is said once, in the side column.
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
@@ -642,7 +643,7 @@ export function EntryNotices({
       )}
       {gone && (
         <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
-          Not in the latest Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
+          Not in the final Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
         </p>
       )}
       {alert && (
@@ -659,12 +660,6 @@ export function EntryNotices({
   );
 }
 
-/** Where the use count comes from, said once: the header and the side column read the same. */
-function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
-  if (!item.usage_count) return null;
-  return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
-}
-
 export function SideFacts({
   item,
   roster,
@@ -678,6 +673,7 @@ export function SideFacts({
   alsoReview = [],
   restricted,
   oneClient,
+  use,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -697,12 +693,15 @@ export function SideFacts({
   restricted?: React.ReactNode;
   /** D-213: the in-place editor for whether it was written for one client. */
   oneClient?: React.ReactNode;
+  /** D-256: Responsive's count plus each bid sent since. Without it, Responsive's count alone. */
+  use?: Used;
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
-  const used = usageWords(item, "");
+  const counted = use ?? usedOf(item, undefined);
+  const used = usedWords(counted, item.origin);
   const mark = restrictedOf(item.metadata);
   return (
     <div className="flex flex-col gap-5 text-table">
@@ -756,7 +755,7 @@ export function SideFacts({
                     <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
-            {used && item.last_used_at ? `, last ${shortDate(item.last_used_at)}` : ""}
+            {used && counted.last ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}

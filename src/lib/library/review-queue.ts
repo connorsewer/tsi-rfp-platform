@@ -52,10 +52,17 @@ function byEvidence(rows: LibraryRow[], evidence: Map<string, ShippedEvidence>):
 /** How many of the most-used entries the top-100 review covers. */
 export const TOP_USED = 100;
 
-/** The ids of the most-used entries still in use (not retired, not folded into another): the same pool Today's top-100 review counts. */
-function topUsed(rows: LibraryRow[]): Set<string> {
+/** The most-used entries still in use (not retired, not folded into another), most used first: the pool Today's top-100 review counts too. */
+export function topUsedRows(rows: LibraryRow[]): LibraryRow[] {
   const live = rows.filter((r) => !isRetired(r.trust) && !r.cleanup.includes("folded"));
-  return new Set(sortRows(live, "used").slice(0, TOP_USED).map((r) => r.id));
+  return sortRows(live, "used").slice(0, TOP_USED);
+}
+
+const topUsed = (rows: LibraryRow[]) => new Set(topUsedRows(rows).map((r) => r.id));
+
+/** How many entries the queue's All view holds: the rail's To review badge reads this too, so the two never drift. */
+export function reviewQueueCount(rows: LibraryRow[]): number {
+  return rows.filter((r) => returned(r) || awaitsFirstReview(r)).length;
 }
 
 export function reviewQueue(db: Db, view: ReviewView = "all", rows: LibraryRow[] = loadLibraryRows(db), opts: ReviewQueueOptions = {}): ReviewQueue {

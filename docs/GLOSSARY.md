@@ -129,6 +129,10 @@ _Avoid_: content library, knowledge base
 One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
 _Avoid_: cleanup owner, assigned to (for a cleanup list)
 
+**Used**:
+How many times a library entry has gone out to a buyer: Responsive's count up to July 2026, plus each bid sent since (an RFP sent from Signet that cited it in an approved answer, or an added proposal that repeats it), each bid once. Every Most used sort and count reads this one number (D-256, `src/lib/library/used.ts`). A draft that only looked at an entry is not a use.
+_Avoid_: usage count (for the Responsive figure alone), used in this tool
+
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
 

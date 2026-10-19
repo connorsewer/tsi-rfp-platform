@@ -4,6 +4,7 @@ import { imagesAsWords } from "@/lib/media/reads";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { flagOf } from "./library-inbox";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
 
 /**
  * Library › To review (D-049), opened on `?v=`, `?owner=` and `?id=` as the page is: the queue's
@@ -40,7 +41,7 @@ export const libraryReviewView = defineView({
               type: item.content_type,
               topics: item.domain_tags,
               lines_of_business: item.line_of_business_tags,
-              used: item.usage_count,
+              used: usedOf(item, sentSinceCached(db).get(item.content_item_id)).total || item.usage_count,
               sent: sent ? { bids: sent.bids, won: sent.won, last: sent.last_shipped } : null,
               sources: detail.sources.length,
               last_checked: item.last_reviewed_at ? { at: item.last_reviewed_at, by: name(item.approver_id) } : null,

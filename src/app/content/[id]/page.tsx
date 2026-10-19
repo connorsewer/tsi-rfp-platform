@@ -195,8 +195,9 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
         }
         sections={[
           waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} framed={false} /> } : null,
-          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Evidence", body: none("No sources recorded yet.") },
-          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : { id: "usage", title: "Used in this tool", body: none("No RFP in this tool has drawn on it yet.") },
+          // D-256: what these cards hold, so neither reads as Used. Drafts write a source reference for each entry they cite.
+          sources.length ? { id: "evidence", title: "Cited in drafts", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Cited in drafts", body: none("No draft has cited it yet.") },
+          usage.length ? { id: "usage", title: "Drafts that looked at it", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : { id: "usage", title: "Drafts that looked at it", body: none("No draft has looked at it yet.") },
           ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : { id: "reviews", title: "Reviews", body: none("No trust decisions recorded yet.") },
         ].filter((s) => s !== null)}
         side={
@@ -206,6 +207,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             roster={roster}
             refine={detail.refine}
             cleanup={page.cleanup}
+            use={page.use}
             cadence={cadence}
             alsoReview={alsoReview}
             restricted={

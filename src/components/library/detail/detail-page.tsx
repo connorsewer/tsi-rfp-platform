@@ -5,7 +5,7 @@ export type DetailSection = { id: string; title: string; count?: number; body: R
 
 /**
  * The entry reads as one page. The answer comes first, then a card for
- * each of Evidence, Used in this tool and Reviews; one with nothing keeps its band and says so inside. D-206: each section is a card with its
+ * each of Cited in drafts, Drafts that looked at it and Reviews; one with nothing keeps its band and says so inside. D-206: each section is a card with its
  * header band, and what the entry is (owner, tags, review and use) is the properties card beside them.
  * `content` is the answer's own card (ContentEditor: "Answer", or "Document" for a file on a shelf), with its acts in the band.
  */
