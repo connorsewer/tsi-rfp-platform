@@ -754,7 +754,7 @@ export function SideFacts({
               {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
               {dates.reviewedInResponsive ? (
                 <>
-                  {missing("Not reviewed in Signet yet")}
+                  {missing("Not reviewed in Signet")}
                   <span className="block text-muted-foreground">{`${shortDate(dates.reviewed)}, in Responsive`}</span>
                 </>
               ) : (
