@@ -2,6 +2,7 @@
 
 import { ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { Tip } from "@/components/tsi/tip";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -24,7 +25,7 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-        <span className="font-normal text-muted-foreground @max-xl:sr-only">Sort</span>
+        <span className="font-normal text-muted-foreground @max-3xl:sr-only">Sort</span>
         {labelFor(value)}
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -50,11 +51,13 @@ export function LayoutMenu({ value, onChange }: { value: LibraryLayout; onChange
   const Icon = value === "table" ? Table2 : LayoutList;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`View: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-        <Icon aria-hidden className="text-muted-foreground" />
-        <span className="@max-xl:sr-only">{value === "table" ? "Table" : "List"}</span>
-        <ChevronDown aria-hidden className="text-muted-foreground" />
-      </DropdownMenuTrigger>
+      <Tip text={`View: ${LAYOUT_LABELS[value]}`}>
+        <DropdownMenuTrigger aria-label={`View: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
+          <Icon aria-hidden className="text-muted-foreground" />
+          <span className="@max-xl:sr-only">{value === "table" ? "Table" : "List"}</span>
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </DropdownMenuTrigger>
+      </Tip>
       <DropdownMenuContent align="end" className={CONTENT}>
         <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as LibraryLayout)}>
           {LIBRARY_LAYOUTS.map((o) => (

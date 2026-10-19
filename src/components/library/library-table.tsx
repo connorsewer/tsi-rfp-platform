@@ -286,7 +286,8 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
 
   return (
     <Table scroll="page" fixed aria-label="Library entries" aria-rowcount={rowModel.length + 1}>
-      <TableHeader sticky>
+      {/* Under the page's sticky toolbar (44 px) from a tablet's width up. */}
+      <TableHeader sticky className="@xl:[&_th]:top-11">
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id} className="group/head">
             {pickable && (

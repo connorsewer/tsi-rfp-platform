@@ -146,7 +146,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
 
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+    <dl className="grid grid-cols-[112px_1fr] gap-x-3 gap-y-1.5 text-table">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-muted-foreground">{k}</dt>
@@ -407,11 +407,12 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         <Facts
           rows={[
             ["Type", label(i.content_type)],
-            ["LOB", lobText(i.line_of_business_tags)],
+            ["Line of business", lobText(i.line_of_business_tags)],
             ["Topic", i.domain_tags.length ? i.domain_tags.map(label).join(", ") : "No topic"],
             ["Owner", i.owner_name ?? "No owner yet"],
             ["Used", i.usage_count ? `${i.usage_count} times${i.last_used_at ? ` · last ${date(i.last_used_at)}` : ""}` : "Not used yet"],
-            ["Reviewed", date(i.last_reviewed_at) ?? "Never"],
+            // An entry in review hasn't had one yet; "Never" beside its In review chip read as a contradiction.
+            ["Reviewed", date(i.last_reviewed_at) ?? "Not yet"],
             ["Origin", label(i.origin)],
             ["Length", `${i.length.toLocaleString()} characters`],
           ]}

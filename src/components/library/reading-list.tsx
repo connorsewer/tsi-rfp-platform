@@ -20,6 +20,10 @@ import { TrustChip } from "./trust-chip";
 const VIRTUALIZE_AFTER = 200;
 const ROW_ESTIMATE = 108;
 const GROUP_H = 33;
+/** The page's sticky toolbar above the list (library-view.tsx, h-11). */
+const TOOLBAR_H = 44;
+
+const USED_TIP = "Uses in Responsive, plus each bid sent since July";
 
 /** Flags a row names in its meta line. Never used and Not in the last export are on no one's list (Nikki, 19 Oct). */
 const QUIET_FLAGS = new Set<string>(["never_used", "not_in_export"]);
@@ -103,8 +107,8 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
     // data-index is the row's place in the page's list (reveal, picking); the virtualizer counts headings too.
     indexAttribute: "data-index-item",
     scrollMargin: margin,
-    // The pinned heading covers the top of the list, so a revealed row lands under it.
-    scrollPaddingStart: GROUP_H,
+    // The toolbar and the pinned heading cover the top of the list, so a revealed row lands under them.
+    scrollPaddingStart: GROUP_H + TOOLBAR_H,
     enabled: virtual && !!scroller,
   });
 
@@ -134,7 +138,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
   // group under the top edge and stands in for the first. A whole list keeps its own sticky headings.
   const pinned = useMemo((): Heading | null => {
     if (!vItems?.length) return null;
-    const top = (virtualizer.scrollOffset ?? 0) - margin + GROUP_H;
+    const top = (virtualizer.scrollOffset ?? 0) - margin + TOOLBAR_H + GROUP_H;
     let current: Heading | null = null;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
@@ -175,7 +179,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
             // In a virtual list the pinned heading stands in for the first.
             if (virtual && i === 0) return <div key={`g:${it.key}`} data-index-item={i} ref={virtualizer.measureElement} aria-hidden className="h-0" />;
             return (
-              <div key={`g:${it.key}`} data-index-item={i} ref={virtual ? virtualizer.measureElement : undefined} className={cn(!virtual && "sticky top-0 z-[2]")}>
+              <div key={`g:${it.key}`} data-index-item={i} ref={virtual ? virtualizer.measureElement : undefined} className={cn(!virtual && "sticky top-0 z-[2] @xl:top-11")}>
                 <GroupHeading label={it.label} count={it.count} pickable={pickable} pick={!virtual && i === 0 ? pickAll : undefined} />
               </div>
             );
@@ -210,7 +214,7 @@ const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_s
 /** `pickable` keeps the box strip's width, so the heading lines up with the questions under it. */
 function GroupHeading({ label, count, pickable, pick }: { label: string; count: number; pickable: boolean; pick?: React.ReactNode }) {
   return (
-    <div className="group/heading sticky top-0 z-[2] flex h-[33px] items-center gap-2 border-y border-border bg-surface-subtle px-6 text-table font-semibold text-muted-foreground @max-xl:px-4">
+    <div className="group/heading sticky top-0 z-[2] flex h-[33px] @xl:top-11 items-center gap-2 border-y border-border bg-surface-subtle px-6 text-table font-semibold text-muted-foreground @max-xl:px-4">
       {pickable && <span className="-ml-3 flex w-5 shrink-0 items-center justify-center @max-xl:hidden">{pick}</span>}
       <span role="heading" aria-level={2}>
         {label}
@@ -323,7 +327,10 @@ function ReadingRow({ row, index, itemIndex, measure, names, words, grouped, sel
           </div>
         </div>
         <div className="flex min-w-24 flex-col items-end pt-px text-right tabular-nums @max-xl:mt-1.5 @max-xl:flex-row @max-xl:items-baseline @max-xl:gap-1.5 @max-xl:text-left">
-          <span className="text-body font-medium text-foreground">{row.used ? fmt(row.used) : <span className="text-tertiary">0</span>}</span>
+          {/* The same count and words as the table's Used column (D-256). */}
+          <Tip text={USED_TIP}>
+            <span className="text-body font-medium text-foreground">{row.used ? fmt(row.used) : <span className="text-tertiary">0</span>}</span>
+          </Tip>
           <span className="text-meta text-tertiary">{row.used ? `used${lastUsed ? ` · last ${lastUsed}` : ""}` : "not used yet"}</span>
         </div>
       </div>

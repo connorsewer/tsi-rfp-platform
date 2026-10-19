@@ -25,6 +25,13 @@ describe("openingOf", () => {
     expect(openingOf(null)).toBeNull();
   });
 
+  it("takes the formatting marks and placed graphics off", () => {
+    expect(openingOf("**Payment options**\n• Mail\n• Phone\n\n[[figure:ex-1]]\n\n1. Online *portal*")).toBe("Payment options Mail Phone Online portal");
+    // The load reads the first 400 characters, which can end inside a graphic's line.
+    expect(openingOf("TSI accepts payments by mail.\n[[figure:ex_12")).toBe("TSI accepts payments by mail.");
+    expect(openingOf("[[figure:ex-1]]")).toBeNull();
+  });
+
   it("cuts a long answer at a word, with an ellipsis", () => {
     const long = "TSI protects client data with layered controls. ".repeat(10);
     const out = openingOf(long)!;

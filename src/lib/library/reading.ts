@@ -1,3 +1,5 @@
+import { snippetText } from "@/lib/text/rich";
+
 /**
  * D-258. The Entries reading list: how a row splits its title, what of the answer it shows, and
  * which trust group it sits under. Pure, so the page, the tests and the load step share it.
@@ -32,10 +34,15 @@ function prefixWords(p: string): string {
   return p.charAt(0) + p.slice(1).toLowerCase();
 }
 
-/** The first words of an answer on one line, cut at a word with an ellipsis when there is more. */
+/**
+ * The first words of an answer on one line, cut at a word with an ellipsis when there is more. The
+ * marks come off as a search snippet's do (no **bold** stars, bullets or placed graphics); the load
+ * reads only the body's first OPENING_READ characters, so a graphic's line cut short there goes too.
+ */
 export function openingOf(text: string | null | undefined): string | null {
   if (!text) return null;
-  const flat = text.replace(/\s+/g, " ").trim();
+  // A graphic is its own line (D-233); one the 400-character read cut short has no closing brackets.
+  const flat = snippetText(text.replace(/\[\[figure:[^\]\n]*(?:\]\])?/g, " "));
   if (!flat) return null;
   if (flat.length <= OPENING_MAX) return flat;
   const cut = flat.slice(0, OPENING_MAX);

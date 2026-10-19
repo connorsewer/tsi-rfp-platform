@@ -314,7 +314,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const unreviewed = useMemo(() => rows.filter((r) => r.trust === "imported_unreviewed" && !isRetired(r)).length, [rows]);
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
-  const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
+  // The search box shows the words, so the count doesn't repeat them (and isn't cut short beside it).
+  const shownCount = searching && !search ? "Searching" : hitMap ? countGrouped(view.length, "match", "matches") : countGrouped(view.length, "entry", "entries");
 
   const searchBox = (hideNarrow: boolean) => (
     <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
@@ -387,7 +388,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
           <FacetColumn counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
           <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
-              <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
+              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
                 {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
                   {countGrouped(picked.size, "entry", "entries")} picked
@@ -435,11 +436,13 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               </div>
             ) : (
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
-            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+            // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
+            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              <span aria-live="polite" className={cn("truncate", p.list.length > 0 && "shrink-0")} title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              // In the reading list the Matches heading carries the count, so the toolbar only announces it.
+              <span aria-live="polite" className={cn("truncate", (p.list.length > 0 || hitMap) && "shrink-0", hitMap && !asTable && !failed && "sr-only")} title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -460,7 +463,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
-                  Draft an answer from these
+                  Draft<span className="@max-3xl:hidden"> an answer</span> from these
                 </TextLink>
               )}
               {anyFilter && (
