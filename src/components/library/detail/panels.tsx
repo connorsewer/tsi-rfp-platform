@@ -9,7 +9,6 @@ import { label } from "@/components/rfp/labels";
 import { TextLink } from "@/components/tsi/text-link";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
-import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
@@ -26,6 +25,7 @@ type Item = ContentDetail["item"];
 import { TrustChip } from "../trust-chip";
 import { CleanupFlags } from "../cleanup-flags";
 import type { CleanupLine } from "@/lib/library/cleanup-record";
+import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cn } from "@/lib/utils";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
@@ -414,23 +414,20 @@ const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /**
  * D-020 tagging pass: what the models read in the text. Topic and line of business suggestions
- * sit with the tags, and the one-client read with the restricted mark under Review and use. Out of
- * date shows only when true; it is the one read of the current text, whoever asked it.
+ * sit with the tags, and the one-client and out-of-date reads are Library cleanup flags.
  */
-function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | null }) {
-  const outOfDate = !!stale?.stale;
-  if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !outOfDate) return null;
+function EnrichmentFacts({ e }: { e?: EnrichmentMeta }) {
+  if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer) return null;
   return (
     <section aria-labelledby="ai-h">
       <h2 id="ai-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-        {e ? "Read by the tagging pass" : "Read by the fact checker"}, {shortDate(e?.at ?? stale?.at)}
+        Read by the tagging pass, {shortDate(e.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
         {e?.summary && <Fact k="Summary">{e.summary}</Fact>}
         {e?.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
         {e?.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
       </dl>
-      {outOfDate && <p className="mt-1.5 text-destructive">May be out of date. Check its dates and figures.</p>}
     </section>
   );
 }
@@ -440,77 +437,90 @@ const QUALITY_WORDS: Record<string, string> = {
   pointer_only: "Only points elsewhere (\u201csee attached\u201d). Drafting skips it.",
 };
 
-/** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
+/**
+ * D-027 refine pass: every cleanup flag on the entry, open or settled with who and when, and under
+ * each open one what the pass found (the copy it folds into, the answer it disagrees with, the
+ * figure to check). A settled flag shows no finding, so nothing red sits under a tick. What isn't a
+ * flag on this entry (copies folded into it, the family it heads) follows the list.
+ */
 function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes | null; unfold?: React.ReactNode; lines?: CleanupLine[] }) {
-  // No heading over nothing, e.g. a quality mark the page has no words for.
-  const details = !!r && !!(r.duplicate_of || r.variants.length || r.conflicts.length || r.facts.length || r.family || r.quality.some((q) => QUALITY_WORDS[q]));
-  if (!details && !lines.length) return null;
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
       {x.title.trim().replace(/[.?!:;]+$/, "")}
     </Link>
   );
+  const open = new Set(lines.filter((l) => !l.settled).map((l) => l.flag));
+  const found: Partial<Record<CleanupFlag, React.ReactNode>> = {};
+  if (r?.duplicate_of && open.has("folded"))
+    found.folded = (
+      <>
+        Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
+      </>
+    );
+  if (r?.conflicts.length && open.has("conflict"))
+    found.conflict = r.conflicts.map((c) => (
+      <span key={c.id} className="block">
+        Gives different facts from {link(c)} for the same question ({pct(c.probability)}). <TextLink href={`/content/${id}/compare/${c.id}`}>Compare side by side</TextLink>
+      </span>
+    ));
+  const quality = r?.quality.filter((q) => QUALITY_WORDS[q]) ?? [];
+  if (quality.length && open.has("no_answer")) found.no_answer = quality.map((q) => QUALITY_WORDS[q]).join(" ");
+  if (r?.facts.length && open.has("facts"))
+    found.facts = r.facts.map((f, i) => (
+      <span key={i} className="block">
+        <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {plainDetail(f.detail)}
+      </span>
+    ));
+  if (r?.family?.main && open.has("variant"))
+    found.variant = (
+      <>
+        Answers the same question as {link(r.family.main)}, the main answer of {r.family.size}. Review it against that one. <TextLink href={`/content/${id}/compare/${r.family.main.id}`}>Compare</TextLink>
+      </>
+    );
+  if (open.has("out_of_date")) found.out_of_date = "Check its dates and figures, then review it.";
+  const heads = r?.family && !r.family.main ? r.family : null;
+  const variants = r?.variants ?? [];
+  // No heading over nothing, e.g. a quality mark the page has no words for.
+  if (!lines.length && !heads && !variants.length) return null;
   return (
     <section aria-labelledby="refine-h">
       <h2 id="refine-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
         Library cleanup
       </h2>
-      <CleanupFlags lines={lines} />
-      {r && details && (
-      <ul className={cn("flex flex-col gap-1.5", lines.length > 0 && "mt-3 border-t border-border pt-3")}>
-        {r.duplicate_of && (
-          <li>
-            Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
-          </li>
-        )}
-        {r.variants.length > 0 && (
-          <li>
-            {countGrouped(r.variants.length, "other entry", "other entries")} {r.variants.length === 1 ? "says" : "say"} the same thing and {r.variants.length === 1 ? "is" : "are"} folded into this one, so {r.variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
-            {r.variants.slice(0, 5).map((v, i) => (
-              <span key={v.id}>
-                {i > 0 && "; "}
-                {link(v)}
-              </span>
-            ))}
-            {r.variants.length > 5 && ` and ${r.variants.length - 5} more`}.
-          </li>
-        )}
-        {r.conflicts.map((c) => (
-          <li key={c.id}>
-            <span className="text-destructive">Gives different facts</span> from {link(c)} for the same question ({pct(c.probability)}).{" "}
-            <TextLink href={`/content/${id}/compare/${c.id}`}>Compare side by side</TextLink>
-          </li>
-        ))}
-        {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
-        {r.facts.map((f, i) => (
-          <li key={`f${i}`}>
-            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {plainDetail(f.detail)}
-          </li>
-        ))}
-        {r.family &&
-          (r.family.main ? (
+      <CleanupFlags lines={lines} found={found} />
+      {(heads || variants.length > 0) && (
+        <ul className={cn("flex flex-col gap-1.5", lines.length > 0 && "mt-3 border-t border-border pt-3")}>
+          {variants.length > 0 && (
             <li>
-              Answers the same question as {link(r.family.main)}, the main answer of {r.family.size}. Review it against that one.
+              {countGrouped(variants.length, "other entry", "other entries")} {variants.length === 1 ? "says" : "say"} the same thing and {variants.length === 1 ? "is" : "are"} folded into this one, so {variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
+              {variants.slice(0, 5).map((v, i) => (
+                <span key={v.id}>
+                  {i > 0 && "; "}
+                  {link(v)}
+                </span>
+              ))}
+              {variants.length > 5 && ` and ${variants.length - 5} more`}.
             </li>
-          ) : (
+          )}
+          {heads && (
             <li>
-              The main answer of {r.family.size} that answer this question. Review it first; the others are versions of it
-              {r.family.others.length > 0 && (
+              The main answer of {heads.size} that answer this question. Review it first; the others are versions of it
+              {heads.others.length > 0 && (
                 <>
                   :{" "}
-                  {r.family.others.map((v, i) => (
+                  {heads.others.map((v, i) => (
                     <span key={v.id}>
                       {i > 0 && "; "}
                       {link(v)}
                     </span>
                   ))}
-                  {r.family.size - 1 > r.family.others.length && ` and ${r.family.size - 1 - r.family.others.length} more`}
+                  {heads.size - 1 > heads.others.length && ` and ${heads.size - 1 - heads.others.length} more`}
                 </>
               )}
               .
             </li>
-          ))}
-      </ul>
+          )}
+        </ul>
       )}
     </section>
   );
@@ -692,7 +702,6 @@ export function SideFacts({
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
-  const stale = stalenessOf(item);
   const used = usageWords(item, "");
   const mark = restrictedOf(item.metadata);
   return (
@@ -765,7 +774,7 @@ export function SideFacts({
         </dl>
       </section>
       <RefineFacts id={item.content_item_id} r={refine ?? null} unfold={unfold} lines={cleanup} />
-      {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
+      {enrichment && <EnrichmentFacts e={enrichment} />}
       {fields.length > 0 && (
         <section aria-labelledby="meta-h">
           <h2 id="meta-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
