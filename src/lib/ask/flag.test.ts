@@ -24,19 +24,19 @@ describe("the Ask flag", () => {
     expect(askBlocksOn("on", undefined, "enforce")).toBe(false);
     expect(askBlocksOn("on", "on", "report")).toBe(false);
     expect(askBlocksOn("on", "on", "enforce")).toBe(true);
-    expect(askModeLine(askMode(undefined, "on", "enforce", undefined, "on"))).toContain("It shows the lists it reads as tables the app draws (ASK_BLOCKS=on).");
-    expect(askModeLine(askMode("on", "on", "enforce", undefined, undefined))).toContain("Its tables come on with ASK_BLOCKS=on.");
-    expect(askModeLine(askMode(undefined, undefined, undefined, undefined, "on"))).toBe("Ask is off on this site. It comes on with ASK=on and CSP=enforce.");
+    expect(askModeLine(askMode(undefined, "on", "enforce", undefined, "on"))).toContain("It shows the lists it reads as tables the app draws.");
+    expect(askModeLine(askMode("on", "on", "enforce", undefined, undefined))).toContain("Its tables come on when whoever runs the server switches them on.");
+    expect(askModeLine(askMode(undefined, undefined, undefined, undefined, "on"))).toBe("Ask is off on this site. Whoever runs the server turns it on.");
   });
 
   it("names what Ask does on Settings › System, and the switch for the next thing", () => {
     expect(askMode(undefined, undefined, undefined, undefined)).toEqual({ mode: "off", marked: "run", blocks: false });
-    expect(askModeLine(askMode(undefined, "on", undefined))).toBe("Ask is off on this site. It comes on with ASK=on and CSP=enforce.");
+    expect(askModeLine(askMode(undefined, "on", undefined))).toBe("Ask is off on this site. Whoever runs the server turns it on.");
     expect(askMode("on", "on", "enforce").mode).toBe("acts");
     // ASK_ACTS alone turns nothing on.
     expect(askMode("on", undefined, "enforce").mode).toBe("off");
-    expect(askModeLine(askMode(undefined, "on", "enforce"))).toContain("changes nothing. Its changes come on with ASK_ACTS=on");
-    expect(askModeLine(askMode("on", "on", "enforce", undefined))).toContain("its changes still run, and each says so on the record");
-    expect(askModeLine(askMode("on", "on", "enforce", "cards"))).toContain("every change goes on a card (ASK_ACTS_MARKED=cards)");
+    expect(askModeLine(askMode(undefined, "on", "enforce"))).toContain("changes nothing. Its changes come on when whoever runs the server switches Ask changes on.");
+    expect(askModeLine(askMode("on", "on", "enforce", undefined))).toContain("the change still runs and the record says so");
+    expect(askModeLine(askMode("on", "on", "enforce", "cards"))).toContain("every change goes on a card.");
   });
 });

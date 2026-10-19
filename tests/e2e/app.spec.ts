@@ -64,6 +64,37 @@ test("People, Settings and My feedback", async ({ page }, testInfo) => {
   }
 });
 
+test("approving a retention value warns what it deletes first", async ({ page }, testInfo) => {
+  // D-255. Approving is what lets the nightly cleanup delete, so the warning comes before the act, and its way out changes nothing.
+  await visit(page, "/policy?group=retention");
+  const row = page.locator('[id="retention.review_links_days"]');
+  await row.getByRole("button", { name: /^Approve/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Approve/ }).click();
+  const warning = page.getByRole("alertdialog", { name: /^Delete unanswered review links after 30 days\?$/ });
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText("for good");
+  await checkA11y(page, "/policy (retention warning)", testInfo);
+  await warning.getByRole("button", { name: "Keep it waiting" }).click();
+  await expect(warning).toBeHidden();
+  await expect(row.getByRole("button", { name: /^Approve/ })).toBeVisible();
+});
+
+test("changing the team's time zone asks first, and keeping it changes nothing", async ({ page }) => {
+  // D-255. The team's zone moves everyone's dates, so it reads back before it saves.
+  await visit(page, "/settings");
+  const zone = page.locator("#team_zone");
+  const before = await zone.innerText();
+  const other = before.includes("Eastern") ? "Pacific" : "Eastern";
+  await zone.click();
+  await page.getByRole("option", { name: other, exact: true }).click();
+  const ask = page.getByRole("alertdialog", { name: `Change the team's time zone to ${other}?` });
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: /^Keep / }).click();
+  await expect(ask).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#team_zone")).toContainText(before.trim());
+});
+
 test("Ask opens and closes", async ({ page }, testInfo) => {
   await visit(page, "/today");
   await page.getByRole("button", { name: /^Ask/ }).click();

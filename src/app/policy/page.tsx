@@ -3,7 +3,7 @@ import { getDb } from "@/lib/domain/db";
 import { editorFor } from "@/lib/policy/values";
 import { policyPage } from "@/lib/policy/policy-page";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { approvePolicyAction, changePolicyAction, resetPolicyAction } from "./actions";
+import { approvePolicyAction, changePolicyAction, resetPolicyAction, retentionPreviewAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Policy · Signet" };
@@ -18,7 +18,7 @@ export default async function PolicyPage() {
   await showViewerTimes();
   const rows = policyPage(getDb());
   const edit = (await seesSuperAdminEdits())
-    ? { editors: Object.fromEntries(rows.map((r) => [r.path, editorFor(r.path)])), approve: approvePolicyAction, change: changePolicyAction, reset: resetPolicyAction, me: (await me()).name }
+    ? { editors: Object.fromEntries(rows.map((r) => [r.path, editorFor(r.path)])), approve: approvePolicyAction, change: changePolicyAction, reset: resetPolicyAction, previewRetention: retentionPreviewAction, me: (await me()).name }
     : null;
   return <PolicyView rows={rows} edit={edit} />;
 }
