@@ -11,6 +11,7 @@ import { draftRunReads, type DraftReadLine } from "@/lib/draft/reads";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
 import { conditionsForUse } from "@/lib/library/entry-acts";
+import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -93,6 +94,8 @@ export interface ItemEvidence {
     conditions: string | null;
     /** D-141: why the entry is restricted, in words, or null. */
     restricted: string | null;
+    /** Its cleanup flags, open and settled, with names (none on an expert reply). */
+    cleanup: CleanupLine[];
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -387,6 +390,7 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
       conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
       restricted: mark ? restrictedWords(mark) : null,
+      cleanup: reply ? [] : entryCleanup(db, c as typeof content_items.$inferSelect, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]))),
     },
   };
   if (!response_item_id) return out;

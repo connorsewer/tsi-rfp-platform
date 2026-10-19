@@ -1,6 +1,5 @@
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
-import { oneClientMark, oneClientRead } from "@/lib/library/one-client-read";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
@@ -25,6 +24,9 @@ import { Tip } from "@/components/tsi/tip";
 type Item = ContentDetail["item"];
 
 import { TrustChip } from "../trust-chip";
+import { CleanupFlags } from "../cleanup-flags";
+import type { CleanupLine } from "@/lib/library/cleanup-record";
+import { cn } from "@/lib/utils";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { ReqLabel } from "@/components/tsi/req-label";
@@ -439,9 +441,10 @@ const QUALITY_WORDS: Record<string, string> = {
 };
 
 /** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
-function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: React.ReactNode }) {
+function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes | null; unfold?: React.ReactNode; lines?: CleanupLine[] }) {
   // No heading over nothing, e.g. a quality mark the page has no words for.
-  if (!r.duplicate_of && !r.variants.length && !r.conflicts.length && !r.facts.length && !r.family && !r.quality.some((q) => QUALITY_WORDS[q])) return null;
+  const details = !!r && !!(r.duplicate_of || r.variants.length || r.conflicts.length || r.facts.length || r.family || r.quality.some((q) => QUALITY_WORDS[q]));
+  if (!details && !lines.length) return null;
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
       {x.title.trim().replace(/[.?!:;]+$/, "")}
@@ -452,7 +455,9 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
       <h2 id="refine-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
         Library cleanup
       </h2>
-      <ul className="flex flex-col gap-1.5">
+      <CleanupFlags lines={lines} />
+      {r && details && (
+      <ul className={cn("flex flex-col gap-1.5", lines.length > 0 && "mt-3 border-t border-border pt-3")}>
         {r.duplicate_of && (
           <li>
             Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
@@ -506,6 +511,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
             </li>
           ))}
       </ul>
+      )}
     </section>
   );
 }
@@ -649,15 +655,6 @@ function usageWords(item: { usage_count: number | null; origin: string }, lead =
   return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
 }
 
-/** "Yes, read from its words; drafting ranks it lower" or "No, marked by Neil Kerr": the word that counts and whose it is. */
-function OneClientWords({ metadata, contentHash, roster }: { metadata: unknown; contentHash: string; roster: Map<string, string> }) {
-  const mark = oneClientMark(metadata);
-  const read = oneClientRead(metadata, contentHash);
-  if (!mark) return read ? <span className="text-pretty">Yes, the tagging pass read it so. Drafting ranks it lower.</span> : missing("No");
-  const by = mark.by ? `marked by ${actorName(mark.by, roster)}` : "marked in the app";
-  return <span className="text-pretty">{mark.value ? `Yes, ${by}. Drafting ranks it lower.` : `No, ${by}${read ? " over the tagging pass's read" : ""}.`}</span>;
-}
-
 export function SideFacts({
   item,
   roster,
@@ -665,6 +662,7 @@ export function SideFacts({
   tags,
   cadence,
   refine,
+  cleanup,
   unfold,
   recheck,
   alsoReview = [],
@@ -678,6 +676,8 @@ export function SideFacts({
   /** The policy's recheck cadence for the entry's topics, and its next date. */
   cadence?: { months: number; due: string | null; overdue: boolean };
   refine?: RefineNotes | null;
+  /** Every cleanup flag on the entry, open and settled. */
+  cleanup?: CleanupLine[];
   unfold?: React.ReactNode;
   /** The in-place editor for the recheck date and cadence, for a person who can change them. */
   recheck?: React.ReactNode;
@@ -695,7 +695,6 @@ export function SideFacts({
   const stale = stalenessOf(item);
   const used = usageWords(item, "");
   const mark = restrictedOf(item.metadata);
-  const oneClientShown = !!oneClientMark(item.metadata) || oneClientRead(item.metadata, item.content_hash);
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
@@ -752,13 +751,8 @@ export function SideFacts({
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
-          {/* Rule 7: "No" is the norm for both, so a row shows only when it is set; the acts share one line. */}
+          {/* Rule 7: "No" is the norm, so the row shows only when it is set. One client is a cleanup line below, with who marked it and when; the acts share one line. */}
           {mark && <Fact k="Restricted"><span className="text-pretty">Yes, {restrictedWords(mark)}</span></Fact>}
-          {oneClientShown && (
-            <Fact k="One client">
-              <OneClientWords metadata={item.metadata} contentHash={item.content_hash} roster={roster} />
-            </Fact>
-          )}
           {(restricted || oneClient) && (
             <>
               <dt className="sr-only">Marks on this entry</dt>
@@ -770,7 +764,7 @@ export function SideFacts({
           )}
         </dl>
       </section>
-      {refine && <RefineFacts id={item.content_item_id} r={refine} unfold={unfold} />}
+      <RefineFacts id={item.content_item_id} r={refine ?? null} unfold={unfold} lines={cleanup} />
       {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
       {fields.length > 0 && (
         <section aria-labelledby="meta-h">
