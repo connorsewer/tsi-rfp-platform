@@ -181,10 +181,12 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     proposalNow ? (
                       <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     ) : (
-                      // Before pursue, the step that opens the proposal is Decision's; after it, Plan's confirm card.
+                      // The step that opens the proposal (proposalClosed): before pursue it is Decision's; after it, Plan's tier or confirm card.
                       !closed &&
                       (stageOfState(frame.rfp.lifecycle_state) === "triage" ? (
                         <TextLink href={`/rfps/${rfp_id}/decision`} className="w-fit text-meta">Record the pursue decision</TextLink>
+                      ) : frame.rfp.lifecycle_state === "planning" ? (
+                        <TextLink href={`/rfps/${rfp_id}/plan#tier-h`} className="w-fit text-meta">Set the support tier</TextLink>
                       ) : (
                         <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
                       ))
