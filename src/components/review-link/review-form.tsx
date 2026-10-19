@@ -76,7 +76,11 @@ export function ReviewLinkForm({
   const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
 
   const others = ACTIONS.filter((a) => a[0] !== "approve_accurate");
-  const order = unsupportedFirst ? [ACTIONS[4], ...others.filter((a) => a[0] !== "mark_unsupported")] : others;
+  // D-253: with a blocked claim, nothing here approves; the edit is a new version the checks read again.
+  const offered = blocked
+    ? others.filter((a) => a[0] !== "approve_with_conditions").map(([v, t]) => [v, v === "edit_and_approve" ? "Change the wording" : t] as const)
+    : others;
+  const order = unsupportedFirst ? [ACTIONS[4], ...offered.filter((a) => a[0] !== "mark_unsupported")] : offered;
   const reasonRequired = action !== "" && action !== "approve_accurate";
   const missing =
     action === ""
@@ -197,7 +201,6 @@ export function ReviewLinkForm({
               <span className="flex-1">{text}</span>
             </label>
           ))}
-          {!blocked && (
           <button
             type="button"
             onClick={() => {
@@ -206,9 +209,8 @@ export function ReviewLinkForm({
             }}
             className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
           >
-            Back: it looks right
+            {blocked ? "Back" : "Back: it looks right"}
           </button>
-          )}
         </fieldset>
       )}
 

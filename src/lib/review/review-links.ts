@@ -217,7 +217,7 @@ export type RecordResult = { ok: true; request: ReviewRequestRow; message: strin
  * Records the reviewer's disposition. The actor is always the named reviewer on the request,
  * whoever holds the link. A reason is required for every action except a plain approve; an
  * edit needs its text and a change rationale. An answer edit writes a new version (never an
- * approval), and a plain approve is refused while our checks block a claim in the answer (D-253); a library edit writes the entry's next version and never promotes it to trusted.
+ * approval), and an approve, plain or with conditions, is refused while our checks block a claim in the answer (D-253); a library edit writes the entry's next version and never promotes it to trusted.
  */
 export function recordReview(
   db: Db,
@@ -242,9 +242,10 @@ export function recordReview(
   if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
   if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions this answer ships under." };
   if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
-  // D-253: an expert can't approve the words as written while our checks block a claim in them; the requester clears it in Signet.
-  if (action === "approve_accurate" && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
-    return { ok: false, message: "Our checks blocked a claim in this answer, so it can't be approved as written. Tell us what to change; the person who sent the link clears it in Signet." };
+  // D-253: an expert can't approve the words, as written or with conditions, while our checks block a claim in them; the
+  // requester clears it in Signet. Changing the wording stays open: the new version is checked again before anyone approves it.
+  if ((action === "approve_accurate" || action === "approve_with_conditions") && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
+    return { ok: false, message: "Our checks blocked a claim in this answer, so it can't be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
 
   const request = link.request;
   const reviewer = request.reviewer_person_id;
