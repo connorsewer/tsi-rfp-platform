@@ -334,6 +334,23 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // The search box shows the words, so the count doesn't repeat them (and isn't cut short beside it).
   const shownCount = searching && !search ? "Searching" : hitMap ? countGrouped(view.length, "match", "matches") : countGrouped(view.length, "entry", "entries");
 
+  // The reading list has no header row, so its pick-all box starts both toolbars (the table keeps its own),
+  // and it reads as the table's does: ticked when every entry shown is picked, a dash when some are.
+  const pickedShown = useMemo(() => view.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0), [view, picked]);
+  const allShown = view.length > 0 && pickedShown === view.length;
+  const pickAllBox =
+    canWrite && !asTable && view.length > 0 ? (
+      <Tip text={allShown ? "Unpick all (Shift X)" : `Pick all ${fmt(view.length)} shown (Shift X)`}>
+        <Checkbox
+          aria-label={allShown ? "Unpick every entry shown" : `Pick all ${fmt(view.length)} entries shown`}
+          checked={allShown}
+          indeterminate={pickedShown > 0 && !allShown}
+          onCheckedChange={() => pickAll()}
+          className="size-3.5 shrink-0 cursor-pointer after:hidden [&_svg]:size-3 @max-xl:hidden"
+        />
+      </Tip>
+    ) : null;
+
   const searchBox = (hideNarrow: boolean) => (
     <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
@@ -421,6 +438,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
+                {pickAllBox}
                 {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
                   {countGrouped(picked.size, "entry", "entries")} picked
@@ -470,12 +488,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
             <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
-              {/* The reading list has no header row, so its pick-all box starts the toolbar (the table keeps its own). */}
-              {canWrite && !asTable && view.length > 0 && (
-                <Tip text={`Pick all ${fmt(view.length)} shown (Shift X)`}>
-                  <Checkbox aria-label={`Pick all ${fmt(view.length)} entries shown`} checked={false} onCheckedChange={() => pickAll()} className="size-3.5 shrink-0 cursor-pointer after:hidden [&_svg]:size-3 @max-xl:hidden" />
-                </Tip>
-              )}
+              {pickAllBox}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (

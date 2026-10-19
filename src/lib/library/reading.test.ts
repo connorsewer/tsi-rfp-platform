@@ -39,6 +39,8 @@ describe("openingOf", () => {
     // A first line that is a sentence, or the whole answer, stays as written.
     expect(openingOf("TSI accepts payments.\nBy mail or phone.", "Payments")).toBe("TSI accepts payments. By mail or phone.");
     expect(openingOf("Supplier Diversity", "Supplier Diversity")).toBe("Supplier Diversity");
+    // Words, not letters: "Art" doesn't repeat "parts".
+    expect(openingOf("Art\nTSI sources parts locally.", "Describe your parts suppliers")).toBe("Art. TSI sources parts locally.");
   });
 
   it("cuts a long answer at a word, with an ellipsis", () => {

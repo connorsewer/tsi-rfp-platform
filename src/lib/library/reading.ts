@@ -70,7 +70,8 @@ function withHeading(text: string, title?: string): string {
   if (!rest.trim() || head.length > 70 || head.split(" ").length > 9 || /[.!?:;]|\d/.test(head)) return text;
   const h = words(head);
   const q = title ? words(titleParts(title).question) : "";
-  if (h && q && (q.includes(h) || h.includes(q))) return rest;
+  // Whole words only: "Art" isn't in "Describe your parts suppliers".
+  if (h && q && (` ${q} `.includes(` ${h} `) || ` ${h} `.includes(` ${q} `))) return rest;
   return `${head}.\n${rest}`;
 }
 
