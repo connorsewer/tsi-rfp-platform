@@ -162,6 +162,8 @@ No policy value changes. They stay pending until they are approved, and this rep
 
 A PR that changes what Ask reads (a page's view, a loader, a tool, a prompt) changes its stored replays, and CI names the scenarios to re-record. Re-record them with `npx tsx scripts/eval-ask.ts --live --cap 1 --only <the ids CI names>` (about $0.25) and commit the replays. Only a session with model spend can run it; a session without it asks the coordinator to route the run. A dependency bump of the AI SDK provider packages or the MCP SDK (Dependabot's included) changes what Ask reads too, so whoever merges it owes the re-record. How the replays are keyed and scored is in `docs/evals/ask.md`.
 
+Re-record once, in the merge slot, after the last merge of `main`: a re-record before that goes stale when `main` moves, and a large one costs $4 to $6 and over an hour. While the PR waits for its turn, it stays a draft with stale replays; don't push a head you know is red to a ready PR. A re-record or a queue wait gets a status line before it starts and every 20 minutes while it runs, so a long run doesn't read as a stalled thread.
+
 ## Model currency
 
 A scheduled routine checks the providers' model lists against `MODEL_CATALOG` (`src/lib/ai-gateway/settings.ts`) and opens a catalog PR with an eval comparison when something new appears. The routine runs in the Claude project, outside this repo: there is no workflow for it under `.github/`. The project coordinator owns it. It never switches the models production uses; that is Connor's call.
