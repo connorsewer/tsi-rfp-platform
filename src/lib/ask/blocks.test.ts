@@ -153,6 +153,8 @@ describe("a table (B-05: cell truth and row visibility)", () => {
   });
 
   it("is only as wide as page_read: with sign-in on, each person's Today is their own", async () => {
+    // Read Today on the fixture's clock: W1's practice RFP (D-132) is due 14 days after the seed, so on the real clock it closes once that date passes.
+    vi.useFakeTimers({ now: ASK_FIXTURE_NOW, toFake: ["Date"] });
     // With sign-in off (the demo), Today is the team's queue: every block is page_read's rows, the same for everyone.
     vi.stubEnv("SIGN_IN", "off");
     const team = await pageRows("SA", "/today", "acts");
@@ -192,6 +194,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
       // A viewer has no acts, so no table.
       expect(opens.V).toEqual([]);
     } finally {
+      vi.useRealTimers();
       vi.unstubAllEnvs();
     }
   });
