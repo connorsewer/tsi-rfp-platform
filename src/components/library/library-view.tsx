@@ -28,7 +28,6 @@ import { ColumnsMenu, SortMenu } from "./table-menus";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
-import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
