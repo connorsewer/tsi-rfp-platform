@@ -11,7 +11,7 @@ import { isActionRefusal } from "@/lib/actions/refusal";
 import { REFUSALS, sentence } from "@/lib/actions/refusals";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ask_files, content_items, document_imports, domain_owners, intake_events, package_items, people, proposed_changes, requirements, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import { NO_MARKERS } from "@/lib/export/upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "@/lib/export/word";
 import { contentHash } from "@/lib/library/edit";
@@ -47,6 +47,7 @@ vi.mock("@/lib/intake/auto-classify", async (importOriginal) => ({
 
 const LIBRARY = REGISTRY.library_add_document as unknown as ActionDef;
 const LIBRARY_COPY = REGISTRY.library_upload_copy as unknown as ActionDef;
+const PROPOSAL = REGISTRY.library_add_proposal as unknown as ActionDef;
 const RFP_COPY = REGISTRY.rfp_upload_edited_copy as unknown as ActionDef;
 const EMAILS = REGISTRY.intake_import_emails as unknown as ActionDef;
 const PERSON_FILE = REGISTRY.person_add_file as unknown as ActionDef;
@@ -227,6 +228,37 @@ async function plainDocx(): Promise<Buffer> {
   zip.file("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Retyped answers.</w:t></w:r></w:p></w:body></w:document>');
   return zip.generateAsync({ type: "nodebuffer" });
 }
+
+describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
+  async function response() {
+    const zip = new JSZip();
+    const q = (text: string) => `<w:p><w:pPr><w:pStyle w:val="TSIQuestionNumber"/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    const a = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    zip.file("[Content_Types].xml", `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`);
+    zip.file("word/document.xml", `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>${q("Describe your call centers.")}${a("Three US call centers staffed by trained agents answer patient calls from eight to eight.")}${q("State your pricing.")}${a("Pricing is 18 percent.")}</w:body></w:document>`);
+    return zip.generateAsync({ type: "nodebuffer" });
+  }
+
+  it("goes on a card that names the buyer, the day and the answers in it, and the press keeps them for From RFPs without touching an entry", async () => {
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.docx", await response());
+    const input = { file_id, buyer: "Denver Health", sent_on: "2026-10-01" };
+    const card = await mintCard(db, PROPOSAL, WENDY, input);
+    expect(card).toMatchObject({ ok: true, says: expect.stringMatching(/^Add "TSI Response to Denver Health\.docx" \(\d+ KB\) as the proposal sent to "Denver Health" on 2026-10-01: 1 answer matched against the library\./), from: "ask_file" });
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+
+    const ran = await runAction(PROPOSAL, WENDY, input, { db });
+    expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
+    expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
+    expect(db.select().from(content_items).all()).toEqual([]);
+  });
+
+  it("is refused for a file that isn't a Word response, and for another person's file, before anything is kept", async () => {
+    expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toMatch(/\.docx/);
+    const theirs = attach("will.two", "theirs.docx", await response());
+    for (const r of [await mintCard(db, PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }), await runAction(PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }, { db })]) expect(said(r)).toBe(missing);
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+  });
+});
 
 describe("uploading the library's edited copy (library_upload_copy)", () => {
   async function editedCopy() {

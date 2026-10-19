@@ -85,7 +85,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
       : c.source === "shipped_answer"
-        ? `Sent to ${c.rfp_name}${c.at ? ` ${monthYear(c.at)}` : ""}`
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${c.bid ? shortDate(c.at) : monthYear(c.at)}` : ""}`
         : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
@@ -308,11 +308,18 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
     setGone((g) => new Set(g).add(id));
   };
   // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
+  // D-254: a proposal a person added is one bid, so its answers sit under it.
   const byRfp = new Map<string, { key: string; rfp_id: string | null; rfp_name: string; items: InboxCandidate[] }>();
   for (const c of candidates) {
     if (gone.has(c.id)) continue;
-    const key = c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
-    const g = byRfp.get(key) ?? (c.source === "shipped_answer" ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] } : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
+    const key = c.bid ? `bid:${c.bid}` : c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
+    const g =
+      byRfp.get(key) ??
+      (c.bid
+        ? { key, rfp_id: c.rfp_id, rfp_name: `Proposal sent to ${c.rfp_name}${c.at ? `, ${shortDate(c.at)}` : ""}`, items: [] }
+        : c.source === "shipped_answer"
+          ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] }
+          : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
     g.items.push(c);
     byRfp.set(key, g);
   }
@@ -327,7 +334,7 @@ export function InboxReview({ candidates, decide, lead, batched }: { candidates:
         return (
           <Card
             key={g.key}
-            id={`rfp-${g.key}`}
+            id={`rfp-${g.key.replace(/[^\w-]+/g, "-")}`}
             title={
               g.rfp_id ? (
                 <Link href={`/rfps/${g.rfp_id}`} className="hover:underline focus-visible:focus-ring">

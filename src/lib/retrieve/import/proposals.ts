@@ -96,7 +96,7 @@ export async function parseProposalXml(xml: string, numbering?: Numbering, links
   return out;
 }
 
-async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
+export async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const r = spawnSync("unzip", ["-p", docxPath, "word/document.xml"], { encoding: "utf8", maxBuffer: 400 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`Could not read ${docxPath}: ${(r.stderr || "").trim().slice(0, 300) || "no detail"}`);
@@ -104,7 +104,7 @@ async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]> {
 }
 
 /** When the file was last saved, from its own properties (YYYY-MM-DD), or null. */
-function docxSavedOn(docxPath: string): string | null {
+export function docxSavedOn(docxPath: string): string | null {
   const r = spawnSync("unzip", ["-p", docxPath, "docProps/core.xml"], { encoding: "utf8" });
   return /<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})/.exec(r.stdout ?? "")?.[1] ?? null;
 }
@@ -138,11 +138,18 @@ export function bidOf(relPath: string): ProposalBid {
   const folders = parts.slice(canada ? 2 : 1).filter((p) => !INNER_FOLDER.test(p) && !/raw/i.test(p));
   const buyer = folders[0] ?? (canada ? (parts[1] ?? sector) : sector);
   const bid_key = [...parts.slice(0, canada ? 2 : 1), buyer].join("/");
-  const name = `${file} ${relPath}`;
-  const entity: Entity = /vetvantage/i.test(name) ? "VETVANTAGE" : /\bUAS\b/.test(name) || /^uas$/i.test(sector) ? "UAS" : /debtnext/i.test(name) ? "DEBTNEXT" : canada ? "TSI_CANADA" : "TSI";
+  return { bid_key, buyer, sector, ...brandOf(`${file} ${relPath}`, sector) };
+}
+
+/**
+ * The brand a response is for, from its file name (and the download's top folder, when there is one),
+ * and the line of business that brand or folder settles. Otherwise null rather than a guess.
+ */
+export function brandOf(name: string, sector = ""): { entity: Entity; line_of_business: LineOfBusiness | null } {
+  const entity: Entity = /vetvantage/i.test(name) ? "VETVANTAGE" : /\bUAS\b/.test(name) || /^uas$/i.test(sector) ? "UAS" : /debtnext/i.test(name) ? "DEBTNEXT" : /^tsi canada$/i.test(sector) ? "TSI_CANADA" : "TSI";
   const line_of_business: LineOfBusiness | null =
     entity === "VETVANTAGE" ? "VETVANTAGE" : entity === "DEBTNEXT" ? "DEBTNEXT" : entity === "TSI_CANADA" ? "TSI_CANADA" : entity === "UAS" ? "LOAN_SERVICING" : /^healthcare/i.test(sector) ? "HCRCM" : null;
-  return { bid_key, buyer, sector, entity, line_of_business };
+  return { entity, line_of_business };
 }
 
 /** A file that is TSI's own response, by its name. Pricing, forms and the buyer's documents are not. */

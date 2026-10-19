@@ -14,6 +14,7 @@ import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
+import { addSubmittedProposal, BUYER_MAX, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
@@ -67,6 +68,29 @@ function libraryPreview(db: Db, actor_id: string, i: LibraryInput): Preview {
     shows: { file: viewOf(file), title: facts.title, type: DOC_TYPE_LABELS[facts.doc_type], on: where, entity: facts.entity, valid_through: facts.valid_through, replaces: replaced ? { id: replaced.id, title: replaced.title } : null },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16), ...(replaced ? { [`content_items:${replaced.id}`]: replaced.version } : {}) },
     // The file's name, and a title read from it, came with the file.
+    from: "ask_file",
+  };
+}
+
+type ProposalInput = { file_id: string; buyer: string; sent_on?: string | null };
+
+/** D-254: the proposal read as the Library's Add a submitted proposal reads it, before anything is kept. */
+async function proposalPreview(db: Db, actor_id: string, i: ProposalInput): Promise<Preview> {
+  const file = ownFile(db, actor_id, i.file_id);
+  if (!file) return refusal("ask_file_missing");
+  const problem = proposalFileProblem(file.name, file.size_bytes);
+  if (problem) return nope(problem);
+  const bytes = fileBytes(file);
+  if (!bytes) return refusal("ask_file_missing");
+  const read = await readSubmittedProposal(bytes);
+  if ("error" in read) return nope(read.error);
+  const facts = proposalFacts(db, i, read);
+  if ("error" in facts) return nope(facts.error);
+  return {
+    says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}: ${count(read.pieces.length, "answer")} matched against the library. Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
+    shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, answers: read.pieces.length, pricing_left_out: read.pricing, rfp: facts.rfp },
+    versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
+    // The file's name and its words came with the file.
     from: "ask_file",
   };
 }
@@ -216,6 +240,38 @@ export const ASK_FILE_ACTIONS = {
       if (!buffer) return refusal("ask_file_missing");
       const r = await addLibraryDocument(db, { file_name: file.name, buffer, actor_id: principal.actor_id, title: i.title, doc_type: i.doc_type, entity: i.entity, valid_through: i.valid_through, replaces: i.replaces });
       return r.ok ? { ok: true as const, message: r.message, content_item_id: r.id } : nope(r.message);
+    },
+  }),
+
+  /** D-254 through Ask: the Library's Add a submitted proposal, on a Word response the person attached. */
+  library_add_proposal: defineAction({
+    name: "library_add_proposal",
+    title: "Add a submitted proposal",
+    describe:
+      "Matches a Word response TSI already sent, which the person attached, to the library, as the Library's Add a submitted proposal does.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      file_id,
+      buyer: z.string().trim().min(1).max(BUYER_MAX).describe("The buyer the proposal went to, in the person's words."),
+      sent_on: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .nullish()
+        .describe("The day it was sent, as YYYY-MM-DD, or null to use the day the file was last saved."),
+    }),
+    preview: (i, { db, principal }) => proposalPreview(db, principal.actor_id, i),
+    lasting: "The proposal's answers stay with its bid, and each new or reworded one waits in From RFPs until a person adds it or dismisses it.",
+    refresh: () => ["/content", "/content/inbox"],
+    run: async (i, { db, principal }) => {
+      const p = await proposalPreview(db, principal.actor_id, i);
+      if ("ok" in p) return p;
+      const file = ownFile(db, principal.actor_id, i.file_id)!;
+      const buffer = fileBytes(file);
+      if (!buffer) return refusal("ask_file_missing");
+      const r = await addSubmittedProposal(db, { file_name: file.name, buffer, buyer: i.buyer, sent_on: i.sent_on, actor_id: principal.actor_id, via: "ask" });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
     },
   }),
 

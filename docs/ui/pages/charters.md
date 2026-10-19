@@ -121,7 +121,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line, once ("1 approved · 72 unreviewed · 1 stale").
   - Facet sidebar (Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
   - Full-bleed table: Title, Trust, Topic, Line of business, Used.
-- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" is in the Add menu. "Draft an answer" is a button beside Add (D-251), not a tab.
+- **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" and "Add a submitted proposal" are in the Add menu; what a proposal offers is decided on From RFPs. "Draft an answer" is a button beside Add (D-251), not a tab.
 - **Budget at 1280:** One facts line and one count line above the toolbar, never "78" more than once. Five columns; Topic and Line of business drop before Title truncates. Trust is a quiet word for the majority, a chip for exceptions.
 
 ### Library entry · `/content/[id]`
@@ -159,12 +159,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** List about 320 px, one filter control. The decision form is compact: choices with a description on the selected one only, a Why field, "Records as", the button. One primary. Empty filters (a count of 0) are not drawn.
 
 ### Library: From RFPs · `/content/inbox`
-- **Job:** Decide whether answers written in an RFP join the library.
-- **Who, how often:** Nikki, after an RFP is submitted.
+- **Job:** Decide whether answers written in an RFP, or in a proposal added from the Library (D-254), join the library.
+- **Who, how often:** Nikki, after an RFP is submitted; the person who added a proposal, after adding it.
 - **Primary act:** Edit to add. When a claim blocks it, the blocker is shown first and the press explains; Reject is a ghost act.
 - **Regions, in order:**
   - Title row: From RFPs, "1 answer to decide", "Compare edits" as the title row's act, and when edits were last compared in the facts line.
-  - One card per RFP: band with the RFP name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
+  - One card per RFP or added proposal ("Proposal sent to Denver Health, Oct 1"): band with the name and count, the buyer's question, the checks that block (directly under the question), then the answer in a bounded block, then the acts.
 - **Not here:** The trust decision on an entry already in the library is To review. The explainer for the page is one line, or a Tip.
 - **Budget at 1280:** One card per RFP, content width equal to the other tabs. Blockers above the answer, not under it. One secondary and one ghost act per card; no loose line under the card.
 
