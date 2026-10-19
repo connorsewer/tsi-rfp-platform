@@ -15,6 +15,7 @@ import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
@@ -415,6 +416,14 @@ function ItemCard({ data }: { data: ItemEvidence }) {
             ["Length", `${i.length.toLocaleString()} characters`],
           ]}
         />
+        {i.cleanup.length > 0 && (
+          <section aria-labelledby="preview-cleanup-h" className="border-t border-border pt-3">
+            <h3 id="preview-cleanup-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+              Library cleanup
+            </h3>
+            <CleanupFlags lines={i.cleanup} />
+          </section>
+        )}
       </div>
       <div className="border-t border-border p-4">
         <div className="reading text-body leading-6">
