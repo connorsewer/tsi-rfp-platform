@@ -1,11 +1,8 @@
 import { CircleAlert, Inbox } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
-import { MailboxActions } from "@/components/intake/mailbox-actions";
-import { DecideOldest } from "@/components/intake/decide-oldest";
+import { IntakeHeader } from "@/components/intake/intake-header";
 import { label } from "@/components/rfp/labels";
-import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { estimatedClassifyCostUsd } from "@/lib/intake/classify-cost";
@@ -47,9 +44,8 @@ export default async function IntakePage() {
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
-      <PageHeader
+      <IntakeHeader
         className="shrink-0 px-4 pt-5 pb-3 @xl:px-6"
-        title="Intake"
         meta={
           <>
             {open.length === 0
@@ -60,18 +56,10 @@ export default async function IntakePage() {
             {unread > 0 ? ` · ${unread} not read yet` : ""}
           </>
         }
-        actions={
-          canWrite && (
-            <>
-              <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox}
-                unread={unread + failed}
-                perItemUsd={perItemUsd}
-              />
-              <NewIntakeDialog />
-            </>
-          )
-        }
-        primary={canWrite && <DecideOldest oldestId={oldest?.id ?? null} waiting={open.length} />}
+        canWrite={canWrite}
+        oldestId={oldest?.id ?? null}
+        waiting={open.length}
+        mailbox={{ source: { ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }, importEmails: importEmailFiles, checkMailbox, unread: unread + failed, perItemUsd }}
       />
       {failed > 0 && (
         <p role="status" className="mx-4 mb-3 flex max-w-measure @xl:mx-6 items-start gap-2 text-table text-pretty">

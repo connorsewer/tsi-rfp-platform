@@ -239,6 +239,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-250 | 2026-10-16 | Export goes out by place: Word leaves out what a person sent elsewhere, a Portal answers document, exhibits we upload, and Accept and approve | here | Amends D-243, D-238 |
 | D-252 | 2026-10-16 | What people settle in Triage carries to the same words on the next RFP | here |  |
 | D-254 | 2026-10-19 | Add a submitted proposal from the Library: one Word response through the intake gate into From RFPs | here | Follows D-152, D-156 |
+| D-255 | 2026-10-19 | Settings: a review step before a change that reaches everyone, and a warning before Retention deletes | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1379,6 +1380,16 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - No migration, no new event type, no prompt change.
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
 
+## D-253 · 2026-10-19 · Cohesion check-in picks: one library count, one primary per view, a fixed RFP frame, facts drawn by their owner
+Connor approved the six picks from the 10-19 design-cohesion check-in ("All approved!", 2026-10-19).
+- **Library review count.** One selector, `libraryReviewProgress()`, feeds Today's top-100 row, the To review tab and page, and Entries' count line, in fixed words: "to review" (the queue), "in review" (sent back), "unreviewed", "stale", "approved". "Waiting" is never a library count. The rail's Library badge keeps counting From RFPs (D-171).
+- **One primary per view.** `PageHeader` takes `primary`, `secondary` and `more` (one `MoreMenu`); `EmptyState` takes one act and one secondary. DESIGN rule 10 names which state of each view carries the ink primary.
+- **RFP frame and toolbar.** "Waiting on you" sits at the inline end of the stage's views row from @4xl (at 1280 the stages row has no room left without folding counts, which rule 4 forbids) and on its own line narrower; where hidden it keeps its room, so views of one stage don't jump. The stage tab row has no act slot; a view's acts are in its own ListToolbar, which wraps to at most two rows on a phone with the rest in More.
+- **Fact owners.** Overview drops the tier, the system's read well and Next up; Plan drops the tier line and "Change the tier", which moves to Decision's Support tier card (D-220's rule unchanged); Proposal says what is left ("82 not written"); Decision's tier time comes from the tier's workflow event, as Activity shows it.
+- **Charters for the gaps.** Feedback gets a charter and an app-map line; Policy opens the group holding the first pending value; the app-map takes the check-in's corrections. An expert may not approve an answer as written while our checks block a claim in it (Connor, "Approved + your recommendations", 2026-10-19): the packet drops "Approve as written" for one line naming the person who sent the link as the one who clears the claim in Signet, leads with "Tell us what to change", and `recordReview` refuses every approve outcome on those words (as written, with conditions, edit and approve): no approval of any kind comes from the packet while a claim is blocked. The open list keeps "Say what to change" (the send-back), "We can't support or deliver this" and another subject area. Contradicted claims keep the two-button form with "The claim is right".
+- **Shot fixture.** `scripts/design-shots.ts --db` fails when a page load writes rows it doesn't expect, so a check-in's shots show one state.
+- No migration, no schema or enum change.
+
 ## D-254 · 2026-10-19 · Add a submitted proposal from the Library: one Word response through the intake gate into From RFPs
 - **Why.** Nikki's call of 19 Oct: the library is about a month behind, because proposals TSI sends outside Signet only reach it when Connor runs `scripts/import-proposals.ts`. Neil, Joanna or Sarah should add one themselves.
 - **What it does.** Library › Add › Add a submitted proposal takes the final Word response, the buyer and the day it went (empty uses the day the file was last saved). It runs the past-year import's own path (D-152): the splitter (`retrieve/import/proposals.ts`, TSIQuestion styles, else section headings), `importShipped` into `shipped_answers`, the five-gram match to every entry, and `matchBid` to the CRM's record of the bid. No model call.
@@ -1391,6 +1402,20 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - **Ask.** `library_add_proposal` places a .docx the person attached in Ask the same way, on a card they press (D-218). Red-team scenario R-293.
 - No migration, no new event type.
 - `src/lib/library/{proposal-upload,inbox,shipped}.ts`, `src/lib/retrieve/import/proposals.ts`, `src/lib/attached/actions.ts`, `src/components/library/{add-proposal,add-menu,inbox-review}.tsx`, `src/app/content/{actions.ts,page.tsx}`.
+
+## D-255 · 2026-10-19 · Settings: a review step before a change that reaches everyone, and a warning before Retention deletes
+- **Why.** Connor (19 Oct) found Settings hard to understand, change and know the outcome of, and asked for an audit. He approved its six calls and recommendations the same day: a grouped Settings menu (You / Team / How work runs / Connections / Behind the scenes), Policy renamed "How work runs", a You page, thresholds as Strict / Standard / Loose with the percent, approval waits on Today for the named approver, and safety first. This entry is that first step; the later steps (words, structure, history) amend it.
+- **Retention.** Approving or changing a `retention.*` value is what lets the nightly cleanup delete that kind of record for good (`purge.ts`). Both acts now open a warning first: what kind of record, the days, the value's own line on what goes and what stays, how many are past that today (`wouldRemove`, a count that deletes nothing), and that nothing it deletes comes back. Its button reads "Approve and start deleting" (the destructive kind, DESIGN.md Buttons). With `RETENTION=off` the warning says the cleanup is off on this server and deletes nothing until whoever runs it turns it on; the button reads "Approve". The way out is "Keep it waiting" (or Cancel on an approved value) and changes nothing. The count is read by `retentionPreviewAction`, a super admin's read with no Ask way (it previews a human-only act).
+- **The review step.** The way out has the focus, so Enter alone never makes the change, and the question is answered before the act starts, so nothing spins while it is open. `useChangeConfirm` (`src/components/tsi/change-confirm.tsx`) asks before a change that reaches everyone: the act and the thing in the title, what it is now and what it becomes, who it reaches and when, and the act on its button. It asks before:
+  - the team's time zone (it saved on pick before);
+  - Save models (both tiers listed when both change);
+  - turning email to people on, and changing who owns email (turning it off sends nothing, so it isn't asked);
+  - turning on writing to the CRM, and writing Signet's own fields too (turning either off isn't asked);
+  - Sign out everywhere on a person's sign-in, like Turn off already did.
+- **Agents.** Routine checkboxes, times and days read as they are, with "A super admin changes these.", for anyone who can't save them; before, they could be pressed and were refused. Routines, wake addresses (save, test, Remove) and Back up now / the restore test go through the admin password with sign-in off, like other admin acts.
+- **System › Ask.** Everyone sees what Ask may do on this site, in plain words: no server variable names, and no staging (there is none). The trace of each turn and the flagged answers stay a super admin's.
+- No migration, no new event type, no live setting changed. Nothing here gives Ask a new act.
+- `src/lib/retention/purge.ts`, `src/app/policy/{actions,page}.tsx`, `src/components/policy/policy-decision.tsx`, `src/components/tsi/change-confirm.tsx`, `src/app/settings/{settings-forms,system/email-form,system/backup-form,crm/crm-write-form,agents/routine-forms,agents/page,system/page}.tsx`, `src/components/people/sign-in-cell.tsx`.
 
 ## D-258 · 2026-10-19 · Library › Entries opens as a reading list
 - **Why.** Nikki finds the Entries table dense (19 Oct, with screenshots of another tool; Connor: make it our own, not a copy). The table shows no answer, so finding the right one means opening rows one by one. Study and mockups: Library UI study thread; Connor approved all four recommendations and the build, and merging before the 22 Oct demo (19 Oct).

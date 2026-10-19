@@ -10,6 +10,8 @@ import type { CoverageLevel } from "@/lib/library/coverage-words";
 import type { RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useToolbarAct } from "@/components/tsi/list-toolbar";
 
 const LINK = cn(LINK_INLINE, "disabled:opacity-60");
 
@@ -28,15 +30,7 @@ export function LibraryCoverage({
   read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   onPick: (level: CoverageLevel) => void;
 }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const run = () =>
-    start(async () => {
-      const r = await read!(rfpId);
-      if (r.ok) toast(r.message);
-      else toast.error(r.message);
-      router.refresh();
-    });
+  const { pending, run } = useCoverageRead(rfpId, read);
 
   if (coverage?.running) {
     return (
@@ -82,6 +76,46 @@ export function LibraryCoverage({
       )}
     </span>
   );
+}
+
+function useCoverageRead(rfpId: string, read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const run = () =>
+    start(async () => {
+      const r = await read!(rfpId);
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      router.refresh();
+    });
+  return { pending, run };
+}
+
+/** The coverage the count line reads, in words, for the info tip that stands in for it in a narrow pane. */
+export function coverageWords(coverage: RequirementsData["coverage"]): string {
+  if (coverage?.running) return "Reading the library against each question.";
+  if (!coverage?.at) return "Library coverage not checked yet.";
+  const c = coverage.counts;
+  const total = c.approved + c.unreviewed_only + c.partial + c.none;
+  const rest = [c.unreviewed_only && `${c.unreviewed_only} only unreviewed`, c.partial && `${c.partial} partly`, c.none && `${c.none} with nothing`].filter(Boolean);
+  return `Library coverage: ${c.approved} of ${total} questions have an approved library answer${rest.length ? `; ${rest.join(", ")}` : ""}.`;
+}
+
+/**
+ * Check library coverage as an item in the list toolbar's More, where the count line folds its coverage into a tip
+ * (a narrow pane). Draws nothing in the row.
+ */
+export function CheckCoverageInMore({ rfpId, coverage, read }: { rfpId: string; coverage: RequirementsData["coverage"]; read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }> }) {
+  const { pending, run } = useCoverageRead(rfpId, read);
+  useToolbarAct(
+    () => (
+      <DropdownMenuItem disabled={pending} onClick={run}>
+        Check library coverage
+      </DropdownMenuItem>
+    ),
+    !!read && !coverage?.running,
+  );
+  return null;
 }
 
 const MARK: Partial<Record<CoverageLevel, string>> = {

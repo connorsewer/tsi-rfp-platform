@@ -3,7 +3,6 @@ import { monthDay, monthDayTime } from "@/lib/format/date";
 import { headers } from "next/headers";
 import { KeyRound } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { TextLink } from "@/components/tsi/text-link";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Advanced } from "@/components/tsi/advanced";
@@ -178,7 +177,8 @@ export default async function AgentsPage() {
 
         <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
-            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." action={canMake ? <TextLink href="#new-key">Make key</TextLink> : undefined} />
+            // Make key is New key's button just above; the empty card names it rather than offering it twice (rule 10: one entry per act).
+            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." body={canMake ? "Make one under New key." : undefined} />
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -250,7 +250,7 @@ export default async function AgentsPage() {
                       </div>
                       <div className="flex flex-col">
                         <p className="text-meta font-semibold text-muted-foreground">Playbooks</p>
-                        <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} />
+                        <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} canEdit={canEdit} />
                       </div>
                     </section>
                   );

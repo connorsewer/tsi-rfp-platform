@@ -67,6 +67,8 @@ import { firstName } from "@/lib/text/first-name";
 import { outlineSections, sectionName, sectionStates } from "@/lib/write/sections";
 import { threadsForYou } from "@/lib/comments/comments";
 import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
+import { libraryReviewProgress } from "@/lib/library/review-progress";
+import { reviewCount, topReviewLine } from "@/lib/library/progress";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -1345,37 +1347,27 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
   return text.length > 40 ? `${text.slice(0, 38).trimEnd()}…` : text;
 }
 
-/** Trust states that count as reviewed for the library review target. */
-export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
-
-/**
- * The top-100 review's pool: the most-used entries still in use. Archived, rejected and superseded
- * entries and folded duplicates are out of circulation, so they neither fill a slot nor count as done.
- */
-export const TOP100_POOL = sql`trust_status not in ('archived', 'rejected', 'superseded') and json_extract(metadata, '$.refine.duplicate_of') is null`;
-
 function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
-  const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
-  const reviewed = sql.join(REVIEWED.map((s) => sql`${s}`), sql`, `);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
   if (viewer.keeper) {
-    const top = n(sql`select count(*) as n from (select content_item_id from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100)`);
-    const done = n(sql`select count(*) as n from (select trust_status from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
+    // The one library review count (review-progress.ts), in its own words: To review shows the same numbers.
+    const progress = libraryReviewProgress(db);
+    const { size: top, reviewed: done } = progress.top;
     if (top > 0 && done < top) {
       return {
         id: "library_review:top100",
         kind: "library_review",
         title: done === 0 ? "Start the top-100 review" : "Continue the top-100 review",
-        objectLabel: `Library · ${done} of ${top} reviewed · ${waiting} waiting`,
+        objectLabel: `Library · ${topReviewLine(progress)}`,
         rfpId: null,
         rfpName: null,
         dueAt: target,
         dueLabel: "Weekly",
         group: "anytime",
-        evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
+        evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. The whole library has ${reviewCount(progress.toReview, "toReview")}.`,
         href: "/content/review?v=used",
         stage: "Library › To review",
         formKind: "library_review",

@@ -38,7 +38,7 @@ import { Morph } from "@/components/tsi/morph";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
-import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
@@ -976,8 +976,11 @@ export function DraftThisAnswer({
     { group: "Draft › Answers" },
   );
 
+  // Ask an expert stays open to the acts row's link while the person writes their own.
+  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   if (writing)
     return (
+      <>
       <WriteYourself
         key={seed ?? ""}
         initial={seed ?? ""}
@@ -989,9 +992,10 @@ export function DraftThisAnswer({
           clearSeed();
         }}
       />
+      {sheet}
+      </>
     );
 
-  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   const busy = (
     <p role="status" className="mt-4 inline-flex items-center gap-2 text-table text-activity">
       <Spinner className="size-4" />
@@ -1008,21 +1012,19 @@ export function DraftThisAnswer({
           className="py-6"
           title={heldWords ? (heldList ? "Drafting waits until this row\u2019s words are checked and its list is confirmed" : "Drafting waits until this row\u2019s words are checked against the scan") : "Drafting waits on the requirements list"}
           body={heldWords ? `This question was read from a scanned page of ${held}. It is drafted once someone checks its words against the page${heldList ? " and confirms that file's list" : ""}. You can still write it yourself or ask an expert.` : `This question was read from ${held}. It is drafted once someone confirms that file's list against the RFP. You can still write it yourself or ask an expert.`}
+          // Drafting is held, so there is no primary: the way to the blocker, then writing it yourself. Ask an expert is the acts row's link.
           action={
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" render={<Link href={heldWords ? `/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}` : `/rfps/${rfpId}/requirements`} />} nativeButton={false}>
-                {heldWords ? "Check the words on Requirements" : "Confirm the list on Requirements"}
+            <Button variant="outline" render={<Link href={heldWords ? `/rfps/${rfpId}/requirements?req=${encodeURIComponent(requirementId)}` : `/rfps/${rfpId}/requirements`} />} nativeButton={false}>
+              {heldWords ? "Check the words on Requirements" : "Confirm the list on Requirements"}
+            </Button>
+          }
+          secondary={
+            <Tip text="Write it yourself · W">
+              <Button variant="outline" onClick={() => setWriting(true)}>
+                <Pencil aria-hidden />
+                Write it yourself
               </Button>
-              <Tip text="Write it yourself · W">
-                <Button variant="outline" onClick={() => setWriting(true)}>
-                  <Pencil aria-hidden />
-                  Write it yourself
-                </Button>
-              </Tip>
-              <Button variant="outline" onClick={askNow}>
-                Ask an expert
-              </Button>
-            </div>
+            </Tip>
           }
         />
         {sheet}
@@ -1067,24 +1069,24 @@ export function DraftThisAnswer({
         className="py-6"
         title="No draft for this question yet"
         body="Drafting finds the library answers that match and writes only from those. When nothing in the library fits, write it yourself or ask an expert."
+        // Rule 10: Draft this answer is the primary and Write it yourself the one secondary; Ask an expert is the acts row's link.
         action={
           pending ? (
             busy
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <Tip text="Draft this answer · D">
-                <Button onClick={draft}>Draft this answer</Button>
-              </Tip>
-              <Tip text="Write it yourself · W">
-                <Button variant="outline" onClick={() => setWriting(true)}>
-                  <Pencil aria-hidden />
-                  Write it yourself
-                </Button>
-              </Tip>
-              <Button variant="outline" onClick={askNow}>
-                Ask an expert
+            <Tip text="Draft this answer · D">
+              <Button onClick={draft}>Draft this answer</Button>
+            </Tip>
+          )
+        }
+        secondary={
+          !pending && (
+            <Tip text="Write it yourself · W">
+              <Button variant="outline" onClick={() => setWriting(true)}>
+                <Pencil aria-hidden />
+                Write it yourself
               </Button>
-            </div>
+            </Tip>
           )
         }
       />
@@ -1096,6 +1098,20 @@ export function DraftThisAnswer({
       )}
       {sheet}
     </div>
+  );
+}
+
+/**
+ * Ask an expert on a question with no draft yet, as a quiet link in the question's acts row beside Ask
+ * the buyer and Comment (rule 10: the empty state keeps Draft this answer and Write it yourself). It opens
+ * the same sheet the empty state holds.
+ */
+export function AskExpertLink() {
+  const { ask } = useActs();
+  return (
+    <button type="button" onClick={() => ask()} className={LINK_ALONE}>
+      Ask an expert
+    </button>
   );
 }
 
