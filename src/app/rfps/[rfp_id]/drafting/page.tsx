@@ -20,6 +20,7 @@ import { encodeFlag } from "@/components/tsi/governance-map";
 import {
   ActionBar,
   ActsProvider,
+  AskExpertLink,
   DraftThisAnswer,
   EditableBody,
   type OverriddenFlag,
@@ -490,6 +491,8 @@ export default async function WriteAnswersPage({
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}
+                    {/* Rule 10: with no draft yet the empty state holds Draft this answer and Write it yourself; asking an expert is a quiet link here. A declined draft's card leads with it instead. */}
+                    {canWrite && !item && !declinedLine && r.response_type !== "file_upload" && <AskExpertLink />}
                     {canWrite && <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />}
                   </div>
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
