@@ -157,7 +157,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
             {facts}
           </>
         }
-        actions={
+        primary={
           canWrite && (
             <Tip text="Add RFP · N">
               <Button onClick={() => setAdding(true)}>

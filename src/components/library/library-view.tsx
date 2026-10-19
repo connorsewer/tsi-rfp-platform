@@ -1,11 +1,14 @@
 "use client";
 
-import { BookOpen, ChevronDown, FileOutput, Replace, Search } from "lucide-react";
+import { BookOpen, ChevronDown, FileDiff, FileOutput, Replace, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
+import Link from "next/link";
+import { useAddActs, type AddActsProps } from "./add-menu";
+import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
@@ -57,15 +60,18 @@ export interface LibraryViewProps {
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** The Add menu, rendered by the page with its server actions bound. */
-  newEntry?: React.ReactNode;
+  /** A writer's adding acts, with the page's server actions bound; they go in the header's More menu. */
+  adds?: AddActsProps | null;
+  /** The oldest Word upload with changes waiting, offered from the More menu. */
+  pendingChanges?: { href: string; count: number } | null;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, roster, nowIso, initialSearch, adds, pendingChanges, cleanup }: LibraryViewProps) {
   const router = useRouter();
+  const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -335,22 +341,34 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
             </>
           }
-          actions={
+          // Rule 10 and the Entries charter: opening an entry is the page's act, so no primary; Draft an answer is the one secondary (D-251), and adding and export are the More menu's.
+          secondary={
+            adds && (
+              <>
+                {addActs.dialogs}
+                <DraftAnswerLink />
+              </>
+            )
+          }
+          more={
             <>
-              {newEntry}
-              {/* With the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <DropdownMenu>
-                <Tip text={"Export"}><DropdownMenuTrigger className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
-                  <FileOutput aria-hidden className="size-3.5" />
-                  <span className="@max-3xl:sr-only">Export</span>
-                  <ChevronDown aria-hidden className="text-muted-foreground" />
-                </DropdownMenuTrigger></Tip>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
-                  {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
-                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown, whole library</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {pendingChanges && (
+                <DropdownMenuItem render={<Link href={pendingChanges.href} />}>
+                  <FileDiff aria-hidden />
+                  Review {pendingChanges.count} {pendingChanges.count === 1 ? "change" : "changes"} from Word
+                </DropdownMenuItem>
+              )}
+              {addActs.items}
+              {adds && <DropdownMenuSeparator />}
+              <DropdownMenuItem render={<a href={exportHref} download />}>
+                <FileOutput aria-hidden />
+                Export CSV, this view
+              </DropdownMenuItem>
+              {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
+              <DropdownMenuItem render={<a href="/content/export/markdown" download />}>
+                <FileOutput aria-hidden />
+                Export Markdown, whole library
+              </DropdownMenuItem>
             </>
           }
         />
@@ -367,7 +385,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
+          <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
