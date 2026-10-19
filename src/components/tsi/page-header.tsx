@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PageHint } from "@/components/shell/page-hint";
 import { PlaceTile } from "@/components/shell/place-tile";
+import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,15 +21,22 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 }
 
 /**
- * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its actions
+ * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its acts
  * on the right, the place's guidance strip while the person's guidance runs and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
  * reader needs sits beside the control it governs.
+ *
+ * The acts follow rule 10 by shape: one `primary`, at most one `secondary`, and everything else as `more`,
+ * the items of one More menu. There is no slot for a third button. Wide, the row reads More, secondary,
+ * primary; narrow, the primary stays beside the title and the others wrap under it.
  */
 export function PageHeader({
   title,
   meta,
-  actions,
   primary,
+  secondary,
+  more,
+  moreLabel,
+  morePending = false,
   nav,
   tile = false,
   small = false,
@@ -37,9 +45,16 @@ export function PageHeader({
   title: React.ReactNode;
   /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
   meta?: React.ReactNode;
-  actions?: React.ReactNode;
-  /** The one primary act. Wide, it ends the actions; narrow, it stays beside the title while `actions` wrap under it. */
+  /** The page's one primary act (an ink button), when the charter names one. Narrow, it stays beside the title. */
   primary?: React.ReactNode;
+  /** The one secondary act (a bordered button, or a menu trigger drawn as one). */
+  secondary?: React.ReactNode;
+  /** Every further act, as `DropdownMenuItem`s; drawn in one More menu before the secondary. */
+  more?: React.ReactNode;
+  /** The More menu's accessible name when "More" alone would be unclear beside another menu. */
+  moreLabel?: string;
+  /** An act started from the More menu is running. */
+  morePending?: boolean;
   nav?: React.ReactNode;
   /** Off by default: the breadcrumb carries the place's icon on every page (DESIGN.md rules 1 and 16). */
   tile?: boolean;
@@ -47,6 +62,12 @@ export function PageHeader({
   small?: boolean;
   className?: string;
 }) {
+  const rest = (secondary || more) && (
+    <>
+      {more && <MoreMenu label={moreLabel} size="default" pending={morePending}>{more}</MoreMenu>}
+      {secondary}
+    </>
+  );
   return (
     <header className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
@@ -60,10 +81,10 @@ export function PageHeader({
         {primary ? (
           <>
             <div className="order-3 shrink-0">{primary}</div>
-            {actions && <div className="order-2 flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{actions}</div>}
+            {rest && <div className="order-2 flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{rest}</div>}
           </>
         ) : (
-          actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+          rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
         )}
       </div>
       <Suspense fallback={null}>

@@ -10,11 +10,23 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
  * `render={<Link href=… />}`). Shared by PageHeader, ListToolbar and the Workbench detail, so no region draws a
  * third button.
  */
-export function MoreMenu({ label = "More", children }: { label?: string; children: React.ReactNode }) {
+export function MoreMenu({
+  label = "More",
+  size = "sm",
+  pending = false,
+  children,
+}: {
+  label?: string;
+  /** `sm` in a toolbar or band; `default` beside a page header's buttons, so the row keeps one height. */
+  size?: "sm" | "default";
+  /** An item's act is running (a mailbox check, say): the trigger shows it, as its button would have. */
+  pending?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="shrink-0 data-popup-open:bg-surface-hover" />}>
-        <Ellipsis aria-hidden />
+      <DropdownMenuTrigger render={<Button variant="outline" size={size} pending={pending} className="shrink-0 data-popup-open:bg-surface-hover" />}>
+        {!pending && <Ellipsis aria-hidden />}
         {label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">

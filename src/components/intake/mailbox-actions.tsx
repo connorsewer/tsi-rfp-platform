@@ -1,12 +1,12 @@
 "use client";
 
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ChevronDown, Inbox, Mail, Sparkles } from "lucide-react";
+import { Inbox, Mail, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
@@ -30,12 +30,13 @@ function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplicates" |
 const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About ${usd(n)}`);
 
 /**
- * The mailbox feed on /intake, in one "Mailbox" menu beside New intake: Import
+ * The mailbox feed on /intake, as items of the title row's More menu (rule 10: Decide the oldest is the
+ * primary, New intake the one secondary): Import
  * emails takes .eml files a person saved; Check mailbox pulls from the configured source (a
  * folder today, the shared mailbox through Graph once Entra access is granted); Read the unread
  * runs the paid classifier over what arrived unread, with its cost shown first.
  */
-export function MailboxActions({
+export function useMailboxActs({
   source,
   importEmails,
   checkMailbox,
@@ -101,37 +102,30 @@ export function MailboxActions({
   const busy = checking || reading;
   const cost = perItemUsd === null ? null : about(perItemUsd * unread);
 
-  return (
+  const items = (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" pending={busy} aria-label="Mailbox" />}>
-          {!busy && <Inbox aria-hidden />}
-          {/* A phone keeps the icon and the chevron; the primary and New intake keep the row. */}
-          <span className="@max-xl:sr-only">Mailbox</span>
-          <ChevronDown aria-hidden className="text-muted-foreground" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-56">
-          <DropdownMenuItem onClick={openUpload}>
-            <Mail aria-hidden />
-            Import emails…
+      <DropdownMenuItem onClick={openUpload}>
+        <Mail aria-hidden />
+        Import emails…
+      </DropdownMenuItem>
+      <Tip text={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}><DropdownMenuItem onClick={runCheck}>
+        <Inbox aria-hidden />
+        Check mailbox
+      </DropdownMenuItem></Tip>
+      {unread > 0 && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={readUnread}>
+            <Sparkles aria-hidden />
+            Read the {unread} unread
+            {cost && <DropdownMenuShortcut className="pl-4 tracking-normal">{cost}</DropdownMenuShortcut>}
           </DropdownMenuItem>
-          <Tip text={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}><DropdownMenuItem onClick={runCheck}>
-            <Inbox aria-hidden />
-            Check mailbox
-          </DropdownMenuItem></Tip>
-          {unread > 0 && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={readUnread}>
-                <Sparkles aria-hidden />
-                Read the {unread} unread
-                {cost && <DropdownMenuShortcut className="pl-4 tracking-normal">{cost}</DropdownMenuShortcut>}
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </>
+      )}
+    </>
+  );
 
+  const dialog = (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
@@ -237,6 +231,7 @@ export function MailboxActions({
           )}
         </DialogContent>
       </Dialog>
-    </>
   );
+
+  return { items, dialog, busy };
 }

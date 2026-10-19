@@ -4,6 +4,7 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyCard } from "@/components/tsi/empty-state";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { buttonVariants } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EXPORT_CAP, filtersFrom, orgActivity, PAGE, queryOf } from "@/lib/activity/org-activity";
@@ -52,16 +53,16 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
             </span>
           </span>
         }
-        actions={
+        secondary={
           view.matching > 0 && (
-            <span className="flex items-center gap-2">
-              <a href={`/settings/system/activity/export${exportQuery("csv")}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
-                Download CSV
-              </a>
-              <a href={`/settings/system/activity/export${exportQuery("json")}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
-                JSON
-              </a>
-            </span>
+            <a href={`/settings/system/activity/export${exportQuery("csv")}`} className={buttonVariants({ variant: "outline" })}>
+              Download CSV
+            </a>
+          )
+        }
+        more={
+          view.matching > 0 && (
+            <DropdownMenuItem render={<a href={`/settings/system/activity/export${exportQuery("json")}`} />}>Download JSON</DropdownMenuItem>
           )
         }
       />

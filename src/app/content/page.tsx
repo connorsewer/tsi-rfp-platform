@@ -1,7 +1,4 @@
 import { LibraryView } from "@/components/library/library-view";
-import { TextLink } from "@/components/tsi/text-link";
-import { AddMenu } from "@/components/library/add-menu";
-import { DraftAnswerLink } from "@/components/library/draft-answer-link";
 import { documentImportsFor } from "@/lib/export/upload";
 import { addDocument, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
 import { CleanupLine } from "@/components/library/cleanup-line";
@@ -42,15 +39,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
       cleanup={<CleanupLine key="cleanup" status={cleanup} run={canWrite ? runLibraryCleanup : undefined} />}
       // A viewer reads the library; adding and the Word changes to review are a writer's.
-      newEntry={canWrite && [
-        ...pending.slice(0, 1).map((u) => (
-          <TextLink key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center text-table">
-            {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
-          </TextLink>
-        )),
-        <DraftAnswerLink key="draft" />,
-        <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} untagged={cleanup.changed + cleanup.untagged} reread={cleanup.reread} />,
-      ]}
+      adds={canWrite ? { create: createEntry, add: addDocument, upload: uploadLibraryCopy, untagged: cleanup.changed + cleanup.untagged, reread: cleanup.reread } : null}
+      pendingChanges={canWrite && pending[0] ? { href: `/content/changes/${pending[0].document_import_id}`, count: pending[0].pending } : null}
     />
   );
 }

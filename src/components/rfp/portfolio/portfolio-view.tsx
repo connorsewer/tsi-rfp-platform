@@ -157,7 +157,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
             {facts}
           </>
         }
-        actions={
+        primary={
           canWrite && (
             <Tip text="Add RFP · N">
               <Button onClick={() => setAdding(true)}>
@@ -228,14 +228,14 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           title="No RFPs yet"
           body="Convert an item from intake, or add one by hand."
           action={
-            <span className="flex items-center gap-3">
-              <Button size="sm" render={<Link href="/intake" />} nativeButton={false}>
-                Open the intake queue
-              </Button>
-              <TextLink href="/settings/system#demo-data" className="text-table">
-                Load demo data
-              </TextLink>
-            </span>
+            <Button size="sm" render={<Link href="/intake" />} nativeButton={false}>
+              Open the intake queue
+            </Button>
+          }
+          secondary={
+            <TextLink href="/settings/system#demo-data" className="text-table">
+              Load demo data
+            </TextLink>
           }
         />
       ) : shown.length === 0 ? (
