@@ -353,6 +353,15 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length > 0 && !canConfirm && (
         <p className="text-table text-pretty text-muted-foreground">
           {approved ? "The plan is the plan of record." : "The tier and plan are confirmed once the RFP is pursued."}
+          {/* The first tier is set here; changing one on record is Decision's (D-220), so the act's route points there from here. */}
+          {approved && tier && !closed && (
+            <>
+              {" "}
+              <TextLink inline href={`/rfps/${rfp_id}/decision#s-tier`}>
+                Change the tier on Decision
+              </TextLink>
+            </>
+          )}
         </p>
       )}
       {/* Client, deadline and tier are the header's; only what the plan itself rests on is here. */}
