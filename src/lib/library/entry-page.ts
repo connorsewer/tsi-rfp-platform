@@ -27,7 +27,7 @@ export function entryPage(db: Db, id: string) {
   const outcomes = outcomeSignals(db).get(id);
   const shipped = shippedEvidence(db).get(id);
   const use = usedOf(item, sentSinceCached(db).get(id));
-  const dates = entryDates(item, contentVersions(db, id), use.last);
+  const dates = entryDates(item, contentVersions(db, id), use);
   const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
   const approved = item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions";
   const retired = isRetired(item.trust_status);

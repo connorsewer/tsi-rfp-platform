@@ -581,7 +581,7 @@ function fieldValue(k: string, v: unknown): React.ReactNode {
 }
 
 /** D-257: source fields the side column says in Tags and Dates instead. */
-const MOVED = new Set(["tags", "library_tags", "created_date", "responsive_updated"]);
+const MOVED = new Set(["tags", "library_tags", "collections", "created_date", "responsive_updated"]);
 
 /** Source fields a person reads, in words: objects are the passes' bookkeeping and stay out. */
 function sourceFields(metadata: Record<string, unknown>, skip?: Set<string>): Array<[string, React.ReactNode]> {
@@ -731,9 +731,11 @@ export function SideFacts({
           </h2>
           {tags}
           {responsiveTags.length > 0 && (
-            <p className="mt-1.5 text-pretty text-muted-foreground">
-              From Responsive: {responsiveTags.join(", ")}
-            </p>
+            <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 text-muted-foreground">
+              <Fact k="Responsive tags">
+                <span className="text-pretty">{responsiveTags.join(", ")}</span>
+              </Fact>
+            </dl>
           )}
         </section>
       )}
@@ -743,12 +745,22 @@ export function SideFacts({
             Dates
           </h2>
           <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-            <Fact k="Last used">{shortDate(dates.used) ?? missing("No use recorded")}</Fact>
+            <Fact k="Last used">{dates.used ? `${shortDate(dates.used)}${dates.usedInResponsive ? ", in Responsive" : ""}` : missing("No use recorded")}</Fact>
             <Fact k="Created">
               {shortDate(dates.created) ?? missing("Not recorded")}
               {dates.added ? <span className="block text-muted-foreground">{`Imported ${shortDate(dates.added)}`}</span> : null}
             </Fact>
-            <Fact k="Last reviewed">{shortDate(dates.reviewed) ?? missing("Not reviewed yet")}</Fact>
+            <Fact k="Last reviewed">
+              {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
+              {dates.reviewedInResponsive ? (
+                <>
+                  {missing("Not reviewed in Signet yet")}
+                  <span className="block text-muted-foreground">{`${shortDate(dates.reviewed)}, in Responsive`}</span>
+                </>
+              ) : (
+                (shortDate(dates.reviewed) ?? missing("Not reviewed yet"))
+              )}
+            </Fact>
             <Fact k="Last updated">{shortDate(dates.updated) ?? missing("No change recorded")}</Fact>
           </dl>
         </section>
