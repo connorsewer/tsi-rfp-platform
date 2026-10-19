@@ -5,6 +5,7 @@ import { Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormField } from "@/components/tsi/form-field";
+import { withAdmin } from "@/components/shell/admin-prompt";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,7 +60,7 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
     if (pending) return;
     setError(null);
     start(async () => {
-      const res = await setHookAction({ key_id: keyId, url, format, token });
+      const res = await withAdmin(setHookAction)({ key_id: keyId, url, format, token });
       if (!res.ok) return setError(res.message);
       toast.success(res.message);
       setToken("");
@@ -70,10 +71,10 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
 
   // Which act is running, so its button alone shows the Spinner.
   const [busy, setBusy] = useState<"test" | "remove" | null>(null);
-  const act = (which: "test" | "remove", fn: () => Promise<{ ok: boolean; message: string }>) => {
+  const act = (which: "test" | "remove", fn: () => Promise<{ ok: boolean; message: string; admin?: boolean }>) => {
     setBusy(which);
     start(async () => {
-      const res = await fn();
+      const res = await withAdmin(fn)();
       if (res.ok) toast.success(res.message);
       else toast.error(res.message);
     });
@@ -203,7 +204,8 @@ export interface RoutineRowView {
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowView; canWake: boolean }) {
+/** D-255. `canEdit` false: the row reads as it is, with nothing to press (a super admin changes it). */
+function RoutineRow({ keyId, row, canWake, canEdit }: { keyId: string; row: RoutineRowView; canWake: boolean; canEdit: boolean }) {
   const [pending, start] = useTransition();
   const [on, setOn] = useState(row.on);
   const [at, setAt] = useState(row.at_time);
@@ -211,7 +213,7 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
 
   function save(next: { on: boolean; at_time?: string; days?: number[] }) {
     start(async () => {
-      const res = await setRoutineAction({
+      const res = await withAdmin(setRoutineAction)({
         key_id: keyId,
         playbook: row.playbook,
         on: next.on,
@@ -233,7 +235,7 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
           id={id}
           type="checkbox"
           checked={on}
-          disabled={pending}
+          disabled={pending || !canEdit}
           onChange={(e) => {
             setOn(e.target.checked);
             save({ on: e.target.checked });
@@ -257,7 +259,7 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
             aria-label={`${row.title}: time`}
             className="h-8 w-28"
             value={at}
-            disabled={pending}
+            disabled={pending || !canEdit}
             onChange={(e) => setAt(e.target.value)}
             onBlur={() => at !== row.at_time && save({ on: true, at_time: at })}
           />
@@ -271,7 +273,7 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
                   type="button"
                   aria-pressed={picked}
                   aria-label={DAY_NAMES[i]}
-                  disabled={pending}
+                  disabled={pending || !canEdit}
                   onClick={() => {
                     const next = picked ? days.filter((x) => x !== d) : [...days, d].sort();
                     if (!next.length) return;
@@ -279,7 +281,7 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
                     save({ on: true, days: next });
                   }}
                   className={cn(
-                    "size-8 rounded-sm border text-meta font-semibold transition-colors outline-none focus-visible:focus-ring",
+                    "size-8 rounded-sm border text-meta font-semibold transition-colors outline-none focus-visible:focus-ring disabled:cursor-default",
                     picked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted-foreground hover:bg-surface-subtle",
                   )}
                 >
@@ -294,13 +296,16 @@ function RoutineRow({ keyId, row, canWake }: { keyId: string; row: RoutineRowVie
   );
 }
 
-export function RoutineList({ keyId, rows, canWake }: { keyId: string; rows: RoutineRowView[]; canWake: boolean }) {
+export function RoutineList({ keyId, rows, canWake, canEdit }: { keyId: string; rows: RoutineRowView[]; canWake: boolean; canEdit: boolean }) {
   return (
-    <ul className="flex flex-col divide-y divide-border">
-      {rows.map((r) => (
-        <RoutineRow key={r.playbook} keyId={keyId} row={r} canWake={canWake} />
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col divide-y divide-border">
+        {rows.map((r) => (
+          <RoutineRow key={r.playbook} keyId={keyId} row={r} canWake={canWake} canEdit={canEdit} />
+        ))}
+      </ul>
+      {!canEdit && <p className="text-meta text-muted-foreground">A super admin changes these.</p>}
+    </>
   );
 }
 

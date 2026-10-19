@@ -101,6 +101,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     approvePolicyAction: ["superAdmin"],
     changePolicyAction: ["superAdmin"],
     resetPolicyAction: ["superAdmin"],
+    retentionPreviewAction: ["superAdmin"],
   },
   "app/r/[token]/actions.ts": {
     recordExpertAnswerAction: [],

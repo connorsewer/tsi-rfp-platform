@@ -60,6 +60,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
   const [pending, start] = useTransition();
   const [inviting, setInviting] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
   // A picked role waits for a confirm before it applies.
   const [nextRole, setNextRole] = useState<Role | null>(null);
   const [role, setRoleChoice] = useState<Role>(account?.role ?? "writer");
@@ -123,7 +124,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={openInvite}>{account.state === "active" ? "New link (resets password)" : "New link"}</DropdownMenuItem>
-              {account.state === "active" && !isSelf && <DropdownMenuItem onClick={() => run(acts.signOutEverywhere, {})}>Sign out everywhere</DropdownMenuItem>}
+              {account.state === "active" && !isSelf && <DropdownMenuItem onClick={() => setConfirmOut(true)}>Sign out everywhere</DropdownMenuItem>}
               {!isSelf && (
                 <DropdownMenuItem variant="destructive" onClick={() => setConfirmOff(true)}>
                   Turn off sign-in
@@ -196,6 +197,22 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
             <AlertDialogCancel>Keep the role</AlertDialogCancel>
             <Button pending={pending} onClick={() => nextRole && run(acts.setRole, { role: nextRole }, () => setNextRole(null))}>
               Change role
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* D-255: this ends their sessions in every browser, so it is asked first, like Turn off. */}
+      <AlertDialog open={confirmOut} onOpenChange={setConfirmOut}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign {name} out everywhere?</AlertDialogTitle>
+            <AlertDialogDescription>They&rsquo;re signed out in every browser they&rsquo;ve used. They can sign in again with their password.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep them signed in</AlertDialogCancel>
+            <Button pending={pending} onClick={() => run(acts.signOutEverywhere, {}, () => setConfirmOut(false))}>
+              Sign out everywhere
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

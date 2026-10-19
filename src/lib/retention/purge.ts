@@ -39,6 +39,15 @@ const VALUE: Record<Category, PolicyValue<number>> = {
   closed_rfp_text: policy.retention.closed_rfp_text_days,
   intake_files: policy.retention.intake_files_days,
 };
+const VALUE_KEY: Record<Category, keyof typeof policy.retention> = {
+  sessions: "sessions_days",
+  review_links: "review_links_days",
+  jobs: "jobs_days",
+  ai_output: "ai_output_days",
+  export_files: "export_files_days",
+  closed_rfp_text: "closed_rfp_text_days",
+  intake_files: "intake_files_days",
+};
 
 
 
@@ -149,12 +158,31 @@ function oldFiles(dir: string, beforeMs: number): string[] {
   });
 }
 
+function dirsFor(dataDir = path.join(process.cwd(), "data")) {
+  // Intake stages under INTAKE_STAGE_DIR when it is set (lib/intake/intake.ts), else data/intake.
+  return { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake"), cleared: [] as string[] };
+}
+
+/** The category a `retention.*` policy path keeps, or null for any other path. */
+export function retentionCategory(policyPath: string): Category | null {
+  return CATEGORIES.find((c) => `retention.${VALUE_KEY[c]}` === policyPath) ?? null;
+}
+
+/**
+ * D-255. What the next purge would delete in one category if it kept `days`, counted without
+ * removing anything, so the person approving a retention value sees the number first.
+ */
+export function wouldRemove(db: Db, c: Category, days: number, opts: { now?: Date; dataDir?: string } = {}): number {
+  return category(db, c, before(opts.now ?? new Date(), days), dirsFor(opts.dataDir)).count();
+}
+
+/** Whether the nightly purge runs on this server at all. */
+export const purgeOn = () => process.env.RETENTION !== "off";
+
 /** Runs the purge once. Approved categories remove; pending ones only count. */
 export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): PurgeReport {
   const now = opts.now ?? new Date();
-  const dataDir = opts.dataDir ?? path.join(process.cwd(), "data");
-  // Intake stages under INTAKE_STAGE_DIR when it is set (lib/intake/intake.ts), else data/intake.
-  const dirs = { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake"), cleared: [] as string[] };
+  const dirs = dirsFor(opts.dataDir);
   const removed: PurgeReport["removed"] = {};
   const waiting: PurgeReport["waiting"] = {};
   for (const c of CATEGORIES) {
@@ -208,7 +236,7 @@ export function purgeDue(last: string | null | undefined, now = new Date(), zone
 export function maybeQueuePurge(db: Db, now = new Date()): boolean {
   const s = state(db);
   const tried = [s.last?.at, s.failed_at].filter((t): t is string => !!t).sort().at(-1);
-  if (process.env.RETENTION === "off" || !purgeDue(tried, now)) return false;
+  if (!purgeOn() || !purgeDue(tried, now)) return false;
   const open = countOf(db, jobs, and(eq(jobs.kind, RETENTION_KIND), inArray(jobs.status, ["queued", "running"])));
   if (open) return false;
   enqueue(db, { kind: RETENTION_KIND, rfp_id: null, correlation_id: `retention-${dayInZone(now, teamZone())}`, progress_message: "Clearing old records" });

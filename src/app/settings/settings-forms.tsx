@@ -18,6 +18,7 @@ import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
 import { saveMyZoneAction, saveTeamZoneAction } from "./zone-actions";
 import { ZONE_CHOICES, zoneLabel } from "@/lib/time/zone";
 import { FormError } from "@/components/tsi/form-error";
+import { useChangeConfirm } from "@/components/tsi/change-confirm";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -46,6 +47,7 @@ export function ModelForm({
   });
   const [pending, start] = useTransition();
   const router = useRouter();
+  const confirm = useChangeConfirm();
   // Save shows only once a provider or model differs from what is saved.
   const dirty = MODEL_TIER.some((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
 
@@ -65,6 +67,19 @@ export function ModelForm({
     const formData = new FormData(event.currentTarget);
     setError(null);
     start(async () => {
+      // D-255: the models are used by every AI call for everyone, so the change is read back first.
+      const changed = MODEL_TIER.filter((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
+      const named = (t: ModelTier, provider: AiProvider, id: string) => `${label(t)}: ${catalog[provider].find((m) => m.model_id === id)?.label ?? id} (${label(provider)})`;
+      const yes = await confirm.ask({
+        title: changed.length === 1 ? `Change the ${label(changed[0]).toLowerCase()} tier model?` : "Change both tier models?",
+        change: {
+          from: changed.map((t) => named(t, tiers[t].provider, tiers[t].model_id)).join("; "),
+          to: changed.map((t) => named(t, providers[t], models[t])).join("; "),
+        },
+        body: "Every AI call for everyone uses it from the next call. Work already running finishes on the old model. Cost per call can change.",
+        confirm: "Save models",
+      });
+      if (!yes) return;
       const next = await withAdmin(saveTiers)(formData);
       if (!next.ok) {
         setError(next.message);
@@ -175,6 +190,7 @@ export function ModelForm({
           {error && <FormError>{error}</FormError>}
         </div>
       )}
+      {confirm.dialog}
     </form>
   );
 }
@@ -227,8 +243,10 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
   const [pending, start] = useTransition();
   const router = useRouter();
   const teamLabel = zoneLabel(team);
-  const save = (act: (zone: string) => Promise<ActionResult>, zone: string) =>
+  const confirm = useChangeConfirm();
+  const save = (act: (zone: string) => Promise<ActionResult>, zone: string, ask?: () => Promise<boolean>) =>
     start(async () => {
+      if (ask && !(await ask())) return;
       const r = await act(zone);
       toast(r.message);
       if (r.ok) router.refresh();
@@ -264,7 +282,20 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
             value={team}
             disabled={pending}
             items={ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))}
-            onValueChange={(v) => v && v !== team && save(withAdmin(saveTeamZoneAction), v)}
+            onValueChange={(v) =>
+              v &&
+              v !== team &&
+              // D-255: the team's zone moves everyone's dates who hasn't picked their own, so it is read back first.
+              save(withAdmin(saveTeamZoneAction), v, () =>
+                confirm.ask({
+                  title: `Change the team's time zone to ${zoneLabel(v)}?`,
+                  change: { from: teamLabel, to: zoneLabel(v) },
+                  body: "Dates and times move for everyone who hasn't picked their own zone, and “today” turns over at midnight there.",
+                  confirm: "Change time zone",
+                  keep: `Keep ${teamLabel}`,
+                }),
+              )
+            }
           >
             <SelectTrigger id="team_zone" className="w-full max-w-64">
               <SelectValue />
@@ -281,6 +312,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
           <span>{teamLabel}. A super admin changes it.</span>
         )}
       </SettingRow>
+      {confirm.dialog}
     </ul>
   );
 }

@@ -15,6 +15,7 @@ import { monthDay } from "@/lib/format/date";
 import type { PolicyViewRow } from "@/lib/policy/policy-view";
 import type { PolicyEditor } from "@/lib/policy/values";
 import { useZone } from "@/components/shell/zone";
+import { useChangeConfirm } from "@/components/tsi/change-confirm";
 
 /**
  * D-090. Under an open policy row, for a super admin: approve the value as it is, or change it
@@ -28,6 +29,8 @@ export interface PolicyActs {
   approve: (path: string, note: string | null) => Promise<Result>;
   change: (path: string, value: unknown, note: string | null) => Promise<Result>;
   reset: (path: string) => Promise<Result>;
+  /** D-255. What the purge would delete at a retention value, asked before approving one. */
+  previewRetention: (path: string, days: number) => Promise<{ ok: true; message: string; count: number; what: string; on: boolean } | { ok: false; message: string }>;
   /** The viewer's name, for "Approving as … for …". */
   me: string;
 }
@@ -54,8 +57,39 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
   const [approving, setApproving] = useState(false);
   const [resetting, setResetting] = useState(false);
 
-  const run = (act: () => Promise<Result>, after?: () => void) =>
+  const confirm = useChangeConfirm();
+  const retention = row.path.startsWith("retention.");
+
+  /**
+   * D-255. Approving a retention value is what lets the nightly purge delete that kind of record,
+   * so the person sees what would go, and that it can't come back, before the act runs.
+   */
+  const deletes = async (days: unknown): Promise<boolean> => {
+    if (!retention) return true;
+    const n = Number(days);
+    if (!Number.isFinite(n)) return true;
+    const p = await withAdmin(acts.previewRetention)(row.path, n);
+    if (!p.ok) {
+      toast.error(p.message);
+      return false;
+    }
+    const today = p.count === 0 ? "None are past that today." : `Today that's ${p.count.toLocaleString("en-US")} of them.`;
+    const was = row.approved ? `Deleted after ${row.value}` : "Kept: nothing is deleted while it waits for approval";
+    return confirm.ask({
+      title: `Delete ${p.what} after ${n} ${n === 1 ? "day" : "days"}?`,
+      change: { from: was, to: `Deleted after ${n} ${n === 1 ? "day" : "days"}` },
+      body: p.on
+        ? `From tonight, the nightly cleanup after 4 a.m. deletes them for good. ${today} Nothing it deletes can be brought back.`
+        : `The nightly cleanup is off on this server, so nothing is deleted until whoever runs the server turns it on. From then it deletes them for good. ${today}`,
+      confirm: p.on ? "Approve and start deleting" : "Approve",
+      keep: row.approved ? "Cancel" : "Keep it waiting",
+      destructive: p.on,
+    });
+  };
+
+  const run = (act: () => Promise<Result>, after?: () => void, days?: unknown) =>
     start(async () => {
+      if (days !== undefined && !(await deletes(days))) return;
       const r = await withAdmin(act)();
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
@@ -107,7 +141,8 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         className="flex flex-col gap-2 pt-1"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => acts.change(row.path, valueOf(), note.trim() || null), () => setEditing(false));
+          const value = valueOf();
+          run(() => acts.change(row.path, value, note.trim() || null), () => setEditing(false), value);
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -145,6 +180,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
             Cancel
           </Button>
         </div>
+        {confirm.dialog}
       </form>
     );
   }
@@ -173,7 +209,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
               className="flex flex-col gap-2.5 text-table"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => acts.approve(row.path, note.trim() || null), () => setApproving(false));
+                run(() => acts.approve(row.path, note.trim() || null), () => setApproving(false), row.raw);
               }}
             >
               <p className="text-meta text-muted-foreground">
@@ -229,6 +265,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
         </AlertDialogContent>
       </AlertDialog>
       {!editor && <span className="text-meta text-tertiary">Lists change in code.</span>}
+      {confirm.dialog}
     </div>
   );
 }

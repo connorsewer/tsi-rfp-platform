@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { withAdmin } from "@/components/shell/admin-prompt";
 import { Button } from "@/components/ui/button";
 import { backupNowAction, checkBackupAction } from "./backup-actions";
 import { FormError } from "@/components/tsi/form-error";
@@ -14,10 +15,10 @@ export function BackupForm({ hasBackup }: { hasBackup: boolean }) {
   const [backingUp, startBackup] = useTransition();
   const [checking, startCheck] = useTransition();
 
-  const run = (action: () => Promise<{ ok: boolean; message: string }>, start: typeof startBackup) => () => {
+  const run = (action: () => Promise<{ ok: boolean; message: string; admin?: boolean }>, start: typeof startBackup) => () => {
     setError(null);
     start(async () => {
-      const r = await action();
+      const r = await withAdmin(action)();
       if (!r.ok) setError(r.message);
       else toast(r.message);
       router.refresh();

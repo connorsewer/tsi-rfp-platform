@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { superAdmin } from "@/lib/shell/me";
 import { approvePolicy, changePolicy, resetPolicy } from "@/lib/policy/values";
+import { CATEGORY_WORDS, purgeOn, retentionCategory, wouldRemove } from "@/lib/retention/purge";
 
 /** D-090. Approve, change or reset a policy value on /policy. Super admins only. */
 type Result = { ok: boolean; message: string; admin?: true };
@@ -29,4 +30,17 @@ export async function resetPolicyAction(path: string): Promise<Result> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   return done(resetPolicy(getDb(), { path, actor_id: gate.me.actorId }));
+}
+
+/**
+ * D-255. Before a super admin approves or changes a retention value: what the next purge would
+ * delete at that many days, and whether the purge runs on this server. Counts only.
+ */
+export async function retentionPreviewAction(path: string, days: number): Promise<{ ok: true; message: string; count: number; what: string; on: boolean } | { ok: false; message: string }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const c = retentionCategory(path);
+  if (!c || !Number.isFinite(days) || days < 0) return { ok: false, message: "That isn't a retention value." };
+  const count = wouldRemove(getDb(), c, days);
+  return { ok: true, message: `${count} ${CATEGORY_WORDS[c]} past ${days} days.`, count, what: CATEGORY_WORDS[c], on: purgeOn() };
 }

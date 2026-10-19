@@ -250,7 +250,7 @@ export default async function AgentsPage() {
                       </div>
                       <div className="flex flex-col">
                         <p className="text-meta font-semibold text-muted-foreground">Playbooks</p>
-                        <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} />
+                        <RoutineList keyId={k.key_id} rows={routineRows(db, k)} canWake={!!wake && !wake.off_reason} canEdit={canEdit} />
                       </div>
                     </section>
                   );

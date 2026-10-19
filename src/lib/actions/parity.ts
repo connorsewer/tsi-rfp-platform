@@ -46,6 +46,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,
+  "app/policy/actions.ts retentionPreviewAction": PREVIEW,
   "app/r/[token]/actions.ts recordExpertAnswerAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,

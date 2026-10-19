@@ -10,6 +10,7 @@ import type { CrmWritePlan } from "@/lib/crm/write-back";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { previewCrmWrite, runCrmWrite, setCrmOwnedWritesAction, setCrmWriteAction } from "./actions";
 import { FormError } from "@/components/tsi/form-error";
+import { useChangeConfirm } from "@/components/tsi/change-confirm";
 
 /**
  * D-139. See what the app would write to the CRM, field by field, then write it. The first
@@ -144,6 +145,7 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
 export function CrmWriteSwitch({ off }: { off: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const confirm = useChangeConfirm();
   return (
     <span>
       <Button
@@ -152,6 +154,17 @@ export function CrmWriteSwitch({ off }: { off: boolean }) {
         pending={pending}
         onClick={() =>
           start(async () => {
+            // D-255: turning writing on changes records other teams read in the CRM.
+            if (
+              off &&
+              !(await confirm.ask({
+                title: "Turn on writing to the CRM?",
+                change: { from: "Off: the app only reads the CRM", to: "On: the app writes its changes to the CRM" },
+                body: "Once a first write has been made, the sync writes the app's changes to CRM records every five minutes, where sales and everyone else using the CRM see them. Preview writing below to see what it would write.",
+                confirm: "Turn on writing",
+              }))
+            )
+              return;
             const r = await withAdmin(() => setCrmWriteAction(!off))();
             if (!r.ok) return void toast.error(r.message);
             toast(r.message);
@@ -161,6 +174,7 @@ export function CrmWriteSwitch({ off }: { off: boolean }) {
       >
         {off ? "Turn on writing to the CRM" : "Turn off writing to the CRM"}
       </Button>
+      {confirm.dialog}
     </span>
   );
 }
@@ -169,6 +183,7 @@ export function CrmWriteSwitch({ off }: { off: boolean }) {
 export function CrmOwnedWritesSwitch({ on }: { on: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const confirm = useChangeConfirm();
   return (
     <span>
       <Button
@@ -177,6 +192,16 @@ export function CrmOwnedWritesSwitch({ on }: { on: boolean }) {
         pending={pending}
         onClick={() =>
           start(async () => {
+            if (
+              !on &&
+              !(await confirm.ask({
+                title: "Write Signet's own fields to the CRM too?",
+                change: { from: "Signet's own fields wait", to: "Signet's own fields are written" },
+                body: "Proposal Lead, RFP Analyst, Complexity, First Draft Ready Date and Reason for Pass are written to CRM records from Signet on the next sync while writing to the CRM is on.",
+                confirm: "Write them too",
+              }))
+            )
+              return;
             const r = await withAdmin(() => setCrmOwnedWritesAction(!on))();
             if (!r.ok) return void toast.error(r.message);
             toast(r.message);
@@ -186,6 +211,7 @@ export function CrmOwnedWritesSwitch({ on }: { on: boolean }) {
       >
         {on ? "Stop writing Signet's own fields" : "Write Signet's own fields too"}
       </Button>
+      {confirm.dialog}
     </span>
   );
 }

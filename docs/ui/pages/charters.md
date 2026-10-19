@@ -498,7 +498,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Settings tab row, title row: "67 values · 63 pending approval" with pending as a toolbar filter.
   - Toolbar on one row: Group, Approver, search.
   - Full-bleed table grouped by 11 group rows: Setting, Value, Approver, Used on.
-- **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …".
+- **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …". Approving or changing a Retention value warns first what the nightly cleanup would delete, and how many (D-255).
 - **Budget at 1280:** Four columns. One line per row. Groups collapsed except the first (a filter, find or link opens what it names); a chevron only on rows that expand.
 
 ### Settings: CRM · `/settings/crm`
@@ -518,7 +518,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Connect an agent, with the command as wrapped text or a Copy button.
   - New key: three fields, one sentence on what the agent may do, Make key.
   - Agent keys, with the empty sentence and "Make key" inside.
-  - Routines, drawn once a live key exists.
+  - Routines, drawn once a live key exists. Read-only, with "A super admin changes these.", for anyone else (D-255).
 - **Not here:** Spend and providers are System. People's sign-in is Team.
 - **Budget at 1280:** Four cards at the Settings width. One primary.
 
@@ -529,6 +529,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row with the spend meter, once.
   - Models and spend, Features, Health: three groups of collapsed rows, summaries under the label at narrow widths.
+  - Features › Ask shows everyone what Ask may do; its trace and flagged answers are a super admin's (D-255).
   - Review: links to Activity, Flagged answers and the label pages with their counts.
 - **Not here:** Spend is not repeated in a row. People and policy are their own pages.
 - **Budget at 1280:** Three groups, each a card; a summary per row, no engine ids in a closed row.

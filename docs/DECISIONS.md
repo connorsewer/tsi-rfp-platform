@@ -238,6 +238,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-248 | 2026-10-16 | The RFP's own instructions decide where answers are suggested to go, quoted beside the suggestion | here | Amends D-243 |
 | D-250 | 2026-10-16 | Export goes out by place: Word leaves out what a person sent elsewhere, a Portal answers document, exhibits we upload, and Accept and approve | here | Amends D-243, D-238 |
 | D-252 | 2026-10-16 | What people settle in Triage carries to the same words on the next RFP | here |  |
+| D-255 | 2026-10-19 | Settings: a review step before a change that reaches everyone, and a warning before Retention deletes | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1377,3 +1378,17 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - **On the row.** The row's detail on Requirements says whose call it carries ("Not suggested as a gate because Nikki Parker recorded the same words as not a gate on FAU Custodial, Oct 14."; "Marked an instruction because Nikki Parker marked the same words that way on …"). A carried kind is the row's first kind, as the reader's would be, not a change to one a person saw, so it takes no toast; a person changes it with Mark as, and Ask's opened row carries the same lines when there are any.
 - No migration, no new event type, no prompt change.
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
+
+## D-255 · 2026-10-19 · Settings: a review step before a change that reaches everyone, and a warning before Retention deletes
+- **Why.** Connor (19 Oct) found Settings hard to understand, change and know the outcome of, and asked for an audit. He approved its six calls and recommendations the same day: a grouped Settings menu (You / Team / How work runs / Connections / Behind the scenes), Policy renamed "How work runs", a You page, thresholds as Strict / Standard / Loose with the percent, approval waits on Today for the named approver, and safety first. This entry is that first step; the later steps (words, structure, history) amend it.
+- **Retention.** Approving or changing a `retention.*` value is what lets the nightly cleanup delete that kind of record for good (`purge.ts`). Both acts now open a warning first: what kind of record, the days, how many are past that today (`wouldRemove`, a count that deletes nothing), and that nothing it deletes comes back. Its button reads "Approve and start deleting" (the destructive kind, DESIGN.md Buttons). With `RETENTION=off` the warning says the cleanup is off on this server and deletes nothing until whoever runs it turns it on; the button reads "Approve". The way out is "Keep it waiting" (or Cancel on an approved value) and changes nothing. The count is read by `retentionPreviewAction`, a super admin's read with no Ask way (it previews a human-only act).
+- **The review step.** `useChangeConfirm` (`src/components/tsi/change-confirm.tsx`) asks before a change that reaches everyone: the act and the thing in the title, what it is now and what it becomes, who it reaches and when, and the act on its button. It asks before:
+  - the team's time zone (it saved on pick before);
+  - Save models (both tiers listed when both change);
+  - turning email to people on, and changing who owns email (turning it off sends nothing, so it isn't asked);
+  - turning on writing to the CRM, and writing Signet's own fields too (turning either off isn't asked);
+  - Sign out everywhere on a person's sign-in, like Turn off already did.
+- **Agents.** Routine checkboxes, times and days read as they are, with "A super admin changes these.", for anyone who can't save them; before, they could be pressed and were refused. Routines, wake addresses (save, test, Remove) and Back up now / the restore test go through the admin password with sign-in off, like other admin acts.
+- **System › Ask.** Everyone sees what Ask may do on this site. The trace of each turn and the flagged answers stay a super admin's.
+- No migration, no new event type, no live setting changed. Nothing here gives Ask a new act.
+- `src/lib/retention/purge.ts`, `src/app/policy/{actions,page}.tsx`, `src/components/policy/policy-decision.tsx`, `src/components/tsi/change-confirm.tsx`, `src/app/settings/{settings-forms,system/email-form,system/backup-form,crm/crm-write-form,agents/routine-forms,agents/page,system/page}.tsx`, `src/components/people/sign-in-cell.tsx`.
