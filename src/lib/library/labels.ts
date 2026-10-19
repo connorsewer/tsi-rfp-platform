@@ -51,7 +51,7 @@ export function trustLabel(value: string): string {
 }
 
 export const FACET_TITLES: Record<FacetKey, string> = {
-  list: "Cleanup list",
+  list: "Cleanup for",
   shelf: "Shelf",
   trust: "Trust",
   cleanup: "Cleanup",

@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
+import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
@@ -164,6 +165,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
+  // A cleanup list on its own: its empty state says the list is done, not that filters missed.
+  const onlyList = p.list.length > 0 && !p.q && !p.queue && FACET_KEYS.every((k) => k === "list" || !filters[k]?.length);
   const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
@@ -427,7 +430,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              <span aria-live="polite" className="truncate" title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              <span aria-live="polite" className={cn("truncate", p.list.length > 0 && "shrink-0")} title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -443,6 +446,8 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               )}
+              {/* A shared cleanup link says whose list it opens, whole: with it, the search box gives up the room. */}
+              {p.list.length > 0 && !failed && <span className="-ml-1 shrink-0">· {cleanupListWords(p.list)}</span>}
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
@@ -480,12 +485,18 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-4 py-6"
-                title={hitMap ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No entries match these filters."}
+                title={
+                  hitMap
+                    ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.`
+                    : onlyList
+                      ? `Nothing on ${cleanupListWords(p.list)}.`
+                      : "No entries match these filters."
+                }
                 action={
                   <span className="flex gap-3">
                     {anyFilter && (
                       <button type="button" onClick={clearFilters} className={LINK_ALONE}>
-                        Clear filters
+                        {onlyList ? "Show all entries" : "Clear filters"}
                       </button>
                     )}
                     {hitMap && (

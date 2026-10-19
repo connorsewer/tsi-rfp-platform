@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { CLEANUP_FLAGS } from "./cleanup";
-import { CLEANUP_LISTS, cleanupListOf } from "./cleanup-lists";
+import { CLEANUP_LISTS, cleanupListOf, cleanupListWords } from "./cleanup-lists";
 import { facetCounts, filterRows, parseLibraryParams, type LibraryRow } from "./facets";
 import { loadLibraryRows } from "./load";
 
@@ -37,6 +37,8 @@ describe("cleanup lists", () => {
     expect(cleanupListOf(["out_of_date", "facts"])).toBe("joanna");
     expect(cleanupListOf(["never_used", "not_in_export"])).toBeNull();
     expect(cleanupListOf([])).toBeNull();
+    expect(cleanupListWords(["joanna"])).toBe("Joanna's cleanup list");
+    expect(cleanupListWords(["joanna", "neil"])).toBe("2 cleanup lists");
   });
 
   it("gives each flag to at most one list, from the flags the cleanup pass sets", () => {

@@ -33,3 +33,8 @@ export function cleanupListLabel(key: string): string {
 export function listsTakeFolded(keys: readonly string[] | undefined): boolean {
   return !!keys?.some((k) => CLEANUP_LISTS.find((l) => l.key === k)?.flags.includes("folded"));
 }
+
+/** What a list filter shows, in words: "Joanna's cleanup list", or "2 cleanup lists". */
+export function cleanupListWords(keys: readonly string[]): string {
+  return keys.length === 1 ? `${cleanupListLabel(keys[0])}'s cleanup list` : `${keys.length} cleanup lists`;
+}
