@@ -36,7 +36,7 @@ describe("the Ask flag", () => {
     // ASK_ACTS alone turns nothing on.
     expect(askMode("on", undefined, "enforce").mode).toBe("off");
     expect(askModeLine(askMode(undefined, "on", "enforce"))).toContain("changes nothing. Its changes come on when whoever runs the server switches Ask changes on.");
-    expect(askModeLine(askMode("on", "on", "enforce", undefined))).toContain("its changes still run, and each says so on the record");
+    expect(askModeLine(askMode("on", "on", "enforce", undefined))).toContain("the change still runs and the record says so");
     expect(askModeLine(askMode("on", "on", "enforce", "cards"))).toContain("every change goes on a card.");
   });
 });

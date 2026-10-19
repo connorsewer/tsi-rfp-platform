@@ -57,7 +57,7 @@ export function askModeLine({ mode, marked, blocks }: AskMode): string {
   if (mode === "off") return "Ask is off on this site. Whoever runs the server turns it on.";
   const tables = blocks ? " It shows the lists it reads as tables the app draws." : " Its tables come on when whoever runs the server switches them on.";
   if (mode === "reads") return `Ask reads and answers, and changes nothing. Its changes come on when whoever runs the server switches Ask changes on.${tables}`;
-  return `Ask makes the changes people ask it for: one Undo this turn can reverse runs, and every other goes on a card the person presses. ${
-    marked === "cards" ? "In a conversation that read text from outside TSI, every change goes on a card." : "In a conversation that read text from outside TSI, its changes still run, and each says so on the record."
+  return `Ask makes the changes people ask it for. A change one Undo can take back runs straight away; anything else goes on a card a person presses. ${
+    marked === "cards" ? "If the conversation read text from outside TSI, every change goes on a card." : "If the conversation read text from outside TSI, the change still runs and the record says so."
   }${tables}`;
 }
