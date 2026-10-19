@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
 import { DecisionForm } from "@/components/decide/decision-form";
+import { SetTierForm } from "@/components/decide/set-tier-form";
 import { ReviseDecision } from "@/components/decide/revise-decision";
 import { PreDecisionForm } from "@/components/decide/predecision-form";
 import { Lines, Plain, Quiet, Section } from "@/components/decide/section";
@@ -32,7 +33,7 @@ import { canDecide as decidable, canPassWithoutPackage, canRevise } from "@/lib/
 import { decisionView, factorLines, pursueForm, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
-import { planFor } from "@/lib/decide/plan";
+import { planFor, TIER_CHANGE_STATES } from "@/lib/decide/plan";
 import { buttonVariants } from "@/components/ui/button";
 import { ContractTermsList } from "@/components/decide/contract-terms";
 import { decisionRecord } from "@/lib/decide/decision-record";
@@ -42,6 +43,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
+import { submitTier } from "../plan/actions";
 import { addPackageNote, runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 import { AddPackageNote } from "@/components/decide/add-package-note";
 import { TeamNoteList } from "@/components/decide/team-notes";
@@ -193,6 +195,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // audit trail and Activity show, so each decision's time comes from it (newest first, like decisions).
   const decisionEvents = events.filter((e) => e.event_type === "bid_decision.recorded");
   const decidedAt = (i: number) => (decisionEvents.length === decisions.length ? decisionEvents[i]!.event_at : decisions[i]!.decided_at);
+  // Section 5 reads the same clock: each tier's time is its support_tier event, the row Activity shows (newest first, like tiers).
+  const tierEvents = events.filter((e) => e.event_type === "support_tier.assigned" || e.event_type === "support_tier.overridden");
+  const tierAt = (i: number) => (tierEvents.length === tiers.length ? tierEvents[i]!.event_at : tiers[i]!.assigned_at);
+  // D-220: past confirming, the tier stays the person's to change until the package goes out; section 5 owns that act.
+  const canChangeTier = canWrite && tiers.length > 0 && (TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state);
   const runEv = pkgRun ? `run:${pkgRun.id}` : undefined;
   const firstCite = (...groups: ReturnType<typeof factorLines>[]) => groups.flat().find((l) => l.cites.length)?.cites[0]?.ev ?? runEv;
 
@@ -490,13 +497,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   From the package: <span className="font-semibold">{label(pkg.recommended_support_tier)}</span>
                 </p>
               )}
-              {tiers.map((t) => (
+              {tiers.map((t, i) => (
                 <div key={t.support_tier_assignment_id} className="flex flex-col gap-1 text-table">
                   <p>
                     Assigned: <span className="font-semibold">{label(t.assigned_tier)}</span>
                     <span className="text-muted-foreground">
                       {" "}
-                      · {who(t.assigned_by)} · {eventTime(t.assigned_at)}
+                      · {who(t.assigned_by)} · {eventTime(tierAt(i))}
                       {t.override_flag && " · over the suggestion"}
                     </span>
                   </p>
@@ -511,6 +518,17 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   )}
                 </div>
               ))}
+              {canChangeTier && (
+                <details className="group/tier">
+                  <summary className="w-fit cursor-pointer list-none rounded-xs text-table outline-none select-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+                    <span className="prose-link group-open/tier:hidden">Change the tier</span>
+                    <span className="prose-link hidden group-open/tier:inline">Keep the tier</span>
+                  </summary>
+                  <div className="mt-3 max-w-measure">
+                    <SetTierForm rfpId={rfp_id} actorName={signed.name} recommendedTier={tierSuggested} currentTier={rfp.support_tier ?? tiers[0]!.assigned_tier} toDrafting={false} submit={submitTier} />
+                  </div>
+                </details>
+              )}
               {!tierRec && tiers.length === 0 && canAssignTier && canWrite && (
                 <div>
                   <ActionButton
