@@ -10,8 +10,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
+import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,8 @@ const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "n
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
+  /** The library's one review count (`libraryReviewProgress`), for the count line. */
+  progress: LibraryReviewProgress;
   roster: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
@@ -64,7 +67,7 @@ export interface LibraryViewProps {
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
   const canWrite = useCanWrite();
@@ -297,8 +300,6 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  // Entries written here, or added from an approved RFP answer or an expert reply, weren't imported.
-  const unreviewed = useMemo(() => rows.filter((r) => r.trust === "imported_unreviewed" && !isRetired(r)).length, [rows]);
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
   const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
@@ -359,7 +360,7 @@ export function LibraryView({ rows, health, roster, nowIso, initialSearch, newEn
           <>
             {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
             <div className="-mt-1">
-              <HealthStrip health={health} unreviewed={unreviewed} tail={cleanup} />
+              <HealthStrip health={health} progress={progress} tail={cleanup} />
             </div>
           </>
         )}
