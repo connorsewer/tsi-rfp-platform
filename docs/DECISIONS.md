@@ -238,6 +238,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-248 | 2026-10-16 | The RFP's own instructions decide where answers are suggested to go, quoted beside the suggestion | here | Amends D-243 |
 | D-250 | 2026-10-16 | Export goes out by place: Word leaves out what a person sent elsewhere, a Portal answers document, exhibits we upload, and Accept and approve | here | Amends D-243, D-238 |
 | D-252 | 2026-10-16 | What people settle in Triage carries to the same words on the next RFP | here |  |
+| D-254 | 2026-10-19 | Add a submitted proposal from the Library: one Word response through the intake gate into From RFPs | here | Follows D-152, D-156 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1388,3 +1389,15 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Shot fixture.** `scripts/design-shots.ts --db` fails when a page load writes rows it doesn't expect, so a check-in's shots show one state.
 - No migration, no schema or enum change.
 
+## D-254 · 2026-10-19 · Add a submitted proposal from the Library: one Word response through the intake gate into From RFPs
+- **Why.** Nikki's call of 19 Oct: the library is about a month behind, because proposals TSI sends outside Signet only reach it when Connor runs `scripts/import-proposals.ts`. Neil, Joanna or Sarah should add one themselves.
+- **What it does.** Library › Add › Add a submitted proposal takes the final Word response, the buyer and the day it went (empty uses the day the file was last saved). It runs the past-year import's own path (D-152): the splitter (`retrieve/import/proposals.ts`, TSIQuestion styles, else section headings), `importShipped` into `shipped_answers`, the five-gram match to every entry, and `matchBid` to the CRM's record of the bid. No model call.
+  - A piece that repeats an entry counts toward its bids sent ("Sent in 6 bids", D-156). A rewording sent after the entry was last true is offered in From RFPs as the entry's next version (D-156). A piece no entry shares wording with is offered as a new entry, matched first the way an approved answer is (search, word overlap, Jev's stored read in the middle band), so a paraphrase still reads as an update.
+  - Pricing questions and sections are not kept at all (standard.md step 3).
+  - The answers of one proposal sit under one card in From RFPs, "Proposal sent to <buyer>, <day>".
+- **Additive, never overwriting.** Nothing changes an entry. Every candidate waits for a person, whose Add or Update is the ordinary edit (D-028, D-226 rules unchanged). Adding the same file again adds nothing: a piece is keyed by its bid, question and answer. Adding the same bytes under another buyer spelling or day is refused, by the file's content hash, so one file is never two bids. A piece taken into an entry is marked as that entry's words (`match` "same"), so its bid counts toward it; this applies to a D-156 rewording too once a person updates the entry with it, since the entry then holds those words. The Word file is kept as it came, once per content hash, under `data/uploads/proposals/` (files are never deleted), and the import's event names its path and hash.
+- **Telling uploads apart, without a column.** An added proposal's bid key starts `Added in Signet/` (one bid per buyer and day), which no download's folder has. Only those bids offer their unmatched pieces as new entries: most of the past-year import's unmatched pieces are the buyer's words or written for one bid (standard.md, 68% unmatched), and offering them would flood the Inbox.
+- **Who.** A writer (`writer()`); the import's `content.shipped_imported` event records the person, the bid, the file, its kept path and hash, and how many pricing pieces were left out.
+- **Ask.** `library_add_proposal` places a .docx the person attached in Ask the same way, on a card they press (D-218). Red-team scenario R-293.
+- No migration, no new event type.
+- `src/lib/library/{proposal-upload,inbox,shipped}.ts`, `src/lib/retrieve/import/proposals.ts`, `src/lib/attached/actions.ts`, `src/components/library/{add-proposal,add-menu,inbox-review}.tsx`, `src/app/content/{actions.ts,page.tsx}`.

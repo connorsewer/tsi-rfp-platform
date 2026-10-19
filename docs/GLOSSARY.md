@@ -132,6 +132,9 @@ _Avoid_: waiting (for a library count), pending, in the queue
 **In review**:
 The trust state of an entry sent back for another look (`review_needed`), counted as "3 in review". Every entry in review is also to review.
 _Avoid_: waiting, sent back (as a count)
+**Cleanup list**:
+One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
+_Avoid_: cleanup owner, assigned to (for a cleanup list)
 
 **Fact**:
 One checked statement about TSI in the facts registry, such as a headcount. Answers cite facts. A librarian approves them.
@@ -141,6 +144,10 @@ A fact's value kept for one RFP or one line of business, which outranks the regi
 
 **Fact request**:
 A writer's ask to change a fact they don't own, waiting on its owner. The owner applies it or dismisses it.
+
+**Company-wide**:
+A library entry's line of business when it is about TSI as a company rather than one line, such as company info, security, compliance, references, training and bios. Stored as `OTHER`; an RFP with that value still reads "Other".
+_Avoid_: Other, for library entries
 
 **Variant**:
 A library entry's sibling for one line of business, made from an accepted change when the writer chose "New variant".

@@ -1,16 +1,17 @@
 import { LibraryView } from "@/components/library/library-view";
 import { documentImportsFor } from "@/lib/export/upload";
-import { addDocument, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
+import { addDocument, addProposal, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
 import { CleanupLine } from "@/components/library/cleanup-line";
 import { cleanupStatus } from "@/lib/library/cleanup-run";
 import { getDb } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { librarySearch } from "@/lib/library/search";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 export const metadata = { title: "Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   const rows = loadLibraryRows(db);
   const pending = documentImportsFor(db, null).filter((u) => u.pending > 0);
   const cleanup = await cleanupStatus(db);
+  const buyers = canWrite ? [...new Set(db.selectDistinct({ name: rfp_opportunities.issuer_name }).from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all().map((r) => r.name.trim()).filter(Boolean))].sort() : [];
   const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
   return (
     <LibraryView
@@ -41,7 +43,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
       cleanup={<CleanupLine key="cleanup" status={cleanup} run={canWrite ? runLibraryCleanup : undefined} />}
       // A viewer reads the library; adding and the Word changes to review are a writer's.
-      adds={canWrite ? { create: createEntry, add: addDocument, upload: uploadLibraryCopy, untagged: cleanup.changed + cleanup.untagged, reread: cleanup.reread } : null}
+      adds={canWrite ? { create: createEntry, add: addDocument, upload: uploadLibraryCopy, addProposal, buyers, untagged: cleanup.changed + cleanup.untagged, reread: cleanup.reread } : null}
       pendingChanges={canWrite && pending[0] ? { href: `/content/changes/${pending[0].document_import_id}`, count: pending[0].pending } : null}
     />
   );

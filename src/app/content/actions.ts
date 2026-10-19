@@ -9,6 +9,7 @@ import { libraryCopyOutcome } from "@/lib/export/upload-lines";
 import { suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { acting, reader, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
+import { addSubmittedProposal } from "@/lib/library/proposal-upload";
 
 /**
  * The Library's buttons. Each act Ask can take too is defined once in `lib/library/library-actions.ts`;
@@ -49,6 +50,26 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
   if (field("replaces")) revalidatePath(`/content/${field("replaces")}`);
   revalidatePath("/people");
   return { ok: true, message: r.message, id: r.id };
+}
+
+/**
+ * D-254. A proposal TSI sent outside Signet: its answers matched to the library, the repeats
+ * counted toward their entries, the new and reworded ones left in From RFPs for a person.
+ */
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the Word response TSI sent." };
+  const field = (k: string) => {
+    const v = fd.get(k);
+    return typeof v === "string" ? v : "";
+  };
+  const r = await addSubmittedProposal(getDb(), { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId });
+  if (!r.ok) return r;
+  revalidatePath("/content");
+  revalidatePath("/content/inbox");
+  return { ok: true, message: r.message };
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */
