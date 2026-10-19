@@ -3,7 +3,7 @@ import { entityHue } from "@/lib/design/identity";
 
 /**
  * X-15: a line of business always draws as an identity tag, so one fact never reads as a tag on one
- * page and plain text on the next. One line takes the hue the RFP header gives it; Other, several
+ * page and plain text on the next. One line takes the hue the RFP header gives it; Company-wide, several
  * lines, or none take the neutral slate tag with the caller's words.
  */
 export function LobTag({ values, text, className }: { values: readonly string[]; text: string; className?: string }) {

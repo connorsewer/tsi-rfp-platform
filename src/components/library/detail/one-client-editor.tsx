@@ -11,7 +11,7 @@ type Result = { ok: boolean; message: string };
 
 /**
  * D-213. A person's word on whether a library entry was written for one client, which drafting
- * ranks lower, over the tagging pass's read. Setting it back to what the read says takes the word off.
+ * ranks lower, over the tagging pass's read. Setting it back to a read of "general" takes the word off.
  */
 export function OneClientEditor({ marked, read, save }: { marked: boolean | null; read: boolean; save: (one_client: boolean | null) => Promise<Result> }) {
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +31,14 @@ export function OneClientEditor({ marked, read, save }: { marked: boolean | null
   const link = cn(LINK_ALONE, "relative self-start text-meta after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-['']");
   return (
     <div className="flex flex-wrap gap-x-3">
-      {/* Back to what the read says takes the mark off, so a later read of new words counts. */}
-      <button type="button" disabled={pending} onClick={() => run(!now === read ? null : !now)} className={link}>
+      {/* A read of "one client" is a cleanup flag until a person's word settles it, so a reference is kept as one client in so many words. */}
+      {read && marked === null && (
+        <button type="button" disabled={pending} onClick={() => run(true)} className={link}>
+          Keep as one client
+        </button>
+      )}
+      {/* Otherwise back to what the read says takes the mark off, so a later read of new words counts; a read of "one client" keeps the word instead, which settles the flag. */}
+      <button type="button" disabled={pending} onClick={() => run(read ? !now : !now === read ? null : !now)} className={link}>
         {now ? "Mark as general" : "Mark as one client"}
       </button>
       {error && <FormError className="basis-full text-meta">{error}</FormError>}

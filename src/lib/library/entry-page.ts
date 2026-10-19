@@ -8,6 +8,7 @@ import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { openSuggestions } from "@/lib/library/entry-acts";
 import { verdictsFor } from "@/lib/library/expert-verdicts";
 import { entryVerdict } from "@/lib/library/trust-lead";
+import { entryCleanup } from "@/lib/library/cleanup-record";
 import { cadenceMonths, recheckDue } from "@/lib/library/review-cadence";
 import { shippedEvidence } from "@/lib/library/shipped";
 import { outcomeSignals } from "@/lib/outcomes/outcomes";
@@ -37,7 +38,8 @@ export function entryPage(db: Db, id: string) {
   const cadence = { months: cadenceMonths(item.domain_tags, item.review_cadence), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
   const open = openSuggestions(item);
   const alsoReview = mustAlsoReview(item.domain_tags);
-  return { detail, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview };
+  const cleanup = entryCleanup(db, item, detail.roster);
+  return { detail, cleanup, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview };
 }
 
 export type EntryPage = NonNullable<ReturnType<typeof entryPage>>;

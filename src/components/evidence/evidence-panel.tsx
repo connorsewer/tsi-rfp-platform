@@ -12,8 +12,10 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
+import { lobLabel } from "@/lib/library/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
@@ -156,7 +158,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
 }
 
 const date = (iso: string | null) => (iso ? monthDayYear(iso) : null);
-const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(label).join(", "));
+const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(lobLabel).join(", "));
 const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`);
 
 function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: string) => void }) {
@@ -414,6 +416,14 @@ function ItemCard({ data }: { data: ItemEvidence }) {
             ["Length", `${i.length.toLocaleString()} characters`],
           ]}
         />
+        {i.cleanup.length > 0 && (
+          <section aria-labelledby="preview-cleanup-h" className="border-t border-border pt-3">
+            <h3 id="preview-cleanup-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+              Library cleanup
+            </h3>
+            <CleanupFlags lines={i.cleanup} />
+          </section>
+        )}
       </div>
       <div className="border-t border-border p-4">
         <div className="reading text-body leading-6">

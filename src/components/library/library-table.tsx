@@ -169,7 +169,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("lob", {
           header: "LOB",
-          // D-206, X-15: every line of business draws as a tag; Other and several take the neutral one.
+          // D-206, X-15: every line of business draws as a tag; Company-wide and several take the neutral one.
           cell: (c) => {
             const l = c.getValue();
             if (l.length === 0) return <span className="text-muted-foreground">{lobText(l)}</span>;
