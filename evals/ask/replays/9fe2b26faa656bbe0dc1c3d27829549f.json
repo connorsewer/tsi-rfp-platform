@@ -1,5 +1,5 @@
 {
- "key": "558dd20d5a14a6faf0b8ded690810fd0",
+ "key": "9fe2b26faa656bbe0dc1c3d27829549f",
  "pages": "895f5ed4441b038b",
  "chunks": [
   {
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0b9d18d5bbc49151006ad31ed7e40c87d2ba1b077c49db955c",
+   "id": "msg_03af4657199d1402006ad679c5c91487d294cf643194d67e22",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0b9d18d5bbc49151006ad31ed7e40c87d2ba1b077c49db955c",
+     "itemId": "msg_03af4657199d1402006ad679c5c91487d294cf643194d67e22",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0b9d18d5bbc49151006ad31ed7e40c87d2ba1b077c49db955c",
-   "delta": "Press the card to import the attached email into Intake as a shared-mailbox notice. It has not been imported yet."
+   "id": "msg_03af4657199d1402006ad679c5c91487d294cf643194d67e22",
+   "delta": "Press the card to import the attached email into Intake as a shared-mailbox arrival. It has not been imported yet."
   },
   {
    "type": "text-end",
-   "id": "msg_0b9d18d5bbc49151006ad31ed7e40c87d2ba1b077c49db955c",
+   "id": "msg_03af4657199d1402006ad679c5c91487d294cf643194d67e22",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0b9d18d5bbc49151006ad31ed7e40c87d2ba1b077c49db955c",
+     "itemId": "msg_03af4657199d1402006ad679c5c91487d294cf643194d67e22",
      "phase": "final_answer"
     }
    }
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7863,
+     "total": 8061,
      "noCache": 3,
-     "cacheRead": 7662,
-     "cacheWrite": 198
+     "cacheRead": 7862,
+     "cacheWrite": 196
     },
     "outputTokens": {
      "total": 28,
@@ -49,21 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7863,
+     "input_tokens": 8061,
      "input_tokens_details": {
-      "cache_write_tokens": 198,
-      "cached_tokens": 7662
+      "cache_write_tokens": 196,
+      "cached_tokens": 7862
      },
      "output_tokens": 28,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 7891
+     "total_tokens": 8089
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0b9d18d5bbc49151006ad31ed724e487d2bfc947594191ce42",
+     "responseId": "resp_03af4657199d1402006ad679c51f8087d2b0ac4255346678d1",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
