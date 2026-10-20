@@ -16,7 +16,7 @@ import { expertHold, type ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
 import { cadenceWords, isEntryCadence } from "@/lib/library/review-cadence";
-import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
+import { fmt, originLabel, reviewTeams, shelfLabel, shortDate } from "../labels";
 import { shownZone } from "@/lib/time/request-zone";
 import { Tip } from "@/components/tsi/tip";
 
@@ -805,7 +805,7 @@ export function SideFacts({
             {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
-          {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
+          {alsoReview.length > 0 && <Fact k="Also reviewed by">{reviewTeams(alsoReview).join(", ")}</Fact>}
           {/* Rule 7: "No" is the norm, so the row shows only when it is set. One client is a cleanup line below, with who marked it and when; the acts share one line. */}
           {mark && <Fact k="Restricted"><span className="text-pretty">Yes, {restrictedWords(mark)}</span></Fact>}
           {(restricted || oneClient) && (
