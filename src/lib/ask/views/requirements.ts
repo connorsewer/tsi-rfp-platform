@@ -9,6 +9,16 @@ import { defineView } from "../view";
 import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
+import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
+
+/**
+ * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
+ * set it. The value is what heading_print_set takes.
+ */
+const prints = (p: HeadingPrintView | null) =>
+  p && (p.value !== "contents" || p.from !== "suggested")
+    ? { prints: { as: p.value, words: PRINT_WORDS[p.value], set: p.from === "own" ? "by a person on this heading" : p.from === "carried" ? `carried from ${p.rfp_name ?? "another RFP"}` : `not yet: suggested because ${p.reason.replace(/^./, (c) => c.toLowerCase())}` } }
+    : {};
 
 /**
  * D-243: where the answer goes, in the app's words, and who placed it: a person on the row or its
@@ -36,7 +46,7 @@ const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excer
 
 /** A row as the table lists it, its words clipped as a row shows them. */
 function row(r: RequirementView, lines: Lines) {
-  if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level, goes: goes(r.goes) };
+  if (r.kind === "heading") return { id: r.id, heading: lines.line(r.id, r.text), level: r.heading_level, goes: goes(r.goes), ...prints(r.prints) };
   return {
     id: r.id,
     label: r.label,
@@ -77,6 +87,7 @@ function opened(r: RequirementView, lines: Lines) {
     ...(r.evaluation_weight !== null && { evaluation_weight: r.evaluation_weight }),
     answer_slot: r.slot,
     goes: goes(r.goes),
+    ...prints(r.prints),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
     // What people settled for the same words on other RFPs, as the row says it.

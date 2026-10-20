@@ -8,7 +8,8 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, levelOf, questionLevel } from "@/lib/extract/outline";
+import { headingsToWrite, headingWords, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
+import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
@@ -35,8 +36,9 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   // D-174: in the RFP's own order, so each answer can sit under the RFP's heading for it.
   const ordered = inDocumentOrder(db, rfp_id);
-  const paths = headingPaths(ordered);
-  const levels = headingLevels(ordered);
+  // D-261: a heading that doesn't print is left out; with no table of contents here, inside-only ones print as headings.
+  const prints = headingPrints(db, rfp_id, { rows: ordered });
+  const { paths, levels } = printedOutline(ordered, printOf(prints));
   // D-250: a question a person sent somewhere other than Word goes out there, so it isn't here, approved or open.
   const places = destinations(db, rfp_id);
   const elsewhere = (id: string) => leavesWord(places.get(id));
@@ -71,7 +73,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const exhibits = packageExhibits(db, rfp_id);
   const seeOf = exhibitNumbersByRequirement(exhibits);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
-  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}`);
+  const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
   const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);

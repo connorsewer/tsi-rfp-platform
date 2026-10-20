@@ -47,8 +47,10 @@ export type SectionResult = { ok: true; message: string } | { ok: false; message
 
 /** Each top heading with the questions under it, in document order. Questions under no heading are left out. */
 export function outlineSections(db: Db, rfp_id: string): OutlineSection[] {
-  const rows = inDocumentOrder(db, rfp_id).filter((r) => isHeading(r) || r.kind === "question");
-  const paths = headingPaths(rows);
+  const all = inDocumentOrder(db, rfp_id);
+  const rows = all.filter((r) => isHeading(r) || r.kind === "question");
+  // Walked over every row, as Draft's list and the Word response walk it (D-244's "right before" counts boilerplate).
+  const paths = headingPaths(all);
   const fix = labelFixer(db, rfp_id);
   const sections = new Map<string, OutlineSection>();
   for (const q of rows) {
