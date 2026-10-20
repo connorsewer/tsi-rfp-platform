@@ -16,7 +16,7 @@ export const policyPageView = defineView({
     const approver = search.get("approver");
     const q = (search.get("q") ?? "").toLowerCase().trim();
     const shown = rows.filter(
-      (r) => (!group || r.group === group) && (!approver || r.approvers.includes(approver)) && (!q || r.setting.toLowerCase().includes(q) || r.path.toLowerCase().includes(q) || r.value.toLowerCase().includes(q)),
+      (r) => (!group || r.group === group) && (!approver || r.approvers.includes(approver)) && (!q || [r.setting, r.effect, r.path, r.value].some((t) => t.toLowerCase().includes(q))),
     );
     return {
       waiting_approval: rows.filter((r) => r.status === "pending_approval").length,
@@ -26,7 +26,11 @@ export const policyPageView = defineView({
         path: r.path,
         group: GROUP_LABEL[r.group] ?? r.group,
         setting: r.setting,
+        // D-255: what moves when the value moves.
+        effect: r.effect,
         value: r.value,
+        // A threshold's number, when `value` reads as a band ("Standard (80%)").
+        number: r.raw_line,
         items: r.items,
         status: r.status,
         approvers: r.approvers,

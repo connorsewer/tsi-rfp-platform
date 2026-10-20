@@ -727,27 +727,37 @@ export function SideFacts({
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>, dates ? MOVED : undefined);
   return (
     <div className="flex flex-col gap-5 text-table">
-      <section aria-labelledby="owner-h">
-        <h2 id="owner-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-          Owner
+      {/* D-258 part 4: what the entry is, how it's used, its dates, its review, then where it came from. */}
+      <section aria-labelledby="details-h">
+        <h2 id="details-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+          Details
         </h2>
-        {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
+        <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+          <Fact k="Owner">{owner ?? (item.owner_id ? actorName(item.owner_id, roster) : missing("No owner yet"))}</Fact>
+        </dl>
+        {tags && <div className="mt-1.5">{tags}</div>}
+        {responsiveTags.length > 0 && (
+          <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 text-muted-foreground">
+            <Fact k="Responsive tags">
+              <span className="text-pretty">{responsiveTags.join(", ")}</span>
+            </Fact>
+          </dl>
+        )}
       </section>
-      {tags && (
-        <section aria-labelledby="tags-h">
-          <h2 id="tags-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-            Tags
-          </h2>
-          {tags}
-          {responsiveTags.length > 0 && (
-            <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 text-muted-foreground">
-              <Fact k="Responsive tags">
-                <span className="text-pretty">{responsiveTags.join(", ")}</span>
-              </Fact>
-            </dl>
-          )}
-        </section>
-      )}
+      <section aria-labelledby="use-h">
+        <h2 id="use-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+          Use
+        </h2>
+        <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+          <Fact k="Used">
+            {used ?? missing("No use recorded")}
+            {/* With Dates on the page, the last use is said there (D-257). */}
+            {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
+            {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
+          </Fact>
+          <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
+        </dl>
+      </section>
       {dates && (
         <section aria-labelledby="dates-h">
           <h2 id="dates-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
@@ -756,8 +766,8 @@ export function SideFacts({
           <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
             <Fact k="Last used">{dates.used ? `${shortDate(dates.used)}${dates.usedInResponsive ? ", in Responsive" : ""}` : missing("No use recorded")}</Fact>
             <Fact k="Created">
-              {shortDate(dates.created) ?? missing("Not recorded")}
-              {dates.added ? <span className="block text-muted-foreground">{`Imported ${shortDate(dates.added)}`}</span> : null}
+              {/* One line: the source's date, else when it came in. */}
+              {shortDate(dates.created) ? `${shortDate(dates.created)}${dates.added ? `, imported ${shortDate(dates.added)}` : ""}` : dates.added ? `Imported ${shortDate(dates.added)}` : missing("Not recorded")}
             </Fact>
             <Fact k="Last reviewed">
               {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
@@ -776,7 +786,7 @@ export function SideFacts({
       )}
       <section aria-labelledby="governance-h">
         <h2 id="governance-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-          Review and use
+          Review
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <Fact k="Rechecked">
@@ -807,13 +817,6 @@ export function SideFacts({
               <dd className="col-start-2 flex flex-col">{recheck}</dd>
             </>
           )}
-                    <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
-          <Fact k="Used">
-            {used ?? missing("No use recorded")}
-            {/* With Dates on the page, the last use is said there (D-257). */}
-            {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
-            {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
-          </Fact>
           {alsoReview.length > 0 && <Fact k="Also needs review by">{new Intl.ListFormat("en", { type: "conjunction" }).format(reviewTeams(alsoReview))}</Fact>}
           {/* Rule 7: "No" is the norm, so the row shows only when it is set. One client is a cleanup line below, with who marked it and when; the acts share one line. */}
           {mark && <Fact k="Restricted"><span className="text-pretty">Yes, {restrictedWords(mark)}</span></Fact>}

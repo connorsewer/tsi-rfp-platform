@@ -134,8 +134,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
   - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
-  - Cited in drafts, Drafts that looked at it and Reviews cards (D-256 names them for what they hold), each keeping its band when empty and saying so in one sentence inside.
-  - Side card "About this entry": Owner, Tags, Line of business, Recheck, then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
+  - Opened from a cleanup list (D-258 part 4): a bar under the title with the list's name (back to it), where the entry sits ("entry 2 of 5", or "Settled, off the list · 4 left" once its flag is settled) and Previous and Next. Next is the primary only once the entry is settled.
+  - One History section, closed, its band saying what it holds ("Cited in 2 drafts · 1 review"); open, it lists Cited in drafts, Drafts that looked at it and Reviews (D-256 names them for what they hold), each saying so in one sentence when empty.
+  - Side card "About this entry": Details (Owner, Topic, Line of business, Type), Use (Used, From), Dates, Review (Recheck, who else reviews), then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
 - **Not here:** The owner is stated once, in the side card. One client is a Library cleanup line, not a row of its own. Restricted shows only when set; their two acts share one quiet line in the side card (moving them into More needs the restricted form as a sheet). The trust form is Library › To review's ([app-map](app-map.md#journey-d-library-upkeep)).
 - **Budget at 1280:** Main column plus one side card. Three acts in the band at most, one primary. Side card rows each have at most one quiet link.
 
@@ -475,13 +476,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ## Settings and the rest
 
 ### Settings: Workspace · `/settings`
-- **Job:** Show who the workspace is and how sign-in and roles work.
-- **Who, how often:** A super admin, rarely.
-- **Primary act:** None; the one control is the personal time zone. The press on a switch that needs a super admin says so.
+- **Job:** Show who the workspace is, how sign-in and roles work, and the settings that are each person's own.
+- **Who, how often:** A super admin, rarely; anyone, for their own password, time zone and notes.
+- **Primary act:** None. A super admin invites someone from Sign-in; each person changes their own password, time zone and notes. The press on a switch that needs a super admin says so.
 - **Regions, in order:**
-  - Tab row, title row with "Sign-in is off".
-  - Organization, Sign-in, Roles and Admin edits. Where a switch is off the line reads "Off. Whoever runs the server turns this on." and then what that means.
-  - Time zone: yours (the select stops at 16rem) and the team's.
+  - Tab row, title row with "Sign-in is off" or who is signed in.
+  - Organization; Sign-in (counts by role, invites waiting, "Invite someone"); Your password; Roles; Admin edits. Where a switch is off the line reads "Off. Whoever runs the server turns this on." and then what that means.
+  - Time zone: yours (the select stops at 16rem) and the team's, which asks first (D-255).
+  - Your notes for Signet, and everyone's.
 - **Not here:** The people are on People. Policy values are Settings › Policy. Display (row density) is in the rail footer, beside the theme menu (⌘⇧D). It was called Team until D-251, so "People" means only the directory.
 - **Budget at 1280:** Reading width 864. One explanation line per card, only while guidance is on. Rows are one pattern (label and help left, control right).
 
@@ -498,18 +500,19 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** A super admin and approvers, rarely.
 - **Primary act:** Approve a value, for the approver. If the person is not the approver, the press names who is.
 - **Regions, in order:**
-  - Settings tab row, title row: "67 values · 63 pending approval" with pending as a toolbar filter.
+  - Settings tab row, title row: "66 values · 62 pending approval" with pending as a toolbar filter.
   - Toolbar on one row: Group, Approver, search.
-  - Full-bleed table grouped by 11 group rows: Setting, Value, Approver, Used on.
-- **Not here:** Spend caps are System. The Approver column shows who must approve; approved rows say "Approved by …". Approving or changing a Retention value warns first what the nightly cleanup would delete, and how many (D-255).
-- **Budget at 1280:** Four columns. One line per row. The page opens on the values a person came for: the group holding the first pending value is open (or the largest group when nothing is pending), not the first by order; the open set is kept in the URL, and "Expand all" sits at the toolbar's end. A filter, Find or the pending link opens what it names. A chevron only on rows that expand. (2026-10-19 check-in L-1; the table follows this in its next change.)
+  - Full-bleed table grouped by 11 group rows: Setting, Value, Approver, Used on. The setting is a plain name that says what it decides, with one line under it saying what moves when the value moves; a threshold reads Strict, Standard or Loose with its percent; Used on links the pages that have one (D-255).
+  - An open row: a list's members, the approver, and for a super admin a Details disclosure with the raw number, how it was set and where it is kept.
+- **Not here:** Spend allowances are set here (Spend) and shown as meters on System. The Approver column shows who must approve; approved rows say "Approved by …". Approving or changing a Retention value warns first what the nightly cleanup would delete, and how many (D-255).
+- **Budget at 1280:** Four columns. A name and one effect line per row. The page opens on the values a person came for: the group holding the first pending value is open (or the largest group when nothing is pending), not the first by order; the open set is kept in the URL, and "Expand all" sits at the toolbar's end. A filter, Find or the pending link opens what it names. A chevron only on rows that expand. (2026-10-19 check-in L-1; the table follows this in its next change.)
 
 ### Settings: CRM · `/settings/crm`
-- **Job:** Import the CRM's RFP export.
+- **Job:** Keep Signet's RFPs in step with the CRM: sync from it, write Signet's bid-work facts back to it, and import its RFP export.
 - **Who, how often:** A super admin, now and then.
-- **Primary act:** Choose the CRM export. If no file is chosen the press says so.
+- **Primary act:** Choose the CRM export. If no file is chosen the press says so. Turning on writing to the CRM asks first (D-255).
 - **Regions, in order:**
-  - One card: the sentence, the button, and the four-line list of what happens.
+  - Sync with the CRM; Write to the CRM; Import from the CRM (the sentence, the button, and the list of what happens); Last import.
 - **Not here:** Sending a file to the CRM is Submit › Export.
 - **Budget at 1280:** One card at 864 wide. One primary.
 

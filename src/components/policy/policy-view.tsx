@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
-import { Tip } from "@/components/tsi/tip";
+import { TextLink } from "@/components/tsi/text-link";
 
 
 /**
@@ -35,7 +35,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       (!p.group || r.group === p.group) &&
       (!p.approver || r.approvers.includes(p.approver)) &&
       (!p.status || (p.status === "pending" ? r.status === "pending_approval" : r.status !== "pending_approval")) &&
-      (!q || r.setting.toLowerCase().includes(q) || r.path.toLowerCase().includes(q) || r.value.toLowerCase().includes(q)),
+      (!q || [r.setting, r.effect, r.path, r.value].some((t) => t.toLowerCase().includes(q))),
   );
   const groups = [...new Set(rows.map((r) => r.group))];
   const approvers = [...new Set(rows.flatMap((r) => r.approvers))].sort();
@@ -55,8 +55,8 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       else next.add(g);
       return next;
     });
-  // A row has something to open when it has a note, a list or an act for its approver.
-  const expands = (r: PolicyViewRow) => !!(r.note || r.items?.length || (edit && r.approved));
+  // A row has something to open when it has a list, or Details and acts for a super admin.
+  const expands = (r: PolicyViewRow) => !!(r.items?.length || edit);
 
   const toggle = (path: string) =>
     setOpen((s) => {
@@ -190,9 +190,9 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           }}
                           className="scroll-mt-10"
                         >
-                          <TableRowHead top>
+                          <TableRowHead top className="whitespace-normal">
                             {can ? (
-                              <Tip text={r.path}><button
+                              <button
                                 type="button"
                                 aria-expanded={on}
                                 aria-controls={`${r.path}-note`}
@@ -200,18 +200,20 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                   setCursor(r.path);
                                   toggle(r.path);
                                 }}
-                                className="flex max-w-full items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                                className="flex max-w-full items-start gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
                               >
-                                <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
-                                <span className="truncate">{r.setting}</span>
-                              </button></Tip>
+                                <ChevronRight aria-hidden className={cn("mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
+                                <span className="text-pretty">{r.setting}</span>
+                              </button>
                             ) : (
                               // Nothing to open, so no chevron; the name lines up with the ones that have one.
-                              <Tip text={r.path}><span className="block truncate pl-[1.125rem]">{r.setting}</span></Tip>
+                              <span className="block pl-[1.125rem] text-pretty">{r.setting}</span>
                             )}
+                            {/* D-255: what moves when the value moves, always in view. */}
+                            {r.effect && <span className="mt-0.5 block pl-[1.125rem] text-meta font-normal text-pretty text-muted-foreground">{r.effect}</span>}
                           </TableRowHead>
-                          <TableCell top className="max-w-0 tabular-nums">
-                            <span className="block truncate" title={r.value}>{r.value}</span>
+                          <TableCell top className="max-w-0 whitespace-normal tabular-nums">
+                            <span className="block text-pretty break-words">{r.value}</span>
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                             {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
@@ -221,7 +223,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                               normPending ? (
                                 r.approver
                               ) : (
-                                <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} className="@max-2xl:whitespace-normal" />
+                                <PendingApproval approver={r.approver} href={`/policy#${r.path}`} className="@max-2xl:whitespace-normal" />
                               )
                             ) : normPending ? (
                               <>
@@ -232,13 +234,12 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             )}
                           </TableCell>
                           <TableCell top hide="4xl" className="max-w-0 text-muted-foreground">
-                            <span className="block truncate" title={r.used_on.join(", ") || undefined}>{r.used_on.join(", ")}</span>
+                            <UsedOn row={r} />
                           </TableCell>
                         </TableRow>
                         {on && (
                           <TableFullRow colSpan={4} className="py-2 pl-[2.625rem]">
                               <div id={`${r.path}-note`} className="flex max-w-measure flex-col gap-1.5 text-table">
-                                {r.note && <p className="text-pretty">{r.note}</p>}
                                 {r.items && (
                                   <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
                                     {r.items.map((i) => (
@@ -246,12 +247,25 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                     ))}
                                   </ul>
                                 )}
-                                <p className="text-meta text-muted-foreground">
-                                  Approver: {r.approvers.join(" and ")}. <span className="@4xl:hidden">Used on {r.used_on.join(", ")}. </span>
-                                  <Tip plain text={"Where the value is kept"}><span className="font-mono text-tertiary">
-                                    {r.path}
-                                  </span></Tip>
-                                </p>
+                                {/* The Used on column drops at narrow widths; the open row says it instead. */}
+                                {r.used_on.length > 0 && (
+                                  <p className="text-meta text-muted-foreground @4xl:hidden">
+                                    Used on <UsedOn row={r} inline />.
+                                  </p>
+                                )}
+                                {/* D-255: how the value was set, and where it is kept, for super admins only. */}
+                                {edit && (
+                                  <details className="group text-meta text-muted-foreground">
+                                    <summary className="w-fit cursor-pointer rounded-xs outline-none select-none focus-visible:focus-ring">Details</summary>
+                                    <div className="mt-1 flex flex-col gap-1 pl-3">
+                                      {r.raw_line && <p>The number itself: <span className="tabular-nums text-foreground">{r.raw_line}</span></p>}
+                                      {r.note && <p className="text-pretty">{r.note}</p>}
+                                      <p>
+                                        Kept at <span className="font-mono text-tertiary">{r.path}</span>
+                                      </p>
+                                    </div>
+                                  </details>
+                                )}
                                 {edit && r.approved && <PolicyDecision row={r} acts={edit} />}
                               </div>
                           </TableFullRow>
@@ -265,5 +279,25 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+/** The pages a value is used on, each one that is a page of its own as a link. */
+function UsedOn({ row, inline }: { row: PolicyViewRow; inline?: boolean }) {
+  return (
+    <>
+      {row.used_on.map((u, i) => (
+        <Fragment key={u}>
+          {i > 0 && ", "}
+          {row.used_on_links[u] ? (
+            <TextLink href={row.used_on_links[u]} inline={inline}>
+              {u}
+            </TextLink>
+          ) : (
+            u
+          )}
+        </Fragment>
+      ))}
+    </>
   );
 }
