@@ -313,13 +313,13 @@ describe("an RFP's proposal", () => {
     });
   });
 
-  it("takes TSI's contact from the CRM's deal owner, with their title and email from People, never a phone (D-263)", () => {
+  it("takes TSI's contact from the CRM's deal owner, with their details from People", () => {
     const { db, rfp_id } = seed();
     db.insert(S.people).values({ name: "Justine Mathews", title: "Vice President, Sales", email: "justine@example.com", phone: "678.555.0100" }).run();
     const crm = (owner: string) =>
       db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, row: { "Deal Owner": owner } }).onConflictDoUpdate({ target: S.zoho_rfp_records.zoho_record_id, set: { row: { "Deal Owner": owner } } }).run();
     crm("Justine Mathews, Michael Orefice");
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Justine Mathews", contact_title: "Vice President, Sales", contact_email: "justine@example.com", contact_phone: "" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Justine Mathews", contact_title: "Vice President, Sales", contact_email: "justine@example.com", contact_phone: "678.555.0100" });
     // Someone People doesn't have yet: the name, and the rest for a person to fill.
     crm("Barb Lucas");
     expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Barb Lucas", contact_title: "", contact_email: "", contact_phone: "" });

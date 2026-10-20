@@ -130,7 +130,7 @@ const SEP: Array<[string, string]> = [
   ["[email]  ·  [phone]", "  ·  "],
 ];
 
-/** The optional lines dropped, not left as brackets, when nobody gave them: the buyer's To block, and TSI's phone (D-263). */
+/** The optional lines dropped, not left as brackets, when nobody gave them: the buyer's To block, and TSI's phone, optional (D-263). */
 const OPTIONAL_LINES: Record<string, keyof ProposalFields> = {
   "[Contact name]": "buyer_name",
   "[Title]": "buyer_title",

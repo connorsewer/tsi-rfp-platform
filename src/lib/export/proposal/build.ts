@@ -174,7 +174,7 @@ type Contact = { name: string; title: string; email: string; phone: string };
 
 /**
  * D-242. The letter's TSI contact. Nikki's ask: the CRM record's deal owner (the salesperson the buyer
- * deals with), with their title and email from People (no phone, D-263). A deal owner People doesn't have
+ * deals with), with their title, email and phone from People. A deal owner People doesn't have
  * still gives the name. No deal owner in the CRM: the RFP lead, as before.
  */
 export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Contact {
@@ -225,8 +225,7 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     contact_name: contact.name,
     contact_title: contact.title,
     contact_email: contact.email,
-    // D-263, Nikki: the proposal doesn't give a phone for now.
-    contact_phone: "",
+    contact_phone: contact.phone,
     lead: "",
     summary: summaryAnswer(db, rfp.rfp_id),
     closing_line: "",
@@ -395,8 +394,7 @@ function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): Prop
     cover: settings.cover,
     lockup,
     lockupPng: lockup === "tsi" ? undefined : fs.readFileSync(lockupPath(lockup)),
-    // D-263: no phone, even one saved before the field went.
-    fields: { ...settings.fields, contact_phone: "" },
+    fields: settings.fields,
     body: proposalBody(db, rfp_id, settings.answers),
     appendices: proposalAppendices(db, rfp_id),
   };
