@@ -7,13 +7,15 @@ import { toast } from "sonner";
 import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import type { AddendumImpact } from "@/lib/ingest/addendum-impact";
+import { ADDENDUM_DATE_WORDS } from "@/lib/ingest/addendum-dates";
 import { useZone } from "@/components/shell/zone";
 
 
-const FIELD: Record<string, string> = { submission_deadline: "Submission deadline", questions_deadline: "Questions deadline" };
 
 const day = (iso: string | null) =>
   iso ? new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "not set";
+/** "10:00:00" → "10:00 AM", the time the addendum states, on the RFP's clock. */
+const clock = (hms: string) => new Date(`2000-01-01T${hms}Z`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
 
 /**
  * D-032. Package › Files: each file added after the questions were read, checked against them.
@@ -64,7 +66,7 @@ export function AddendumCheck({
                     <input type="checkbox" name="date" value={d.field} defaultChecked className={`${CHECKBOX} mt-px`} />
                     <span className="grid gap-0.5 text-pretty">
                       <span>
-                        Move the {FIELD[d.field].toLowerCase()} from {day(d.current)} to <b className="font-semibold">{day(d.proposed)}</b>
+                        Move the {ADDENDUM_DATE_WORDS[d.field]} from {day(d.current)} to <b className="font-semibold">{day(d.proposed)}{d.time ? `, ${clock(d.time)}` : ""}</b>
                       </span>
                       <span className="text-meta text-muted-foreground">{d.excerpt}</span>
                     </span>

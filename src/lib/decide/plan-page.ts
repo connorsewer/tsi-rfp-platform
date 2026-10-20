@@ -13,6 +13,7 @@ import { isoOrNull } from "@/lib/extract/metadata";
 import { requiredFormsView } from "@/lib/extract/required-forms-view";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { rfpFrame } from "@/lib/rfp/frame";
+import { keyDates } from "@/lib/rfp/key-dates";
 import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { outlineFor } from "@/lib/write/answers";
 
@@ -93,6 +94,7 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
     methodFound,
     questionsFound,
     questionsFoundAt,
+    dates: keyDates(db, rfp),
     load,
     sections,
     names,

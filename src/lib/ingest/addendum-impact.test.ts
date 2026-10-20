@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
-import { addendaToCheck, addendumCandidates, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges } from "./addendum-impact";
+import { addendaToCheck, addendumCandidates, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges, timeAfter } from "./addendum-impact";
 
 const NIKKI = "nikki.parker";
 const EARLY = "2026-09-01T12:00:00.000Z";
@@ -62,6 +62,23 @@ describe("impactOf", () => {
   it("leaves a label alone inside a longer number, and a bare number without a word before it", () => {
     const { db, rfp, addendum } = seed("Section 14.01 and 4.012 change. Page 12 is removed. Item 12 is clarified.");
     expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.mentions.map((m) => m.label)).toEqual(["14.01", "12"]);
+  });
+
+  it("finds a moved pre-bid meeting and answers date, and doesn't read the answers date as the questions deadline (D-259)", () => {
+    const { db, rfp, addendum } = seed(
+      "The pre-bid conference is moved to October 1, 2026 at 10:00 AM. Answers to all questions will be posted by October 5, 2026.",
+      { pre_bid_datetime: "2026-09-28T15:00:00.000Z" },
+    );
+    const impact = impactOf(db, rfp.rfp_id, addendum.package_item_id)!;
+    expect(impact.dates.map((d) => [d.field, d.proposed])).toEqual([
+      ["pre_bid_datetime", "2026-10-01"],
+      ["q_and_a_release_datetime", "2026-10-05"],
+    ]);
+    checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: ["pre_bid_datetime"], send_back: [] });
+    const after = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
+    // No zone on the RFP, so the stated 10 AM isn't read: the meeting keeps its own time of day. The answers date waits for a person.
+    expect(after.pre_bid_datetime).toBe("2026-10-01T15:00:00.000Z");
+    expect(after.q_and_a_release_datetime).toBeNull();
   });
 
   it("says nothing about a date the RFP already has", () => {
@@ -171,5 +188,40 @@ describe("closestSentence", () => {
   it("shows the sentence that matches the question, not the addendum's preamble", () => {
     const passage = "Addendum No. 3. This addendum forms part of the RFP.\nSGI data may be hosted in Canada or in the United States if encrypted.\nThe meeting room has changed.";
     expect(closestSentence("The proponent must host their data in Canada.", passage)).toBe("SGI data may be hosted in Canada or in the United States if encrypted.");
+  });
+  it("takes a new pre-bid meeting's time from the addendum, and leaves one with no time to Fields (D-259)", () => {
+    const timed = seed("A pre-bid meeting will be held October 1, 2026 at 10:00 AM via Teams.", { submission_timezone: "America/New_York" });
+    expect(impactOf(timed.db, timed.rfp.rfp_id, timed.addendum.package_item_id)!.dates).toEqual([expect.objectContaining({ field: "pre_bid_datetime", proposed: "2026-10-01", time: "10:00:00" })]);
+    checkAddendum(timed.db, { rfp_id: timed.rfp.rfp_id, package_item_id: timed.addendum.package_item_id, actor_id: NIKKI, apply_dates: ["pre_bid_datetime"], send_back: [] });
+    expect(timed.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, timed.rfp.rfp_id)).get()!.pre_bid_datetime).toBe("2026-10-01T14:00:00.000Z");
+
+    const untimed = seed("A pre-bid meeting will be held October 1, 2026.");
+    expect(impactOf(untimed.db, untimed.rfp.rfp_id, untimed.addendum.package_item_id)!.dates).toEqual([]);
+
+    // With no zone on the RFP, "10:00 AM" could be anyone's clock: not read, so the new meeting is left to Fields,
+    // and a date the RFP already had keeps its own time of day.
+    const zoneless = seed("A pre-bid meeting will be held October 1, 2026 at 10:00 AM via Teams.");
+    expect(impactOf(zoneless.db, zoneless.rfp.rfp_id, zoneless.addendum.package_item_id)!.dates).toEqual([]);
+    const moved = seed("The submission deadline is extended. Proposals are due October 16, 2026 at 2:00 PM.");
+    const [due] = impactOf(moved.db, moved.rfp.rfp_id, moved.addendum.package_item_id)!.dates;
+    expect(due).toMatchObject({ field: "submission_deadline", proposed: "2026-10-16", time: null });
+  });
+
+  it("reads a questions deadline that mentions the posted RFP as the deadline", () => {
+    const { db, rfp, addendum } = seed("Questions regarding the posted RFP are due September 30, 2026.");
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.dates.map((d) => [d.field, d.proposed])).toEqual([["questions_deadline", "2026-09-30"]]);
+  });
+
+  it("reads a time of day only when it says a.m./p.m. or has minutes, and names no zone", () => {
+    expect(timeAfter(" at 10:00 AM via Teams")).toBe("10:00:00");
+    expect(timeAfter(", 2 p.m.")).toBe("14:00:00");
+    // A zone named after the time may not be the RFP's clock: Saskatchewan's CST isn't Chicago's (D-052).
+    expect(timeAfter(" at 2:00 PM CST.")).toBeNull();
+    expect(timeAfter(" at 10 a.m. Central")).toBeNull();
+    expect(timeAfter(" @ 14:30 local")).toBe("14:30:00");
+    expect(timeAfter(" at 12 PM")).toBe("12:00:00");
+    expect(timeAfter(" at 12:15 a.m.")).toBe("00:15:00");
+    expect(timeAfter(". Answers follow")).toBeNull();
+    expect(timeAfter(" at 10 via Teams")).toBeNull();
   });
 });
