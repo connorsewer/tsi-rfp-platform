@@ -127,5 +127,7 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText(/^Saving changes this (question|heading) only\. For the 2 rows picked in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
+  // Under Kind too, since that is the field a person goes to.
+  await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });

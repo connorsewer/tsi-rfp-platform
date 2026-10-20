@@ -60,14 +60,14 @@ function useAct(rfpId: string) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const run = (act: Act, fields: Record<string, string>, done: () => void) => {
+  const run = (act: Act, fields: Record<string, string>, done: () => void, tell: (message: string) => string = (m) => m) => {
     const fd = new FormData();
     for (const [k, v] of Object.entries(fields)) fd.set(k, v);
     setError(null);
     start(async () => {
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
-      toast(r.message);
+      toast(tell(r.message));
       done();
       router.refresh();
     });
@@ -124,6 +124,8 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   const heading = v.kind === "heading";
   const noun = heading ? "heading" : "question";
   const details = editing && !heading ? v.details : undefined;
+  const pickedRows = picked === 1 ? "the picked row" : `the ${picked} picked rows`;
+  const others = editing && picked > 0;
 
   return (
     <>
@@ -148,13 +150,13 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               e.preventDefault();
               if (pending) return;
               const { details: d, ...words } = v;
-              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false));
+              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
             }}
           >
             <DialogHeader>
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
-                {editing && picked > 0
+                {others
                   ? `Saving changes this ${noun} only. For the ${picked === 1 ? "row" : `${picked} rows`} picked in the list, close this and use Mark as on the bar above the list.`
                   : editing
                   ? "Recorded under your name. Running extraction again won't undo it."
@@ -179,7 +181,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                   <ChoiceSelect value={v.mandatory_level} onValueChange={set("mandatory_level")} options={LEVEL_OPTIONS} />
                 </FormField>
               )}
-              <FormField label="Kind">
+              <FormField label="Kind" hint={others ? `This row only. To change Kind on ${pickedRows}, use Mark as.` : undefined}>
                 <ChoiceSelect value={v.kind} onValueChange={set("kind")} options={KIND_OPTIONS} />
               </FormField>
             </div>
