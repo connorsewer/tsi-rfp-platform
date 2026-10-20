@@ -110,9 +110,10 @@ const BLANK_HEADING: RequirementDraft = { ...BLANK, kind: "heading" };
 /**
  * Add the question extraction missed, or correct one it got wrong, in a small dialog.
  * With `requirementId` it edits that row; with `below`, it adds one just under that row
- * (D-174: a heading the extraction missed); with neither, it adds one at the end.
+ * (D-174: a heading the extraction missed); with neither, it adds one at the end. With rows
+ * `picked` in the list, a correction still changes this one row, so it says so and points to Mark as.
  */
-export function RequirementDialog({ rfpId, save, requirementId, values, below }: { rfpId: string; save: Act; requirementId?: string; values?: RequirementDraft; below?: { id: string; name: string } }) {
+export function RequirementDialog({ rfpId, save, requirementId, values, below, picked = 0 }: { rfpId: string; save: Act; requirementId?: string; values?: RequirementDraft; below?: { id: string; name: string }; picked?: number }) {
   const editing = !!requirementId;
   const start = values ?? (below ? BLANK_HEADING : BLANK);
   const [open, setOpen] = useState(false);
@@ -153,7 +154,9 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below }:
             <DialogHeader>
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
-                {editing
+                {editing && picked > 0
+                  ? `Saving changes this ${noun} only. For the ${picked === 1 ? "row" : `${picked} rows`} picked in the list, close this and use Mark as on the bar above the list.`
+                  : editing
                   ? "Recorded under your name. Running extraction again won't undo it."
                   : below
                     ? "It goes just under that row, and no other row's number changes. Recorded under your name."
