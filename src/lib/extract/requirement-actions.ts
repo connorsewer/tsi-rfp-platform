@@ -11,7 +11,7 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -479,6 +479,30 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-262: one row the reader cut wrong, split in two in its own words; the question part keeps the row's work. */
+  requirement_split: defineAction({
+    name: "requirement_split",
+    title: "Split a requirement in two",
+    describe: "Cuts a row's own words in two at a word, such as a heading joined to its paragraph; the part that is a question keeps the row's drafts and owner.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      second_starts: z.string().nullish().describe("The words the second part starts with, quoted from the row exactly; they must appear once in it, past its first word. Null only when at is given."),
+      at: z.number().int().nullish().describe("Where the second part starts, as a character offset into the row's words, which the page sends; null to go by second_starts."),
+      first_kind: z.string().describe(`The first part's kind: one of ${KINDS.join(", ")}.`),
+      first_level: z.number().int().nullish().describe("The first part's heading level, 1 to 4, when it is a heading, or null for any other kind."),
+      second_kind: z.string().describe(`The second part's kind: one of ${KINDS.join(", ")}.`),
+      second_level: z.number().int().nullish().describe("The second part's heading level, 1 to 4, when it is a heading, or null for any other kind."),
+    }),
+    preview: (i, { db }) => P.splitPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => splitRow(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** A form or attachment the instructions name that extraction missed. */

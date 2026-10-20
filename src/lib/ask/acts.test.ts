@@ -201,6 +201,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_split: { row: "the requirement split", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   artifact_add: { row: "the new form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   // Its row is gone once it runs, so nothing lights.
   artifact_remove: { row: "the form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },

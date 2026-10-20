@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { addRequirement, splitRow } from "./edit";
+import { inDocumentOrder } from "./outline";
+import { touchedRequirementIds } from "./reread";
+
+/** D-262 on RIHCA's rows as the reader joined them before D-260. Undo this turn is held in `ask/undo.test.ts`. */
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "RIHCA", issuer_name: "RIHCA", lifecycle_state: "drafting" }).returning().get();
+  const row = (ordinal: number, text: string, kind: string, label: string | null) =>
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: kind as "question", mandatory_level: "mandatory", source_label: label, proposed_domain_owner_id: kind === "question" ? "p-aa" : null }).returning().get();
+  const lead = row(0, "Proposal Requirements Interested vendors must submit the following:", "heading", "5");
+  const overview = row(1, "Organizational Overview Description of the organization, including mission, years in operation, and relevant service lines.", "question", "A");
+  const summary = row(2, "Summary of experience providing coding, documentation, and audit services to CHCs.", "question", null);
+  db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: overview.requirement_id, response_text: "TSI has served CHCs since 2009." }).run();
+  return { db, rfp_id: rfp.rfp_id, lead, overview, summary };
+}
+
+const order = (db: Db, rfp_id: string) => inDocumentOrder(db, rfp_id).map((r) => [r.source_label, r.kind, r.heading_level, r.requirement_text.slice(0, 40)]);
+
+describe("splitRow", () => {
+  it("splits a heading off a question with a draft: the question keeps its row, draft and owner, the heading goes above with the buyer's number", () => {
+    const { db, rfp_id, overview } = setup();
+    const r = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, requirement_id: overview.requirement_id });
+    expect(order(db, rfp_id)).toEqual([
+      ["5", "heading", null, "Proposal Requirements Interested vendors"],
+      ["A", "heading", 2, "Organizational Overview"],
+      [null, "question", null, "Description of the organization, includi"],
+      [null, "question", null, "Summary of experience providing coding, "],
+    ]);
+    const kept = db.select().from(requirements).all().find((x) => x.requirement_id === overview.requirement_id)!;
+    expect(kept).toMatchObject({ kind: "question", proposed_domain_owner_id: "p-aa", source_label: null });
+    expect(db.select().from(response_items).all()[0].requirement_id).toBe(overview.requirement_id);
+    // Both rows are a person's, so Read again keeps them.
+    const touched = touchedRequirementIds(db, rfp_id);
+    for (const x of inDocumentOrder(db, rfp_id).slice(1, 3)) expect(touched.has(x.requirement_id)).toBe(true);
+  });
+
+  it("splits a heading's paragraph off below it, after a row someone added under it", () => {
+    const { db, rfp_id, lead } = setup();
+    addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "A row added below.", mandatory_level: "informational", kind: "boilerplate", after: lead.requirement_id });
+    const r = splitRow(db, { rfp_id, requirement_id: lead.requirement_id, at: "Proposal Requirements ".length, first_kind: "heading", first_level: 1, second_kind: "instruction", actor_id: "nikki.parker" });
+    expect(r.ok).toBe(true);
+    expect(order(db, rfp_id).slice(0, 4)).toEqual([
+      ["5", "heading", 1, "Proposal Requirements"],
+      [null, "instruction", null, "Interested vendors must submit the follo"],
+      [null, "boilerplate", null, "A row added below."],
+      ["A", "question", null, "Organizational Overview Description of t"],
+    ]);
+  });
+
+  it("refuses a split that would leave a drafted question with no question part, or no words, or an unclear place", () => {
+    const { db, rfp_id, overview, summary } = setup();
+    const at = (input: Partial<Parameters<typeof splitRow>[1]>) => splitRow(db, { rfp_id, requirement_id: overview.requirement_id, first_kind: "heading", first_level: 2, second_kind: "boilerplate", actor_id: "nikki.parker", ...input }).message;
+    expect(at({ second_starts: "Description of" })).toBe("It has a draft answer, so one part has to stay a question.");
+    expect(at({ second_starts: "Organizational" })).toBe('"Organizational" doesn\'t start a word in this row, past its first.');
+    expect(at({ second_starts: "o", second_kind: "question" })).toBe('"o" appears 3 times in this row. Quote more of the words the second row starts with.');
+    expect(at({ at: 3, second_kind: "question" })).toBe("Pick the word the second row starts with.");
+    expect(splitRow(db, { rfp_id, requirement_id: summary.requirement_id, second_starts: "Summary", first_kind: "heading", first_level: 1, second_kind: "question", actor_id: "x" }).ok).toBe(false);
+    expect(db.select().from(workflow_events).all()).toHaveLength(0);
+  });
+});

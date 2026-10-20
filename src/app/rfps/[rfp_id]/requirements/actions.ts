@@ -100,6 +100,17 @@ export const removeRequirementAction = serverAction("requirement_remove", (rfp_i
 /** D-174: one question the extraction split in two, joined back into the row above. */
 export const joinWithNextAction = serverAction("requirement_join_next", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), next_id: field(formData, "next_id") }));
 
+/** D-262: one row cut in two at a word, in its own words; each part's kind as the dialog picked it. */
+export const splitRowAction = serverAction("requirement_split", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_id: field(formData, "requirement_id"),
+  at: Number(field(formData, "at")),
+  first_kind: field(formData, "first_kind"),
+  first_level: Number(formData.get("first_level")) || null,
+  second_kind: field(formData, "second_kind"),
+  second_level: Number(formData.get("second_level")) || null,
+}));
+
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 

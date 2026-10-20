@@ -16,7 +16,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, REMOVED_STATUS, requirementDependents, type RequirementKind } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
 import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
@@ -184,6 +184,22 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(r), joined: named(next), text },
     versions: { ...rowVersion(r), ...rowVersion(next) },
+    from: "buyer_file",
+  };
+}
+
+/** D-262: says what each part becomes and which one keeps the row's work. */
+export function splitPreview(db: Db, i: SplitInput): Preview {
+  const plan = planSplit(db, i);
+  if (typeof plan === "string") return nope(plan);
+  const { row, first, second, keeps, dependents } = plan;
+  const word = (p: typeof first) => itemWord(p.kind, p.heading_level);
+  const work = [hangsOff(dependents)?.replace(/^It has /, ""), row.proposed_domain_owner_id ? "its owner" : null, dependents.gate ? "its gate" : null].filter(Boolean);
+  const keptPart = keeps === "first" ? first : second;
+  return {
+    says: `Split ${named(row)} in two: ${word(first)} ${quoted(clipAtWord(first.text, 80))}, then ${word(second).toLowerCase()} ${quoted(clipAtWord(second.text, 80))}${work.length ? `. The ${word(keptPart).toLowerCase()} keeps ${work.join(", ")}` : ""}`,
+    shows: { row: named(row), first: { kind: first.kind, heading_level: first.heading_level, text: first.text }, second: { kind: second.kind, heading_level: second.heading_level, text: second.text }, keeps },
+    versions: rowVersion(row),
     from: "buyer_file",
   };
 }
