@@ -21,6 +21,8 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
+import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { recordEvent } from "./paths";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { log } from "@/lib/log/logger";
@@ -106,8 +108,26 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     });
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.
   const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
+  // D-259: the due date, with the person who stands behind it. Not blocking: by authorization the work was already planned on it.
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const due = rfp?.submission_deadline ?? null;
+  const dueBy = rfp ? deadlineConfirmation(db, rfp) : null;
+  const dueWords = due ? formatDeadlineTime(due, rfp?.submission_timezone ?? null) : null;
 
   return [
+    {
+      key: "deadline_confirmed",
+      label: "A person confirmed the submission deadline",
+      ok: dueBy !== null,
+      blocking: false,
+      unchecked: !!due && !dueBy,
+      confirmed: dueBy ? { by: dueBy.by, at: dueBy.at, note: null } : undefined,
+      detail: !due
+        ? "No submission deadline is on this RFP. Add it in the RFP's details."
+        : dueBy
+          ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
+          : `Due ${dueWords}, from the package read or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it on Fields.`,
+    },
     {
       key: "questions_approved",
       label: "Every question is approved",

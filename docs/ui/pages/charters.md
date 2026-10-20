@@ -289,7 +289,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
 - **Regions, in order:**
   - Who's on it: owner, lead and writer as one line with "Assign an owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
-  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), the clarifying-question deadline and submission method.
+  - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Milestones (the card was "Timeline", which is Activity's old name).

@@ -366,6 +366,7 @@ describe("submission", () => {
     });
     const checklist = submissionChecklist(db, rfp.rfp_id);
     expect(Object.fromEntries(checklist.map((i) => [i.key, i.ok]))).toEqual({
+      deadline_confirmed: false,
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,

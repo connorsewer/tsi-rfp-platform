@@ -20,7 +20,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { actorName } from "@/lib/shell/people";
 import { addendumAdditions } from "./addendum-requirements";
-import { checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
+import { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS, checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
 import { correctPackageItem, roundOf } from "./corrections";
 import { BACKGROUND_KINDS, settleRole, validRound } from "./file-roles";
 import { DOCUMENT_TYPES } from "./document-types";
@@ -173,7 +173,7 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
   const add = addKeys(db, i);
   const reopen = impact.rechecks.filter((r) => i.reopen.includes(r.requirement_id));
   const parts = [
-    dates.length ? `move ${dates.map((d) => `the ${d.field === "submission_deadline" ? "submission deadline" : "questions deadline"} to ${d.proposed}`).join(" and ")}` : "",
+    dates.length ? `move ${dates.map((d) => `the ${ADDENDUM_DATE_WORDS[d.field]} to ${d.proposed}`).join(" and ")}` : "",
     back.length ? `send ${count(back.length, "answer")} back for another look (${back.map((m) => m.label).join(", ")})` : "",
     add.length ? `add ${count(add.length, "question")}` : "",
     reopen.length ? `reopen ${count(reopen.length, "instruction")} in the compliance matrix` : "",
@@ -461,7 +461,7 @@ export const PACKAGE_ACTIONS = {
     input: z.object({
       rfp_id,
       package_item_id,
-      apply_dates: z.array(z.enum(["submission_deadline", "questions_deadline"])).describe("The dates the addendum moves to take, from its dates."),
+      apply_dates: z.array(z.enum(ADDENDUM_DATE_FIELDS)).describe("The dates the addendum moves to take, from its dates."),
       send_back: z.array(z.string()).describe("The requirement ids of the answers to send back for another look, from its mentions."),
       add: z.array(z.string()).describe("The labels of the new questions to add, from its asks_new."),
       reopen: z.array(z.string()).describe("The requirement ids of the instructions to reopen, from its rechecks."),

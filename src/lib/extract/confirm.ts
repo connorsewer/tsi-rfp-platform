@@ -23,6 +23,7 @@ const FIELD_TO_COLUMN = {
   questions_deadline: "questions_deadline",
   q_and_a_release_datetime: "q_and_a_release_datetime",
   pre_bid_datetime: "pre_bid_datetime",
+  award_expected_datetime: "award_expected_datetime",
   submission_deadline: "submission_deadline",
   submission_timezone: "submission_timezone",
 } as const;
@@ -32,6 +33,7 @@ const DATETIME_COLUMNS = new Set([
   "questions_deadline",
   "q_and_a_release_datetime",
   "pre_bid_datetime",
+  "award_expected_datetime",
   "submission_deadline",
 ]);
 

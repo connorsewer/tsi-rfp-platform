@@ -11,7 +11,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
-import { FieldValueInput, fieldKind } from "@/components/extract/field-value-input";
+import { FieldValueInput, fieldKind, pickable } from "@/components/extract/field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -45,7 +45,13 @@ export function ConfirmFieldsForm({
   head: React.ReactNode;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
 }) {
-  const [values, setValues] = useState<Record<string, string>>({});
+  // A date the read found starts in its control when it fits there; the person's press is still what confirms it.
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.flatMap((f) => {
+      const v = f.status === "found" && f.suggested ? pickable(f.name, f.suggested) : null;
+      return v ? [[f.id, v]] : [];
+    })),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();

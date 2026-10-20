@@ -2,7 +2,7 @@ import { expertQuestionText } from "@/lib/governance/expert-text";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
@@ -46,7 +46,8 @@ import { inboxCount } from "@/lib/library/inbox";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
-import { CRITICAL_FIELDS, fieldLabel } from "./fields";
+import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
@@ -79,7 +80,7 @@ import { reviewCount, topReviewLine } from "@/lib/library/progress";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
-  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "routed_intake", "start_final_qa",
+  "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered",
 ] as const;
@@ -186,6 +187,10 @@ const hasAuthorization = (db: Db, rfp_id: string) =>
     .where(and(eq(submission_authorizations.rfp_id, rfp_id), eq(submission_authorizations.status, "authorized")))
     .get();
 const DAY = 86_400_000;
+/** D-259: how many days ahead Today reminds of the questions deadline and a pre-bid meeting, and how long it looks for posted answers. */
+const QUESTIONS_NOTICE = 5;
+const PRE_BID_NOTICE = 7;
+const ANSWERS_LOOK = 3;
 
 // Every day here is TSI's (D-053), so the queue reads the same whatever zone the server runs in.
 const startOfDay = (d: Date): Date => startOfDayIn(d, teamZone());
@@ -387,14 +392,15 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     // confirm_fields: the latest row per field that extraction couldn't settle.
     const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).orderBy(asc(extracted_fields.created_at)).all();
     const latest = new Map(fields.map((f) => [f.field_name, f] as const));
-    const open = [...latest.values()].filter((f) => f.status === "missing" || f.status === "ambiguous" || f.status === "conflicting");
+    const open = [...latest.values()].filter((f) => f.status === "missing" || f.status === "ambiguous" || f.status === "conflicting" || dateToConfirm(f, rfp));
     if (open.length > 0) {
       const missing = open.filter((f) => f.status === "missing").length;
       const ambiguous = open.filter((f) => f.status === "ambiguous").length;
       const conflicting = open.filter((f) => f.status === "conflicting").length;
+      const found = open.filter((f) => f.status === "found").length;
       const critical = open.filter((f) => CRITICAL_FIELDS.has(f.field_name));
       const read = readSummary(db, rfp.rfp_id);
-      const parts = [missing && `${missing} missing`, ambiguous && `${ambiguous} ambiguous`, conflicting && `${conflicting} conflicting`].filter(Boolean);
+      const parts = [missing && `${missing} missing`, ambiguous && `${ambiguous} ambiguous`, conflicting && `${conflicting} conflicting`, found && `${count(found, "date")} found to confirm`].filter(Boolean);
       drafts.push({
         ...base,
         id: `confirm_fields:${rfp.rfp_id}`,
@@ -406,6 +412,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary:
           `${read} ${missing === open.length ? `These ${count(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
+          (found ? " Today reminds you of a date once someone confirms it." : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
         stage: "Triage › Fields",
@@ -762,24 +769,93 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
       });
     }
+    // D-259: with nothing written for the buyer, the questions deadline is still worth a reminder in its last days.
+    const asked = buyer.drafts.length + buyer.sent.length + buyer.answered.length;
+    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY) {
+      drafts.push({
+        ...base,
+        id: `send_buyer_questions:${rfp.rfp_id}`,
+        kind: "send_buyer_questions",
+        title: `Questions to the buyer close ${weekdayDate(due)}`,
+        objectLabel: `${short} · questions due ${monthDay(due)}`,
+        dueAt: due,
+        dueLabel: null,
+        evidenceSummary:
+          "Nothing is written for the buyer yet. If anything in the RFP is unclear, write it on Plan & assign › Buyer Q&A and send it the way the RFP asks before then. If not, let the date pass. Nothing sends from this app.",
+        href: `${root}/qa`,
+        stage: "Plan & assign › Buyer Q&A",
+        formKind: "link",
+        priority: new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+      });
+    }
+    // pre_bid_meeting (D-259): a reminder in the week before the buyer's meeting, until it starts.
+    const preBid = rfp.pre_bid_datetime;
+    const toMeeting = preBid ? new Date(preBid).getTime() - now.getTime() : NaN;
+    if (preBid && toMeeting > 0 && toMeeting <= PRE_BID_NOTICE * DAY) {
+      drafts.push({
+        ...base,
+        id: `pre_bid_meeting:${rfp.rfp_id}`,
+        kind: "pre_bid_meeting",
+        title: `Pre-bid meeting ${weekdayDate(preBid)}`,
+        objectLabel: `${short} · ${formatDeadlineTime(preBid, rfp.submission_timezone)}`,
+        dueAt: preBid,
+        dueLabel: null,
+        evidenceSummary: "The buyer holds a pre-bid meeting. Register or attend the way the RFP says; some buyers only take questions from bidders who came. Nothing here signs anyone up.",
+        href: `${root}/plan`,
+        stage: "Plan & assign",
+        formKind: "link",
+        priority: toMeeting < 2 * DAY ? "deadline_risk" : "content",
+      });
+    }
+    // D-259: the date the buyer said its answers would be posted. Waiting on them until then; past it, a person looks.
+    const posted = rfp.q_and_a_release_datetime;
+    const postedAt = posted ? new Date(posted).getTime() : NaN;
+    const postedPassed = Number.isFinite(postedAt) && postedAt <= now.getTime();
     if (buyer.sent.length) {
       const oldest = buyer.sent.reduce((a, b) => ((a.sent_at ?? "") <= (b.sent_at ?? "") ? a : b));
+      const n = count(buyer.sent.length, "question");
       drafts.push({
         ...base,
         id: `waiting_buyer:${rfp.rfp_id}`,
         kind: "waiting_buyer",
-        title: `Buyer's answers to ${count(buyer.sent.length, "question")}`,
+        title: postedPassed ? `Check for the buyer's answers to ${n}` : `Buyer's answers to ${n}`,
         objectLabel: `${short} · sent${oldest.sent_at ? ` ${monthDay(oldest.sent_at)}` : ""}`,
-        dueAt: null,
+        dueAt: posted,
         dueLabel: null,
-        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on Plan & assign › Buyer Q&A.`,
+        evidenceSummary: postedPassed
+          ? `The buyer said its answers would be posted ${weekdayDate(posted!)}, and none is recorded for the ${n} TSI sent. Look in the portal or your email, then record them on Plan & assign › Buyer Q&A.`
+          : `${n} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on Plan & assign › Buyer Q&A.`,
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: "informational",
-        group: "waiting",
-        waitingOn: { name: rfp.issuer_name || "The buyer", status: "Awaiting answers" },
+        ...(postedPassed
+          ? { priority: "milestone_delay" as const }
+          : { priority: "informational" as const, group: "waiting" as const, waitingOn: { name: rfp.issuer_name || "The buyer", status: posted ? `Answers due ${monthDay(posted)}` : "Awaiting answers" } }),
       });
+    } else if (Number.isFinite(postedAt) && now.getTime() >= postedAt - DAY && now.getTime() <= postedAt + ANSWERS_LOOK * DAY) {
+      // Answers to every bidder's questions can change what TSI writes, even when TSI asked nothing. A file that came in since is the answer.
+      const since = new Date(postedAt - DAY).toISOString();
+      const arrived = !!db
+        .select({ id: package_items.package_item_id })
+        .from(package_items)
+        .where(and(eq(package_items.rfp_id, rfp.rfp_id), gte(package_items.downloaded_or_captured_at, since)))
+        .get();
+      if (!arrived) {
+        drafts.push({
+          ...base,
+          id: `buyer_answers_posted:${rfp.rfp_id}`,
+          kind: "buyer_answers_posted",
+          title: postedPassed ? "Look for the buyer's posted answers" : `Buyer's answers are posted ${weekdayDate(posted!)}`,
+          objectLabel: `${short} · answers posted ${monthDay(posted!)}`,
+          dueAt: posted,
+          dueLabel: null,
+          evidenceSummary: "The buyer posts its answers to bidders' questions then, usually as an addendum. Download it from the portal and add it on Files and checks, so the addendum check reads what changed.",
+          href: `${root}/package`,
+          stage: "Triage › Files and checks",
+          formKind: "link",
+          priority: postedPassed ? "milestone_delay" : "content",
+        });
+      }
     }
 
     // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.

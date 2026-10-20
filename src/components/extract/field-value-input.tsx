@@ -5,7 +5,7 @@ import { TIMEZONES, isTimezone } from "@/components/rfp/timezones";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 /** Extracted fields that hold a date and time. Stored as the package's wall time, beside the submission time zone. */
-const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"]);
+const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "award_expected_datetime", "submission_deadline"]);
 
 export type FieldKind = "datetime" | "timezone" | "text";
 

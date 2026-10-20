@@ -119,14 +119,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     rosterNames,
     owners,
     methodFound,
-    questionsFound,
-    questionsFoundAt,
+    dates,
     load,
     sections,
     names,
   } = page;
   // A closed RFP's plan is a record.
   const closed = isClosed(rfp.lifecycle_state);
+  // The questions deadline always has a line, so its absence is said; the other dates only when the RFP has them.
+  const shownDates = dates.filter((d) => d.field === "questions_deadline" || d.at || d.found);
+  const unconfirmedDates = shownDates.filter((d) => !d.at && d.found).length;
   const canEdit = roleEdits && !closed && (await seesRfpEdits(db, rfp_id));
   // D-113: a super admin changes the kick-off questions here.
   const canEditQuestions = canEdit && (await seesSuperAdminEdits());
@@ -366,18 +368,35 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       )}
       {/* Client, deadline and tier are the header's; only what the plan itself rests on is here. */}
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2">
+        {/* D-259: the buyer's dates around the deadline. One found and not confirmed reads as a suggestion; Fields is where a person confirms it. */}
         <div>
-          <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
-          <dd className={cn(!rfp.questions_deadline && !questionsFound && "text-muted-foreground")}>
-            {rfp.questions_deadline
-              ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone)
-              : questionsFound
-                ? questionsFoundAt
-                  ? formatDeadlineTime(questionsFoundAt, rfp.submission_timezone)
-                  : questionsFound
-                : "No deadline for questions"}
+          <dt className="text-meta text-muted-foreground">Key dates</dt>
+          <dd>
+            <ul className="grid gap-1">
+              {shownDates.map((d) => (
+                <li key={d.field} className="flex flex-wrap gap-x-3">
+                  <span className="w-32 shrink-0 text-muted-foreground">{d.label}</span>
+                  {d.at ? (
+                    <span>{formatDeadlineTime(d.at, rfp.submission_timezone)}</span>
+                  ) : d.found ? (
+                    <Tip plain text="Found in the package, not yet confirmed">
+                      <span className="underline decoration-dotted underline-offset-2">{d.foundAt ? formatDeadlineTime(d.foundAt, rfp.submission_timezone) : d.found}</span>
+                    </Tip>
+                  ) : (
+                    <span className="text-muted-foreground">No deadline for questions</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </dd>
-          {questionsFound && <dd className="text-meta text-muted-foreground">Found in the package, not yet confirmed</dd>}
+          {unconfirmedDates > 0 && (
+            <dd className="mt-1 text-meta text-muted-foreground">
+              {unconfirmedDates === 1 ? "One date was found" : `${unconfirmedDates} dates were found`} in the package and not confirmed.{" "}
+              <TextLink inline href={`/rfps/${rfp_id}/extraction`}>
+                Confirm on Fields
+              </TextLink>
+            </dd>
+          )}
           <dd className="text-meta">
             <TextLink href={`/rfps/${rfp_id}/qa`}>Buyer Q&A</TextLink>
           </dd>

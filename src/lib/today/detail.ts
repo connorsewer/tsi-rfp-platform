@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
-import { content_items, extracted_fields, intake_events, requirements, response_items } from "@/lib/domain/schema";
+import { content_items, extracted_fields, intake_events, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { encodeFlag, type GovEncoding } from "@/lib/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/lib/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
@@ -21,7 +21,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { checkingIds } from "@/lib/draft/check-answer";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 import { REVIEWED } from "@/lib/library/review-progress";
-import { CRITICAL_FIELDS, fieldLabel } from "./fields";
+import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
@@ -30,8 +30,11 @@ export interface OpenField {
   id: string;
   name: string;
   label: string;
-  status: "missing" | "ambiguous" | "conflicting";
+  /** "found": a reminder date the read found and no person has confirmed yet (D-259). */
+  status: "missing" | "ambiguous" | "conflicting" | "found";
   extracted: string | null;
+  /** The read's normalized value, which the form offers in the control when it fits. */
+  suggested: string | null;
   critical: boolean;
 }
 
@@ -45,12 +48,13 @@ export interface FieldsDetail {
 export function confirmFieldsDetail(db: Db, rfpId: string): FieldsDetail {
   const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfpId)).orderBy(asc(extracted_fields.created_at)).all();
   const latest = new Map(rows.map((r) => [r.field_name, r] as const));
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() ?? {};
   const open: OpenField[] = [];
   let settled = 0;
   const confirmedBy = new Map<string, number>();
   for (const r of latest.values()) {
-    if (r.status === "missing" || r.status === "ambiguous" || r.status === "conflicting") {
-      open.push({ id: r.extracted_field_id, name: r.field_name, label: fieldLabel(r.field_name), status: r.status, extracted: r.extracted_value, critical: CRITICAL_FIELDS.has(r.field_name) });
+    if (r.status === "missing" || r.status === "ambiguous" || r.status === "conflicting" || (r.status === "found" && dateToConfirm(r, rfp))) {
+      open.push({ id: r.extracted_field_id, name: r.field_name, label: fieldLabel(r.field_name), status: r.status, extracted: r.extracted_value, suggested: r.normalized_value, critical: CRITICAL_FIELDS.has(r.field_name) });
     } else {
       settled += 1;
       if (r.confirmed_by) confirmedBy.set(r.confirmed_by, (confirmedBy.get(r.confirmed_by) ?? 0) + 1);

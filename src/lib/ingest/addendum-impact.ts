@@ -33,8 +33,11 @@ export interface AddendumMention {
   by?: "label" | "jev";
 }
 
+export { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS } from "./addendum-dates";
+import type { ADDENDUM_DATE_WORDS } from "./addendum-dates";
+
 export interface AddendumDate {
-  field: "submission_deadline" | "questions_deadline";
+  field: keyof typeof ADDENDUM_DATE_WORDS;
   current: string | null;
   /** YYYY-MM-DD the addendum states. */
   proposed: string;
@@ -99,6 +102,10 @@ const DUE_RE = new RegExp(
   "gi",
 );
 const QUESTIONS_RE = new RegExp(String.raw`questions?[^.]{0,60}?(?:deadline|due|no\s+later\s+than|by)[^.]{0,40}?(${MONTH_DATE})`, "gi");
+const PRE_BID_RE = new RegExp(String.raw`pre-?\s?(?:bid|proposal)\s+(?:conference|meeting)[^.]{0,80}?(${MONTH_DATE})`, "gi");
+const ANSWERS_RE = new RegExp(String.raw`(?:answers?|responses?)\b[^.]{0,40}?\b(?:posted|published|released)[^.]{0,60}?(${MONTH_DATE})`, "gi");
+/** A sentence about when answers come out, which the questions pattern would otherwise read as the questions deadline. */
+const ABOUT_ANSWERS = /\b(?:answers?|responses?|posted|published|released)\b/i;
 
 function fileText(db: Db, package_item_id: string): string {
   return db
@@ -254,6 +261,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     for (const m of text.matchAll(re)) {
       // "The questions deadline is..." is not the submission date.
       if (field === "submission_deadline" && /questions?\b[^.]*$/i.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0].slice(0, m[0].length - m[1].length))) continue;
+      if (field === "questions_deadline" && ABOUT_ANSWERS.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0])) continue;
       const day = parseLooseDate(m[1]);
       if (!day || (current && sameDay(current, day, zone))) continue;
       if (dates.some((d) => d.field === field)) break;
@@ -262,6 +270,8 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   };
   found(QUESTIONS_RE, "questions_deadline", rfp.questions_deadline);
   found(DUE_RE, "submission_deadline", rfp.submission_deadline);
+  found(PRE_BID_RE, "pre_bid_datetime", rfp.pre_bid_datetime);
+  found(ANSWERS_RE, "q_and_a_release_datetime", rfp.q_and_a_release_datetime);
 
   return {
     package_item_id,

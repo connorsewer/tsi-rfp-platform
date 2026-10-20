@@ -64,6 +64,23 @@ describe("impactOf", () => {
     expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.mentions.map((m) => m.label)).toEqual(["14.01", "12"]);
   });
 
+  it("finds a moved pre-bid meeting and answers date, and doesn't read the answers date as the questions deadline (D-259)", () => {
+    const { db, rfp, addendum } = seed(
+      "The pre-bid conference is moved to October 1, 2026 at 10:00 AM. Answers to all questions will be posted by October 5, 2026.",
+      { pre_bid_datetime: "2026-09-28T15:00:00.000Z" },
+    );
+    const impact = impactOf(db, rfp.rfp_id, addendum.package_item_id)!;
+    expect(impact.dates.map((d) => [d.field, d.proposed])).toEqual([
+      ["pre_bid_datetime", "2026-10-01"],
+      ["q_and_a_release_datetime", "2026-10-05"],
+    ]);
+    checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: ["pre_bid_datetime"], send_back: [] });
+    const after = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
+    // The meeting keeps its own time of day; the answers date waits for a person to choose it.
+    expect(after.pre_bid_datetime).toBe("2026-10-01T15:00:00.000Z");
+    expect(after.q_and_a_release_datetime).toBeNull();
+  });
+
   it("says nothing about a date the RFP already has", () => {
     const { db, rfp, addendum } = seed("Proposals are due October 9, 2026. No other change.");
     expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.dates).toEqual([]);
