@@ -110,10 +110,13 @@ function shippedFact(e: ShippedEvidence): string {
 const none = (words: string) => <p className="text-table text-muted-foreground">{words}</p>;
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page. */
-export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
+export default async function ContentDetailPage({ params, searchParams }: PageProps<"/content/[id]">) {
   await showViewerTimes();
   const signed = await me();
   const { id } = await params;
+  // Opened from a Library search: the answer marks its words.
+  const sp = await searchParams;
+  const search = typeof sp.q === "string" ? sp.q.slice(0, 200) : null;
   const db = getDb();
   const page = entryPage(db, id);
   if (!page) notFound();
@@ -189,7 +192,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                 )
               }
             >
-              <ContentPanel item={item} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
+              <ContentPanel item={item} search={search} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
             </ContentEditor>
         }
         sections={[

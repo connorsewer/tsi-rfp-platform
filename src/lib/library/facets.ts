@@ -44,6 +44,8 @@ export interface LibraryRow {
   heavy: boolean;
   /** The one cleanup list the entry is on, from its open flags (cleanup-lists.ts); load.ts sets it. */
   list?: string | null;
+  /** D-258 part 3: what the pass found for the flag that put it on that list, in one line (cleanup-reason.ts). */
+  reason?: string | null;
 }
 
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;

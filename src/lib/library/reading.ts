@@ -124,3 +124,6 @@ export function groupByTrust<T extends { trust: string }>(rows: readonly T[]): {
   }
   return TRUST_GROUPS.filter((g) => by.has(g)).map((g) => ({ group: g, rows: by.get(g)! }));
 }
+
+/** An entry's page, carrying the Library search it was opened from so the page marks those words. */
+export const entryHref = (id: string, words: readonly string[] = []) => `/content/${id}${words.length ? `?q=${encodeURIComponent(words.join(" "))}` : ""}`;

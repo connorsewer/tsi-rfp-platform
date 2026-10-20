@@ -8,7 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { LobTag } from "@/components/tsi/lob-tag";
 import { Tip } from "@/components/tsi/tip";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
-import { TRUST_GROUP_LABELS, groupByTrust, titleParts, trustGroup } from "@/lib/library/reading";
+import { listFlag } from "@/lib/library/cleanup-reason";
+import { TRUST_GROUP_LABELS, entryHref, groupByTrust, titleParts, trustGroup } from "@/lib/library/reading";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { Highlight } from "./highlight";
@@ -44,6 +45,8 @@ export interface ReadingListProps {
   grouped: boolean;
   /** The preview is open beside the list, so each opening shortens to one line. */
   previewing?: boolean;
+  /** A cleanup list is showing: each row says why it is on it (LibraryRow.reason). */
+  reasons?: boolean;
   scrollerId?: string;
   picked?: ReadonlySet<string>;
   onPick?: (id: string, index: number, range: boolean) => void;
@@ -56,7 +59,7 @@ export interface ReadingListProps {
  * the question is the link that opens the entry, the box picks. The table is one click away.
  */
 export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(function ReadingList(
-  { rows, selectedId, onSelect, onOpen, roster, words, grouped, previewing, scrollerId = "main", picked, onPick, onRangeChange },
+  { rows, selectedId, onSelect, onOpen, roster, words, grouped, previewing, reasons, scrollerId = "main", picked, onPick, onRangeChange },
   ref,
 ) {
   const names = useMemo(() => new Map(Object.entries(roster)), [roster]);
@@ -186,6 +189,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
               words={words}
               grouped={grouped}
               previewing={!!previewing}
+              reason={reasons ? it.row.reason : null}
               selected={it.row.id === selectedId}
               picked={pickable ? picked!.has(it.row.id) : undefined}
               quiet={quiet}
@@ -225,6 +229,8 @@ interface ReadingRowProps {
   words: string[];
   grouped: boolean;
   previewing: boolean;
+  /** Why the row is on the cleanup list showing; null outside one. */
+  reason?: string | null;
   selected: boolean;
   /** Undefined for a viewer: no box. */
   picked?: boolean;
@@ -234,16 +240,19 @@ interface ReadingRowProps {
   onPick?: (id: string, index: number, range: boolean) => void;
 }
 
-function ReadingRow({ row, index, total, itemIndex, measure, names, words, grouped, previewing, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
+function ReadingRow({ row, index, total, itemIndex, measure, names, words, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
   const { prefix, question } = titleParts(row.title);
   const flags = row.cleanup.filter((f) => !QUIET_FLAGS.has(f));
+  // On a cleanup list the flag that put the row there gets its own line with what the pass found.
+  const reasonFlag = reason ? listFlag(row.list, flags) : null;
+  const metaFlags = reasonFlag ? flags.filter((f) => f !== reasonFlag) : flags;
   const topics = row.topic.map(topicLabel);
   const lastUsed = shortDate(row.lastUsed);
   // Under a trust heading the verdict is said already; ungrouped, the row marks only the exceptions to Unreviewed (rule 7).
   const showTrust = !grouped && row.trust !== "imported_unreviewed";
   const link = (
     <Link
-      href={`/content/${row.id}`}
+      href={entryHref(row.id, words)}
       className="line-clamp-2 text-body font-medium text-pretty text-foreground outline-none hover:underline focus-visible:outline-none"
       // The row draws the focus ring (has-[a:focus-visible]); focus selects it like a click does.
       onFocus={() => {
@@ -313,14 +322,22 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, group
               )}
             </p>
           )}
+          {reasonFlag && (
+            <p className="mt-1.5 flex max-w-[96ch] items-start gap-1.5 text-meta text-muted-foreground">
+              <Circle aria-hidden className="mt-[3px] size-3 shrink-0" />
+              <span className="line-clamp-2 min-w-0 text-pretty [[data-density=compact]_&]:line-clamp-1">
+                <span className="font-medium text-foreground">{CLEANUP_LABELS[reasonFlag]}</span> · {reason}
+              </span>
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-meta text-tertiary">
             {showTrust && <TrustChip status={row.trust} />}
             {row.lob.length > 0 && <LobTag values={row.lob} text={lobText(row.lob)} />}
             {topics.length > 0 && <span>{topics.join(", ")}</span>}
-            {flags.length > 0 && (
+            {metaFlags.length > 0 && (
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Circle aria-hidden className="size-3" />
-                {flags.length === 1 ? CLEANUP_LABELS[flags[0] as CleanupFlag] : `${fmt(flags.length)} cleanup flags`}
+                {metaFlags.length === 1 ? CLEANUP_LABELS[metaFlags[0] as CleanupFlag] : `${fmt(metaFlags.length)} ${reasonFlag ? "more " : ""}cleanup flags`}
               </span>
             )}
             {row.owner && <span>Owner {actorName(row.owner, names)}</span>}
