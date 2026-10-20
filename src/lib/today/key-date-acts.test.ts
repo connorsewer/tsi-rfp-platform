@@ -3,6 +3,8 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { confirmFieldsDetail } from "./detail";
 import { openActs } from "./acts";
+import { chainStatus } from "@/lib/chain/status";
+import { rfpLanding } from "@/lib/rfp/landing";
 
 const NIKKI = "nikki.parker";
 const NOW = new Date("2026-10-20T15:00:00.000Z");
@@ -60,5 +62,19 @@ describe("key date reminders on Today (D-259)", () => {
     db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name: "contract_term", extracted_value: "3 years", normalized_value: "3 years", confidence: 0.9, status: "found" }).run();
     expect(acts().find((a) => a.kind === "confirm_fields")?.objectLabel).toContain("1 date found to confirm");
     expect(confirmFieldsDetail(db, rfp.rfp_id).open).toEqual([expect.objectContaining({ name: "pre_bid_datetime", status: "found", suggested: "2026-10-22T10:00:00" })]);
+  });
+  it("keeps a reminder off the RFP's Waiting on you line and its landing", async () => {
+    const { db, rfp, acts } = seed({ pre_bid_datetime: inDays(1), lifecycle_state: "planning" });
+    const all = acts();
+    expect(all.some((a) => a.kind === "pre_bid_meeting")).toBe(true);
+    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW, all).waiting?.title).not.toBe("Pre-bid meeting");
+    const landing = await rfpLanding(rfp.rfp_id, { state: "planning" } as never, "proposal_manager", () => all);
+    expect(landing).not.toContain("/plan");
+  });
+
+  it("counts the award date among the dates to confirm, as Plan does", () => {
+    const { db, rfp, acts } = seed();
+    db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name: "award_expected_datetime", extracted_value: "December 1, 2026", normalized_value: "2026-12-01T17:00:00", confidence: 0.9, status: "found" }).run();
+    expect(acts().find((a) => a.kind === "confirm_fields")?.objectLabel).toContain("1 date found to confirm");
   });
 });

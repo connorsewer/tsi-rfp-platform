@@ -86,6 +86,9 @@ export const ACT_KINDS = [
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
+/** D-259: reminders of the buyer's events. They live on Today only: never "Waiting on you" nor where an RFP lands. */
+export const REMINDER_KINDS: ReadonlySet<ActKind> = new Set<ActKind>(["pre_bid_meeting", "buyer_answers_posted"]);
+
 export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
 export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [

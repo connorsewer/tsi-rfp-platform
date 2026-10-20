@@ -63,7 +63,6 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed } from "@/lib/rfp/lifecycle";
-import { Tip } from "@/components/tsi/tip";
 
 export const metadata = { title: "Plan & assign · Signet" };
 export const dynamic = "force-dynamic";
@@ -370,7 +369,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2">
         {/* D-259: the buyer's dates around the deadline. One found and not confirmed reads as a suggestion; Fields is where a person confirms it. */}
         <div>
-          <dt className="text-meta text-muted-foreground">Key dates</dt>
+          <dt className="flex items-baseline justify-between gap-3 text-meta">
+            <span className="text-muted-foreground">Key dates</span>
+            <TextLink href={`/rfps/${rfp_id}/qa`}>Buyer Q&A</TextLink>
+          </dt>
           <dd>
             <ul className="grid gap-1">
               {shownDates.map((d) => (
@@ -379,9 +381,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   {d.at ? (
                     <span>{formatDeadlineTime(d.at, rfp.submission_timezone)}</span>
                   ) : d.found ? (
-                    <Tip plain text="Found in the package, not yet confirmed">
-                      <span className="underline decoration-dotted underline-offset-2">{d.foundAt ? formatDeadlineTime(d.foundAt, rfp.submission_timezone) : d.found}</span>
-                    </Tip>
+                    <span>
+                      {d.foundAt ? formatDeadlineTime(d.foundAt, rfp.submission_timezone) : d.found}
+                      <span className="text-meta text-muted-foreground"> · found, not confirmed</span>
+                    </span>
                   ) : (
                     <span className="text-muted-foreground">No deadline for questions</span>
                   )}
@@ -390,23 +393,21 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </ul>
           </dd>
           {unconfirmedDates > 0 && (
-            <dd className="mt-1 text-meta text-muted-foreground">
-              {unconfirmedDates === 1 ? "One date was found" : `${unconfirmedDates} dates were found`} in the package and not confirmed.{" "}
-              <TextLink inline href={`/rfps/${rfp_id}/extraction`}>
-                Confirm on Fields
-              </TextLink>
+            <dd className="mt-2 grid gap-0.5 text-meta">
+              <span className="text-muted-foreground">
+                {unconfirmedDates === 1 ? "One date was found" : `${unconfirmedDates} dates were found`} in the package. Today reminds you once someone confirms it.
+              </span>
+              <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
             </dd>
           )}
-          <dd className="text-meta">
-            <TextLink href={`/rfps/${rfp_id}/qa`}>Buyer Q&A</TextLink>
-          </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Submission method</dt>
           <dd>
-            <Tip plain text={methodFound ? "Found in the package, not yet confirmed" : undefined}><span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")}>
+            <span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground")}>
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
-            </span></Tip>
+              {!rfp.submission_method.length && methodFound && <span className="text-meta text-muted-foreground"> · found, not confirmed</span>}
+            </span>
           </dd>
         </div>
       </dl>

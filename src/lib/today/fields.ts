@@ -39,14 +39,14 @@ export const FIELD_LABEL: Record<string, string> = {
 export const CRITICAL_FIELDS = new Set(["questions_deadline", "submission_deadline", "submission_timezone"]);
 
 /**
- * D-259. The buyer's dates Today reminds people of. One the read found counts only once a person
- * confirms it, so until then it is asked for with the open fields.
+ * D-259. The buyer's dates Plan lists as Key dates. One the read found counts only once a person
+ * confirms it (Today reminds of the first three then), so until then it is asked for with the open fields.
  */
-export const REMINDER_DATES: readonly string[] = ["questions_deadline", "pre_bid_datetime", "q_and_a_release_datetime"];
+export const KEY_DATE_FIELDS: readonly string[] = ["questions_deadline", "pre_bid_datetime", "q_and_a_release_datetime", "award_expected_datetime"];
 
-/** A reminder date the read found that isn't on the RFP yet: the column is named as the field is. */
+/** A key date the read found that isn't on the RFP yet: the column is named as the field is. */
 export function dateToConfirm(field: { field_name: string; status: string }, rfp: object): boolean {
-  return field.status === "found" && REMINDER_DATES.includes(field.field_name) && !(rfp as Record<string, unknown>)[field.field_name];
+  return field.status === "found" && KEY_DATE_FIELDS.includes(field.field_name) && !(rfp as Record<string, unknown>)[field.field_name];
 }
 
 export function fieldLabel(name: string): string {

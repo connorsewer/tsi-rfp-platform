@@ -116,19 +116,6 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 
   return [
     {
-      key: "deadline_confirmed",
-      label: "A person confirmed the submission deadline",
-      ok: dueBy !== null,
-      blocking: false,
-      unchecked: !!due && !dueBy,
-      confirmed: dueBy ? { by: dueBy.by, at: dueBy.at, note: null } : undefined,
-      detail: !due
-        ? "No submission deadline is on this RFP. Add it in the RFP's details."
-        : dueBy
-          ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
-          : `Due ${dueWords}, from the package read or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it on Fields.`,
-    },
-    {
       key: "questions_approved",
       label: "Every question is approved",
       ok: questions > 0 && unapproved === 0,
@@ -210,6 +197,19 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             ]
               .filter(Boolean)
               .join(" "),
+    },
+    {
+      key: "deadline_confirmed",
+      label: "A person confirmed the submission deadline",
+      ok: dueBy !== null,
+      blocking: false,
+      unchecked: !!due && !dueBy,
+      confirmed: dueBy ? { by: dueBy.by, at: dueBy.at, note: null } : undefined,
+      detail: !due
+        ? "No submission deadline is on this RFP. Add it in the RFP's details."
+        : dueBy
+          ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
+          : `Due ${dueWords}, from the package read or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
     },
     {
       key: "compliance_matrix",
