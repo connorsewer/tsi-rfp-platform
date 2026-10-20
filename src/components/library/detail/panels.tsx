@@ -805,7 +805,7 @@ export function SideFacts({
             {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
-          {alsoReview.length > 0 && <Fact k="Also reviewed by">{reviewTeams(alsoReview).join(", ")}</Fact>}
+          {alsoReview.length > 0 && <Fact k="Also needs review by">{new Intl.ListFormat("en", { type: "conjunction" }).format(reviewTeams(alsoReview))}</Fact>}
           {/* Rule 7: "No" is the norm, so the row shows only when it is set. One client is a cleanup line below, with who marked it and when; the acts share one line. */}
           {mark && <Fact k="Restricted"><span className="text-pretty">Yes, {restrictedWords(mark)}</span></Fact>}
           {(restricted || oneClient) && (
