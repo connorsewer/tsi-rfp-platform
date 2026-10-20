@@ -163,6 +163,35 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(text).not.toContain("..");
   });
 
+  it("never puts the buyer on TSI's contact lines when TSI's contact is blank", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: { ...full, contact_name: "", contact_title: "" } }));
+      const text = (await docOf(buffer)).xml.replace(/<[^>]+>/g, "");
+      expect(text, id).not.toContain(`${full.buyer_name}, ${full.buyer_title}`);
+      expect(text, id).not.toContain(`[Authorized contact name], ${full.buyer_title}`);
+      expect(text.match(/\[Authorized contact name\]/g), id).toHaveLength(2);
+      // The letter's To block still names the buyer.
+      expect(text, id).toContain(full.buyer_name);
+      expect(unfilled, id).toContain("[Authorized contact name]");
+    }
+  });
+
+  it("leaves RFP No. out of every running header when the RFP has no number", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { zip } = await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: { ...full, rfp_number: "" } }))).buffer);
+      const headers = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
+      expect(headers, id).not.toContain("[00000]");
+      expect(headers, id).not.toContain("RFP No.");
+      expect(headers, id).toContain(full.rfp_title);
+    }
+  });
+
+  it("joins TSI's email and phone on the UAS letter without a bracket when one is blank", async () => {
+    const text = (await docOf((await fillProposal(fs.readFileSync(templatePath("uas")), input("uas", { fields: { ...full, contact_email: "" } }))).buffer)).xml.replace(/<[^>]+>/g, "");
+    expect(text).not.toContain("[email]  ·  ");
+    expect(text).toContain(full.contact_phone);
+  });
+
   it("names every placeholder the templates can leave for a person in words", async () => {
     for (const id of TEMPLATE_IDS) {
       const { unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: empty }));
